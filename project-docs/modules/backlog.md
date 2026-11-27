@@ -221,14 +221,6 @@ Existing issues outside the modules work, found while mapping phase 2 (`38-phase
 - **Needs:** only if it feels slow: a draw that checks a cancel flag between its steps, ending the thread only after a timeout.
 - **From:** the 2f code review, finding 7 (`reviews/phase-2f-code-review.md`), 2026-11-23.
 
-## Release
-
-### Release the npm package and the VS Code extension with data imports
-- **What:** phase 3a's last part (note 76, step 9: "the push"): publish `pathogen-lang` to npm and the VS Code extension, so the CLI's data imports (`--max-data-size`) and VS Code's (`pathogen.maxDataSize`, hover and completion for data) reach people who install them.
-- **Today:** the playground and the API are live with data files (pushed 2026-11-24 and 25). The published docs describe the CLI's and VS Code's data imports too (docs/data-import.md "In each tool", docs/cli.md "Data files"), but the released package and extension are from before 3a, so for anyone who installs them, those pages describe what they don't have yet (note 84, "Live but unfinished").
-- **Needs:** the CHANGELOG entry (step 9, for your approval); a version; `npm publish`; the `.vsix` built and installed in a clean VS Code, every advertised feature checked; your explicit go-ahead for each publish.
-- **From:** your answer, 2026-11-25: "we are not quite ready for #3 yet...let's add that to the backlog."
-
 ## Storage
 
 After the first release. Both come from note 50 and were moved here on 2026-11-21 (note 65).
@@ -253,3 +245,15 @@ After the first release. Both come from note 50 and were moved here on 2026-11-2
   - migrate dev's KV too: its dry run on 2026-11-17 counted 397 records to migrate.
 - **From:** note 50, "At shipping", step 6.
 - **Done, 2026-11-23** (note 71; 19ce8ec3): production checked first (228 records, all in today's shape; every stored file readable). The API reads `files` only and refuses an old record with a message, never writing over it; the migration script keeps its own reader. Dev's KV is converted locally with it, with backups in `tmp/kv-backups/files-dev-2026-11-23`.
+
+## Waiting a while
+
+### Release the npm package and the VS Code extension
+- **What:** publish `pathogen-lang` to npm and the VS Code extension, so what the CLI and VS Code gained since the last release reaches people who install them. That starts with phase 3a's data imports: the CLI's `--max-data-size`, and VS Code's `pathogen.maxDataSize` setting and its hover and completion for data. It grows with each phase that ships before the release, 3b included.
+- **Today:** the playground and the API are live with data files (pushed 2026-11-24 and 25). The published docs describe the CLI's and VS Code's data imports too (docs/data-import.md "In each tool", docs/cli.md "Data files"). The released package and extension are from before 3a, so for anyone who installs them, those pages describe things they don't have yet (note 84, "Live but unfinished"). The CHANGELOG's 2026-11-27 entry says so.
+- **Needs:**
+  - a version;
+  - `npm publish`;
+  - the `.vsix` built and installed in a clean VS Code, with every advertised feature checked;
+  - your explicit go-ahead for each publish.
+- **From:** your answer, 2026-11-25: "we are not quite ready for #3 yet...let's add that to the backlog." Then on 2026-11-27: "#2 is going to have to wait for awhile, so just put that one very deep in the backlog."
