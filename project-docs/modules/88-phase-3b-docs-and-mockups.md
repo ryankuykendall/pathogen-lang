@@ -48,6 +48,17 @@ The decisions it asked for are in note 87, "Settled in the content review".
 
 And your approval of the docs drafts.
 
+## New rules inside the drafts (each can go the other way)
+
+Approving the docs approves these too. They change what a program gets back, beyond the seven answers:
+- a row of empty cells, such as `,,,,`, is skipped, like a blank line;
+- empty, unnamed columns at the end (`name,x,y,,`) are dropped;
+- `""` and a cell of only spaces are `null` (d3 would give an empty string);
+- spaces around a cell are trimmed, but tabs aren't;
+- a space can't be the delimiter;
+- `skip` counts every line, blank and comment lines included;
+- a CSV no program imports is checked without hints; one read with two sets of hints is checked with each, and the underline names the import. That last one is build scope in the playground.
+
 ## Commit plan
 
 As 3a's (note 73): `tests/docs-examples.test.ts` parses every example, and the page's three `with { … }` examples don't parse until 3b's grammar change.

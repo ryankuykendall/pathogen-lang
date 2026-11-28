@@ -259,6 +259,10 @@ window.__mock = {
         view.highlightActiveLine(),
         pane._themeCompartment.of(pane._getThemeExtensions()),
         mode === 'csv-columns' ? this.csvColumns(dark) : this.csvTokens(language),
+        // Proposal A's header in bold too: the light theme's key colour is the text colour.
+        ...(mode === 'csv' && text.length > 0
+          ? [view.EditorView.decorations.of(view.Decoration.set([view.Decoration.line({ attributes: { style: 'font-weight:600' } }).range(0)]))]
+          : []),
         ...pane._errorHighlight.extension,
         view.EditorView.lineWrapping,
       ];

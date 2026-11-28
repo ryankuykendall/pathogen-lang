@@ -11,7 +11,7 @@
 
 | State | Shows |
 |---|---|
-| `1a-csv-cells` | `data/cities.csv` with the sheet icon in the tree and the tab. Highlighting proposal A: each cell coloured as Pathogen reads it; `0150` plain among the numbers |
+| `1a-csv-cells` | `data/cities.csv` with the sheet icon in the tree and the tab. Highlighting proposal A: the header bold, each cell coloured as Pathogen reads it; `0150` plain among the numbers |
 | `1b-csv-columns` | Proposal B: each column its own colour, the header bold |
 | `1c-hover` | Hover on `cities`: the rows and each column's type, then why `postcode` is text |
 | `1d-completion` | Completion after `city.`: the columns with their types, `capital` a `boolean` |
@@ -22,4 +22,4 @@
 | `4a-csv-error` | `77,000` in line 4 makes seven cells: the line marked, the error under the file with "imported from main.pathogen line 2", red dots |
 | `4b-wrong-delimiter-error` | `prices.csv`, `;`-separated with decimal commas, read with commas: the row error carries the hint, `decimal: ","` included |
 
-Two runs on 2026-11-28. The second followed the content review: Bergen moved north of Oslo, the dialog's `.csv` text changed, 1e changed file, and 4b was added. Each run made and deleted one "Norway cities" workspace in the dev KV.
+Three runs on 2026-11-28. The second followed the content review: Bergen moved north of Oslo, the dialog's `.csv` text changed, 1e changed file, and 4b was added. The third made proposal A's header bold: in the light theme the JSON key colour is the text colour, so the header didn't stand out. Each run made and deleted one "Norway cities" workspace in the dev KV.
