@@ -62,8 +62,10 @@ import parts from "./data/parts-copy.csv" with {
 };
 ```
 
+- **An object, not your array.** You wrote `columns: [...]`, and §15.2's sketch was a list of types. A list of types can't name the cells of a file with no header, which is the case you raised. An object holds each name with its type, in the file's order. If you'd rather keep a list, Frictionless's form is one: `columns: [{ name: "part", type: string }, …]`, longer to write.
 - **The type names** are decision 12's: lowercase `string`, `number`, `integer` (a number checked to be whole) and `boolean`. They mean a type only inside `columns`, so `let number = 3;` keeps working. `Color` and `Angle` come after: a bare `45` in an angle column needs a unit from somewhere, so they need their own rules.
 - **Matching** (question 2): with a header, each declared column is found by name, in any order. Without one, the columns are taken in order, and a row must have as many cells as `columns` names.
+- **A copy whose header names differ,** such as `Price (EUR)` or another language, with the columns in the same order: skip the header and name the cells yourself, with `with { header: false, skip: 1, columns: { … } }`. The drafts' `skip` rule already allows this.
 - **A cell that doesn't fit** is an error at the import, naming the file, the line and the column, as the ragged-row error does: `data/parts.csv line 47: N/A in count isn't a whole number.`
 - **An empty cell** is `null`, as in the drafts. A way to say a column can't be empty can come later.
 - **Hover and completion** read the declaration from the import itself, so they work before the file is uploaded or while it's broken.
@@ -159,7 +161,7 @@ So there's one main thing to take, and a per-format word doesn't earn its place.
    - **(b)** One word for every format: `import data as parts from "./data/parts.csv"`.
    - **(c)** A word per format, as you sketched.
 6. **Reuse.**
-   - **(a)** A `DataFormat` exported from a module and named after `with`, built right after inline `columns`. *Recommended.*
+   - **(a)** A `DataFormat` exported from a module and named after `with`, built in 3b as its second step, after inline `columns`. *Recommended.*
    - **(b)** Only (b) above (a module that exports the rows), for now.
    - **(c)** A schema file beside the data.
 7. **The value.** *Recommended:* a plain array of rows, as drafted. Or a table value, `{ rows, columns }`, which every use would then reach through `.rows`.
@@ -169,7 +171,7 @@ So there's one main thing to take, and a per-format word doesn't earn its place.
 - **The mockups stand.** Hover and completion may show a declared column differently from one read from the file, and a mockup for "has no column price" at the import comes with the docs revision.
 - **The docs drafts change.** `data-import.md`'s CSV section gets a "Declaring the columns" part, and the inference rules get shorter if question 4 goes (b). Then another content review, and your approval.
 - **Note 88's question 1** (the 15-digit rule) applies only to inference, so it stands only if question 4 is (a).
-- **3b grows:** the first type names in Pathogen, and the loader reading a format's module before the file.
+- **3b grows:** the first type names in Pathogen, then, as a second step, the loader reading a format's module before the file (question 6a).
 - **Nothing pushed.** The three local commits (e1ce09e6, 43eb929c and 08f1a6ec) stay as they are.
 
 After your answers: the docs revision, a mockup of the new import errors, the content review, then the build plan (note 90).
