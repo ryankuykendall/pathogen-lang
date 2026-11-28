@@ -168,6 +168,35 @@ const SETS: MockupSet[] = [
       { base: '2d-name-taken', caption: '2d · A name that’s taken', note: 'The tree’s own words, and Create is off. The same for a name that breaks the name rules, an extension that isn’t one of the four (<code>trips.txt</code>), and a workspace that already holds 20 files.' },
     ],
   },
+  {
+    dir: 'mockups-3b-csv-files',
+    stamp: '2026-11-28-09:39:12',
+    slug: '3b-csv-files-mockups-v1',
+    title: '3b: CSV and TSV files in a workspace',
+    lede: 'Phase 3b, mockups v1 (note 88), for your review with the drafted docs (<code>docs/data-import.md</code> “CSV and TSV”, <code>docs/workspace-files.md</code> “Data files”). The dev playground with the CSV parts put into the page. The tree, tabs, editor, error marks, error panel and New data file dialog are the real ones; the dev API can’t hold a <code>.csv</code> yet, so the CSV files, their icon and highlighting, and the hover, completion and underline text are added after the page loads. The stored <code>main.pathogen</code> holds the table inline, so the preview draws what the import would.',
+    figures: [
+      { base: '1a-csv-cells', caption: '1a · A CSV file: each cell as Pathogen reads it', note: 'The sheet icon for <code>.csv</code> in the tree and the tab (question 1). Highlighting, proposal A (question 2): the header in the JSON key colour; numbers, <code>true</code>/<code>false</code> and quoted text in their JSON colours; anything read as text plain. So <code>0150</code>, which keeps the postcode column as text, stands out from the numbers.' },
+      { base: '1b-csv-columns', caption: '1b · Proposal B: each column its own colour', note: 'The header bold, and each column in one colour, cycling through six. Easier to follow a column across a wide file; says nothing about types.' },
+      { base: '1c-hover', caption: '1c · Hover on the imported name', note: '“4 rows: name (string), x (number), …, capital (boolean), postcode (string)”, then why postcode is text: “kept as text because line 2 holds 0150, which starts with a zero”.' },
+      { base: '1d-completion', caption: '1d · Completion after city.', note: 'The columns, each with its type: <code>boolean</code> is the word hover and completion use from 3b on, JSON included (answer 6).' },
+      { base: '1e-wrong-delimiter', caption: '1e · A semicolon file read with commas', note: '<code>parts.csv</code> has no commas, so it reads as one column named <code>part;count;size</code>. The underline on <code>count</code> says what to add. In the playground the underline’s message shows as the browser’s own tooltip; it’s drawn here as the editor’s hover so the screenshot holds it.' },
+      { base: '2a-extension-list', caption: '2a · New data file…: the list', note: 'The real dialog, with <code>.csv</code> (“CSV: a table from a spreadsheet”) and <code>.tsv</code> (“TSV: a table with tabs between cells”) after the JSON formats (question 3).' },
+      { base: '2b-csv-chosen', caption: '2b · .csv chosen', note: '“Adds data/stations.csv”. Typing <code>stations.csv</code> chooses <code>.csv</code> too.' },
+      { base: '2c-new-csv-empty', caption: '2c · The new file', note: 'It starts empty (question 4): an empty file is an empty array, so nothing is underlined until you type.' },
+      { base: '4a-csv-error', caption: '4a · A row with a cell too many', note: '<code>77,000</code> typed in line 4 makes seven cells. The editor marks the line; the error sits under <code>data/cities.csv</code> with “imported from main.pathogen line 2”; red dots on the file and its program.' },
+      { base: '4b-wrong-delimiter-error', caption: '4b · A semicolon file with commas in its numbers', note: 'Read with commas, <code>bolt;0,25;1,5</code> is three cells under a one-column header, so the row error carries the hint, with <code>decimal: ","</code> because the numbers hold commas (review finding: the hint must ride on this error, not only on the underline).' },
+    ],
+    after: `
+  <section class="questions">
+    <h2>Questions for you (note 88)</h2>
+    <ol>
+      <li><b>The icon</b> (1a): a sheet with a header row and three columns, for <code>.csv</code> and <code>.tsv</code>. <i>Recommended: as shown.</i></li>
+      <li><b>CSV highlighting:</b> (A) each cell coloured as Pathogen reads it (1a), <i>recommended</i>, since a cell that keeps a column as text stands out; or (B) each column its own colour (1b).</li>
+      <li><b>The dialog’s list</b> (2a): <code>.csv</code> and <code>.tsv</code> at the end, with the text shown. <i>Recommended: as shown.</i></li>
+      <li><b>A new <code>.csv</code> or <code>.tsv</code></b> starts empty (2c). <i>Recommended.</i> Or with a header line, such as <code>name,x,y</code>.</li>
+    </ol>
+  </section>`,
+  },
 ];
 
 const STYLE = `

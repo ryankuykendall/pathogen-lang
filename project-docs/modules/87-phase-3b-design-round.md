@@ -140,3 +140,46 @@ These are what the docs page and the tests will pin. The open choices among them
    - the memory a 50 MB CSV takes as row objects (each row repeats its keys, so it may cost more than 3a's JSON);
    - the typing cost of inference and hover over 500,000 rows;
    - the semantics audit, since `with` changes the grammar.
+
+## Answered 2026-11-28
+
+"All recommended." So:
+
+1. **No `type` hint in 3b.** A file is read by its extension.
+2. **Inference only.** Keeping a number column as text waits for 3c's `columnTypes`; no `types: "strings"` switch.
+3. **Spaces are trimmed** around an unquoted cell and a header name. A quoted cell keeps its spaces.
+4. **Booleans in any letter case:** `true`, `TRUE`, `True`, and the same for `false`.
+5. **Only an empty cell is `null`.** `NA`, `N/A`, `null` and `-` are text.
+6. **`boolean` everywhere** in hover and completion, 3a's JSON included, in place of `true/false`.
+7. **`deploy-api.yml` watches the three `src/` paths** the API bundles. 3b's push still goes API first, with your go-ahead.
+
+Next: the docs drafts and their content review, then the mockups (note 88).
+
+## Settled while drafting the docs (2026-11-28, for your review in note 88)
+
+One change to a rule above, and five details the rules left open:
+
+- **Changed: the 15-digit rule is for whole numbers only.** As written above, it would keep `0.30000000000000004` as text (17 significant digits). That's what Python and pandas write for many computed floats, and a long GPS coordinate can hit it too, so whole columns of measurements would turn to strings. A decimal that loses its 17th digit is still the number it was meant to be. A whole number that loses digits is a different ID. So the rule is now: **a whole number of more than 15 digits** (no `.`, no exponent) keeps its column as text.
+- **A space can't be the delimiter.** Spaces around cells are trimmed (answer 3), and a space-separated file usually lines its columns up with several spaces, which would read as empty cells. Neither can a double quote or a line break. `comment` can't be the delimiter.
+- **`skip` counts every line,** blank ones and comment lines included, since that's what you count by eye.
+- **"line N" in a message is the line in the file,** as the editor numbers it, even when a quoted cell spans lines (a ragged row names the line it starts on).
+- **Text after a closing quote is an error:** `"Hello," she said` in a cell. It names the line and column, and says to quote the whole cell and double the quotes inside.
+- **A CSV file open in the playground is checked with its importers' hints,** so a semicolon file imported `with { delimiter: ";" }` isn't underlined as ragged rows.
+
+## Settled in the content review (2026-11-28, `reviews/phase-3b-docs-review.md`)
+
+The review asked for these decisions. Each follows from your answers or from what spreadsheets write:
+
+- **Spaces outside quotes are dropped,** as for any cell: `Oslo, "Oslo, Norway"` is two cells, and `"Oslo" ,60` isn't "text after a closing quote". Only spaces: tabs are kept.
+- **`""` and a cell of only spaces are empty,** so `null`.
+- **A row of empty cells (`,,,,`) is skipped,** like a blank line, and **columns at the end with no name and no cells are dropped** (`name,x,y,,`). Excel writes both for rows and columns that were once formatted.
+- **The wrong-delimiter hint rides on the ragged-row error,** not only on the "has no column" underline, when the header is one cell holding `;`, a tab or `|`. It names `decimal: ","` when the cells hold comma decimals, and tells a tab-separated `.csv` to become `.tsv`. A semicolon file with decimal commas fails as ragged rows before any column is read, so the underline alone would never show.
+- **A CSV no program imports is checked without hints;** with two imports' hints, with each.
+- **Messages that say what to do:**
+  - an unclosed quote;
+  - two columns with one name;
+  - each delimiter that can't be one;
+  - a spreadsheet's or a `.txt` file's extension;
+  - a TSV that isn't UTF-8;
+  - `A JSON file takes no hints. Remove with { … } from this import.`
+- **The memory gate decides CSV's size figure,** and whether CSV keeps the 50 MB limit: a short CSV row is about 23 bytes, so 50 MB is 2 to 3 million rows, each an object with its keys.
