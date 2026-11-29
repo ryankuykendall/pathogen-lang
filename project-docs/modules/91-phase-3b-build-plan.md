@@ -50,7 +50,7 @@
    `readDataText` (`load-modules.ts:263-280`) picks the reader by format. Every message is in `src/module-messages.ts`, word for word as the docs give it, and pinned in tests.
 7. **The four types are a value kind of their own.** An enum is a plain object (`evaluator/index.ts:1622-1626`), and `type: Number` must be told apart from `{ name: "Number" }`.
    - A tagged column-type value, which `log(Integer)` prints as `Integer`.
-   - A new `BuiltinKind` in `src/builtin-names.ts`, whose `WHAT_IT_IS` reads "a column type", since "namespace" is wrong for them. Declaring one gets `Cannot use Number as a name — it is a column type`.
+   - A new `BuiltinKind` in `src/builtin-names.ts`, whose `WHAT_IT_IS` reads "a column type", since "namespace" is wrong for them. Declaring one gets the built-in-name message (docs/syntax.md "Built-in names") with that kind: `Cannot use Number as a name — it is a column type. Use another name`.
    - Declared in `src/pathogen-api.ts` for hover and completion (`npm run generate:completions`).
    - The CHANGELOG names all four.
 8. **Log lines come from the loader.** Its result gains notes (file, line, text). The compile merges them into `logs` as ordinary entries, never warnings, so `--strict` doesn't fail on them. The CLI prints them with `--print-logs`; the playground's console shows them; VS Code shows none (backlog: "Logs in VS Code").
@@ -65,7 +65,7 @@
 13. **Gates that could send an approved doc or plan back to you:**
     - **Memory:** 50 MB of CSV as Pathogen values in Node, and 5 MB in the playground's worker. A short CSV row is about 23 bytes, so 50 MB is 2 to 3 million row objects. If that crashes below Node's default heap, CSV's limit and advice come back to you. The measurement also gives `docs/cli.md` its CSV row count.
     - **Typing:** a program importing a 500,000-row CSV stays responsive. Parsed data is cached by text and hints. Editing the CSV itself re-reads it once for each set of hints, so that cost is measured against a control, and moved off the main thread if it's over budget.
-    - **The semantics audit:** with the clause and the four names, every one-file program in the repository and the production export behaves the same (0 changed).
+    - **The semantics audit:** with the clause and the four names, every one-file program in the repository and the production export behaves the same (0 changed). It uses today's read-only export (`tmp/kv-sources/prod`, taken for the name scan with your go-ahead), which stays there until 3b ships and is then deleted. A fresh export would need your go-ahead again.
 
 ## The steps
 
