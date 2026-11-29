@@ -175,3 +175,84 @@ So there's one main thing to take, and a per-format word doesn't earn its place.
 - **Nothing pushed.** The three local commits (e1ce09e6, 43eb929c and 08f1a6ec) stay as they are.
 
 After your answers: the docs revision, a mockup of the new import errors, the content review, then the build plan (note 90).
+
+## Answered 2026-11-29
+
+You pointed out that a list keeps the order and the names together:
+
+```
+import cities from './data/cities.csv' with {
+  columns: [
+    {key: 'city', type: string},
+    {key: 'population', type: integer},
+    ...
+  ]
+};
+```
+
+You're right. My reply overstated it: a list of bare types can't name the columns, but a list of `{ key, type }` can, and §1 above had offered one.
+
+1. **Declared columns in 3b, in your list form:** `columns: [{ key, type }, …]`, with `key` as you wrote it.
+2. **One form for this release, yours.** You'd include several forms if they'd draw more users. I'd ship one: each form is another thing to document, complete, format and give errors for, and the list does everything the object form does. A shorthand can be added later without breaking a program; once shipped, it can't be taken away (decision 32's reasoning). The list also has room per column, such as a `header` to rename `Population (2020)`, later.
+
+   **Matching, as I'll draft it:** with a header, each `key` is found in the header by name, in any order. With `header: false`, the list is the file's order, and every row must have as many cells as the list.
+3. **A column in the file but not declared:** you lean "error". Open, question B below.
+4. **No `columns`:** types are read from the cells, as drafted, and a note lists the types it read, by position. Its shape is question C.
+5. **`import parts from "./data/parts.csv"`**, as JSON's today.
+6. **A format is an object literal, exported as a `const` from a module and named after `with`.** No `DataFormat` yet, and no schema file. The object is written out, with no computed values, the same rule as `with { … }`.
+7. **A plain array of rows.**
+
+Note 88's question 1 (the 15-digit rule) stays live, since answer 4 keeps inference.
+
+### Imports first, and the limit underneath it
+
+- **"Imports come first" is decision 32** (note 12, approved 2026-11-03), and the compiler enforces it today: `import must come before the file's other statements, @font and define included. Only comments and the module; line may come before it.` It was chosen because it can be loosened later without breaking a program. So you're right that it isn't the real limit.
+- **How a compile runs today** (`src/host/load-modules.ts`, `resolveModules`):
+  1. your file is parsed;
+  2. every file it imports, directly or through modules, is read: modules are parsed, and data files are read into values, before any code runs;
+  3. the modules run, each after the files it imports;
+  4. your file runs.
+- **The limit underneath** is that the hints are read in step 2, from the program's text, before anything runs. The editors work the same way: hover, completion and the "has no column" underline read the imports and the data without running your program.
+- **A format in a module** is read from that module's syntax tree in step 2. It isn't dynamic: the module only holds it. A computed format would still work in the compiler, since modules run before your file, but hover and completion would then have to run the module. That's why the object is written out.
+- **A format in the same file, written out** (`const partsFormat = { … };` above the import), needs no partial build. The loader reads it from the syntax tree, as it reads `with { … }`. Only decision 32 is in the way, and it could be loosened to allow such a `const` before the imports.
+- **A computed format in the same file** (`const partsFormat = { columns: names.map … };`) is the case that would need a staged build. Part of your file would have to run before its own imports are read, while the rest of it needs them. Nothing planned needs that.
+
+### New: how a type is written (question A)
+
+Answers 1 and 6 meet at one point. `type: string` works only where Pathogen knows it's reading a type. Inside `with { … }` the grammar can know that. In a module, `export const partsFormat = { … };` is an ordinary value that runs, and today that fails:
+
+```
+Error: formats.pathogen line 5, col 26: Undefined variable: string
+```
+
+So a type has to be written as a real value, the same way in both places. Bare names inside `with { }` with strings in a module would be two spellings for one thing.
+- **(a) Strings:** `{ key: 'population', type: 'integer' }`. *Recommended.*
+  - Works in both places today, and Frictionless writes types this way.
+  - The editor completes and checks them inside `with { }`, and checks a module's object at the import, pointing to the module's line.
+  - It takes "Pathogen's first type names", 3b's biggest grammar cost, out of 3b.
+  - It reverses decision 12 for formats only: bare type names stay free for type annotations later.
+- **(b) PascalCase built-in values:** `type: Integer`, with `String`, `Number`, `Integer` and `Boolean`.
+  - Completed and checked everywhere, as values.
+  - These are four new built-in names. No program in the repository declares any of them (1,506 checked, with the built-in-name rule's own check). Stored workspaces need a read-only production scan, with your go-ahead.
+  - Decision 12 kept PascalCase for structured types (`Color`, `Angle`).
+- **(c) Lowercase built-in values:** `type: integer`, as you wrote it. This is (b) with your spelling, but under decision 18 a declaration such as `let number = 3;` would become an error. `number` is a likely name in programs outside the repository.
+
+### Still open
+
+- **A. How a type is written:** (a) strings, *recommended*; (b) PascalCase values; (c) lowercase values.
+- **B. A column in the file that isn't declared.** You lean "error". The case for "left out" comes from your own concern, copies that change:
+  - with "error", a new export that gains a column the program never reads stops compiling, though nothing it uses changed;
+  - with "left out", it keeps working, and every check that matters still fails at the import: a declared column that's missing, a cell that doesn't fit, a row without a header that has the wrong number of cells.
+
+  The note (C) would list what was left out. If you still prefer an error, I'll draft that.
+- **C. The note for types read from the cells.** *Recommended:* a log entry, not a warning, because `--strict` turns warnings into a failed compile, and every import without `columns` would fail.
+  - It's labelled with the file, as a module's logs are.
+  - It shows wherever `log()` output shows: in the CLI with `--print-logs` and in `--json`'s logs, and in the playground's log panel.
+  - It's written as the declaration, in your form and in the file's order, so you can paste it:
+
+  ```
+  [data/cities.csv] Column types were read from the cells. To fix them, add:
+  columns: [{ key: 'name', type: 'string' }, { key: 'x', type: 'number' }, { key: 'y', type: 'number' }, { key: 'population', type: 'number' }, { key: 'capital', type: 'boolean' }]
+  ```
+
+After A to C: the docs revision, mockups of the new import errors and the note, the content review, your approval, then the build plan (note 90).
