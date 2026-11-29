@@ -72,6 +72,10 @@ Approving the docs approves these too:
   - Without `delimiter`, it reads a `.csv` with commas and a `.tsv` with tabs.
   - When an import uses a format, an error's advice names the format and its module.
 
+## A gap found while checking
+
+**VS Code shows no `log()` output.** Neither the extension nor the language server displays a program's logs, so the two new log lines reach the playground's console and the CLI (`--print-logs`) only. The page now says so. In VS Code, hover gives the same types and the columns left out, and completion after `columns:` writes the declaration, so the information is there. The gap predates 3b. `docs/debug.md`'s opening says logs "work the same way in the CLI, the playground, and VS Code", which isn't true today. That's for the build plan to weigh: show logs in VS Code, or correct `debug.md`.
+
 ## Commit plan
 
 As in round 1:
