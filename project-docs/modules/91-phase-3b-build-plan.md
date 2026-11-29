@@ -99,6 +99,22 @@ What the longer wait does and doesn't do, and so what the gate still measures:
 - **The sizes.** The playground holds 5 MB a data file, about 200,000 short rows. 500,000 rows is a CLI and VS Code size, and there the editors' work runs in the language server's own process, so typing doesn't stall; what's measured there is how late the underlines come.
 - **Typing in the program that imports the file** never re-reads it: its rows are cached by text and hints. The gate checks that the cache holds.
 
+### Replaced the same day: the check moves off the editor's thread, and the wait follows the file
+
+"Per the 4x recommendation...that more of an idea than a requirement...it there is a better opportunity that we should pursue that improve the user experience, we should move forward with that."
+
+A flat 600 ms makes a small CSV, the common case, four times slower to answer than today, and still stalls the editor at every pause on a large one. Two changes serve both better:
+
+1. **The data check runs in the playground's compile worker, from the start,** not as a fallback after measuring. The editor sends the text and its importers' sets of hints; the worker reads the file with each set and sends back the mistakes. A result that arrives after a newer edit is dropped. The main thread never parses a data file, so typing never stalls, whatever the size. JSON's check moves with it, so there's one path for both.
+2. **The wait after a data edit follows the file's last read:** at least 150 ms, today's pace, so a small file answers as fast as now; for a file whose last read took longer, about twice that time, up to a second. Large files then don't queue reads they'd throw away. The redraw after a data edit waits the same way, by the last redraw's time.
+
+The typing gate then checks three things on the largest file the playground holds:
+- the editor's main thread stays free while you type;
+- how soon after a pause the underline appears;
+- no stale result is ever shown.
+
+These are step 6's first changes.
+
 ## Next
 
 Step 0, then step 1, tests first.
