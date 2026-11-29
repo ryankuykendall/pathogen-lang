@@ -197,6 +197,33 @@ const SETS: MockupSet[] = [
     </ol>
   </section>`,
   },
+  {
+    dir: 'mockups-3b-declared-columns',
+    stamp: '2026-11-29-12:14:00',
+    slug: '3b-declared-columns-mockups-v2',
+    title: '3b: declared columns, the log lines, and a format in a module',
+    lede: 'Phase 3b, mockups v2 (notes 89 and 90), for your review with the revised <code>docs/data-import.md</code> (“Declaring the columns”, “How cells are read”, “A format in a module”, “In the editor”, “Errors”). Built as v1 was: the dev playground, with the tree, tabs, editor, error marks, error panel and console real, and the CSV files, the format module, the hover and completion text and the log lines put into the page. The CSV highlighting is v1’s proposal A.',
+    figures: [
+      { base: '5a-declared-hover', caption: '5a · Declared columns: hover on the name', note: 'Each column’s type as declared (<code>population (Integer)</code>), then the column the file has but <code>columns</code> doesn’t list: <code>postcode</code>, left out of the rows.' },
+      { base: '5b-columns-completion', caption: '5b · Completion after columns:', note: 'One item: the whole list, as read from the file, ready to edit. Choosing it writes all six columns with the types the cells gave.' },
+      { base: '5c-type-completion', caption: '5c · Completion after type:', note: 'The four types, each with what it reads: <code>String</code> text as written, <code>Number</code> a number, <code>Integer</code> a whole number, <code>Boolean</code> true or false.' },
+      { base: '5d-missing-column', caption: '5d · A new copy that renames a column', note: 'The header writes <code>Population</code>, and the key is <code>population</code>: the letter case must match, so the import stops at line 1, with the near match and both fixes. The mark sits on the near match.' },
+      { base: '5e-bad-cell', caption: '5e · A cell that doesn’t fit its type', note: '<code>N/A</code> in the <code>Integer</code> column: the import stops at that cell, not later where the program uses it.' },
+      { base: '5f-log-types-read', caption: '5f · No columns: the console logs the types it read', note: 'A log line, not a warning (so <code>--strict</code> doesn’t fail on it), written as the declaration to paste after the path. The CLI prints the same with <code>--print-logs</code>: <code>[line 2] data/cities.csv: …</code>' },
+      { base: '5g-log-left-out', caption: '5g · Declared columns: the console names what was left out', note: '<code>postcode</code> isn’t in <code>columns</code>, so the rows leave it out, and the log says so.' },
+      { base: '5h-format-mistake', caption: '5h · A format kept in a module, with a misspelled hint', note: 'The mistake is marked at its line in <code>formats.pathogen</code>, and listed under it in the panel with the import that brought the module in. Compiled alone, the module has no error: a format is checked where an import uses it.' },
+      { base: '6a-read-hover', caption: '6a · Types read from the cells: hover', note: 'v1’s 1c, with the types named as you’d declare them (<code>Number</code>, <code>String</code>, <code>Boolean</code>): question 1.' },
+      { base: '6b-read-completion', caption: '6b · Completion after city.', note: 'v1’s 1d, with the same type names. JSON keys keep <code>number</code>, <code>string</code>, <code>boolean</code> (question 1).' },
+    ],
+    after: `
+  <section class="questions">
+    <h2>Questions for you (note 90)</h2>
+    <ol>
+      <li><b>How hover and completion name a CSV column’s type</b> (6a, 6b): as you’d declare it, <code>Number</code>, while JSON keys keep <code>number</code>, <code>string</code>, <code>boolean</code>. <i>Recommended.</i> Or JSON follows to <code>Number</code> too, or everything stays lowercase.</li>
+      <li><b>Your approval of the revised docs</b>, with the rules note 90 lists.</li>
+    </ol>
+  </section>`,
+  },
 ];
 
 const STYLE = `
