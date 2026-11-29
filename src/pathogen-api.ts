@@ -700,6 +700,28 @@ export declare const ctx: PathContext;
 /** viewbox — Read-only viewBox set by define ViewBox(...) @boost 14 @kind variable */
 export declare const viewbox: PathogenViewBox;
 
+// The column types a CSV import declares (docs/data-import.md "Declaring the
+// columns"; src/data/column-types.ts): `{ key: "population", type: Integer }`.
+// In this file they shadow TypeScript's own String, Number and Boolean values
+// (not its types): write no `Number(…)` call below them.
+
+/** A column type: String, Number, Integer or Boolean, for a CSV import's columns */
+export interface ColumnType {
+  readonly __columnType: true;
+}
+
+/** String — a column type: each cell is its text, as written (a CSV import's columns) @boost 2 @kind variable */
+export declare const String: ColumnType;
+
+/** Number — a column type: each cell is a number (a CSV import's columns) @boost 2 @kind variable */
+export declare const Number: ColumnType;
+
+/** Integer — a column type: each cell is a whole number (a CSV import's columns) @boost 2 @kind variable */
+export declare const Integer: ColumnType;
+
+/** Boolean — a column type: each cell is true or false (a CSV import's columns) @boost 2 @kind variable */
+export declare const Boolean: ColumnType;
+
 // =============================================================================
 // Type Interfaces — extracted by generation script for member completions
 // =============================================================================

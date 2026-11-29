@@ -13,11 +13,12 @@
  * language services (diagnostics, the rename quick fix, scope analysis,
  * semantic tokens, code actions).
  */
+import { COLUMN_TYPES } from './data/column-types';
 import { BUILTIN_ENUMS } from './evaluator/builtin-enums';
 import { EVALUATOR_CONSTRUCTORS, STATEMENT_BUILTINS } from './evaluator/constructor-registry';
 import { contextAwareFunctions, stdlib } from './stdlib';
 
-export type BuiltinKind = 'function' | 'constructor' | 'enum' | 'namespace' | 'context' | 'viewbox';
+export type BuiltinKind = 'function' | 'constructor' | 'enum' | 'namespace' | 'columnType' | 'context' | 'viewbox';
 
 /**
  * Namespaces the evaluator resolves by name, with the value type each one
@@ -53,6 +54,7 @@ function buildTable(): ReadonlyMap<string, BuiltinKind> {
   for (const name of EVALUATOR_CONSTRUCTORS) table.set(name, 'constructor');
   table.set('Color', 'constructor');
   table.set('Marker', 'constructor');
+  for (const name of COLUMN_TYPES) table.set(name, 'columnType');
   table.set('ctx', 'context');
   table.set('viewbox', 'viewbox');
   return table;
@@ -66,6 +68,8 @@ const WHAT_IT_IS: Record<BuiltinKind, string> = {
   constructor: 'it is a built-in constructor',
   enum: 'it is a built-in enum',
   namespace: 'it is a built-in namespace',
+  // Starts "a built-in", so BUILTIN_NAME_ERROR_RE (the rename quick fix) matches it unchanged.
+  columnType: 'it is a built-in column type',
   context: 'it is the drawing context',
   viewbox: "it is the program's viewBox",
 };

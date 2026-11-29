@@ -8,6 +8,7 @@
 
 import type { OKLCH } from '../color';
 import type { PathContext, Point, TransformState } from './context';
+import type { ColumnTypeName } from '../data/column-types';
 import type { SourceLocation, Statement } from '../parser/ast';
 
 // Re-export imported types that are part of the public API
@@ -67,11 +68,24 @@ export type Value =
   | TextBlockValue
   | ProjectedTextValue
   | ViewBoxStructValue
-  | ModuleNamespaceValue;
+  | ModuleNamespaceValue
+  | ColumnTypeValue;
 
 // ---------------------------------------------------------------------------
 // Core value interfaces
 // ---------------------------------------------------------------------------
+
+/**
+ * A column type: `String`, `Number`, `Integer` or `Boolean`, what a CSV
+ * import's `columns` declares (docs/data-import.md "Declaring the columns";
+ * src/data/column-types.ts). Its own kind, not an enum's object, so `type:
+ * Number` can be told from `{ name: "Number" }`. Printed by its name; two are
+ * equal when their names are.
+ */
+export interface ColumnTypeValue {
+  type: 'ColumnTypeValue';
+  name: ColumnTypeName;
+}
 
 /**
  * Represents a boolean value (semantic subtype of number: true=1, false=0)

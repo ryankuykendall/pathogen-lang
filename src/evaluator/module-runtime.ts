@@ -257,6 +257,8 @@ const NOT_FIXED = new Set([
   'ColorValue',
   'PathBlockValue',
   'StyleBlockValue',
+  // String, Number, Integer, Boolean: only a name (src/data/column-types.ts).
+  'ColumnTypeValue',
 ]);
 
 /** The types heldValues looks inside. */

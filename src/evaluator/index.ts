@@ -5,6 +5,7 @@ import { contextAwareFunctions, stdlib } from '../stdlib';
 import { STATEMENT_BUILTINS } from './constructor-registry';
 import { RESERVED_UNIT_NAMES, reservedNameBindingError, reservedNameReferenceError } from './reserved-names';
 import { BUILTIN_NAMES, builtinNameError, builtinNamespaceType } from '../builtin-names';
+import { isColumnTypeName } from '../data/column-types';
 import { singularOf, suggestedDataName } from '../data/data-files';
 import {
   assignImportedError,
@@ -69,7 +70,7 @@ import { getStructDescriptor } from './struct-properties';
 
 export { BUILTIN_ENUMS };
 import { angle, angleMethod, callStdlibPreservingAngles, formatAngleForDisplay, isAngleValue, radiansToDegreesSnapped } from './angle';
-import { isBooleanValue, isTruthy, toNumber, valuesEqual } from './value-semantics';
+import { isBooleanValue, isColumnTypeValue, isTruthy, toNumber, valuesEqual } from './value-semantics';
 import { selectSwitchArm, selectSwitchClause, type MatchHost } from './switch-match';
 import { planRange, RANGE_MESSAGES, rangeValues } from './range-loop';
 import type { RangeKind, RangePlan } from './range-loop';
@@ -1591,6 +1592,10 @@ function builtinValue(scope: Scope, name: string, line?: number, column?: number
   if (namespaceType) {
     return { type: namespaceType } as ObjectNamespace | ColorNamespace | PathBlockNamespace | FontNamespace | CapNamespace | MarkerNamespace;
   }
+  // The column types, for a CSV import's `columns` (docs/data-import.md
+  // "Declaring the columns"): values, so a format exported from a module
+  // can hold one (src/data/column-types.ts).
+  if (isColumnTypeName(name)) return { type: 'ColumnTypeValue', name };
   // Ambient viewbox global — fresh copy per read so the struct is read-only
   // and evalState's `loc` never leaks into user code.
   // It follows the call, like `ctx` (docs/modules.md, decision 28): the
@@ -7385,6 +7390,8 @@ function formatValueForDisplay(val: Value): string {
   }
   // `import * as kit …`: shown as the file it stands for (docs/modules.md).
   if (isModuleNamespace(val)) return `module ${val.label}`;
+  // A column type prints as it's written: `log(Integer)` → Integer.
+  if (isColumnTypeValue(val)) return val.name;
   if (isPathBlockValue(val)) {
     // Show the first few commands so a logged block is recognizable.
     const preview = commandsToRelativeD(val.commands.slice(0, 6), { bridgeOriginGap: true });
@@ -8144,6 +8151,11 @@ function evaluateMemberExpression(expr: MemberExpression, scope: Scope): Value {
     throw new Error(`Property '${expr.property}' does not exist on string`);
   }
 
+  // A column type is only its name (docs/data-import.md "Declaring the columns").
+  if (isColumnTypeValue(obj)) {
+    throw new Error(`Property '${expr.property}' does not exist on ${obj.name}: a column type has no properties`);
+  }
+
   throw new Error(`Cannot access property '${expr.property}' on non-object value`);
 }
 
@@ -8257,6 +8269,8 @@ function evaluateStatementBuiltin(call: FunctionCall, scope: Scope): void {
       } else if (isTextBlockValue(value)) {
         stringValue = formatValueForDisplay(value);
       } else if (isProjectedTextValue(value)) {
+        stringValue = formatValueForDisplay(value);
+      } else if (isColumnTypeValue(value)) {
         stringValue = formatValueForDisplay(value);
       } else if (typeof value === 'object' && value !== null && 'type' in value) {
         const typed = value as { type: string; value?: unknown };
