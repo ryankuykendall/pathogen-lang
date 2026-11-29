@@ -72,6 +72,15 @@ Approving the docs approves these too:
   - Without `delimiter`, it reads a `.csv` with commas and a `.tsv` with tabs.
   - When an import uses a format, an error's advice names the format and its module.
 
+## Answered 2026-11-29
+
+"1. JSON switches to Number too; Docs are approved; Yes go ahead and do the scan; Per VSCode and logging...can we add something to the backlog that reminds us to address this issue at a later point?"
+
+1. **(b): hover and completion name a number, a string and `true`/`false` as `Number`, `String` and `Boolean`, in JSON files and CSV files alike.** `array`, `object` and `null` stay as they are. This replaces note 87 answer 6's `boolean`. `docs/data-import.md` "In the editor" says so.
+2. **The docs are approved,** with the rules listed below and note 88's UI recommendations: the sheet icon, highlighting A, the dialog's text, and a new file starts empty. They're committed with 3b's grammar change.
+3. **The production scan ran** (read-only, `scripts/export-workspace-sources.ts --env prod`): 206 workspaces, 20 approvals and 6 queue entries. Across 1,741 programs, the repository's and production's, none declares `String`, `Number`, `Integer` or `Boolean`, nor their lowercase forms (`scripts/check-builtin-collisions.ts`). The four names are clear to add. The CHANGELOG will name them.
+4. **The VS Code logging gap is on the backlog:** `backlog.md`, Editor, "Logs in VS Code".
+
 ## A gap found while checking
 
 **VS Code shows no `log()` output.** Neither the extension nor the language server displays a program's logs, so the two new log lines reach the playground's console and the CLI (`--print-logs`) only. The page now says so. In VS Code, hover gives the same types and the columns left out, and completion after `columns:` writes the declaration, so the information is there. The gap predates 3b. `docs/debug.md`'s opening says logs "work the same way in the CLI, the playground, and VS Code", which isn't true today. That's for the build plan to weigh: show logs in VS Code, or correct `debug.md`.

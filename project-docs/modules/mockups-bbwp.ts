@@ -213,14 +213,14 @@ const SETS: MockupSet[] = [
       { base: '5g-log-left-out', caption: '5g · Declared columns: the console names what was left out', note: '<code>postcode</code> isn’t in <code>columns</code>, so the rows leave it out, and the log says so.' },
       { base: '5h-format-mistake', caption: '5h · A format kept in a module, with a misspelled hint', note: 'The mistake is marked at its line in <code>formats.pathogen</code>, and listed under it in the panel with the import that brought the module in. Compiled alone, the module has no error: a format is checked where an import uses it. This file has no <code>// formats.pathogen</code> label line, so the hint is on line 4 here and on line 5 in the docs’ example.' },
       { base: '6a-read-hover', caption: '6a · Types read from the cells: hover', note: 'v1’s 1c, with the types named as you’d declare them (<code>Number</code>, <code>String</code>, <code>Boolean</code>): question 1.' },
-      { base: '6b-read-completion', caption: '6b · Completion after city.', note: 'v1’s 1d, with the same type names. JSON keys keep <code>number</code>, <code>string</code>, <code>boolean</code> (question 1).' },
+      { base: '6b-read-completion', caption: '6b · Completion after city.', note: 'v1’s 1d, with the same type names. JSON keys get them too (answer 1).' },
     ],
     after: `
   <section class="questions">
-    <h2>Questions for you (note 90)</h2>
+    <h2>Answered 2026-11-29 (note 90)</h2>
     <ol>
-      <li><b>How hover and completion name a CSV column’s type</b> (6a, 6b): as you’d declare it, <code>Number</code>, while JSON keys keep <code>number</code>, <code>string</code>, <code>boolean</code>. <i>Recommended.</i> Or JSON follows to <code>Number</code> too, or everything stays lowercase.</li>
-      <li><b>Your approval of the revised docs</b>, with the rules note 90 lists.</li>
+      <li><b>How hover and completion name a type</b> (6a, 6b): <code>Number</code>, <code>String</code>, <code>Boolean</code>, in JSON files and CSV files alike.</li>
+      <li><b>The revised docs:</b> approved, with the rules note 90 lists and note 88’s UI recommendations.</li>
     </ol>
   </section>`,
   },

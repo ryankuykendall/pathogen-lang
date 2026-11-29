@@ -28,6 +28,14 @@ Deferred work from the modules, data and files effort. Each entry says what it i
 - **Needs:** a design first. Some shapes: a share link to a read-only copy, served by the API with its files; or a fork link like the detail page's "Open as new workspace", for workspaces that aren't published.
 - **From:** your answer on 2026-11-09 (note 52): "let's drop copy URL from the menu. We should probably come up with a more robust sharing solution, but we can save that experience for another time."
 
+### Logs in VS Code
+- **What:** VS Code shows a program's `log()` output, and the log lines Pathogen writes itself, as the playground's console and the CLI's `--print-logs` do. From 3b those include the types read from a CSV file's cells (as a declaration to paste) and the columns a declaration leaves out.
+- **Today:** neither the extension nor the language server shows logs anywhere: there's no output channel, and the preview has no console (checked 2026-11-29). `docs/debug.md`'s opening says `log()` works "the same way in the CLI, the playground, and VS Code", which isn't true. 3b's `docs/data-import.md` draft says VS Code doesn't show log output, and that hover there gives the same types and completion writes the declaration.
+- **Needs:**
+  - a place to show them: an output channel, or a console under the preview, each line linking to its file and line;
+  - `docs/debug.md`'s opening corrected, now or when this is built.
+- **From:** found while checking 3b's log lines (note 90, "A gap found while checking"). Put on the backlog by you on 2026-11-29: "Per VSCode and logging...can we add something to the backlog that reminds us to address this issue at a later point?"
+
 ## Playground
 
 ### The playground's code kept across a deploy
