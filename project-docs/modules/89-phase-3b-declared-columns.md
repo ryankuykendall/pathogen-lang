@@ -256,3 +256,11 @@ So a type has to be written as a real value, the same way in both places. Bare n
   ```
 
 After A to C: the docs revision, mockups of the new import errors and the note, the content review, your approval, then the build plan (note 90).
+
+## Answered 2026-11-29, second round
+
+"Let's go with PascalCase values, left out, and log line are all fine."
+
+- **A. Types are PascalCase built-in values:** `String`, `Number`, `Integer` and `Boolean`. `{ key: "population", type: Integer }` works inline and in a module's object alike. Decision 12 is amended: these four are values, not contextual names, so declaring them is an error under decision 18, and lowercase `let number = 3;` keeps working. They're four new built-in names. The repository has no program that declares them (1,506 checked); the read-only production scan needs your go-ahead before the build is pushed, and the CHANGELOG names all four.
+- **B. A column that `columns` doesn't list is left out of the rows,** and a log line names what was left out.
+- **C. An import without `columns` logs the types it read,** written as a declaration to paste. Log lines, not warnings.
