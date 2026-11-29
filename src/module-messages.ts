@@ -348,6 +348,122 @@ export function dataNotTextError(written: string): string {
   return `import file "${written}" isn't UTF-8 text, so it can't be read. Save it as UTF-8.`;
 }
 
+// --- An import's hints (src/data/import-hints.ts; docs/data-import.md "Hints", "Errors") ---
+// The lists a message names (the hints, the column types) come from their own
+// modules: this file imports nothing, since the API bundles it (deploy-api.yml).
+
+/** `a, b, c and d`. */
+function wordsAnd(words: readonly string[]): string {
+  return words.length <= 1 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`;
+}
+
+export function hintUnknownError(name: string, near: string | null, hints: readonly string[]): string {
+  const list = `The hints are ${wordsAnd(hints)}.`;
+  if (near) return `${name} isn't a hint. Did you mean ${near}? ${list}`;
+  if (name === 'type') return `type isn't a hint. A file is read by its extension. ${list}`;
+  return `${name} isn't a hint. ${list}`;
+}
+
+const HINT_KINDS: Record<string, string> = {
+  columns: 'a list of columns, such as [{ key: "name", type: String }]',
+  header: 'true or false',
+  delimiter: 'one character, such as ";"',
+  decimal: '"." or ","',
+  skip: 'a whole number of lines, such as 2',
+  comment: 'one character, such as "#"',
+};
+
+const HINT_EXAMPLES: Record<string, string> = {
+  columns: '[{ key: "name", type: String }]',
+  header: 'false',
+  delimiter: '";"',
+  decimal: '","',
+  skip: '2',
+  comment: '"#"',
+};
+
+export function hintKindError(hint: string): string {
+  return `${hint} is ${HINT_KINDS[hint]}`;
+}
+
+export function hintNotWrittenOutError(hint: string): string {
+  return `${hint} needs its value written out, such as ${hint}: ${HINT_EXAMPLES[hint]}. The file is read before the program runs.`;
+}
+
+export function hintGivenTwiceError(hint: string): string {
+  return `${hint} is given twice`;
+}
+
+/** `...partsFormat` inside `with { … }`: the spread as written. */
+export function hintSpreadError(spread: string): string {
+  return `with { … } takes hints written out, not ${spread}. For a file that needs other hints, export a second format with every hint written out.`;
+}
+
+/** A delimiter or comment character that can't be one. */
+export function hintCharacterError(
+  hint: 'delimiter' | 'comment',
+  what: 'space' | 'double quote' | 'line break' | 'delimiter',
+): string {
+  switch (what) {
+    case 'space':
+      return `${hint} can't be a space: spaces around cells are dropped. Put commas, semicolons or tabs between the cells.`;
+    case 'double quote':
+      return `${hint} can't be a double quote: quotes hold a cell's text.`;
+    case 'line break':
+      return `${hint} can't be a line break: each line is a row.`;
+    case 'delimiter':
+      return `${hint} can't be the delimiter.`;
+  }
+}
+
+export function decimalIsDelimiterError(char: string): string {
+  const fix =
+    char === ','
+      ? ' A file with commas in its numbers is usually separated by semicolons: import it with { delimiter: ";", decimal: "," }.'
+      : '';
+  return `decimal and delimiter are both "${char}".${fix}`;
+}
+
+export function columnKeyTwiceError(key: string): string {
+  return `columns lists ${key} twice. Remove one of them.`;
+}
+
+/** A column that isn't `{ key: "…", type: … }`; `missing` names what it lacks. */
+export function columnShapeError(missing: 'key' | 'type' | 'key or type' | null): string {
+  return missing
+    ? `Each column is { key: "…", type: … }: this one has no ${missing}.`
+    : 'Each column is { key: "…", type: … }.';
+}
+
+/** Something in a column other than its key and type. */
+export function columnPartError(name: string, near: string | null): string {
+  // `name` is a key's name in other formats (Frictionless writes it so).
+  const meant = name === 'name' ? 'key' : near;
+  return meant
+    ? `${name} isn't part of a column. Did you mean ${meant}?`
+    : `${name} isn't part of a column. Each column is { key: "…", type: … }.`;
+}
+
+export function columnKeyTextError(): string {
+  return 'A column\'s key is its name in quotes, such as key: "population".';
+}
+
+export function columnTypeUnknownError(written: string, near: string | null, types: readonly string[]): string {
+  const list = `The types are ${wordsAnd(types)}.`;
+  return near
+    ? `${written} isn't a column type. Did you mean ${near}? ${list}`
+    : `${written} isn't a column type. ${list}`;
+}
+
+export function columnTypeQuotedError(type: string): string {
+  return `type is written without quotes: type: ${type}.`;
+}
+
+/** A format exported from a module, but not written out where it's exported. */
+export function formatNotWrittenOutError(name: string): string {
+  return `${name} must be written out, so it can be read before the program runs. Write its hints and columns here, without names or calls.`;
+}
+
 export function importLeavesProjectError(written: string, projectLabel: string): string {
   return `import path "${written}" leaves the project folder (${projectLabel}). Move the file into the project folder, or move the project's pathogen.json (or add one) to a folder that contains both files, other than your home folder itself.`;
 }

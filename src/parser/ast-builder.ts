@@ -83,6 +83,7 @@ import {
 import { statementForExpression } from './expression-statement';
 import { pathArgCommentRanges } from './path-args-tokenizer';
 import { RANGE_IN_PATH_ARGS } from './range-value-errors';
+import { parseStringContent } from './string-content';
 
 // --- Expression parser reference (set by index.ts to break circular dependency) ---
 interface ExpressionParser {
@@ -3321,18 +3322,6 @@ function isOperator(name: string): boolean {
   return name === '+' || name === '-' || name === '*' || name === '/' || name === '%' ||
     name === '==' || name === '!=' || name === '<=' || name === '>=' || name === '<' ||
     name === '>' || name === '||' || name === '&&' || name === '<<';
-}
-
-function parseStringContent(raw: string): string {
-  // Remove surrounding quotes and unescape
-  const inner = raw.slice(1, -1);
-  return inner
-    .replace(/\\n/g, '\n')
-    .replace(/\\t/g, '\t')
-    .replace(/\\r/g, '\r')
-    .replace(/\\\\/g, '\\')
-    .replace(/\\"/g, '"')
-    .replace(/\\'/g, "'");
 }
 
 function offsetToLoc(offset: number, source: string): SourceLocation {
