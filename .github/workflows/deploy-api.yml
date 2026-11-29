@@ -8,6 +8,12 @@
 #   - api/**          (Worker's own source + wrangler.toml)
 #   - website/api/**  (router + handlers + types shared with the Pages worker)
 #   - website/auth/** (auth/session/email modules imported by the API Worker)
+#   - the src/ files the API bundles through website/api/workspace-files.ts
+#     and website/api/utils.ts: src/workspace/** (file kinds, limits,
+#     manifests), which imports src/data/data-extensions.ts (the data
+#     extensions a workspace holds) and src/module-messages.ts (megabytes).
+#     Adding a data extension there changes what the API accepts, so it
+#     must redeploy the API (phase 3b, note 91 step 0).
 #
 # Setup (one-time):
 #   1. Cloudflare Dashboard → My Profile → API Tokens → Create Token
@@ -28,6 +34,9 @@ on:
       - 'api/**'
       - 'website/api/**'
       - 'website/auth/**'
+      - 'src/workspace/**'
+      - 'src/data/data-extensions.ts'
+      - 'src/module-messages.ts'
       - '.github/workflows/deploy-api.yml'
   workflow_dispatch:
 

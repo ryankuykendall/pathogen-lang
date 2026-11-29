@@ -64,7 +64,7 @@
 12. **The API goes first,** as in 3a. `KINDS_HELD` and the allowed extensions come from `DATA_EXTENSIONS` (`src/workspace/files.ts:22-36`), so the API accepts `.csv` once it's deployed with them. Step 0 makes that redeploy automatic.
 13. **Gates that could send an approved doc or plan back to you:**
     - **Memory:** 50 MB of CSV as Pathogen values in Node, and 5 MB in the playground's worker. A short CSV row is about 23 bytes, so 50 MB is 2 to 3 million row objects. If that crashes below Node's default heap, CSV's limit and advice come back to you. The measurement also gives `docs/cli.md` its CSV row count.
-    - **Typing:** a program importing a 500,000-row CSV stays responsive. Parsed data is cached by text and hints. Editing the CSV itself re-reads it once for each set of hints, so that cost is measured against a control, and moved off the main thread if it's over budget.
+    - **Typing:** a program importing a 500,000-row CSV stays responsive. Parsed data is cached by text and hints. Editing the CSV itself re-reads it once for each set of hints, so that cost is measured against a control, and moved off the main thread if it's over budget. (Amended with your answer below: data edits wait four times as long first.)
     - **The semantics audit:** with the clause and the four names, every one-file program in the repository and the production export behaves the same (0 changed). It uses today's read-only export (`tmp/kv-sources/prod`, taken for the name scan with your go-ahead), which stays there until 3b ships and is then deleted. A fresh export would need your go-ahead again.
 
 ## The steps
@@ -86,6 +86,19 @@ Each step: tests first, the build, its checks (the commit's tree tested alone, t
 
 The npm package and the `.vsix` stay on the backlog ("Waiting a while"). Step 4 builds and checks the `.vsix`, but doesn't publish it.
 
+## Approved 2026-11-29
+
+"On 'typing speed with a 500,000-row file'...why wouldn't we just have a longer idle timeout / recompile trigger when the user is editing data? For instance...why wouldn't we make it 4X longer than when the user is modifying code? Otherwise, I approve of the build plan."
+
+**Data edits wait four times as long, 600 ms, before the redraw and the check.** Today a data edit redraws after 150 ms (`workspace-view.ts:2426`; "a data file has no popups to wait for") and is re-checked after 150 ms (`DATA_LINT_MS`, `code-editor-pane.ts:114`). Both become 600 ms for a data file, the wait code already gets mid-expression. It's step 6's first change.
+
+What the longer wait does and doesn't do, and so what the gate still measures:
+- **It spaces the re-reads out.** Fewer re-reads while you type, so less work in all.
+- **It doesn't make one re-read shorter.** The check runs on the main thread. When it runs, the editor waits for it, and a key pressed during it is late by its length. A file that takes 400 ms to read stalls the editor for 400 ms at every pause, however long the pause was.
+- **So the gate measures one re-read of the largest file the playground holds,** with the longer wait in place. If that stall is over budget, the re-read moves to the compile worker, which has the reader already.
+- **The sizes.** The playground holds 5 MB a data file, about 200,000 short rows. 500,000 rows is a CLI and VS Code size, and there the editors' work runs in the language server's own process, so typing doesn't stall; what's measured there is how late the underlines come.
+- **Typing in the program that imports the file** never re-reads it: its rows are cached by text and hints. The gate checks that the cache holds.
+
 ## Next
 
-Your approval of this plan, then step 0 and step 1, tests first.
+Step 0, then step 1, tests first.
