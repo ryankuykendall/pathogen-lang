@@ -152,8 +152,41 @@ export interface ImportDeclaration {
    * `.pathogen` path, which has no default export.
    */
   defaultImport?: { local: string; loc?: SourceLocation };
+  /**
+   * `with { … }` or `with partsFormat` after the path: how to read a CSV or
+   * TSV file (docs/data-import.md "Hints"). Parsed after any import; whether
+   * this file can take hints, and whether the hints are right, are the
+   * loader's and readHints' to say (src/data/import-hints.ts).
+   */
+  hints?: ImportHints;
   loc?: SourceLocation;
 }
+
+/**
+ * An import's `with` clause. Its hints are read from the syntax tree, where
+ * each one has a range to underline, never from this node: the object form
+ * keeps only its place, so the formatter can print it as written.
+ */
+export type ImportHints =
+  | {
+      kind: 'object';
+      /** Where `with` starts. */
+      loc?: SourceLocation;
+      /** The object literal `{ … }`, from its `{` to just after its `}`. */
+      objectFrom: number;
+      objectTo: number;
+    }
+  | {
+      kind: 'format';
+      /** Where `with` starts. */
+      loc?: SourceLocation;
+      /** `partsFormat`, or the namespace in `formats.partsFormat`. */
+      name: string;
+      nameLoc?: SourceLocation;
+      /** `partsFormat` in `formats.partsFormat`. */
+      member?: string;
+      memberLoc?: SourceLocation;
+    };
 
 // `gear` (imported and local are the same name) or `gear as cog`.
 export interface ImportSpecifier {

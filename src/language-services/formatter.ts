@@ -7,6 +7,7 @@ import type { TextDocument } from './document';
 import type { Range } from './types';
 import type {
   Comment,
+  ImportHints,
   Program,
   Statement,
   Expression,
@@ -384,6 +385,22 @@ function formatStatements(stmts: Statement[], depth: number, indent: string, sou
   return lines.join('\n');
 }
 
+/**
+ * An import's `with` clause, with its leading space, or ''. A format's name
+ * prints as `with name`. An object is printed as written: its hints are a
+ * table its author lays out (one column per line, docs/data-import.md
+ * "Declaring the columns"), which the object printer would spread over four
+ * lines a column. Imports sit at the top level, so its lines need no
+ * re-indenting. Without the source text the clause can't be printed, and
+ * dropping it would delete source, so that's an error.
+ */
+function formatImportHints(hints: ImportHints | undefined, source: string | undefined): string {
+  if (!hints) return '';
+  if (hints.kind === 'format') return ` with ${hints.name}${hints.member ? `.${hints.member}` : ''}`;
+  if (source === undefined) throw new Error('formatImportHints: an import with { … } needs its source text');
+  return ` with ${source.slice(hints.objectFrom, hints.objectTo)}`;
+}
+
 function formatStatement(stmt: Statement, depth: number, indent: string, prefix: string, source?: string): string {
   const verbatim = verbatimText(stmt, prefix);
   if (verbatim !== null) return verbatim;
@@ -396,11 +413,12 @@ function formatStatement(stmt: Statement, depth: number, indent: string, prefix:
       // A path is raw text between its quotes (no escapes; ast.ts), so one
       // holding `"` or `\` keeps the quotes it was written with.
       const path = /["\\]/.test(stmt.source) && stmt.sourceToken ? stmt.sourceToken : `"${stmt.source}"`;
-      if (stmt.namespace) return `${prefix}import * as ${stmt.namespace.local} from ${path};`;
-      if (stmt.defaultImport) return `${prefix}import ${stmt.defaultImport.local} from ${path};`;
+      const hints = formatImportHints(stmt.hints, source);
+      if (stmt.namespace) return `${prefix}import * as ${stmt.namespace.local} from ${path}${hints};`;
+      if (stmt.defaultImport) return `${prefix}import ${stmt.defaultImport.local} from ${path}${hints};`;
       const names = stmt.specifiers.map((s) => (s.local === s.imported ? s.imported : `${s.imported} as ${s.local}`));
       const list = names.length > 0 ? `{ ${names.join(', ')} }` : '{}';
-      return `${prefix}import ${list} from ${path};`;
+      return `${prefix}import ${list} from ${path}${hints};`;
     }
     case 'LetDeclaration': {
       // kind is `let` or `const`; printing a literal `let` would turn every const into a let.

@@ -67,6 +67,12 @@ quotes the 50 MB refusals of a save, an upload and an import, each as built and 
 (playground-save-limits, playground-uploads, project-import). The import's two refusals then said
 "holds at most"; at the user's word ("make the import message change") they say "can hold at
 most", as the upload's do (the content review's finding 3).
+Phase 3b (2026-11-28, notes 87 and 88): CSV and TSV files join the data files. The mockup round
+settles three lines here (CSV highlighting, the dialog's text for .csv and .tsv, and what a new .csv
+or .tsv starts with) and the icon, which has no line of its own ("different icons" holds either
+way). Approved 2026-11-29 (note 90), with the mockups' recommendations: the sheet icon, each cell
+coloured as Pathogen reads it, the dialog's text as drafted, and a new file starts empty. Committed
+with 3b's grammar change, since data-import.md's `with` examples don't parse until then.
 -->
 
 
@@ -109,15 +115,16 @@ A new workspace holds one program, `main.pathogen`, and `pathogen.json`, a proje
 
 ## Data files
 
-A workspace can hold data files beside its programs: JSON files (`.json`, `.geojson`, `.topojson`, `.fold`). A program imports one by a name, as in the CLI: `import gears from "./data/gears.json";` ([Data Imports](#data-import-data-imports)).
+A workspace can hold data files beside its programs: JSON files (`.json`, `.geojson`, `.topojson`, `.fold`) and CSV files (`.csv`, `.tsv`). A program imports one by a name, as in the CLI: `import gears from "./data/gears.json";` or `import cities from "./data/cities.csv";` ([Data Imports](#data-import-data-imports); for tables, [CSV and TSV](#data-import-csv-and-tsv)).
 
-- **A data file opens in the editor,** where you edit it as text. JSON is highlighted, and a mistake in it is underlined as you type, with the message the import would give.
+- **A data file opens in the editor,** where you edit it as text. JSON and CSV are highlighted, and a mistake in a file is underlined as you type, with the message the import would give.
+- **A CSV file is checked with the [hints](#data-import-hints) of the imports that read it,** so a `prices.csv` imported `with { delimiter: ";", decimal: "," }` isn't underlined as rows with too many cells. A CSV file no program imports is checked without hints. When two imports read it with different hints, it's checked with each, and an underline names the import whose hints it's for.
 - **Editing a data file redraws** every program that imports it, as editing a module does, and the program list's dots mark those programs. While the file has a mistake, those programs show the error ([Errors in other files](#workspace-files-errors-in-other-files)) and the preview keeps its last drawing.
 - **New data file…**, in the **+** menu and in a folder's menu, opens a dialog with one field: the file's name, and after it the extension, `.json` unless you choose another.
   - Type a name, such as `trips`. Adding to `data/`, the line under the field reads `Adds data/trips.json`. A slash makes folders, as for a program.
-  - Click the extension to choose another: `.json`, `.geojson`, `.topojson` or `.fold`. The list says what each one holds, such as "GeoJSON: places and shapes on a map". Typing `trips.geojson` in the name chooses `.geojson` too.
-  - If the name is taken, ends in an extension that isn't one of the four, breaks the [rules for names](#workspace-files-adding-files-and-folders), or the workspace already holds 20 files, the dialog says why, as in `data/ already has trips.json.`, and Create is off.
-  - **Create** (or Enter) makes the file, starting as `{}`, and opens it. Esc cancels.
+  - Click the extension to choose another: `.json`, `.geojson`, `.topojson`, `.fold`, `.csv` or `.tsv`. The list says what each one holds, such as "GeoJSON: places and shapes on a map", "CSV: a table from a spreadsheet" and "TSV: a table with tabs between cells". Typing `trips.geojson` in the name chooses `.geojson` too.
+  - If the name is taken, ends in an extension that isn't one of the six, breaks the [rules for names](#workspace-files-adding-files-and-folders), or the workspace already holds 20 files, the dialog says why, as in `data/ already has trips.json.`, and Create is off.
+  - **Create** (or Enter) makes the file and opens it. A JSON file starts as `{}`, and a CSV or TSV file starts empty. Esc cancels.
 - **Upload files…** and dragging onto the tree add data files as they add programs ([Uploading files](#workspace-files-uploading-files)).
 - **Format Document** is off while a data file is open: it formats Pathogen code.
 - **A data file can be up to 5 MB,** and a workspace up to 50 MB and 20 files, data files included. If an edit would take the file or the workspace past a limit, it isn't saved: the save status reads "Not saved", and the error panel at the bottom of the editor says why. Your edits stay in the editor ([Limits](#workspace-files-limits)).
@@ -202,11 +209,11 @@ The **+** in the Files header opens a menu: New program, New module, New data fi
 - You can also drag files and folders from your computer onto the tree: onto a folder to add them there, onto a file to add them to its folder, or onto empty space to add them at the top. The folder they'll go into lights up (the whole tree, for the top), and a label by the pointer counts what you're dragging, a folder as one item: `Drop 2 items to add to parts/`.
 - A dropped folder keeps its empty folders. Upload folder… keeps only the folders that hold files, because the browser hands over only files.
 - A folder that differs from one already there only in letter case joins it: uploading `Parts/` where `parts/` is adds its files to `parts/`. A file that differs only in case counts as a taken name.
-- **`.pathogen` files and data files** (`.json`, `.geojson`, `.topojson` and `.fold`) can be added. Anything else is left out, and the message says why: `profile.txt: a workspace holds .pathogen files and data files (.json, .geojson, .topojson and .fold).`
+- **`.pathogen` files and data files** (`.json`, `.geojson`, `.topojson`, `.fold`, `.csv` and `.tsv`) can be added. Anything else is left out, and the message says why: `profile.txt: a workspace holds .pathogen files and data files (.json, .geojson, .topojson, .fold, .csv and .tsv).`
   - Font files can't be added yet. Use a Google Fonts family instead, such as `@font "Raleway" 700;` (see [`@font`](#path-blocks-font-directive)). An `@font` with a file path, such as `@font "./fonts/Raleway-Bold.ttf";` in a project from the CLI or VS Code, gets a warning that suggests the family, as it does in a workspace today.
   - A `pathogen.json` is left out: the playground writes its own.
 - **A project folder from the CLI or VS Code** can come in whole as a new workspace of its own, which keeps its program list and its `/` imports ([A workspace from a project](#workspace-files-a-workspace-from-a-project)). Uploaded into a workspace, it arrives as a folder with its own name. Its `./` and `../` imports still work, but imports that start with `/` now start at the top of the workspace. Its `pathogen.json` is left out, so its programs join the end of the program list; use **Set as main** for the one you want as the main. To keep `/` imports working in this workspace, drag what's inside the project folder onto empty space in the tree instead.
-- A `.pathogen` file over 1 MB, a data file over 5 MB, or a file that isn't UTF-8 text, is left out, and the message says why, under "Not added": `trips.json: 6.2 MB, more than the 5 MB a data file can be in a workspace.` An upload that would take the workspace's files past 50 MB in all adds nothing.
+- A `.pathogen` file over 1 MB, a data file over 5 MB, or a file that isn't UTF-8 text, is left out, and the message says why, under "Not added": `trips.json: 6.2 MB, more than the 5 MB a data file can be in a workspace.` A CSV or TSV file that isn't UTF-8 gets the advice an import gives, such as `In Excel, save it as "CSV UTF-8".` ([Errors](#data-import-errors)). An upload that would take the workspace's files past 50 MB in all adds nothing.
 - Files and folders whose names start with a dot, such as `.DS_Store`, are left out without a mention.
 - An upload that would take the workspace past 20 files adds nothing ([Limits](#workspace-files-limits)). Replaced files don't count.
 - A file or folder name that breaks the [name rules](#workspace-files-adding-files-and-folders) is changed to fit them: each run of spaces or other characters they don't allow becomes one dash, and letters lose their accents. `my gear.pathogen` arrives as `my-gear.pathogen`, and `über.pathogen` as `uber.pathogen`. A name Windows keeps for itself gets `-1`: `con.pathogen` arrives as `con-1.pathogen`.
@@ -250,7 +257,7 @@ Line 5: assertion failed: a gear needs at least 3 teeth
   called from main.pathogen line 4
 ```
 
-- An error in a data file, such as a mistake in its JSON, sits under the data file's name in the same way, with an `imported from` line for each import that read it.
+- An error in a data file, such as a mistake in its JSON or a CSV row with more or fewer cells than the header, sits under the data file's name in the same way, with an `imported from` line for each import that read it.
 - Click the file's name, `Line 5`, or a `called from` or `imported from` line to open that file at that line. The line is marked: where the error happened, or the call or import that led there.
 - In the console, a `log()` or a warning from another file starts with its place, such as `parts/gears.pathogen line 9:`. Click the place to open the file there.
 - A red dot in the tree marks the file where an error happened, and another marks the program that ran into it. That covers every program, not only the one the preview shows. Hover a dot to see where the program failed. A folded folder shows a dot when a file inside it has one.

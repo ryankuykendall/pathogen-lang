@@ -105,7 +105,7 @@
       }
     },
     "import-header": {
-      "comment": "From `import` to the end of its statement, so a list over several lines works. Inside, `from` is a keyword only right before the quoted path (`import { from } from \"x\"` colours the second); elsewhere `from` is an ordinary name (a gradient's .from, let from = …). A missing `;` ends the rule at the next line that starts a statement.",
+      "comment": "From `import` to the end of its statement, so a list over several lines works. Inside, `from` is a keyword only right before the quoted path (`import { from } from \"x\"` colours the second); elsewhere `from` is an ordinary name (a gradient's .from, let from = …). `with { … }` after the path (3b's hints, docs/data-import.md) holds numbers, true/false and the column types, so those are coloured here too. A missing `;` ends the rule at the next line that starts a statement.",
       "begin": "\\b(import)\\b",
       "beginCaptures": {
         "1": {
@@ -129,6 +129,12 @@
         },
         {
           "include": "#keyword"
+        },
+        {
+          "include": "#boolean-null"
+        },
+        {
+          "include": "#number"
         },
         {
           "include": "#identifier"

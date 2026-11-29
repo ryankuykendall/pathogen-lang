@@ -132,12 +132,12 @@ The rules:
   - `./` and `../` start at the file the import is written in, and `/` at the project folder;
   - forward slashes only, and the letter case must match the file on disk;
   - a path can't leave the project folder.
-- **A module's path ends in `.pathogen`.** JSON files are data, imported by a name instead ([Data Imports](#data-import-data-imports)). A path that doesn't start with `./`, `../` or `/` is an error, whether it's `"gears.pathogen"` or `"@studio/kit"`.
+- **A module's path ends in `.pathogen`.** JSON and CSV files are data, imported by a name instead ([Data Imports](#data-import-data-imports)). A path that doesn't start with `./`, `../` or `/` is an error, whether it's `"gears.pathogen"` or `"@studio/kit"`.
 - **An imported name is a declaration**, like `let` or `const`. It can't be a [built-in name](#syntax-built-in-names): `import * as Color …` is an error, so pick another name. It also can't share a name with anything else declared at your file's top level.
 - **Two files can't import each other**, directly or through other files. That's an import cycle, and the error names every file in it. Move what both files need into a third file that both import.
 - **Braces or `* as` are required for a module.** Pathogen has no default export, so `import gears from "./parts/gears.pathogen";` is an error. Import names with braces, or all of them with `* as`. A name without braces is for [data files](#data-import-data-imports): `import gears from "./data/gears.json";`.
 
-`from` means something only inside an import, and `module` only as the `module;` line at the top of a file. Everywhere else they're ordinary names: a gradient's `.from` property, `let from = bar.start;` and `let module = 3;` keep working. `import` and `export` are [keywords](#syntax-variables), so they can't be names or object keys.
+`from` and `with` mean something only inside an import (and `with` after a path command, as a [corner suffix](#segment-labels-corner-suffixes)), and `module` only as the `module;` line at the top of a file. Everywhere else they're ordinary names: a gradient's `.from` property, `let from = bar.start;`, `let with = 2;` and `let module = 3;` keep working. `import` and `export` are [keywords](#syntax-variables), so they can't be names or object keys.
 
 ## An imported file runs on its own
 
@@ -377,7 +377,8 @@ In VS Code, the error is shown on the call (or the import) in the file you're ed
 | No `.pathogen` at the end, with braces or `* as` | `import path "./parts/gears" has no .pathogen extension. Write the file's full name: "./parts/gears.pathogen".` |
 | No extension, imported by a name | `import path "./data/gears" has no extension. Write the file's full name, such as "./data/gears.json".` |
 | Braces or `* as` on a data file | `"./data/sizes.json" is a data file: import it by a name, as import sizes from "./data/sizes.json";` ([Data Imports](#data-import-errors)) |
-| A kind of file Pathogen can't import | `import path "./notes.md" isn't a file Pathogen can import. Imports read .pathogen modules and JSON files (.json, .geojson, .topojson, .fold).` |
+| A kind of file Pathogen can't import | `import path "./notes.md" isn't a file Pathogen can import. Imports read .pathogen modules, JSON files (.json, .geojson, .topojson, .fold) and CSV files (.csv, .tsv).` |
+| `with { … }` on a module | `A module takes no hints. Remove with { … } from this import.` With a format's name, the message names it: `Remove with partsFormat from this import.` Hints are for CSV and TSV files ([Hints](#data-import-hints)) |
 | The path leaves the project folder | `import path "../../shared/gears.pathogen" leaves the project folder (/Users/you/my-gears). Move the file into the project folder, or move the project's pathogen.json (or add one) to a folder that contains both files, other than your home folder itself.` |
 | The path uses `\` | `import path ".\parts\gears.pathogen" uses a backslash. Write paths with forward slashes on every system: "./parts/gears.pathogen".` |
 | A drive letter or `~` | `import path "C:/parts/gears.pathogen" is a path on your computer. Write paths relative to the file (./ or ../) or the project folder (/).` |

@@ -215,7 +215,25 @@ FontDirective {
 // default import are checked by the AST builder and parser/module-check.ts,
 // which can say what's wrong instead of reporting a bare parse error.
 ImportDeclaration {
-  kw<"import"> (ImportSpecifiers | NamespaceImport | DefaultImport) fromKw String ";"
+  kw<"import"> (ImportSpecifiers | NamespaceImport | DefaultImport) fromKw String ImportHints? ";"
+}
+
+// `with { delimiter: ";" }` or `with partsFormat` after the path: how to read
+// a CSV or TSV file (docs/data-import.md "Hints", "A format in a module").
+// Any object literal parses; the written-out rule and every hint's check are
+// readHints' (src/data/import-hints.ts), so a mistake gets its message, not a
+// bare parse error. The clause parses after any import; on a JSON file or a
+// module, the loader says it takes no hints. A format's name is an Identifier,
+// not a VariableName: it's a use of an import, never a declaration (a
+// VariableName here would read, to the built-in-name and imported-twice
+// checks, as declaring the name again).
+ImportHints {
+  withKw (ObjectLiteral | FormatName)
+}
+
+// `partsFormat`, or `formats.partsFormat` through a namespace import.
+FormatName {
+  Identifier ("." Identifier)?
 }
 
 ImportSpecifiers {

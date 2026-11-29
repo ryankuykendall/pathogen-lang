@@ -12,8 +12,12 @@ import { KEYWORDS } from '../parser/path-args-tokenizer';
 export { DATA_EXTENSIONS, dataFormatOf, extensionOf } from './data-extensions';
 export type { DataFormat } from './data-extensions';
 
-/** Words that can't name a variable: keywords and the values written as words. */
-const NOT_NAMES: ReadonlySet<string> = new Set([...KEYWORDS, 'true', 'false', 'null', 'as', 'from', 'module']);
+/**
+ * Words a suggested name is never: keywords, the values written as words, and
+ * the contextual words of imports and modules (`with` since 3b's hints), which
+ * work as names but would read badly in `import with from "./with.csv" with …`.
+ */
+const NOT_NAMES: ReadonlySet<string> = new Set([...KEYWORDS, 'true', 'false', 'null', 'as', 'from', 'module', 'with']);
 
 /**
  * Whether a word can name a variable a program declares: a name's shape, not

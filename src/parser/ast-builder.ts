@@ -68,6 +68,7 @@ import type {
   StringLiteral,
   FontDirective,
   ImportDeclaration,
+  ImportHints,
   ImportSpecifier,
   SourceLocation,
   TextBodyItem,
@@ -512,6 +513,8 @@ function buildImportDeclaration(cursor: TreeCursor, source: string): ImportDecla
   const sourceLoc = pathNode ? { ...lineColumnAt(source, pathNode.from), offset: pathNode.from } : undefined;
 
   const at = (from: number): SourceLocation => ({ ...lineColumnAt(source, from), offset: from });
+  const hints = buildImportHints(node.getChild('ImportHints'), source, at);
+  const withHints = hints ? { hints } : {};
   // `import gears from "…"`: a data file (docs/data-import.md). Whether the
   // path can be one is the path rules' to say, at the path.
   const defaultName = node.getChild('DefaultImport')?.getChild('VariableName');
@@ -523,6 +526,7 @@ function buildImportDeclaration(cursor: TreeCursor, source: string): ImportDecla
       sourceLoc,
       specifiers: [],
       defaultImport: { local: source.slice(defaultName.from, defaultName.to), loc: at(defaultName.from) },
+      ...withHints,
       loc: nodeLoc,
     };
   }
@@ -539,6 +543,7 @@ function buildImportDeclaration(cursor: TreeCursor, source: string): ImportDecla
       namespace: nameNode
         ? { local: source.slice(nameNode.from, nameNode.to), loc: at(nameNode.from) }
         : undefined,
+      ...withHints,
       loc: nodeLoc,
     };
   }
@@ -556,7 +561,39 @@ function buildImportDeclaration(cursor: TreeCursor, source: string): ImportDecla
       localLoc: at((aliasNode ?? importedNode).from),
     });
   }
-  return { type: 'ImportDeclaration', source: path, sourceToken: pathToken, sourceLoc, specifiers, loc: nodeLoc };
+  return {
+    type: 'ImportDeclaration',
+    source: path,
+    sourceToken: pathToken,
+    sourceLoc,
+    specifiers,
+    ...withHints,
+    loc: nodeLoc,
+  };
+}
+
+/**
+ * An import's `with` clause (docs/data-import.md "Hints"): its place and what
+ * it names. The hints themselves are readHints' to read, from the tree.
+ */
+function buildImportHints(
+  node: SyntaxNode | null,
+  source: string,
+  at: (from: number) => SourceLocation,
+): ImportHints | undefined {
+  if (!node) return undefined;
+  const object = node.getChild('ObjectLiteral');
+  if (object) return { kind: 'object', loc: at(node.from), objectFrom: object.from, objectTo: object.to };
+  const names = node.getChild('FormatName')?.getChildren('Identifier') ?? [];
+  if (names.length === 0) return undefined;
+  const [first, second] = names;
+  return {
+    kind: 'format',
+    loc: at(node.from),
+    name: source.slice(first.from, first.to),
+    nameLoc: at(first.from),
+    ...(second ? { member: source.slice(second.from, second.to), memberLoc: at(second.from) } : {}),
+  };
 }
 
 function buildExportDeclaration(cursor: TreeCursor, source: string): Statement {

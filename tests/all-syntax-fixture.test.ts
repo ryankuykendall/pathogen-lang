@@ -47,7 +47,14 @@ const GRAMMAR_KEYWORDS = [
  * error; when that was fixed, the "still needed" test below failed until the
  * entry was removed — which is the point of it.)
  */
-const NODE_TYPE_EXCEPTIONS: Record<string, string> = {};
+const NODE_TYPE_EXCEPTIONS: Record<string, string> = {
+  // 3b step 1a (note 91): the fixture project's main.pathogen is read by the
+  // loader in tests/data-import-loader.test.ts, which can't read a CSV file
+  // until step 2. Step 2 gives the project a CSV import with `with { … }` and
+  // `with <format>`, and this exception goes (the test below makes sure).
+  ImportHints: 'an import with `with` needs a CSV file the loader reads from step 2',
+  FormatName: 'an import with `with <format>` needs a CSV file the loader reads from step 2',
+};
 
 const seenNodeTypes = new Set<string>();
 const errorNodes = [FIXTURE, ...MODULE_FIXTURES].reduce((errors, source) => {

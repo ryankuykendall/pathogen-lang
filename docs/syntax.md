@@ -57,8 +57,9 @@ M x y L 100 100
   import export` can't be used for a variable or a parameter, or as a bare object key or
   property: `let o = { text: 1 };` doesn't parse. Quote the key instead:
   `{ 'text': 1 }`, read back with `o['text']`. `from` is a keyword only inside an
-  import, and `module` only in the [`module;`](#modules-exporting) line at the top
-  of a file, so both still work as names.
+  import, `with` only after an import's path or a path command, and `module` only
+  in the [`module;`](#modules-exporting) line at the top of a file, so all three
+  still work as names.
 - **`pi`, `deg`, and `rad` are reserved.** They are [angle unit suffixes](#syntax-angle-units), and only that: `let pi = …`, `fn deg(…) { }`, or using one as a loop or function parameter is a compile error, and referencing one standalone (`calc(pi)`) errors with a pointer at the forms that do exist — the suffix (`0.5pi`, `90deg`, `1.5rad`) and the standard-library calls (`PI()`, [`deg(x)` / `rad(x)`](#stdlib-angle-conversion)), which remain untouched. The error lands on the name itself — even inside a function you never call — so `let rad = 50;` for a radius is flagged on the line you wrote it; call it `radius`. The rule covers every declared name, as for [built-in names](#syntax-built-in-names) (`deg` and `rad` are also standard-library functions; as names they get this unit message). An enum member (`AngleUnit.deg`) and an object key (`{ rad: 1 }`, read back as `units.rad`) are fine.
 - **Single letters that are path commands** (`m l h v c s q t a z`, either case) *can* be declared, but cannot be referenced bare in path-argument position — there they always read as commands. `let m = 25; L m 40` is a compile error naming this rule; `L calc(m) 40` works. Prefer longer names.
 
@@ -74,6 +75,8 @@ means the built-in. That covers:
   `LinearGradient` and `PathLayer`;
 - the [built-in enums](#syntax-built-in-enums) and namespaces, such as
   `Direction`, `Easing`, `Object`, `PathBlock` and `Font`;
+- the column types `String`, `Number`, `Integer` and `Boolean`, used in
+  `columns` to [declare a CSV file's columns](#data-import-declaring-the-columns);
 - `ctx` (the [drawing context](#debug-ctx-object)) and
   [`viewbox`](#viewbox-reading-the-viewbox).
 
@@ -89,7 +92,7 @@ Cannot use line as a name — it is a built-in function. Use another name
 let edge = @{ h 100 };
 ```
 
-Names are case-sensitive: `let point = Point(20, 20);` is fine.
+Names are case-sensitive: `let point = Point(20, 20);` and `let number = 3;` are fine.
 
 Every way of declaring a name follows the rule: `let` and `const`, a `fn`'s
 name and its parameters, lambda and block parameters (`{|line| … }`), loop

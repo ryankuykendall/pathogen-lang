@@ -432,6 +432,13 @@ function walkStatement(stmt: Statement, scope: Scope, col: Collector): void {
         decl.isConst = true;
         decl.importFrom = { path: stmt.source, data: true };
       }
+      // `with partsFormat` uses the import that brings the format in, which can
+      // come later among the imports: resolved once every import is declared.
+      // A `with { … }` object is never walked: it isn't code that runs, and its
+      // hints have their own checks (readHints), so a name in it isn't an
+      // undefined variable on top of "needs its value written out".
+      const hints = stmt.hints;
+      if (hints?.kind === 'format') defer(col, () => resolveId(hints.name, hints.nameLoc, scope, col));
       break;
     }
     case 'Comment':
