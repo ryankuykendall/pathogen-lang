@@ -30,6 +30,12 @@ declare const window: Window & { PathogenLang?: Record<string, Function> };
 
 type CompilationType = 'compile' | 'compileWithContext';
 
+type Lib = Window['PathogenLang'];
+/** A compile's answer from the worker (src/compile-request.ts). */
+type CompileResponse = Awaited<ReturnType<Lib['answerCompileRequest']>>;
+/** A walk's recorded answers (src/host/recorded-host.ts), posted with the compile: the worker reads the imports again from them. */
+type RecordedImports = NonNullable<NonNullable<Parameters<Lib['answerCompileRequest']>[0]['options']>['imports']>;
+
 /**
  * Rejection value for a request that was cancelled before the worker
  * answered: superseded by a newer compile, cancelled by the user, or torn
@@ -54,8 +60,9 @@ interface PendingRequest {
 
 /**
  * A compile of one program in a workspace (project-docs/modules/
- * 51-phase-2c-plan.md, piece 4), passed as `options.workspace`: its imports
- * are read from these files, on the main thread, before the request is posted.
+ * 51-phase-2c-plan.md, piece 4), passed as `options.workspace`. The main
+ * thread walks its imports without reading a data file, and the worker reads
+ * them again from that walk's answers (resolveWorkspaceImports).
  */
 export interface WorkspaceCompileInput {
   /** Workspace path (no leading slash) → text, the compiled program's included. */
@@ -94,6 +101,20 @@ export class WorkspaceLoadError extends Error {
   }
 }
 
+/**
+ * A failed compile's error, from the worker's answer: a WorkspaceLoadError
+ * for imports that can't load, else the compile's own message. Either carries
+ * the failure's placed diagnostics when the compile asked for them
+ * (placeErrors), and the Font slices it needed (see recoverFontCoverage).
+ */
+function failureOf(
+  response: Pick<CompileResponse, 'error' | 'loadErrors' | 'diagnostics' | 'fontCoverageRequests'>,
+): Error {
+  const { loadErrors, diagnostics, fontCoverageRequests } = response;
+  const error = loadErrors && loadErrors.length > 0 ? new WorkspaceLoadError(loadErrors) : new Error(response.error);
+  return Object.assign(error, fontCoverageRequests ? { fontCoverageRequests } : {}, diagnostics ? { diagnostics } : {});
+}
+
 function describeLoadError(error: LoadError): string {
   if (error.importedFrom.length === 0) return `Line ${error.line}, col ${error.column}: ${error.message}`;
   const label = (path: string): string => path.replace(/^\/+/, '');
@@ -112,45 +133,39 @@ export interface FontSourceFile {
 }
 
 /**
- * Read the program's imports through an in-memory host over the workspace's
- * files (window.PathogenLang.createMemoryProjectHost + resolveModules). Every
- * file in the graph has its `@font` directives loaded too. Without the library
- * (a sync fallback before it loads) the compile runs as one file.
+ * Walk the program's imports on the main thread, through an in-memory host
+ * over the workspace's files that records every answer it gives
+ * (window.PathogenLang.recordingHost + resolveModulesWithoutReadingData). No
+ * data file is read as data here (phase 3b step 6: a 5 MB CSV takes about
+ * 120 ms to read): the worker reads the imports again from these answers with
+ * the CLI's loader, and says what can't load.
+ *
+ * The walk gives the files whose `@font` directives load: the program and
+ * every module it imports. When it already finds an import that can't load,
+ * no font is loaded: the worker's answer is that error, with any mistake
+ * inside a data file. Without the library (a sync fallback before it loads)
+ * the compile runs as one file.
  */
 export async function resolveWorkspaceImports(
   source: string,
   workspace: WorkspaceCompileInput,
-): Promise<{ modules: unknown; fontFiles: FontSourceFile[] }> {
-  const lib = window.PathogenLang as
-    | {
-        createMemoryProjectHost?: (
-          files: ReadonlyMap<string, string>,
-          o: { label: string; folders?: readonly string[] },
-        ) => unknown;
-        resolveModules?: (
-          source: string,
-          o: { host: unknown; entry: string },
-        ) => Promise<{
-          graph: { files: Map<string, { source: string }>; order: string[] };
-          errors: LoadError[];
-        }>;
-        graphForMessage?: (graph: unknown) => unknown;
-      }
-    | undefined;
-  if (!lib?.createMemoryProjectHost || !lib.resolveModules) {
-    return { modules: undefined, fontFiles: [{ source, label: null }] };
+): Promise<{ imports?: RecordedImports; fontFiles: FontSourceFile[]; hasErrors: boolean }> {
+  const lib = (window as { PathogenLang?: Partial<Lib> }).PathogenLang;
+  if (!lib?.createMemoryProjectHost || !lib.recordingHost || !lib.resolveModulesWithoutReadingData) {
+    return { fontFiles: [{ source, label: null }], hasErrors: false };
   }
-  const host = lib.createMemoryProjectHost(workspace.files, { label: workspace.label, folders: workspace.folders });
-  const { graph, errors } = await lib.resolveModules(source, { host, entry: `/${workspace.entry}` });
-  if (errors.length > 0) throw new WorkspaceLoadError(errors);
+  const entry = `/${workspace.entry}`;
+  const recorded = lib.recordingHost(
+    lib.createMemoryProjectHost(workspace.files, { label: workspace.label, folders: workspace.folders }),
+  );
+  const { graph, errors } = await lib.resolveModulesWithoutReadingData(source, { host: recorded.host, entry });
   return {
-    // Data files as text (docs/data-import.md): the worker reads them again,
-    // once per text, rather than structured clone copying every value.
-    modules: lib.graphForMessage ? lib.graphForMessage(graph) : graph,
+    imports: { entry, label: workspace.label, answers: recorded.answers },
     fontFiles: [
       { source, label: null },
       ...graph.order.map((path) => ({ source: graph.files.get(path)!.source, label: path.replace(/^\/+/, '') })),
     ],
+    hasErrors: errors.length > 0,
   };
 }
 
@@ -197,19 +212,16 @@ export class CompilerWorkerClient {
       const w = new Worker(workerPath);
       this.worker = w;
 
-      w.onmessage = (event: MessageEvent) => {
-        const { id, success, result, error, fontCoverageRequests } = event.data;
-        const pending = this.pendingRequests.get(id);
+      w.onmessage = (event: MessageEvent<CompileResponse>) => {
+        const response = event.data;
+        const pending = this.pendingRequests.get(response.id);
 
         if (pending) {
-          this.pendingRequests.delete(id);
-          if (success) {
-            pending.resolve(result);
-          } else {
-            // Keep the Font slices a failed compile needed, so compileAs can
-            // fetch them and retry (see recoverFontCoverage).
-            pending.reject(Object.assign(new Error(error), fontCoverageRequests ? { fontCoverageRequests } : {}));
-          }
+          this.pendingRequests.delete(response.id);
+          // A failure keeps the Font slices it needed, so compileAs can fetch
+          // them and retry (see recoverFontCoverage), and its placed diagnostics.
+          if (response.success) pending.resolve(response.result);
+          else pending.reject(failureOf(response));
         }
       };
 
@@ -373,10 +385,10 @@ export class CompilerWorkerClient {
     isStale: ((id: number) => boolean) | undefined,
     options?: Record<string, unknown>,
   ): Promise<unknown> {
-    // A workspace's program: its imports are read here, on the main thread,
-    // and posted as `modules` (the graph's Maps survive structured clone;
-    // data files go as text, graphForMessage).
-    // Load errors stop the compile. Without a workspace, nothing changes.
+    // A workspace's program: its imports are walked here, on the main thread,
+    // without reading a data file, and posted as the walk's answers
+    // (`imports`); the worker reads them again and compiles, or answers with
+    // what can't load. Without a workspace, nothing changes.
     let compileOptions = options;
     let fontFiles: FontSourceFile[] = [{ source, label: null }];
     const workspace = options?.workspace as WorkspaceCompileInput | undefined;
@@ -384,8 +396,9 @@ export class CompilerWorkerClient {
       const rest: Record<string, unknown> = { ...options };
       delete rest.workspace;
       const resolved = await resolveWorkspaceImports(source, workspace);
-      compileOptions = resolved.modules ? { ...rest, modules: resolved.modules } : rest;
-      fontFiles = resolved.fontFiles;
+      compileOptions = resolved.imports ? { ...rest, imports: resolved.imports } : rest;
+      // Imports that can't load stop the compile before it runs: no font is loaded for it.
+      fontFiles = resolved.hasErrors ? [] : resolved.fontFiles;
     }
     const { binaries, failures, substitutions, notices, sourceError } = await resolveFontsForFiles(fontFiles);
     // A failed compile keeps this compile's font notices (a skipped file
@@ -419,7 +432,8 @@ export class CompilerWorkerClient {
         [...notices, ...retryNotices, ...glyphPass.notices],
       );
     } catch (err) {
-      throw withFontNotices(err);
+      // Imports that can't load are what's wrong: no font notice goes with them.
+      throw err instanceof WorkspaceLoadError ? err : withFontNotices(err);
     }
   }
 
@@ -539,14 +553,15 @@ export async function fallbackSync(
     compileOptions = { ...(options ?? {}), fonts: registry };
   }
 
-  switch (type) {
-    case 'compile':
-      return lib.compile(source, compileOptions);
-    case 'compileWithContext':
-      return lib.compileWithContext(source, compileOptions);
-    default:
-      throw new Error(`Unknown compilation type: ${type}`);
+  // A page served with a library older than the worker's own answer compiles as it did.
+  if (typeof lib.answerCompileRequest !== 'function') {
+    return type === 'compile' ? lib.compile(source, compileOptions) : lib.compileWithContext(source, compileOptions);
   }
+  // The worker's own answer (src/compile-request.ts), so a workspace's imports
+  // are read the same way here: from the walk's answers, data files included.
+  const response = await lib.answerCompileRequest({ id: 0, type, source, options: compileOptions });
+  if (response.success) return response.result;
+  throw failureOf(response);
 }
 
 /**

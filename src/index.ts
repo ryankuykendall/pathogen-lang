@@ -72,6 +72,7 @@ export {
   isModuleSource,
   planImports,
   resolveModules,
+  resolveModulesWithoutReadingData,
   unsavedImportErrors,
   withOpenDocuments,
 } from './host/load-modules';
@@ -87,7 +88,14 @@ export type {
   PlannedImport,
   ResolveModulesOptions,
   ResolveModulesResult,
+  ResolveModulesWithoutReadingDataResult,
 } from './host/load-modules';
+// The playground's compile (phase 3b step 6): its main thread records a walk's
+// answers; its worker reads the imports again from them and compiles.
+export { recordingHost, replayHost } from './host/recorded-host';
+export type { RecordedAnswer, RecordedAnswers, RecordedImports } from './host/recorded-host';
+export { answerCompileRequest } from './compile-request';
+export type { CompileRequestOptions, FontBuffer, WorkerRequest, WorkerResponse } from './compile-request';
 // Data imports (docs/data-import.md): the data extensions, and the JSON reader
 // a graph sent as text (the VS Code preview's webview) reads its data with.
 export { DEFAULT_MAX_DATA_BYTES } from './host/load-modules';

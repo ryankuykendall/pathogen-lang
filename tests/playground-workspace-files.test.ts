@@ -11,6 +11,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { autosave } from '../playground/services/autosave.js';
 import {
+  compile,
   resolveFontsForFiles,
   resolveWorkspaceImports,
   WorkspaceLoadError,
@@ -106,19 +107,18 @@ describe("the compile's imports", () => {
 
   it('reads the files the program imports, and loads fonts from each of them', async () => {
     const resolved = await resolveWorkspaceImports(MAIN, { files, entry: 'main.pathogen', label: 'Gears' });
-    expect((resolved.modules as { order: string[] }).order).toEqual(['/parts/gears.pathogen']);
+    expect(resolved.imports?.answers.size).toBe(1);
     expect(resolved.fontFiles).toEqual([
       { source: MAIN, label: null },
       { source: GEARS, label: 'parts/gears.pathogen' },
     ]);
   });
 
+  // With no worker here, the compile client answers on this thread as the worker does (fallbackSync).
   it('an import that can’t load stops the compile, at its line in the program', async () => {
     const main = 'import { gear } from "./parts/gear.pathogen";\ngear(4);\n';
-    const error = await resolveWorkspaceImports(main, {
-      files: new Map([...files, ['main.pathogen', main]]),
-      entry: 'main.pathogen',
-      label: 'Gears',
+    const error = await compile(main, 1, undefined, {
+      workspace: { files: new Map([...files, ['main.pathogen', main]]), entry: 'main.pathogen', label: 'Gears' },
     }).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(WorkspaceLoadError);
     expect((error as Error).message).toBe(
@@ -128,10 +128,12 @@ describe("the compile's imports", () => {
 
   it('one in an imported file is named by that file, with the import that led there', async () => {
     const gears = 'module;\nimport { x } from "./missing.pathogen";\nexport fn gear(r) {\n  circle(0, 0, r);\n}\n';
-    const error = (await resolveWorkspaceImports(MAIN, {
-      files: new Map([...files, ['parts/gears.pathogen', gears]]),
-      entry: 'main.pathogen',
-      label: 'Gears',
+    const error = (await compile(MAIN, 1, undefined, {
+      workspace: {
+        files: new Map([...files, ['parts/gears.pathogen', gears]]),
+        entry: 'main.pathogen',
+        label: 'Gears',
+      },
     }).catch((e: unknown) => e)) as Error;
     expect(error.message).toBe(
       [

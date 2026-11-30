@@ -21,6 +21,7 @@ type Lib = Window['PathogenLang'];
 type Resolved = Awaited<ReturnType<Lib['resolveModules']>>;
 type ModuleGraph = Resolved['graph'];
 type ModuleLoadError = Resolved['errors'][number];
+type ResolvedWithoutData = Awaited<ReturnType<Lib['resolveModulesWithoutReadingData']>>;
 
 /** What the language services take for the open file. */
 export interface OpenFileModules {
@@ -103,11 +104,22 @@ async function build(workspace: WorkspaceTexts, entry: string, l: Lib, label: st
 }
 
 /**
+ * A program's imports, walked without reading a data file (programImports):
+ * each data file is its text and how it would be read, never a value.
+ */
+export interface ProgramImports {
+  modules: ResolvedWithoutData['graph'];
+  /** Every import that can't load but a mistake inside a data file, which is the compile's to find. */
+  loadErrors: ModuleLoadError[];
+  unread: string[];
+}
+
+/**
  * Every workspace file a program's drawing depends on, beside the program:
  * the modules it imports, the data files it reads, and the files it tried to
  * read and couldn't (fixing one may fix it). Paths without the leading slash.
  */
-export function filesUsed(graph: OpenFileModules): string[] {
+export function filesUsed(graph: OpenFileModules | ProgramImports): string[] {
   // A data file's key isn't its path when hints make it a reading of its own (phase 3b).
   const dataPaths = [...(graph.modules.data?.values() ?? [])].map((file) => file.path);
   const paths = new Set([...graph.modules.files.keys(), ...dataPaths, ...graph.unread]);
@@ -186,6 +198,27 @@ export async function programModules(
   if (!l) return null;
   const label = (store.get('workspaceName') as string | null) ?? 'this workspace';
   return build({ ...workspace, openFile: path }, path, l, label);
+}
+
+/**
+ * A program's imports, walked without reading a data file (phase 3b step 6,
+ * note 97): what its drawing depends on, for the program list's drawings and
+ * Copy Debug Info. They're read on the main thread, which never reads a data
+ * file, so typing in a large CSV never stalls it here. A mistake inside a data
+ * file isn't among the load errors: the compile finds it, in the worker, and
+ * the file is among the files used either way.
+ */
+export async function programImports(
+  path: string,
+  workspace: WorkspaceTexts = workspaceNow(),
+): Promise<ProgramImports | null> {
+  const l = lib();
+  if (!l) return null;
+  const label = (store.get('workspaceName') as string | null) ?? 'this workspace';
+  const host = l.createMemoryProjectHost(workspace.texts, { label, folders: workspace.folders });
+  const source = workspace.texts.get(path) ?? '';
+  const { graph, errors, unread } = await l.resolveModulesWithoutReadingData(source, { host, entry: `/${path}` });
+  return { modules: graph, loadErrors: errors, unread };
 }
 
 /** Forget the graph (a workspace switch). */

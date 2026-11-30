@@ -1,0 +1,88 @@
+# Phase 3b, step 6: the playground's engine
+
+2026-11-30. Note 91's step 6: "Workspaces compile with CSV; editing a CSV redraws its programs; a CSV checked with each importer's hints, its dots and error places; Copy Debug Info fences a CSV as `csv`; the typing gate", done when there are "tests for each reader; the typing check". Note 91's amendment, approved the same day, makes the first changes: "The main thread never parses a data file, so typing never stalls, whatever the size", and the wait after a data edit follows the file's last read.
+
+Three commits: 6a the compile, 6b the editor's check, 6c the waits, the fence and the typing gate.
+
+## 6a: the compile reads no data file on the main thread
+
+The amendment named the editor's check. Mapping the playground found two more reads of a data file on the main thread, each at every pause in typing in it:
+
+- **The compile.** `compileAs` read the program's imports on the main thread (`resolveWorkspaceImports` → `resolveModules`), data files included, then posted them as text for the worker to read again.
+- **A failure.** Placing a failed compile's errors (`_readFailure`) built the program's import graph on the main thread and ran the program again there (`getDiagnostics`), with its data read. A CSV being typed in fails often (a row half typed has too few cells), so this ran at most pauses.
+
+The program list's drawings and Copy Debug Info built the same graph too. One read of the largest file the playground holds, measured in Node (`tmp/phase3/step6-read-cost.ts`):
+
+| 5 MB file | One read |
+|---|---|
+| CSV, types read from the cells (144,700 rows) | 120 ms |
+| CSV, columns declared | 81 ms |
+| JSON | 47 ms |
+
+So moving the editor's check alone would have left a stall of about 120 ms at every pause.
+
+| | Before | After |
+|---|---|---|
+| A compile's imports | Read on the main thread, data files included, then read again in the worker | The main thread walks them without reading a data file; the worker reads them, once |
+| Imports that can't load | Found on the main thread, so a mistake inside a data file was too | The worker's walk finds all of them, in the CLI's order; the panel's text is unchanged |
+| A failure's place in the panel and the editor | The program's graph built, and the program run again, on the main thread | Done in the worker, beside the data, and sent back with the failure |
+| The program list's drawings, Copy Debug Info | The full graph, data read | The same walk as the compile's, no data read |
+| No worker (a page that can't start one) | **Broken:** a data import failed, `Cannot import "./data/cities.csv": the file was not loaded.` The fallback compiled with the data still as text | Runs the worker's own code on the main thread, so data imports work |
+
+### How
+
+- **The main thread's walk** (`resolveModulesWithoutReadingData`, `src/host/load-modules.ts`) does everything `resolveModules` does but read a data file: every path, size, UTF-8 and hint check. It goes through a host that records each answer it gives (`recordingHost`, `src/host/recorded-host.ts`). The walk gives the files whose `@font` directives load, and what a drawing depends on.
+- **The worker** (`answerCompileRequest`, `src/compile-request.ts`) runs the unchanged `resolveModules` over a host that gives the same answers (`replayHost`). So every load error and its order, every log line and every value is the CLI's own; nothing in the playground merges errors or writes log lines. The walk runs twice, once on each thread, but only the worker's reads a data file; walking the modules costs little.
+- **A path the first walk never asked for** makes the replayed walk throw rather than guess. A test checks both walks ask for the same files across every branch: hints with a mistake, a format imported after its user, a format that isn't written out, one file read by two imports, one read two ways, a CSV mistake met twice, letter case, a folder, a missing file, JSON.
+- **The answers are text,** never a memory host's `bytes`, which encodes on read: posting them never encodes a 5 MB text.
+- **When the main thread's walk already finds an import that can't load,** no font is loaded, and the worker's answer is the whole list: a missing module and a CSV mistake both show, in the CLI's order, as they did.
+- **The no-worker fallback** calls the same `answerCompileRequest`, so it reads data files as the worker does. That fixes the fallback bug above, which 3a shipped.
+
+### What still reads a data file on the main thread
+
+- **The open program's hover, completion and underlines** need the data's values, so their graph reads it (`refreshOpenFileModules`). That graph is built only while a program is open, and is cached by the text and the hints. So:
+  - opening a program after editing its CSV reads the CSV once (about 120 ms for 5 MB);
+  - **typing an import's hints** (`with { delimiter: ";" }`) reads it again at each pause, since each pause is new hints. This was so from step 3. Moving it off the main thread means the editors get the columns and keys from the worker rather than the values: a change to how completion and the underlines get their data, so it's for you to decide (below, "For your decision").
+- **A failure that comes back without its place,** as before 6a: a failure before the worker ran (a font that won't load), a crashed worker, or one asking for more Font slices that can't be had. Its place comes from the program's graph on the main thread. None of these comes from typing in a data file.
+
+### Changed by the order of work
+
+A program whose only mistake is inside a data file used to fail before any font was loaded. Now the main thread's walk finds no mistake, so the program's fonts load first (from the cache, or Google Fonts the first time), then the worker reports the mistake. With a font not yet loaded, the error shows after that download. Font notices don't go with it, as before.
+
+### Tests (6a)
+
+`tests/playground-compile-off-main-thread.test.ts` (new). Its fake worker structured-clones each message both ways and runs the real `answerCompileRequest`. The CSV and JSON readers are counted (`vi.mock`), and a test sees the worker's read counted, so a zero is no read at all.
+
+- The main thread's walk reads no data file; its answers are text alone and clone without encoding; an empty CSV is a file whose text is `''`.
+- For each of ten workspaces: both walks ask for the same files; the worker's errors equal `resolveModules`' errors, in order, and their panel text; with none, the output equals `compile` with the CLI's graph.
+- Log lines and values: one CSV read two ways, each bound by its own hints, the same as the CLI.
+- Placing a failure in the worker gives exactly the diagnostics the main thread made: a CSV mistake, a call that fails in a module, the program's own error. Without `placeErrors`, nothing is placed (the program list needs only the message).
+- The compile client posts the recorded answers, never a graph or a value, having read no data file. A load error comes back as a `WorkspaceLoadError` with today's text, its diagnostics, and no font notice.
+- With no worker, the same request on the main thread: values bound, a CSV mistake placed.
+- `programImports` reads no data file, and a CSV with a mistake is still among the program's files; the editor's own graph isn't built while a data file is open.
+- What the worker doesn't place: imports it couldn't read again (an empty list, so the panel reads the message, never the no-project-folder error), and a failure asking for more Font slices, which is retried with them.
+- A result that won't clone is posted as a failure (`postAnswer`), so the page hears back.
+
+Two older tests changed with the new shape: `playground-workspace-files.test.ts` (load errors now come from the compile, not the walk) and `compiler-worker-fonts.test.ts` (the fallback's library stand-in gains `answerCompileRequest`).
+
+### Checks (6a)
+
+- The full suite: 298 files passed.
+- `npm run build`; `npm run typecheck:playground` (the three known errors only); lint on the changed lines. The worker bundle stays 1.86 MB: it already held the editors' code.
+- The real worker in the browser: `verify-3a-step6.ts` on the dev playground, 11/11 (draws, redraws on an edit, places a JSON mistake in the panel, saves).
+- This commit's tree alone.
+- A code review: nothing critical. Taken:
+  - the worker lost a failure it couldn't post, and the page would wait for ever (`postAnswer`);
+  - placing a failure whose imports weren't read gave the no-project-folder error;
+  - a failure retried for Font slices was placed each time;
+  - the fallback guards a page served with an older library, as the editor's graph does;
+  - this note's lines on typing hints, and on the order of work.
+
+## For the CHANGELOG (step 9)
+
+- **Playground, Fixed:** in a page that can't start the compile worker, a program that imports a data file failed with `the file was not loaded`. (3a shipped this.)
+- **Playground, Changed:** typing in a large data file no longer stalls the editor: the compile reads it in the worker, once, where it read it on the page too. A failure's place is found in the worker too.
+
+## For your decision
+
+Typing an import's hints re-reads its data file on the main thread at each pause (from step 3; see "What still reads a data file"). For a 5 MB CSV that's about 120 ms after each pause while you type the `with { … }`.

@@ -316,7 +316,8 @@ describe('the shared @font plan in the playground (same rules and messages as th
   it('when the program also calls the font, its error keeps the file-path warning for the banner', async () => {
     const lib = await import('../src');
     const global = window as unknown as { PathogenLang: Record<string, unknown> };
-    global.PathogenLang = { ...global.PathogenLang, compile: lib.compile };
+    // The no-worker fallback answers as the worker does (src/compile-request.ts).
+    global.PathogenLang = { ...global.PathogenLang, answerCompileRequest: lib.answerCompileRequest };
     const { compile } = await import('../playground/services/compiler-worker');
     // A file font's family is its file name, as in the CLI.
     const source = [
@@ -338,7 +339,7 @@ describe('the shared @font plan in the playground (same rules and messages as th
       createFontRegistry: () => ({ fonts: new Map() }),
       addFont: (...args: unknown[]) => added.push(args),
       ensureOpentype: async () => undefined,
-      compile: () => 'compiled',
+      answerCompileRequest: async () => ({ id: 0, type: 'compile', success: true, result: 'compiled' }),
     };
     const sliced = {
       ...binary('Noto Sans SC'),

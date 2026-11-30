@@ -57,6 +57,7 @@ import type { WorkspaceAnswer, WorkspaceTexts } from '../services/workspace-file
 import {
   currentOpenFileModules,
   filesUsed,
+  programImports,
   programModules,
   resetOpenFileModules,
   watchOpenFileModules,
@@ -206,7 +207,9 @@ export class WorkspaceView extends HTMLElement {
     listOpen: () => this.programChip?.isOpen ?? false,
     background: () => (store.get('background') as string | null) || '#f5f5f5',
     graph: async (program, workspace) => {
-      const graph = await programModules(program, workspace);
+      // Walked without reading a data file (phase 3b step 6): a mistake inside
+      // one is the compile's, and the file is among those used either way.
+      const graph = await programImports(program, workspace);
       if (!graph) return null;
       // Data files too (docs/data-import.md): editing one redraws its programs.
       return { files: filesUsed(graph), complete: graph.loadErrors.length === 0 };
@@ -2492,6 +2495,9 @@ export class WorkspaceView extends HTMLElement {
       const toFixed = store.get('toFixed') as number | null;
       const compileOptions = {
         ...(toFixed != null ? { toFixed } : {}),
+        // A failure comes back placed (getDiagnostics, in the worker): the
+        // program runs again beside the data it reads, not on this thread.
+        placeErrors: true,
         workspace: {
           files: workspace.texts,
           folders: workspace.folders,
@@ -2659,13 +2665,15 @@ export class WorkspaceView extends HTMLElement {
       // The pane keeps the last good render (and its injected fonts) for
       // context — mark it stale so it can't be mistaken for current output.
       this.previewPane.setStale(true);
-      // The failed program's graph, so the error lands on the right import or
-      // call. If it can't be built, showError falls back to the compile's
-      // message.
-      const modules = await this._modulesFor(shown);
+      // Where the failure is: the worker placed it (placeErrors), with the
+      // program's graph and data. A failure before the worker ran (a font that
+      // won't load) is placed here, from the failed program's graph; if that
+      // can't be built, showError falls back to the compile's message.
+      const placed = Array.isArray(e?.diagnostics) ? (e.diagnostics as DiagnosticLike[]) : undefined;
+      const modules = placed ? null : await this._modulesFor(shown);
       if (isStale(compilationId)) return;
       this._lastOutcome = { ok: false, message: e.message };
-      const displayError = this.showError(e.message, modules);
+      const displayError = this.showError(e.message, modules, placed);
       this.consolePane.logs = [];
       // A failed compile invalidates any older font warning — don't stack a
       // stale banner on top of an unrelated error — but THIS compile's font
@@ -2774,11 +2782,13 @@ export class WorkspaceView extends HTMLElement {
    * one shown, or the open file's, when the error happened in its code.
    * `modules` is the program's graph (_modulesFor); left out, the open
    * file's kept graph is used when it's the program, if it still matches.
+   * `placed` is the failure's diagnostics as the worker made them
+   * (placeErrors): with them, no graph is needed.
    */
-  showError(message: string, modules?: OpenFileModules | null): string {
+  showError(message: string, modules?: OpenFileModules | null, placed?: readonly DiagnosticLike[]): string {
     const workspace = workspaceNow();
     const shown = programToShow(workspace, store.get('shownProgram') as string | null);
-    let readings = this._readFailure(message, shown, workspace, modules);
+    let readings = this._readFailure(message, shown, workspace, modules, placed);
     if (readings.length === 0) {
       readings = [
         { file: shown, line: null, column: null, text: 'The program failed to compile.', steps: [], site: null },
@@ -2798,14 +2808,23 @@ export class WorkspaceView extends HTMLElement {
    * with imports needs its graph (services/workspace-modules.ts): without it,
    * getDiagnostics would report the no-project-folder error instead of the
    * real one. `modules` is the program's graph (_modulesFor); left out, the
-   * open file's kept graph is used when it's the program.
+   * open file's kept graph is used when it's the program. `placed`, the
+   * diagnostics the worker made with the program's graph (phase 3b step 6),
+   * stands for all of that: they are what this would make, without running
+   * the program again here, beside data files this thread never reads.
    */
   private _readFailure(
     message: string,
     shown: string,
     workspace: WorkspaceTexts,
     modules: OpenFileModules | null | undefined,
+    placed?: readonly DiagnosticLike[],
   ): ErrorReading[] {
+    if (placed) {
+      // Warnings aren't read, so only warnings fall back to the compile's own message.
+      const readings = readDiagnostics(placed, shown);
+      return readings.length > 0 ? readings : readMessage(message, shown);
+    }
     const { StringTextDocument, getDiagnostics, planImports } = (window.PathogenLang ?? {}) as Partial<
       Window['PathogenLang']
     >;
@@ -2919,7 +2938,13 @@ export class WorkspaceView extends HTMLElement {
   private async _captureContext(): Promise<CaptureContext> {
     const workspace = workspaceNow();
     const shown = programToShow(workspace, store.get('shownProgram') as string | null);
-    const graph = holdsWorkspace() ? await this._modulesFor(shown, workspace) : null;
+    // Walked without reading a data file: only the files it reaches are wanted.
+    const graph = holdsWorkspace()
+      ? await programImports(shown, workspace).catch((graphErr: unknown) => {
+          console.warn('[workspace-modules] import graph not built:', graphErr);
+          return null;
+        })
+      : null;
     // Its modules and data files (docs/workspace-files.md "Copy Debug Info").
     const reach = graph ? filesUsed(graph).filter((path) => path !== shown) : null;
     const others = [...this._drawings.rows()].flatMap(([program, row]) =>

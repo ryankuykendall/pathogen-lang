@@ -500,6 +500,42 @@ export async function resolveModules(
   entrySource: string,
   options: ResolveModulesOptions,
 ): Promise<ResolveModulesResult> {
+  const { graph, errors, unread } = await walkImports(entrySource, options, true);
+  // Read, every data file holds its value.
+  return { graph: { ...graph, data: graph.data as Map<string, DataFile> }, errors, unread };
+}
+
+/** resolveModules' result without the data files read: each one's text and how it would be read, as a message carries it. */
+export interface ResolveModulesWithoutReadingDataResult {
+  graph: ModuleGraphMessage & { data: Map<string, DataFileMessage> };
+  /** Every mistake resolveModules finds but one inside a data file (its JSON, a CSV row). */
+  errors: ModuleLoadError[];
+  unread: string[];
+}
+
+/**
+ * resolveModules, with every path, size, UTF-8 and hint check, but no data
+ * file read as data: each is kept as its text and how it would be read, the
+ * shape graphForMessage posts. For a thread that mustn't stall on a large
+ * data file (the playground's main thread, phase 3b step 6): its graph names
+ * every file the program reads, for fonts and for what a drawing depends on,
+ * and its errors are all but a mistake inside a data file. It writes no log
+ * lines, which need the file read.
+ */
+export async function resolveModulesWithoutReadingData(
+  entrySource: string,
+  options: ResolveModulesOptions,
+): Promise<ResolveModulesWithoutReadingDataResult> {
+  const { graph, errors, unread } = await walkImports(entrySource, options, false);
+  return { graph: { ...graph, data: graph.data as Map<string, DataFileMessage> }, errors, unread };
+}
+
+/** The walk behind both: with `readData`, each data file is read once per way of reading it. */
+async function walkImports(
+  entrySource: string,
+  options: ResolveModulesOptions,
+  readData: boolean,
+): Promise<{ graph: ModuleGraphMessage; errors: ModuleLoadError[]; unread: string[] }> {
   const { host, entry } = options;
   const files = new Map<string, ModuleFile>();
   const order: string[] = [];
@@ -527,7 +563,8 @@ export async function resolveModules(
   };
 
   const maxDataBytes = options.maxDataBytes ?? DEFAULT_MAX_DATA_BYTES;
-  const data = new Map<string, DataFile>();
+  // Without readData, each entry is a DataFileMessage: no value, no table.
+  const data = new Map<string, DataFile | DataFileMessage>();
   const dataKeys = new Map<string, Map<number, string>>();
   // Why a data file couldn't be read, by path, as `failed` is for modules.
   const failedData = new Map<string, DataReadFailure>();
@@ -750,9 +787,10 @@ export async function resolveModules(
     // A CSV import's log lines (docs/data-import.md), for each import, however
     // many share the reading: the types read from its cells, as a declaration
     // to paste where this import's hints are, or the columns it leaves out.
-    const noteFor = (file: DataFile): void => {
+    const noteFor = (file: DataFile | DataFileMessage): void => {
+      // A file not read (readData off) has no table: its notes are the reading thread's.
+      if (!('table' in file) || !file.table) return;
       const table = file.table;
-      if (!table) return;
       const label = fileLabel(path);
       let text: string | null = null;
       if (table.declared) {
@@ -794,6 +832,20 @@ export async function resolveModules(
     const text = textOf(read);
     if (text === null) return fail('not-text');
     const importedFrom: ImportSite[] = [{ file: from, line: planned.line, column: planned.column }, ...chain];
+    const name = planned.name ?? suggestedDataName(planned.written);
+    if (!readData) {
+      data.set(key, {
+        path,
+        key,
+        format,
+        ...(full ? { hints: full } : {}),
+        ...(where ? { where } : {}),
+        text,
+        importedFrom,
+        name,
+      });
+      return key;
+    }
     // By project too: one language server can hold several projects with the same paths.
     const how: DataReadHow = {
       format,
@@ -814,7 +866,6 @@ export async function resolveModules(
       });
       return null;
     }
-    const name = planned.name ?? suggestedDataName(planned.written);
     const file: DataFile = {
       path,
       key,
