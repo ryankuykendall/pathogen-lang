@@ -16,7 +16,7 @@
 
 - **The docs** (drafts, not committed until you approve them, as 3b's were):
   - `docs/workspace-files.md`: a new "Font files" section, and lines in the tree, Uploading files, Renaming, Copy Debug Info, Snapshots, Downloading, A workspace from a project and Limits;
-  - `docs/path-blocks.md` (`@font`), `docs/projects.md`, `docs/security.md`, `docs/exporting.md`, `docs/publishing.md` and `docs/fonts.md`: a line or a paragraph each.
+  - `docs/path-blocks.md` (`@font`), `docs/projects.md`, `docs/security.md`, `docs/exporting.md`, `docs/publishing.md`, `docs/fonts.md` and `docs/debug.md`: a line or a paragraph each.
 - **The mockups:** in the gallery, http://localhost:3001/website/bbwp/2026-11-30-14:08:54--modules--font-files-mockups-v1.bbwp.html (7 states, light and dark; `npm run serve:bbwp`). The PNGs and `shoot.ts` are in `mockups-fonts-v1/`.
 - **The content review:** `reviews/fonts-docs-review.md`, 12 findings, 5 must-fix. All were taken; two became questions 2 and 4 below.
 
@@ -52,14 +52,22 @@ So the docs need no "What changed" box. The export is in `tmp/kv-sources/prod` (
    - **(b)** The rename rewrites the `@font` paths only, and the hint warns that styles naming the old name need changing.
 3. **Writing the font's own name** (`font-family: Raleway` after loading `Raleway-Bold.ttf`).
    - **(a)** The docs and the font view say what it does, as drafted.
-   - **(b)** Also a warning, in all three tools, when a style names a family that no `@font` loads but a loaded font file calls itself. For example: `font-family: Raleway isn't loaded. ./fonts/Raleway-Bold.ttf is loaded as Raleway-Bold: write font-family: Raleway-Bold.` *Recommended:* the mistake looks right in the preview, so only a warning catches it.
+   - **(b)** Also a warning, in all three tools, when a style names a family that no `@font` loads but a loaded font file calls itself. Its code is `font-name`, so `--strict=font-name` makes it an error, as with `font-weight` and `font-load`. The message: `font-family: Raleway names the font inside ./fonts/Raleway-Bold.ttf, which styles call Raleway-Bold. Write font-family: Raleway-Bold to use the file.` *Recommended:* the mistake looks right in the preview, so only a warning catches it.
    - **(c)** A font file answers to its own name too. That changes the CLI's rule, and two files with one own name (Regular and Bold, both "Raleway") would collide.
-4. **The public page's drawing** when its text uses a font file. The drawing is the approved SVG in an `<object>`, so the text shows in another font, while the card on Explore (a PNG) shows the right one.
+4. **The public page's drawing** when it has text from a text layer. The drawing is the approved SVG in an `<object>`, so the text shows in another font, while the card on Explore (a PNG) shows the right one. That's already true for a Google Fonts family, which isn't in the SVG either.
    - **(a)** The SVG, as today.
-   - **(b)** The PNG image the page already falls back to, for a drawing whose text uses a font file. *Recommended:* the wrong font on the page people share is worse than a raster image. Approval would record whether the drawing uses one.
+   - **(b)** The image captured at approval (the PNG the page already falls back to), for a drawing whose text uses a font file.
+   - **(c)** The image for any drawing with text from a text layer, Google families included. *Recommended:* the wrong font on the page people share is worse than an image, and (b) would leave today's Google-font pages as they are.
+
+   With (b) or (c), the drawing can't be zoomed into as the live viewer allows, and on a large screen it can look soft. Approval would record whether the drawing has such text; for pages approved before, the approved SVG says (a `<text>` element).
 5. **The copy's message** (mockup 3b), a toast: `Opened as your own workspace`, `Font files stay with their owner, so this one wasn't copied:`, then the files. *Recommended: as shown.*
 
 And your approval of the docs drafts.
+
+**The drafts follow every recommended answer,** so "all recommended" approves them as they stand. Another answer changes these lines:
+- **Question 2 (b):** workspace-files.md's "Renaming or moving a font file" bullet, the Renaming section's hint and its paragraph on font files, and A workspace from a project's name-fixing line.
+- **Question 3 (a) or (c):** the paragraph "Naming a font file by the font's own name" in path-blocks.md, `font-name` in debug.md's list, and the end of workspace-files.md's file-name bullet.
+- **Question 4 (a) or (b):** publishing.md's "The drawing" line, and two lines in workspace-files.md: with (a) the public page goes back among the SVGs; with (b) the image is for font files only.
 
 ## New wordings, for your approval
 
@@ -72,6 +80,7 @@ Each is in the docs drafts or the mockups:
   - `NotoSansSC-Regular.otf: 23.4 MB, more than the 20 MB a font file can be in a workspace.`
 - **Another kind of file:** `profile.txt: a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .csv and .tsv) and font files (.ttf, .otf, .woff and .woff2).`
 - **The rename hint:** `Updates the @font lines and font-family names in 2 files` (question 2).
+- **The `font-name` warning** (question 3), above.
 - **The font view's words** (mockup 1a).
 - **View source's note:** `Font files stay with the workspace's owner: many fonts' licenses allow using them, but not handing them out. Open as new workspace leaves this file out, and its programs stop at their @font line until you add your own copy at the same path.`
 - **The copy's message** (question 5).
@@ -86,6 +95,11 @@ Approving the docs approves these too:
 
 ## Found along the way
 
+- **Today, a PNG export or a thumbnail shows a text layer's text in a fallback font, even in a Google font,** and docs/exporting.md says PNG export "rasterizes exactly what the preview shows". Checked in a browser: `verify/fonts/svg-img-font-probe.ts`, picture `verify/fonts/svg-img-font-probe.png`.
+  - The page's own fonts don't reach an SVG drawn through an `<img>`: the text falls back to a serif.
+  - The same SVG with the font embedded as `@font-face` data shows Raleway.
+
+  PNG export, thumbnails and cards all draw through an `<img>` (`export-modal.ts` `_rasterizeSvg`, `thumbnail-service.ts:286–302`), and PNG export embeds only the legend's fonts (`utils/export-fonts.ts:6–7`). Answer 1(c) fixes it for every font. It could also be fixed on its own, before this phase, for Google families.
 - **"Fonts stay with their owner" must be enforced by the API, not only the page.** `/approval-source/:id/file/:sha256` is public and serves any file the approval names. So that route must refuse a font's hash, and `source.json` must name a font without a way to fetch it. That's build-plan work, and the docs line is worded as what the API will do.
 - **docs/security.md says the static blog renders compiled SVG "inside a sandboxed iframe",** but the static blog pages have no iframe or CSP. The claim predates this work; not changed here.
 

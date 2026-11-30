@@ -19,6 +19,21 @@
 | 11 | Nits: Rename's extension line; the rename message mentions imports only; "the playground loads slices"; the family-name table's Playground row; Upload folder…; "can't be made…"; "there" | nit | All taken |
 | 12 | Terms: one phrase for a workspace font file and for the font's own name; "licences" | nit | "a font file in the workspace" and "the font's own name" throughout; "licenses", as the docs spell it |
 
+## The follow-up review
+
+After the first review, the drafts took on the recommended answers to note 103's questions 3 and 4 (the `font-name` warning; the public page's image). The same reviewer read only those lines, and re-checked findings 1–12 ("fixed as read").
+
+| # | Finding | Severity | Done |
+|---|---|---|---|
+| 1 | The warning can fire on a deliberate choice: a program that also loads `@font "Raleway";` means `font-family: Raleway` | should-fix | No warning when an `@font` loads that family by name |
+| 2 | Several weights from files: someone expects `font-weight` to pick the file | should-fix | Each font file is its own family, and `font-weight` doesn't switch between them; the warning names the file nearest the style's weight |
+| 3 | "Raleway from Google Fonts instead" is too specific (only curated families, only the previews) | should-fix | "can show a font of that name from Google Fonts" |
+| 4 | "Naming a font file" links to a heading that doesn't exist | should-fix | The links say "Font Loading by Environment", the heading they reach |
+| 5 | The image rule leaves Google fonts out, whose text also falls back in the public page's SVG | should-fix (open question) | Question 4 gains (c), the image for any text-layer text, now recommended and drafted |
+| 6 | Say what the image gives up | should-fix | publishing.md: it can't be zoomed into, and can look soft on a large screen |
+| 7 | Two subjects in one sentence (the Make public line) | nit | Split |
+| 8 | Which line gets the warning | nit | "at the style's line" |
+
 ## Found, not changed
 
 - **docs/security.md says the static blog renders compiled SVG "inside a sandboxed iframe"**, but `website/blog-static/` pages have no iframe or CSP. The claim predates this draft. Recorded in note 103.

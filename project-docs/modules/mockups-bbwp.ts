@@ -279,8 +279,8 @@ const SETS: MockupSet[] = [
     <ol>
       <li><b>The font view</b> (1a) and the “Aa” icon, as shown. <i>Recommended.</i></li>
       <li><b>Renaming a font file</b> (2b): (a) it rewrites the <code>font-family</code> names that say the old name too, where a style writes it out, and a project import’s name fixing does the same, <i>recommended</i>; or (b) it rewrites the <code>@font</code> paths only, and the hint warns that the name changes.</li>
-      <li><b>Writing the font’s own name</b>, <code>font-family: Raleway</code> after loading <code>Raleway-Bold.ttf</code>: (a) the docs and the font view say so, as drafted; (b) also a warning, in all three tools, <i>recommended</i>; or (c) a font file answers to its own name too, which changes the CLI’s rule.</li>
-      <li><b>The public page’s drawing</b> when its text uses a font file: (a) the SVG, as today, its text in another font; or (b) the PNG image the page already falls back to, <i>recommended</i>.</li>
+      <li><b>Writing the font’s own name</b>, <code>font-family: Raleway</code> after loading <code>Raleway-Bold.ttf</code>: (a) the docs and the font view say so; (b) also a <code>font-name</code> warning, in all three tools, which <code>--strict=font-name</code> makes an error, <i>recommended</i>; or (c) a font file answers to its own name too, which changes the CLI’s rule.</li>
+      <li><b>The public page’s drawing</b> when it has text from a text layer: (a) the SVG, as today, its text in another font; (b) the image captured at approval, for text in a font file; or (c) the image for any such text, Google families included, <i>recommended</i>.</li>
       <li><b>The copy’s message</b> (3b) and the new wordings, as shown. <i>Recommended.</i></li>
     </ol>
   </section>`,
