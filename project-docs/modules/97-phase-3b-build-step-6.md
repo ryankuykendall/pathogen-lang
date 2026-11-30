@@ -98,7 +98,7 @@ How:
 - **Its own worker,** so a compile cancelled by a keystroke never takes a check with it, and a check never waits behind a compile. It starts with the first data file opened. In a page that can't start a worker, the check runs on the page, as the compile does then: the one case where the page reads a data file.
 - **One check at a time.** A pause that ends while a check is out waits for it, then checks the text then shown. Every check sets the pace, its answer used or dropped, so typing faster than a large file reads still spaces the reads out.
 - **A check that fails answers why** (`answerDataCheck` never throws), so the editor hears back; a check stopped with its worker is quiet.
-- An import counts whether it's in a program or a module. The docs say "A CSV file no program imports is checked without hints": a module's import of it counts too, since that's how the file is read when a program uses the module.
+- **An import counts whether it's in a program or a module, and this differs from an approved docs line, so it's for your approval.** docs/workspace-files.md says "A CSV file no program imports is checked without hints". As built, a CSV that only a module imports, which no program imports yet, is checked with that module's hints, not without hints. Checked without them, a semicolon file a module reads correctly would show rows with too many cells. Either the docs line becomes "A CSV file nothing imports is checked without hints" (a docs change, with its content review), or the check is changed to count only imports a program reaches.
 
 ### Wording for your approval
 
@@ -178,6 +178,24 @@ Before 6a and 6b, each pause in typing in that CSV would have read it on the pag
 - This commit's tree alone; lint; `playground/CLAUDE.md`'s compile flow brought up to date.
 - A code review: nothing critical. Taken: the late-answer check passed on one answer, so it now takes the mistake back on the page the moment its check is sent, which makes every round's answer late; the table's numbers now come from the saved run; the long-task threshold and the runs are said; `_lastCompileMs` starts again when a workspace loads; the test's library stand-in is put back.
 
+## Every reader of a data file in the playground's engine
+
+Note 91's done-when for step 6 is "tests for each reader". Each place the engine reads a data file, the import graph, or a file's kind, with what covers it:
+
+| Reader | Where | Covered by |
+|---|---|---|
+| The compile's imports | `resolveWorkspaceImports` on the page; `answerCompileRequest` in the worker | `playground-compile-off-main-thread.test.ts` (ten workspaces against the CLI); `verify-3a-step6.ts` 11/11; `verify-3b-step6.ts` 13/13 |
+| The no-worker fallback | `fallbackSync` | `playground-compile-off-main-thread.test.ts` ("with no worker") |
+| A failure's place in the panel and the editor | `placeErrors` in the worker; `_readFailure` | `playground-compile-off-main-thread.test.ts` (three kinds against the main thread's own); `verify-3b-step6.ts` (the panel) |
+| The program list's drawings | `programImports` | `playground-compile-off-main-thread.test.ts` |
+| Copy Debug Info: the files reached, the fence | `programImports`; `debug-capture.ts` | `playground-compile-off-main-thread.test.ts`; `playground-debug-capture.test.ts` |
+| The error places and the tree's dots | `error-place.ts` (its file pattern comes from `DATA_EXTENSIONS`) | `playground-error-place.test.ts` (a CSV row's error, file and line, no column: added with this note); `verify-3b-step6.ts` (the dot) |
+| The editor's check of an open data file | `services/data-check.ts`; the data checker | `playground-data-check.test.ts`; `playground-editor-data-file.test.ts`; `verify-3b-step6.ts` |
+| The waits after a data edit | `dataCheckWait`: the check and the redraw | `playground-data-check.test.ts`; `playground-editor-data-file.test.ts`; the typing gate |
+| The open program's hover, completion and underlines | `refreshOpenFileModules` (reads on the page) | step 3's tests; "For your decision" below |
+| Whether a file is data | `isDataFile` (the engine's `workspaceFileKind`, from `DATA_EXTENSIONS`) | steps 2 and 5's tests |
+| An open CSV's highlighting, and the read-only viewer's language | `_dataExtensions`, `viewerLanguage`: still JSON | step 7, the UI |
+
 ## For your decision
 
 Typing an import's hints re-reads its data file on the page at each pause in typing: 93–100 ms for a 5 MB CSV, so the editor hitches once at each pause while you type `with { … }`. It comes from step 3: hover, completion and the "has no column" underlines read the file's values, on the page, with the hints as typed. Each new set of hints is a new reading; a hint at its default reads nothing new.
@@ -186,7 +204,11 @@ Typing an import's hints re-reads its data file on the page at each pause in typ
 2. **Move the editors' reads to a worker too.** The worker would read the file and send back what the editors use: each column's or key's name and type, and the rows' shapes, never the values. That changes how hover, completion and the underlines get their data (`src/language-services/data-shapes.ts`), so it would be a step of its own, with its own tests, before step 7.
 3. **Read for the editors only after a longer pause,** say 600 ms, when the hints change. The hitch comes less often but stays as long.
 
-I'd take 1: the hitch is bounded and rare, and 2 rebuilds step 3's data path late in 3b. If the promise "typing never stalls" should hold everywhere, 2 is the way to keep it.
+Options 1 and 3 keep a known exception to the amendment you approved, "The main thread never parses a data file, so typing never stalls, whatever the size": two places still read on the page, typing an import's hints and opening a program after its CSV changed (one read, about 80 ms at 5 MB). Only 2 keeps the promise whole, and you said a better opportunity for the experience should be taken. I'd still take 1: the hitch happens only with a file of several MB, at most once a pause, while typing the hints of its import, and 2 rebuilds step 3's data path late in 3b. If the promise should hold everywhere, 2 is the way.
+
+## Live on pathogen.studio: the no-worker fallback
+
+3a's fallback, pushed on 2026-11-24, is live: in a page that can't start the compile worker, every data import fails with `Cannot import "./data/gears.json": the file was not loaded.` The fallback compiles the posted graph with its data files still as text (`git grep` shows the pushed `fallbackSync` calls `lib.compile(source, compileOptions)` at `playground/services/compiler-worker.ts:541`). Browsers start workers almost everywhere, so few pages take this path. 6a fixes it, but main can't be pushed until step 9. A standalone fix on the pushed main is one line, `graphFromMessage` before the compile, as the worker did; it goes out only on your word.
 
 ## For the CHANGELOG (step 9)
 

@@ -67,6 +67,45 @@ describe('a JSON mistake in a data file (phase 3a step 6)', () => {
   });
 });
 
+describe('a mistake in a CSV row (phase 3b step 6)', () => {
+  it('is read at its file and line, with no column: the row is the place', async () => {
+    const engine = await import('../src');
+    const global = globalThis as { window?: unknown };
+    const before = global.window;
+    global.window = { PathogenLang: engine };
+    try {
+      const files = new Map([
+        ['main.pathogen', 'import cities from "./data/cities.csv";\nlog(cities);\n'],
+        ['data/cities.csv', 'name,x,r\nOslo,50,30\nBergen,150,20,9\n'],
+      ]);
+      const { errors } = await engine.resolveModules(files.get('main.pathogen')!, {
+        host: createMemoryProjectHost(files, { label: 'test' }),
+        entry: '/main.pathogen',
+      });
+      const { WorkspaceLoadError } = await import('../playground/services/compiler-worker.js');
+      const message = new WorkspaceLoadError(errors).message;
+      expect(message.split('\n')).toEqual([
+        `data/cities.csv line 3: ${errors[0].message}`,
+        '  imported from main.pathogen line 1',
+      ]);
+      expect(readMessage(message, 'main.pathogen')).toEqual([
+        {
+          file: 'data/cities.csv',
+          line: 3,
+          column: null,
+          text: errors[0].message,
+          steps: [{ kind: 'imported from', file: 'main.pathogen', line: 1 }],
+          site: { line: 1, column: 1 },
+        },
+      ]);
+      // The program list's row and the tree's dot.
+      expect(errorPlace(message, 'main.pathogen')).toEqual({ file: 'data/cities.csv', line: 3 });
+    } finally {
+      global.window = before;
+    }
+  });
+});
+
 describe('a failure reads errors only, never a warning (phase 3a step 9)', () => {
   // The data-key check (docs/data-import.md "In the editor") is a warning, an
   // underline. On a failed compile the panel read every diagnostic, so it
