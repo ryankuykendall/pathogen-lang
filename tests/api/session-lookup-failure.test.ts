@@ -133,6 +133,13 @@ describe('a session check the database fails answers 503 "try again", never as s
     expect(made).toEqual(TRY_AGAIN);
   });
 
+  it('an X-User-Id the database fails to check, with no cookie: 503, never trusted (it could name a real user)', async () => {
+    const env = { ...makeEnv(), USERS_DB: failingDb() };
+    expect(await call(env, '/workspace', { method: 'POST', userId: 'anon-x', body: { name: 'A', code: '' } })).toEqual(
+      TRY_AGAIN,
+    );
+  });
+
   it('a stale cookie with no sessions table (local dev, no migrations) still goes on as anonymous', async () => {
     const env = makeEnv();
     const statement = {

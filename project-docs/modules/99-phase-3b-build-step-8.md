@@ -106,6 +106,22 @@ Tests:
 
 Checks: the changed API and auth files type-check under `--strict` with no errors, as before the change. The API Worker bundles (`wrangler deploy --dry-run`).
 
+### A second fix, in its own commit: a header the database fails to check is refused
+
+Not asked for. Found while fixing the above, so it's its own commit, for you to keep or drop.
+
+**The hole.** `getEffectiveUserId` takes an anonymous person by their `X-User-Id` header. It refuses a header that names a real user, because real ids are public ("rule 3" in the file: `/u/:handle`, the public index). But when the database failed while checking the header, it trusted the header. So while that check failed, a request with a real user's id in its header was taken as that user: it could read, change or delete their workspaces.
+
+**Now:** that failure refuses with the same 503.
+
+**What it costs:** while the database fails, an anonymous person's requests get the 503 too, where they used to work. Their account can't be told apart from a real one until the check works again.
+
+**Left as before:** with no users table (local dev with no migrations applied), or with no database bound, there's no account to impersonate, so the header is still taken.
+
+Tests:
+- `tests/auth/effective-id.test.ts`: a header the database fails to check throws; with no users table, the header is the anonymous id.
+- `tests/api/session-lookup-failure.test.ts`: an anonymous `POST /workspace` the database fails to check answers 503.
+
 ## Next
 
 Step 9, the release:

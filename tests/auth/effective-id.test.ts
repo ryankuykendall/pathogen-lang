@@ -137,6 +137,18 @@ describe('getEffectiveUserId', () => {
     expect(await getEffectiveUserId(withCookieAndHeader('old', 'anon-z'), env)).toBe('anon-z');
   });
 
+  // Note 99: a header the database failed to check was trusted, so a real
+  // user's (public) id in it was taken while the check couldn't be made.
+  it('a header id the database fails to check throws UserLookupError: never trusted then', async () => {
+    const env = { ...makeEnv(), USERS_DB: failingDb('D1_ERROR: internal error') };
+    await expect(getEffectiveUserId(withHeaderId('real-user-id'), env)).rejects.toThrow(UserLookupError);
+  });
+
+  it('no users table (local dev with no migrations applied): the header is the anonymous id, as before', async () => {
+    const env = { ...makeEnv(), USERS_DB: failingDb('no such table: users') };
+    expect(await getEffectiveUserId(withHeaderId('anon-z'), env)).toBe('anon-z');
+  });
+
   it('returns null when an attacker pairs a stale token with a real user header', async () => {
     const env = makeEnv();
     (env.USERS_DB as MemoryD1).users.push({

@@ -16,8 +16,11 @@
 //      signed-in person was refused with "User ID required" (phase 3b
 //      step 8, note 99). With no sessions table (local dev with no
 //      migrations applied), there's no session: the header path, as before.
+//   6. An X-User-Id the database fails to check -> UserLookupError too. It
+//      used to be trusted, so while the check failed, a real user's id in
+//      the header was taken (the impersonation rule 3 refuses).
 
-import { lookupSessionUserId, readSessionTokenFromRequest } from './session.js';
+import { isMissingTable, lookupSessionUserId, readSessionTokenFromRequest, UserLookupError } from './session.js';
 import type { AuthEnv } from './types.js';
 import { findUserById } from './users.js';
 
@@ -35,13 +38,18 @@ export async function getEffectiveUserId(
   }
   const headerId = request.headers.get('X-User-Id');
   if (!headerId) return null;
+  // With no USERS_DB bound (a dev environment without it), there are no
+  // accounts to impersonate: the header is the anonymous id.
   if (env.USERS_DB) {
     try {
       const user = await findUserById(env.USERS_DB, headerId);
       if (user) return null;
-    } catch {
-      // If D1 is unreachable, fall through to header. Keeps the anonymous
-      // path working in dev environments where USERS_DB isn't bound yet.
+    } catch (err) {
+      // No users table (local dev with no migrations applied): no account to
+      // impersonate either. Any other failure fails closed: the header could
+      // name a real user, whose id is public (rule 3), and trusting it while
+      // the check can't be made would let anyone act as them (note 99).
+      if (!isMissingTable(err)) throw new UserLookupError();
     }
   }
   return headerId;
