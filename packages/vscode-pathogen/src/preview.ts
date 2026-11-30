@@ -5,7 +5,7 @@ import * as path from 'node:path';
 
 import * as vscode from 'vscode';
 
-import { IMPORTABLE_FILES_GLOB, isDataFile } from './data-files';
+import { IMPORTABLE_FILES_GLOB, isDataFile, openTabText } from './data-files';
 import { FontSession } from './font-session';
 import { ProgramDrawings } from './preview-drawings';
 import { previewModules, samePathKey } from './preview-modules';
@@ -150,10 +150,12 @@ class PreviewPanel {
       this.drawings = new ProgramDrawings({
         draw: (program, open) => thread.draw(program, open, maxDataBytes()),
         cancel: () => thread.cancel(),
+        // A data file's tab only with unsaved edits, as for the preview (openTabText).
         openTexts: () =>
-          vscode.workspace.textDocuments
-            .filter(isProjectDocument)
-            .map((doc): [string, string] => [doc.uri.fsPath, doc.getText()]),
+          vscode.workspace.textDocuments.filter(isProjectDocument).flatMap((doc): [string, string][] => {
+            const text = openTabText(doc);
+            return text === undefined ? [] : [[doc.uri.fsPath, text]];
+          }),
         programs: () => this.drawable,
         shown: () => (this.shown.kind === 'program' ? this.shown.path : null),
         listOpen: () => this.listOpen,
@@ -628,13 +630,16 @@ function maxDataBytes(): number | undefined {
     : undefined;
 }
 
-/** An open tab's text by absolute path, so unsaved edits in an imported file show. */
+/**
+ * An open tab's text by absolute path, so unsaved edits in an imported file
+ * show; a data file's tab only with unsaved edits (openTabText).
+ */
 function openBufferText(absolutePath: string): string | undefined {
   const key = samePathKey(absolutePath);
   const open = vscode.workspace.textDocuments.find(
     (doc) => doc.uri.scheme === 'file' && samePathKey(doc.uri.fsPath) === key,
   );
-  return open?.getText();
+  return open === undefined ? undefined : openTabText(open);
 }
 
 /** Each message gets its own copy of the font bytes, so a send can never empty the session's copy. */

@@ -307,6 +307,7 @@ describe.skipIf(!built)(`data files in the preview${needs}`, () => {
     const json = document(at('data/gears.json'), '[{ "x": 50, "y": 50 }]', 'json');
     fake.documents.push(json);
     json.text = '[{ "x": 50, "y": 50 }, { "x": 150, "y": 50 }]';
+    json.isDirty = true;
     fake.textChanged.fire({ document: json });
     const redrawn = await until('the redraw', () => {
       const u = lastData(p);
@@ -332,6 +333,39 @@ describe.skipIf(!built)(`data files in the preview${needs}`, () => {
     writeFileSync(at('data/gears.json'), '[{ "x": 50, "y": 50 }, { "x": 150, "y": 50 }]');
     for (const w of fake.watchers) w.changed.fire(Uri.file(at('data/gears.json')));
     await until('the redraw', () => lastData(p)?.modules?.data?.[0]?.[1].text.includes('150'));
+  });
+
+  // 3b step 5 (note 96): VS Code shows a file that isn't UTF-8 decoded anyway; the CLI refuses it.
+  it("a CSV that isn't UTF-8, open in a tab with nothing unsaved: the CLI's error; typing in the tab draws its text", async () => {
+    const CITIES_MAIN =
+      'import cities from "./data/cities.csv";\nfor (city in cities) {\n  circle(city.x, 50, 5);\n}\n';
+    writeFileSync(at('main.pathogen'), CITIES_MAIN);
+    // Excel's plain "CSV" on Windows: Tromsø with ø as the one byte 0xF8.
+    writeFileSync(
+      at('data/cities.csv'),
+      new Uint8Array([...new TextEncoder().encode('name,x\nTroms'), 0xf8, ...new TextEncoder().encode(',75\n')]),
+    );
+    // What VS Code shows reading it as UTF-8: a replacement character for the byte.
+    const shown = `name,x\nTroms${String.fromCharCode(0xfffd)},75\n`;
+    const csv = document(at('data/cities.csv'), shown, 'csv');
+    fake.documents.push(csv);
+    const p = await open('main.pathogen');
+    const refused = await until('the error', () => (lastData(p)?.errors.length ? lastData(p) : undefined));
+    expect(refused.errors).toEqual([
+      'main.pathogen:1:20: error: import file "./data/cities.csv" isn\'t UTF-8 text, so it can\'t be read. Save it as UTF-8. In Excel, save it as "CSV UTF-8".',
+    ]);
+    // Typing in the tab: its unsaved text is what the preview reads.
+    csv.text = 'name,x\nTromso,75\n';
+    csv.isDirty = true;
+    fake.textChanged.fire({ document: csv });
+    const drawn = await until('the drawing', () => (lastData(p)?.errors.length === 0 ? lastData(p) : undefined));
+    expect(drawn.modules?.data?.map(([, file]) => file.text)).toEqual(['name,x\nTromso,75\n']);
+    // Reverted (Revert File, or Don't Save as it closes): clean again, so the disk counts (code review).
+    csv.text = shown;
+    csv.isDirty = false;
+    fake.textChanged.fire({ document: csv });
+    const again = await until('the error again', () => (lastData(p)?.errors.length ? lastData(p) : undefined));
+    expect(again.errors).toEqual(refused.errors);
   });
 
   it('pathogen.maxDataSize: a file over it stops at its import; raising it draws', async () => {

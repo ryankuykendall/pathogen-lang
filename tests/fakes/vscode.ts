@@ -58,13 +58,15 @@ export interface FakeDocument {
   languageId: string;
   fileName: string;
   text: string;
+  /** Unsaved edits: set it with the text, as typing in VS Code does. */
+  isDirty: boolean;
   getText: () => string;
 }
 
-/** A document: a file (an OS path) or an untitled one (a Uri). */
+/** A document: a file (an OS path) or an untitled one (a Uri), with nothing unsaved. */
 export function document(file: string | Uri, text: string, languageId = 'pathogen'): FakeDocument {
   const uri = typeof file === 'string' ? Uri.file(file) : file;
-  const doc: FakeDocument = { uri, languageId, fileName: uri.fsPath, text, getText: () => doc.text };
+  const doc: FakeDocument = { uri, languageId, fileName: uri.fsPath, text, isDirty: false, getText: () => doc.text };
   return doc;
 }
 
@@ -136,6 +138,9 @@ export const fake = {
   errors: [] as string[],
   activeChanged: new Emitter<{ document: FakeDocument; viewColumn?: number } | undefined>(),
   textChanged: new Emitter<{ document: FakeDocument }>(),
+  documentOpened: new Emitter<FakeDocument>(),
+  documentSaved: new Emitter<FakeDocument>(),
+  documentClosed: new Emitter<FakeDocument>(),
   renamed: new Emitter<{ files: { oldUri: Uri; newUri: Uri }[] }>(),
   /** Settings by full name (`pathogen.maxDataSize`), as getConfiguration reads them. */
   settings: {} as Record<string, unknown>,
@@ -175,6 +180,9 @@ export const workspace = {
   },
   isTrusted: true,
   onDidChangeTextDocument: fake.textChanged.event,
+  onDidOpenTextDocument: fake.documentOpened.event,
+  onDidSaveTextDocument: fake.documentSaved.event,
+  onDidCloseTextDocument: fake.documentClosed.event,
   onDidRenameFiles: fake.renamed.event,
   onDidChangeConfiguration: fake.configChanged.event,
   getConfiguration: (section: string): { get: <T>(key: string) => T | undefined } => ({

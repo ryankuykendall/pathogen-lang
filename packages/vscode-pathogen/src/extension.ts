@@ -2,7 +2,8 @@ import * as path from 'path';
 import * as fs from 'fs';
 import * as nodeModule from 'module';
 import * as vscode from 'vscode';
-import { IMPORTABLE_FILES_GLOB, isDataFile } from './data-files';
+import { sendDataFiles } from './data-file-texts';
+import { IMPORTABLE_FILES_GLOB } from './data-files';
 import { openPreview } from './preview';
 
 let client: any;
@@ -11,46 +12,6 @@ let client: any;
 function maxDataSizeSetting(): number | null {
   const megabytes = vscode.workspace.getConfiguration('pathogen').get<number>('maxDataSize');
   return typeof megabytes === 'number' && Number.isInteger(megabytes) && megabytes >= 1 ? megabytes : null;
-}
-
-/**
- * The text of open data files, for the server (docs/data-import.md "In each
- * tool": editing a data file "rechecks the open files that import it"). Data
- * files aren't the server's documents, so it gives them no hover or
- * diagnostics of its own: it only reads them, for the files that import
- * them. Sent as they change, a moment after typing stops, and taken back when
- * closed (the file on disk counts again). The setting goes the same way.
- * Notification names match packages/pathogen-language-server/src/server.ts.
- */
-function sendDataFiles(context: vscode.ExtensionContext): void {
-  const timers = new Map<string, ReturnType<typeof setTimeout>>();
-  const send = (doc: vscode.TextDocument, open: boolean): void => {
-    if (doc.uri.scheme !== 'file' || !isDataFile(doc.uri.fsPath)) return;
-    const uri = doc.uri.toString();
-    const pending = timers.get(uri);
-    if (pending) clearTimeout(pending);
-    timers.delete(uri);
-    if (!open) {
-      client.sendNotification('pathogen/dataFile', { uri, text: null });
-      return;
-    }
-    // A pause after typing, longer for a large file (whose whole text crosses
-    // to the server): 150 ms, and 100 ms more for each MB, at most 2 s.
-    const pause = Math.min(2000, 150 + Math.floor(doc.getText().length / 10_000));
-    timers.set(
-      uri,
-      setTimeout(() => {
-        timers.delete(uri);
-        client.sendNotification('pathogen/dataFile', { uri, text: doc.getText() });
-      }, pause),
-    );
-  };
-  vscode.workspace.textDocuments.forEach((doc) => send(doc, true));
-  context.subscriptions.push(
-    vscode.workspace.onDidOpenTextDocument((doc) => send(doc, true)),
-    vscode.workspace.onDidChangeTextDocument((e) => send(e.document, true)),
-    vscode.workspace.onDidCloseTextDocument((doc) => send(doc, false)),
-  );
 }
 
 export function activate(context: vscode.ExtensionContext): void {
@@ -130,7 +91,10 @@ export function activate(context: vscode.ExtensionContext): void {
     () => {
       started = true;
       client.sendNotification('pathogen/settings', { maxDataSize: maxDataSizeSetting() });
-      sendDataFiles(context);
+      // Notification names match packages/pathogen-language-server/src/server.ts.
+      sendDataFiles(context.subscriptions, (params) => {
+        client.sendNotification('pathogen/dataFile', params);
+      });
     },
     (err: unknown) => {
       const detail = err instanceof Error ? err.message : String(err);

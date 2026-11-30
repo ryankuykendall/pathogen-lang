@@ -1,0 +1,32 @@
+[
+  {
+    "name": "A1 the built CLI prints the message with its advice, and exits 1",
+    "ok": true,
+    "detail": "[1,\"main.pathogen:2:20: error: import file \\\"./data/cities.csv\\\" isn't UTF-8 text, so it can't be read. Save it as UTF-8. In Excel, save it as \\\"CSV UTF-8\\\".\\n\"]"
+  },
+  {
+    "name": "B1 the browser bundle's notUtf8Advice gives the docs' words for .csv and .tsv, and none for .json",
+    "ok": true,
+    "detail": "[\"In Excel, save it as \\\"CSV UTF-8\\\".\",\"In Excel, save it as \\\"CSV UTF-8\\\" and import the .csv file.\",\"\"]"
+  },
+  {
+    "name": "C1 the built extension: a data file's clean tab gives way to the disk; an edited one counts; a .pathogen tab counts",
+    "ok": true,
+    "detail": "undefined, shown, shown"
+  },
+  {
+    "name": "D1 the program that imports it is underlined at the path, with the advice",
+    "ok": true,
+    "detail": "[\"2:20 import file \\\"./data/cities.csv\\\" isn't UTF-8 text, so it can't be read. Save it as UTF-8. In Excel, save it as \\\"CSV UTF-8\\\".\"]"
+  },
+  {
+    "name": "D2 an edited tab's unsaved text is read instead: no error",
+    "ok": true,
+    "detail": "[]"
+  },
+  {
+    "name": "D3 taken back, the file on disk counts again: the error and its advice",
+    "ok": true,
+    "detail": "[\"2:20 import file \\\"./data/cities.csv\\\" isn't UTF-8 text, so it can't be read. Save it as UTF-8. In Excel, save it as \\\"CSV UTF-8\\\".\"]"
+  }
+]

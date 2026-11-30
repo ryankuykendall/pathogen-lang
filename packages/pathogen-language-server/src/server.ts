@@ -66,10 +66,11 @@ const connection = createConnection(ProposedFeatures.all);
 // Document manager — full sync (sends entire document content on each change)
 const documents = new TextDocuments(TextDocument);
 
-// Open data files' text, by their one spelling (samePathKey), as the client
-// sends it (`pathogen/dataFile`, packages/vscode-pathogen/src/extension.ts):
-// data files aren't this server's documents, but the files that import them
-// read their unsaved text (docs/data-import.md "In each tool").
+// Open data files' unsaved text, by their one spelling (samePathKey), as the
+// client sends it (`pathogen/dataFile`, packages/vscode-pathogen/src/
+// data-file-texts.ts): data files aren't this server's documents, but the
+// files that import them read their unsaved text (docs/data-import.md "In
+// each tool"). A tab with nothing unsaved isn't sent: the disk counts.
 const openDataFiles = new Map<string, string>();
 
 // The files each open document imports (docs/modules.md "In each tool"),
