@@ -258,6 +258,33 @@ const SETS: MockupSet[] = [
       { base: 'view-source', caption: 'The public page’s View source, signed out', note: 'From the small highlight bundle, without the playground’s library: the sheet on every CSV and TSV file, the header bold, <code>0150</code> plain among the numbers.' },
     ],
   },
+  {
+    dir: 'mockups-fonts-v1',
+    stamp: '2026-11-30-14:08:54',
+    slug: 'font-files-mockups-v1',
+    title: 'Font files in a workspace: mockups v1',
+    lede: 'Notes 102 and 103, for your review with the drafted docs (<code>docs/workspace-files.md</code> “Font files”, <code>docs/publishing.md</code>, <code>docs/exporting.md</code>). The dev playground with the font parts put into the page. The tree, tabs, editor, error marks, error panel, the tree’s Rename field, the toast and <code>&lt;source-files&gt;</code> are the real ones; the dev API can’t hold a font yet, so the font files, their icon, the font view, the completion list and every message are added after the page loads. The sample is set in <code>fonts/Raleway/Raleway-Bold.ttf</code> from the repository, with its real details. The preview draws the stored program, which loads Raleway 700 from Google Fonts, the same face.',
+    figures: [
+      { base: '1a-font-view', caption: '1a · Opening a font file: the font view', note: 'Read-only, in the editor’s place (note 102, answer 3). A sample set in the font; the <code>@font</code> line and the style to copy; the file-name rule, and what writing the font’s own name does instead (question 3); the font’s own details, read from the file: Raleway, Bold, weight 700, 936 characters, version 4.026, its license’s link. The “Aa” icon in the tree and the tab (question 1).' },
+      { base: '1b-completion', caption: '1b · Completion inside @font "./fonts/"', note: 'The workspace’s font files, each with its size (note 102, answer 5). Only font files are offered inside <code>@font</code>.' },
+      { base: '1c-missing-font', caption: '1c · A font the workspace doesn’t hold', note: 'The CLI’s error (note 102, answer 2), with the workspace path in place of the computer’s, then where to add the file. The line marked, the dot on the program.' },
+      { base: '2a-upload-message', caption: '2a · An upload: one font added, four left out', note: 'The real toast. Each refusal in the CLI’s words with the file’s name in front: damaged, a collection, not a font, and over 20 MB.' },
+      { base: '2b-rename-font', caption: '2b · Renaming a font file', note: 'The real Rename field (its <code>.ttf</code> and icon set by hand: the tree doesn’t know fonts yet). The hint is question 2’s recommended answer: the <code>@font</code> lines and the <code>font-family</code> names that say the old name both change.' },
+      { base: '3a-view-source-font', caption: '3a · View source on a public page: a font kept back', note: 'The real viewer on the storybook page. The font is listed with its icon; where its contents would be, its name, size and why it isn’t shown (note 102, answer 4).' },
+      { base: '3b-copy-without-fonts', caption: '3b · Open as new workspace: the copy, without its font', note: 'A message names the font left out (question 5); the program stops at its <code>@font</code> line with 1c’s error. The preview here is the stored program’s drawing; in the real copy, the program stops at line 2 and draws nothing.' },
+    ],
+    after: `
+  <section class="questions">
+    <h2>Questions for you (note 103)</h2>
+    <ol>
+      <li><b>The font view</b> (1a) and the “Aa” icon, as shown. <i>Recommended.</i></li>
+      <li><b>Renaming a font file</b> (2b): (a) it rewrites the <code>font-family</code> names that say the old name too, where a style writes it out, and a project import’s name fixing does the same, <i>recommended</i>; or (b) it rewrites the <code>@font</code> paths only, and the hint warns that the name changes.</li>
+      <li><b>Writing the font’s own name</b>, <code>font-family: Raleway</code> after loading <code>Raleway-Bold.ttf</code>: (a) the docs and the font view say so, as drafted; (b) also a warning, in all three tools, <i>recommended</i>; or (c) a font file answers to its own name too, which changes the CLI’s rule.</li>
+      <li><b>The public page’s drawing</b> when its text uses a font file: (a) the SVG, as today, its text in another font; or (b) the PNG image the page already falls back to, <i>recommended</i>.</li>
+      <li><b>The copy’s message</b> (3b) and the new wordings, as shown. <i>Recommended.</i></li>
+    </ol>
+  </section>`,
+  },
 ];
 
 const STYLE = `
