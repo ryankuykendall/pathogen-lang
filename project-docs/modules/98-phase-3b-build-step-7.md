@@ -68,6 +68,11 @@ Four of step 7's items were done by earlier steps; the new script checks each in
   | Typing an import's hints (the backlog's read on the page) | 93–100 ms | 95–110 ms |
 
   None over 100 ms while typing in the CSV. The last run is `verify-3b-step7-typing-results.json`.
+- **What the gate doesn't do: split a large file again.** Its CSV is imported without hints, and it never scrolls. `verify-3b-step7-recolour.ts` opens two 5.1 MB CSV files from the tree:
+  - `control.csv`, imported without hints;
+  - `hinted.csv`, imported `with { comment: "#" }`, which the editor splits again once the check answers.
+
+  It leaves each 3 s, scrolls it to its end, and leaves it 3 s more. Four runs: no long task on the page in any of the four windows, and `hinted.csv` was split again each time. In the last two, the observer saw the page's own long tasks while the workspace loaded (2, the longest 158–159 ms), so it was listening (`verify-3b-step7-recolour-results.json`, the last run).
 - Tests:
   - `tests/csv-cell-kind.test.ts` (new): the cell rule held to the reader.
   - `tests/playground-csv-language.test.ts` (new):
