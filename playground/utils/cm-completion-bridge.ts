@@ -23,7 +23,8 @@ interface CompletionResult {
     info?: string;
     detail?: string;
     boost?: number;
-    apply?: (view: unknown, completion: unknown, from: number, to: number) => void;
+    /** A function, or as CodeMirror also takes, the text to insert. */
+    apply?: string | ((view: unknown, completion: unknown, from: number, to: number) => void);
   }[];
   validFor?: RegExp;
 }
@@ -227,14 +228,19 @@ export function makeSharedCompletionSource(snippetFn?: CmSnippetFn) {
         detail: item.detail,
         boost: parseBoost(item.sortText),
         // Snippets insert their template with tab-stop fields (native
-        // snippet() when available) instead of the bare label.
+        // snippet() when available) instead of the bare label. Plain text
+        // that isn't the label is inserted as it is: a hint inside `with { }`
+        // with its colon, and the `columns:` list (3b), whose keys may hold a
+        // `$` a snippet would read as a field.
         ...(item.isSnippet && item.insertText
           ? {
               apply: snippetFn ? snippetFn(toCmSnippetTemplate(item.insertText)) : manualSnippetApply(item.insertText),
             }
           : item.insertText && item.range && item.kind !== 'file'
             ? { apply: bracketApply(item.insertText, from - offsetOf(source, item.range.start)) }
-            : {}),
+            : item.insertText && !item.range
+              ? { apply: item.insertText }
+              : {}),
       })),
       validFor: ranged ? /^[-\w./]*$/ : hyphenAware ? /^[-\w]*$/ : /^[@&$#\w.]*$/,
     };

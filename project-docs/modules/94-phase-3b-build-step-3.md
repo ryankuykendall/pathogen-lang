@@ -5,7 +5,8 @@
 | Commit | What it does |
 |---|---|
 | **3a** 52a4b8aa | Each import is looked up by its reading, not its path. Hover describes a CSV file by its rows and columns. Completion offers a row's columns with their types. The underlines name a column no row has, a column `columns` left out, and the delimiter advice. Type words are PascalCase for JSON too. The playground's language-service graph is rebuilt when an import's hints change |
-| **3b** | Completion inside `with { }`; a format's mistake on its name after `with`; messages for a half-typed clause |
+| **3b** 5ba39f30 | Completion inside `with { }`; a format's mistake on its name after `with`; messages for a half-typed clause |
+| **3c** (follow-up) | The playground inserts the new items' text: its completion bridge applied `insertText` only for snippets and bracket keys, so picking the `columns:` item would have inserted its label, `[{ key: "name", type: String }, …]`. A `.csv` separated by tabs is tested for its rename advice |
 
 ## Before and after (3a)
 

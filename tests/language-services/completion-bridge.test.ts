@@ -145,6 +145,12 @@ describe('snippet apply (manual fallback, no native snippet())', () => {
     return { option, from: result!.from };
   }
 
+  it("plain text that isn't the label is inserted as it is, never as a snippet (3b: a hint, and the columns: list)", async () => {
+    // The `columns:` list takes this path too: plain text whose keys may hold a `$`.
+    const { option } = await getOption('import cities from "./data/cities.csv" with { de', 'delimiter');
+    expect(option.apply).toBe('delimiter: ');
+  });
+
   it('apply {} template inserts braces with the cursor inside', async () => {
     const source = "let bg = PathLayer('bg');\nbg.ap";
     const { option, from } = await getOption(source, 'apply');

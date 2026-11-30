@@ -39,6 +39,7 @@ const FILES: Record<string, string> = {
   '/data/places.csv': 'name,Population (2020),length\nLyon,522250,3\n',
   '/data/parts.csv': 'part;count\nbolt;12\nnut;40\n',
   '/data/notes.csv': 'Notes; misc\nhello\nworld\n',
+  '/data/tabbed.csv': 'part\tcount\nbolt\t12\nnut\t40\n',
   '/data/points.csv': '10,20\n40,25\n70,60\n',
   '/data/empty.csv': '',
   '/data/header.csv': 'name,x\n',
@@ -147,6 +148,12 @@ describe('hover names each column with its type, as a declaration writes it', ()
   it('a header of one column: the advice the error gives', async () => {
     expect(await hoverAt('import par|ts from "./data/parts.csv";')).toBe(
       `${header('parts')}data/parts.csv · 2 rows: part;count (String)\n\nThe header is one column, part;count: if the file is separated by semicolons, import it with { delimiter: ";" }.`,
+    );
+  });
+
+  it('a .csv separated by tabs: told to rename itself to .tsv', async () => {
+    expect(await hoverAt('import par|ts from "./data/tabbed.csv";')).toBe(
+      `${header('parts')}data/tabbed.csv · 2 rows: part\tcount (String)\n\nThe header is one column, part\tcount: if the file is separated by tabs, rename it to tabbed.tsv.`,
     );
   });
 
@@ -260,6 +267,12 @@ describe('the underlines', () => {
   it('a header of one column: the delimiter advice in place of a near name', async () => {
     expect(await warningsOf('import parts from "./data/parts.csv";\nlog(parts[0].count);')).toEqual([
       '2:14-19 data/parts.csv has no column count. The header is one column, part;count: if the file is separated by semicolons, import it with { delimiter: ";" }.',
+    ]);
+  });
+
+  it('a .csv separated by tabs: the rename advice', async () => {
+    expect(await warningsOf('import parts from "./data/tabbed.csv";\nlog(parts[0].count);')).toEqual([
+      '2:14-19 data/tabbed.csv has no column count. The header is one column, part\tcount: if the file is separated by tabs, rename it to tabbed.tsv.',
     ]);
   });
 
