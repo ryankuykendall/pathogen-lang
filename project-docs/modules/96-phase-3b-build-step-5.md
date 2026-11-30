@@ -102,6 +102,12 @@ Left as they were (code review):
 
 The scripts drive the built code but not VS Code itself; the installed-`.vsix` hand check stays with the release. To see it by hand: save a CSV with `ø` as Windows-1252, open it in VS Code and leave it unedited: the program that imports it shows the error with the advice.
 
+## For the CHANGELOG (step 9)
+
+- **Core, under 3b's CSV entry:** an import of a CSV or TSV file that isn't UTF-8 says how to save it from Excel (`In Excel, save it as "CSV UTF-8".`).
+- **Playground, the same entry:** an upload or a project import leaves such a file out with the same advice.
+- **VS Code, under the release's data-files entry, not as a fix:** an open data file's tab counts only with unsaved edits, so a file that isn't UTF-8 is an error as in the CLI. No released `.vsix` had the old behaviour: 3a's `.vsix` waits for the release (backlog.md "Waiting a while").
+
 ## Next
 
 Step 6, the playground's engine. Two things from here to check there: the playground handles an empty CSV (`''`) as a file, not as a missing text; and the data check gives the Excel advice only where the loader does, since a workspace never holds a file that isn't UTF-8.
