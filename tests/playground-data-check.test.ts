@@ -5,8 +5,9 @@
 // workspace's imports read it, with the message each import gives:
 // "A CSV file is checked with the hints of the imports that read it, so a
 // prices.csv imported with { delimiter: ";", decimal: "," } isn't underlined
-// as rows with too many cells. A CSV file no program imports is checked
-// without hints. When two imports read it with different hints, it's checked
+// as rows with too many cells. A CSV file that no program or module imports
+// is checked without hints, so it's read with commas between cells (tabs in a
+// .tsv file). When two imports read it with different hints, it's checked
 // with each, and an underline names the import whose hints it's for."
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';

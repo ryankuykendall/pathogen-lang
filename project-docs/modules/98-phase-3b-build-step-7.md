@@ -98,6 +98,29 @@ Four of step 7's items were done by earlier steps; the new script checks each in
   - **The compartment made again on a second init** can't happen: the editor is made once per pane, and kept files are dropped when a workspace loads.
   - **Keeping the last language for a hint that flips** isn't needed: the editor splits again only on a real change.
 
+## Your answers, 2026-11-30
+
+"1. approved; 2. approved; Per the pausing on large files: Does CodeMirror allow us to virtualize the rendering of large files so that it is not having to fully manage the extents of a large data file?"
+
+1. **The step 6 docs line, as reviewed, is approved:** "A CSV file that no program or module imports is checked without hints, so it's read with commas between cells (tabs in a `.tsv` file)." With the section's opening, "A program or a module imports one by a name". Committed with the two code comments that quoted the old line.
+2. **The eight choices above are approved as built.**
+3. **The question about CodeMirror** is answered in "Large files in the editor" below.
+
+## Large files in the editor
+
+CodeMirror 6 already virtualizes, and step 7's measurements show it:
+- **It draws only what's on screen.** It keeps DOM for the lines in view, plus a margin, and estimates the heights of the rest. A 5.1 MB CSV has 140,839 lines, and the page holds a few dozen of them at a time.
+- **It keeps the text in a tree of chunks,** so an edit changes one chunk and never copies the file.
+- **It highlights lazily.** It colours the lines up to the view in short slices of idle time, so scrolling to the end colours the rest in the background.
+
+So opening a 5.1 MB CSV, colouring it again with its import's hints, and scrolling to its end costs the page no long task (`verify-3b-step7-recolour.ts`).
+
+CodeMirror pays for a file's size in one case: a single long line, which it lays out whole. That's why a data file with a line over 20,000 characters is shown plain (3a, 71 ms a keystroke for 4 MB on one line).
+
+The pauses that remain aren't CodeMirror's drawing:
+- **Typing an import's hints: 95–110 ms.** The language services read the CSV on the page to answer hover, completion and the "has no column" underlines (backlog: "Typing an import's hints reads its data file on the page"). The CSV isn't open in the editor then. The fix is that backlog item: the read moves to a worker.
+- **Typing in the 5.1 MB CSV: one or two tasks of about 62 ms across 30 keystrokes** (in some runs, the small control file had one of about 53 ms). Not yet traced. Our own code, not CodeMirror's, handles the whole text on an edit: on every keystroke the editor builds the document as one 5 MB string twice (`_updateExtension`: once for the store's `code`, once for the `code-change` event), and the workspace hands the text on to the autosave and, after the pause, to the compile's request to its worker.
+
 ## For the CHANGELOG (step 9)
 
 - **Playground, under 3b's CSV entry:**

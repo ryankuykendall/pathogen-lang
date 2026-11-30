@@ -1,7 +1,8 @@
 // The editor's check of an open data file (phase 3b step 6b, note 97;
 // docs/workspace-files.md "Data files"): "A CSV file is checked with the hints
-// of the imports that read it. A CSV file no program imports is checked
-// without hints. When two imports read it with different hints, it's checked
+// of the imports that read it. A CSV file that no program or module imports
+// is checked without hints, so it's read with commas between cells (tabs in a
+// .tsv file). When two imports read it with different hints, it's checked
 // with each, and an underline names the import whose hints it's for."
 //
 // How the imports read the file is worked out here, on the page, without

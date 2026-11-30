@@ -73,6 +73,11 @@ or .tsv starts with) and the icon, which has no line of its own ("different icon
 way). Approved 2026-11-29 (note 90), with the mockups' recommendations: the sheet icon, each cell
 coloured as Pathogen reads it, the dialog's text as drafted, and a new file starts empty. Committed
 with 3b's grammar change, since data-import.md's `with` examples don't parse until then.
+Revised 2026-11-30 (note 97, the user's answer 2: the docs match the build): a CSV file a module
+imports is checked with its hints too, so "no program imports" became "no program or module
+imports", with what "without hints" reads it with; the section's opening says a program or a
+module imports a data file, as modules.md does. Content review: reviews/phase-3b-step6-docs-review.md.
+Approved as reviewed, 2026-11-30 (note 98).
 -->
 
 
@@ -115,10 +120,10 @@ A new workspace holds one program, `main.pathogen`, and `pathogen.json`, a proje
 
 ## Data files
 
-A workspace can hold data files beside its programs: JSON files (`.json`, `.geojson`, `.topojson`, `.fold`) and CSV files (`.csv`, `.tsv`). A program imports one by a name, as in the CLI: `import gears from "./data/gears.json";` or `import cities from "./data/cities.csv";` ([Data Imports](#data-import-data-imports); for tables, [CSV and TSV](#data-import-csv-and-tsv)).
+A workspace can hold data files beside its programs: JSON files (`.json`, `.geojson`, `.topojson`, `.fold`) and CSV files (`.csv`, `.tsv`). A program or a module imports one by a name, as in the CLI: `import gears from "./data/gears.json";` or `import cities from "./data/cities.csv";` ([Data Imports](#data-import-data-imports); for tables, [CSV and TSV](#data-import-csv-and-tsv)).
 
 - **A data file opens in the editor,** where you edit it as text. JSON and CSV are highlighted, and a mistake in a file is underlined as you type, with the message the import would give.
-- **A CSV file is checked with the [hints](#data-import-hints) of the imports that read it,** so a `prices.csv` imported `with { delimiter: ";", decimal: "," }` isn't underlined as rows with too many cells. A CSV file no program imports is checked without hints. When two imports read it with different hints, it's checked with each, and an underline names the import whose hints it's for.
+- **A CSV file is checked with the [hints](#data-import-hints) of the imports that read it,** so a `prices.csv` imported `with { delimiter: ";", decimal: "," }` isn't underlined as rows with too many cells. A CSV file that no program or module imports is checked without hints, so it's read with commas between cells (tabs in a `.tsv` file). When two imports read it with different hints, it's checked with each, and an underline names the import whose hints it's for.
 - **Editing a data file redraws** every program that imports it, as editing a module does, and the program list's dots mark those programs. While the file has a mistake, those programs show the error ([Errors in other files](#workspace-files-errors-in-other-files)) and the preview keeps its last drawing.
 - **New data file…**, in the **+** menu and in a folder's menu, opens a dialog with one field: the file's name, and after it the extension, `.json` unless you choose another.
   - Type a name, such as `trips`. Adding to `data/`, the line under the field reads `Adds data/trips.json`. A slash makes folders, as for a program.
