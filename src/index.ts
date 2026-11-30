@@ -128,7 +128,8 @@ export {
 } from './workspace/files';
 export type { FileEntry as WorkspaceFileEntry, WorkspaceManifest } from './workspace/files';
 // Sizes as every message says them (rounded up to a tenth): the playground's refused saves too.
-export { megabytes } from './module-messages';
+// A CSV or TSV file's advice when it isn't UTF-8: the playground's uploads give the import's words.
+export { megabytes, notUtf8Advice } from './module-messages';
 export {
   CURATED_GOOGLE_FONTS,
   curatedVariants,

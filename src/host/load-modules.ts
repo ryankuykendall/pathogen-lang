@@ -568,8 +568,8 @@ export async function resolveModules(
   };
   // The log lines the imports write (LoadNote), one per import.
   const notes: LoadNote[] = [];
-  const dataFailure = (written: string, why: DataReadFailure): string => {
-    if (why === 'not-text') return dataNotTextError(written);
+  const dataFailure = (written: string, why: DataReadFailure, format: DataFormat): string => {
+    if (why === 'not-text') return dataNotTextError(written, format);
     if ('tooLarge' in why) return dataTooLargeError(written, why.tooLarge, maxDataBytes);
     if (why.code === 'too-large') return dataTooLargeError(written, why.size, maxDataBytes);
     return readFailure(written, why);
@@ -779,12 +779,12 @@ export async function resolveModules(
     if (failedParse.has(key)) return null;
     const earlier = failedData.get(path);
     if (earlier !== undefined) {
-      errorAt(dataFailure(planned.written, earlier), from, planned, chain);
+      errorAt(dataFailure(planned.written, earlier, format), from, planned, chain);
       return null;
     }
     const fail = (why: DataReadFailure): null => {
       failedData.set(path, why);
-      errorAt(dataFailure(planned.written, why), from, planned, chain);
+      errorAt(dataFailure(planned.written, why, format), from, planned, chain);
       return null;
     };
     const read = await host.readFile(path, { maxBytes: maxDataBytes });

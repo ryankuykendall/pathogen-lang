@@ -254,6 +254,36 @@ describe("hints where they don't belong, and hints the defaults make wrong", () 
     ).toEqual(['main.pathogen:1:36: error: A module takes no hints. Remove with { … } from this import.']);
   });
 
+  it("with a format's name, the message names it, at the with (step 5: the Errors row's second form)", async () => {
+    const formats = { '/formats.pathogen': 'module;\n\nexport const partsFormat = { delimiter: ";" };\n' };
+    expect(
+      await errorsOf(
+        'import { partsFormat } from "./formats.pathogen";\nimport gears from "./data/gears.json" with partsFormat;',
+        {
+          ...formats,
+          '/data/gears.json': '[]',
+        },
+      ),
+    ).toEqual(['main.pathogen:2:39: error: A JSON file takes no hints. Remove with partsFormat from this import.']);
+    expect(
+      await errorsOf(
+        'import { partsFormat } from "./formats.pathogen";\nimport { a } from "./lib.pathogen" with partsFormat;',
+        {
+          ...formats,
+          '/lib.pathogen': 'module;\n\nexport const a = 1;\n',
+        },
+      ),
+    ).toEqual(['main.pathogen:2:36: error: A module takes no hints. Remove with partsFormat from this import.']);
+    expect(
+      await errorsOf(
+        'import * as formats from "./formats.pathogen";\nimport gears from "./data/gears.json" with formats.partsFormat;',
+        { ...formats, '/data/gears.json': '[]' },
+      ),
+    ).toEqual([
+      'main.pathogen:2:39: error: A JSON file takes no hints. Remove with formats.partsFormat from this import.',
+    ]);
+  });
+
   it("a hint's mistake, at the hint", async () => {
     expect(
       await errorsOf('import parts from "./data/parts.csv" with { delimeter: ";" };', { '/data/parts.csv': PARTS }),

@@ -355,6 +355,25 @@ describe('data files come in, after the modules, and are never programs', () => 
       { name: 'data/gears.json', reason: "isn't UTF-8 text, so it can't be a data file." },
     ]);
   });
+
+  it('a CSV file that isn’t UTF-8 is left out with the advice its import gives (phase 3b step 5)', async () => {
+    // Excel's plain "CSV" on Windows: ø as the one byte 0xF8.
+    const bytes = new Uint8Array([...encode('name,x\nTroms'), 0xf8, ...encode(',75\n')]);
+    const excel: PickedFile = {
+      path: 'data/cities.csv',
+      size: bytes.length,
+      read: async () => bytes.buffer,
+    };
+    const plan = planned(await planImport(gearsPick([excel, file('data/sizes.csv', 'size\n4\n6\n')])));
+    expect(plan.leftOut).toEqual([
+      {
+        name: 'data/cities.csv',
+        reason: 'isn\'t UTF-8 text, so it can\'t be a data file. In Excel, save it as "CSV UTF-8".',
+      },
+    ]);
+    expect(plan.files['data/sizes.csv'].text).toBe('size\n4\n6\n');
+    serverAccepts(plan);
+  });
 });
 
 // ---------- the limits, and nothing to import ----------

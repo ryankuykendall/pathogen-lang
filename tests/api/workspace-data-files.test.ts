@@ -1,10 +1,11 @@
 // Phase 3a, step 5: data files in a workspace, through the API
 // (docs/workspace-files.md "Data files" and "Limits"; note 76). A workspace
-// holds .pathogen files and data files (.json, .geojson, .topojson, .fold): 5 MB a
-// data file, 50 MB in all, 20 files. A load sends data files' text up to
-// DATA_INLINE_BYTES in all; the rest come back `deferred`, for the client to
-// read one at a time by hash, so a load never holds 50 MB of text in the
-// Worker (note 50's memory fix).
+// holds .pathogen files and data files (.json, .geojson, .topojson, .fold, and
+// since phase 3b .csv and .tsv): 5 MB a data file, 50 MB in all, 20 files. A
+// load sends data files' text up to DATA_INLINE_BYTES in all; the rest come
+// back `deferred`, for the client to read one at a time by hash, so a load
+// never holds 50 MB of text in the Worker (note 50's memory fix). Phase 3b's
+// CSV and TSV cases are at the end (step 5, note 96).
 
 import { describe, expect, it } from 'vitest';
 
@@ -366,5 +367,113 @@ describe('a load sends data texts up to a budget, and the rest by hash', () => {
     expect(files['data/gears.json'].text).toBe(GEARS);
     const reloaded = await call(env, 'GET', `/workspace/${copied.data.id as string}`);
     expect((reloaded.data.files as Record<string, LoadedFile>)['data/gears.json'].text).toBe(GEARS);
+  });
+});
+
+// Phase 3b, step 5 (note 91: "a .csv saves; 5 MB + 1 byte doesn't"). The API
+// takes .csv and .tsv from DATA_EXTENSIONS (src/data/data-extensions.ts), the
+// list it shares with the editors and the playground.
+describe('CSV and TSV files (phase 3b step 5)', () => {
+  const CITIES_MAIN = 'import cities from "./data/cities.csv";\nlog(cities.length);\n';
+  const CITIES = 'name,x,y\nOslo,60,30\n"Bergen, Vestland",25,28\nTromsø,75,8\n';
+  const utf8Bytes = (text: string): number => new TextEncoder().encode(text).length;
+
+  it('a .csv, a .tsv and a .CSV are saved and loaded as sent, their sizes in UTF-8 bytes', async () => {
+    const env = makeEnv();
+    const files = {
+      'main.pathogen': { text: CITIES_MAIN },
+      'data/cities.csv': { text: CITIES },
+      'data/cities.tsv': { text: 'name\tx\ty\nTromsø\t75\t8\n' },
+      'data/LOUD.CSV': { text: 'part;price\nbolt;0,25\n' },
+    };
+    const id = await create(env, files);
+    const loaded = (await call(env, 'GET', `/workspace/${id}`)).data.files as Record<string, LoadedFile>;
+    for (const [path, { text }] of Object.entries(files)) {
+      expect([path, loaded[path].text, loaded[path].size]).toEqual([path, text, utf8Bytes(text)]);
+    }
+    // Tromsø's ø is two bytes.
+    expect(loaded['data/cities.csv'].size).toBe(CITIES.length + 1);
+  });
+
+  it('a new CSV file starts empty: an empty text is created, loaded, copied and stored by itself', async () => {
+    const env = makeEnv();
+    const id = await create(env, { 'main.pathogen': { text: CITIES_MAIN }, 'data/cities.csv': { text: '' } });
+    const loaded = (await call(env, 'GET', `/workspace/${id}`)).data.files as Record<string, LoadedFile>;
+    expect(loaded['data/cities.csv']).toMatchObject({ text: '', size: 0 });
+    expect(loaded['data/cities.csv'].deferred).toBeUndefined();
+
+    const copied = await call(env, 'POST', `/workspace/${id}/copy`, {});
+    expect(copied.status, JSON.stringify(copied.data)).toBe(201);
+    expect((copied.data.files as Record<string, LoadedFile>)['data/cities.csv']).toMatchObject({ text: '', size: 0 });
+
+    const stored = await putFile(env, id, '');
+    expect([stored.status, stored.data.size]).toEqual([201, 0]);
+    const saved = await call(env, 'PUT', `/workspace/${id}`, {
+      files: {
+        'main.pathogen': { text: CITIES_MAIN },
+        'data/cities.csv': { text: '' },
+        'data/more.tsv': { sha256: stored.data.sha256 },
+      },
+      entryPoints: ['main.pathogen'],
+    });
+    expect(saved.status, JSON.stringify(saved.data)).toBe(200);
+    const reloaded = (await call(env, 'GET', `/workspace/${id}`)).data.files as Record<string, LoadedFile>;
+    expect(reloaded['data/more.tsv']).toMatchObject({ text: '', size: 0 });
+  });
+
+  it('a CSV of 5 MB in UTF-8 bytes saves; one byte more is refused, naming the file', async () => {
+    const env = makeEnv();
+    const id = await create(env, { 'main.pathogen': { text: CITIES_MAIN } });
+    // A header, then ø (two bytes each): 5 MB of bytes in about 2.6 million characters.
+    const exactly = `city\nx${'ø'.repeat((5 * MB - 6) / 2)}`;
+    expect(utf8Bytes(exactly)).toBe(5 * MB);
+    const save = async (text: string) =>
+      call(env, 'PUT', `/workspace/${id}`, {
+        files: { 'main.pathogen': { text: CITIES_MAIN }, 'data/cities.csv': { text } },
+        entryPoints: ['main.pathogen'],
+      });
+    const saved = await save(exactly);
+    expect(saved.status, JSON.stringify(saved.data)).toBe(200);
+    const over = await save(`${exactly}x`);
+    expect([over.status, over.data.error]).toEqual([
+      400,
+      '"data/cities.csv" is larger than 5 MB, the most a file of its kind can be.',
+    ]);
+  });
+
+  it('a CSV file is never a program', async () => {
+    const env = makeEnv();
+    const res = await call(env, 'POST', '/workspace', {
+      name: 'Cities',
+      files: { 'main.pathogen': { text: CITIES_MAIN }, 'data/cities.csv': { text: CITIES } },
+      entryPoints: ['data/cities.csv'],
+    });
+    expect([res.status, res.data.error]).toEqual([
+      400,
+      '"entryPoints" lists "data/cities.csv", which isn\'t a .pathogen file.',
+    ]);
+  });
+
+  it('stored by itself: Excel\'s plain "CSV" is refused, without the advice (the route has no file name)', async () => {
+    const env = makeEnv();
+    const id = await create(env, { 'main.pathogen': { text: CITIES_MAIN } });
+    // Windows-1252: Tromsø with ø as the one byte 0xF8. The playground reads a file
+    // before it sends it, and leaves this one out with the advice (tests/playground-uploads.test.ts).
+    const windows1252 = new Uint8Array([
+      ...new TextEncoder().encode('name,x\nTroms'),
+      0xf8,
+      ...new TextEncoder().encode(',75\n'),
+    ]);
+    const refused = await putFile(env, id, windows1252);
+    expect([refused.status, refused.data.error]).toEqual([400, "The file isn't UTF-8 text."]);
+  });
+
+  it('stored by itself: Excel\'s "CSV UTF-8" mark is dropped, so the hash is the text the playground keeps', async () => {
+    const env = makeEnv();
+    const id = await create(env, { 'main.pathogen': { text: CITIES_MAIN } });
+    const withMark = new TextEncoder().encode(`${String.fromCharCode(0xfeff)}${CITIES}`);
+    const stored = await putFile(env, id, withMark);
+    expect(stored.status).toBe(201);
+    expect(stored.data).toEqual({ ...(await entryForText(CITIES)) });
   });
 });

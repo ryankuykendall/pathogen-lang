@@ -411,6 +411,35 @@ describe('textOf: a file’s bytes as a .pathogen text', () => {
       problem: "isn't UTF-8 text, so it can't be a data file.",
     });
   });
+
+  // docs/workspace-files.md "Uploading files": "A CSV or TSV file that isn't UTF-8 gets the advice an import gives".
+  it('a CSV or TSV file that isn’t UTF-8 gets the advice its import gives (phase 3b step 5)', () => {
+    // Excel's plain "CSV" on Windows: Tromsø with ø as the one byte 0xF8.
+    const windows1252 = new Uint8Array([
+      ...new TextEncoder().encode('name,x\nTroms'),
+      0xf8,
+      ...new TextEncoder().encode(',75\n'),
+    ]);
+    const csv = 'isn\'t UTF-8 text, so it can\'t be a data file. In Excel, save it as "CSV UTF-8".';
+    expect(textOf(windows1252.buffer, 'cities.csv')).toEqual({ problem: csv });
+    expect(textOf(windows1252.buffer, 'data/Cities.CSV')).toEqual({ problem: csv });
+    expect(textOf(windows1252.buffer, 'cities.tsv')).toEqual({
+      problem:
+        'isn\'t UTF-8 text, so it can\'t be a data file. In Excel, save it as "CSV UTF-8" and import the .csv file.',
+    });
+    // Excel's "Unicode Text" is UTF-16: a NUL after each letter of plain English (n, a, m, e).
+    const utf16 = new Uint8Array([0x6e, 0, 0x61, 0, 0x6d, 0, 0x65, 0]);
+    expect(textOf(utf16.buffer, 'cities.csv')).toEqual({ problem: csv });
+    // A JSON file's reason stays 3a's, with no word about Excel.
+    expect(textOf(windows1252.buffer, 'data/gears.json')).toEqual({
+      problem: "isn't UTF-8 text, so it can't be a data file.",
+    });
+  });
+
+  it('Excel’s "CSV UTF-8" reads: its mark dropped and its \\r\\n made \\n (phase 3b step 5)', () => {
+    const bom = String.fromCharCode(0xfeff);
+    expect(textOf(encode(`${bom}name,x\r\nTromsø,75\r\n`), 'cities.csv')).toEqual({ text: 'name,x\nTromsø,75\n' });
+  });
 });
 
 describe('picked files', () => {

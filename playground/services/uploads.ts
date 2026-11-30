@@ -337,7 +337,9 @@ const utf8 = new TextDecoder('utf-8', { fatal: true });
  */
 export function textOf(bytes: ArrayBuffer, name = 'x.pathogen'): { text: string } | { problem: string } {
   const kind = KIND_NAMES[lib().workspaceFileKind(name) ?? 'pathogen'] ?? 'a .pathogen file';
-  const problem = `isn't UTF-8 text, so it can't be ${kind}.`;
+  // A CSV or TSV file gets the advice its import gives (docs/workspace-files.md "Uploading files").
+  const advice = lib().notUtf8Advice(lib().dataFormatOf(name));
+  const problem = `isn't UTF-8 text, so it can't be ${kind}.${advice === '' ? '' : ` ${advice}`}`;
   let text: string;
   try {
     text = utf8.decode(bytes);

@@ -378,9 +378,23 @@ export function csvLeftOutWarning(file: string, key: string): string {
   return `${file} has a column ${key}, but this import's columns leave it out. Add it to columns.`;
 }
 
-/** A data file whose bytes aren't UTF-8 (docs/data-import.md "Errors"). */
-export function dataNotTextError(written: string): string {
-  return `import file "${written}" isn't UTF-8 text, so it can't be read. Save it as UTF-8.`;
+/**
+ * What a CSV or TSV file that isn't UTF-8 adds to its message, an import's
+ * and an upload's (docs/data-import.md "Errors", docs/workspace-files.md
+ * "Uploading files"): Excel's plain "CSV" isn't UTF-8, and Excel saves UTF-8
+ * only as CSV. '' for any other file. `format` is how the file is read
+ * (src/data/data-extensions.ts dataFormatOf).
+ */
+export function notUtf8Advice(format: string | null): string {
+  if (format === 'csv') return 'In Excel, save it as "CSV UTF-8".';
+  if (format === 'tsv') return 'In Excel, save it as "CSV UTF-8" and import the .csv file.';
+  return '';
+}
+
+/** A data file whose bytes aren't UTF-8 (docs/data-import.md "Errors"), with a CSV or TSV file's advice. */
+export function dataNotTextError(written: string, format: string | null): string {
+  const advice = notUtf8Advice(format);
+  return `import file "${written}" isn't UTF-8 text, so it can't be read. Save it as UTF-8.${advice === '' ? '' : ` ${advice}`}`;
 }
 
 // --- An import's hints (src/data/import-hints.ts; docs/data-import.md "Hints", "Errors") ---
