@@ -75,6 +75,10 @@ The first would add a sentence to "How cells are read": *"When they come from a 
 
 **`docs/cli.md`, "Data files".** It says a 50 MB file is "about half a million short JSON records". The gate measured CSV at about 2.3 million rows of 23 bytes. A proposal: *"…about half a million short JSON records, or two million short CSV rows."* Docs changes go through a review and your approval, so this waits for you.
 
+**Approved 2026-11-29:** "1, proceed with step 3", the first of the numbered choices: the three wordings as they are, and the `cli.md` line, which goes through a content review before it's committed. The docs sentence for the format's wording wasn't asked for, so `data-import.md` stays as it is.
+
+The `cli.md` line's content review (four personas, one pass): ship as is. "Short" matches the docs' own example row (23 bytes with its line break), "two million" rounds the measured 2.28 million down, and "CSV rows" covers TSV, which the docs define as CSV with tabs. It caught one stale line elsewhere: `data-import.md`'s header comment still said the CSV figure waited on the memory gate. Fixed in the same commit.
+
 ## Known gaps, each with its step
 
 - **Step 3, the editors:**

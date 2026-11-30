@@ -89,7 +89,7 @@ A font that can't be loaded stops the compile with an error at its `@font` line.
 
 A program's [data imports](#data-import-data-imports), such as `import gears from "./data/gears.json";` or `import cities from "./data/cities.csv";`, are read from the project folder by the same path rules as modules.
 
-A data file can be up to 50 MB, about half a million short JSON records. Read into Pathogen values, a file takes more memory than its size on disk, and when Node.js runs out of the memory it's allowed, the compile crashes with an error that names no file. The limit makes an oversized file stop first, with a message that names it, at its import line:
+A data file can be up to 50 MB, about half a million short JSON records, or two million short CSV rows. Read into Pathogen values, a file takes more memory than its size on disk, and when Node.js runs out of the memory it's allowed, the compile crashes with an error that names no file. The limit makes an oversized file stop first, with a message that names it, at its import line:
 
 ```text
 import file "./data/trips.json" is 82 MB, more than the 50 MB a data file can be. To read it anyway, pass --max-data-size=100 (in VS Code, the pathogen.maxDataSize setting).

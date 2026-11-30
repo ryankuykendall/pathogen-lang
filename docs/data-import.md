@@ -3,9 +3,9 @@
   JSON files imported by a name. Phase 3b (notes 87, 89 and 90; reviewed twice,
   approved 2026-11-29) adds CSV and TSV, the `with { … }` hints, declared columns
   (which replace 3c's `columnTypes`), and formats kept in a module. Committed
-  with 3b's grammar change: the `with` examples don't parse until then. How many CSV rows 50 MB holds, and whether CSV keeps
-  the 50 MB limit, wait on the build plan's memory gate: docs/cli.md "Data
-  files" names JSON's figure only until then. Text files (.txt) and the string methods for reading them are
+  with 3b's grammar change: the `with` examples don't parse until then. The
+  memory gate (note 93) kept CSV at 50 MB, about two million short rows, which
+  docs/cli.md "Data files" now says. Text files (.txt) and the string methods for reading them are
   on hold (2026-11-24; their drafts are in project-docs/modules/held-text-imports/).
   Workspace behaviour (data files in the tree, the editor, uploads, limits):
   docs/workspace-files.md.
