@@ -190,6 +190,23 @@ After the first release (phase 2 ships with 2e). Each entry comes from your answ
 - **Today:** a workspace holds only `.pathogen` files, and an `@font` file path in a workspace gets a warning that suggests a Google Fonts family (note 51), so a move can't break one. `importEditsForMoves` (`src/host/move-imports.ts`) rewrites imports only.
 - **Needs:** the same edits over `planFontDirectives`' paths, in the same function, when fonts arrive (note 50's data files and fonts).
 - **From:** 2d step 1 (note 52), 2026-11-09.
+- **Taken into the font-files phase** (note 102's proposed rules, 2026-11-30).
+
+### Fonts in SVG outputs
+- **What:** the SVG outputs keep a TextLayer's font: SVG export, the CLI's `--output-svg-file`, and the public page's drawing (the approved SVG). Either embed the fonts a drawing uses, as `@font-face` with the font as data, or outline the text into paths in its font.
+- **Today:** they name the family and carry no font, so text shows in a fallback unless the viewer has that font installed. True of Google fonts too. A workspace font makes it plainer: it's on nobody's machine. The font-files phase covers the raster outputs (PNG export, and thumbnails and snapshot images if their rasterizer can take an embedded font) and the PDF, which already outlines.
+- **Open:**
+  - embedding costs size (a font is up to 20 MB, and the approval SVG is capped at 12 MB; keeping only the characters drawn would cut it);
+  - docs/security.md forbids `url()` and `<style>` in compiled output, so tool-embedded fonts would need an exception;
+  - some font licences allow embedding and some don't;
+  - outlining is exact and ships no font, but the text can't be selected or edited.
+- **From:** note 102, question 1. Your answer on 2026-11-30: (c), "SVG outputs wait on a backlog entry to choose between (a) and (b)".
+
+### Hover on a font's path
+- **What:** hover on the path in `@font "./fonts/Raleway-Bold.ttf";` shows the font view's details: the name to write in `font-family`, the font's own family and weight, its size and how many characters it has.
+- **Today:** no editor hovers on `@font`. The font-files phase adds completion of the path in all three editors (note 102, answer 5).
+- **Needs:** the font's bytes in the editors' language services. The VS Code language server has them; the playground's language services don't.
+- **From:** note 102, question 5. Your answer on 2026-11-30: (a), with hover on the backlog.
 
 ## Bugs
 

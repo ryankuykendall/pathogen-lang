@@ -147,6 +147,16 @@ Public pages: question 4.
 
    *Recommended: (a).* Hover on the path, with the font view's details, goes on the backlog: it needs the font's bytes in the editors, which the playground's language services don't have.
 
+## Answered 2026-11-30
+
+"1. c; 2. a; 3. a; 4. b; 5. a;" Each is the recommended option.
+
+1. **(c) Split.** PNG export embeds the fonts a drawing uses before it rasterizes, and so do thumbnails and snapshot images if their rasterizer can take an embedded font (to check in the build plan). SVG outputs (SVG export, the CLI's SVG, the public page's drawing) stay as today. The choice between embedding and outlining them is on the backlog ("Fonts in SVG outputs").
+2. **(a) An error,** as in the CLI and VS Code, after counting the saved programs it would break.
+3. **(a) A font view,** read-only, in the editor's place.
+4. **(b) Fonts stay with their owner** on public pages: View source names them without their bytes, and Open as new workspace leaves them out and says so.
+5. **(a) Completion of font paths** inside `@font "…"` in all three editors. Hover on the path is on the backlog ("Hover on a font's path").
+
 ## After your answers
 
 1. **Docs drafts:**
