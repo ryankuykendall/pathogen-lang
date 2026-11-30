@@ -41,6 +41,10 @@ The docs give hover's rows line and one "kept as text" reason; mockups v2 give "
 | More than 12 columns | `…, … (15 columns)`, as JSON's keys stop |
 | A header of one column | the rows line, then the advice its errors give: `The header is one column, part;count: if the file is separated by semicolons, import it with { delimiter: ";" }.` |
 
+## Approved 2026-11-29
+
+"Approved. Let's proceed with #1." Every wording above, 3a's and 3b's, as written.
+
 ## For the CHANGELOG (step 9)
 
 - **Changed:** completion names a JSON key's type as a CSV declaration writes it: `Number`, `String`, `Boolean` (was `number`, `string`, `true/false`).

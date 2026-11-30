@@ -2,7 +2,7 @@
   {
     "name": "A1 a program whose only import is data sends it, as text, and watches it",
     "ok": true,
-    "detail": "{\"errors\":[],\"data\":[\"/data/gears.json\"],\"watched\":[\"/Users/ryan/claude-code-projects/svg-path-extended/tmp/verify-3a-step4-U0yhu9/data/gears.json\"]}"
+    "detail": "{\"errors\":[],\"data\":[\"/data/gears.json\"],\"watched\":[\"/Users/ryan/claude-code-projects/svg-path-extended/tmp/verify-3a-step4-OcsTZr/data/gears.json\"]}"
   },
   {
     "name": "A2 the setting's limit: a file over it is an error in the CLI's words",
@@ -42,12 +42,12 @@
   {
     "name": "C4 completion after a loop variable's dot: the keys and their types",
     "ok": true,
-    "detail": "[\"name string\",\"x number\",\"y number\",\"radius number\",\"teeth number\",\"Notes (2020) string\"]"
+    "detail": "[\"name String\",\"x Number\",\"y Number\",\"radius Number\",\"teeth Number\",\"Notes (2020) String\"]"
   },
   {
     "name": "C5 a key that needs brackets replaces the dot, with what the client matches typing against",
     "ok": true,
-    "detail": "{\"label\":\"Notes (2020)\",\"kind\":10,\"detail\":\"string\",\"sortText\":\"00005Notes (2020)\",\"filterText\":\".Notes (2020)\",\"insertText\":\"[\\\"Notes (2020)\\\"]\",\"insertTextFormat\":1,\"textEdit\":{\"range\":{\"start\":{\"line\":6,\"character\":11},\"end\":{\"line\":6,\"character\":12}},\"newText\":\"[\\\"Notes (2020)\\\"]\"}}"
+    "detail": "{\"label\":\"Notes (2020)\",\"kind\":10,\"detail\":\"String\",\"sortText\":\"00005Notes (2020)\",\"filterText\":\".Notes (2020)\",\"insertText\":\"[\\\"Notes (2020)\\\"]\",\"insertTextFormat\":1,\"textEdit\":{\"range\":{\"start\":{\"line\":6,\"character\":11},\"end\":{\"line\":6,\"character\":12}},\"newText\":\"[\\\"Notes (2020)\\\"]\"}}"
   },
   {
     "name": "C6 a data import's path is offered the project's data files, not pathogen.json",

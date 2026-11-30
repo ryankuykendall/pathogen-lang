@@ -119,18 +119,21 @@ describe("the preview's message to its webview", () => {
     expect([found.errors, found.watched]).toEqual([[], [join(project, 'data', 'gears.json')]]);
     // What postMessage carries: JSON. The values are read again on the other side.
     const sent = JSON.parse(JSON.stringify(found.message));
+    // A JSON file has one reading, keyed by its path (3b adds the key and format).
     expect(sent.data).toEqual([
       [
         '/data/gears.json',
         {
           path: '/data/gears.json',
+          key: '/data/gears.json',
+          format: 'json',
           text: GEARS,
           name: 'gears',
           importedFrom: [{ file: '/main.pathogen', line: 1, column: 19 }],
         },
       ],
     ]);
-    const drawn = lib.compile(MAIN, { modules: modulesForCompile(sent, lib.readJson) });
+    const drawn = lib.compile(MAIN, { modules: modulesForCompile(sent, lib) });
     const inline = lib.compile(
       `let gears = [{ name: "drive", x: 55, y: 50, radius: 40, teeth: 12 }, { name: "idler", x: 150, y: 50, radius: 28, teeth: 8 }];\n${DRAW}`,
     );
@@ -142,7 +145,7 @@ describe("the preview's message to its webview", () => {
     const gearsPath = join(project, 'data', 'gears.json');
     const found = await previewModules({ lib, node }, main(), MAIN, (p) => (p === gearsPath ? edited : undefined));
     const sent = JSON.parse(JSON.stringify(found.message));
-    const drawn = lib.compile(MAIN, { modules: modulesForCompile(sent, lib.readJson) });
+    const drawn = lib.compile(MAIN, { modules: modulesForCompile(sent, lib) });
     expect(drawn.layers[0].data.match(/M/g)).toHaveLength(1);
   });
 

@@ -1,0 +1,82 @@
+[
+  {
+    "name": "A1 each reading of the CSV goes as text with its hints, and each import is placed on one",
+    "ok": true,
+    "detail": "{\"errors\":[],\"readings\":[[\"/data/cities.csv\",\"csv\",\";\"],[\"/data/cities.csv\",\"csv\",\";\"]],\"dataKeys\":[[\"/main.pathogen\",[[68,\"/data/cities.csv\\u0000delimiter=\\\";\\\";comment=\\\"#\\\"\"],[146,\"/data/cities.csv\\u0000columns=[[\\\"x\\\",\\\"Number\\\"],[\\\"y\\\",\\\"Number\\\"]];delimiter=\\\";\\\";comment=\\\"#\\\"\"]]]]}"
+  },
+  {
+    "name": "A2 it watches the CSV file and the module that holds the format",
+    "ok": true,
+    "detail": "[\"/Users/ryan/claude-code-projects/svg-path-extended/tmp/verify-3b-step4-6eDakP/formats.pathogen\",\"/Users/ryan/claude-code-projects/svg-path-extended/tmp/verify-3b-step4-6eDakP/data/cities.csv\"]"
+  },
+  {
+    "name": "B1 a program reading one CSV two ways (hints, and a format) draws what the CLI draws (within 1e-9)",
+    "ok": true,
+    "detail": "{\"drawn\":[\"M 56 30 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 21 28 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 71 8 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 58 30 a 2 2 0 1 1 4 0 a 2 2 0 1 1 -4 0 M 23 28 a 2 2 0 1 1 4 0 a 2 2 0 1 1 -4 0 M 73 8 a 2 2 0 1 1 4 0 a 2 2 0 1 1 -4 0\"],\"cli\":[\"M 56 30 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 21 28 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 71 8 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 58 30 a 2 2 0 1 1 4 0 a 2 2 0 1 1 -4 0 M 23 28 a 2 2 0 1 1 4 0 a 2 2 0 1 1 -4 0 M 73 8 a 2 2 0 1 1 4 0 a 2 2 0 1 1 -4 0\"]}"
+  },
+  {
+    "name": "B2 …three cities and three points",
+    "ok": true,
+    "detail": "M count 6"
+  },
+  {
+    "name": "B3 an unsaved edit to the CSV file redraws with its text (one city, one point)",
+    "ok": true,
+    "detail": "M count 2"
+  },
+  {
+    "name": "B4 no CSP violations, no page errors",
+    "ok": true,
+    "detail": "{\"csp\":[],\"pageErrors\":[]}"
+  },
+  {
+    "name": "C1 a misspelled column is a warning with the column it means",
+    "ok": true,
+    "detail": "[{\"range\":{\"start\":{\"line\":13,\"character\":14},\"end\":{\"line\":13,\"character\":17}},\"severity\":2,\"message\":\"data/cities.csv has no column nme. Did you mean name?\",\"source\":\"pathogen-data\"}]"
+  },
+  {
+    "name": "C2 hover on a CSV import read with hints: its rows and typed columns",
+    "ok": true,
+    "detail": "{\"contents\":{\"kind\":\"markdown\",\"value\":\"**cities** — *imported data*\\n\\ndata/cities.csv · 3 rows: name (String), x (Number), y (Number)\"},\"range\":{\"start\":{\"line\":2,\"character\":7},\"end\":{\"line\":2,\"character\":13}}}"
+  },
+  {
+    "name": "C3 completion after a row's dot: its columns and their types",
+    "ok": true,
+    "detail": "[\"name String\",\"x Number\",\"y Number\"]"
+  },
+  {
+    "name": "C4 inside with { }: the hints not given yet",
+    "ok": true,
+    "detail": "[\"columns\",\"header\",\"delimiter\",\"decimal\",\"skip\"]"
+  },
+  {
+    "name": "C5 after columns: the whole list as read with the clause's other hints, inserted as plain text",
+    "ok": true,
+    "detail": "[{\"label\":\"[{ key: \\\"name\\\", type: String }, …]\",\"kind\":15,\"detail\":\"3 columns, as read from data/cities.csv\",\"sortText\":\"00\",\"insertText\":\"[{ key: \\\"name\\\", type: String }, { key: \\\"x\\\", type: Number }, { key: \\\"y\\\", type: Number }]\",\"insertTextFormat\":1}]"
+  },
+  {
+    "name": "C6 an unsaved CSV edit rechecks the file that imports it (the column now exists)",
+    "ok": true,
+    "detail": "[\"data/cities.csv line 3, col 1: 3 cells, but the header has 4\\n  imported from main.pathogen line 3\",\"data/cities.csv line 3, col 1: 3 cells, but the header has 4\\n  imported from main.pathogen line 4\"]"
+  },
+  {
+    "name": "C7 closing it reads the file on disk again (the warning is back)",
+    "ok": true,
+    "detail": "[\"data/cities.csv has no column nme. Did you mean name?\"]"
+  },
+  {
+    "name": "C8 a format's mistake is underlined on its name after with",
+    "ok": true,
+    "detail": "[{\"range\":{\"start\":{\"line\":1,\"character\":43},\"end\":{\"line\":1,\"character\":52}},\"severity\":1,\"message\":\"formats-bad.pathogen line 4, col 3: delimeter isn't a hint. Did you mean delimiter? The hints are columns, header, delimiter, decimal, skip and comment.\\n  imported from bad.pathogen line 1\",\"source\":\"pathogen-modules\"}]"
+  },
+  {
+    "name": "…and at its line in the module",
+    "ok": true,
+    "detail": "[{\"range\":{\"start\":{\"line\":3,\"character\":2},\"end\":{\"line\":3,\"character\":16}},\"severity\":1,\"message\":\"delimeter isn't a hint. Did you mean delimiter? The hints are columns, header, delimiter, decimal, skip and comment.\\n  imported from bad.pathogen line 1\",\"source\":\"pathogen-modules\"}]"
+  },
+  {
+    "name": "C9 a half-typed clause: its own message, not Missing ';'",
+    "ok": true,
+    "detail": "[\"with needs its hints after it: with { delimiter: \\\";\\\" }, or the name of a format imported from a module.\"]"
+  }
+]

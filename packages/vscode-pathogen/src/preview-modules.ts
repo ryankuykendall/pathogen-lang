@@ -12,22 +12,37 @@ import * as path from 'node:path';
 
 /**
  * A data file as postMessage carries it (docs/data-import.md): its text, not
- * its value. A value is Maps all the way down, which postMessage would turn
- * into `{}`, so the webview reads the text again (modulesForCompile).
+ * its value, and how it's read. A value is Maps all the way down, which
+ * postMessage would turn into `{}`, so the webview reads the text again
+ * (modulesForCompile): by its format, and a CSV or TSV file with its hints,
+ * since the same file read with other hints is a value of its own (3b).
  */
 export interface DataMessage {
   path: string;
+  /** Its reading: the path, or for a CSV or TSV file, the path and its hints' key. */
+  key: string;
+  format: string;
+  hints?: unknown;
+  /** When the hints come from a format in a module: for a mistake's advice. */
+  where?: { format: string; module: string };
   text: string;
   name: string;
   importedFrom: unknown[];
 }
 
-/** The ModuleGraph as postMessage carries it: `files` and `data` as entries. */
+/**
+ * The ModuleGraph as postMessage carries it: `files` and `data` (by reading)
+ * as entries, and which reading each import is (`dataKeys`: file, then
+ * where its statement starts), as entries of entries.
+ */
 export interface ModulesMessage {
   entry: string;
   order: string[];
   files: [string, unknown][];
   data: [string, DataMessage][];
+  dataKeys?: [string, [number, string][]][];
+  /** The loader's log lines (a CSV import's types); VS Code shows no logs yet, but the compile keeps them. */
+  notes?: unknown[];
 }
 
 /** A ModuleGraph (pathogen-lang), as far as the preview reads it. */
@@ -35,7 +50,9 @@ interface GraphLike {
   entry: string;
   order: string[];
   files: Map<string, { source: string }>;
-  data?: Map<string, DataMessage & { value: unknown }>;
+  data?: Map<string, DataMessage & { value: unknown; table?: unknown }>;
+  dataKeys?: Map<string, Map<number, string>>;
+  notes?: unknown[];
 }
 
 /** What the preview needs from `pathogen-lang`. */
@@ -96,17 +113,32 @@ export async function previewModules(
   const typed = filePath ? path.basename(filePath) : 'Untitled';
   const errors = modules.errors.map((error) => libs.lib.formatModuleLoadError(error as never, typed));
   const { graph } = modules;
-  const data = [...(graph.data?.values() ?? [])];
+  const data = [...(graph.data?.entries() ?? [])];
   if (graph.files.size === 0 && data.length === 0) return { errors, notices, watched: [] };
   return {
     message: {
       entry: graph.entry,
       order: [...graph.order],
       files: [...graph.files.entries()],
-      data: data.map(({ path: dataPath, text, name, importedFrom }): [string, DataMessage] => [
-        dataPath,
-        { path: dataPath, text, name, importedFrom },
-      ]),
+      // Each reading by its key: its text and how it's read, never its value.
+      data: data.map(([key, file]): [string, DataMessage] => {
+        const { path: dataPath, format, hints, where, text, name, importedFrom } = file;
+        return [
+          key,
+          {
+            path: dataPath,
+            key,
+            format,
+            ...(hints === undefined ? {} : { hints }),
+            ...(where === undefined ? {} : { where }),
+            text,
+            name,
+            importedFrom,
+          },
+        ];
+      }),
+      dataKeys: [...(graph.dataKeys?.entries() ?? [])].map(([file, places]) => [file, [...places.entries()]]),
+      ...(graph.notes ? { notes: graph.notes } : {}),
     },
     graph,
     errors,
@@ -140,24 +172,26 @@ export function samePathKey(filePath: string): string {
 }
 
 /**
- * A `ModulesMessage` back as the graph compile() takes, each data file's text
- * read again with `readJson` (pathogen-lang's; the webview's script does the
- * same with its bundled copy). The extension host already read it without a
- * mistake, so a mistake here is left out: the host's load error says why.
+ * A `ModulesMessage` back as the graph compile() takes: its Maps again, and
+ * each data file's text read again as its import reads it, by pathogen-lang's
+ * `graphFromMessage` (the playground's worker reads a posted graph the same
+ * way; the webview's script calls its bundled copy). The extension host
+ * already read it without a mistake, so a mistake here is left out: the
+ * host's load error says why.
  */
-export function modulesForCompile<T>(
+export function modulesForCompile<G>(
   message: ModulesMessage,
-  readJson: (text: string) => { ok: true; value: unknown } | { ok: false },
-): {
-  entry: string;
-  order: string[];
-  files: Map<string, T>;
-  data: Map<string, DataMessage & { value: never }>;
-} {
-  const data = new Map<string, DataMessage & { value: never }>();
-  for (const [dataPath, file] of message.data ?? []) {
-    const read = readJson(file.text);
-    if (read.ok) data.set(dataPath, { ...file, value: read.value as never });
-  }
-  return { entry: message.entry, order: message.order, files: new Map(message.files as [string, T][]), data };
+  lib: { graphFromMessage: (message: never, cacheLabel: string) => G },
+): G {
+  return lib.graphFromMessage(
+    {
+      entry: message.entry,
+      order: message.order,
+      files: new Map(message.files),
+      data: new Map(message.data ?? []),
+      dataKeys: new Map((message.dataKeys ?? []).map(([file, places]) => [file, new Map(places)])),
+      ...(message.notes ? { notes: message.notes } : {}),
+    } as never,
+    'vscode-preview',
+  );
 }
