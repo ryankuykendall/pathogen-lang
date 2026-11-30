@@ -17,6 +17,8 @@ interface Figure {
   note: string;
   /** A phone-width shot: shown narrower. */
   phone?: boolean;
+  /** For a build's screenshots: the mockup it's checked against, shown beside it (folder under project-docs/modules, base). */
+  mockup?: { dir: string; base: string };
 }
 
 interface MockupSet {
@@ -224,6 +226,23 @@ const SETS: MockupSet[] = [
     </ol>
   </section>`,
   },
+  {
+    dir: 'verify/3b-step7',
+    stamp: '2026-11-30-10:20:00',
+    slug: '3b-step7-built-vs-mockups',
+    title: '3b step 7: the CSV UI as built, beside its mockups',
+    lede: 'Phase 3b step 7 (note 98). Screenshots from <code>verify-3b-step7.ts</code> on the real dev playground, with nothing put into the page: the CSV files are stored in the dev API, the icon and highlighting are the playground’s own. Each is shown beside the mockup it was checked against (v1, <code>mockups-3b-csv-files/</code>; v2, <code>mockups-3b-declared-columns/</code>). The workspace differs a little from the mockups’: it also holds <code>parts/prices.pathogen</code>, a module that reads <code>prices.csv</code> with semicolons, and <code>stations.tsv</code>.',
+    figures: [
+      { base: '1a-csv-cells', caption: '1a · A CSV file: the sheet, and each cell as Pathogen reads it', note: 'The sheet on the CSV and TSV rows and the tab; the header bold; <code>0150</code> plain among the numbers, <code>5003</code> a number, <code>true</code>/<code>false</code> in their colour, the quoted city in the string colour.', mockup: { dir: 'mockups-3b-csv-files', base: '1a-csv-cells' } },
+      { base: '2a-extension-list', caption: '2a · New data file…: the list', note: 'Six extensions, <code>.csv</code> and <code>.tsv</code> last, each with what it holds.', mockup: { dir: 'mockups-3b-csv-files', base: '2a-extension-list' } },
+      { base: '2b-csv-chosen', caption: '2b · .csv chosen', note: '“Adds data/stations-light.csv” (the run names the file by theme).', mockup: { dir: 'mockups-3b-csv-files', base: '2b-csv-chosen' } },
+      { base: '2c-new-csv-empty', caption: '2c · The new file', note: 'Empty, open in its tab, with the sheet.', mockup: { dir: 'mockups-3b-csv-files', base: '2c-new-csv-empty' } },
+      { base: '4a-csv-error', caption: '4a · A row with a cell too many', note: '<code>77,000</code> in line 4: the line marked, the error under <code>data/cities.csv</code> with “imported from main.pathogen line 2”, red dots on the file and its program. The two halves of <code>77,000</code> are each coloured as a number: each cell on its own.', mockup: { dir: 'mockups-3b-csv-files', base: '4a-csv-error' } },
+      { base: '5f-log-types-read', caption: '5f · No columns: the console logs the types it read', note: 'Nothing new here: the loader’s log line reached the console from step 2. Checked word for word.', mockup: { dir: 'mockups-3b-declared-columns', base: '5f-log-types-read' } },
+      { base: '5g-log-left-out', caption: '5g · Declared columns: the console names what was left out', note: 'Also from step 2, checked word for word.', mockup: { dir: 'mockups-3b-declared-columns', base: '5g-log-left-out' } },
+      { base: '8-viewer', caption: '8 · The read-only viewer (its storybook story)', note: 'The public page’s, the review’s and the snapshots page’s viewer: the sheet in its list, and the CSV highlighted as a table with its extension’s defaults, in the viewer’s own GitHub colours. No mockup drew it.' },
+    ],
+  },
 ];
 
 const STYLE = `
@@ -247,6 +266,9 @@ const STYLE = `
   .questions li { margin: 6px 0; }
   code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
   :root:not([data-theme="dark"]) img.dark, :root[data-theme="dark"] img.light { display: none; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pair .tag { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  @media (max-width: 900px) { .pair { grid-template-columns: 1fr; } }
 `;
 
 const TOGGLE_SCRIPT = `
@@ -265,14 +287,26 @@ for (const set of SETS) {
     if (!existsSync(path)) throw new Error(`${set.dir}: ${file} is missing`);
     return `data:image/png;base64,${readFileSync(path).toString('base64')}`;
   };
+  const pairOf = (dir: string, base: string, label: string): string => {
+    const from = (file: string): string => {
+      const path = join(MODULES, dir, file);
+      if (!existsSync(path)) throw new Error(`${dir}: ${file} is missing`);
+      return `data:image/png;base64,${readFileSync(path).toString('base64')}`;
+    };
+    return `<img class="light" src="${from(`${base}-light.png`)}" alt="${label}, light">
+      <img class="dark" src="${from(`${base}-dark.png`)}" alt="${label}, dark">`;
+  };
   const figures = set.figures
-    .map(
-      (f) => `
+    .map((f) => {
+      const shots = f.mockup
+        ? `<div class="pair"><div><div class="tag">Built</div>${pairOf(set.dir, f.base, f.caption)}</div><div><div class="tag">Mockup: ${f.mockup.dir}/${f.mockup.base}</div>${pairOf(f.mockup.dir, f.mockup.base, `${f.caption}, the mockup`)}</div></div>`
+        : `<img class="light" src="${img(`${f.base}-light.png`)}" alt="${f.caption}, light">
+      <img class="dark" src="${img(`${f.base}-dark.png`)}" alt="${f.caption}, dark">`;
+      return `
     <figure${f.phone ? ' class="phone"' : ''}><figcaption>${f.caption}</figcaption>
-      <img class="light" src="${img(`${f.base}-light.png`)}" alt="${f.caption}, light">
-      <img class="dark" src="${img(`${f.base}-dark.png`)}" alt="${f.caption}, dark">
-      ${f.note ? `<p>${f.note}</p>` : ''}</figure>`,
-    )
+      ${shots}
+      ${f.note ? `<p>${f.note}</p>` : ''}</figure>`;
+    })
     .join('');
   const name = `${set.stamp}--modules--${set.slug}.bbwp.html`;
   writeFileSync(

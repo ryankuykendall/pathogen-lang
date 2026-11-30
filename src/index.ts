@@ -109,6 +109,11 @@ export { DATA_EXTENSIONS, dataFormatOf } from './data/data-files';
 export type { DataFormat } from './data/data-files';
 export { readJson } from './data/json-reader';
 export type { DataValue, JsonReadResult } from './data/json-reader';
+// A CSV cell as the reader reads it on its own, and a format's default hints:
+// the editors' CSV highlighting (phase 3b step 7).
+export { csvCellKind } from './data/csv-reader';
+export { defaultHintsOf } from './data/import-hints';
+export type { FullHints as CsvHints } from './data/import-hints';
 export {
   classifyFontSource,
   GENERIC_FONT_FAMILIES,

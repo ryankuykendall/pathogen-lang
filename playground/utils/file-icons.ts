@@ -25,6 +25,8 @@ export const FILE_ICONS = {
   json: BRACES,
   /** A data file (`.json`, `.geojson`, `.topojson`, `.fold`): the same braces (phase 3a mockups v2, 1a). */
   data: BRACES,
+  /** A CSV or TSV file: a sheet, its header row across the top, three columns under it (phase 3b mockups v1, 1a; note 90). */
+  table: icon('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 9v12M15 9v12"/>'),
   lock: icon('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
   /** A file that couldn't be read (2e step 5d; mockup project-docs/modules/mockups-2e-5d-unreadable-file/). */
   warning:
@@ -69,6 +71,28 @@ export const FILE_ICONS = {
     '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 16v-6M9 12.5l3-3 3 3"/>',
   ),
 } as const;
+
+/** The engine's call that says how a data file is read (window.PathogenLang, or the highlight bundle). */
+interface FormatEngine {
+  dataFormatOf?: (path: string) => string | null;
+}
+
+/**
+ * A file's icon by its kind, and for a data file by its format (phase 3b
+ * step 7): the sheet for a CSV or TSV file, the braces for JSON. A CSV file is
+ * a data file in every other way (its menus, its tab, its rules), so it keeps
+ * the kind and only its icon differs. Without the engine (an older library),
+ * every data file has the braces.
+ */
+export function fileIcon(
+  kind: Exclude<keyof typeof FILE_ICONS, 'table'>,
+  path: string,
+  engine: FormatEngine | undefined = (globalThis as { PathogenLang?: FormatEngine }).PathogenLang,
+): string {
+  if (kind !== 'data') return FILE_ICONS[kind];
+  const format = engine?.dataFormatOf?.(path);
+  return format === 'csv' || format === 'tsv' ? FILE_ICONS.table : FILE_ICONS.data;
+}
 
 /** The `main` badge's title, in the file tree and the program list (mockup v6). */
 export const MAIN_BADGE_TITLE = 'The main: first in pathogen.json’s entryPoints. Thumbnails and publishing use it';

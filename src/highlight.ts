@@ -35,6 +35,12 @@ export { projectFileText as workspaceProjectFileText } from './workspace/files';
 // A data file (phase 3a) by its extension, the workspace's own rule: shown with
 // the braces and JSON highlighting, never read as Pathogen.
 export { fileKind as workspaceFileKind } from './workspace/files';
+// A CSV or TSV file (phase 3b step 7): its format, the sheet icon and the table
+// highlighting, with each cell coloured as the reader reads it on its own.
+// From the extension table itself: data-files.ts builds a set of every built-in name as it loads.
+export { dataFormatOf } from './data/data-extensions';
+export { csvCellKind } from './data/csv-reader';
+export { defaultHintsOf } from './data/import-hints';
 
 // Lookup table: Lezer grammar node names → CSS class names. Mirrors
 // the semantic intent of pathogenHighlighting in src/parser/highlight.ts

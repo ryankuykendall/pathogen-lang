@@ -459,6 +459,11 @@ export function hintsFor(
   return { hints: full, key };
 }
 
+/** A CSV or TSV file's hints when no import gives any: its extension's delimiter, and every other hint's default. */
+export function defaultHintsOf(format: 'csv' | 'tsv'): FullHints {
+  return hintsFor({}, format).hints;
+}
+
 /**
  * The object of `export const <name> = { … }` at a module's top level, read
  * like `with { … }`; a mistake at the value when the export isn't written

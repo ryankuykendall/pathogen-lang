@@ -113,7 +113,7 @@ layer('hex').apply { circle(60, 100, 40) }`,
     name: 'Editor Tabs',
     category: 'Editor',
     description:
-      'The tabs above the editor, one per open file (docs/workspace-files.md). Labels leave out .pathogen; two open files with one name add their folder (gears · parts). Icons: program, module (module;), pathogen.json with a lock. Close ×, and middle-click, close a tab; the last tab stays. At the right end, a cell each: the copy icon (2e, step 3d; mockups v13, v14), which copies the file in the editor and is gone with no file open, then Docs. Arrow keys, Home and End move between tabs; Delete closes one.',
+      'The tabs above the editor, one per open file (docs/workspace-files.md). Labels leave out .pathogen; two open files with one name add their folder (gears · parts). Icons: program, module (module;), pathogen.json with a lock, a data file’s braces, a CSV or TSV file’s sheet. Close ×, and middle-click, close a tab; the last tab stays. At the right end, a cell each: the copy icon (2e, step 3d; mockups v13, v14), which copies the file in the editor and is gone with no file open, then Docs. Arrow keys, Home and End move between tabs; Delete closes one.',
     stories: [
       // docsOpen in each: the storybook keeps a control's value from the story before.
       { name: 'A new workspace (one tab)', props: { set: 'one', docsOpen: false } },
@@ -130,6 +130,8 @@ layer('hex').apply { circle(60, 100, 40) }`,
         props: { set: 'gears', active: 'parts/gears.pathogen', docsOpen: false, copied: 'fail' },
       },
       { name: 'No file open', props: { set: 'none', docsOpen: false } },
+      // Phase 3b step 7 (mockups v1 1a): a JSON file's braces, a CSV file's sheet.
+      { name: 'Data files', props: { set: 'data', active: 'data/cities.csv', docsOpen: false } },
     ],
     controls: [{ name: 'docsOpen', type: 'toggle', label: 'Docs open', default: false }],
     notes:
@@ -147,6 +149,7 @@ layer('hex').apply { circle(60, 100, 40) }`,
               'parts/kit.pathogen': 'library',
             },
             json: { 'main.pathogen': 'program', 'parts/gears.pathogen': 'library', 'pathogen.json': 'json' },
+            data: { 'main.pathogen': 'program', 'data/gears.json': 'data', 'data/cities.csv': 'data' },
             many: Object.fromEntries([
               ['main.pathogen', 'program'],
               ...Array.from({ length: 11 }, (_, i) => [`shapes/star-${i}.pathogen`, i % 3 ? 'program' : 'library']),
@@ -210,7 +213,7 @@ layer('hex').apply { circle(60, 100, 40) }`,
     name: 'File Tree',
     category: 'Editor',
     description:
-      "The workspace's files beside the editor (docs/workspace-files.md, mockup v6 screens O, J and N). Folders first, then files, each by name; .pathogen quiet; a module's box icon, a data file's braces; the main's badge when it isn't main.pathogen; pathogen.json last, with a lock. Click a folder to fold it, a file to open it. One Tab stop: Up and Down move, Right and Left unfold and fold, Space opens a file, Enter opens it and goes to the editor. The + adds a program, a module or a folder to the folder clicked last, else the folder of the file in the editor, else the top: a name field appears first in that folder; a taken name is refused in place; Enter creates, Esc cancels. Each row's ⋮ (or a right-click, or Shift+F10) opens its menu: Rename… turns the row into a field holding its name, and Move to… lists the top and the folders, the one it's in marked. A file or folder dragged onto a folder (or empty space, for the top) moves there: the row dims, the folder lights up, and the label by the pointer says what the move changes, or why it can't go there. A red dot on a row's icon marks a program that fails, and the file it fails in; hovering the icon says where (a folded folder takes a dot for a file inside it).",
+      "The workspace's files beside the editor (docs/workspace-files.md, mockup v6 screens O, J and N). Folders first, then files, each by name; .pathogen quiet; a module's box icon, a data file's braces, a CSV or TSV file's sheet; the main's badge when it isn't main.pathogen; pathogen.json last, with a lock. Click a folder to fold it, a file to open it. One Tab stop: Up and Down move, Right and Left unfold and fold, Space opens a file, Enter opens it and goes to the editor. The + adds a program, a module or a folder to the folder clicked last, else the folder of the file in the editor, else the top: a name field appears first in that folder; a taken name is refused in place; Enter creates, Esc cancels. Each row's ⋮ (or a right-click, or Shift+F10) opens its menu: Rename… turns the row into a field holding its name, and Move to… lists the top and the folders, the one it's in marked. A file or folder dragged onto a folder (or empty space, for the top) moves there: the row dims, the folder lights up, and the label by the pointer says what the move changes, or why it can't go there. A red dot on a row's icon marks a program that fails, and the file it fails in; hovering the icon says where (a folded folder takes a dot for a file inside it).",
     stories: [
       { name: 'A workspace with folders', props: { set: 'gears', active: 'demos/gears.pathogen' } },
       { name: 'A new workspace', props: { set: 'new', active: 'main.pathogen' } },
@@ -232,8 +235,10 @@ layer('hex').apply { circle(60, 100, 40) }`,
         props: { set: 'gears', active: 'main.pathogen', open: 'drag:parts/gears.pathogen>demos' },
       },
       { name: 'Red dots', props: { set: 'gears', active: 'main.pathogen', open: 'dots' } },
-      // Phase 3a, mockups v2 1a: data files with the braces, and their menu (no Set as main).
+      // Phase 3a, mockups v2 1a: data files with the braces, and their menu (no Set as main);
+      // phase 3b, mockups v1 1a: a CSV or TSV file with the sheet.
       { name: 'Data files', props: { set: 'data', active: 'data/gears.json' } },
+      { name: 'A CSV file open', props: { set: 'data', active: 'data/cities.csv' } },
       { name: 'A data file’s menu', props: { set: 'data', active: 'main.pathogen', open: 'row:data/gears.json' } },
     ],
     controls: [],
@@ -274,6 +279,9 @@ layer('hex').apply { circle(60, 100, 40) }`,
                 ['parts/gears.pathogen', 'library'],
                 ['data/gears.json', 'data'],
                 ['data/sizes.json', 'data'],
+                // Phase 3b step 7 (mockups v1 1a): CSV and TSV files have the sheet.
+                ['data/cities.csv', 'data'],
+                ['data/stations.tsv', 'data'],
               ],
               folders: [],
               main: 'main.pathogen',
@@ -1570,7 +1578,8 @@ layer('hex').apply { circle(60, 100, 40) }`,
           title: 'Added springs.pathogen.',
           message: 'Not added:',
           items: [
-            'cities.csv: workspaces hold .pathogen files for now; data files come later.',
+            // Phase 3b step 5's reason for a CSV that isn't UTF-8 (note 96).
+            'cities.csv: isn\'t UTF-8 text, so it can\'t be a data file. In Excel, save it as "CSV UTF-8".',
             'Raleway-Bold.ttf: the playground can\'t load font files yet. Use the Google Fonts family instead: @font "Raleway" 700;',
           ],
           action: 'Undo',
@@ -2109,7 +2118,7 @@ layer('hex').apply { circle(60, 100, 40) }`,
     description:
       'Read-only code, one file or several (2e, step 3b; note 59, mockups v12 to v14): a list beside the code in the workspace tree’s order and look, the open file’s path above the code with the copy icon in its cell, and the copy icon floating with one file. Narrower than 480 px, the list becomes a menu and a bottom sheet.',
     notes:
-      'Properties: files ({ path, text, kind: program | library | project | file, unreadable?, pending?: loading | failed }), folders, main, open, copyLabel, marks ({ files: { path: { mark: new | changed | moved, from? } }, removed, foldersAdded }). activate() loads CodeMirror (esm.sh); until then the text shows plain. Events: source-file-open { path }; source-files-retry (Try again). A file marked unreadable (2e step 5d) keeps its row with a warning, and shown, says so where its code would be, its copy icon off. A re-review’s marks (2e step 5e) put a badge with a sign on each changed row, keep a removed file in its place struck out, and say the mark in words on the open file’s line. A text still to come (2e step 6, the public page) spins on its row, and one that didn’t come shows a “!”, with Try again on the list’s foot and in the code; a kind `file` (not known yet) draws a plain page. Shared by <mini-workspace> and the public page, so it imports nothing that needs the store.',
+      'Properties: files ({ path, text, kind: program | library | project | data | file, unreadable?, pending?: loading | failed }), folders, main, open, copyLabel, marks ({ files: { path: { mark: new | changed | moved, from? } }, removed, foldersAdded }). activate() loads CodeMirror (esm.sh); until then the text shows plain. Events: source-file-open { path }; source-files-retry (Try again). A file marked unreadable (2e step 5d) keeps its row with a warning, and shown, says so where its code would be, its copy icon off. A re-review’s marks (2e step 5e) put a badge with a sign on each changed row, keep a removed file in its place struck out, and say the mark in words on the open file’s line. A text still to come (2e step 6, the public page) spins on its row, and one that didn’t come shows a “!”, with Try again on the list’s foot and in the code; a kind `file` (not known yet) draws a plain page. A data file is highlighted as JSON, or a CSV or TSV file as a table with its extension’s defaults, with the sheet (3b step 7). Shared by <mini-workspace> and the public page, so it imports nothing that needs the store.',
     stories: [
       { name: 'One file', props: { files: 'one' } },
       { name: 'Several files', props: { files: 'several' } },
@@ -2129,10 +2138,15 @@ layer('hex').apply { circle(60, 100, 40) }`,
         name: 'The public page: texts that didn’t load',
         props: { files: 'several', pending: 'failed', open: 'parts/gears.pathogen' },
       },
+      // Phase 3b step 7 (mockups v1 1a): a CSV file with the sheet, highlighted as a table.
+      { name: 'A CSV file open', props: { files: 'data', open: 'data/cities.csv' } },
     ],
     controls: [],
     render: (container, props) => {
       const loaded = import('../components/shared/source-files.js').then(async () => {
+        const CITIES =
+          'name,x,y,population,capital,postcode\nOslo,60,30,709000,true,0150\nBergen,25,28,286000,false,5003\nTromsø,75,8,77000,false,9008\n"Kristiansand, Agder",40,48,116000,false,4611\n';
+        const GEARS_JSON = '[\n  { "name": "drive", "x": 55, "y": 50, "radius": 40, "teeth": 12 }\n]\n';
         const MAIN =
           'import { gear } from "./parts/gears.pathogen";\ndefine ViewBox(0, 0, 200, 100);\n\ngear(Point(55, 50), 40);\n';
         const GEARS =
@@ -2168,7 +2182,11 @@ layer('hex').apply { circle(60, 100, 40) }`,
               ? { path: f.path, text: '', kind: f.kind === 'program' ? 'program' : 'file', pending }
               : f,
         );
-        el.files = props.files === 'one' ? [files[0]] : files;
+        const data = [
+          { path: 'data/cities.csv', text: CITIES, kind: 'data' },
+          { path: 'data/gears.json', text: GEARS_JSON, kind: 'data' },
+        ];
+        el.files = props.files === 'one' ? [files[0]] : props.files === 'data' ? [...files, ...data] : files;
         el.folders = [];
         // A re-review's marks (2e step 5e; mockup v12 R3): a changed module, a moved one,
         // a removed program struck out, pathogen.json changed with the program list.

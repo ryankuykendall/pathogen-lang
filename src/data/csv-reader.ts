@@ -196,6 +196,24 @@ function booleanOf(cell: string): 1 | 0 | -1 {
   return -1;
 }
 
+/**
+ * How one cell reads on its own (docs/data-import.md "How cells are read"),
+ * by the rules for a column read from its cells: a number, true or false,
+ * empty, or text. `cell` is the cell as the reader slices it: without its
+ * quotes, `""` as one quote. Its spaces are dropped first, as the reader drops
+ * them before reading a type, so quotes don't change a cell's type.
+ *
+ * The editors colour each cell by it (phase 3b step 7, mockup 1a): a column's
+ * type needs every cell, which only a read of the whole file gives, and the
+ * page never reads a data file.
+ */
+export function csvCellKind(cell: string, decimal: '.' | ','): 'number' | 'boolean' | 'empty' | 'text' {
+  const text = trimSpaces(cell);
+  if (text === '') return 'empty';
+  if (!Number.isNaN(numberOf(text, decimal === ',' ? COMMA : DOT, false))) return 'number';
+  return booleanOf(text) >= 0 ? 'boolean' : 'text';
+}
+
 /** Text without the spaces (U+0020 only) at its ends. */
 function trimSpaces(text: string): string {
   let start = 0;

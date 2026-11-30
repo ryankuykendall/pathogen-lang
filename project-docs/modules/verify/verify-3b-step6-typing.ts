@@ -23,7 +23,8 @@ import type { Page } from 'puppeteer';
 const PAGES_URL = 'http://localhost:3000';
 const DEV_API = 'http://localhost:8787';
 const ANON_KEY = 'pathogen-lang:userId';
-const RESULTS = 'project-docs/modules/verify/verify-3b-step6-typing-results.json';
+// Where the results go: step 6's file, or another (step 7 runs it again with the CSV highlighting).
+const RESULTS = process.argv[2] ?? 'project-docs/modules/verify/verify-3b-step6-typing-results.json';
 const ownerId = Array.from(
   { length: 21 },
   () => 'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random() * 36)],

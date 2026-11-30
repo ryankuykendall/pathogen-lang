@@ -25,6 +25,12 @@ type DataMistake = DataCheckResult['mistakes'][number];
 /** A check's answer, with how many ways the file was read (an underline names its imports only with two or more). */
 export interface DataCheckOutcome extends DataCheckResult {
   ways: number;
+  /**
+   * A CSV or TSV file's first reading's hints, which its highlighting splits
+   * cells with (phase 3b step 7); null when nothing reads it with hints of its
+   * own: no import, or a JSON file.
+   */
+  hints: Readings['readings'][number]['hints'] | null;
 }
 
 /**
@@ -82,7 +88,7 @@ export async function checkDataFile(
   if (typeof lib?.dataFileReadings !== 'function' || typeof lib.createMemoryProjectHost !== 'function') return null;
   const { imported, readings } = await readingsOf(path, workspace, lib as Lib);
   const result = await dataChecker.checkData({ path: `/${path}`, text, imported, readings });
-  return { ...result, ways: imported ? readings.length : 1 };
+  return { ...result, ways: imported ? readings.length : 1, hints: (imported ? readings[0]?.hints : null) ?? null };
 }
 
 /**

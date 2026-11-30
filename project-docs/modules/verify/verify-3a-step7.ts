@@ -333,7 +333,8 @@ try {
     const listed = (await page.evaluate(
       `[...${DIALOG}.querySelectorAll('[role="option"]')].map((o) => o.textContent)`,
     )) as string[];
-    check(say('its list: the four extensions, each with what it holds'), listed.length === 4, listed);
+    // Six since 3b step 2 added .csv and .tsv; verify-3b-step7.ts checks their texts.
+    check(say('its list: the six extensions, each with what it holds'), listed.length === 6, listed);
     await shot(page, '2c-extension-list', theme);
     await page.keyboard.press('Escape');
     await pause(200);

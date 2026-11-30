@@ -15,6 +15,13 @@ import { isDataFile } from '../services/workspace-files.js';
 import { changedLinesExtension, editedLines, spanChange } from '../utils/cm-changed-lines.js';
 import type { ChangedLines } from '../utils/cm-changed-lines.js';
 import { colorPickerExtension } from '../utils/cm-color-picker.js';
+import {
+  csvLanguage,
+  csvLanguageShapeKey,
+  csvShapeKey,
+  csvShapeOf,
+  tableHighlighting,
+} from '../utils/cm-csv-language.js';
 import { jsonLanguage, LONG_DATA_LINE, longestLine } from '../utils/cm-json-language.js';
 import { FILE_ICONS } from '../utils/file-icons.js';
 import { styleRefRecolorExtension } from '../utils/cm-style-ref-recolor.js';
@@ -27,8 +34,15 @@ import './editor-zero-state.js';
 import type { EditorZeroState } from './editor-zero-state.js';
 
 // CodeMirror module types (dynamically imported from ESM CDN)
+interface CmCompartment {
+  of: (ext: unknown) => unknown;
+  reconfigure: (ext: unknown) => unknown;
+  /** What it holds in `state`; undefined when the state doesn't have it. */
+  get: (state: unknown) => unknown;
+}
+
 interface CmStateModule {
-  Compartment: new () => { of(ext: unknown): unknown; reconfigure(ext: unknown): unknown };
+  Compartment: new () => CmCompartment;
   EditorState: {
     create(config: unknown): unknown;
     readOnly: { of(value: boolean): unknown };
@@ -170,7 +184,12 @@ export class CodeEditorPane extends HTMLElement {
   private _editor: CmEditorView | null;
   private _cmModules: CmModules | null;
   private _initialCode: string;
-  private _themeCompartment: { of(ext: unknown): unknown; reconfigure(ext: unknown): unknown } | null;
+
+  private _themeCompartment: CmCompartment | null;
+
+  /** A CSV or TSV file's highlighting, split as the import that reads it splits it (_followCsvShape). */
+  private _csvCompartment: CmCompartment | null;
+
   private _errorHighlight: ErrorHighlightHandle | null;
 
   // Language-services extensions are built once and reused across document
@@ -216,6 +235,7 @@ export class CodeEditorPane extends HTMLElement {
     this._activePath = DEFAULT_FILE;
     this._kept = new Map();
     this._themeCompartment = null;
+    this._csvCompartment = null;
     this._errorHighlight = null;
     this._languageExtensions = null;
     this._pendingError = null;
@@ -538,10 +558,19 @@ export class CodeEditorPane extends HTMLElement {
    * A file written on long lines (minified JSON, up to 5 MB on one line) is
    * shown without highlighting or wrapping: CodeMirror highlights and lays
    * out a line whole, so each keystroke would go through all of it.
+   *
+   * A CSV or TSV file is highlighted as a table (phase 3b step 7): split with
+   * its extension's defaults until the check says how its import reads it.
    */
   private _dataExtensions(text: string, path: string): unknown[] {
     const { view, commands, language, autocomplete } = this._cmModules!;
     const plain = longestLine(text) > LONG_DATA_LINE;
+    const table = plain ? null : tableHighlighting(path);
+    const highlighting = plain
+      ? []
+      : table
+        ? [this._csvCompartment!.of(csvLanguage(language as never, table.defaults, table.kindOf))]
+        : [jsonLanguage(language)];
     return [
       view.lineNumbers(),
       view.highlightActiveLineGutter(),
@@ -557,7 +586,7 @@ export class CodeEditorPane extends HTMLElement {
       // the file just left (as in pathogen.json's state).
       autocomplete.autocompletion({ override: [], activateOnTyping: false }),
       this._themeCompartment!.of(this._getThemeExtensions()),
-      ...(plain ? [] : [jsonLanguage(language)]),
+      ...highlighting,
       view.keymap.of([
         ...autocomplete.closeBracketsKeymap,
         ...commands.defaultKeymap,
@@ -610,6 +639,7 @@ export class CodeEditorPane extends HTMLElement {
             // An answer for an older text is dropped: the newer one is checked next.
             if (!outcome || !shown || editor.state.doc !== doc) return;
             this._markDataMistakes(editor, outcome);
+            this._followCsvShape(editor, path, outcome);
           })
           .catch((err: unknown) => {
             if ((err as Error | null)?.name !== 'CompileCancelled') {
@@ -645,6 +675,26 @@ export class CodeEditorPane extends HTMLElement {
     else this._errorHighlight.setErrors(editor, positions);
     // The same words for a screen reader, which can't reach the mark's hover text.
     this._setDataStatus(status);
+  }
+
+  /**
+   * Split a CSV or TSV file's highlighting as the import that reads it splits
+   * it (note 91: "the first set's delimiter, or the extension's"): with the
+   * first reading's hints, or with none, its extension's defaults. Changed
+   * only when that differs from what it's split with now, since a change
+   * colours the whole file again.
+   */
+  private _followCsvShape(editor: CmEditorView, path: string, outcome: DataCheckOutcome): void {
+    const table = tableHighlighting(path);
+    const compartment = this._csvCompartment;
+    if (!table || !compartment) return;
+    const current = compartment.get(editor.state);
+    // Not highlighted as a table (a file shown plain): nothing to follow.
+    if (current === undefined) return;
+    const shape = outcome.hints ? csvShapeOf(outcome.hints) : table.defaults;
+    if (csvLanguageShapeKey(current) === csvShapeKey(shape)) return;
+    const { language } = this._cmModules!;
+    editor.dispatch({ effects: compartment.reconfigure(csvLanguage(language as never, shape, table.kindOf)) });
   }
 
   private _setDataStatus(text: string): void {
@@ -866,6 +916,7 @@ export class CodeEditorPane extends HTMLElement {
 
     // Create compartments for dynamic theme swapping
     this._themeCompartment = new state.Compartment();
+    this._csvCompartment = new state.Compartment();
 
     // Build language-services extensions (completion, hover, diagnostics,
     // signature help, completion trigger detector). This is the single entry

@@ -28,7 +28,7 @@ import {
   copyTipHtml,
 } from '../utils/copy-feedback.js';
 import type { CopyState } from '../utils/copy-feedback.js';
-import { FILE_ICONS } from '../utils/file-icons.js';
+import { FILE_ICONS, fileIcon } from '../utils/file-icons.js';
 import styles from './editor-tabs.css';
 
 const esc = (s: string): string =>
@@ -177,7 +177,7 @@ export class EditorTabs extends HTMLElement {
           const close = sole
             ? ''
             : `<button class="close" type="button" tabindex="-1" aria-label="Close ${esc(item.path)}" title="Close">${FILE_ICONS.close}</button>`;
-          return `<div class="tab ${item.kind}${sole ? ' sole' : ''}" role="tab" data-path="${esc(item.path)}" title="${esc(item.path)}"><span class="icon">${FILE_ICONS[item.kind]}</span><span class="label">${label}</span>${lock}${close}</div>`;
+          return `<div class="tab ${item.kind}${sole ? ' sole' : ''}" role="tab" data-path="${esc(item.path)}" title="${esc(item.path)}"><span class="icon">${fileIcon(item.kind, item.path)}</span><span class="label">${label}</span>${lock}${close}</div>`;
         })
         .join('');
     }

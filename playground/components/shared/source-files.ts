@@ -29,8 +29,10 @@ import {
   copyStatusText,
   copyTipHtml,
 } from '../../utils/copy-feedback.js';
+import { csvLanguage, tableHighlighting } from '../../utils/cm-csv-language.js';
+import type { CsvEngine } from '../../utils/cm-csv-language.js';
 import { jsonLanguage, viewerLanguage } from '../../utils/cm-json-language.js';
-import { FILE_ICONS, MAIN_BADGE_TITLE } from '../../utils/file-icons.js';
+import { FILE_ICONS, fileIcon, MAIN_BADGE_TITLE } from '../../utils/file-icons.js';
 import { treeRows } from '../../utils/file-tree-rows.js';
 import { PROJECT_FILE } from '../../utils/workspace-names.js';
 
@@ -155,7 +157,6 @@ function pathHtml(path: string): string {
     : `<span class="dir">${esc(path.slice(0, slash + 1))}</span>${esc(path.slice(slash + 1))}`;
 }
 
-const iconOf = (kind: SourceFile['kind']): string => (kind === 'project' ? FILE_ICONS.json : FILE_ICONS[kind]);
 /** A file's kind, held to the five the viewer draws (it lands in a class name and picks an icon). */
 const kindOf = (file: SourceFile | undefined): SourceFile['kind'] =>
   file?.kind === 'library' || file?.kind === 'project' || file?.kind === 'data' || file?.kind === 'file'
@@ -358,9 +359,14 @@ export class SourceFiles extends HTMLElement {
     github: CmModule;
     lang: unknown;
     json: unknown;
+    /** The engine's CSV calls: the playground's library, or the highlight bundle on a static page. */
+    engine: CsvEngine | undefined;
   } | null = null;
 
   private _cmLoading: Promise<void> | null = null;
+
+  /** The engine the file icons were last drawn with (_engine): none on a static page until activate() loads one. */
+  private _iconsEngine: CsvEngine | undefined = undefined;
 
   private _view: CmModule = null;
 
@@ -497,7 +503,12 @@ export class SourceFiles extends HTMLElement {
     if (!this._connected) return;
     if (!this._cmLoading) {
       this._cmLoading = this._loadCodeMirror()
-        .then(() => this._mountEditor())
+        .then(() => {
+          this._mountEditor();
+          // On a static page the engine comes with CodeMirror (the highlight bundle):
+          // a CSV or TSV file drawn with the braces before it came gets its sheet.
+          if (this._engine() !== this._iconsEngine && this._files.some((f) => f.kind === 'data')) this._render();
+        })
         .catch((err: unknown) => {
           // The plain text stays; the next activate() tries again.
           this._cmLoading = null;
@@ -592,7 +603,11 @@ export class SourceFiles extends HTMLElement {
     }
     const badge = row.main ? `<span class="badge-main" title="${esc(MAIN_BADGE_TITLE)}">main</span>` : '';
     // A kind not known yet (its text to come) draws a plain page.
-    const icon = lost ? FILE_ICONS.warning : file?.kind === 'file' ? FILE_ICONS.file : FILE_ICONS[row.kind];
+    const icon = lost
+      ? FILE_ICONS.warning
+      : file?.kind === 'file'
+        ? FILE_ICONS.file
+        : fileIcon(row.kind, row.path, this._engine());
     const state =
       pending === 'loading'
         ? '<span class="spin" aria-hidden="true"></span>'
@@ -662,7 +677,7 @@ export class SourceFiles extends HTMLElement {
     const kind = kindOf(this._fileAt(path));
     // A file that couldn't be read: its kind can't be known, so the header shows the warning.
     const lost = this._shownLost();
-    const icon = lost ? FILE_ICONS.warning : iconOf(kind);
+    const icon = lost ? FILE_ICONS.warning : this._iconOf(kind, path);
     const cls = `${kind}${lost ? ' unreadable' : ''}`;
     const title = lost ? `${path} couldn't be read` : path;
     // A re-review's mark, in words (2e step 5e; the list has the badge).
@@ -683,6 +698,7 @@ export class SourceFiles extends HTMLElement {
   /** Lay everything out again: the files, their shape or the width changed. */
   private _render(): void {
     if (!this._connected) return;
+    this._iconsEngine = this._engine();
     const root = this.shadowRoot!;
     const several = this._several();
     const mode = !several ? 'one' : this._narrow ? 'narrow' : 'several';
@@ -912,15 +928,17 @@ export class SourceFiles extends HTMLElement {
       import('https://esm.sh/@uiw/codemirror-theme-github@4'),
     ]);
     // Pathogen's own parser: the playground's, else the small highlight bundle (static pages).
-    const global = (window as unknown as { PathogenLang?: { editorParser?: unknown; lezerParser?: unknown } })
-      .PathogenLang;
+    type Engine = CsvEngine & { editorParser?: unknown; lezerParser?: unknown };
+    const global = (window as unknown as { PathogenLang?: Engine }).PathogenLang;
     let parser: unknown = global?.editorParser ?? global?.lezerParser ?? null;
+    let engine: Engine | undefined = global;
     if (!parser) {
       try {
         // A variable, so the test runner's bundler doesn't try to load it (it's served, not a module of the repo).
         const bundle = '/dist/highlight.global.js';
-        const mod = (await import(/* @vite-ignore */ bundle)) as { editorParser?: unknown; lezerParser?: unknown };
+        const mod = (await import(/* @vite-ignore */ bundle)) as Engine;
         parser = mod.editorParser ?? mod.lezerParser ?? null;
+        engine = mod;
       } catch {
         parser = null;
       }
@@ -931,17 +949,28 @@ export class SourceFiles extends HTMLElement {
         )
       : [];
     // JSON from the same @codemirror/language: a second copy from the CDN would be refused by CodeMirror.
-    this._cm = { state, view, language, github, lang, json: jsonLanguage(language) };
+    this._cm = { state, view, language, github, lang, json: jsonLanguage(language), engine };
   }
 
   /**
    * A read-only state for a file's text. JSON (a data file, pathogen.json) is
    * highlighted as JSON, never as Pathogen; a data file with a line too long to
-   * lay out whole is shown plain and unwrapped, as the editor shows it.
+   * lay out whole is shown plain and unwrapped, as the editor shows it. A CSV
+   * or TSV file is highlighted as a table, split with its extension's defaults:
+   * the viewer doesn't work out how imports read it (phase 3b step 7).
    */
-  private _stateFor(text: string, kind: SourceFile['kind']): unknown {
-    const { state, view, lang, json } = this._cm!;
-    const shown = viewerLanguage(kind, text);
+  private _stateFor(text: string, kind: SourceFile['kind'], path: string): unknown {
+    const { state, view, language, lang, json, engine } = this._cm!;
+    const table = kind === 'data' ? tableHighlighting(path, engine) : null;
+    const shown = viewerLanguage(kind, text, table !== null);
+    const highlighting =
+      shown === 'csv' && table
+        ? csvLanguage(language as never, table.defaults, table.kindOf)
+        : shown === 'plain'
+          ? []
+          : shown === 'json'
+            ? json
+            : lang;
     return state.EditorState.create({
       doc: text,
       extensions: [
@@ -950,11 +979,24 @@ export class SourceFiles extends HTMLElement {
         view.drawSelection(),
         view.highlightActiveLine(),
         this._themeCompartment.of(this._themeExtension()),
-        shown === 'plain' ? [] : shown === 'json' ? json : lang,
+        highlighting,
         shown === 'plain' ? [] : view.EditorView.lineWrapping,
         state.EditorState.readOnly.of(true),
       ],
     });
+  }
+
+  /**
+   * The engine's calls for a data file's format: the playground's library, or
+   * on a static page the highlight bundle once activate() has loaded it.
+   */
+  private _engine(): CsvEngine | undefined {
+    return this._cm?.engine ?? (window as unknown as { PathogenLang?: CsvEngine }).PathogenLang;
+  }
+
+  /** A file's icon: pathogen.json's braces, and the sheet for a CSV or TSV file (fileIcon). */
+  private _iconOf(kind: SourceFile['kind'], path: string): string {
+    return kind === 'project' ? FILE_ICONS.json : fileIcon(kind, path, this._engine());
   }
 
   /** The kind of the file shown, for its highlighting. */
@@ -969,7 +1011,7 @@ export class SourceFiles extends HTMLElement {
     this._themeCompartment = new this._cm.state.Compartment();
     this._viewText = this.shownText;
     this._view = new this._cm.view.EditorView({
-      state: this._stateFor(this._viewText, this._shownKind()),
+      state: this._stateFor(this._viewText, this._shownKind(), this._shownPath() ?? ''),
       parent: host,
     });
     this.shadowRoot!.querySelector('.code')?.classList.add('loaded');
@@ -979,7 +1021,7 @@ export class SourceFiles extends HTMLElement {
   private _showInEditor(): void {
     if (!this._view || !this._cm) return;
     this._viewText = this.shownText;
-    this._view.setState(this._stateFor(this._viewText, this._shownKind()));
+    this._view.setState(this._stateFor(this._viewText, this._shownKind(), this._shownPath() ?? ''));
     this._view.scrollDOM.scrollTop = 0;
   }
 }

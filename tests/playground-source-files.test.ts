@@ -163,6 +163,55 @@ describe('several files', () => {
   });
 });
 
+// Phase 3b step 7 (note 98): a CSV or TSV file has the sheet, from the engine's format.
+describe('a CSV file’s sheet', () => {
+  const DATA: SourceFile[] = [
+    ...SEVERAL,
+    { path: 'data/cities.csv', text: 'name,x\nOslo,60\n', kind: 'data' },
+    { path: 'data/gears.json', text: '[]\n', kind: 'data' },
+  ];
+
+  const iconOf = async (el: SourceFiles, path: string): Promise<'sheet' | 'braces' | 'other'> => {
+    const { FILE_ICONS } = await import('../playground/utils/file-icons.js');
+    const parse = (svg: string): string => {
+      const span = document.createElement('span');
+      span.innerHTML = svg;
+      return span.innerHTML;
+    };
+    const shown = el.shadowRoot!.querySelector(`.list .row[data-path="${path}"] .icon`)?.innerHTML ?? '';
+    if (shown === parse(FILE_ICONS.table)) return 'sheet';
+    return shown === parse(FILE_ICONS.data) ? 'braces' : 'other';
+  };
+
+  it('in the playground, from its library, at once', async () => {
+    const global = window as unknown as { PathogenLang?: unknown };
+    global.PathogenLang = await import('../src');
+    try {
+      const el = mount(DATA);
+      expect([await iconOf(el, 'data/cities.csv'), await iconOf(el, 'data/gears.json')]).toEqual(['sheet', 'braces']);
+    } finally {
+      delete global.PathogenLang;
+    }
+  });
+
+  it('on a static page, once activate() has loaded the highlight bundle', async () => {
+    const el = mount(DATA) as SourceFiles & {
+      _loadCodeMirror: () => Promise<void>;
+      _mountEditor: () => void;
+      _cm: unknown;
+    };
+    // No library on the page: the braces until the engine comes.
+    expect(await iconOf(el, 'data/cities.csv')).toBe('braces');
+    const bundle = await import('../src/highlight');
+    el._loadCodeMirror = async () => {
+      el._cm = { engine: bundle };
+    };
+    el._mountEditor = () => undefined;
+    await el.activate();
+    expect([await iconOf(el, 'data/cities.csv'), await iconOf(el, 'data/gears.json')]).toEqual(['sheet', 'braces']);
+  });
+});
+
 describe('what it shows is text, never markup', () => {
   it('escapes a hostile path and text in rows, titles, labels, the file line, the copy tip and the code', async () => {
     writeText.mockResolvedValue(undefined);

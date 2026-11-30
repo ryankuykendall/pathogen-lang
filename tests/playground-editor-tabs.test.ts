@@ -65,6 +65,25 @@ describe('<editor-tabs>', () => {
     expect(tab.querySelector('.lock')).toBeNull();
   });
 
+  it('a CSV file’s tab: the sheet, its extension, and no lock (phase 3b step 7)', async () => {
+    const { FILE_ICONS } = await import('../playground/utils/file-icons.js');
+    const global = window as unknown as { PathogenLang?: unknown };
+    const before = global.PathogenLang;
+    global.PathogenLang = await import('../src');
+    try {
+      const csv: TabItem = { path: 'data/cities.csv', kind: 'data', name: 'cities.csv', hint: null };
+      const { tabs } = mount([...ITEMS, csv], 'data/cities.csv');
+      const tab = tabFor(tabs, 'data/cities.csv');
+      expect([tab.textContent.trim(), tab.className]).toEqual(['cities.csv', 'tab data']);
+      const parsed = document.createElement('span');
+      parsed.innerHTML = FILE_ICONS.table;
+      expect(tab.querySelector('.icon')!.innerHTML).toBe(parsed.innerHTML);
+      expect(tab.querySelector('.lock')).toBeNull();
+    } finally {
+      global.PathogenLang = before;
+    }
+  });
+
   it('a click chooses a tab and hands focus to the editor; its × closes it', () => {
     const { tabs, events } = mount();
     tabFor(tabs, 'parts/gears.pathogen').querySelector<HTMLElement>('.label')!.click();

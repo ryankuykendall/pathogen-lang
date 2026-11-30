@@ -21,7 +21,7 @@ import { captureDrop, linesHeading } from '../../services/uploads.js';
 import { createWorkspace } from '../../services/workspace-create.js';
 import { readApprovalFiles } from '../../utils/deferred-files.js';
 import type { ImportPlan, ImportRefusal, PickRefusal, ProjectPick } from '../../services/project-import.js';
-import { FILE_ICONS, MAIN_BADGE_TITLE } from '../../utils/file-icons.js';
+import { FILE_ICONS, fileIcon, MAIN_BADGE_TITLE } from '../../utils/file-icons.js';
 import { materialIcon } from '../../utils/material-icons.js';
 import { isTouch } from '../../utils/narrow.js';
 // Visibility is no longer chosen during workspace creation, so the
@@ -843,10 +843,10 @@ class NewWorkspaceView extends HTMLElement {
         (path) =>
           `<li class="module">${FILE_ICONS.library}<span class="p">${codeHtml(path)}<span class="kind">module</span></span></li>`,
       ),
-      // Phase 3a (mockup v2 4a): the data files, after the modules, with the braces.
+      // Phase 3a (mockup v2 4a): the data files, after the modules, with the braces (a CSV or TSV file the sheet).
       ...plan.dataFiles.map(
         (path) =>
-          `<li class="data">${FILE_ICONS.data}<span class="p">${codeHtml(path)}<span class="kind">data</span></span></li>`,
+          `<li class="data">${fileIcon('data', path)}<span class="p">${codeHtml(path)}<span class="kind">data</span></span></li>`,
       ),
       ...(plan.generated !== null
         ? [

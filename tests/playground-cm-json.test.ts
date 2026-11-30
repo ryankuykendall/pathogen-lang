@@ -24,6 +24,13 @@ describe('the read-only viewer’s language (phase 3a)', () => {
     // pathogen.json is never that long, and keeps its highlighting.
     expect(viewerLanguage('project', line(10_000))).toBe('json');
   });
+
+  it('a CSV or TSV file is a table; one on lines too long, plain (phase 3b step 7)', () => {
+    expect(viewerLanguage('data', 'name,x\nOslo,60\n', true)).toBe('csv');
+    expect(viewerLanguage('data', `name\n${'1'.repeat(20_001)}\n`, true)).toBe('plain');
+    // Only a data file is ever a table.
+    expect(viewerLanguage('program', 'M 0 0', true)).toBe('pathogen');
+  });
 });
 
 /** A line's tokens as [text, tag], whitespace left out. */

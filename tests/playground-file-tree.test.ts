@@ -412,6 +412,34 @@ describe('the row menus', () => {
     expect(labels()).toEqual(['Rename…', 'Move to…', 'Duplicate', '—', 'Delete…']);
   });
 
+  it('a CSV or TSV file: a data row with the sheet, and the same menu (phase 3b step 7)', async () => {
+    const { FILE_ICONS } = await import('../playground/utils/file-icons.js');
+    const global = window as unknown as { PathogenLang?: unknown };
+    const before = global.PathogenLang;
+    global.PathogenLang = await import('../src');
+    try {
+      tree.files = [
+        ...GEARS,
+        { path: 'data/gears.json', kind: 'data' },
+        { path: 'data/cities.csv', kind: 'data' },
+        { path: 'data/stations.TSV', kind: 'data' },
+      ];
+      const icon = (svg: string): string => {
+        const parsed = document.createElement('span');
+        parsed.innerHTML = svg;
+        return parsed.innerHTML;
+      };
+      expect(row('data/cities.csv').className).toBe('row file data');
+      expect(row('data/cities.csv').querySelector('.icon')!.innerHTML).toBe(icon(FILE_ICONS.table));
+      expect(row('data/stations.TSV').querySelector('.icon')!.innerHTML).toBe(icon(FILE_ICONS.table));
+      expect(row('data/gears.json').querySelector('.icon')!.innerHTML).toBe(icon(FILE_ICONS.data));
+      dots('data/cities.csv')!.click();
+      expect(labels()).toEqual(['Rename…', 'Move to…', 'Duplicate', '—', 'Delete…']);
+    } finally {
+      global.PathogenLang = before;
+    }
+  });
+
   it('openMenu: a program’s menu opens from outside the tree, its folder unfolded, the keyboard on Set as main (step 7)', () => {
     row('demos').click();
     expect(row('demos').getAttribute('aria-expanded')).toBe('false');

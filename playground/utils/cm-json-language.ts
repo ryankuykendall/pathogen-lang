@@ -25,11 +25,15 @@ export function longestLine(text: string): number {
 
 /**
  * How the read-only viewer (<source-files>) shows a file: JSON for a data file
- * and pathogen.json, Pathogen for the rest, and a data file with a line too
- * long to lay out whole plain (no highlighting, no wrapping), as the editor.
+ * and pathogen.json, a table for a CSV or TSV file (`table`, phase 3b step 7),
+ * Pathogen for the rest, and a data file with a line too long to lay out whole
+ * plain (no highlighting, no wrapping), as the editor.
  */
-export function viewerLanguage(kind: string, text: string): 'json' | 'plain' | 'pathogen' {
-  if (kind === 'data') return longestLine(text) > LONG_DATA_LINE ? 'plain' : 'json';
+export function viewerLanguage(kind: string, text: string, table = false): 'json' | 'csv' | 'plain' | 'pathogen' {
+  if (kind === 'data') {
+    if (longestLine(text) > LONG_DATA_LINE) return 'plain';
+    return table ? 'csv' : 'json';
+  }
   return kind === 'project' ? 'json' : 'pathogen';
 }
 

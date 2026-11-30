@@ -57,7 +57,7 @@
 
 import { captureDrop, pickedFromInput } from '../services/uploads.js';
 import { extensionFor, renamedPath } from '../services/workspace-edits.js';
-import { FILE_ICONS, MAIN_BADGE_TITLE } from '../utils/file-icons.js';
+import { FILE_ICONS, fileIcon, MAIN_BADGE_TITLE } from '../utils/file-icons.js';
 import { treeRows } from '../utils/file-tree-rows.js';
 import { canDragRows, isNarrow, isTouch, onNarrowChange } from '../utils/narrow.js';
 import './clash-prompt.js';
@@ -256,7 +256,7 @@ function rowHtml(row: TreeRow): string {
     return `<div class="row empty" aria-hidden="true" ${level}>Empty</div>`;
   }
   if (row.type === 'input') {
-    const icon = row.kind === 'folder' ? FILE_ICONS.folder : FILE_ICONS[row.kind];
+    const icon = row.kind === 'folder' ? FILE_ICONS.folder : fileIcon(row.kind, row.renaming ?? row.path);
     // A file keeps its extension: `.pathogen`, or a data file's own (`.json`).
     const extension = row.renaming !== undefined ? extensionFor(row.renaming) : '.pathogen';
     const ext = row.kind === 'folder' ? '' : `<span class="ext">${esc(extension)}</span>`;
@@ -281,7 +281,7 @@ function rowHtml(row: TreeRow): string {
     return `<div class="row project" ${common}><span class="chev"></span><span class="icon">${FILE_ICONS.json}</span><span class="name">${nameHtml(row.name)}</span><span class="lock" title="${LOCK_TITLE}">${FILE_ICONS.lock}</span></div>`;
   }
   const badge = row.main ? `<span class="badge-main" title="${MAIN_BADGE_TITLE}">main</span>` : '';
-  return `<div class="row file ${row.kind}" ${common}${drag} aria-haspopup="menu"><span class="chev"></span><span class="icon">${FILE_ICONS[row.kind]}</span><span class="name">${nameHtml(row.name)}</span>${badge}${dots}</div>`;
+  return `<div class="row file ${row.kind}" ${common}${drag} aria-haspopup="menu"><span class="chev"></span><span class="icon">${fileIcon(row.kind, row.path)}</span><span class="name">${nameHtml(row.name)}</span>${badge}${dots}</div>`;
 }
 
 const parentOf = (path: string): string => (path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '');

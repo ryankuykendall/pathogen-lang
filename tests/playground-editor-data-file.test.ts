@@ -345,3 +345,85 @@ describe('a data file in the editor', () => {
     expect(calls).toContainEqual(['set', [{ line: 1, column: 1 }]]);
   });
 });
+
+// Phase 3b step 7 (note 98; mockups v1 1a, highlighting A): a CSV or TSV file is
+// highlighted as a table, split as the import that reads it splits it.
+describe('a CSV file in the editor', () => {
+  interface Outcome {
+    mistakes: unknown[];
+    readMs: number;
+    ways: number;
+    hints: unknown;
+  }
+  type CsvPane = ReturnType<typeof makePane> & {
+    _csvCompartment: unknown;
+    _followCsvShape: (editor: unknown, path: string, outcome: Outcome) => void;
+  };
+
+  /** A compartment that holds its extension in a state's `csv`, as CodeMirror's get() reads it back. */
+  function csvPane(): CsvPane {
+    const pane = makePane() as CsvPane;
+    pane._errorHighlight = recordingHighlight().handle;
+    pane._csvCompartment = {
+      of: (ext: unknown) => ({ csv: ext }),
+      reconfigure: (ext: unknown) => ({ reconfigure: ext }),
+      get: (state: { csv?: unknown }) => state.csv,
+    };
+    return pane;
+  }
+
+  const held = (extensions: unknown[]): unknown =>
+    (extensions.find((e) => (e as { csv?: unknown }).csv) as { csv: unknown } | undefined)?.csv;
+
+  it('is highlighted as a table, split with its extension’s defaults, not as JSON', async () => {
+    const { csvLanguageShapeKey, csvShapeKey, csvShapeOf } = await import('../playground/utils/cm-csv-language.js');
+    const { defaultHintsOf } = await import('../src');
+    const pane = csvPane();
+    const csv = pane._newState('name,x\nOslo,60\n', 'data/cities.csv').extensions;
+    expect(held(csv)).toEqual({ language: 'csv' });
+    expect(csvLanguageShapeKey(held(csv))).toBe(csvShapeKey(csvShapeOf(defaultHintsOf('csv'))));
+    expect(csv).not.toContainEqual({ language: 'json' });
+    const tsv = pane._newState('name\tx\n', 'data/stations.tsv').extensions;
+    expect(csvLanguageShapeKey(held(tsv))).toBe(csvShapeKey(csvShapeOf(defaultHintsOf('tsv'))));
+    // A JSON file keeps JSON's.
+    const json = pane._newState('[]', 'data/gears.json').extensions;
+    expect(held(json)).toBeUndefined();
+    expect(json).toContainEqual({ language: 'json' });
+  });
+
+  it('a CSV on lines too long to lay out is shown plain, with no table', () => {
+    const pane = csvPane();
+    const { extensions } = pane._newState(`name\n${'1'.repeat(20_001)}\n`, 'data/big.csv');
+    expect(held(extensions)).toBeUndefined();
+    expect(extensions).not.toContain('lineWrapping');
+  });
+
+  it('follows the first import’s hints when the check answers: split again only when they differ', async () => {
+    const { csvLanguageShapeKey, csvShapeKey, csvShapeOf } = await import('../playground/utils/cm-csv-language.js');
+    const { defaultHintsOf } = await import('../src');
+    const pane = csvPane();
+    const dispatched: unknown[] = [];
+    const editor = {
+      state: { csv: held(pane._newState('part;price\n', 'data/prices.csv').extensions) },
+      dispatch(tr: { effects: { reconfigure: unknown } }) {
+        dispatched.push(tr);
+        editor.state = { csv: tr.effects.reconfigure };
+      },
+    };
+    const outcome = (hints: unknown): Outcome => ({ mistakes: [], readMs: 0, ways: 1, hints });
+    // No import with hints of its own: the defaults it has already.
+    pane._followCsvShape(editor, 'data/prices.csv', outcome(null));
+    expect(dispatched).toHaveLength(0);
+    // A module reads it with semicolons and decimal commas: split again with them.
+    const semis = { ...defaultHintsOf('csv'), delimiter: ';', decimal: ',' };
+    pane._followCsvShape(editor, 'data/prices.csv', outcome(semis));
+    expect(dispatched).toHaveLength(1);
+    expect(csvLanguageShapeKey(editor.state.csv)).toBe(csvShapeKey(csvShapeOf(semis)));
+    // The same hints in the next answer: nothing to do (a change colours the whole file again).
+    pane._followCsvShape(editor, 'data/prices.csv', outcome({ ...semis, columns: [{ key: 'part', type: 'String' }] }));
+    expect(dispatched).toHaveLength(1);
+    // A JSON file follows nothing.
+    pane._followCsvShape({ state: {}, dispatch: () => dispatched.push('json') }, 'data/gears.json', outcome(semis));
+    expect(dispatched).toHaveLength(1);
+  });
+});
