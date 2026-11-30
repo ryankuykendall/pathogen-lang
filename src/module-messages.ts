@@ -363,6 +363,21 @@ export function dataNoKeyWarning(file: string, key: string, meant: string | null
   return `${file} has no key ${key}.${meant === null ? '' : ` Did you mean ${meant}?`}`;
 }
 
+/**
+ * A CSV row's column no row has (docs/data-import.md "In the editor"): with
+ * the nearest column, or for a header of one column, the delimiter advice
+ * (csvDelimiterAdvice) in its place.
+ */
+export function csvNoColumnWarning(file: string, key: string, meant: string | null, advice: string | null): string {
+  const after = advice !== null ? ` ${advice}` : meant !== null ? ` Did you mean ${meant}?` : '';
+  return `${file} has no column ${key}.${after}`;
+}
+
+/** A column the file has, but the import's `columns` leaves out of the rows. */
+export function csvLeftOutWarning(file: string, key: string): string {
+  return `${file} has a column ${key}, but this import's columns leave it out. Add it to columns.`;
+}
+
 /** A data file whose bytes aren't UTF-8 (docs/data-import.md "Errors"). */
 export function dataNotTextError(written: string): string {
   return `import file "${written}" isn't UTF-8 text, so it can't be read. Save it as UTF-8.`;

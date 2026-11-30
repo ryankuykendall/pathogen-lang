@@ -6,7 +6,7 @@ import { STATEMENT_BUILTINS } from './constructor-registry';
 import { RESERVED_UNIT_NAMES, reservedNameBindingError, reservedNameReferenceError } from './reserved-names';
 import { BUILTIN_NAMES, builtinNameError, builtinNamespaceType } from '../builtin-names';
 import { isColumnTypeName } from '../data/column-types';
-import { singularOf, suggestedDataName } from '../data/data-files';
+import { isReadingOf, singularOf, suggestedDataName } from '../data/data-files';
 import {
   assignImportedError,
   crossFileIdClashError,
@@ -11569,7 +11569,11 @@ function evaluateStatementToAccum(stmt: Statement, scope: Scope, accum: PathStor
         // read two ways isn't guessed at. Without the loader's keys (a graph
         // made before 3b), an import's key is its path.
         const allKeys = scope.evalState?.dataKeys;
-        const placed = allKeys && from && stmt.loc ? allKeys.get(from.path)?.get(stmt.loc.offset) : undefined;
+        const atPlace = allKeys && from && stmt.loc ? allKeys.get(from.path)?.get(stmt.loc.offset) : undefined;
+        // Only a reading of this import's own file: in a graph from an earlier
+        // text, another import may have started here.
+        const placed =
+          atPlace !== undefined && resolved.ok && isReadingOf(atPlace, resolved.path) ? atPlace : undefined;
         const onlyKey = resolved.ok ? (scope.evalState?.dataOnlyKey?.get(resolved.path) ?? undefined) : undefined;
         const key = allKeys ? (placed ?? onlyKey) : resolved.ok ? resolved.path : undefined;
         const value = key !== undefined ? scope.evalState?.dataImports?.get(key) : undefined;

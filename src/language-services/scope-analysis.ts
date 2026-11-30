@@ -73,9 +73,11 @@ export interface Declaration {
   /**
    * An imported name: the path as written in the import, and the name the
    * other file exports. No `name` for `* as`, which names the whole file, or
-   * for a data import (`data: true`), which names a data file's content.
+   * for a data import (`data: true`), which names a data file's content. A
+   * data import's `statementFrom` is where its statement starts, which with
+   * its file says which reading of the data it is (ModuleGraph.dataKeys).
    */
-  importFrom?: { path: string; name?: string; data?: true };
+  importFrom?: { path: string; name?: string; data?: true; statementFrom?: number };
 }
 
 export interface Reference {
@@ -430,7 +432,11 @@ function walkStatement(stmt: Statement, scope: Scope, col: Collector): void {
         // A data file's content (docs/data-import.md): no name in another file stands behind it.
         const decl = addDecl(scope, stmt.defaultImport.local, 'import', stmt.defaultImport.loc ?? stmt.loc, col);
         decl.isConst = true;
-        decl.importFrom = { path: stmt.source, data: true };
+        decl.importFrom = {
+          path: stmt.source,
+          data: true,
+          ...(stmt.loc ? { statementFrom: stmt.loc.offset } : {}),
+        };
       }
       // `with partsFormat` uses the import that brings the format in, which can
       // come later among the imports: resolved once every import is declared.

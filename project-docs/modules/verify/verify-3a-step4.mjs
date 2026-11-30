@@ -315,8 +315,9 @@ try {
   const labels = items.map((i) => `${i.label} ${i.detail}`);
   check(
     "C4 completion after a loop variable's dot: the keys and their types",
+    // Since 3b step 3, a JSON key's type is named as a CSV declaration writes it (note 90).
     JSON.stringify(labels.slice(0, 5)) ===
-      JSON.stringify(['name string', 'x number', 'y number', 'radius number', 'teeth number']),
+      JSON.stringify(['name String', 'x Number', 'y Number', 'radius Number', 'teeth Number']),
     JSON.stringify(labels),
   );
   const bracket = items.find((i) => i.label === 'Notes (2020)');

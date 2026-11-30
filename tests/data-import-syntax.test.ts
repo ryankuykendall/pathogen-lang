@@ -226,7 +226,8 @@ describe('the editors see the imported name', () => {
     const info = analyzeScopes(new StringTextDocument(source));
     const imports = info.declarations.filter((d) => d.kind === 'import');
     expect(imports.map((d) => [d.name, d.isConst, d.importFrom, d.range.start.line, d.range.start.character])).toEqual([
-      ['gears', true, { path: './data/gears.json', data: true }, 0, 7],
+      // Where its statement starts says which reading it is (3b).
+      ['gears', true, { path: './data/gears.json', data: true, statementFrom: 0 }, 0, 7],
     ]);
     const uses = info.references.filter((r) => r.name === 'gears');
     expect(uses).toHaveLength(1);

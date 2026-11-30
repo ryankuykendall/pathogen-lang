@@ -78,6 +78,12 @@ export type CsvReadResult =
        * false and no columns, where every key is '', by position: '0', '1', …
        */
       keptAsText: Map<string, KeptAsText>;
+      /**
+       * When the header is one column holding another delimiter: the advice
+       * an error about it gives (csvDelimiterAdvice), for the editors' hover
+       * and "has no column" underline. Null otherwise.
+       */
+      advice: string | null;
     }
   | {
       ok: false;
@@ -302,7 +308,13 @@ class Reader {
     return hints.columns ? this.readDeclaredWithoutHeader(hints.columns) : this.readWithoutHeader();
   }
 
-  private result(rows: Value[], columns: CsvColumn[], leftOut: string[], keptAsText: Map<string, KeptAsText>): CsvRead {
+  private result(
+    rows: Value[],
+    columns: CsvColumn[],
+    leftOut: string[],
+    keptAsText: Map<string, KeptAsText>,
+    advice: string | null = null,
+  ): CsvRead {
     return {
       ok: true,
       value: { type: 'ArrayValue', elements: rows },
@@ -310,6 +322,7 @@ class Reader {
       declared: this.hints.columns !== null,
       leftOut,
       keptAsText,
+      advice,
     };
   }
 
@@ -457,15 +470,10 @@ class Reader {
    * show whether to name `decimal: ","`, and `after` where the lines after
    * the header (or from the first row) start.
    */
-  private delimiterAdvice(
-    subject: 'header' | 'line',
-    text: string,
-    ownRow: { from: number; to: number } | null,
-    after: number,
-  ): string | null {
-    const { format } = this.options;
+  /** The other delimiter a header of one column (or a line of one cell) holds most often, or null. */
+  private separatorIn(text: string): string | null {
     const { delimiter } = this.hints;
-    const candidates = format === 'tsv' ? [';', '|', ','] : [';', '\t', '|'];
+    const candidates = this.options.format === 'tsv' ? [';', '|', ','] : [';', '\t', '|'];
     let separator: string | null = null;
     let most = 0;
     for (const candidate of candidates) {
@@ -476,6 +484,18 @@ class Reader {
         most = times;
       }
     }
+    return separator;
+  }
+
+  private delimiterAdvice(
+    subject: 'header' | 'line',
+    text: string,
+    ownRow: { from: number; to: number } | null,
+    after: number,
+  ): string | null {
+    const { format } = this.options;
+    const { delimiter } = this.hints;
+    const separator = this.separatorIn(text);
     if (separator === null) return null;
     // A tab in a .csv, or a comma in a .tsv, read with the extension's own delimiter: the other extension reads it.
     const other = format === 'csv' ? 'tsv' : 'csv';
@@ -627,7 +647,29 @@ class Reader {
       (row, index) => (row as ObjectValue).properties.get(keys[index]) ?? null,
       (row, index, value) => (row as ObjectValue).properties.set(keys[index], value),
     );
-    return this.result(rows, columns, [], keptAsText);
+    return this.result(rows, columns, [], keptAsText, this.oneColumnAdvice(header, rows));
+  }
+
+  /**
+   * A file that reads, but as one column holding another delimiter: the advice
+   * its errors would give, for the editors. Only when its rows split at that
+   * delimiter into as many parts as the header (the first 1,000 rows): a
+   * column of notes whose header happens to hold a `;` reads as it should.
+   */
+  private oneColumnAdvice(
+    header: { names: string[]; named: number; end: number },
+    rows: readonly Value[],
+  ): string | null {
+    if (header.named !== 1) return null;
+    const separator = this.separatorIn(header.names[0]);
+    if (separator === null) return null;
+    const parts = header.names[0].split(separator).length;
+    const key = header.names[0];
+    for (let i = 0; i < rows.length && i < ADVICE_LINES; i++) {
+      const cell = (rows[i] as ObjectValue).properties.get(key);
+      if (typeof cell !== 'string' || cell.split(separator).length !== parts) return null;
+    }
+    return this.headerAdvice(header, null);
   }
 
   private readDeclaredWithHeader(declared: DeclaredColumn[]): CsvRead {

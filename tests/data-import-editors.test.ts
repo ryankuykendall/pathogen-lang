@@ -144,7 +144,8 @@ describe('describeData: what a value holds, in a few words', () => {
 });
 
 describe('completion offers the keys after a dot (mockup 1d)', () => {
-  const KEYS = ['name string', 'x number', 'y number', 'radius number', 'teeth number'];
+  // A number, a string and true/false are named as a CSV declaration writes them (3b, note 90).
+  const KEYS = ['name String', 'x Number', 'y Number', 'radius Number', 'teeth Number'];
 
   it('the name of a loop over the array', async () => {
     expect(await completeAt(`${IMPORT}for (gear in gears) {\n  circle(gear.|\n}`)).toEqual(KEYS);
@@ -163,35 +164,35 @@ describe('completion offers the keys after a dot (mockup 1d)', () => {
   });
 
   it('as typing goes on, the keys that start with what was typed', async () => {
-    expect(await completeAt(`${IMPORT}log(gears[0].ra|);`)).toEqual(['radius number']);
+    expect(await completeAt(`${IMPORT}log(gears[0].ra|);`)).toEqual(['radius Number']);
   });
 
   it("every item's keys, each in the order it first appears; a key that needs brackets in its bracket form", async () => {
     expect(
       await completeAt('import places from "./data/places.json";\nfor (place in places) {\n  log(place.|);\n}'),
     ).toEqual([
-      'name string',
-      'Population (2020) number → ["Population (2020)"]',
-      'length number → ["length"]',
-      'text string → ["text"]',
+      'name String',
+      'Population (2020) Number → ["Population (2020)"]',
+      'length Number → ["length"]',
+      'text String → ["text"]',
       'tags array',
       'at object',
       // `where` is a keyword (case patterns), so it takes brackets too.
-      'where string → ["where"]',
-      'capital true/false',
+      'where String → ["where"]',
+      'capital Boolean',
     ]);
   });
 
   it('nested objects', async () => {
     expect(await completeAt('import places from "./data/places.json";\nlog(places[0].at.|);')).toEqual([
-      'lat number',
-      'lon number',
+      'lat Number',
+      'lon Number',
     ]);
   });
 
   it('an object file: its keys after its name', async () => {
     expect(await completeAt('import settings from "./data/settings.json";\nlog(settings.|);')).toEqual([
-      'size number',
+      'size Number',
       'palette array',
     ]);
   });

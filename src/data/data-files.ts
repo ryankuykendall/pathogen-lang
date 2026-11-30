@@ -24,6 +24,16 @@ const NOT_NAMES: ReadonlySet<string> = new Set([...KEYWORDS, 'true', 'false', 'n
  * a keyword, a built-in name or an angle unit, and not one letter, which
  * could read as a path command.
  */
+/**
+ * Whether a data key is a reading of the file at `path`: the path, or the
+ * path and a hints key (ModuleGraph.data). The one rule for the evaluator and
+ * the editors' lookups, so an import found by its place in a graph built from
+ * an earlier text never takes another file's reading.
+ */
+export function isReadingOf(key: string, path: string): boolean {
+  return key === path || key.startsWith(`${path}\0`);
+}
+
 export function canBeName(word: string): boolean {
   return (
     /^[A-Za-z_][A-Za-z0-9_]*$/.test(word) &&

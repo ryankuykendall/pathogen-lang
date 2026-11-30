@@ -13,7 +13,7 @@
 import { resolveProjectPath, respell } from './paths';
 import { readCsv } from '../data/csv-reader';
 import { dataExtensionGroups } from '../data/data-extensions';
-import { dataFormatOf, suggestedDataName } from '../data/data-files';
+import { dataFormatOf, isReadingOf, suggestedDataName } from '../data/data-files';
 import { formatObjectOf, hintsFor, hintsKeyOf, readHints } from '../data/import-hints';
 import { readJson } from '../data/json-reader';
 import {
@@ -326,7 +326,10 @@ export interface LoadNote {
 }
 
 /** A CSV or TSV file's columns, as readCsv found them (src/data/csv-reader.ts). */
-export type CsvTable = Pick<Extract<CsvReadResult, { ok: true }>, 'columns' | 'declared' | 'leftOut' | 'keptAsText'>;
+export type CsvTable = Pick<
+  Extract<CsvReadResult, { ok: true }>,
+  'columns' | 'declared' | 'leftOut' | 'keptAsText' | 'advice'
+>;
 
 export interface ResolveModulesResult {
   graph: ModuleGraph;
@@ -394,8 +397,8 @@ export function readDataFile(text: string, how: DataReadHow): DataReadResult {
     ...(how.where ? { where: how.where } : {}),
   });
   if (!read.ok) return read;
-  const { value, columns, declared, leftOut, keptAsText } = read;
-  return { ok: true, value, table: { columns, declared, leftOut, keptAsText } };
+  const { value, columns, declared, leftOut, keptAsText, advice } = read;
+  return { ok: true, value, table: { columns, declared, leftOut, keptAsText, advice } };
 }
 
 /**
@@ -922,6 +925,33 @@ function exportStatementOf(tree: Tree, source: string, name: string): number | n
     if (declared && source.slice(declared.from, declared.to) === name) return declared.from;
   }
   return null;
+}
+
+/**
+ * The data file an import reads (docs/data-import.md "Hints"), for the
+ * editors: by the file it's written in and where its statement starts
+ * (`dataKeys`). Where that finds no reading of the path (a graph built from
+ * an earlier text of the file), the path's only reading; a file read two ways
+ * isn't guessed at. The evaluator applies the same rule from its own maps
+ * (EvaluationState.dataOnlyKey).
+ */
+export function dataFileOf(
+  graph: Pick<ModuleGraph, 'data' | 'dataKeys'>,
+  file: string,
+  statementFrom: number | undefined,
+  path: string,
+): DataFile | undefined {
+  // A graph made before 3b: an import's key is its path.
+  if (!graph.dataKeys) return graph.data?.get(path);
+  const placed = statementFrom === undefined ? undefined : graph.dataKeys.get(file)?.get(statementFrom);
+  if (placed !== undefined && isReadingOf(placed, path)) return graph.data?.get(placed);
+  let only: DataFile | undefined;
+  for (const reading of graph.data?.values() ?? []) {
+    if (reading.path !== path) continue;
+    if (only) return undefined;
+    only = reading;
+  }
+  return only;
 }
 
 /** A data file as a message carries it: its text and how it's read, not its value. */

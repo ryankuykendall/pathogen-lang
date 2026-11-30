@@ -1,4 +1,4 @@
-import { chainEndingAt, dataOfExpression, keysOfReach, nearestKey, reachIsObjects } from './data-shapes';
+import { chainEndingAt, dataOfExpression, keysOfReach, missingKeyMessage, reachIsObjects } from './data-shapes';
 import { StringTextDocument } from './document';
 import { analyzeScopes } from './scope-analysis';
 import { findDeclaration } from './type-inference-ast';
@@ -7,7 +7,6 @@ import { evaluate } from '../evaluator';
 import { ModuleTraceError } from '../evaluator/module-runtime';
 import { groupWarnings } from '../evaluator/warning-groups';
 import { describeInImportedFile } from '../host/load-modules';
-import { dataNoKeyWarning } from '../module-messages';
 import {
   parse,
   detectMissingSemicolon,
@@ -133,7 +132,7 @@ function dataKeyDiagnostics(tree: Tree, source: string, document: TextDocument, 
     found.push({
       range: { start: document.positionAt(from), end: document.positionAt(to) },
       severity: DiagnosticSeverity.Warning,
-      message: dataNoKeyWarning(reach.file, key, nearestKey(key, keys.keys())),
+      message: missingKeyMessage(reach, key, keys),
       source: 'pathogen-data',
     });
   };

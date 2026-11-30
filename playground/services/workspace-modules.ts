@@ -71,15 +71,21 @@ function versionOf(path: string, text: string): number {
   return lastVersion;
 }
 
-/** What the graph depends on: the open file, its import lines, and every other file's text. */
-export function graphKey(workspace: WorkspaceTexts, planImports: (source: string) => { written: string }[]): string {
+/**
+ * What the graph depends on: the open file, its imports, and every other
+ * file's text. Each import whole, as planImports reads it: its path, where its
+ * statement starts (which reading of a data file it is, ModuleGraph.dataKeys)
+ * and its hints, mistakes included. Imports come first in a file, so typing
+ * in the program below them keeps the graph.
+ */
+export function graphKey(workspace: WorkspaceTexts, planImports: (source: string) => unknown[]): string {
   const open = workspace.openFile !== null ? (workspace.texts.get(workspace.openFile) ?? '') : '';
   for (const path of textVersions.keys()) if (!workspace.texts.has(path)) textVersions.delete(path);
   const others = [...workspace.texts]
     .filter(([path]) => path !== workspace.openFile)
     .sort(([a], [b]) => (a < b ? -1 : 1))
     .map(([path, text]) => [path, versionOf(path, text)]);
-  return JSON.stringify([workspace.openFile, planImports(open).map((p) => p.written), others, workspace.folders]);
+  return JSON.stringify([workspace.openFile, planImports(open), others, workspace.folders]);
 }
 
 /** The graph from `entry`, a file of the workspace (the open file, or a program shown). */

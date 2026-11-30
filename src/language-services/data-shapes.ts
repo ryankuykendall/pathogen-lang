@@ -6,17 +6,36 @@
  * (src/host/load-modules.ts) and passed in as data; nothing here reads a file.
  */
 import { levenshtein } from './edit-distance';
+import { dataFileOf } from '../host/load-modules';
 import { resolveProjectPath } from '../host/paths';
-import { fileLabel } from '../module-messages';
+import { csvLeftOutWarning, csvNoColumnWarning, dataNoKeyWarning, fileLabel } from '../module-messages';
 import { parseExpression } from '../parser/lezer-expression';
 import { KEYWORDS } from '../parser/path-args-tokenizer';
 
 import type { Declaration, Scope } from './scope-analysis';
-import type { ModuleGraph } from '../host/load-modules';
+import type { KeptAsText } from '../data/csv-reader';
+import type { CsvTable, ModuleGraph } from '../host/load-modules';
 import type { Expression } from '../parser/ast';
 
-/** The words for a value's type, as completion details give them. */
-export type DataTypeLabel = 'number' | 'string' | 'true/false' | 'null' | 'array' | 'object';
+/**
+ * The words for a value's type, as completion details give them: a number, a
+ * string and true/false as a CSV declaration writes them (docs/data-import.md
+ * "In the editor"), in JSON files and CSV files alike; `Integer` for a CSV
+ * column declared so.
+ */
+export type DataTypeLabel = 'Number' | 'String' | 'Boolean' | 'Integer' | 'null' | 'array' | 'object';
+
+/** What a value is, in hover's prose: `an array of 3 numbers`. */
+type ValueKind = 'number' | 'string' | 'true/false' | 'null' | 'array' | 'object';
+
+const LABEL_OF: Record<ValueKind, DataTypeLabel> = {
+  number: 'Number',
+  string: 'String',
+  'true/false': 'Boolean',
+  null: 'null',
+  array: 'array',
+  object: 'object',
+};
 
 interface ArrayLike {
   type: 'ArrayValue';
@@ -35,13 +54,17 @@ function isObject(value: unknown): value is ObjectLike {
   return typeof value === 'object' && value !== null && (value as { type?: unknown }).type === 'ObjectValue';
 }
 
-export function typeLabel(value: unknown): DataTypeLabel {
+function kindOf(value: unknown): ValueKind {
   if (value === null || value === undefined) return 'null';
   if (typeof value === 'number') return 'number';
   if (typeof value === 'string') return 'string';
   if (isArray(value)) return 'array';
   if (isObject(value)) return 'object';
   return 'true/false';
+}
+
+export function typeLabel(value: unknown): DataTypeLabel {
+  return LABEL_OF[kindOf(value)];
 }
 
 /** How many keys a description lists before it stops. */
@@ -87,7 +110,7 @@ export function describeData(value: unknown): string {
   if (isArray(value)) {
     const n = value.elements.length;
     if (n === 0) return 'an empty array';
-    const kinds = new Set(value.elements.map(typeLabel));
+    const kinds = new Set(value.elements.map(kindOf));
     if (kinds.size > 1) return `an array of ${count(n, 'item', 'items')}`;
     const [kind] = kinds;
     if (kind === 'object') return `an array of ${count(n, 'object', 'objects')}: ${keyList(itemKeys(value).keys())}`;
@@ -110,6 +133,64 @@ export function describeData(value: unknown): string {
   return (value as { value?: number }).value === 1 ? 'true' : 'false';
 }
 
+/** Why a column read from its cells is text: the end of `kept as text because line 3 holds 02134, …`. */
+const KEPT_AS_TEXT_BECAUSE: Record<KeptAsText['why'], string> = {
+  'leading-zero': 'which starts with a zero',
+  'long-number': 'a whole number of more than 15 digits',
+  'not-a-number': "which isn't a number",
+  'not-true-or-false': "which isn't true or false",
+};
+
+/** A cell as hover quotes it: cut short past 40 characters. */
+function shownCell(cell: string): string {
+  return cell.length > 40 ? `${cell.slice(0, 40)}…` : cell;
+}
+
+/**
+ * What a CSV file's rows hold, for hover (docs/data-import.md "In the
+ * editor"; mockups v2): `3 rows: name (String), x (Number)`, each column's
+ * type as a declaration writes it; then, each on its own line, why a column
+ * read from its cells is text, the columns `columns` leaves out, and the
+ * advice for a header of one column.
+ */
+export function describeTable(table: CsvTable, rows: number): string {
+  const head = rows === 0 ? 'no rows' : count(rows, 'row', 'rows');
+  const { columns } = table;
+  if (columns.length === 0) return head;
+  // Without a header and without columns: each row an array of cells.
+  const headerless = !table.declared && columns.every((column) => column.key === '');
+  const named = (key: string, index: number): string => (headerless ? `column ${index + 1}` : key);
+  const listed = columns
+    .slice(0, KEYS_SHOWN)
+    .map((column) => (headerless ? column.type : `${column.key} (${column.type})`));
+  const more = columns.length > KEYS_SHOWN ? `, … (${columns.length} columns)` : '';
+  const lines = [
+    headerless
+      ? `${head} of ${count(columns.length, 'cell', 'cells')}: ${listed.join(', ')}${more}`
+      : `${head}: ${listed.join(', ')}${more}`,
+  ];
+  columns.forEach((column, index) => {
+    const kept = table.keptAsText.get(headerless ? String(index) : column.key);
+    if (!kept) return;
+    lines.push(
+      `${named(column.key, index)} (${column.type}): kept as text because line ${kept.line} holds ${shownCell(kept.cell)}, ${KEPT_AS_TEXT_BECAUSE[kept.why]}`,
+    );
+  });
+  const { leftOut } = table;
+  if (leftOut.length > 0) {
+    lines.push(`Left out, since columns doesn't list ${leftOut.length === 1 ? 'it' : 'them'}: ${leftOut.join(', ')}`);
+  }
+  if (table.advice) lines.push(table.advice);
+  return lines.join('\n\n');
+}
+
+/** What a reach holds, for hover: a CSV file as its rows and columns, anything else as describeData says. */
+export function describeReach(reach: DataReach): string {
+  const value = reach.values[0];
+  if (reach.csv && !reach.csv.rows && isArray(value)) return describeTable(reach.csv.table, value.elements.length);
+  return describeData(value);
+}
+
 /**
  * The values an expression reaches in one data file. `complete` is false when
  * the walk stopped early (a very long list): then "no item has this key" can't
@@ -122,16 +203,34 @@ export interface DataReach {
   complete: boolean;
   /** The one array whose items these are, when they are exactly that: its keys are cached. */
   itemsOf?: ArrayLike;
+  /**
+   * A CSV or TSV file as read: its table, and whether these values are its
+   * rows (`city` in a loop over `cities`, `cities[0]`) rather than the file
+   * itself (`cities`). A row's keys and their types come from the table.
+   */
+  csv?: { table: CsvTable; rows: boolean };
 }
 
 /** How many values a reach may hold before the walk stops. */
 const REACH_LIMIT = 200_000;
 
+/** A CSV file's rows, when `reach` is the file itself. */
+function rowsOf(reach: DataReach): DataReach['csv'] {
+  return reach.csv && !reach.csv.rows ? { table: reach.csv.table, rows: true } : undefined;
+}
+
 function elementsOf(reach: DataReach): DataReach {
   const arrays = reach.values.filter(isArray);
   // One array: its own list, not a copy (a reach is only read).
   if (arrays.length === 1) {
-    return { values: arrays[0].elements, file: reach.file, complete: reach.complete, itemsOf: arrays[0] };
+    const csv = rowsOf(reach);
+    return {
+      values: arrays[0].elements,
+      file: reach.file,
+      complete: reach.complete,
+      itemsOf: arrays[0],
+      ...(csv ? { csv } : {}),
+    };
   }
   const values: unknown[] = [];
   let complete = reach.complete;
@@ -178,9 +277,16 @@ export function dataOfDeclaration(decl: Declaration, graph: ModuleGraph, depth =
   if (depth > MAX_DEPTH) return null;
   if (decl.kind === 'import') {
     if (!decl.importFrom?.data) return null;
+    // The editors ask about the document the graph was built from (its entry).
     const resolved = resolveProjectPath(decl.importFrom.path, graph.entry);
-    const file = resolved.ok ? graph.data?.get(resolved.path) : undefined;
-    return file ? { values: [file.value], file: fileLabel(file.path), complete: true } : null;
+    const file = resolved.ok ? dataFileOf(graph, graph.entry, decl.importFrom.statementFrom, resolved.path) : undefined;
+    if (!file) return null;
+    return {
+      values: [file.value],
+      file: fileLabel(file.path),
+      complete: true,
+      ...(file.table ? { csv: { table: file.table, rows: false } } : {}),
+    };
   }
   const context = decl.typeContext;
   if (!context) return null;
@@ -200,7 +306,13 @@ export function dataOfDeclaration(decl: Declaration, graph: ModuleGraph, depth =
       const array = from(context.expr);
       if (!array) return null;
       const values = array.values.filter(isArray).map((a) => a.elements[context.index]);
-      return { values: values.filter((v) => v !== undefined), file: array.file, complete: array.complete };
+      const csv = rowsOf(array);
+      return {
+        values: values.filter((v) => v !== undefined),
+        file: array.file,
+        complete: array.complete,
+        ...(csv ? { csv } : {}),
+      };
     }
     case 'blockParam': {
       const call = context.call;
@@ -244,7 +356,13 @@ export function dataOfExpression(
       if (expr.index.type === 'NumberLiteral' && expr.index.unit === undefined) {
         const index = expr.index.value;
         const values = object.values.filter(isArray).map((a) => a.elements[index]);
-        return { values: values.filter((v) => v !== undefined), file: object.file, complete: object.complete };
+        const csv = rowsOf(object);
+        return {
+          values: values.filter((v) => v !== undefined),
+          file: object.file,
+          complete: object.complete,
+          ...(csv ? { csv } : {}),
+        };
       }
       return elementsOf(object);
     }
@@ -323,9 +441,37 @@ export function nearestKey(key: string, keys: Iterable<string>): string | null {
   return best;
 }
 
-/** The keys of the objects a reach holds, each with its first value's type. */
+/** A CSV table's columns as a row's keys, each with its column's type. Kept per table. */
+const columnKeysCache = new WeakMap<CsvTable, Map<string, DataTypeLabel>>();
+
+/**
+ * The keys of the objects a reach holds, each with its type: a CSV row's from
+ * its table (the column's type, declared or read from all its cells, never its
+ * first cell's), anything else's from its first value.
+ */
 export function keysOfReach(reach: DataReach): Map<string, DataTypeLabel> {
+  if (reach.csv?.rows) {
+    const { table } = reach.csv;
+    let keys = columnKeysCache.get(table);
+    if (!keys) {
+      keys = new Map(table.columns.map((column) => [column.key, column.type]));
+      columnKeysCache.set(table, keys);
+    }
+    return keys;
+  }
   return reach.itemsOf ? itemKeys(reach.itemsOf) : keysOf(reach.values);
+}
+
+/**
+ * The underline for a key no item has (docs/data-import.md "In the editor"):
+ * for a CSV row, a column `columns` left out says how to add it, and a header
+ * of one column gives the delimiter advice in place of a near name.
+ */
+export function missingKeyMessage(reach: DataReach, key: string, keys: Map<string, DataTypeLabel>): string {
+  if (!reach.csv?.rows) return dataNoKeyWarning(reach.file, key, nearestKey(key, keys.keys()));
+  const { table } = reach.csv;
+  if (table.leftOut.includes(key)) return csvLeftOutWarning(reach.file, key);
+  return csvNoColumnWarning(reach.file, key, table.advice ? null : nearestKey(key, keys.keys()), table.advice);
 }
 
 /** Words a key can't be read by with a dot: keywords, the value words, and `length` (an object's key count). */

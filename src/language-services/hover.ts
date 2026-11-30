@@ -1,5 +1,5 @@
 import { STDLIB_COMPLETIONS, TYPE_ELEMENT_TYPES, TYPE_PROPERTY_TYPES } from './completion-data.generated';
-import { dataOfDeclaration, describeData } from './data-shapes';
+import { dataOfDeclaration, describeReach } from './data-shapes';
 import { regexNameResolver, resolveMemberAccess } from './member-resolution';
 import {
   declarationSignature,
@@ -302,7 +302,7 @@ export function getHoverInfo(
     if (matched.kind === 'import' && matched.importFrom?.data) {
       const reach = graph ? dataOfDeclaration(matched, graph) : null;
       const header = `**${matched.name}** — *imported data*`;
-      const contents = reach ? `${header}\n\n${reach.file} · ${describeData(reach.values[0])}` : header;
+      const contents = reach ? `${header}\n\n${reach.file} · ${describeReach(reach)}` : header;
       return { contents, range: word.range };
     }
     if (graph && matched.kind === 'import') {

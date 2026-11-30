@@ -167,6 +167,17 @@ describe("the language services' graph", () => {
     expect(keyOf(MAIN.replace('gears.pathogen', 'cogs.pathogen'))).not.toBe(start);
     expect(keyOf(MAIN, { ...base.workspaceFiles, 'parts/gears.pathogen': `${GEARS}// edited\n` })).not.toBe(start);
   });
+
+  it("is rebuilt when an import's hints change, or a line above the imports moves where they start (3b)", () => {
+    const csv = 'import cities from "./data/cities.csv" with { delimiter: ";" };\nlog(cities);\n';
+    const start = keyOf(csv);
+    expect(keyOf(`${csv}log(1);\n`)).toBe(start);
+    expect(keyOf(csv.replace('";"', '"|"'))).not.toBe(start);
+    // A hint being typed: its mistake is part of the key, so its underline follows.
+    expect(keyOf(csv.replace('delimiter', 'delimeter'))).not.toBe(start);
+    // Each import's reading is found by where its statement starts.
+    expect(keyOf(`// cities by size\n${csv}`)).not.toBe(start);
+  });
 });
 
 describe('autosave', () => {
