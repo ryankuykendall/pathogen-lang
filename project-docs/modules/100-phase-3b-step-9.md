@@ -66,3 +66,19 @@ Either way, push only on your go-ahead.
 2. **The 503's wording is approved:** `Couldn't check who you are just now. Try again in a moment.`
 3. **The security fix stays** (8bfc1d84, and the production line in d1b41719).
 4. **Two pushes, API first:** `git push origin 2815c09b:main`, wait for "Deploy pathogen-api", then `git push origin main`.
+
+## Pushed, 2026-11-30
+
+1. `git push origin 2815c09b:main` (92e0c7b0..2815c09b): steps 0 to 5a. "Deploy pathogen-api" (run 46512020657) succeeded.
+2. `git push origin main` (2815c09b..61d7d21a): steps 5b to 9, the auth fixes and the CHANGELOG. The auth fixes deployed the API again (run 46512698197), which succeeded.
+
+Read-only checks of production after the second push (`tmp/phase3/prod-3b-probe.ts`, GET requests only):
+- step 7's `utils/cm-csv-language.js` is served, 142 s after the push;
+- the highlight bundle exports `csvCellKind` and `defaultHintsOf`, and the library holds `answerDataCheck`;
+- the docs page has the approved line ("A CSV file that no program or module imports is checked without hints") and the CSV section;
+- the homepage and Explore answer 200;
+- the API's `/me` answers a visitor `200 {"currentUser":null}`.
+
+Not checked live: making a CSV file in a signed-in workspace, which would write to production.
+
+3b is shipped to pathogen.studio. The npm package and the VS Code extension stay on the backlog ("Waiting a while").
