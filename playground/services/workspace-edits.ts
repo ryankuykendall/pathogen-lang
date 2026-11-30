@@ -146,7 +146,7 @@ function takenIn(state: WorkspaceState, folder: string, name: string, except?: s
   return null;
 }
 
-/** A data file (`.json`, `.geojson`, `.topojson`, `.fold`), by its extension. */
+/** A data file (a JSON format, `.csv` or `.tsv`), by its extension. */
 const isData = (path: string): boolean => isDataFile(path);
 
 /**
@@ -481,7 +481,7 @@ function newFilePath(
   return { ok: true, path };
 }
 
-/** The data extensions, as the engine lists them (`.json`, `.geojson`, `.topojson`, `.fold`). */
+/** The data extensions, as the engine lists them (`.json`, `.geojson`, `.topojson`, `.fold`, `.csv`, `.tsv`). */
 export const dataExtensions = (): readonly string[] => lib().DATA_EXTENSIONS;
 
 /**

@@ -173,7 +173,8 @@ export function kindReason(name: string, folder: string): string {
   if (kind === 'font') {
     return `the playground can't load font files yet. Use the Google Fonts family instead: ${fontSuggestion(name)}`;
   }
-  // The docs' words: "a workspace holds .pathogen files and data files (.json, .geojson, .topojson and .fold)."
+  // The docs' words, with the engine's list of data extensions: "a workspace holds .pathogen files and
+  // data files (.json, .geojson, .topojson, .fold, .csv and .tsv)."
   return lib().WORKSPACE_KINDS_HELD;
 }
 

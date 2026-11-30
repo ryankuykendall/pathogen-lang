@@ -1,0 +1,126 @@
+{
+  "ran": "2026-11-30T19:05:53.054Z",
+  "failures": 0,
+  "results": [
+    {
+      "check": "the original holds its six files, the empty CSV among them",
+      "ok": true
+    },
+    {
+      "check": "the workspace draws from its CSV and its TSV (read by its hash)",
+      "ok": true
+    },
+    {
+      "check": "Download workspace saves the .zip",
+      "ok": true
+    },
+    {
+      "check": "the .zip holds every file whole (the empty CSV too), the empty folder and pathogen.json",
+      "ok": true
+    },
+    {
+      "check": "the CLI compiles the unzipped folder, reading the CSV, the TSV, the format’s CSV and the empty one",
+      "ok": true
+    },
+    {
+      "check": "Copy Debug Info: cities.csv, fenced as csv, its first 20 lines, then how many more",
+      "ok": true
+    },
+    {
+      "check": "Copy Debug Info: stations.tsv (loaded by its hash), fenced as tsv",
+      "ok": true
+    },
+    {
+      "check": "Copy Debug Info: prices.csv, read through the module’s format, fenced as csv",
+      "ok": true
+    },
+    {
+      "check": "Copy Debug Info: the empty CSV, listed as 0 B",
+      "ok": true
+    },
+    {
+      "check": "the import’s card lists the data files, the CSV and TSV ones with the sheet",
+      "ok": true
+    },
+    {
+      "check": "the .zip imported: the same files",
+      "ok": true
+    },
+    {
+      "check": "Copy Workspace: the same files",
+      "ok": true
+    },
+    {
+      "check": "a snapshot is saved",
+      "ok": true
+    },
+    {
+      "check": "light: the snapshot’s page shows stations.tsv (by its hash) whole, with the sheet, as a table",
+      "ok": true
+    },
+    {
+      "check": "dark: the snapshot’s page shows stations.tsv (by its hash) whole, with the sheet, as a table",
+      "ok": true
+    },
+    {
+      "check": "Start new workspace from the snapshot: the same files",
+      "ok": true
+    },
+    {
+      "check": "Upload files…: the CSV, TSV and empty CSV arrive whole",
+      "ok": true
+    },
+    {
+      "check": "the review card draws from the CSV and the TSV (read by its hash), and Approve is on",
+      "ok": true
+    },
+    {
+      "check": "Approve: the approved drawing has both circles",
+      "ok": true
+    },
+    {
+      "check": "no page errors on the review screen",
+      "ok": true
+    },
+    {
+      "check": "the admin backfill script regenerates it in Node, reading the TSV by its hash",
+      "ok": true
+    },
+    {
+      "check": "source.json carries cities.csv and the empty CSV, and leaves stations.tsv to load by its hash",
+      "ok": true
+    },
+    {
+      "check": "light: View source (the highlight bundle): cities.csv with the sheet, the header bold, 0150 plain",
+      "ok": true
+    },
+    {
+      "check": "light: View source: stations.tsv, read by its hash, whole, as a table",
+      "ok": true
+    },
+    {
+      "check": "light: no page errors on the public page, signed out",
+      "ok": true
+    },
+    {
+      "check": "dark: View source (the highlight bundle): cities.csv with the sheet, the header bold, 0150 plain",
+      "ok": true
+    },
+    {
+      "check": "dark: View source: stations.tsv, read by its hash, whole, as a table",
+      "ok": true
+    },
+    {
+      "check": "dark: no page errors on the public page, signed out",
+      "ok": true
+    },
+    {
+      "check": "Open as new workspace: the same files",
+      "ok": true
+    },
+    {
+      "check": "no page errors in the workspace pages",
+      "ok": true
+    }
+  ]
+}

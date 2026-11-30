@@ -19,6 +19,8 @@ interface Figure {
   phone?: boolean;
   /** For a build's screenshots: the mockup it's checked against, shown beside it (folder under project-docs/modules, base). */
   mockup?: { dir: string; base: string };
+  /** Shot in the light theme only: shown in both. */
+  lightOnly?: boolean;
 }
 
 interface MockupSet {
@@ -243,6 +245,19 @@ const SETS: MockupSet[] = [
       { base: '8-viewer', caption: '8 · The read-only viewer (its storybook story)', note: 'The public page’s, the review’s and the snapshots page’s viewer: the sheet in its list, and the CSV highlighted as a table with its extension’s defaults, in the viewer’s own GitHub colours. No mockup drew it.' },
     ],
   },
+  {
+    dir: 'verify/3b-step8',
+    stamp: '2026-11-30-11:05:00',
+    slug: '3b-step8-csv-round-trip',
+    title: '3b step 8: a workspace with CSV files, through every carrier',
+    lede: 'Phase 3b step 8 (note 99). Screenshots from <code>verify-3b-step8.ts</code> on the real dev stack. The workspace holds <code>data/cities.csv</code> (1.5 MB), <code>data/stations.tsv</code> (1 MB, loaded by its hash), <code>data/prices.csv</code> (read with a format kept in a module) and an empty <code>data/empty.csv</code>. Each carrier’s copy matched the original file by file; these are the places a person sees the files.',
+    figures: [
+      { base: 'import-card', caption: 'A .zip imported: the card on the New Workspace page', note: 'Each data file with its icon: the sheet for the CSV and TSV files, the empty one included.', lightOnly: true },
+      { base: 'snapshot-page', caption: 'A snapshot’s page', note: '<code>stations.tsv</code>, loaded by its hash, whole, with the sheet, split at its tabs: the header bold, the numbers coloured.' },
+      { base: 'review-card', caption: 'The review screen, as the admin', note: 'The submission’s card draws from <code>cities.csv</code> (the small circle) and <code>stations.tsv</code>, loaded by its hash (the large one); Approve is on.', lightOnly: true },
+      { base: 'view-source', caption: 'The public page’s View source, signed out', note: 'From the small highlight bundle, without the playground’s library: the sheet on every CSV and TSV file, the header bold, <code>0150</code> plain among the numbers.' },
+    ],
+  },
 ];
 
 const STYLE = `
@@ -300,7 +315,9 @@ for (const set of SETS) {
     .map((f) => {
       const shots = f.mockup
         ? `<div class="pair"><div><div class="tag">Built</div>${pairOf(set.dir, f.base, f.caption)}</div><div><div class="tag">Mockup: ${f.mockup.dir}/${f.mockup.base}</div>${pairOf(f.mockup.dir, f.mockup.base, `${f.caption}, the mockup`)}</div></div>`
-        : `<img class="light" src="${img(`${f.base}-light.png`)}" alt="${f.caption}, light">
+        : f.lightOnly
+          ? `<img src="${img(`${f.base}-light.png`)}" alt="${f.caption} (light theme)">`
+          : `<img class="light" src="${img(`${f.base}-light.png`)}" alt="${f.caption}, light">
       <img class="dark" src="${img(`${f.base}-dark.png`)}" alt="${f.caption}, dark">`;
       return `
     <figure${f.phone ? ' class="phone"' : ''}><figcaption>${f.caption}</figcaption>

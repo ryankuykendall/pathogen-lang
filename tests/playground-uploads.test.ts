@@ -440,6 +440,11 @@ describe('textOf: a file’s bytes as a .pathogen text', () => {
     const bom = String.fromCharCode(0xfeff);
     expect(textOf(encode(`${bom}name,x\r\nTromsø,75\r\n`), 'cities.csv')).toEqual({ text: 'name,x\nTromsø,75\n' });
   });
+
+  it('an empty CSV or TSV (as a new one starts) reads as empty text, not as a mistake (phase 3b step 8)', () => {
+    expect(textOf(new ArrayBuffer(0), 'empty.csv')).toEqual({ text: '' });
+    expect(textOf(new ArrayBuffer(0), 'data/empty.tsv')).toEqual({ text: '' });
+  });
 });
 
 describe('picked files', () => {

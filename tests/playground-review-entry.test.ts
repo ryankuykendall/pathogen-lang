@@ -86,6 +86,15 @@ describe('an entry’s source', () => {
     expect(reviewCompileInput({ ...SOURCE, entryPoints: [] })).toBeNull();
   });
 
+  it('an empty CSV (a new CSV starts empty; phase 3b step 8) has been read: it compiles as empty, Approve stays on', () => {
+    const withEmpty = {
+      ...SOURCE,
+      files: { ...SOURCE.files, 'data/stations.csv': { sha256: 'e3b0', size: 0, text: '' } },
+    };
+    expect(unreadableFiles(withEmpty)).toEqual([]);
+    expect(reviewCompileInput(withEmpty)!.workspace.files.get('data/stations.csv')).toBe('');
+  });
+
   it('a deferred data file (phase 3a): never compiled as empty; read by its hash, it compiles with the rest', async () => {
     const GEARS_JSON = '[{ "r": 4 }]';
     const deferred = {

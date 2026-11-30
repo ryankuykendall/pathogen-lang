@@ -51,8 +51,9 @@ export interface WorkspaceAnswer {
 }
 
 /**
- * Whether a workspace path is a data file (`.json`, `.geojson`, `.topojson`,
- * `.fold`), by its extension: never a program or a module, whatever its text.
+ * Whether a workspace path is a data file (the engine's `DATA_EXTENSIONS`:
+ * the JSON formats, `.csv` and `.tsv`), by its extension: never a program or
+ * a module, whatever its text.
  */
 export function isDataFile(path: string): boolean {
   if (typeof window === 'undefined') return false;

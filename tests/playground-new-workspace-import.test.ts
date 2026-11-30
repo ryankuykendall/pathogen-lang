@@ -175,6 +175,28 @@ describe('Or import a project (2g)', () => {
     expect(navSpy).toHaveBeenCalledWith('/workspace/:slugId', { params: { slugId: 'gear-studies--n1' } });
   });
 
+  it('a CSV, a TSV and an empty CSV come in as data, with the sheet, and the empty one is sent as empty (phase 3b step 8)', async () => {
+    createSpy.mockResolvedValue({ id: 'n2', slug: 'cities' });
+    const root = await mount();
+    const bytes = writeZip([
+      { path: 'cities/main.pathogen', bytes: encode('import c from "./data/cities.csv";\n') },
+      { path: 'cities/data/cities.csv', bytes: encode('name,x\nTromsø,50\n') },
+      { path: 'cities/data/stations.tsv', bytes: encode('name\tr\nBlindern\t25\n') },
+      { path: 'cities/data/empty.csv', bytes: new Uint8Array(0) },
+    ]);
+    await chooseZip(root, new File([bytes], 'cities.zip'));
+    const data = [...root.querySelectorAll('.project-files li.data')];
+    expect(data.map(row)).toEqual(['data/cities.csv data', 'data/empty.csv data', 'data/stations.tsv data']);
+    expect(data.every((li) => li.innerHTML.includes('M3 9h18'))).toBe(true);
+    await submit(root);
+    expect((createSpy.mock.calls[0][0] as { files: Record<string, { text: string }> }).files).toEqual({
+      'main.pathogen': { text: 'import c from "./data/cities.csv";\n' },
+      'data/cities.csv': { text: 'name,x\nTromsø,50\n' },
+      'data/stations.tsv': { text: 'name\tr\nBlindern\t25\n' },
+      'data/empty.csv': { text: '' },
+    });
+  });
+
   it('without a pathogen.json, the card shows the one the workspace writes', async () => {
     const root = await mount();
     const bytes = writeZip([

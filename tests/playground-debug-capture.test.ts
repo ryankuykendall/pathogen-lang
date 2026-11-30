@@ -415,5 +415,28 @@ describe('the capture of a workspace (step 8)', () => {
       expect(files).toContain('```tsv\nname\tx\nnut\t3\n```');
       expect(files).toContain('```json\n{ "type": "FeatureCollection" }\n```');
     });
+
+    it('an empty CSV (as a new one starts) is listed at 0 B, one empty line, as the editor shows it (phase 3b step 8)', () => {
+      const page = window as unknown as { PathogenLang?: unknown };
+      page.PathogenLang = { dataFormatOf };
+      onTestFinished(() => {
+        delete page.PathogenLang;
+      });
+      const files = section(
+        buildCapture(
+          input({
+            files: [
+              { path: 'main.pathogen', text: 'import none from "./data/empty.csv";\n', kind: 'program' },
+              { path: 'data/empty.csv', text: '', kind: 'data' },
+            ],
+            reach: ['data/empty.csv'],
+            readings: [],
+            status: 'completed',
+          }),
+        ),
+        'Files',
+      );
+      expect(files).toContain('### data/empty.csv (data file, 0 B, 1 line)\n```csv\n\n```');
+    });
   });
 });
