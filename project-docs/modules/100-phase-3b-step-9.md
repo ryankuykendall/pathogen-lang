@@ -57,3 +57,12 @@ What's unpushed that redeploys the API: steps 0 to 5a (the API's watch list, the
 2. **One push.** The site and the API deploy together, a minute or two apart. Until the API's deploy finishes, a save of a CSV file is refused by the old API. Autosave retries on its interval, so it heals once the API is up. An upload or a copy made in those minutes fails once and is retried by hand.
 
 Either way, push only on your go-ahead.
+
+## Your answers, 2026-11-30
+
+"1. approved; 2. approved; 3. keep it; 4. let's do two pushes; Go ahead and begin your pushes."
+
+1. **The CHANGELOG entry is approved** as reviewed. It's in CHANGELOG.md word for word, dated 2026-11-30.
+2. **The 503's wording is approved:** `Couldn't check who you are just now. Try again in a moment.`
+3. **The security fix stays** (8bfc1d84, and the production line in d1b41719).
+4. **Two pushes, API first:** `git push origin 2815c09b:main`, wait for "Deploy pathogen-api", then `git push origin main`.

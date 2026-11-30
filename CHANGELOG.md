@@ -5,6 +5,137 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-11-30 (data imports: CSV and TSV files)
+
+Phase 3b of the modules work: a program or a module imports a CSV or TSV file by a name, `import cities from "./data/cities.csv";`, and the name holds its rows, each keyed by the header, its numbers already numbers. Hints after the path read a European spreadsheet's semicolons and decimal commas, skip a title, or declare each column's type. It works in the CLI, in VS Code and in the playground. One program that touches each rule of the docs drew the same drawing, path by path, in all three, and a mistake in its CSV file reads the same in each (step 9's check, below). The playground and the API are live on pathogen.studio. The CLI, VS Code and library parts aren't released yet: until they are, they reach only people who build from this repository, and the published docs describe CSV imports that an installed CLI or extension doesn't have. **New built-in names: `String`, `Number`, `Integer` and `Boolean`,** the column types (no program among 1,741, the repository's and the production workspaces', declares any of them).
+
+### Added
+
+#### Core
+
+- **CSV and TSV imports** (docs/data-import.md "CSV and TSV"). `.csv` and `.tsv` files are data files, imported by a name as a JSON file is. Each row is an object keyed by the header's names, in the file's order.
+  - **Each column's type is read from its cells** ("How cells are read"): a column of numbers is numbers, a column of `true` and `false` (in any letter case) is true and false, anything else is text. A leading zero (`02134`; `0`, `0.5` and `-0.25` stay numbers) or a whole number of more than 15 digits keeps its column as text, so ZIP codes and long IDs keep their digits.
+  - **An empty cell is `null`,** and doesn't count toward its column's type. Only an empty cell is: `N/A` or `-` turns a column of numbers into text.
+  - **Quotes** hold the delimiter, line breaks and spaces: `"Oslo, Norway"`; `""` inside them is one quote. Quotes don't change a cell's type.
+  - **Spreadsheet leftovers are skipped:** blank lines, rows of empty cells (`,,,,`) and empty, unnamed columns at the end (`name,x,y,,`). Spaces around a cell are dropped.
+- **Hints**, after the path: `import prices from "./data/prices.csv" with { delimiter: ";", decimal: "," };`. Six hints: `columns`, `header` (default `true`), `delimiter` (`","` for a `.csv` file, a tab for a `.tsv`), `decimal` (`"."`), `skip` (`0`) and `comment` (none). Each value is written out, not a variable. `header: false` without `columns` makes each row a list of its cells. Hints in another order, or a hint given its default, are the same hints: one value. A hint's mistake is an error at the hint, with the nearest name: `delimeter isn't a hint. Did you mean delimiter? The hints are columns, header, delimiter, decimal, skip and comment.`
+- **Declared columns:** `columns: [{ key: "name", type: String }, { key: "population", type: Integer }]` reads each listed column as its type, and a cell that doesn't fit stops the import at that cell. A key the header doesn't have (letter case counts) stops the import and lists the header's names. With a header, a column `columns` doesn't list is left out of the rows, so a new copy of the file that adds a column still works.
+- **The column types `String`, `Number`, `Integer` and `Boolean`** are built-in values, so a format kept in a module can hold them. They can't be declared as names: `Cannot use Number as a name — it is a built-in column type. Use another name`. Lowercase `string` and `number` stay ordinary names.
+- **A format kept in a module:** `export const partsFormat = { delimiter: ";", decimal: "," };` in a module, then `import { partsFormat } from "./formats.pathogen";` and `with partsFormat` (or `with formats.partsFormat`) on each import that uses it. The file is read before the program runs, so the format is read from the module's text: it's written out there, with no other names, calls or `...`, and `with { ...partsFormat, skip: 1 }` is an error. A mistake in it is reported once, at its line in the module. The format is also an ordinary value the program can read.
+- **One file imported two ways is two values:** the same CSV imported with other hints, or with and without `columns`, is read once for each.
+- **Two log lines** (logs, never warnings, so `--strict` doesn't fail on them): without `columns`, the types the import read, as a declaration ready to paste; with `columns` and a header, the columns it leaves out:
+
+  ```text
+  [line 1] data/cities.csv: the column types were read from its cells. To declare them, add this after the path: with { columns: [{ key: "name", type: String }, …] }
+  [line 1] data/cities.csv: region and notes aren't in columns, so the rows leave them out.
+  ```
+
+- **Mistakes say what to do.** A row with a cell too many or too few names its file and line. A header of one column that holds another delimiter gives the hints to add, `decimal: ","` included when the numbers hold commas:
+
+  ```text
+  data/prices.csv line 2: 3 cells, but the header has 1. The header is one column, part;price;weight: if the file is separated by semicolons, import it with { delimiter: ";", decimal: "," }.
+    imported from main.pathogen line 2
+  ```
+
+  A `.csv` file with tabs between its cells is told to rename itself to `.tsv`. A CSV file that isn't UTF-8 adds `In Excel, save it as "CSV UTF-8".`, and a TSV file `In Excel, save it as "CSV UTF-8" and import the .csv file.` Also new: a quote never closed, text after a closing quote, a column with no name or a name twice, a cell that doesn't fit its declared type, and `with` on a JSON file or a module. Each message is in docs/data-import.md "Errors".
+- **For library callers:**
+  - `csvCellKind`, `defaultHintsOf`, `notUtf8Advice`, `resolveModulesWithoutReadingData`, `recordingHost` and `replayHost`, `answerCompileRequest`, `dataFileReadings` and `answerDataCheck`;
+  - the types `CsvHints`, `ResolveModulesWithoutReadingDataResult`, `RecordedAnswer`, `RecordedAnswers`, `RecordedImports`, `CompileRequestOptions`, `FontBuffer`, `WorkerRequest`, `WorkerResponse`, `DataFileReading`, `DataFileReadings`, `DataCheckRequest`, `DataCheckResponse`, `DataCheckResult` and `DataMistake`;
+  - `ModuleGraph.dataKeys` (which reading each import is), `notes` (the log lines) and `dataTexts`; `ModuleLoadError.wholeLine` and `formatUses`;
+  - the highlight bundle exports `dataFormatOf`, `csvCellKind` and `defaultHintsOf`.
+
+#### CLI
+
+- **A CSV file can be up to 50 MB, as a JSON file can:** about two million short rows, which load in about 2 s without raising Node's memory limit. `--print-logs` prints the two log lines.
+
+#### Language services (VS Code and the playground)
+
+- **Hover** an imported table to see its rows and each column's type as a declaration writes it: `data/cities.csv · 3 rows: name (String), x (Number), y (Number), population (Number), capital (Boolean)`. Then why a column was kept as text (`zip (String): kept as text because line 3 holds 02134, which starts with a zero`), the columns `columns` leaves out, and a one-column header's advice.
+- **Completion** offers a row's columns after a dot. Inside `with { … }`: the six hints, each with what it does; after `columns: `, the whole list as read from the file, ready to edit; after a column's `type: `, the four types.
+- **Underlines:** `data/cities.csv has no column populaton. Did you mean population?`; `data/cities.csv has a column region, but this import's columns leave it out. Add it to columns.`; a hint's mistake at the hint; a format's mistake on each `with partsFormat` that uses it and at its line in the module. A clause half typed (`with` alone, `with {` never closed) gets a message of its own.
+
+#### VS Code
+
+- **The preview reads each CSV file with its import's hints,** and redraws on an unsaved edit to a CSV file.
+- **A data file open in a tab is read from disk, as the CLI reads it, until the tab has unsaved edits.** So a file that isn't UTF-8, opened just to look at it, shows the CLI's error and its advice.
+
+#### Playground
+
+- **CSV and TSV files in a workspace** (docs/workspace-files.md "Data files"), with a sheet icon in the tree, the tabs and the read-only viewer.
+  - **Highlighted as a table:** the header bold, and each cell coloured as Pathogen reads it on its own, so `0150` stands out plain among the numbers. In the editor, the cells are split as the first import that reads the file splits them; the read-only viewer uses the extension's defaults.
+  - **Checked as you type with the hints of the imports that read it,** so a semicolon file read `with { delimiter: ";" }` isn't underlined as rows with too many cells. Read two ways or more, each mark names the imports whose hints find it: `imported from other.pathogen line 1`. A file that no program or module imports is checked without hints.
+- **New data file…** offers `.csv` ("CSV: a table from a spreadsheet") and `.tsv` ("TSV: a table with tabs between cells"); a new one starts empty.
+- **Uploads and a project's import** take CSV and TSV files. One that isn't UTF-8 is left out with the import's advice: `cities.csv: isn't UTF-8 text, so it can't be a data file. In Excel, save it as "CSV UTF-8".`
+- **Everything that carries a workspace carries them:** Download workspace and a `.zip` imported back, Copy Workspace, a snapshot and Start new workspace from it, the public page's View source and Open as new workspace, the review screen. Copy Debug Info fences a CSV or TSV file as `csv` or `tsv`.
+
+#### API
+
+- **Workspaces hold `.csv` and `.tsv` files,** with every data file's limits: 5 MB each, 50 MB and 20 files in all.
+
+#### Documentation
+
+- **docs/data-import.md** gains "CSV and TSV": How cells are read, Declaring the columns, Hints, A format in a module, the editor's help, and the Errors rows.
+- **docs/workspace-files.md, modules.md, syntax.md and cli.md** describe CSV files: the data files' list, New data file…'s entries, the check with each import's hints, uploads' advice, the four types among syntax.md's built-in names, and cli.md's row count.
+
+#### Development
+
+- **New tests:**
+  - the reader and the loader: `data-csv-reader`, `data-import-csv-loader`, `data-import-csv-notes`, `data-import-csv-cli`, `data-import-csv-encoding`, `data-import-hints-syntax`, `data-import-hints-read` and `data-column-types`;
+  - the editors and VS Code: `data-import-csv-editors`, `data-import-hints-editors`, `data-import-csv-vscode` and `vscode-data-file-texts`;
+  - the playground: `playground-compile-off-main-thread`, `playground-data-check`, `playground-csv-language` and `csv-cell-kind`;
+  - the API: `api/session-lookup-failure` and `deploy-api-paths`;
+  - and additions to 28 existing files.
+- **Checks on the dev stack,** each in `project-docs/modules/verify/` with its results:
+  - `verify-3b-step4.mjs` (16/16) and `verify-3b-step5.mjs` (6/6), against the built extension;
+  - `verify-3b-step6.ts` (13/13) and `verify-3b-step7.ts` (55/55, both themes, beside the mockups on a gallery page);
+  - `verify-3b-step8.ts` (30/30): one workspace through every carrier, each copy compared by hash;
+  - `verify-3b-step9-surfaces.ts` (15/15): one program through the built CLI, the built extension's preview host and webview page (not a running VS Code), and the dev playground; the same drawing path by path, the CLI's log lines in the playground's console, and a CSV mistake in the same words.
+- **Gates:**
+  - memory: 50 MB of short rows (2.3 million) loads in about 2 s, the heap at 1.3 GB;
+  - typing in a 5.1 MB CSV in the playground: no stall over 100 ms (the longest 62–63 ms; a small file's 0–53 ms);
+  - opening, re-colouring and scrolling a 5.1 MB CSV: no stall over 50 ms.
+- **`deploy-api.yml`** also redeploys the API when the `src/` files it bundles change (the data extensions, the messages, the workspace rules), checked by `deploy-api-paths`.
+- **Tested:**
+  - the full suite (10,347 tests in step 9's tree);
+  - each build step's tree on its own;
+  - the semantics audit at the steps that changed the compiler: 1,741 programs, 0 changed;
+  - a code review of each step.
+- **Notes:**
+  - notes 87 to 100 hold the design round, the mockups (v1 and v2) and their answers, the build plan, each step's record, and step 9;
+  - the content reviews are in `reviews/`;
+  - `backlog.md` gains showing the log lines in VS Code, and moving the editors' read of a data file to a worker.
+
+### Changed
+
+#### Core
+
+- **The message for a file Pathogen can't import** lists CSV: `…isn't a file Pathogen can import. Imports read .pathogen modules, JSON files (.json, .geojson, .topojson, .fold) and CSV files (.csv, .tsv).`. A spreadsheet's (`.xlsx`, `.xls`, `.ods`, `.numbers`) adds `Save the sheet as CSV.`, and a `.txt` or `.dat` file's `If it's a table, rename it to .csv or .tsv.`
+
+#### Language services
+
+- **Hover and completion name a JSON key's type as a declaration writes it:** `Number`, `String` and `Boolean`, where they said `number`, `string` and `true/false`.
+
+#### Playground
+
+- **Typing in a large data file no longer stalls the editor.** The compile and the editor's check read data files in workers. Two reads stay on the page: typing an import's hints (about 100 ms a pause for a 5 MB CSV), and one read when a program opens after its data file changed. Before, each pause in typing in a data file read it on the page.
+- **After an edit to a data file, the check and the redraw each wait about twice as long as their last run took,** 150 ms to a second, so a large file doesn't queue reads it would throw away.
+- **The upload and import refusal for another kind of file** lists CSV: `profile.txt: a workspace holds .pathogen files and data files (.json, .geojson, .topojson, .fold, .csv and .tsv).`
+
+### Fixed
+
+#### Playground
+
+- **Since 2026-11-24, in a page that can't start the compile worker,** every data import failed with `Cannot import "./data/gears.json": the file was not loaded.` It works there now. Few pages take this path.
+
+#### API
+
+- **A database error during a sign-in check no longer signs people out.** When the database failed for a moment while checking a session:
+  - the check every page makes answered "not signed in" and also dropped the session cookie, so the person was signed out;
+  - opening, saving, creating and copying a workspace were refused with `User ID required`, snapshots with `Sign in to save snapshots`, and publishing with `Publishing requires a signed-in account`; claiming anonymous workspaces failed with an error.
+
+  Now the page's check still shows "not signed in" for that page, but keeps the cookie, so the next page is signed in again. Those requests answer 503: `Couldn't check who you are just now. Try again in a moment.` Autosave tries again on its own.
+- **Security: while the database failed, a request could be taken as a signed-in person's,** and read, change or delete their workspaces. It's refused now with the same 503, as it is in production when the users table is missing. While the database fails, people who aren't signed in get the 503 too.
+
 ## [Unreleased] - 2026-11-27 (data imports: a JSON file by a name)
 
 Phase 3a of the modules work: a program or a module imports a JSON file by a name, `import gears from "./data/gears.json";`, and the name holds the file's data. It works in the CLI, in VS Code, and in the playground, where a workspace now holds data files beside its programs. One program that touches each rule of the docs drew the same drawing, path by path, in all three (step 9's check, below). The playground and the API are live on pathogen.studio. The CLI, VS Code and library parts aren't released yet: until they are, they reach only people who build from this repository, and the published docs describe data imports that an installed CLI or extension doesn't have. No new built-in names.

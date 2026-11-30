@@ -91,7 +91,7 @@ Left as they were, and why:
 - **The admin checks** (`isAdminRequest`, and the two places that record which admin acted): a failure denies admin access, or records the action as the admin token. That fails closed, or only changes a log.
 - **The server-rendered pages' header** (`getSsrUser` in `_worker.ts`): a failure draws the signed-out header for that page, and drops nothing.
 
-**Wording for your approval** (new; the 503's message, which the copy form and the save status show): `Couldn't check who you are just now. Try again in a moment.`
+**Wording for your approval** (new; the 503's message, which the copy form and the save status show): `Couldn't check who you are just now. Try again in a moment.` Approved 2026-11-30, and the security fix below kept (note 100, "Your answers").
 
 Tests:
 - `tests/auth/me-handler.test.ts`: a failed session lookup, and a failed user lookup, keep the cookie; no sessions table still drops it.
