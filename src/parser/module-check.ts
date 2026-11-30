@@ -20,6 +20,9 @@ import {
   declareImportedAgainError,
   EXPORT_NEEDS_MODULE_MESSAGE,
   EXPORT_PLACEMENT_MESSAGE,
+  HINTS_MISSING_MESSAGE,
+  HINTS_NOT_CLOSED_MESSAGE,
+  hintValueMissingError,
   importAgainError,
   IMPORTS_FIRST_MESSAGE,
   INCOMPLETE_IMPORT_MESSAGE,
@@ -169,6 +172,7 @@ export function describeIncompleteImport(
   input: string,
 ): { offset: number; message: string } | null {
   for (let node = errorNode.parent; node && node.name !== 'Program'; node = node.parent) {
+    if (node.name === 'ImportHints') return describeIncompleteHints(errorNode, node, input);
     if (node.name === 'ImportDeclaration') {
       const path = node.getChild('String');
       if (path && errorNode.from >= path.to) return null;
@@ -182,6 +186,35 @@ export function describeIncompleteImport(
       return { offset: node.from, message };
     }
   }
+  return null;
+}
+
+/**
+ * A syntax error inside an import's `with` clause, half typed (docs/data-import.md
+ * "Hints"): `with` alone, a hint or a column's part with nothing after its
+ * colon, or `with {` never closed. Null for anything else, which keeps the
+ * usual message.
+ */
+function describeIncompleteHints(
+  errorNode: SyntaxNode,
+  hints: SyntaxNode,
+  input: string,
+): { offset: number; message: string } | null {
+  const object = hints.getChild('ObjectLiteral');
+  if (!object && !hints.getChild('FormatName')) return { offset: hints.from, message: HINTS_MISSING_MESSAGE };
+  if (!object) return null;
+  // `name:` and then nothing: at the name.
+  for (let node = errorNode.parent; node && node !== hints; node = node.parent) {
+    if (node.name !== 'ObjectProperty') continue;
+    const name = node.firstChild;
+    const colon = name?.nextSibling;
+    const value = colon?.nextSibling;
+    if (name?.name === 'Identifier' && colon?.name === ':' && (!value || value.type.isError)) {
+      return { offset: name.from, message: hintValueMissingError(input.slice(name.from, name.to)) };
+    }
+    break;
+  }
+  if (object.lastChild?.name !== '}') return { offset: object.from, message: HINTS_NOT_CLOSED_MESSAGE };
   return null;
 }
 

@@ -421,6 +421,26 @@ export function hintKindError(hint: string): string {
   return `${hint} is ${HINT_KINDS[hint]}`;
 }
 
+// --- A with clause half typed (a parse error; the CLI and the editors) ---
+
+/** `with` and nothing after it. */
+export const HINTS_MISSING_MESSAGE =
+  'with needs its hints after it: with { delimiter: ";" }, or the name of a format imported from a module.';
+
+/** `with {` with no `}`. */
+export const HINTS_NOT_CLOSED_MESSAGE = "with { … } isn't closed: end its hints with }.";
+
+/**
+ * A hint, or a column's key or type, with nothing after its colon. A name that
+ * isn't one (a typo) gets readHints' own message once it has a value.
+ */
+export function hintValueMissingError(name: string): string {
+  if (name === 'type') return 'type needs a value: String, Number, Integer or Boolean.';
+  if (name === 'key') return 'key needs a value, such as key: "population".';
+  const example = HINT_EXAMPLES[name];
+  return example === undefined ? `${name} needs a value.` : `${name} needs a value, such as ${name}: ${example}.`;
+}
+
 export function hintNotWrittenOutError(hint: string): string {
   return `${hint} needs its value written out, such as ${hint}: ${HINT_EXAMPLES[hint]}. The file is read before the program runs.`;
 }
@@ -517,8 +537,12 @@ function pathogenString(text: string): string {
   return `"${escaped}"`;
 }
 
-/** A declaration to paste: `[{ key: "name", type: String }, …]`; `"…"` for a key to fill in (no header). */
-function declarationText(columns: readonly { key: string; type: string }[]): string {
+/**
+ * A declaration to paste: `[{ key: "name", type: String }, …]`; `"…"` for a
+ * key to fill in (no header). The log line and the completion after
+ * `columns: ` both write it, so they can't differ.
+ */
+export function declarationText(columns: readonly { key: string; type: string }[]): string {
   const column = (c: { key: string; type: string }): string =>
     `{ key: ${c.key === '' ? '"…"' : pathogenString(c.key)}, type: ${c.type} }`;
   return `[${columns.map(column).join(', ')}]`;

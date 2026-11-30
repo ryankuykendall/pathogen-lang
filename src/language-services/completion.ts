@@ -16,6 +16,7 @@ import {
 import { dataOfExpression, isDotKey, keysOfReach, reachIsObjects, receiverBeforeDot } from './data-shapes';
 import { StringTextDocument } from './document';
 import { displayTypeName } from './hover';
+import { hintsClauseCompletions } from './import-hints-completion';
 import { inferObjectProperties, regexNameResolver, resolveMemberAccess } from './member-resolution';
 import {
   declarationSignature,
@@ -393,6 +394,10 @@ function importCompletions(
   position: Position,
 ): CompletionItem[] {
   const graph = options.modules;
+  // Inside `with { }`: the hints and the four types need no files; `columns:` reads one.
+  if (context.kind === 'hint' || context.kind === 'columnType' || context.kind === 'columns') {
+    return hintsClauseCompletions(context, graph, document.getText());
+  }
   if (!graph || context.kind === 'alias') return [];
   if (context.kind === 'names') {
     const file = context.path === undefined ? undefined : importedFile(graph, graph.entry, context.path);

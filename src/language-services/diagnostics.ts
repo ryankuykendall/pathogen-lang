@@ -7,6 +7,7 @@ import { evaluate } from '../evaluator';
 import { ModuleTraceError } from '../evaluator/module-runtime';
 import { groupWarnings } from '../evaluator/warning-groups';
 import { describeInImportedFile } from '../host/load-modules';
+import { fileLabel } from '../module-messages';
 import {
   parse,
   detectMissingSemicolon,
@@ -85,7 +86,9 @@ export function getDiagnostics(document: TextDocument, options: DiagnosticsOptio
   const loadErrors = options.loadErrors ?? [];
   if (loadErrors.length === 0) return diagnose(document, options, true);
   // The document's own mistakes still show; only the run waits for the files.
-  const placed = loadErrors.map((error) => loadErrorDiagnostic(error, document));
+  const placed = loadErrors.flatMap(
+    (error) => formatMistakeDiagnostics(error, document, options.modules) ?? [loadErrorDiagnostic(error, document)],
+  );
   return [...placed, ...diagnose(document, options, false)].sort(
     (a, b) => a.range.start.line - b.range.start.line || a.range.start.character - b.range.start.character,
   );
@@ -106,6 +109,45 @@ function loadErrorDiagnostic(error: ModuleLoadError, document: TextDocument): Di
     message: here ? error.message : describeInImportedFile(error.file, error, error.message, error.importedFrom),
     source: 'pathogen-modules',
   };
+}
+
+/**
+ * A mistake in a format kept in a module, used by this document
+ * (docs/data-import.md "In the editor"): on each `with <name>` here that uses
+ * it, in the CLI's words, and at its line in the module (`alsoIn`, once).
+ * Null when no import here uses it: then it goes on the import that leads
+ * there, as any error in another file does.
+ */
+function formatMistakeDiagnostics(
+  error: ModuleLoadError,
+  document: TextDocument,
+  modules: ModuleGraph | undefined,
+): Diagnostic[] | null {
+  // Only where the name still is: a graph built from an earlier text has older offsets.
+  const source = document.getText();
+  const uses = modules
+    ? (error.formatUses ?? []).filter(
+        (use) => use.file === modules.entry && source.slice(use.from, use.to) === use.text,
+      )
+    : [];
+  if (uses.length === 0) return null;
+  const message = describeInImportedFile(error.file, error, error.message, error.importedFrom);
+  const module = modules?.files.get(error.file);
+  const trail = error.importedFrom.map((site) => `  imported from ${fileLabel(site.file)} line ${site.line}`);
+  const alsoIn = module
+    ? {
+        file: module.path,
+        range: makeRange(error.line - 1, Math.max(0, error.column - 1), new StringTextDocument(module.source)),
+        message: [error.message, ...trail].join('\n'),
+      }
+    : undefined;
+  return uses.map((use, index) => ({
+    range: { start: document.positionAt(use.from), end: document.positionAt(use.to) },
+    severity: DiagnosticSeverity.Error,
+    message,
+    source: 'pathogen-modules',
+    ...(alsoIn && index === 0 ? { alsoIn } : {}),
+  }));
 }
 
 /**

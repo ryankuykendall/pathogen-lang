@@ -167,7 +167,12 @@ export function readMessage(message: string, program: string): ErrorReading[] {
  * never one of the panel's errors (a data key no item has, phase 3a).
  */
 export function readDiagnostics(diagnostics: readonly DiagnosticLike[], program: string): ErrorReading[] {
-  return diagnostics.filter((d) => d.severity === undefined || d.severity === 1).map((d) => {
+  const errors = diagnostics.filter((d) => d.severity === undefined || d.severity === 1);
+  // A format's mistake is underlined at each import using it, but only the
+  // first says where it is in the module (`alsoIn`): the panel lists it once.
+  const placedElsewhere = new Set(errors.filter((d) => d.alsoIn).map((d) => d.message));
+  const listed = errors.filter((d) => d.alsoIn || !placedElsewhere.has(d.message));
+  return listed.map((d) => {
     const at = { line: d.range.start.line + 1, column: d.range.start.character + 1 };
     if (d.alsoIn) {
       const [first, ...rest] = d.alsoIn.message.split('\n');

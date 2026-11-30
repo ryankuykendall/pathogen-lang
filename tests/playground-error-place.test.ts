@@ -109,6 +109,20 @@ describe('a failure reads errors only, never a warning (phase 3a step 9)', () =>
     expect(readDiagnostics([warning], 'main.pathogen')).toEqual([]);
   });
 
+  it("a format's mistake underlined at two imports: the panel lists it once, where it is in the module (3b)", () => {
+    const block = "formats.pathogen line 4, col 3: delimeter isn't a hint.\n  imported from main.pathogen line 1";
+    const alsoIn = {
+      file: '/formats.pathogen',
+      range: { start: { line: 3, character: 2 } },
+      message: "delimeter isn't a hint.\n  imported from main.pathogen line 1",
+    };
+    const first = { range: { start: { line: 1, character: 42 } }, severity: 1, message: block, alsoIn };
+    const second = { range: { start: { line: 2, character: 42 } }, severity: 1, message: block };
+    expect(readDiagnostics([first, second], 'main.pathogen').map((r) => [r.file, r.line, r.site])).toEqual([
+      ['formats.pathogen', 4, { line: 2, column: 43 }],
+    ]);
+  });
+
   it('a diagnostic without a severity is read as an error', () => {
     const plain = { range: { start: { line: 0, character: 0 } }, message: 'Undefined variable: nope' };
     expect(readDiagnostics([plain], 'main.pathogen').map((r) => [r.file, r.line, r.text])).toEqual([

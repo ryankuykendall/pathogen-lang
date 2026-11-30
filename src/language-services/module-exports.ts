@@ -227,13 +227,23 @@ export type ImportCompletionContext =
    * `from`. `data` when the import is a name alone, which reads a data file
    * (docs/data-import.md); braces and `* as` read a module.
    */
-  | { kind: 'path'; typed: string; from: number; data: boolean };
+  | { kind: 'path'; typed: string; from: number; data: boolean }
+  /**
+   * Inside the import's `with { }` (docs/data-import.md "In the editor"): a
+   * hint's name, with the ones `given` already; the value of `columns`, read
+   * from the file at `path` with the clause's other hints (`object`, the
+   * clause's `{ }`); or a column's `type`.
+   */
+  | { kind: 'hint'; typed: string; given: Set<string> }
+  | { kind: 'columns'; path: string; object: SyntaxNode }
+  | { kind: 'columnType'; typed: string };
 
 /** The completion context at `offset` when it is inside an import, else null. */
 export function importCompletionContextAt(tree: Tree, source: string, offset: number): ImportCompletionContext | null {
   const node = tree.resolveInner(offset, -1);
   let specifier: SyntaxNode | null = null;
   for (let at: SyntaxNode | null = node; at; at = at.parent) {
+    if (at.name === 'ImportHints') return hintsContext(at, node, source, offset);
     if (at.name === 'String' && at.parent?.name === 'ImportDeclaration') {
       // Strings in the tree are closed: inside means before the closing quote.
       const data = at.parent.getChild('DefaultImport') !== null;
@@ -255,6 +265,67 @@ export function importCompletionContextAt(tree: Tree, source: string, offset: nu
   if (!open) return null;
   const data = /^\s*import\s+[A-Za-z_][A-Za-z0-9_]*\s+from\b/.test(line);
   return { kind: 'path', typed: open[1], from: offset - open[1].length, data };
+}
+
+/**
+ * Where in a `with { }` clause the cursor is, from the tree (it recovers a
+ * clause still being typed into the same shape): between hints, a hint's
+ * name; after `columns:`, its value; after a column's `type:`, a type.
+ * Anywhere else in the clause, nothing.
+ */
+function hintsContext(
+  hints: SyntaxNode,
+  node: SyntaxNode,
+  source: string,
+  offset: number,
+): ImportCompletionContext | null {
+  const object = hints.getChild('ObjectLiteral');
+  if (!object || offset <= object.from || node.name === 'LineComment') return null;
+  const close = object.lastChild?.name === '}' ? object.lastChild : null;
+  if (close && offset > close.from) return null;
+  const given = new Set<string>();
+  for (let child = object.firstChild; child; child = child.nextSibling) {
+    const name = child.name === 'ObjectProperty' ? child.firstChild : null;
+    if (name?.name === 'Identifier' && !(name.from <= offset && offset <= name.to)) {
+      given.add(source.slice(name.from, name.to));
+    }
+  }
+  // Lezer gives a new node object on each access: nodes compare by place.
+  const isObject = (candidate: SyntaxNode | null | undefined): boolean =>
+    candidate?.name === object.name && candidate.from === object.from && candidate.to === object.to;
+  let property: SyntaxNode | null = null;
+  for (let at: SyntaxNode | null = node; at && !isObject(at); at = at.parent) {
+    if (at.name === 'ObjectProperty') {
+      property = at;
+      break;
+    }
+  }
+  // Between hints: after `{` or a `,`, not after a value a `,` hasn't followed yet.
+  if (!property) {
+    let before = offset - 1;
+    while (before > object.from && /\s/.test(source[before])) before--;
+    return source[before] === '{' || source[before] === ',' ? { kind: 'hint', typed: '', given } : null;
+  }
+  const name = property.firstChild;
+  const colon = name?.nextSibling;
+  if (name?.name !== 'Identifier') return null;
+  if (colon?.name !== ':' || offset < colon.to) {
+    // A hint's name being typed; a column's part isn't offered.
+    return isObject(property.parent) ? { kind: 'hint', typed: source.slice(name.from, offset), given } : null;
+  }
+  const value = colon.nextSibling;
+  const typed = value && !value.type.isError && value.from < offset ? source.slice(value.from, offset) : '';
+  const written = source.slice(name.from, name.to);
+  if (isObject(property.parent)) {
+    if (written !== 'columns' || typed !== '') return null;
+    const path = hints.parent?.getChild('String');
+    return path ? { kind: 'columns', path: source.slice(path.from + 1, path.to - 1), object } : null;
+  }
+  // A column of `columns`: `{ key: …, type: | }`, in its list, in the clause's `columns:`.
+  const list = property.parent?.parent;
+  const columns = list?.name === 'ArrayLiteral' ? list.parent : null;
+  if (written !== 'type' || columns?.name !== 'ObjectProperty' || !isObject(columns.parent)) return null;
+  return /^[A-Za-z]*$/.test(typed) ? { kind: 'columnType', typed } : null;
 }
 
 function namesContext(

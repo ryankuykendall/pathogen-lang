@@ -255,6 +255,14 @@ export interface ModuleLoadError {
    * file. Empty when the mistake is in the compiled file itself.
    */
   importedFrom: ImportSite[];
+  /**
+   * A mistake in a format kept in a module: each `with <name>` that uses the
+   * format, by file and offsets, and the name as written (`partsFormat`,
+   * `formats.partsFormat`), so an editor holding a newer text can tell the
+   * offsets no longer point at it. The editors underline the name there too
+   * (docs/data-import.md "In the editor"); the CLI prints the error once.
+   */
+  formatUses?: { file: string; from: number; to: number; text: string }[];
 }
 
 /** A data file the program imports (docs/data-import.md), read and ready. */
@@ -316,6 +324,13 @@ export interface ModuleGraph {
    * at the import's line; they're never warnings.
    */
   notes?: LoadNote[];
+  /**
+   * For the editors: the text of a data file whose import's hints have a
+   * mistake, so it has no reading in `data`, by path. Completion after
+   * `columns: ` in a clause still being typed reads its columns from it. Never
+   * posted to the playground's worker (graphForMessage).
+   */
+  dataTexts?: Map<string, string>;
 }
 
 /** A log line the loader writes: the file and line of the import it's about. */
@@ -523,8 +538,34 @@ export async function resolveModules(
   // A format in a module, read once however many imports use it (by module
   // path and export name): its hints, or null when its mistakes were reported.
   const formats = new Map<string, ResolvedHints | null>();
-  // A mistake only a file's defaults reveal, in a format: reported once.
-  const reportedFormatMistakes = new Set<string>();
+  // A format's mistakes, reported once at their line in its module (by format,
+  // and for a mistake only a file's defaults reveal, by format and extension):
+  // each import that uses the format is added to them, for the editors.
+  const formatErrors = new Map<string, ModuleLoadError[]>();
+  const usedBy = (
+    reported: readonly ModuleLoadError[],
+    from: string,
+    hints: { nameFrom: number; nameTo: number; name: string; member?: string },
+  ): void => {
+    const text = hints.member ? `${hints.name}.${hints.member}` : hints.name;
+    for (const error of reported) {
+      error.formatUses ??= [];
+      if (!error.formatUses.some((use) => use.file === from && use.from === hints.nameFrom)) {
+        error.formatUses.push({ file: from, from: hints.nameFrom, to: hints.nameTo, text });
+      }
+    }
+  };
+  // The text of a file whose import's hints don't read yet, for the editors'
+  // completion after `columns: ` (ModuleGraph.dataTexts). Read quietly: the
+  // import's own mistake is what's reported.
+  const dataTexts = new Map<string, string>();
+  const keepText = async (path: string): Promise<void> => {
+    if (dataTexts.has(path) || failedData.has(path)) return;
+    const read = await host.readFile(path, { maxBytes: maxDataBytes });
+    if (!read.ok || sizeAgainst(read, maxDataBytes) > maxDataBytes) return;
+    const text = textOf(read);
+    if (text !== null) dataTexts.set(path, text);
+  };
   // The log lines the imports write (LoadNote), one per import.
   const notes: LoadNote[] = [];
   const dataFailure = (written: string, why: DataReadFailure): string => {
@@ -587,9 +628,17 @@ export async function resolveModules(
     // Read once; its advice names it as this import does (`partsFormat`, `formats.partsFormat`).
     const where = { format: written, module: fileLabel(module.path) };
     const known = formats.get(formatKey);
-    if (known !== undefined) return known && { ...known, where };
+    if (known !== undefined) {
+      if (known === null) usedBy(formatErrors.get(formatKey) ?? [], from, hints);
+      return known && { ...known, where };
+    }
+    const before = errors.length;
     const fail = (): null => {
       formats.set(formatKey, null);
+      // Its mistakes in the module, which each import using it shows on its name.
+      const inModule = errors.slice(before).filter((error) => error.file === module.path);
+      formatErrors.set(formatKey, inModule);
+      usedBy(inModule, from, hints);
       return null;
     };
     const tree = lezerParser.parse(module.source);
@@ -665,7 +714,10 @@ export async function resolveModules(
       if (planned.hints?.kind === 'object') {
         const { reading } = planned.hints;
         for (const m of reading.mistakes) errorAtOffset(m.message, from, fromSource, m.from, chain);
-        if (reading.mistakes.length > 0) return null;
+        if (reading.mistakes.length > 0) {
+          await keepText(path);
+          return null;
+        }
         resolved = { hints: reading.hints, valueRanges: reading.valueRanges, file: from, source: fromSource, chain };
       } else if (planned.hints?.kind === 'format') {
         resolved = resolveFormat(from, fromSource, planned.hints, siblings, chain);
@@ -677,10 +729,13 @@ export async function resolveModules(
         // the hint, where it's written; a format's once, for each extension.
         const once = resolved.formatKey ? `${resolved.formatKey}\0${format}` : undefined;
         const range = filled.mistakeAt ? resolved.valueRanges[filled.mistakeAt] : undefined;
-        if (!once || !reportedFormatMistakes.has(once)) {
-          if (once) reportedFormatMistakes.add(once);
+        if (!once || !formatErrors.has(once)) {
+          const before = errors.length;
           errorAtOffset(filled.mistake, resolved.file, resolved.source, range?.from ?? 0, resolved.chain);
+          if (once) formatErrors.set(once, errors.slice(before));
         }
+        if (once && planned.hints?.kind === 'format') usedBy(formatErrors.get(once) ?? [], from, planned.hints);
+        if (!once) await keepText(path);
         return null;
       }
       full = filled.hints;
@@ -880,7 +935,15 @@ export async function resolveModules(
   for (const note of notes) if (!fileOrder.has(note.file)) fileOrder.set(note.file, fileOrder.size);
   notes.sort((a, b) => (fileOrder.get(a.file) ?? 0) - (fileOrder.get(b.file) ?? 0) || a.line - b.line);
   return {
-    graph: { entry, files, order, data, dataKeys, ...(notes.length > 0 ? { notes } : {}) },
+    graph: {
+      entry,
+      files,
+      order,
+      data,
+      dataKeys,
+      ...(notes.length > 0 ? { notes } : {}),
+      ...(dataTexts.size > 0 ? { dataTexts } : {}),
+    },
     errors,
     unread: [...new Set([...failed.keys(), ...failedData.keys(), ...failedParse.values()])],
   };
@@ -969,13 +1032,33 @@ export interface ModuleGraphMessage extends Omit<ModuleGraph, 'data'> {
  * it again once per text.
  */
 export function graphForMessage(graph: ModuleGraph): ModuleGraphMessage {
-  if (!graph.data || graph.data.size === 0) return graph;
+  // The editors' texts stay behind: a compile never reads them.
+  const { dataTexts: _dataTexts, ...posted } = graph;
+  if (!posted.data || posted.data.size === 0) return posted;
   const data = new Map<string, DataFileMessage>();
-  for (const [key, file] of graph.data) {
+  for (const [key, file] of posted.data) {
     const { value: _value, table: _table, ...asText } = file;
     data.set(key, asText);
   }
-  return { ...graph, data };
+  return { ...posted, data };
+}
+
+/**
+ * A data file's text, for the editors: any reading's, or when its import's
+ * hints have a mistake, the text the loader kept for it (dataTexts).
+ */
+export function dataTextOf(graph: ModuleGraph, path: string): string | undefined {
+  for (const file of graph.data?.values() ?? []) if (file.path === path) return file.text;
+  return graph.dataTexts?.get(path);
+}
+
+/**
+ * A data file read for the editors, through the loader's cache: completion
+ * after `columns: ` reads it with the clause's other hints, once a text.
+ */
+export function readDataForEditors(path: string, text: string, how: DataReadHow): DataReadResult {
+  const hintsKey = how.hints && how.format !== 'json' ? hintsKeyOf(how.hints, how.format) : '';
+  return readDataText(dataCacheKey('editors', path, how.format, hintsKey), text, how);
 }
 
 /**
