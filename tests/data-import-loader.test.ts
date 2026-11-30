@@ -14,6 +14,7 @@ import { join } from 'node:path';
 
 import { afterAll, describe, expect, it } from 'vitest';
 
+import { compile } from '../src';
 import { singularOf } from '../src/data/data-files';
 import { DEFAULT_MAX_DATA_BYTES, formatModuleLoadError, resolveModules } from '../src/host/load-modules';
 import { createMemoryProjectHost } from '../src/host/memory-host';
@@ -266,7 +267,7 @@ describe('on disk, the size is checked before the file is read', () => {
 });
 
 describe('the VS Code modules fixture (packages/vscode-pathogen/test-fixtures/modules)', () => {
-  it('its main reads its data file from disk, beside its modules', async () => {
+  it('its main reads its data files from disk, beside its modules', async () => {
     const root = join(__dirname, '..', 'packages', 'vscode-pathogen', 'test-fixtures', 'modules');
     const main = readFileSync(join(root, 'main.pathogen'), 'utf8');
     const { graph, errors } = await resolveModules(main, {
@@ -274,10 +275,26 @@ describe('the VS Code modules fixture (packages/vscode-pathogen/test-fixtures/mo
       entry: '/main.pathogen',
     });
     expect(errors).toEqual([]);
-    expect([...graph.files.keys(), ...(graph.data?.keys() ?? [])]).toEqual([
+    // By path: a CSV read with hints is kept under a key of its own (3b).
+    // The import that names a format is read last.
+    expect([...graph.files.keys(), ...[...(graph.data?.values() ?? [])].map((file) => file.path)]).toEqual([
       '/parts/gears.pathogen',
       '/data/dots.json',
+      '/data/marks.csv',
+      '/data/sizes.csv',
     ]);
+    // Its CSV imports (with { … } and with sizesFormat) draw what the same
+    // rows written in the program draw, and log nothing: both declare their
+    // columns, and leave none out.
+    const result = compile(main, { modules: graph });
+    expect(result.logs).toEqual([]);
+    const inline = main.replace(
+      /import sizes[\s\S]*?\n\};\n/,
+      'let sizes = [{ x: 188, y: 14, radius: 9, teeth: 8 }, { x: 188, y: 86, radius: 9, teeth: 8 }];\n' +
+        'let marks = [{ x: 104, y: 40 }, { x: 104, y: 50 }, { x: 104, y: 60 }];\n',
+    );
+    expect(inline).not.toContain('.csv');
+    expect(result.layers).toEqual(compile(inline, { modules: graph }).layers);
   });
 });
 

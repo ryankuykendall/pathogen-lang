@@ -12597,6 +12597,15 @@ function loadModules(graph: ModuleGraph, main: EvaluationState, fixed: FixedValu
     main.dataKeys = graph.dataKeys;
     dataNames = names;
   }
+  // The loader's log lines (a CSV import's types, its columns left out), first:
+  // they were written as the files were read. An imported file's name its file.
+  for (const note of graph.notes ?? []) {
+    main.logs.push({
+      line: note.line,
+      parts: [{ type: 'string', value: note.text }],
+      ...(note.file === graph.entry ? {} : { file: fileLabel(note.file) }),
+    });
+  }
   // Ids stay stable only if no two files share a prefix (docs/modules.md "Clashes are errors").
   const prefixes = new Map<string, string>();
   for (const path of graph.order) {

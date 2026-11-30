@@ -17,6 +17,8 @@ import { dataFormatOf, suggestedDataName } from '../data/data-files';
 import { formatObjectOf, hintsFor, hintsKeyOf, readHints } from '../data/import-hints';
 import { readJson } from '../data/json-reader';
 import {
+  csvLeftOutNote,
+  csvTypesReadNote,
   dataNeedsNameError,
   dataNotTextError,
   dataTooLargeError,
@@ -307,6 +309,20 @@ export interface ModuleGraph {
    * an import's key is its path.
    */
   dataKeys?: Map<string, Map<number, string>>;
+  /**
+   * Log lines the loader writes for the imports it read (docs/data-import.md):
+   * a CSV file's types read from its cells, as a declaration to paste, and
+   * the columns a declaration leaves out. Every compile adds them to its logs
+   * at the import's line; they're never warnings.
+   */
+  notes?: LoadNote[];
+}
+
+/** A log line the loader writes: the file and line of the import it's about. */
+export interface LoadNote {
+  file: string;
+  line: number;
+  text: string;
 }
 
 /** A CSV or TSV file's columns, as readCsv found them (src/data/csv-reader.ts). */
@@ -506,6 +522,8 @@ export async function resolveModules(
   const formats = new Map<string, ResolvedHints | null>();
   // A mistake only a file's defaults reveal, in a format: reported once.
   const reportedFormatMistakes = new Set<string>();
+  // The log lines the imports write (LoadNote), one per import.
+  const notes: LoadNote[] = [];
   const dataFailure = (written: string, why: DataReadFailure): string => {
     if (why === 'not-text') return dataNotTextError(written);
     if ('tooLarge' in why) return dataTooLargeError(written, why.tooLarge, maxDataBytes);
@@ -671,7 +689,35 @@ export async function resolveModules(
     if (!keys) dataKeys.set(from, (keys = new Map()));
     keys.set(planned.statementFrom, key);
 
-    if (data.has(key)) return key;
+    // A CSV import's log lines (docs/data-import.md), for each import, however
+    // many share the reading: the types read from its cells, as a declaration
+    // to paste where this import's hints are, or the columns it leaves out.
+    const noteFor = (file: DataFile): void => {
+      const table = file.table;
+      if (!table) return;
+      const label = fileLabel(path);
+      let text: string | null = null;
+      if (table.declared) {
+        if (table.leftOut.length > 0) text = csvLeftOutNote(label, table.leftOut, where?.format);
+      } else if (
+        typeof file.value === 'object' &&
+        file.value !== null &&
+        file.value.type === 'ArrayValue' &&
+        file.value.elements.length > 0
+      ) {
+        // No rows (an empty file, or only a header): no types were read. Hints
+        // from a format always have `where` (resolveFormat sets it).
+        const at = planned.hints?.kind === 'format' && where ? where : planned.hints ? 'inside-with' : 'after-path';
+        text = csvTypesReadNote(label, table.columns, at);
+      }
+      if (text !== null) notes.push({ file: from, line: planned.line, text });
+    };
+
+    const known = data.get(key);
+    if (known) {
+      noteFor(known);
+      return key;
+    }
     if (failedParse.has(key)) return null;
     const earlier = failedData.get(path);
     if (earlier !== undefined) {
@@ -711,7 +757,7 @@ export async function resolveModules(
       return null;
     }
     const name = planned.name ?? suggestedDataName(planned.written);
-    data.set(key, {
+    const file: DataFile = {
       path,
       key,
       format,
@@ -722,7 +768,9 @@ export async function resolveModules(
       value: parsed.value,
       importedFrom,
       name,
-    });
+    };
+    data.set(key, file);
+    noteFor(file);
     return key;
   };
 
@@ -823,8 +871,13 @@ export async function resolveModules(
   };
 
   await visitAll(entry, entrySource, [entry], []);
+  // In each file's line order (an import using a format is read last), files
+  // in the order their first note was written.
+  const fileOrder = new Map<string, number>();
+  for (const note of notes) if (!fileOrder.has(note.file)) fileOrder.set(note.file, fileOrder.size);
+  notes.sort((a, b) => (fileOrder.get(a.file) ?? 0) - (fileOrder.get(b.file) ?? 0) || a.line - b.line);
   return {
-    graph: { entry, files, order, data, dataKeys },
+    graph: { entry, files, order, data, dataKeys, ...(notes.length > 0 ? { notes } : {}) },
     errors,
     unread: [...new Set([...failed.keys(), ...failedData.keys(), ...failedParse.values()])],
   };

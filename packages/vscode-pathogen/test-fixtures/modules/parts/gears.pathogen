@@ -9,3 +9,15 @@ export fn gear(center, radius, teeth) {
   star(center.x, center.y, radius, radius - toothDepth, teeth);
   circle(center.x, center.y, radius * 0.3);
 }
+
+// A format: hints for a CSV import, written out so they're read before the program runs.
+export const sizesFormat = {
+  delimiter: ";",
+  comment: "#",
+  columns: [
+    { key: "x", type: Number },
+    { key: "y", type: Number },
+    { key: "radius", type: Number },
+    { key: "teeth", type: Integer }
+  ]
+};

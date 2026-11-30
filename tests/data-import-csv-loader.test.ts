@@ -51,7 +51,11 @@ async function compiled(main: string, files: Record<string, string>, entry = '/m
   return compile(main, { modules: graph });
 }
 
-const logsOf = (result: CompileResult): string[] => result.logs.map((l) => l.parts.map((p) => p.value).join(' '));
+/** The program's own log lines: the loader's lines about each CSV import are tested in data-import-csv-notes.test.ts. */
+const LOADER_NOTE =
+  /^data\/[^:]+\.[ct]sv: (the column types were read from its cells|.+, so the rows leave (it|them) out\.)/;
+const logsOf = (result: CompileResult): string[] =>
+  result.logs.map((l) => l.parts.map((p) => p.value).join(' ')).filter((line) => !LOADER_NOTE.test(line));
 
 const CITIES = 'name,x,y,population,capital\nOslo,60,30,709000,true\nBergen,25,28,286000,false\n';
 const PARTS = 'part;price;count\nbolt;0,25;12\nnut;0,10;40\n';

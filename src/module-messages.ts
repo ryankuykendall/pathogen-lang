@@ -484,6 +484,59 @@ export function formatNotWrittenOutError(name: string): string {
   return `${name} must be written out, so it can be read before the program runs. Write its hints and columns here, without names or calls.`;
 }
 
+// --- A CSV import's log lines (docs/data-import.md "How cells are read", "Declaring the columns") ---
+// Logs, never warnings: --strict doesn't fail on them. `file` is the data file's label.
+
+/**
+ * A Pathogen string in double quotes (src/parser/string-content.ts reads it
+ * back): a backslash, a quote and the line breaks and tab escaped, every other
+ * character as it is. Not JSON.stringify, whose `\u0001` Pathogen doesn't read.
+ */
+function pathogenString(text: string): string {
+  const escaped = text
+    .replace(/\\/g, '\\\\')
+    .replace(/"/g, '\\"')
+    .replace(/\n/g, '\\n')
+    .replace(/\t/g, '\\t')
+    .replace(/\r/g, '\\r');
+  return `"${escaped}"`;
+}
+
+/** A declaration to paste: `[{ key: "name", type: String }, …]`; `"…"` for a key to fill in (no header). */
+function declarationText(columns: readonly { key: string; type: string }[]): string {
+  const column = (c: { key: string; type: string }): string =>
+    `{ key: ${c.key === '' ? '"…"' : pathogenString(c.key)}, type: ${c.type} }`;
+  return `[${columns.map(column).join(', ')}]`;
+}
+
+/**
+ * The types an import without `columns` read from the cells, as the
+ * declaration to paste: after the path when it has no hints, inside its
+ * `with { }` when it has some, in the format when they come from one.
+ */
+export function csvTypesReadNote(
+  file: string,
+  columns: readonly { key: string; type: string }[],
+  where: 'after-path' | 'inside-with' | { format: string; module: string },
+): string {
+  const declaration = declarationText(columns);
+  const add =
+    where === 'after-path'
+      ? `add this after the path: with { columns: ${declaration} }`
+      : where === 'inside-with'
+        ? `add this inside its with { }: columns: ${declaration}`
+        : `add this to ${where.format}, in ${where.module}: columns: ${declaration}`;
+  return `${file}: the column types were read from its cells. To declare them, ${add}`;
+}
+
+/** The header's columns a declaration leaves out of the rows; `format` names the format they come from. */
+export function csvLeftOutNote(file: string, names: readonly string[], format?: string): string {
+  const whose = format ? `${format}'s columns` : 'columns';
+  return names.length === 1
+    ? `${file}: ${names[0]} isn't in ${whose}, so the rows leave it out.`
+    : `${file}: ${wordsAnd(names)} aren't in ${whose}, so the rows leave them out.`;
+}
+
 /** `with` on a JSON file; `format` is the format's name when it names one. */
 export function hintsOnJsonError(format?: string): string {
   return `A JSON file takes no hints. Remove with ${format ?? '{ … }'} from this import.`;

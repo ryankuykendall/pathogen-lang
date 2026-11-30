@@ -1,10 +1,18 @@
 // Modules showcase: open it in VS Code to check how imports are highlighted.
 // Its parse tree counts toward "all syntax" in tests/all-syntax-fixture.test.ts,
-// with parts/gears.pathogen and data/dots.json beside it (and its own
+// with parts/gears.pathogen and the files in data/ beside it (and its own
 // pathogen.json above both).
-import { gear, Teeth as Kind } from "./parts/gears.pathogen";
+import { gear, Teeth as Kind, sizesFormat } from "./parts/gears.pathogen";
 import * as gears from "./parts/gears.pathogen";
 import dots from "./data/dots.json";
+import sizes from "./data/sizes.csv" with sizesFormat;
+import marks from "./data/marks.csv" with {
+  header: false,
+  columns: [
+    { key: "x", type: Number },
+    { key: "y", type: Number }
+  ]
+};
 
 define ViewBox(0, 0, 200, 100);
 
@@ -12,4 +20,10 @@ gear(Point(55, 50), 40, Kind.Standard);
 gears.gear(Point(150, 50), 28, gears.Teeth.Few);
 for (dot in dots) {
   circle(dot.x, dot.y, 2);
+}
+for (size in sizes) {
+  gear(Point(size.x, size.y), size.radius, size.teeth);
+}
+for (mark in marks) {
+  circle(mark.x, mark.y, 1.5);
 }
