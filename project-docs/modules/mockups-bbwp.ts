@@ -285,6 +285,25 @@ const SETS: MockupSet[] = [
     </ol>
   </section>`,
   },
+  {
+    dir: 'mockups-fonts-v2',
+    stamp: '2026-11-30-15:30:00',
+    slug: 'font-files-mockups-v2-pickers',
+    title: 'Font files in a workspace: mockups v2, the font pickers',
+    lede: 'Note 104, from your question on note 103: “were going to update the font-picker (opened with ‘Aa’) to be augmented with the list of fonts that are already included in the project?” The dev playground: the editor, its two <b>Aa</b> buttons and their popups are the real ones, opened by clicking them, with their own family lists. The font files, their icon and the “In this workspace” section are put in after the page loads; each name is set in its own font, loaded from the repository’s <code>fonts/</code>. The list is wider than today’s, and grows leftward from the search field, so a path fits.',
+    figures: [
+      { base: '4a-font-picker', caption: '4a · The Aa beside @font', note: 'The workspace’s font files first, each by its file name set in its own font, with its path from this file and its weight. Choosing one writes the path and the weight into the <code>@font</code> line. Then the families by name, as today.' },
+      { base: '4b-textlayer-picker', caption: '4b · The Aa beside a text layer', note: 'The same files, by the name styles use (<code>Raleway-Bold</code>). Choosing one writes <code>font-family</code> and its weight. <code>Inconsolata-Regular</code> has no <code>@font</code> line in this file yet, so its line says choosing it adds one (question 1).' },
+    ],
+    after: `
+  <section class="questions">
+    <h2>Questions for you (note 104)</h2>
+    <ol>
+      <li><b>Choosing a font file in a text layer’s picker when the file has no <code>@font</code> line for it</b>: (a) the picker adds the line, after any imports, <i>recommended</i>, since without it nothing loads the file and the text quietly shows in another font; or (b) it writes the name only.</li>
+      <li><b>The section’s headings</b>, “In this workspace” and “By family name” (the list starts with generic families, so not “Google Fonts”). <i>Recommended: as shown.</i></li>
+    </ol>
+  </section>`,
+  },
 ];
 
 const STYLE = `
