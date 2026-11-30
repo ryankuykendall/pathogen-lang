@@ -36,3 +36,13 @@ Each starts as 3a and 3b did: a design round with mockups and a docs draft for t
 ## Open
 
 - **YAML.** The user's answer 1 on 2026-11-24 (note 74) listed it among the structured formats to support: "JSON, CSV, TSV, YAML, and SVG". It isn't in today's order. Asked where it goes.
+
+## Your answer, 2026-11-30
+
+> "Let's do YAML before we do .txt. And let's dig into #1 next."
+
+The order is now:
+1. **Font files in a workspace:** started 2026-11-30, with its design round (note 102).
+2. **SVG import.**
+3. **YAML imports** (`.yaml`, `.yml`).
+4. **Text imports** (`.txt`) and the string tools for reading them.
