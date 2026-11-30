@@ -129,6 +129,8 @@ Approve, nothing critical. Taken, in a third commit:
 - **The publishing gate's read of the account** answers 503 when it fails, as its session check does, instead of a raw 500.
 - **Tests:** claiming anonymous workspaces answers 503; the gate's failed account read answers 503; production with no users table refuses the header.
 
+**After all three fixes,** the round trip passed 30/30 (`verify-3b-step8-results.json`): saves, copies, the snapshot, submit for review through the publishing gate, the admin's approval and Open as new workspace, all through the new checks. One run before it was stopped by wrangler's local proxy (note 100), with the owner's session cookie still there.
+
 Not taken:
 - **The admin checks** answer a failure as "not an admin" (403). They fail closed, as left above.
 - **A `Retry-After` header:** autosave retries on its own interval.
