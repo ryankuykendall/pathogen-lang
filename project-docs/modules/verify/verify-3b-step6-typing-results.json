@@ -1,0 +1,140 @@
+{
+  "date": "2026-11-30T16:29:33.443Z",
+  "measured": {
+    "bigBytes": 5099965,
+    "bigRows": 140839,
+    "control": {
+      "count": 1,
+      "longest": 54,
+      "total": 54
+    },
+    "typingBig": {
+      "count": 2,
+      "longest": 62,
+      "total": 113
+    },
+    "compileTimesWhileTyping": [
+      111,
+      91,
+      107
+    ],
+    "checkReadMs": [
+      80,
+      72,
+      90,
+      85
+    ],
+    "underlineAfterPauseMs": 199,
+    "clearedAfterFixMs": 243,
+    "lateAnswers": {
+      "rounds": 5,
+      "checksSent": 10,
+      "answersShown": 5
+    },
+    "hintsTyped": "import big from \"./data/big.csv\" with { comment: \"#\", skip: 1};",
+    "typingHintsInProgram": {
+      "count": 2,
+      "longest": 98,
+      "total": 193
+    }
+  },
+  "results": [
+    {
+      "check": "the dev API holds a 5.10 MB CSV (140839 rows)",
+      "ok": true
+    },
+    {
+      "check": "the program compiles with the 5 MB CSV",
+      "ok": true,
+      "detail": {
+        "compileTimes": [
+          110.8,
+          90.6,
+          107.2,
+          2.6,
+          254.9,
+          8.2,
+          113.2,
+          2.5,
+          119.7,
+          7.4,
+          151.9,
+          88.1
+        ]
+      }
+    },
+    {
+      "check": "typing in the 5 MB CSV: no long task over 100 ms on the page",
+      "ok": true,
+      "detail": {
+        "big": {
+          "count": 2,
+          "longest": 62,
+          "total": 113
+        },
+        "control": {
+          "count": 1,
+          "longest": 54,
+          "total": 54
+        }
+      }
+    },
+    {
+      "check": "a cell too many is underlined after the pause, and the fix clears it",
+      "ok": true,
+      "detail": {
+        "underlineMs": 199,
+        "clearedMs": 243
+      }
+    },
+    {
+      "check": "no mark left after the fix",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "check": "a late answer is never shown: each mistake taken back while its check was out marks nothing",
+      "ok": true,
+      "detail": {
+        "checks": 10,
+        "shown": [
+          {
+            "at": 20056.90000152588,
+            "mistakes": 0,
+            "cells": 5,
+            "readMs": 76.20000076293945
+          },
+          {
+            "at": 22578.60000038147,
+            "mistakes": 0,
+            "cells": 5,
+            "readMs": 76.4000015258789
+          },
+          {
+            "at": 25151.20000076294,
+            "mistakes": 0,
+            "cells": 5,
+            "readMs": 86.19999885559082
+          },
+          {
+            "at": 27764.5,
+            "mistakes": 0,
+            "cells": 5,
+            "readMs": 83.70000076293945
+          },
+          {
+            "at": 30303.20000076294,
+            "mistakes": 0,
+            "cells": 5,
+            "readMs": 75.29999923706055
+          }
+        ],
+        "marksLeft": 0
+      }
+    },
+    {
+      "check": "no page errors",
+      "ok": true
+    }
+  ]
+}

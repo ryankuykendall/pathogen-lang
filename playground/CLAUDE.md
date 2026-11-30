@@ -64,7 +64,8 @@ Note: `workspace-view.ts` lives at `components/` root, not in `views/`.
 
 ### Compilation Flow
 
-- Code change → debounce → `updatePreview()`. The debounce is 150 ms, stretched to 600 ms while the cursor sits mid-expression (the text ends in `.`, `(`, `,` or `{`) so completion and signature-help popups are not covered by the error panel
+- Code change → debounce → `updatePreview()`. The debounce is 150 ms, stretched to 600 ms while the cursor sits mid-expression (the text ends in `.`, `(`, `,` or `{`) so completion and signature-help popups are not covered by the error panel. After an edit to a data file it's about twice the last compile's time, 150 ms to 1 s (`dataCheckWait`, `services/data-check.ts`)
+- The page never reads a data file (phase 3b, note 97): a compile's imports are walked on the page without reading data (`resolveModulesWithoutReadingData`) and read again in the worker from that walk's recorded answers; a failure comes back with its diagnostics (`placeErrors`). An open data file is checked on its own worker (`dataChecker`), with each import's hints
 - `compilationId` incremented each compile; `isStale(id)` prevents race conditions. Always check `isStale()` before any UI update in async compilation paths — including after awaited GPU work
 - Compilation runs through `services/compiler-worker.ts`: the editor uses its own `editorCompiler` client, which **cancels** a superseded compile. A cancelled compile rejects with `error.name === 'CompileCancelled'` — treat that as silence, never as an error to show. Falls back to synchronous compilation if the worker is unavailable
 

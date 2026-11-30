@@ -185,6 +185,11 @@ function othersSection(input: CaptureInput, textOf: (path: string) => string | u
   return out;
 }
 
+/** A data file's code fence language: its format (`json`, `csv`, `tsv`), as the engine reads it by its extension. */
+function dataFenceOf(path: string): string {
+  return window.PathogenLang?.dataFormatOf?.(path) ?? 'json';
+}
+
 /** The program shown and the files its imports reach, the error's file first; the others by name. */
 function filesSection(input: CaptureInput): string {
   const byPath = new Map(input.files.map((f) => [f.path, f]));
@@ -212,7 +217,7 @@ function filesSection(input: CaptureInput): string {
     if (kept > 0) {
       const body = all.slice(0, kept).map(cutLine).join('\n');
       const fence = fenceFor(body);
-      out += `${fence}${data ? 'json' : 'pathogen'}\n${body}\n${fence}\n`;
+      out += `${fence}${data ? dataFenceOf(path) : 'pathogen'}\n${body}\n${fence}\n`;
     }
     if (kept < all.length) out += `…${plural(all.length - kept, 'more line')}\n`;
   }

@@ -274,6 +274,18 @@ describe('the check, in the worker', () => {
     expect(checked(request(json, readings, '/data/gears.json')).mistakes.map((m) => m.line)).toEqual([3]);
   });
 
+  it('an empty CSV (a new one starts empty) is a file with no rows: nothing marked, imported or not', async () => {
+    for (const main of [null, 'import rows from "./data/new.csv";\nlog(rows);\n']) {
+      const files: [string, string][] = [
+        ['data/new.csv', ''],
+        ...(main ? [['main.pathogen', main] as [string, string]] : []),
+      ];
+      const readings = await readingsOf(files, '/data/new.csv');
+      expect(readings.imported).toBe(main !== null);
+      expect(checked(request('', readings, '/data/new.csv')).mistakes).toEqual([]);
+    }
+  });
+
   it('a check that fails answers why, so the page hears back', () => {
     const response = engine.answerDataCheck({
       id: 4,

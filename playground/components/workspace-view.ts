@@ -20,6 +20,7 @@ import gpuGradientService from '../gpu/gradient-service.js';
 import { workspaceApi } from '../services/api.js';
 import { autosave, SaveStatus } from '../services/autosave.js';
 import compilerWorker, { editorCompiler, programsCompiler } from '../services/compiler-worker.js';
+import { dataCheckWait } from '../services/data-check.js';
 import { ProgramDrawings } from '../services/program-drawings.js';
 import { leftOutLines, linesHeading, MAX_PICKED, pickedFromDrop, sortUpload, textOf } from '../services/uploads.js';
 import type { CapturedDrop, LeftOut, PickedFile, Renamed } from '../services/uploads.js';
@@ -125,6 +126,9 @@ const UNDO_TOAST_MS = 9000;
 
 export class WorkspaceView extends HTMLElement {
   private _debounceTimer: ReturnType<typeof setTimeout> | null = null;
+
+  // How long the last compile took to come back, worked or failed: the wait after a data edit follows it.
+  private _lastCompileMs = 0;
 
   // Once-a-second clock behind the "Compiling... MM:SS" chip. Started at each
   // compile start, stopped when status leaves 'compiling'.
@@ -763,6 +767,8 @@ export class WorkspaceView extends HTMLElement {
     this._fileHashes.clear();
     this._withdrawUndo();
     resetOpenFileModules();
+    // The last workspace's compiles don't set this one's pace.
+    this._lastCompileMs = 0;
     // Disarm pending size computes until this workspace's first successful
     // compile — see _sizeArmed.
     this._sizeArmed = false;
@@ -2420,13 +2426,16 @@ export class WorkspaceView extends HTMLElement {
     // so completion/signature-help popups have time to appear before the
     // error panel covers them. Trigger set matches the LSP server's
     // mid-expression predicate in packages/pathogen-language-server/src/server.ts.
-    // A data file has no popups to wait for: its edits redraw at the usual pace.
+    // A data file has no popups to wait for: its edits redraw after about twice
+    // the last redraw's time, 150 ms to a second (note 91), so a large file
+    // doesn't queue compiles it would throw away.
     const open = openFileNow();
-    const code = open !== null && isDataFile(open) ? '' : this.editorPane?.code || '';
+    const data = open !== null && isDataFile(open);
+    const code = data ? '' : this.editorPane?.code || '';
     const trimmed = code.trimEnd();
     const lastChar = trimmed.slice(-1);
     const cursorMidExpression = lastChar === '.' || lastChar === '(' || lastChar === ',' || lastChar === '{';
-    const delay = cursorMidExpression ? 600 : 150;
+    const delay = data ? dataCheckWait(this._lastCompileMs) : cursorMidExpression ? 600 : 150;
 
     // Hide error panel immediately when user is mid-expression — stale errors
     // are confusing and would cover the completion / signature-help popup.
@@ -2513,6 +2522,7 @@ export class WorkspaceView extends HTMLElement {
 
       // Don't update if stale
       if (isStale(compilationId)) return;
+      this._lastCompileMs = compileTime;
 
       // Pull viewBox from the compile result (falls back to 200x200 when the
       // source has no `define ViewBox`).
@@ -2661,6 +2671,7 @@ export class WorkspaceView extends HTMLElement {
       // After the stale guards: a superseded compile's failure must not stop
       // the newest compile's clock.
       this._compileTicker.stop();
+      this._lastCompileMs = performance.now() - compileStart;
       this.previewPane.hideLoading();
       // The pane keeps the last good render (and its injected fonts) for
       // context — mark it stale so it can't be mistaken for current output.

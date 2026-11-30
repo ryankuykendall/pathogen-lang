@@ -71,6 +71,7 @@ Two older tests changed with the new shape: `playground-workspace-files.test.ts`
 - `npm run build`; `npm run typecheck:playground` (the three known errors only); lint on the changed lines. The worker bundle stays 1.86 MB: it already held the editors' code.
 - The real worker in the browser: `verify-3a-step6.ts` on the dev playground, 11/11 (draws, redraws on an edit, places a JSON mistake in the panel, saves).
 - This commit's tree alone.
+- The semantics audit wasn't run: a one-file program never reaches the import walk, and the CLI's walk is the same code as before with its data read (`resolveModules` and the new walk share `walkImports`), which the full suite and the ten-workspace comparison cover.
 - A code review: nothing critical. Taken:
   - the worker lost a failure it couldn't post, and the page would wait for ever (`postAnswer`);
   - placing a failure whose imports weren't read gave the no-project-folder error;
@@ -141,12 +142,60 @@ Read one way, a mark is the message alone, as a JSON mistake's was.
   - **A CSV whose imports all have hint mistakes isn't checked.** Read with the defaults instead, a file with semicolons would show rows with too many cells while you're still typing its `delimiter`: the import's own mistake says what's wrong.
   - **Readings with the same hints share the first import's format name,** which a mistake's advice may name. A compile does the same, so the check gives the compile's words.
 
+## 6c: the wait after a data edit, Copy Debug Info, the typing gate
+
+| | Before | After |
+|---|---|---|
+| The redraw after a data edit | 150 ms after the last key | Twice the last compile's time, from asking to the answer, 150 ms to a second (`dataCheckWait`, the editor's check's rule) |
+| A CSV file in Copy Debug Info | Fenced as `json` | Fenced as its format: `csv`; `tsv` for a TSV; `json` for JSON, GeoJSON, TopoJSON and FOLD |
+| An empty CSV (a new one starts empty) | Untested in the playground | A file with no rows: the check finds nothing, imported or not; the compile reads `[]` (6a's test) |
+
+The Excel advice from step 5 never shows in the editor's check: it reads the text the workspace holds, which is always UTF-8 (an upload leaves anything else out).
+
+### The typing gate
+
+`project-docs/modules/verify/verify-3b-step6-typing.ts` on the dev playground in headless Chrome. The program imports a 5.1 MB CSV of 140,839 short rows, the largest the playground holds, and a small one. Each run types three bursts of ten keys, 100 ms apart, with 1.5 s pauses, into line 2 of a CSV. Long tasks are the page's (`PerformanceObserver`, which reports only tasks of 50 ms or more). A long task can't be traced to its cause, so the small CSV, typed the same way, is the control. The table is the last of five runs (`verify-3b-step6-typing-results.json`), with the spread over the five where it varied.
+
+| | Measured |
+|---|---|
+| Long tasks while typing in the 5 MB CSV | 2, the longest 62 ms (five runs: 1 or 2, the longest 56–63 ms). The control: 1, 54 ms (51–54 ms). None over 100 ms, the gate: no read on the page, which would take 70–90 ms on its own |
+| One read of the 5 MB CSV in the worker | 72–90 ms |
+| Each redraw while typing (the compile reads the CSV in the worker) | 91–111 ms, so the next waits about 200 ms |
+| A cell too many typed: its underline after the last key | 199 ms (199–208 ms) |
+| Fixed: the underline gone after the last key | 243 ms (236–244 ms) |
+| A late answer: the mistake taken back on the page the moment its check is sent, five times | 10 checks sent, 5 answers shown, each for the text taken back and marking nothing: the 5 late answers were dropped |
+| Typing an import's hints in the program (the decision below) | 2 long tasks, the longest 98 ms (93–100 ms over three runs), with 2 pauses after new hints |
+
+Before 6a and 6b, each pause in typing in that CSV would have read it on the page at least once, for the compile: 70–90 ms in this browser (120 ms in Node), and more while a row was half typed. That's estimated from the read time and the code paths, not measured in the browser before the change.
+
+`_lastCompileMs` follows any compile, not only one after a data edit: after a slow program, the first edit to a small CSV can wait up to a second, and the next compile sets it back. A workspace that loads starts it again at 0.
+
+### Tests and checks (6c)
+
+- `tests/playground-debug-capture.test.ts`: a CSV, a TSV and a GeoJSON file fenced by format.
+- `tests/playground-data-check.test.ts`: an empty CSV, imported or not, has nothing marked.
+- The typing gate above, 7/7, and `verify-3b-step6.ts` again, 13/13.
+- This commit's tree alone; lint; `playground/CLAUDE.md`'s compile flow brought up to date.
+- A code review: nothing critical. Taken: the late-answer check passed on one answer, so it now takes the mistake back on the page the moment its check is sent, which makes every round's answer late; the table's numbers now come from the saved run; the long-task threshold and the runs are said; `_lastCompileMs` starts again when a workspace loads; the test's library stand-in is put back.
+
+## For your decision
+
+Typing an import's hints re-reads its data file on the page at each pause in typing: 93–100 ms for a 5 MB CSV, so the editor hitches once at each pause while you type `with { … }`. It comes from step 3: hover, completion and the "has no column" underlines read the file's values, on the page, with the hints as typed. Each new set of hints is a new reading; a hint at its default reads nothing new.
+
+1. **Leave it,** and add it to the backlog. It happens only while typing the hints of an import of a large file, about once a pause, and never while typing in the data file or anywhere else in the program.
+2. **Move the editors' reads to a worker too.** The worker would read the file and send back what the editors use: each column's or key's name and type, and the rows' shapes, never the values. That changes how hover, completion and the underlines get their data (`src/language-services/data-shapes.ts`), so it would be a step of its own, with its own tests, before step 7.
+3. **Read for the editors only after a longer pause,** say 600 ms, when the hints change. The hitch comes less often but stays as long.
+
+I'd take 1: the hitch is bounded and rare, and 2 rebuilds step 3's data path late in 3b. If the promise "typing never stalls" should hold everywhere, 2 is the way to keep it.
+
 ## For the CHANGELOG (step 9)
 
 - **Playground, Fixed:** in a page that can't start the compile worker, a program that imports a data file failed with `the file was not loaded`. (3a shipped this.)
 - **Playground, Changed:** typing in a large data file no longer stalls the editor: the compile reads it in the worker, once, where it read it on the page too. A failure's place is found in the worker too.
-- **Playground, under 3b's CSV entry:** an open CSV file is checked with the hints of the imports that read it, in a worker; read two ways, a mark names the import whose hints find it.
+- **Playground, under 3b's CSV entry:** an open CSV file is checked with the hints of the imports that read it, in a worker; read two ways, a mark names the import whose hints find it. Copy Debug Info fences a CSV file as `csv`.
+- **Playground, Changed:** after an edit to a large data file, the check and the redraw wait about twice as long as the last one took (150 ms to a second), so they don't queue reads they'd throw away.
 
-## For your decision
+## Next
 
-Typing an import's hints re-reads its data file on the main thread at each pause (from step 3; see "What still reads a data file"). For a 5 MB CSV that's about 120 ms after each pause while you type the `with { … }`.
+Step 7, the playground's UI: the CSV kind and its sheet icon, the CSV highlighting (an open CSV is still highlighted as JSON) and the read-only viewer's language, the dialog's two entries starting empty, Format Document off, the console's log lines, the storybook's stale message. Its verify script also takes `verify-3a-step7.ts`'s dialog check, out of date since step 2.
+

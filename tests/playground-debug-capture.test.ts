@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
 
 import { store } from '../playground/state/store';
 import { buildCapture, buildDebugCapture, CAPTURE_LINE_LIMIT } from '../playground/utils/debug-capture';
 import { formatBytes } from '../playground/utils/format-bytes';
 import { compile } from '../src';
+import { dataFormatOf } from '../src/data/data-files';
 import { groupWarnings } from '../src/evaluator/warning-groups';
 
 import type { ErrorReading } from '../playground/services/error-place';
@@ -385,6 +386,34 @@ describe('the capture of a workspace (step 8)', () => {
       expect(files.split('\n').find((l) => l.startsWith('### '))).toBe(
         `### data/wide.json (data file, ${formatBytes(ONE_LINE.length)}, 1 line)`,
       );
+    });
+
+    it('a CSV or TSV file is fenced as its format, a JSON file as JSON (phase 3b step 6)', () => {
+      // The format is the engine's, by the file's extension (window.PathogenLang.dataFormatOf).
+      const page = window as unknown as { PathogenLang?: unknown };
+      page.PathogenLang = { dataFormatOf };
+      onTestFinished(() => {
+        delete page.PathogenLang;
+      });
+      const files = section(
+        buildCapture(
+          input({
+            files: [
+              { path: 'main.pathogen', text: 'import c from "./data/cities.csv";\n', kind: 'program' },
+              { path: 'data/cities.csv', text: 'name,x\nOslo,50', kind: 'data' },
+              { path: 'data/sizes.tsv', text: 'name\tx\nnut\t3', kind: 'data' },
+              { path: 'data/gears.geojson', text: '{ "type": "FeatureCollection" }', kind: 'data' },
+            ],
+            reach: ['data/cities.csv', 'data/sizes.tsv', 'data/gears.geojson'],
+            readings: [],
+            status: 'completed',
+          }),
+        ),
+        'Files',
+      );
+      expect(files).toContain('```csv\nname,x\nOslo,50\n```');
+      expect(files).toContain('```tsv\nname\tx\nnut\t3\n```');
+      expect(files).toContain('```json\n{ "type": "FeatureCollection" }\n```');
     });
   });
 });
