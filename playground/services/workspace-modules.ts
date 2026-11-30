@@ -102,7 +102,9 @@ async function build(workspace: WorkspaceTexts, entry: string, l: Lib, label: st
  * read and couldn't (fixing one may fix it). Paths without the leading slash.
  */
 export function filesUsed(graph: OpenFileModules): string[] {
-  const paths = new Set([...graph.modules.files.keys(), ...(graph.modules.data?.keys() ?? []), ...graph.unread]);
+  // A data file's key isn't its path when hints make it a reading of its own (phase 3b).
+  const dataPaths = [...(graph.modules.data?.values() ?? [])].map((file) => file.path);
+  const paths = new Set([...graph.modules.files.keys(), ...dataPaths, ...graph.unread]);
   return [...paths].map((path) => path.replace(/^\/+/, ''));
 }
 

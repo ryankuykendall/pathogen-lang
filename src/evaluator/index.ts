@@ -3182,6 +3182,7 @@ function sharedProgramState(parent: EvaluationState | undefined) {
     // An import inside a fn called from a block still finds its file.
     modules: parent?.modules,
     dataImports: parent?.dataImports,
+    dataKeys: parent?.dataKeys,
     // A def made in a block is still a def of the file whose code made it.
     moduleDefs: parent?.moduleDefs,
   } satisfies Partial<EvaluationState> & Record<Exclude<keyof EvaluationState, BlockLocalField>, unknown>;
@@ -11560,7 +11561,20 @@ function evaluateStatementToAccum(stmt: Statement, scope: Scope, accum: PathStor
       // A data import (docs/data-import.md): the file's value, read and fixed
       // before any file ran (loadModules), the same value for every importer.
       if (stmt.defaultImport) {
-        const value = resolved.ok ? scope.evalState?.dataImports?.get(resolved.path) : undefined;
+        // Its hints make it a reading of its own (docs/data-import.md "Hints"):
+        // the loader says which, by this file and where the statement starts.
+        // With the loader's keys, an import it didn't record isn't loaded: never
+        // fall back to the path, which could be another reading of the file.
+        // Without them (a graph made before 3b), an import's key is its path.
+        const allKeys = scope.evalState?.dataKeys;
+        const key = allKeys
+          ? from && stmt.loc
+            ? allKeys.get(from.path)?.get(stmt.loc.offset)
+            : undefined
+          : resolved.ok
+            ? resolved.path
+            : undefined;
+        const value = key !== undefined ? scope.evalState?.dataImports?.get(key) : undefined;
         if (value === undefined) {
           throw new Error(formatError(moduleNotLoadedError(stmt.source), stmt.loc?.line, stmt.loc?.column));
         }
@@ -12568,16 +12582,19 @@ function loadModules(graph: ModuleGraph, main: EvaluationState, fixed: FixedValu
   // Data first: a module can import data (docs/data-import.md). Each file's
   // value is fixed (marked once, however many compiles share it), and
   // messages name it by the name its first import gave it.
+  // A file read with two sets of hints is two values under two keys; messages
+  // name each by its file and the first import's name.
   let dataImports: Map<string, Value> | undefined;
   if (graph.data && graph.data.size > 0) {
     dataImports = new Map();
     const names = new Map<string, string>();
-    for (const [path, file] of graph.data) {
-      markData(file.value, path);
-      dataImports.set(path, file.value);
-      names.set(path, file.name);
+    for (const [key, file] of graph.data) {
+      markData(file.value, file.path);
+      dataImports.set(key, file.value);
+      if (!names.has(file.path)) names.set(file.path, file.name);
     }
     main.dataImports = dataImports;
+    main.dataKeys = graph.dataKeys;
     dataNames = names;
   }
   // Ids stay stable only if no two files share a prefix (docs/modules.md "Clashes are errors").
@@ -12595,6 +12612,7 @@ function loadModules(graph: ModuleGraph, main: EvaluationState, fixed: FixedValu
     const state = newEvaluationState({ fonts: main.fontRegistry, strictWarnings: main.strictWarnings });
     state.modules = records;
     state.dataImports = dataImports;
+    state.dataKeys = graph.dataKeys;
     state.moduleDefs = main.moduleDefs;
     const scope = createScope();
     scope.evalState = state;

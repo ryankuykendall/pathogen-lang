@@ -80,7 +80,7 @@ describe("the extension's copy of the data extensions", () => {
   });
 
   it("the watchers' glob takes in .pathogen files, pathogen.json and data files", () => {
-    expect(extensionData.IMPORTABLE_FILES_GLOB).toBe('**/*.{pathogen,json,geojson,topojson,fold}');
+    expect(extensionData.IMPORTABLE_FILES_GLOB).toBe('**/*.{pathogen,json,geojson,topojson,fold,csv,tsv}');
   });
 });
 

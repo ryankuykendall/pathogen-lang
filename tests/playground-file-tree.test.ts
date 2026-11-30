@@ -1175,7 +1175,7 @@ describe('uploads', () => {
       document.body.appendChild(fresh);
       fresh.files = GEARS;
       expect(fresh.shadowRoot!.querySelector<HTMLInputElement>('.pick-files')!.accept).toBe(
-        '.pathogen,.json,.geojson,.topojson,.fold',
+        '.pathogen,.json,.geojson,.topojson,.fold,.csv,.tsv',
       );
     } finally {
       global.PathogenLang = before;

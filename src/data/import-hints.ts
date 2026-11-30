@@ -415,6 +415,22 @@ function defaultDelimiter(format: 'csv' | 'tsv'): string {
 }
 
 /**
+ * The key a reading is kept under: the hints that differ from the file's
+ * defaults, in a fixed order; '' when all are the defaults. Columns keep
+ * their order, which the rows hold.
+ */
+export function hintsKeyOf(full: FullHints, format: 'csv' | 'tsv'): string {
+  const parts: string[] = [];
+  if (full.columns) parts.push(`columns=${JSON.stringify(full.columns.map((c) => [c.key, c.type]))}`);
+  if (!full.header) parts.push('header=false');
+  if (full.delimiter !== defaultDelimiter(format)) parts.push(`delimiter=${JSON.stringify(full.delimiter)}`);
+  if (full.decimal !== '.') parts.push(`decimal=${JSON.stringify(full.decimal)}`);
+  if (full.skip !== 0) parts.push(`skip=${full.skip}`);
+  if (full.comment !== null) parts.push(`comment=${JSON.stringify(full.comment)}`);
+  return parts.join(';');
+}
+
+/**
  * Every hint with the file's defaults; a mistake only those defaults make
  * (decimal "," or comment "," against a .csv file's comma), with the hint it
  * belongs to; and the key a reading is kept under. Hints in another order,
@@ -433,14 +449,7 @@ export function hintsFor(
     skip: hints.skip ?? 0,
     comment: hints.comment ?? null,
   };
-  const parts: string[] = [];
-  if (full.columns) parts.push(`columns=${JSON.stringify(full.columns.map((c) => [c.key, c.type]))}`);
-  if (!full.header) parts.push('header=false');
-  if (full.delimiter !== defaultDelimiter(format)) parts.push(`delimiter=${JSON.stringify(full.delimiter)}`);
-  if (full.decimal !== '.') parts.push(`decimal=${JSON.stringify(full.decimal)}`);
-  if (full.skip !== 0) parts.push(`skip=${full.skip}`);
-  if (full.comment !== null) parts.push(`comment=${JSON.stringify(full.comment)}`);
-  const key = parts.join(';');
+  const key = hintsKeyOf(full, format);
   if (hints.delimiter === undefined && full.decimal === full.delimiter) {
     return { hints: full, key, mistake: decimalIsDelimiterError(full.decimal), mistakeAt: 'decimal' };
   }

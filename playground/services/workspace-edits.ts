@@ -526,15 +526,17 @@ export const unknownDataExtension = (extension: string, typed: string): string =
 /**
  * New data file… (docs/workspace-files.md "Data files"): `typed` in `folder`,
  * with `extension` unless the name ends in a data extension of its own. A
- * slash makes folders, as for a program. It starts as `{}`, isn't a program,
- * and opens.
+ * slash makes folders, as for a program. A JSON file starts as `{}`, a CSV or
+ * TSV file empty (note 90: an empty table is an empty array). It isn't a
+ * program, and it opens.
  */
 export function planNewDataFile(state: WorkspaceState, folder: string, typed: string, extension: string): Planned {
   const read = readDataFileName(typed, extension);
   if (read.unknown !== null) return refuse(unknownDataExtension(read.unknown, typed));
   const where = newFilePath(state, folder, read.name, read.extension);
   if (!where.ok) return refuse(where.message);
-  return finish(state, [{ kind: 'add', path: where.path, text: '{}' }], state.folders, state.entryPoints, {
+  const table = /\.(csv|tsv)$/i.test(where.path);
+  return finish(state, [{ kind: 'add', path: where.path, text: table ? '' : '{}' }], state.folders, state.entryPoints, {
     open: where.path,
   });
 }

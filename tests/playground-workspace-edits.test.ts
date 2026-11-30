@@ -683,6 +683,14 @@ describe('New data file… (phase 3a step 7b; docs/workspace-files.md "Data file
     expect(change.open).toBe('data/trips.json');
   });
 
+  it('a CSV or TSV file starts empty (note 90): an empty table is an empty array', () => {
+    const state = withData();
+    expect(made(state, planNewDataFile(state, 'data', 'stations', '.csv')).after.files['data/stations.csv']).toBe('');
+    expect(made(state, planNewDataFile(state, 'data', 'stations.tsv', '.json')).after.files['data/stations.tsv']).toBe(
+      '',
+    );
+  });
+
   it('a data extension typed in the name is the one it gets; a slash makes folders', () => {
     const state = withData();
     expect(Object.keys(made(state, planNewDataFile(state, 'data', 'trips.geojson', '.json')).after.files)).toContain(
@@ -697,7 +705,7 @@ describe('New data file… (phase 3a step 7b; docs/workspace-files.md "Data file
     const state = withData();
     expect(refusal(planNewDataFile(state, 'data', 'gears', '.json'))).toBe('data/ already has gears.json.');
     expect(refusal(planNewDataFile(state, 'data', 'trips.txt', '.json'))).toBe(
-      'A data file ends in .json, .geojson, .topojson or .fold, not .txt. To keep .txt in its name, add one: trips.txt.json.',
+      'A data file ends in .json, .geojson, .topojson, .fold, .csv or .tsv, not .txt. To keep .txt in its name, add one: trips.txt.json.',
     );
     // A dotted name kept as the message says; a folder whose name has a dot; a dot at the end.
     const kept = made(state, planNewDataFile(state, 'data', 'report.final.json', '.json')).after;

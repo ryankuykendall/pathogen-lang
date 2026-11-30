@@ -18,6 +18,9 @@ export const DATA_FILE_TYPES: readonly { extension: string; holds: string }[] = 
   { extension: '.geojson', holds: 'GeoJSON: places and shapes on a map' },
   { extension: '.topojson', holds: 'TopoJSON: maps with shared borders' },
   { extension: '.fold', holds: 'FOLD: origami crease patterns' },
+  // Phase 3b (mockups v1 2a, approved 2026-11-29, note 90).
+  { extension: '.csv', holds: 'CSV: a table from a spreadsheet' },
+  { extension: '.tsv', holds: 'TSV: a table with tabs between cells' },
 ];
 
 export interface NewDataFileOptions {

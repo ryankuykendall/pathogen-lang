@@ -941,8 +941,10 @@ export async function resolveEditorModules(
 export function editorModulePaths(modules: EditorModules): string[] {
   const { root } = modules;
   if (root === null) return [];
-  const paths = [...modules.graph.files.keys(), ...(modules.graph.data?.keys() ?? []), ...(modules.unread ?? [])];
-  return paths.map((path) => join(root, ...path.split('/').filter(Boolean)));
+  // A data file's key isn't its path when hints make it a reading of its own.
+  const dataPaths = [...(modules.graph.data?.values() ?? [])].map((file) => file.path);
+  const paths = new Set([...modules.graph.files.keys(), ...dataPaths, ...(modules.unread ?? [])]);
+  return [...paths].map((path) => join(root, ...path.split('/').filter(Boolean)));
 }
 
 /**

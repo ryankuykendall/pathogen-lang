@@ -57,7 +57,17 @@ describe('planImports', () => {
     const source =
       '// a library\nimport { gear } from "./parts/gears.pathogen";\nimport * as kit from \'../kit.pathogen\';\nM 0 0';
     expect(planImports(source)).toEqual([
-      { written: './parts/gears.pathogen', line: 2, column: 22, from: 34, to: 58, statementFrom: 13, form: 'named' },
+      {
+        written: './parts/gears.pathogen',
+        line: 2,
+        column: 22,
+        from: 34,
+        to: 58,
+        statementFrom: 13,
+        form: 'named',
+        // The names braces bring in: a format after `with` may be one (phase 3b).
+        specifiers: [{ imported: 'gear', local: 'gear' }],
+      },
       {
         written: '../kit.pathogen',
         line: 3,

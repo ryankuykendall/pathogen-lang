@@ -75,11 +75,14 @@ describe('paths', () => {
       'b.topojson',
       'crane.fold',
       'D.JSON',
+      'data/cities.csv',
+      'stations.TSV',
     ]) {
       expect(pathProblem(path, 'file'), path).toBeNull();
     }
-    const holds = 'a workspace holds .pathogen files and data files (.json, .geojson, .topojson and .fold).';
-    expect(pathProblem('data/cities.csv', 'file')).toBe(`"data/cities.csv": ${holds}`);
+    const holds =
+      'a workspace holds .pathogen files and data files (.json, .geojson, .topojson, .fold, .csv and .tsv).';
+    expect(pathProblem('data/sizes.xlsx', 'file')).toBe(`"data/sizes.xlsx": ${holds}`);
     expect(pathProblem('notes.txt', 'file')).toBe(`"notes.txt": ${holds}`);
     expect(pathProblem('README', 'file')).toBe(`"README": ${holds}`);
     expect(pathProblem('fonts/a.ttf', 'file')).toBe(`"fonts/a.ttf": ${holds}`);
@@ -121,12 +124,13 @@ describe('paths', () => {
       fileKind('a.topojson'),
       fileKind('a.fold'),
       fileKind('a.csv'),
+      fileKind('a.TSV'),
       fileKind('a.txt'),
       fileKind('a.svg'),
       fileKind('f/a.woff2'),
       fileKind('a.exe'),
       fileKind('pathogen'),
-    ]).toEqual(['pathogen', 'data', 'data', 'data', 'data', null, null, null, 'font', null, null]);
+    ]).toEqual(['pathogen', 'data', 'data', 'data', 'data', 'data', 'data', null, null, 'font', null, null]);
   });
 });
 

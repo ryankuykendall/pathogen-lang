@@ -303,8 +303,28 @@ export function importDataNoExtensionError(written: string): string {
 }
 
 /** A path whose extension is neither `.pathogen` nor a data file's (docs/modules.md and data-import.md "Errors"). */
-export function importNotImportableError(written: string): string {
-  return `import path "${written}" isn't a file Pathogen can import. Imports read .pathogen modules and JSON files (.json, .geojson, .topojson, .fold).`;
+/** A spreadsheet's own files: saved as CSV, they import. */
+const SPREADSHEET_EXTENSIONS = /\.(xlsx|xls|ods|numbers)$/i;
+/** Text files that may hold a table under another name. */
+const TABLE_TEXT_EXTENSIONS = /\.(txt|dat)$/i;
+
+/**
+ * A kind of file Pathogen doesn't import (docs/data-import.md and
+ * docs/modules.md "Errors"). `dataGroups` lists the data extensions by how
+ * they're read (src/data/data-extensions.ts dataExtensionGroups; this file
+ * imports nothing, since the API bundles it).
+ */
+export function importNotImportableError(
+  written: string,
+  dataGroups: readonly { label: string; extensions: readonly string[] }[],
+): string {
+  const kinds = ['.pathogen modules', ...dataGroups.map((g) => `${g.label} files (${g.extensions.join(', ')})`)];
+  const advice = SPREADSHEET_EXTENSIONS.test(written)
+    ? ' Save the sheet as CSV.'
+    : TABLE_TEXT_EXTENSIONS.test(written)
+      ? " If it's a table, rename it to .csv or .tsv."
+      : '';
+  return `import path "${written}" isn't a file Pathogen can import. Imports read ${wordsAnd(kinds)}.${advice}`;
 }
 
 /** Braces or `* as` on a data file; `name` is the one to import it by (docs/data-import.md "Errors"). */
@@ -462,6 +482,170 @@ export function columnTypeQuotedError(type: string): string {
 /** A format exported from a module, but not written out where it's exported. */
 export function formatNotWrittenOutError(name: string): string {
   return `${name} must be written out, so it can be read before the program runs. Write its hints and columns here, without names or calls.`;
+}
+
+/** `with` on a JSON file; `format` is the format's name when it names one. */
+export function hintsOnJsonError(format?: string): string {
+  return `A JSON file takes no hints. Remove with ${format ?? '{ … }'} from this import.`;
+}
+
+/** `with` on a module's import; `format` is the format's name when it names one. */
+export function hintsOnModuleError(format?: string): string {
+  return `A module takes no hints. Remove with ${format ?? '{ … }'} from this import.`;
+}
+
+/** The name after `with` isn't brought in by an import of a module; `member` for `formats.partsFormat`. */
+export function formatNotImportedError(name: string, member?: string): string {
+  if (member) {
+    return `${name}.${member} isn't imported from a module. Import its module as ${name}, as import * as ${name} from "./formats.pathogen";, or write the hints out: with { … }.`;
+  }
+  return `${name} isn't imported from a module. Import it from the module that exports it, as import { ${name} } from "./formats.pathogen";, or write the hints out: with { … }.`;
+}
+
+// --- Reading a CSV or TSV file (src/data/csv-reader.ts; docs/data-import.md "CSV and TSV", "Errors") ---
+// The loader puts the file's name and the line in front of each: `data/cities.csv line 14, col 9: `.
+// `where` is set when the hints come from a format in a module, so advice that
+// points at the import names the format instead.
+
+/** Text from the file in a message: its first line, cut short so a long cell can't fill the message. */
+function csvShown(text: string): string {
+  const lineEnd = text.search(/[\r\n]/);
+  const line = lineEnd < 0 ? text : text.slice(0, lineEnd);
+  const points = Array.from(line.slice(0, 122));
+  return points.length > 60 || lineEnd >= 0 || line.length > 122 ? `${points.slice(0, 60).join('')}…` : line;
+}
+
+/** ` in partsFormat's columns, in formats.pathogen` for a format in a module; nothing for the import's own hints. */
+function csvFormatColumns(where: { format: string; module: string } | undefined): string {
+  return where ? ` in ${where.format}'s columns, in ${where.module}` : '';
+}
+
+function csvCells(count: number): string {
+  return count === 1 ? '1 cell' : `${count} cells`;
+}
+
+const CSV_SEPARATOR_WORDS: Record<string, string> = {
+  ';': 'semicolons',
+  '|': 'vertical bars',
+  '\t': 'tabs',
+  ',': 'commas',
+};
+
+export function csvQuoteNotClosedError(): string {
+  return 'the quote that opens here isn\'t closed before the file ends. Close it, or if the " is part of the text, put the whole cell in quotes and write each " inside it as "".';
+}
+
+export function csvTextAfterQuoteError(): string {
+  return 'there\'s text after this cell\'s closing quote. Put the whole cell in quotes, and write each " inside it as "".';
+}
+
+/** A row with more or fewer cells than the header's columns; `advice` is csvDelimiterAdvice's, or null. */
+export function csvCellsHeaderError(cells: number, header: number, advice: string | null): string {
+  const counted = `${csvCells(cells)}, but the header has ${header}`;
+  return advice ? `${counted}. ${advice}` : counted;
+}
+
+/** With `header: false` and no columns: a row with more or fewer cells than the first row, on `line`. */
+export function csvCellsFirstRowError(cells: number, line: number, firstRow: number): string {
+  return `${csvCells(cells)}, but line ${line} has ${firstRow}`;
+}
+
+/** With `header: false` and columns: a row with more or fewer cells than columns lists. */
+export function csvCellsColumnsError(cells: number, columns: number, advice: string | null): string {
+  const counted = `${csvCells(cells)}, but columns lists ${columns}.`;
+  return advice ? `${counted} ${advice}` : counted;
+}
+
+/**
+ * A header of one column, or a line of one cell, holding another delimiter:
+ * the delimiter that would read it. `separator` is `;`, `|`, a tab or a
+ * comma; `fix` is a file name to rename to, or whether to name `decimal: ","`.
+ */
+export function csvDelimiterAdvice(
+  subject: 'header' | 'line',
+  text: string,
+  separator: string,
+  fix: { rename: string } | { decimal: boolean },
+): string {
+  const what =
+    subject === 'header' ? `The header is one column, ${csvShown(text)}` : `The line is one cell, ${csvShown(text)}`;
+  const written = separator === '\t' ? '\\t' : separator;
+  const action =
+    'rename' in fix
+      ? `rename it to ${fix.rename}`
+      : `import it with { delimiter: "${written}"${fix.decimal ? ', decimal: ","' : ''} }`;
+  return `${what}: if the file is separated by ${CSV_SEPARATOR_WORDS[separator]}, ${action}.`;
+}
+
+export function csvColumnNoNameError(column: number): string {
+  return `column ${column} has no name. Name it in the header, or delete the column.`;
+}
+
+export function csvColumnsSameNameError(first: number, second: number, name: string): string {
+  return `columns ${first} and ${second} are both named ${name}. Rename one of them.`;
+}
+
+/**
+ * A key in `columns` the header doesn't have. `names` are the header's names,
+ * each once; `near` the one it most likely means; `advice` csvDelimiterAdvice's
+ * when the header is one column holding another delimiter, which says all.
+ */
+export function csvHeaderNoColumnError(
+  key: string,
+  names: readonly string[],
+  near: string | null,
+  advice: string | null,
+  where?: { format: string; module: string },
+): string {
+  const missing = `the header has no column ${key}.`;
+  if (advice) return `${missing} ${advice}`;
+  const help = near
+    ? ` Did you mean ${near}?`
+    : names.length > 0
+      ? ` Its columns are ${wordsAnd(names.map(csvShown))}.`
+      : '';
+  const columns = where ? `${where.format}'s columns, in ${where.module}` : 'columns';
+  return `${missing}${help} Rename the column in the file, or change its key in ${columns}.`;
+}
+
+const CSV_NOT_A: Record<'Number' | 'Integer' | 'Boolean', string> = {
+  Number: "isn't a number",
+  Integer: "isn't a whole number",
+  Boolean: "isn't true or false",
+};
+
+/**
+ * A cell that doesn't fit its declared type. `advice` names what would read
+ * it: `decimal: ","` (a number with a comma), a Number column (a Boolean
+ * column's 0 or 1, an Integer column's decimal); null to fix the cell.
+ */
+export function csvCellTypeError(
+  cell: string,
+  key: string,
+  type: 'Number' | 'Integer' | 'Boolean',
+  advice: 'decimal-comma' | 'zero-one' | 'decimals' | null,
+  where?: { format: string; module: string },
+): string {
+  let fix: string;
+  switch (advice) {
+    case 'decimal-comma':
+      fix = `If the file's numbers use commas, add decimal: "," to ${where ? `${where.format}, in ${where.module}` : 'the import'}.`;
+      break;
+    case 'zero-one':
+      fix = `For a column of 0 and 1, declare it as a Number${csvFormatColumns(where)}.`;
+      break;
+    case 'decimals':
+      fix = `For a column with decimals, declare it as a Number${csvFormatColumns(where)}.`;
+      break;
+    default:
+      fix = 'Fix the cell, or empty it.';
+  }
+  return `${csvShown(cell)} in ${key} ${CSV_NOT_A[type]}. ${fix}`;
+}
+
+/** A whole number of more than 15 digits in a Number or Integer column. */
+export function csvCellTooLongError(cell: string, key: string, where?: { format: string; module: string }): string {
+  return `${csvShown(cell)} in ${key} is too long to hold exactly. Declare ${key} as a String${csvFormatColumns(where)}.`;
 }
 
 export function importLeavesProjectError(written: string, projectLabel: string): string {

@@ -68,8 +68,8 @@ describe('planImports records the form and the name', () => {
 });
 
 // docs/data-import.md "Errors" and docs/modules.md "Errors", word for word.
-const NOT_IMPORTABLE = (written: string): string =>
-  `import path "${written}" isn't a file Pathogen can import. Imports read .pathogen modules and JSON files (.json, .geojson, .topojson, .fold).`;
+const NOT_IMPORTABLE = (written: string, advice = ''): string =>
+  `import path "${written}" isn't a file Pathogen can import. Imports read .pathogen modules, JSON files (.json, .geojson, .topojson, .fold) and CSV files (.csv, .tsv).${advice}`;
 
 describe('importPathMistake: the path and the form together', () => {
   it.each([
@@ -80,6 +80,8 @@ describe('importPathMistake: the path and the form together', () => {
     ['/data/gears.json', 'gears'],
     ['../shared/gears.json', 'gears'],
     ['./data/GEARS.JSON', 'gears'],
+    ['./data/cities.csv', 'cities'],
+    ['./data/stations.tsv', 'stations'],
   ])('a name with a data path is well formed: %s', (written, name) => {
     expect(importPathMistake(written, 'default', name)).toBeNull();
   });
@@ -97,10 +99,22 @@ describe('importPathMistake: the path and the form together', () => {
       'gears',
       'import path "./data/gears" has no extension. Write the file\'s full name, such as "./data/gears.json".',
     ],
-    ['./data/sizes.xlsx', 'default', 'sizes', NOT_IMPORTABLE('./data/sizes.xlsx')],
-    // Text and CSV aren't read yet (text is on hold; CSV comes in 3b).
-    ['./data/profile.txt', 'default', 'profile', NOT_IMPORTABLE('./data/profile.txt')],
-    ['./data/cities.csv', 'default', 'cities', NOT_IMPORTABLE('./data/cities.csv')],
+    // A spreadsheet's own file, and a table under another name (docs/data-import.md "Errors").
+    ['./data/sizes.xlsx', 'default', 'sizes', NOT_IMPORTABLE('./data/sizes.xlsx', ' Save the sheet as CSV.')],
+    ['./data/sizes.numbers', 'default', 'sizes', NOT_IMPORTABLE('./data/sizes.numbers', ' Save the sheet as CSV.')],
+    // Text is on hold: a .txt or .dat may be a table under another name.
+    [
+      './data/profile.txt',
+      'default',
+      'profile',
+      NOT_IMPORTABLE('./data/profile.txt', " If it's a table, rename it to .csv or .tsv."),
+    ],
+    [
+      './data/airfoil.dat',
+      'default',
+      'airfoil',
+      NOT_IMPORTABLE('./data/airfoil.dat', " If it's a table, rename it to .csv or .tsv."),
+    ],
     [
       './data/sizes.json',
       'named',

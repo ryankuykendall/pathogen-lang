@@ -34,7 +34,7 @@ const gears = (path: string): string => readFileSync(join(GEARS, path), 'utf8');
 const GEARS_FILES = ['main.pathogen', 'demos/train.pathogen', 'try-sizes.pathogen', 'sketch.pathogen', 'parts/gears.pathogen'];
 
 /** Why a file of another kind is left out: the docs' words (docs/workspace-files.md "Uploading files"). */
-const HOLDS = 'a workspace holds .pathogen files and data files (.json, .geojson, .topojson and .fold).';
+const HOLDS = 'a workspace holds .pathogen files and data files (.json, .geojson, .topojson, .fold, .csv and .tsv).';
 
 const encode = (text: string): Uint8Array => new TextEncoder().encode(text);
 const file = (path: string, text: string, size?: number): PickedFile => ({

@@ -88,7 +88,7 @@ describe('New data file…', () => {
     type(dialog, 'trips.txt');
     expect(view(dialog)).toEqual({
       ext: '.geojson',
-      hint: 'A data file ends in .json, .geojson, .topojson or .fold, not .txt. To keep .txt in its name, add one: trips.txt.json.',
+      hint: 'A data file ends in .json, .geojson, .topojson, .fold, .csv or .tsv, not .txt. To keep .txt in its name, add one: trips.txt.json.',
       problem: true,
       create: false,
     });
@@ -110,6 +110,8 @@ describe('New data file…', () => {
       ['.geojsonGeoJSON: places and shapes on a map', 'false'],
       ['.topojsonTopoJSON: maps with shared borders', 'false'],
       ['.foldFOLD: origami crease patterns', 'true'],
+      ['.csvCSV: a table from a spreadsheet', 'false'],
+      ['.tsvTSV: a table with tabs between cells', 'false'],
     ]);
     options[0].click();
     expect([$<HTMLInputElement>(dialog, 'input').value, view(dialog).ext, view(dialog).hint]).toEqual([
@@ -125,7 +127,7 @@ describe('New data file…', () => {
     $(dialog, '.ext-button').click();
     const list = $(dialog, '.ext-list');
     list.dispatchEvent(new KeyboardEvent('keydown', { key: 'End' }));
-    expect(list.getAttribute('aria-activedescendant')).toMatch(/-opt-3$/);
+    expect(list.getAttribute('aria-activedescendant')).toMatch(/-opt-5$/);
     list.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home' }));
     expect(list.getAttribute('aria-activedescendant')).toMatch(/-opt-0$/);
     document.body.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }));

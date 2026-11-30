@@ -73,6 +73,8 @@ interface LoadError {
   file: string;
   line: number;
   column: number;
+  /** About the whole line (a CSV row with too many cells): no column named. */
+  wholeLine?: boolean;
   importedFrom: { file: string; line: number; column: number }[];
 }
 
@@ -95,8 +97,9 @@ export class WorkspaceLoadError extends Error {
 function describeLoadError(error: LoadError): string {
   if (error.importedFrom.length === 0) return `Line ${error.line}, col ${error.column}: ${error.message}`;
   const label = (path: string): string => path.replace(/^\/+/, '');
+  const column = error.wholeLine ? '' : `, col ${error.column}`;
   return [
-    `${label(error.file)} line ${error.line}, col ${error.column}: ${error.message}`,
+    `${label(error.file)} line ${error.line}${column}: ${error.message}`,
     ...error.importedFrom.map((site) => `  imported from ${label(site.file)} line ${site.line}`),
   ].join('\n');
 }

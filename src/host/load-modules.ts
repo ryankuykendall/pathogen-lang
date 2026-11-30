@@ -11,7 +11,10 @@
  * the playground with a workspace's files.
  */
 import { resolveProjectPath, respell } from './paths';
+import { readCsv } from '../data/csv-reader';
+import { dataExtensionGroups } from '../data/data-extensions';
 import { dataFormatOf, suggestedDataName } from '../data/data-files';
+import { formatObjectOf, hintsFor, hintsKeyOf, readHints } from '../data/import-hints';
 import { readJson } from '../data/json-reader';
 import {
   dataNeedsNameError,
@@ -19,6 +22,10 @@ import {
   dataTooLargeError,
   defaultImportError,
   fileLabel,
+  formatNotImportedError,
+  formatNotWrittenOutError,
+  hintsOnJsonError,
+  hintsOnModuleError,
   importBackslashError,
   importCaseMismatchError,
   importComputerPathError,
@@ -33,16 +40,20 @@ import {
   importNotImportableError,
   importUnreadableError,
   megabytes,
+  noExportError,
   notAModuleError,
   unsavedFileImportError,
 } from '../module-messages';
 import { isModuleSource } from '../parser/module-source';
 import { parser as lezerParser } from '../parser/pathogen.generated';
 
-import type { SyntaxNode } from '@lezer/common';
+import type { SyntaxNode, Tree } from '@lezer/common';
 
 import type { HostReadResult, ProjectFileHost } from './types';
-import type { DataValue, JsonReadResult } from '../data/json-reader';
+import type { CsvReadResult } from '../data/csv-reader';
+import type { DataFormat } from '../data/data-files';
+import type { FullHints, Hints, HintsReading } from '../data/import-hints';
+import type { DataValue } from '../data/json-reader';
 import type { ImportForm } from '../module-messages';
 
 export type { ImportForm };
@@ -67,17 +78,65 @@ export interface PlannedImport {
   form: ImportForm;
   /** The name a `* as` or a data import binds; absent for braces. */
   name?: string;
+  /** Braces: each name the other file exports and the name it has here (a format may be one). */
+  specifiers?: { imported: string; local: string }[];
+  /** Its `with` clause (docs/data-import.md "Hints"), read already: plain data, so a graph can be posted. */
+  hints?: PlannedHints;
 }
 
+/**
+ * An import's `with` clause: where `with` is, and either the hints written
+ * out (read by readHints, mistakes as offsets in this file) or the name of a
+ * format in a module, which the loader reads from that module.
+ */
+export type PlannedHints = { withFrom: number; line: number; column: number } & (
+  | { kind: 'object'; reading: HintsReading }
+  | { kind: 'format'; name: string; member?: string; nameFrom: number; nameTo: number }
+);
+
 /** The form of an import declaration in the parse tree, and the name it binds for `* as` and a data import. */
-function importFormOf(node: SyntaxNode, source: string): { form: ImportForm; name?: string } {
+function importFormOf(
+  node: SyntaxNode,
+  source: string,
+): { form: ImportForm; name?: string; specifiers?: { imported: string; local: string }[] } {
   const named = (child: SyntaxNode | null | undefined): string | undefined =>
     child ? source.slice(child.from, child.to) : undefined;
   const namespace = node.getChild('NamespaceImport');
   if (namespace) return { form: 'namespace', name: named(namespace.getChild('VariableName')) };
   const data = node.getChild('DefaultImport');
   if (data) return { form: 'default', name: named(data.getChild('VariableName')) };
-  return { form: 'named' };
+  const specifiers: { imported: string; local: string }[] = [];
+  for (const spec of node.getChild('ImportSpecifiers')?.getChildren('ImportSpecifier') ?? []) {
+    const imported = named(spec.getChild('Identifier'));
+    if (imported) specifiers.push({ imported, local: named(spec.getChild('VariableName')) ?? imported });
+  }
+  return { form: 'named', specifiers };
+}
+
+/** A 1-based line and column (UTF-16 units) for an offset, as the compiler counts them. */
+function lineColumnOf(source: string, offset: number): { line: number; column: number } {
+  const before = source.slice(0, offset).split('\n');
+  return { line: before.length, column: before[before.length - 1].length + 1 };
+}
+
+/** An import's `with` clause, read: the hints written out, or a format's name. */
+function plannedHintsOf(node: SyntaxNode, source: string): PlannedHints | undefined {
+  const clause = node.getChild('ImportHints');
+  if (!clause) return undefined;
+  const at = { withFrom: clause.from, ...lineColumnOf(source, clause.from) };
+  const object = clause.getChild('ObjectLiteral');
+  if (object) return { ...at, kind: 'object', reading: readHints(object, source) };
+  const names = clause.getChild('FormatName')?.getChildren('Identifier') ?? [];
+  if (names.length === 0) return undefined;
+  const [first, second] = names;
+  return {
+    ...at,
+    kind: 'format',
+    name: source.slice(first.from, first.to),
+    ...(second ? { member: source.slice(second.from, second.to) } : {}),
+    nameFrom: first.from,
+    nameTo: (second ?? first).to,
+  };
 }
 
 /**
@@ -92,16 +151,16 @@ export function planImports(source: string): PlannedImport[] {
     if (node.name !== 'ImportDeclaration') continue;
     const path = node.getChild('String');
     if (!path) continue;
-    const before = source.slice(0, path.from).split('\n');
+    const hints = plannedHintsOf(node, source);
     imports.push({
       // Raw text between the quotes, as in the AST: an import path processes no escapes.
       written: source.slice(path.from + 1, path.to - 1),
-      line: before.length,
-      column: before[before.length - 1].length + 1,
+      ...lineColumnOf(source, path.from),
       from: path.from,
       to: path.to,
       statementFrom: node.from,
       ...importFormOf(node, source),
+      ...(hints ? { hints } : {}),
     });
   }
   return imports;
@@ -141,13 +200,17 @@ export function importPathMistake(written: string, form: ImportForm = 'named', n
   if (form === 'default') {
     if (isModulePath) return defaultImportError(name ?? 'name', written);
     if (isDataPath) return null;
-    return fileName.includes('.') ? importNotImportableError(written) : importDataNoExtensionError(written);
+    return fileName.includes('.')
+      ? importNotImportableError(written, dataExtensionGroups())
+      : importDataNoExtensionError(written);
   }
   if (isModulePath) return null;
   if (isDataPath) {
     return dataNeedsNameError(written, form === 'namespace' && name ? name : suggestedDataName(written));
   }
-  return fileName.includes('.') ? importNotImportableError(written) : importNoExtensionError(written);
+  return fileName.includes('.')
+    ? importNotImportableError(written, dataExtensionGroups())
+    : importNoExtensionError(written);
 }
 
 /** An imported file, read and ready to compile. */
@@ -180,6 +243,12 @@ export interface ModuleLoadError {
   line: number;
   column: number;
   /**
+   * The message is about the whole line, so it names no column (a CSV row
+   * with too many cells, a header's mistake): `data/cities.csv line 14: …`.
+   * `column` is 1 then, for an editor to place it.
+   */
+  wholeLine?: boolean;
+  /**
    * The imports that led to `file`, nearest first and ending in the compiled
    * file. Empty when the mistake is in the compiled file itself.
    */
@@ -190,6 +259,19 @@ export interface ModuleLoadError {
 export interface DataFile {
   /** Project path: `/data/gears.json`. */
   path: string;
+  /**
+   * The key the graph keeps it under: its path, or read with hints, its path
+   * and their key (hintsFor), since other hints make a value of its own.
+   */
+  key: string;
+  /** How it's read: by its extension. */
+  format: DataFormat;
+  /** A CSV or TSV file's hints, its defaults filled in: how it was read, so a posted graph reads it the same way. */
+  hints?: FullHints;
+  /** When the hints come from a format in a module: its name and module, for a mistake's advice. */
+  where?: { format: string; module: string };
+  /** A CSV or TSV file's columns as read: declared or read from the cells, those left out, and why a column is text. */
+  table?: CsvTable;
   /** Its text, byte-order mark dropped. */
   text: string;
   /**
@@ -212,12 +294,23 @@ export interface ModuleGraph {
   /** The imported modules in the order they run: each after everything it imports. */
   order: string[];
   /**
-   * Every data file the program imports, directly or through modules, by
-   * project path. Kept apart from `files`: they hold no Pathogen. Absent in a
-   * graph built before data imports, which is one with none.
+   * Every data file the program imports, directly or through modules, by data
+   * key (DataFile.key: its path, unless hints make it a reading of its own).
+   * Kept apart from `files`: they hold no Pathogen. Absent in a graph built
+   * before data imports, which is one with none.
    */
   data?: Map<string, DataFile>;
+  /**
+   * Which data key each data import reads, by the file it's written in, then
+   * by where its statement starts (PlannedImport.statementFrom, the AST's
+   * `loc.offset`). The evaluator looks an import up here; without an entry
+   * an import's key is its path.
+   */
+  dataKeys?: Map<string, Map<number, string>>;
 }
+
+/** A CSV or TSV file's columns, as readCsv found them (src/data/csv-reader.ts). */
+export type CsvTable = Pick<Extract<CsvReadResult, { ok: true }>, 'columns' | 'declared' | 'leftOut' | 'keptAsText'>;
 
 export interface ResolveModulesResult {
   graph: ModuleGraph;
@@ -256,27 +349,78 @@ export const DEFAULT_MAX_DATA_BYTES = 50 * 1024 * 1024;
  * its text in memory (note 77: 57 MB of records took 360 MB), more for many
  * tiny objects, so the budget counts VALUE_PER_CHAR bytes for each character.
  */
-const dataCache = new Map<string, { text: string; result: JsonReadResult }>();
+const dataCache = new Map<string, { text: string; result: DataReadResult; perChar: number }>();
 const DATA_CACHE_HEAP = 512 * 1024 * 1024;
-const VALUE_PER_CHAR = 8;
+// A CSV row is a Map per short line: 3b's memory gate (note 93) measured 12.6
+// bytes a character for 2.3 million 23-byte rows with types read from the
+// cells (8.0 with declared columns), so the budget counts 16.
+const VALUE_PER_CHAR: Readonly<Record<DataFormat, number>> = { json: 8, csv: 16, tsv: 16 };
 
-function readDataText(key: string, text: string): JsonReadResult {
+/** A data file read: its value (and a CSV or TSV file's columns), or its one mistake. */
+export type DataReadResult =
+  | { ok: true; value: DataValue; table?: CsvTable }
+  | { ok: false; message: string; line: number; column: number; offset: number; wholeLine?: boolean };
+
+/** How to read a data file: its format, and for a CSV or TSV file its hints and the names its advice uses. */
+export interface DataReadHow {
+  format: DataFormat;
+  hints?: FullHints;
+  fileName?: string;
+  where?: { format: string; module: string };
+}
+
+/** Read a data file's text as its format says (docs/data-import.md "File types"). */
+export function readDataFile(text: string, how: DataReadHow): DataReadResult {
+  if (how.format === 'json') return readJson(text);
+  const read = readCsv(text, how.hints ?? hintsFor({}, how.format).hints, {
+    fileName: how.fileName ?? `data.${how.format}`,
+    format: how.format,
+    ...(how.where ? { where: how.where } : {}),
+  });
+  if (!read.ok) return read;
+  const { value, columns, declared, leftOut, keptAsText } = read;
+  return { ok: true, value, table: { columns, declared, leftOut, keptAsText } };
+}
+
+/**
+ * Read a data file through the cache. `key` names the project, the path and,
+ * for a CSV or TSV file, how it's read (format and hints), so one file read
+ * with two sets of hints is two entries.
+ */
+function readDataText(key: string, text: string, how: DataReadHow): DataReadResult {
   const hit = dataCache.get(key);
   dataCache.delete(key);
   if (hit?.text === text) {
     dataCache.set(key, hit);
     return hit.result;
   }
-  const result = readJson(text);
-  dataCache.set(key, { text, result });
+  const result = readDataFile(text, how);
+  const perChar = VALUE_PER_CHAR[how.format];
+  dataCache.set(key, { text, result, perChar });
   let total = 0;
-  for (const entry of dataCache.values()) total += entry.text.length * VALUE_PER_CHAR;
+  for (const entry of dataCache.values()) total += entry.text.length * entry.perChar;
   for (const [older, entry] of dataCache) {
     if (total <= DATA_CACHE_HEAP || older === key) break;
     dataCache.delete(older);
-    total -= entry.text.length * VALUE_PER_CHAR;
+    total -= entry.text.length * entry.perChar;
   }
   return result;
+}
+
+/**
+ * The cache's key for a data file read one way: project, path, format and
+ * hints, and a format's name and module, which a mistake's advice names.
+ */
+function dataCacheKey(
+  projectLabel: string,
+  path: string,
+  format: DataFormat,
+  hintsKey: string,
+  where?: { format: string; module: string },
+): string {
+  if (format === 'json') return `${projectLabel}\0${path}`;
+  const named = where ? `\0${where.format}\0${where.module}` : '';
+  return `${projectLabel}\0${path}\0${format}\0${hintsKey}${named}`;
 }
 
 /** Why a data file couldn't be read: the host's answer, too large, or not UTF-8. */
@@ -350,9 +494,18 @@ export async function resolveModules(
 
   const maxDataBytes = options.maxDataBytes ?? DEFAULT_MAX_DATA_BYTES;
   const data = new Map<string, DataFile>();
-  // Why a data file couldn't be read, as `failed` is for modules; 'reported'
-  // for a JSON mistake, which is an error in the file itself, so once is enough.
-  const failedData = new Map<string, DataReadFailure | 'reported'>();
+  const dataKeys = new Map<string, Map<number, string>>();
+  // Why a data file couldn't be read, by path, as `failed` is for modules.
+  const failedData = new Map<string, DataReadFailure>();
+  // A mistake in a file as read one way (a JSON mistake; a CSV mistake with
+  // these hints): an error in the file itself, so once is enough. By data
+  // key, with its path: other hints may read the same file without one.
+  const failedParse = new Map<string, string>();
+  // A format in a module, read once however many imports use it (by module
+  // path and export name): its hints, or null when its mistakes were reported.
+  const formats = new Map<string, ResolvedHints | null>();
+  // A mistake only a file's defaults reveal, in a format: reported once.
+  const reportedFormatMistakes = new Set<string>();
   const dataFailure = (written: string, why: DataReadFailure): string => {
     if (why === 'not-text') return dataNotTextError(written);
     if ('tooLarge' in why) return dataTooLargeError(written, why.tooLarge, maxDataBytes);
@@ -369,22 +522,160 @@ export async function resolveModules(
     errors.push({ message, file, line: at.line, column: at.column, importedFrom });
   };
 
+  /** A mistake at an offset in a file whose text we have, traced through `chain`. */
+  const errorAtOffset = (
+    message: string,
+    file: string,
+    source: string,
+    offset: number,
+    importedFrom: ImportSite[],
+  ): void => {
+    errors.push({ message, file, ...lineColumnOf(source, offset), importedFrom });
+  };
+
   /**
-   * Read a data file (once) at the project path an import names
-   * (docs/data-import.md). Reading it can fail at the import (too large, not
-   * UTF-8, the path's own mistakes) or in the file (a JSON mistake, at its
-   * line and column, traced back through the imports that led there).
+   * The hints a format in a module holds (docs/data-import.md "A format in a
+   * module"), read from the module's syntax tree, never run. The name after
+   * `with` is one an import in the same file brings in: with braces (under
+   * its own name or another) or through `* as`. A mistake in the format is
+   * reported once, at its line in the module, however many imports use it.
+   */
+  const resolveFormat = (
+    from: string,
+    fromSource: string,
+    hints: Extract<PlannedHints, { kind: 'format' }>,
+    siblings: readonly PlannedImport[],
+    chain: ImportSite[],
+  ): ResolvedHints | null => {
+    const written = hints.member ? `${hints.name}.${hints.member}` : hints.name;
+    const binding = siblings.find((s) =>
+      hints.member
+        ? s.form === 'namespace' && s.name === hints.name
+        : s.form === 'named' && s.specifiers?.some((spec) => spec.local === hints.name),
+    );
+    if (!binding) {
+      errorAtOffset(formatNotImportedError(hints.name, hints.member), from, fromSource, hints.nameFrom, chain);
+      return null;
+    }
+    const exportName = hints.member ?? binding.specifiers?.find((spec) => spec.local === hints.name)?.imported ?? '';
+    const resolvedPath = resolveProjectPath(binding.written, from);
+    const module = resolvedPath.ok ? files.get(resolvedPath.path) : undefined;
+    // The module's own import reported why it couldn't load.
+    if (!module) return null;
+    const formatKey = `${module.path}\0${exportName}`;
+    // Read once; its advice names it as this import does (`partsFormat`, `formats.partsFormat`).
+    const where = { format: written, module: fileLabel(module.path) };
+    const known = formats.get(formatKey);
+    if (known !== undefined) return known && { ...known, where };
+    const fail = (): null => {
+      formats.set(formatKey, null);
+      return null;
+    };
+    const tree = lezerParser.parse(module.source);
+    const found = formatObjectOf(tree, module.source, exportName);
+    if (!found) {
+      const exports = exportNamesOf(tree, module.source);
+      if (exports.includes(exportName)) {
+        // A fn or an enum: not an object of hints.
+        const at = exportStatementOf(tree, module.source, exportName) ?? 0;
+        errorAtOffset(formatNotWrittenOutError(exportName), module.path, module.source, at, module.importedFrom);
+      } else {
+        errorAtOffset(
+          noExportError(fileLabel(module.path), exportName, exports),
+          from,
+          fromSource,
+          hints.nameFrom,
+          chain,
+        );
+      }
+      return fail();
+    }
+    if ('mistake' in found) {
+      errorAtOffset(found.mistake.message, module.path, module.source, found.mistake.from, module.importedFrom);
+      return fail();
+    }
+    const reading = readHints(found.object, module.source);
+    if (reading.mistakes.length > 0) {
+      for (const m of reading.mistakes) {
+        errorAtOffset(m.message, module.path, module.source, m.from, module.importedFrom);
+      }
+      return fail();
+    }
+    const resolved: ResolvedHints = {
+      hints: reading.hints,
+      valueRanges: reading.valueRanges,
+      file: module.path,
+      source: module.source,
+      chain: module.importedFrom,
+      formatKey,
+      where,
+    };
+    formats.set(formatKey, resolved);
+    return resolved;
+  };
+
+  /**
+   * Read a data file at the project path an import names (docs/data-import.md),
+   * once for each way it's read: a JSON file one way, a CSV or TSV file once
+   * for each set of hints. Reading can fail at the import (its hints, too
+   * large, not UTF-8, the path's own mistakes) or in the file (a mistake at
+   * its line, traced back through the imports that led there). Records which
+   * data key the import reads, for the evaluator.
    */
   const visitData = async (
     from: string,
+    fromSource: string,
     planned: PlannedImport,
     path: string,
     chain: ImportSite[],
+    siblings: readonly PlannedImport[],
   ): Promise<string | null> => {
-    if (data.has(path)) return path;
+    const format = dataFormatOf(path) ?? 'json';
+    let full: FullHints | undefined;
+    let hintsKey = '';
+    let where: { format: string; module: string } | undefined;
+    if (format === 'json') {
+      if (planned.hints) {
+        errorAtOffset(hintsOnJsonError(formatNameOf(planned.hints)), from, fromSource, planned.hints.withFrom, chain);
+        return null;
+      }
+    } else {
+      let resolved: ResolvedHints | null = { hints: {}, valueRanges: {}, file: from, source: fromSource, chain };
+      if (planned.hints?.kind === 'object') {
+        const { reading } = planned.hints;
+        for (const m of reading.mistakes) errorAtOffset(m.message, from, fromSource, m.from, chain);
+        if (reading.mistakes.length > 0) return null;
+        resolved = { hints: reading.hints, valueRanges: reading.valueRanges, file: from, source: fromSource, chain };
+      } else if (planned.hints?.kind === 'format') {
+        resolved = resolveFormat(from, fromSource, planned.hints, siblings, chain);
+      }
+      if (!resolved) return null;
+      const filled = hintsFor(resolved.hints, format);
+      if (filled.mistake) {
+        // Only the file's defaults make it a mistake (decimal "," in a .csv): at
+        // the hint, where it's written; a format's once, for each extension.
+        const once = resolved.formatKey ? `${resolved.formatKey}\0${format}` : undefined;
+        const range = filled.mistakeAt ? resolved.valueRanges[filled.mistakeAt] : undefined;
+        if (!once || !reportedFormatMistakes.has(once)) {
+          if (once) reportedFormatMistakes.add(once);
+          errorAtOffset(filled.mistake, resolved.file, resolved.source, range?.from ?? 0, resolved.chain);
+        }
+        return null;
+      }
+      full = filled.hints;
+      hintsKey = filled.key;
+      where = resolved.where;
+    }
+    const key = hintsKey ? `${path}\0${hintsKey}` : path;
+    let keys = dataKeys.get(from);
+    if (!keys) dataKeys.set(from, (keys = new Map()));
+    keys.set(planned.statementFrom, key);
+
+    if (data.has(key)) return key;
+    if (failedParse.has(key)) return null;
     const earlier = failedData.get(path);
     if (earlier !== undefined) {
-      if (earlier !== 'reported') errorAt(dataFailure(planned.written, earlier), from, planned, chain);
+      errorAt(dataFailure(planned.written, earlier), from, planned, chain);
       return null;
     }
     const fail = (why: DataReadFailure): null => {
@@ -400,15 +691,39 @@ export async function resolveModules(
     if (text === null) return fail('not-text');
     const importedFrom: ImportSite[] = [{ file: from, line: planned.line, column: planned.column }, ...chain];
     // By project too: one language server can hold several projects with the same paths.
-    const parsed = readDataText(`${host.projectLabel}\0${path}`, text);
+    const how: DataReadHow = {
+      format,
+      ...(full ? { hints: full } : {}),
+      fileName: path.slice(path.lastIndexOf('/') + 1),
+      ...(where ? { where } : {}),
+    };
+    const parsed = readDataText(dataCacheKey(host.projectLabel, path, format, hintsKey, where), text, how);
     if (!parsed.ok) {
-      failedData.set(path, 'reported');
-      errors.push({ message: parsed.message, file: path, line: parsed.line, column: parsed.column, importedFrom });
+      failedParse.set(key, path);
+      errors.push({
+        message: parsed.message,
+        file: path,
+        line: parsed.line,
+        column: parsed.column,
+        ...(parsed.wholeLine ? { wholeLine: true } : {}),
+        importedFrom,
+      });
       return null;
     }
     const name = planned.name ?? suggestedDataName(planned.written);
-    data.set(path, { path, text, value: parsed.value, importedFrom, name });
-    return path;
+    data.set(key, {
+      path,
+      key,
+      format,
+      ...(full ? { hints: full } : {}),
+      ...(where ? { where } : {}),
+      ...(parsed.table ? { table: parsed.table } : {}),
+      text,
+      value: parsed.value,
+      importedFrom,
+      name,
+    });
+    return key;
   };
 
   /**
@@ -418,7 +733,9 @@ export async function resolveModules(
    */
   const visit = async (
     from: string,
+    fromSource: string,
     planned: PlannedImport,
+    siblings: readonly PlannedImport[],
     stack: string[],
     chain: ImportSite[],
   ): Promise<string | null> => {
@@ -434,7 +751,11 @@ export async function resolveModules(
     }
     const path = resolved.path;
     // A data file imports nothing, so it can't be part of a cycle.
-    if (planned.form === 'default') return visitData(from, planned, path, chain);
+    if (planned.form === 'default') return visitData(from, fromSource, planned, path, chain, siblings);
+    // Hints are a data file's: the module still loads, so its own mistakes show too.
+    if (planned.hints) {
+      errorAtOffset(hintsOnModuleError(formatNameOf(planned.hints)), from, fromSource, planned.hints.withFrom, chain);
+    }
     const cycleAt = stack.indexOf(path);
     if (cycleAt !== -1) {
       const cycle = [...stack.slice(cycleAt), path];
@@ -474,22 +795,84 @@ export async function resolveModules(
     const site: ImportSite = { file: from, line: planned.line, column: planned.column };
     const file: ModuleFile = { path, source, imports: [], importedFrom: [site, ...chain] };
     files.set(path, file);
-    for (const inner of planImports(source)) {
-      const innerPath = await visit(path, inner, [...stack, path], file.importedFrom);
+    for (const [inner, innerPath] of await visitAll(path, source, [...stack, path], file.importedFrom)) {
       if (innerPath) file.imports.push({ ...inner, path: innerPath });
     }
     order.push(path);
     return path;
   };
 
-  for (const planned of planImports(entrySource)) {
-    await visit(entry, planned, [entry], []);
-  }
-  return { graph: { entry, files, order, data }, errors, unread: [...failed.keys(), ...failedData.keys()] };
+  /**
+   * Every import of one file, in order, except that a data import naming a
+   * format waits for the file's other imports: the module the format comes
+   * from may be imported after it (docs/data-import.md "A format in a
+   * module": "Its import can be anywhere among the imports").
+   */
+  const visitAll = async (
+    from: string,
+    source: string,
+    stack: string[],
+    chain: ImportSite[],
+  ): Promise<[PlannedImport, string | null][]> => {
+    const planned = planImports(source);
+    const results = new Map<PlannedImport, string | null>();
+    const usesFormat = (p: PlannedImport): boolean => p.form === 'default' && p.hints?.kind === 'format';
+    for (const p of planned) if (!usesFormat(p)) results.set(p, await visit(from, source, p, planned, stack, chain));
+    for (const p of planned) if (usesFormat(p)) results.set(p, await visit(from, source, p, planned, stack, chain));
+    return planned.map((p) => [p, results.get(p) ?? null]);
+  };
+
+  await visitAll(entry, entrySource, [entry], []);
+  return {
+    graph: { entry, files, order, data, dataKeys },
+    errors,
+    unread: [...new Set([...failed.keys(), ...failedData.keys(), ...failedParse.values()])],
+  };
 }
 
-/** A data file as a message carries it: its text, not its value. */
-export type DataFileMessage = Omit<DataFile, 'value'>;
+/** Hints as the loader found them: where they're written, and from a format, which one. */
+interface ResolvedHints {
+  hints: Hints;
+  valueRanges: HintsReading['valueRanges'];
+  /** The file the hints are written in, its text, and the imports that led to it. */
+  file: string;
+  source: string;
+  chain: ImportSite[];
+  /** A format's module path and export name; absent for hints written in the import. */
+  formatKey?: string;
+  where?: { format: string; module: string };
+}
+
+/** The format's name in a message: `partsFormat`, or `formats.partsFormat`; absent for `with { … }`. */
+function formatNameOf(hints: PlannedHints): string | undefined {
+  if (hints.kind !== 'format') return undefined;
+  return hints.member ? `${hints.name}.${hints.member}` : hints.name;
+}
+
+/** The names a module exports, from its syntax tree: `export const`, `fn` and `enum`. */
+function exportNamesOf(tree: Tree, source: string): string[] {
+  const names: string[] = [];
+  for (let statement = tree.topNode.firstChild; statement; statement = statement.nextSibling) {
+    if (statement.name !== 'ExportDeclaration') continue;
+    const declaration = statement.firstChild?.nextSibling;
+    const name = declaration?.getChild('VariableName');
+    if (name) names.push(source.slice(name.from, name.to));
+  }
+  return names;
+}
+
+/** Where `export … <name>` starts in a module, for a mistake about it. */
+function exportStatementOf(tree: Tree, source: string, name: string): number | null {
+  for (let statement = tree.topNode.firstChild; statement; statement = statement.nextSibling) {
+    if (statement.name !== 'ExportDeclaration') continue;
+    const declared = statement.firstChild?.nextSibling?.getChild('VariableName');
+    if (declared && source.slice(declared.from, declared.to) === name) return declared.from;
+  }
+  return null;
+}
+
+/** A data file as a message carries it: its text and how it's read, not its value. */
+export type DataFileMessage = Omit<DataFile, 'value' | 'table'>;
 
 /** A ModuleGraph as a message carries it (graphForMessage). */
 export interface ModuleGraphMessage extends Omit<ModuleGraph, 'data'> {
@@ -505,9 +888,9 @@ export interface ModuleGraphMessage extends Omit<ModuleGraph, 'data'> {
 export function graphForMessage(graph: ModuleGraph): ModuleGraphMessage {
   if (!graph.data || graph.data.size === 0) return graph;
   const data = new Map<string, DataFileMessage>();
-  for (const [path, file] of graph.data) {
-    const { value: _value, ...asText } = file;
-    data.set(path, asText);
+  for (const [key, file] of graph.data) {
+    const { value: _value, table: _table, ...asText } = file;
+    data.set(key, asText);
   }
   return { ...graph, data };
 }
@@ -521,13 +904,22 @@ export function graphForMessage(graph: ModuleGraph): ModuleGraphMessage {
 export function graphFromMessage(message: ModuleGraphMessage, cacheLabel: string): ModuleGraph {
   if (!message.data || message.data.size === 0) return message as ModuleGraph;
   const data = new Map<string, DataFile>();
-  for (const [path, file] of message.data) {
+  for (const [key, file] of message.data) {
     if ('value' in file) {
-      data.set(path, file);
+      data.set(key, file);
       continue;
     }
-    const read = readDataText(`${cacheLabel}\0${path}`, file.text);
-    if (read.ok) data.set(path, { ...file, value: read.value });
+    // Read as the sender read it: its format, and a CSV or TSV file's hints.
+    const format = file.format ?? dataFormatOf(file.path) ?? 'json';
+    const hintsKey = file.hints && format !== 'json' ? hintsKeyOf(file.hints, format) : '';
+    const how: DataReadHow = {
+      format,
+      ...(file.hints ? { hints: file.hints } : {}),
+      fileName: file.path.slice(file.path.lastIndexOf('/') + 1),
+      ...(file.where ? { where: file.where } : {}),
+    };
+    const read = readDataText(dataCacheKey(cacheLabel, file.path, format, hintsKey, file.where), file.text, how);
+    if (read.ok) data.set(key, { ...file, format, value: read.value, ...(read.table ? { table: read.table } : {}) });
   }
   return { ...message, data };
 }
@@ -564,7 +956,9 @@ export function withOpenDocuments(
  */
 export function formatModuleLoadError(error: ModuleLoadError, typedEntry: string): string {
   if (error.importedFrom.length === 0) return `${typedEntry}:${error.line}:${error.column}: error: ${error.message}`;
-  return `Error: ${describeInImportedFile(error.file, error, error.message, error.importedFrom)}`;
+  // A whole line's mistake names no column: `data/cities.csv line 14: …`.
+  const at = { line: error.line, ...(error.wholeLine ? {} : { column: error.column }) };
+  return `Error: ${describeInImportedFile(error.file, at, error.message, error.importedFrom)}`;
 }
 
 /**

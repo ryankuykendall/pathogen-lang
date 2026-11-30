@@ -1326,11 +1326,18 @@ export interface EvaluationState {
    */
   modules?: Map<string, ModuleRecord>;
   /**
-   * The compile's imported data files' values, fixed, by project path
-   * (docs/data-import.md). Shared like `modules`; absent when the compile
-   * has no data files.
+   * The compile's imported data files' values, fixed, by data key: a file's
+   * project path, or with hints, its path and their key (docs/data-import.md;
+   * src/host/load-modules.ts). Shared like `modules`; absent when the
+   * compile has no data files.
    */
   dataImports?: Map<string, Value>;
+  /**
+   * Which data key each data import reads: by the file it's written in, then
+   * by where its statement starts (ModuleGraph.dataKeys). Without an entry,
+   * an import's key is its path.
+   */
+  dataKeys?: ReadonlyMap<string, ReadonlyMap<number, string>>;
   /** Ids across files (docs/modules.md "Ids from other files"). Shared like `modules`; absent without files. */
   moduleDefs?: ModuleDefs;
   /**

@@ -84,7 +84,9 @@ describe('sortUpload: where each file goes', () => {
   it('leaves out what a workspace can’t hold, each with why (mockup v6 screen U, state 4; screen J, state 5)', () => {
     const sorted = sortUpload(state(), '', [
       picked('springs.pathogen'),
-      picked('cities.csv'),
+      // Phase 3b: a CSV file is a data file; a spreadsheet's own isn't.
+      picked('cities.csv', 'name,x\nOslo,60\n'),
+      picked('sizes.xlsx'),
       picked('Raleway-Bold.ttf'),
       picked('notes'),
       picked('pathogen.json'),
@@ -94,11 +96,12 @@ describe('sortUpload: where each file goes', () => {
       picked('data/gears.json', '[]'),
       picked('data/trips.json', '[]', Math.floor(6.2 * 1024 * 1024)),
     ]);
-    expect(sorted.candidates.map((c) => c.path)).toEqual(['springs.pathogen', 'data/gears.json']);
+    expect(sorted.candidates.map((c) => c.path)).toEqual(['springs.pathogen', 'cities.csv', 'data/gears.json']);
     // The docs' reasons (docs/workspace-files.md "Uploading files").
-    const holds = 'a workspace holds .pathogen files and data files (.json, .geojson, .topojson and .fold).';
+    const holds =
+      'a workspace holds .pathogen files and data files (.json, .geojson, .topojson, .fold, .csv and .tsv).';
     expect(sorted.leftOut).toEqual([
-      { name: 'cities.csv', reason: holds },
+      { name: 'sizes.xlsx', reason: holds },
       {
         name: 'Raleway-Bold.ttf',
         reason: 'the playground can\'t load font files yet. Use the Google Fonts family instead: @font "Raleway" 700;',
@@ -164,7 +167,7 @@ describe('sortUpload: where each file goes', () => {
     ]);
     expect(sorted.candidates.map((c) => c.path)).toEqual(['Empty.pathogen']);
     expect(sorted.leftOut.map((l) => [l.name, l.reason])).toEqual([
-      ['empty', 'a workspace holds .pathogen files and data files (.json, .geojson, .topojson and .fold).'],
+      ['empty', 'a workspace holds .pathogen files and data files (.json, .geojson, .topojson, .fold, .csv and .tsv).'],
       ['main.pathogen/x.pathogen', "main.pathogen is a file, so it can't hold a folder."],
     ]);
   });

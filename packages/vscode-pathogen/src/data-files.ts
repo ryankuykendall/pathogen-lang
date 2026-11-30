@@ -4,7 +4,7 @@
  * list (the extension's build can't import src/), pinned to it by
  * tests/vscode-preview-parity.test.ts.
  */
-export const DATA_EXTENSIONS: readonly string[] = ['.json', '.geojson', '.topojson', '.fold'];
+export const DATA_EXTENSIONS: readonly string[] = ['.json', '.geojson', '.topojson', '.fold', '.csv', '.tsv'];
 
 /** The project file every folder may hold: it is JSON, but never data. */
 const PROJECT_FILE = 'pathogen.json';
