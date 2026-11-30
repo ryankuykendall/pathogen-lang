@@ -47,9 +47,9 @@ Approved workspaces have a URL of the form `/u/<handle>/<workspace-slug>`. The s
 
 The workspace's public page shows the **approved version** — the files, name and description as submitted, and the card image captured at the moment of approval. Subsequent edits to the live workspace do not change what visitors see at this URL until the new version is approved through re-review.
 
-- **The drawing** is the [main](#workspace-files-the-main)'s.
-- **View source** shows the main's code. With several files, it lists every approved file beside the code and opens on the main.
-- **Open as new workspace** gives a visitor a workspace of their own with every approved file, the folders and the program list, which opens on its main. On your own workspace's page, the button is **Open in playground** and opens the workspace itself.
+- **The drawing** is the [main](#workspace-files-the-main)'s. It's shown as an SVG, so text from a text layer shows in its font only where that font is installed, whether it's from Google Fonts or a [font file](#workspace-files-font-files); the card on Explore keeps it.
+- **View source** shows the main's code. With several files, it lists every approved file beside the code and opens on the main. A [font file](#workspace-files-font-files) is listed by name and size, without its contents: font files stay with their owner, since many fonts' licenses allow using them but not handing them out.
+- **Open as new workspace** gives a visitor a workspace of their own with every approved file except font files, the folders and the program list, which opens on its main. A message names the font files left out. Each program that loads one stops with an error at its `@font` line until the visitor adds their own copy of the font, at the same path. On your own workspace's page, the button is **Open in playground** and opens the workspace itself.
 
 A breadcrumb at the top of the public page links back to your profile (`/u/<handle>`) and to the public Explore page.
 

@@ -69,6 +69,16 @@ And your approval of the docs drafts.
 - **Question 3 (a) or (c):** the paragraph "Naming a font file by the font's own name" in path-blocks.md, `font-name` in debug.md's list, and the end of workspace-files.md's file-name bullet.
 - **Question 4 (a) or (b):** publishing.md's "The drawing" line, and two lines in workspace-files.md: with (a) the public page goes back among the SVGs; with (b) the image is for font files only.
 
+## Your answers, 2026-11-30
+
+1. **The font view and its icon:** "I think that this is fine, but were going to update the font-picker (opened with 'Aa') to be augmented with the list of fonts that are already included in the project?" The picker wasn't in the drafts. It's proposed in note 104 with a mockup: the picker lists the workspace's font files above the Google families.
+2. **(a)** "Agreed": a rename rewrites the `font-family` names written out.
+3. **(b)** "Agreed that a warning would be useful here": the `font-name` warning.
+4. **(d), yours:** "based on the font license, we might have to disable the ability to publish certain workspaces if they contain a restricted font. We can add this requirement to the backlog for the time being, and perhaps integrate the restriction on our work to move publishing over to discrete snapshots." Read as replacing (a)–(c): the public page's drawing stays the SVG, as today, and the docs say so. The restriction is on the backlog ("Publishing a workspace with a restricted font"), beside "Publish from a snapshot".
+5. "agreed": the copy's message and the new wordings.
+6. **The docs drafts:** "approved". Committed with answer 4's lines back to today's behaviour (the "Question 4 (a)" lines above).
+7. **The PNG export bug:** "If it is a small fix, then let's address it as part of this work." It's an early step of the build plan (note 104).
+
 ## New wordings, for your approval
 
 Each is in the docs drafts or the mockups:

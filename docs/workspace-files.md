@@ -78,6 +78,14 @@ imports is checked with its hints too, so "no program imports" became "no progra
 imports", with what "without hints" reads it with; the section's opening says a program or a
 module imports a data file, as modules.md does. Content review: reviews/phase-3b-step6-docs-review.md.
 Approved as reviewed, 2026-11-30 (note 98).
+Font files (2026-11-30, notes 102 and 103): .ttf, .otf, .woff and .woff2 files in a workspace, 20 MB
+each (note 50). The answers to note 102: the raster outputs carry the font and the SVG ones don't
+yet (1c); a missing font file is an error, as in the CLI (2a); opening a font shows a read-only font
+view (3a); a public page doesn't hand font files out (4b); completion lists font files inside
+`@font "…"` (5a). Note 103's answers: a rename rewrites the font-family names written out (2a); the
+font-name warning (3b); the public page's drawing stays an SVG (4d). Two content reviews
+(project-docs/modules/reviews/fonts-docs-review.md). Approved 2026-11-30 (note 103). Committed before
+the build, as the playground can't hold a font yet: the build plan is note 104.
 -->
 
 
@@ -85,7 +93,7 @@ Approved as reviewed, 2026-11-30 (note 98).
 
 > **Prerequisites:** This page assumes you know what `import`, `export` and `module;` do ([Modules](#modules-importing)), and what a project folder and its `pathogen.json` are ([Projects and Files](#projects-the-project-folder)).
 
-A workspace can hold several files: programs that draw, modules they import, and data files they read. It works like a project folder in the CLI or VS Code, with the same `import` paths and the same `pathogen.json`, so a workspace and a folder on your computer have the same shape.
+A workspace can hold several files: programs that draw, modules they import, data files they read, and font files for their text. It works like a project folder in the CLI or VS Code, with the same `import` paths and the same `pathogen.json`, so a workspace and a folder on your computer have the same shape.
 
 Three parts work together. The **tree** lists the files. The **editor** shows the file you open, in tabs. The **preview** shows one program; with several, the program chip beside its zoom controls chooses which. So you can edit a module while the preview keeps showing a program that uses it, redrawn as you type.
 
@@ -102,9 +110,9 @@ A new workspace holds one program, `main.pathogen`, and `pathogen.json`, a proje
 ## The file tree and tabs
 
 - **Files**, beside Console in the breadcrumb, shows or hides the tree. Folders come first, then files.
-- The tree shows each file's full name. Programs, modules and [data files](#workspace-files-data-files) have different icons.
+- The tree shows each file's full name. Programs, modules, [data files](#workspace-files-data-files) and [font files](#workspace-files-font-files) have different icons.
 - Each file and folder has its own menu: its ⋮ (shown when you hover the row), a right-click, or the menu key. The workspace's own menu is the ⋮ at the right end of the breadcrumb.
-- Click a file to open it in a tab. Tab labels leave out `.pathogen`; a data file's tab keeps its extension, as `gears.json`. When two open files share a name, each tab adds its folder: `gears · parts` and `gears · demos`.
+- Click a file to open it in a tab. Tab labels leave out `.pathogen`; a data file's or a font file's tab keeps its extension, as `gears.json`. When two open files share a name, each tab adds its folder: `gears · parts` and `gears · demos`.
 - A tab's **×** closes it, and so does a middle-click. You can close every tab. Opening the workspace again opens [the main](#workspace-files-the-main).
 - With no tab open, the editor offers to open the main, or you can click any file in the tree. In a workspace with no programs, it offers **New program** instead.
 - The book at the right end of the tabs shows or hides the docs.
@@ -133,6 +141,33 @@ A workspace can hold data files beside its programs: JSON files (`.json`, `.geoj
 - **Upload files…** and dragging onto the tree add data files as they add programs ([Uploading files](#workspace-files-uploading-files)).
 - **Format Document** is off while a data file is open: it formats Pathogen code.
 - **A data file can be up to 5 MB,** and a workspace up to 50 MB and 20 files, data files included. If an edit would take the file or the workspace past a limit, it isn't saved: the save status reads "Not saved", and the error panel at the bottom of the editor says why. Your edits stay in the editor ([Limits](#workspace-files-limits)).
+
+## Font files
+
+A workspace can hold font files: `.ttf`, `.otf`, `.woff` and `.woff2`. A program or a module loads one with [`@font`](#path-blocks-font-directive) and the file's path, as in the CLI, and its styles name the font by the file's name. Here a [text layer](#layers-textlayer) sets a title in it:
+
+```
+@font "./fonts/Raleway-Bold.ttf" 700;
+
+define ViewBox(0, 0, 240, 90);
+define TextLayer('title') #{ font-family: Raleway-Bold; font-weight: 700; font-size: 34; }
+
+layer('title').apply {
+  text(20, 57)`Gear Works`
+}
+```
+
+- **Add a font file** with **Upload files…** or **Upload folder…**, by dragging it onto the tree, or in a project folder or a `.zip` you make a workspace from ([Uploading files](#workspace-files-uploading-files), [A workspace from a project](#workspace-files-a-workspace-from-a-project)). There's no "new font file": a font file can only be added.
+- **A font file is checked as it comes in,** as the CLI checks one it loads, so a file the CLI would refuse is never added. A file that isn't a font, or a font that's damaged or cut short, is left out, and the message says why: `Raleway-Bold.ttf is damaged or incomplete: its tables run past the end of the file.`
+- **Your styles use the file's name,** not the font's own name: `Raleway-Bold.ttf` is `font-family: Raleway-Bold`, although the font's own name is Raleway. The weight after the path labels it, so write the file's real weight ([Font Loading by Environment](#path-blocks-font-loading-by-environment)). Writing the font's own name doesn't use your file: `font-family: Raleway` can show a font of that name from Google Fonts instead, which looks the same in the preview, so a `font-name` warning says which name to write ([Font Loading by Environment](#path-blocks-font-loading-by-environment)). Each font file is a family of its own: with `Raleway-Regular.ttf` and `Raleway-Bold.ttf`, a style picks one by its `font-family`, not by `font-weight`.
+- **An SVG doesn't carry the font.** In an SVG, text from a text layer asks for `Raleway-Bold` by name, and wherever no font of that name is installed, it shows in another font. That covers SVG export, Copy SVG, a snapshot's SVG and the drawing on a workspace's public page. For text that keeps its font everywhere, export a PNG or a PDF, or draw the text as paths ([Text to Path Conversion](#text-block-text-to-path-conversion)).
+- **Everywhere else, the text is set in the font:** the preview; PNG export, and PDF export, which turns the text into outlines ([Exporting](#exporting-exporting-your-work)); the workspace's thumbnail, a snapshot's card, and the cards on Explore and your Workspaces page.
+- **Opening a font file shows it,** read-only, where the editor would be: the name your styles use, the `@font` line to copy, the font's own name and weight, its size, how many characters it has, and a line of sample text set in it. A font file can't be edited.
+- **A font file is read the first time a program uses it,** then your browser keeps it. Opening a workspace doesn't wait for its fonts.
+- **Typing a path inside `@font "…"`** lists the workspace's font files, as completion lists files inside an `import`'s quotes.
+- **Renaming or moving a font file** updates the `@font` lines that name it. A rename also changes the name your styles use, so it updates the `font-family` names that say the old one, where a style writes it out, as `font-family: Raleway-Bold;` does. A name a program builds some other way, such as `font-family: ${family};`, is yours to change ([Renaming, moving and deleting](#workspace-files-renaming-moving-and-deleting)).
+- **A font file can be up to 20 MB,** and counts toward the workspace's 50 MB and 20 files ([Limits](#workspace-files-limits)).
+- **On a public page, font files stay with their owner.** **View source** lists each font file by name and size, without its contents. **Open as new workspace** leaves font files out and says which. In the copy, each program that loads one stops with an error at its `@font` line until you add your own copy of the font, at the same path ([Snapshots, copies and publishing](#workspace-files-snapshots-copies-and-publishing)).
 
 ## The main
 
@@ -210,15 +245,15 @@ The **+** in the Files header opens a menu: New program, New module, New data fi
 
 ## Uploading files
 
-- **Upload files…** opens your system's file picker for `.pathogen` and [data files](#workspace-files-data-files). **Upload folder…** brings in the folder you pick, with the folders inside it: picking `shapes` brings `shapes/round/dot.pathogen` in as `shapes/round/dot.pathogen`. Browsers can pick several files or one folder, but not both at once, so there are two items.
+- **Upload files…** opens your system's file picker for `.pathogen` files, [data files](#workspace-files-data-files) and [font files](#workspace-files-font-files). **Upload folder…** brings in the folder you pick, with the folders inside it: picking `shapes` brings `shapes/round/dot.pathogen` in as `shapes/round/dot.pathogen`. Browsers can pick several files or one folder, but not both at once, so there are two items.
 - You can also drag files and folders from your computer onto the tree: onto a folder to add them there, onto a file to add them to its folder, or onto empty space to add them at the top. The folder they'll go into lights up (the whole tree, for the top), and a label by the pointer counts what you're dragging, a folder as one item: `Drop 2 items to add to parts/`.
 - A dropped folder keeps its empty folders. Upload folder… keeps only the folders that hold files, because the browser hands over only files.
 - A folder that differs from one already there only in letter case joins it: uploading `Parts/` where `parts/` is adds its files to `parts/`. A file that differs only in case counts as a taken name.
-- **`.pathogen` files and data files** (`.json`, `.geojson`, `.topojson`, `.fold`, `.csv` and `.tsv`) can be added. Anything else is left out, and the message says why: `profile.txt: a workspace holds .pathogen files and data files (.json, .geojson, .topojson, .fold, .csv and .tsv).`
-  - Font files can't be added yet. Use a Google Fonts family instead, such as `@font "Raleway" 700;` (see [`@font`](#path-blocks-font-directive)). An `@font` with a file path, such as `@font "./fonts/Raleway-Bold.ttf";` in a project from the CLI or VS Code, gets a warning that suggests the family, as it does in a workspace today.
+- **`.pathogen` files, data files** (`.json`, `.geojson`, `.topojson`, `.fold`, `.csv` and `.tsv`) **and font files** (`.ttf`, `.otf`, `.woff` and `.woff2`) can be added. Anything else is left out, and the message says why: `profile.txt: a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .csv and .tsv) and font files (.ttf, .otf, .woff and .woff2).`
+  - A font collection (`.ttc`) gets the CLI's message instead: `Menlo.ttc is a font collection (.ttc), which isn't supported. Use a single .ttf or .otf file.`
   - A `pathogen.json` is left out: the playground writes its own.
 - **A project folder from the CLI or VS Code** can come in whole as a new workspace of its own, which keeps its program list and its `/` imports ([A workspace from a project](#workspace-files-a-workspace-from-a-project)). Uploaded into a workspace, it arrives as a folder with its own name. Its `./` and `../` imports still work, but imports that start with `/` now start at the top of the workspace. Its `pathogen.json` is left out, so its programs join the end of the program list; use **Set as main** for the one you want as the main. To keep `/` imports working in this workspace, drag what's inside the project folder onto empty space in the tree instead.
-- A `.pathogen` file over 1 MB, a data file over 5 MB, or a file that isn't UTF-8 text, is left out, and the message says why, under "Not added": `trips.json: 6.2 MB, more than the 5 MB a data file can be in a workspace.` A CSV or TSV file that isn't UTF-8 gets the advice an import gives, such as `In Excel, save it as "CSV UTF-8".` ([Errors](#data-import-errors)). An upload that would take the workspace's files past 50 MB in all adds nothing.
+- A `.pathogen` file over 1 MB, a data file over 5 MB, a font file over 20 MB, a `.pathogen` or data file that isn't UTF-8 text, or a font file the CLI couldn't load ([Font files](#workspace-files-font-files)), is left out, and the message says why, under "Not added": `trips.json: 6.2 MB, more than the 5 MB a data file can be in a workspace.` A CSV or TSV file that isn't UTF-8 gets the advice an import gives, such as `In Excel, save it as "CSV UTF-8".` ([Errors](#data-import-errors)). An upload that would take the workspace's files past 50 MB in all adds nothing.
 - Files and folders whose names start with a dot, such as `.DS_Store`, are left out without a mention.
 - An upload that would take the workspace past 20 files adds nothing ([Limits](#workspace-files-limits)). Replaced files don't count.
 - A file or folder name that breaks the [name rules](#workspace-files-adding-files-and-folders) is changed to fit them: each run of spaces or other characters they don't allow becomes one dash, and letters lose their accents. `my gear.pathogen` arrives as `my-gear.pathogen`, and `über.pathogen` as `uber.pathogen`. A name Windows keeps for itself gets `-1`: `con.pathogen` arrives as `con-1.pathogen`.
@@ -228,16 +263,16 @@ The **+** in the Files header opens a menu: New program, New module, New data fi
 
 ## Renaming, moving and deleting
 
-- **Rename…** is in each file's and each folder's menu. It changes the name only: not the folder it's in, and not the `.pathogen` or a data file's extension at the end.
+- **Rename…** is in each file's and each folder's menu. It changes the name only: not the folder it's in, and not the `.pathogen`, or a data file's or a font file's extension, at the end.
 - **Move to…**, in the same menus, moves a file or a folder to another folder or to the top of the workspace.
-- Before you confirm, **Rename…** and **Move to…** say what will change, such as `Updates the imports in 2 files` or `Moving it to demos/ updates the imports in main.pathogen.`
+- Before you confirm, **Rename…** and **Move to…** say what will change, such as `Updates the imports in 2 files`, `Moving it to demos/ updates the imports in main.pathogen.`, or for a font file, `Updates the @font lines and font-family names in 2 files`.
 - You can also drag a file or a folder within the tree: onto a folder to move it there, onto a file to move it to that file's folder, or onto empty space to move it to the top. The folder it'll go into lights up (the whole tree, for the top), and a label says what the move changes: `Move to demos/ · updates the imports in 2 files`.
 - Over the folder it's already in, nothing lights up and there's no label. Where it can't go, such as a folder that already has something of the same name, nothing lights up and the label says why. Esc cancels the drag.
-- Renaming or moving a file updates the `import` paths that name it in the workspace's other files, and its entry in `pathogen.json`.
-- Moving a file also updates its own `./` and `../` import paths, so they still reach the same files.
+- Renaming or moving a file updates the `import` paths that name it in the workspace's other files, and its entry in `pathogen.json`. Renaming or moving a font file updates the `@font` paths that name it, and renaming it updates the `font-family` names that say its old name ([Font files](#workspace-files-font-files)).
+- Moving a file also updates its own `./` and `../` paths, in its imports and its `@font` lines, so they still reach the same files.
 - Renaming or moving a folder moves everything in it, with the same updates.
-- After a rename or a move, a message names the files whose imports changed. Its **Undo** puts the names and the imports back together. The import paths a rename or a move changes aren't part of any file's own undo history, so undoing in a file never points an import back at a name that's gone.
-- **Delete…** asks before it deletes. A folder's Delete… deletes the folder and the files in it. The files that imported a deleted module or data file show an error at their `import` line until you change them.
+- After a rename or a move, a message names the files whose imports or `@font` lines changed. Its **Undo** puts the names and the imports back together. The import paths a rename or a move changes aren't part of any file's own undo history, so undoing in a file never points an import back at a name that's gone.
+- **Delete…** asks before it deletes. A folder's Delete… deletes the folder and the files in it. The files that imported a deleted module or data file show an error at their `import` line until you change them, and the files that loaded a deleted font file show one at their `@font` line.
 - **Duplicate** makes a copy beside the file, named with a number as Keep both does: `gears-2.pathogen`. A copy of a program goes at the end of the program list.
 
 ## On a phone or a tablet
@@ -275,19 +310,19 @@ Line 5: assertion failed: a gear needs at least 3 teeth
 - The errors, if there are any: each one's file and line, and each `called from` or `imported from` line. The first five come with the five lines on each side of where they happened, numbered as in the file.
 - Errors in other programs, one line each, as the program list words them. The first five come with the lines around where they failed.
 - The text of the program shown and of every file its imports reach. The file where the error happened comes first. Each file stops after 200 lines, and the files together after about 1,500, with "…N more lines" where one stops. A data file its imports reach comes with its size and its first 20 lines, unless the error is in it. Lines longer than 200 characters are cut, with "…" where they stop, so a data file written on one line doesn't fill the report.
-- Every other file, by name, but not its text: a program or a module with its number of lines, a data file with its size.
+- Every other file, by name, but not its text: a program or a module with its number of lines, a data file or a font file with its size.
 - The layers and the canvas settings. The warnings and the `log()` output, each with its file and line. A program that stops at an error has no log output, in the console or the report.
 - A short note for the assistant, which points it to these docs.
 
 ## Snapshots, copies and publishing
 
-Each of these carries every file, data files included, the folders and `pathogen.json`'s list:
+Each of these carries every file, data files and font files included, the folders and `pathogen.json`'s list. The exception is a public page, which doesn't hand out font files ([Font files](#workspace-files-font-files)):
 
 - **A snapshot** keeps every file as it was drawn, and which program drew it. On the snapshots page, its code opens on that program, beside the list of files ([The snapshots page](#snapshots-the-snapshots-page)).
 - **Start new workspace**, on a snapshot's page, makes a workspace of the snapshot's files. It opens on its main; if the snapshot drew another program, choose it with the chip.
 - **Copy Workspace**, in the workspace's menu, copies every file with your latest edits. **Duplicate**, on your Workspaces page, copies every file as last saved.
-- **Make public** checks the main, with the files it imports, before it submits the workspace. The reviewer sees every file. Once approved, the workspace's public page shows the main's drawing, and **View source** shows every file, opening on the main. An edit to any file waits for review before visitors see it ([Publishing](#publishing-editing-a-published-workspace)).
-- **Open as new workspace**, on someone else's public page, makes a workspace of every approved file. It opens on its main.
+- **Make public** checks the main, with the files it imports, before it submits the workspace. The reviewer sees every file. Once approved, the workspace's public page shows the main's drawing, and **View source** shows every file, opening on the main. It lists a font file by name and size, without its contents. The drawing is an SVG, so it names a text layer's font without carrying it ([Font files](#workspace-files-font-files)). An edit to any file waits for review before visitors see it ([Publishing](#publishing-editing-a-published-workspace)).
+- **Open as new workspace**, on someone else's public page, makes a workspace of every approved file except font files. It opens on its main, and a message names the font files it left out; the programs that load them stop at their `@font` line until you add your own copies.
 - **Download workspace**, in the workspace's menu, downloads every file as a project folder ([below](#workspace-files-downloading-a-workspace)).
 
 ## Downloading a workspace
@@ -303,6 +338,8 @@ Gear-studies/
     gears.json
   demos/
     train.pathogen
+  fonts/
+    Raleway-Bold.ttf
   parts/
     gears.pathogen
 ```
@@ -316,7 +353,7 @@ Gear-studies/
 
 A new workspace can start from a project folder from the CLI or VS Code, or from a `.zip`, such as one Download workspace made. On the **New Workspace** page (**+ New Workspace** on your Workspaces page), under **Or import a project**, click **Choose folder…** or **Choose .zip…**, or drop a folder or a `.zip` there. On a touch screen, only **Choose .zip…** is offered, with no drop area.
 
-Before you create the workspace, the page lists what will come in: each program, with the main marked, then each module, then each data file. The name is filled in from the folder or the `.zip`. **Create Workspace** makes the workspace, which opens on its main; **Choose another…** picks again.
+Before you create the workspace, the page lists what will come in: each program, with the main marked, then each module, then each data file, then each font file. The name is filled in from the folder or the `.zip`. **Create Workspace** makes the workspace, which opens on its main; **Choose another…** picks again.
 
 - **The program list comes from the project's `pathogen.json`:** the main and the order of the programs. Programs its `entryPoints` doesn't list join the end, in order of their paths. Imports that start with `/` still start at the project's top, which is now the workspace's.
 - **Without a `pathogen.json`,** the workspace writes one, and the page shows it before you create the workspace. `main.pathogen` is the main, and the other programs follow in order of their paths (`demos/train.pathogen` before `sketch.pathogen`); without a `main.pathogen`, the first program in that order is the main. Use **Set as main** afterwards to choose another. A workspace you download later includes this file, so the CLI, which needs one to compile a folder, compiles it.
@@ -328,9 +365,9 @@ Before you create the workspace, the page lists what will come in: each program,
 
   For broken JSON, the explanation is your browser's own, so its wording varies. Fix the file, then choose the folder or the `.zip` again.
 - **An `entryPoints` entry the workspace can't use,** naming a file the project doesn't have, a module, or a file left out, is taken out of the list, and the page says so. If it was the first, the next program in the list is the main. An empty `entryPoints` counts as none, and a path listed twice counts once. If no entry is left, the main is chosen as it is without a `pathogen.json`.
-- **What's left out** is what [an upload](#workspace-files-uploading-files) leaves out: anything but `.pathogen` and data files, a `.pathogen` file over 1 MB, a data file over 5 MB, a file that isn't UTF-8 text, and a `pathogen.json` below the project's top. The page lists each one and why, under "Not added". Names that start with a dot, such as `.git/` and `.DS_Store`, and the `__MACOSX` folder that macOS puts in a `.zip`, are left out without a mention.
-- **A file or folder name that breaks the [name rules](#workspace-files-adding-files-and-folders)** is changed to fit, and the page lists each change. Unlike an upload, the imports and `entryPoints` entries that name it change to match, so the project still draws and keeps its main. If two names would then be the same, or differ only in letter case (as `Gears.pathogen` and `gears.pathogen` from a Linux computer do), the second in order of their paths gets a number, as **Keep both** gives one: `gears-2.pathogen`, with its imports following.
-- **A project of more than 20 files,** `.pathogen` and data files together, or of more than 50 MB in all, not counting what's left out, adds nothing: a workspace holds 20 files and 50 MB ([Limits](#workspace-files-limits)). To bring part of it in, import a folder that holds less.
+- **What's left out** is what [an upload](#workspace-files-uploading-files) leaves out: anything but `.pathogen`, data and font files, a `.pathogen` file over 1 MB, a data file over 5 MB, a font file over 20 MB, a `.pathogen` or data file that isn't UTF-8 text, a font file the CLI couldn't load, and a `pathogen.json` below the project's top. The page lists each one and why, under "Not added". Names that start with a dot, such as `.git/` and `.DS_Store`, and the `__MACOSX` folder that macOS puts in a `.zip`, are left out without a mention.
+- **A file or folder name that breaks the [name rules](#workspace-files-adding-files-and-folders)** is changed to fit, and the page lists each change. Unlike an upload, the imports and `entryPoints` entries that name it change to match, and so do the `@font` lines and `font-family` names for a font file, so the project still draws and keeps its main. If two names would then be the same, or differ only in letter case (as `Gears.pathogen` and `gears.pathogen` from a Linux computer do), the second in order of their paths gets a number, as **Keep both** gives one: `gears-2.pathogen`, with its imports following.
+- **A project of more than 20 files,** `.pathogen`, data and font files together, or of more than 50 MB in all, not counting what's left out, adds nothing: a workspace holds 20 files and 50 MB ([Limits](#workspace-files-limits)). To bring part of it in, import a folder that holds less.
 - **Empty folders** come in from a `.zip` and from a dropped folder. **Choose folder…** brings only the folders that hold files, because the browser hands over only files.
 - A `.zip` can hold the project in one folder, as Download workspace makes it, or at its top.
 
@@ -340,8 +377,9 @@ Before you create the workspace, the page lists what will come in: each program,
 |---|---|
 | A `.pathogen` file | 1 MB |
 | A data file | 5 MB |
+| A font file | 20 MB |
 | All the workspace's files together | 50 MB |
-| Files in a workspace, data files included (`pathogen.json` doesn't count) | 20 |
+| Files in a workspace, data and font files included (`pathogen.json` doesn't count) | 20 |
 | Folders inside folders | 8 deep |
 | A file or folder name | 100 characters |
 | A path | 255 characters |
@@ -362,7 +400,7 @@ Not saved: the workspace's files would be 50.4 MB, more than the 50 MB a workspa
 
 The status and the message stay until the file saves. When it fits again, made smaller or with other files deleted to make room, it saves.
 
-An upload leaves out `.pathogen` files over 1 MB, data files over 5 MB, and files more than 8 folders deep or with a path over 255 characters. It adds nothing if it would take the workspace past 20 files or 50 MB, and a message headed "Nothing was added" says why:
+An upload leaves out `.pathogen` files over 1 MB, data files over 5 MB, font files over 20 MB, and files more than 8 folders deep or with a path over 255 characters. It adds nothing if it would take the workspace past 20 files or 50 MB, and a message headed "Nothing was added" says why:
 
 ```text
 Nothing was added

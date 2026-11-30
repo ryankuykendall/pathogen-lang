@@ -2,11 +2,11 @@
 
 Pathogen Studio exports any workspace from a single **Export** dialog — open it from the overflow menu (`⋮` → **Export**) or press **Ctrl/Cmd+Shift+E**. Three formats are available:
 
-- **SVG** — a self-contained vector file for the web, further editing, or re-import into design tools.
+- **SVG** — a vector file for the web, further editing, or re-import into design tools. It carries the legend's fonts but not your artwork's ([SVG export](#exporting-svg-export)).
 - **PNG** — a raster image at the resolution you choose, with optional transparency.
 - **PDF** — a print-ready document with real page sizes, margins, bleed and crop marks, and all text converted to vector outlines.
 
-Whatever you see in the dialog's live preview is exactly what downloads: the preview shows your artwork, the optional legend, and the branding line as they will appear in the file.
+The dialog's live preview shows your artwork, the optional legend, and the branding line as they will appear in the file. One exception: text from a text layer keeps its font in a PNG or a PDF, but an SVG only names the font ([SVG export](#exporting-svg-export)).
 
 In a workspace of several programs, Export takes the program the preview shows, and the dialog's title names it, such as **Export try-sizes**. To export another program, choose it with the chip beside the preview's zoom controls first ([The preview and the program list](#workspace-files-the-preview-and-the-program-list)). To download the workspace's code rather than a drawing, use **Download workspace** ([Downloading a workspace](#workspace-files-downloading-a-workspace)).
 
@@ -35,11 +35,11 @@ The line is shown in the live preview, so its placement is never a surprise.
 
 ## SVG export
 
-The SVG export is fully self-contained: fonts used by the legend and branding line are embedded directly in the file as data URIs, so the file renders identically offline, in any browser, with no font substitution. Use SVG when you want to keep the export editable, embed it in a web page, or re-import it into design tools.
+The fonts used by the legend and branding line are embedded directly in the file as data URIs, so they render identically offline, in any browser, with no font substitution. Your artwork's text is different: text from a text layer asks for its font by name, without carrying it, and wherever no font of that name is installed, it shows in another font. That's true of a Google Fonts family and of a [font file in the workspace](#workspace-files-font-files) alike. For text that keeps its font everywhere, export a PNG or a PDF, or draw the text as paths ([Text to Path Conversion](#text-block-text-to-path-conversion)): glyphs from `PathBlock.fromGlyph` and `TextBlock.toPathBlock()` look the same everywhere. Use SVG when you want to keep the export editable, embed it in a web page, or re-import it into design tools.
 
 ## PNG export
 
-The PNG export rasterizes exactly what the preview shows — artwork, legend, branding, and (if enabled) the grid — with fonts rendered from the same embedded data as the SVG export.
+The PNG export rasterizes exactly what the preview shows — artwork, legend, branding, and (if enabled) the grid. The fonts the preview sets your text in, from Google Fonts or from a [font file in the workspace](#workspace-files-font-files), are embedded before the image is drawn, so the PNG's text is set in them too, as the legend's is.
 
 - **Scale** — 1×, 2× (default), or 4× of the artwork's `ViewBox` units, or **Custom width** in pixels; height always follows the artwork's aspect ratio. A live summary line shows the computed pixel dimensions. Sizes are capped at 16,384 px per side.
 - **Transparent background** — omits the workspace background color, for compositing the artwork over other designs.
@@ -111,6 +111,6 @@ Paths, strokes, linear and radial gradients, patterns, clip paths, and all text 
 
 ### Known limitations
 
-- Text outlining fetches font glyph data from Google Fonts, using the Latin subset. Text in non-Latin scripts may be missing glyphs in the outlined output.
+- Text outlining fetches font glyph data from Google Fonts, using the Latin subset. Text in non-Latin scripts may be missing glyphs in the outlined output. A [font file in the workspace](#workspace-files-font-files) is outlined from the whole file you added, so all its characters are there.
 - Outlined text is no longer selectable or searchable in the PDF — a deliberate trade for guaranteed print fidelity.
 - Extremely complex artwork (for example, thousands of layers with filters) can exceed what your browser is able to rasterize at 300 DPI. The export verifies every raster and automatically retries — first in tiles at full resolution, then at stepped-down sizes — with live progress shown in the export dialog, which also reports the resolution actually achieved. If even the minimum fails, the export stops with an error rather than producing a blank image.

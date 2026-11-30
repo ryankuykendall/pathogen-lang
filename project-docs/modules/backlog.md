@@ -105,6 +105,17 @@ After the first release (phase 2 ships with 2e). Each entry comes from your answ
   - **edits made while a submission is pending.** Today they aren't reviewed until the next save after approval (docs/publishing.md). Revisit this when publishing points at a snapshot (note 58, "Step 7, done", your answer 2, 2026-11-17);
   - **what a never-approved Rejected or Flagged card opens.** Today its modal says "No approval record". You expect option 2 of note 58's question (keep what was rejected), with the rejected snapshot as that record (your answer 4, 2026-11-17).
 - **From:** your answer 2, 2026-11-14: "I am starting to feel like we should only allow publishing from a specific snapshot (or, when whe publish, we would simply create a snapshot as the reference for the state of the generated image and the code at that point in time.) Publishing should be an explicit action, and I would like to see this workflow changed. Let's add this as a post initial release follow-up."
+- **Then also:** "Publishing a workspace with a restricted font", below.
+
+### Publishing a workspace with a restricted font
+- **What:** a workspace whose font file's license doesn't allow it can't be published. Some licenses forbid showing the font on a public page, or anywhere outside the buyer's own work.
+- **Today (the font-files phase, notes 102 and 103):** a public page never hands out a font file: View source lists it by name and size, and Open as new workspace leaves it out. The drawing is the approved SVG, which names the font without carrying it, and the cards are images.
+- **Open:**
+  - how a license is known: a font names its license in its own name table (`Font.info(styles).license` and `licenseUrl`; Raleway's is `scripts.sil.org/OFL`), but many commercial fonts don't, or say it in words a program can't read;
+  - who decides: the owner declares it when making the workspace public, or the reviewer checks it, or both;
+  - what the restriction stops: publishing at all, or only showing the font (the drawing and the cards).
+- **Needs:** a design round, together with "Publish from a snapshot": a snapshot would be the record of which fonts were published.
+- **From:** note 103, question 4. Your answer (d), 2026-11-30: "based on the font license, we might have to disable the ability to publish certain workspaces if they contain a restricted font. We can add this requirement to the backlog for the time being, and perhaps integrate the restriction on our work to move publishing over to discrete snapshots."
 
 ### Snapshots of every program
 - **What:** a snapshot can keep the drawing of each program in the list, not only the one the preview shows.

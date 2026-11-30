@@ -1552,14 +1552,14 @@ Declare it at the top level: const x = "Family Name";
 
 The directive is declarative: the tool you're using loads every font before the program runs. A file path and a family name are found differently, and the tools differ in where they look.
 
-**A file path** (`"./fonts/Baumans-Regular.ttf"`) follows the [project path rules](#projects-writing-paths): `./` and `../` start at the file the directive is written in, `/` at the project folder; the path stays inside the project folder, uses forward slashes, and must match the letter case on disk. A font loaded from a file takes the file's name as its family — `./fonts/Baumans-Regular.ttf` is `font-family: Baumans-Regular` — and the weight after the path labels it (default 400), so write the file's real weight to make `font-weight` in your styles match: `@font "./fonts/Raleway-Bold.ttf" 700;`. `.ttf`, `.otf`, `.woff` and `.woff2` files all work.
+**A file path** (`"./fonts/Baumans-Regular.ttf"`) follows the [project path rules](#projects-writing-paths): `./` and `../` start at the file the directive is written in, `/` at the project folder; the path stays inside the project folder, uses forward slashes, and must match the letter case on disk. A font loaded from a file takes the file's name as its family — `./fonts/Baumans-Regular.ttf` is `font-family: Baumans-Regular` — and the weight after the path labels it (default 400), so write the file's real weight to make `font-weight` in your styles match: `@font "./fonts/Raleway-Bold.ttf" 700;`. `.ttf`, `.otf`, `.woff` and `.woff2` files all work. In the CLI and VS Code the file is in your project folder; in the playground it's a [font file in the workspace](#workspace-files-font-files), read whole, as you added it. In every editor, typing a path inside the quotes lists the font files in the project folder or the workspace.
 
 **A family name** (`"Raleway"`) is looked up in different places by each tool:
 
 | Tool | Where it looks |
 |------|----------------|
 | CLI and VS Code preview | Folders on your computer, then Google Fonts, in the four steps below |
-| Playground | Google Fonts. Google sends web browsers a large font as slices, each covering part of the Unicode chart (a Korean family like `"Nanum Gothic"` or `"Moirai One"` comes as about 100 of them); the playground loads the Latin slice up front and fetches others when the text you render needs them — no extra directives required. File paths don't work in the playground yet: they produce a warning that suggests a family instead. |
+| Playground | Google Fonts. Google sends web browsers a large font as slices, each covering part of the Unicode chart (a Korean family like `"Nanum Gothic"` or `"Moirai One"` comes as about 100 of them); the playground loads the Latin slice up front and fetches others when the text you render needs them — no extra directives required. |
 
 In the CLI and the VS Code preview, each step looks for the weight you asked for:
 
@@ -1589,21 +1589,24 @@ The weight names are Thin (100), ExtraLight (200), Light (300), Regular (400), M
 
 A file that isn't a complete font is passed over. Font collections (`.ttc`) can't be loaded at all, and macOS keeps many of its own fonts in them: `@font "Menlo";` says no font of that name is installed, although Menlo is. Some of those families, such as Helvetica and Avenir, are served by Google Fonts and download instead.
 
-Because the CLI and VS Code load the complete font while the playground loads slices, a family can have fewer characters in the playground — see [what the font file knows](#fonts-before-you-start-what-the-font-file-knows).
+Because the CLI and VS Code load the complete font while the playground loads slices for a family name, a family can have fewer characters in the playground — see [what the font file knows](#fonts-before-you-start-what-the-font-file-knows).
 
 **A family named only in a style block.** When a text layer's style names a curated family that no `@font` loads — `font-family: Raleway;` — the playground and the VS Code preview load it anyway so the live text shows in that face. Glyph calls are stricter: in the CLI and VS Code, `PathBlock.fromGlyph`, `TextBlock.toPathBlock()` and `Font.*` need an `@font` for the family. The playground loads such a family for them too, so a program that relies on that works only in the playground. Write the `@font`.
 
 Downloaded fonts are cached in `~/Library/Caches/pathogen-lang/fonts` on macOS, `$XDG_CACHE_HOME/pathogen-lang/fonts` (or `~/.cache/pathogen-lang/fonts`) on Linux, and `%LOCALAPPDATA%\pathogen-lang\fonts` on Windows; set `PATHOGEN_CACHE_DIR` to use another folder. When you're online, a cached font is checked for a newer release every 30 days. To never download, pass `--offline` to the CLI or set `PATHOGEN_OFFLINE=1`. VS Code has no switch of its own: it reads `PATHOGEN_OFFLINE` from your shell profile when it starts, even when opened from the Dock or a launcher, but a variable you `export` in one terminal only reaches a VS Code started from that terminal. Opening a program in VS Code is enough to download its fonts, since the editor's error checking loads them as well as the preview.
 
-**When a font can't be loaded**, compilation stops with an error at the `@font` line, in every tool. That covers a file that's missing or isn't a font, a family that is neither on your computer nor on Google Fonts, and a download that fails while no weight of the family is on your computer or in the cache. Three cases are warnings instead, and compilation continues:
+**When a font can't be loaded**, compilation stops with an error at the `@font` line, in every tool. That covers a file that's missing or isn't a font, a family that is neither on your computer nor on Google Fonts, and a download that fails while no weight of the family is on your computer or in the cache. Two cases are warnings instead, and compilation continues:
 
 | Case | Warning code |
 |------|--------------|
 | The family exists, but not at that weight — on Google Fonts, or on your computer when Google Fonts can't supply it: the nearest weight is used, and the warning says which | `font-weight` |
 | You turned downloads off, and the family isn't on your computer or in the cache: only the calls that need the font — `PathBlock.fromGlyph`, `TextBlock.toPathBlock()`, `Font.*` — fail | `font-load` |
-| In the playground, a file path | — |
 
 The codes work with [strict mode](#debug-strict-mode): `--strict=font-load` makes an offline miss stop the compile.
+
+**Naming a font file by the font's own name.** A font loaded from a file is named by the file's name, so after `@font "./fonts/Raleway-Bold.ttf" 700;` a style that says `font-family: Raleway` doesn't use the file. In every tool that's a `font-name` warning at the style's line, which says what to write: `font-family: Raleway names the font inside ./fonts/Raleway-Bold.ttf, which styles call Raleway-Bold. Write font-family: Raleway-Bold to use the file.` There's no warning when an `@font` also loads that family by name (`@font "Raleway";`), since then the name is the one you mean. `--strict=font-name` makes it an error.
+
+Each font file is a family of its own. Loading `Raleway-Regular.ttf` and `Raleway-Bold.ttf` gives two families, `Raleway-Regular` and `Raleway-Bold`, so a style picks the file by its `font-family`, and `font-weight` doesn't switch between them. With several such files, the warning names the one whose weight is nearest the style's.
 
 Generic families such as `serif`, `sans-serif` or `monospace` aren't fonts and can't be loaded: `@font "serif";` is an error that asks for a family name. The messages for file paths are listed in [Projects and Files](#projects-errors).
 
