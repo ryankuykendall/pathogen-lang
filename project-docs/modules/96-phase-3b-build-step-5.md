@@ -36,9 +36,9 @@ Note 91 asked for an API test where "a non-UTF-8 CSV is refused with the advice"
 
 The playground reads each file's bytes before it sends anything (`textOf`), and leaves a CSV that isn't UTF-8 out with the advice. The API keeps its plain refusal as a backstop, `400 The file isn't UTF-8 text.`, now pinned with Excel's own bytes.
 
-## Wording for your approval
+## Wording (approved 2026-11-30)
 
-The docs give the advice and say an upload gets it, but don't write out the joined line. As built, under "Not added":
+The docs give the advice and say an upload gets it, but don't write out the joined line. As built, under "Not added", and approved as is on 2026-11-30:
 
 - `cities.csv: isn't UTF-8 text, so it can't be a data file. In Excel, save it as "CSV UTF-8".`
 - `cities.tsv: isn't UTF-8 text, so it can't be a data file. In Excel, save it as "CSV UTF-8" and import the .csv file.`
