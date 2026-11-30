@@ -1,0 +1,65 @@
+{
+  "when": "2026-11-30T20:37:23.441Z",
+  "results": [
+    {
+      "check": "CLI: compiles the program with its module and nine data files, no warnings",
+      "ok": true
+    },
+    {
+      "check": "CLI: 0150 stays text (4 characters); declared columns are another value (4 rows); \"\" is one quote (14); a line break stays (9); 1,5 and 0,25 read as 1.5 and 0.25",
+      "ok": true
+    },
+    {
+      "check": "CLI: --print-logs prints the types read (each CSV without columns) and the column left out",
+      "ok": true
+    },
+    {
+      "check": "CLI: writes the SVG and its PNG",
+      "ok": true
+    },
+    {
+      "check": "CLI: a row with a cell too many names the file, its line, and the import that read it",
+      "ok": true
+    },
+    {
+      "check": "VS Code host: each data file goes to the page as text, as read from disk, one entry for each way it is read",
+      "ok": true
+    },
+    {
+      "check": "VS Code host: the CSV mistake, in the CLI's words",
+      "ok": true
+    },
+    {
+      "check": "VS Code page: draws what the CLI draws, path by path (within 1e-9)",
+      "ok": true
+    },
+    {
+      "check": "VS Code page: no CSP violations, no page errors",
+      "ok": true
+    },
+    {
+      "check": "playground: the owner's load leaves data/pad.csv deferred (past the answer's 2 MB of data)",
+      "ok": true
+    },
+    {
+      "check": "playground: draws what the CLI draws, path by path (within 1e-9)",
+      "ok": true
+    },
+    {
+      "check": "playground: no error panel",
+      "ok": true
+    },
+    {
+      "check": "playground: the console shows each of the CLI's log lines, at its line, in the same words",
+      "ok": true
+    },
+    {
+      "check": "playground: the CSV mistake in the error panel, in the CLI's words",
+      "ok": true
+    },
+    {
+      "check": "playground: no page errors",
+      "ok": true
+    }
+  ]
+}

@@ -590,8 +590,13 @@ try {
   if (forked) made.push(forked);
   const forkedFiles = forked ? await sameFiles(forked) : null;
   if (!forkedFiles?.ok) await page.screenshot({ path: join(WORK, 'open-as-new-failed.png') });
+  // Whether the owner's session cookie is still there (note 99: /me used to drop it on a database error).
+  const cookies = (await cdp.send('Network.getCookies', { urls: [PAGES_URL, DEV_API] })) as {
+    cookies: { name: string }[];
+  };
   check('Open as new workspace: the same files', !!forkedFiles?.ok, {
     named,
+    sessionCookie: cookies.cookies.some((c) => c.name === 'pathogen_session'),
     got: forkedFiles?.got ?? forked,
     page: await ev(page, `return location.pathname + ' | ' + (${VIEW}?.textContent ?? '').replace(/\\s+/g, ' ').slice(0, 300);`).catch(() => null),
   });
