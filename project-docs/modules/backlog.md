@@ -229,6 +229,16 @@ Existing issues outside the modules work, found while mapping phase 2 (`38-phase
 - **Needs:** only if it feels slow: a draw that checks a cancel flag between its steps, ending the thread only after a timeout.
 - **From:** the 2f code review, finding 7 (`reviews/phase-2f-code-review.md`), 2026-11-23.
 
+### Typing an import's hints reads its data file on the page
+- **What:** the editors' reads of a data file (hover, completion and the "has no column" underlines in the program that imports it) move to a worker, so the page never reads a data file. The worker would read the file and send back what the editors use: each column's or key's name and type, and the rows' shapes, never the values.
+- **Today (3b step 6, note 97):** the compile and the open data file's check read in workers. Two reads stay on the page, from step 3's editor data (`refreshOpenFileModules`):
+  - typing an import's hints, `with { … }`, re-reads the file with the hints as typed at each pause: 93–100 ms for a 5.1 MB CSV, so the editor hitches once a pause (the typing gate, `verify/verify-3b-step6-typing.ts`). A hint at its default reads nothing new;
+  - opening a program after its CSV changed reads it once, about 80 ms at 5 MB.
+
+  They're the known exceptions to note 91's approved "The main thread never parses a data file, so typing never stalls, whatever the size".
+- **Needs:** `src/language-services/data-shapes.ts` to take its shapes from the worker's answer; tests that hover, completion and the underlines give the same as now; the typing gate run again on the hints.
+- **From:** note 97, "For your decision", option 2. Your answer 4 on step 6, 2026-11-30: option 1, "leave it, and add it to the backlog".
+
 ## Storage
 
 After the first release. Both come from note 50 and were moved here on 2026-11-21 (note 65).

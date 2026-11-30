@@ -217,6 +217,15 @@ Options 1 and 3 keep a known exception to the amendment you approved, "The main 
 - **Playground, under 3b's CSV entry:** an open CSV file is checked with the hints of the imports that read it, in a worker; read two ways, a mark names the import whose hints find it. Copy Debug Info fences a CSV file as `csv`.
 - **Playground, Changed:** after an edit to a large data file, the check and the redraw wait about twice as long as the last one took (150 ms to a second), so they don't queue reads they'd throw away.
 
+## Your answers, 2026-11-30
+
+"1. a; 2. a; 3. b; 4. a;"
+
+1. **The wording (6b) is approved as built:** on hover, the message, then `imported from <file> line <n>` for each import whose hints find it; for a screen reader, the same in brackets after the message. Only when the file is read two ways or more.
+2. **The docs change to match the build.** Drafted as "A CSV file nothing imports is checked without hints.", then put through a content review (`reviews/phase-3b-step6-docs-review.md`), which put it in the page's own words: "A CSV file that no program or module imports is checked without hints, so it's read with commas between cells (tabs in a `.tsv` file)." The section's opening says "A program or a module imports one", as docs/modules.md does. Committed only once you've seen the review and approved it.
+3. **The no-worker fallback waits for step 9.** No fix goes out on its own; 6a's fix ships with 3b, and its CHANGELOG item is above.
+4. **Typing an import's hints stays as it is,** on the backlog: "Typing an import's hints reads its data file on the page" (`backlog.md`, Performance). The two reads on the page stay the known exceptions to "the main thread never parses a data file".
+
 ## Next
 
 Step 7, the playground's UI: the CSV kind and its sheet icon, the CSV highlighting (an open CSV is still highlighted as JSON) and the read-only viewer's language, the dialog's two entries starting empty, Format Document off, the console's log lines, the storybook's stale message. Its verify script also takes `verify-3a-step7.ts`'s dialog check, out of date since step 2.
