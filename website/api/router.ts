@@ -21,6 +21,7 @@ import {
   readSessionTokenFromRequest,
   getSessionUserId,
   lookupSessionUserId,
+  USER_LOOKUP_FAILED,
   UserLookupError,
 } from '../auth/session.js';
 import { findUserById } from '../auth/users.js';
@@ -356,7 +357,13 @@ async function requirePublishingFeature(request: Request, env: Env): Promise<Res
   if (!sessionUserId) {
     return publishingError('Publishing requires a signed-in account', 'publishing-not-available');
   }
-  const user = await findUserById(env.USERS_DB, sessionUserId);
+  let user: Awaited<ReturnType<typeof findUserById>>;
+  try {
+    user = await findUserById(env.USERS_DB, sessionUserId);
+  } catch {
+    // The account couldn't be read: try again (the code review of note 99's fix).
+    return errorResponse(USER_LOOKUP_FAILED, 503);
+  }
   if (!user) {
     return publishingError('Publishing requires a signed-in account', 'publishing-not-available');
   }

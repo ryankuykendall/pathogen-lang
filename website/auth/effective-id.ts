@@ -45,11 +45,13 @@ export async function getEffectiveUserId(
       const user = await findUserById(env.USERS_DB, headerId);
       if (user) return null;
     } catch (err) {
-      // No users table (local dev with no migrations applied): no account to
-      // impersonate either. Any other failure fails closed: the header could
-      // name a real user, whose id is public (rule 3), and trusting it while
-      // the check can't be made would let anyone act as them (note 99).
-      if (!isMissingTable(err)) throw new UserLookupError();
+      // No users table, in local dev with no migrations applied: no account
+      // to impersonate either. Never in production, where a missing table is
+      // a fault, and the KV still holds real users' workspaces. Any other
+      // failure fails closed: the header could name a real user, whose id is
+      // public (rule 3), and trusting it while the check can't be made would
+      // let anyone act as them (note 99).
+      if (env.PRODUCTION || !isMissingTable(err)) throw new UserLookupError();
     }
   }
   return headerId;

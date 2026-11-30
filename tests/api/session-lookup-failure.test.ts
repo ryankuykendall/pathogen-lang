@@ -140,6 +140,42 @@ describe('a session check the database fails answers 503 "try again", never as s
     );
   });
 
+  it('the publishing gate’s account read, after the session check worked: 503 too', async () => {
+    const db = new MemoryD1();
+    db.users.push({
+      id: 'u1',
+      email: 'u@x.test',
+      email_lower: 'u@x.test',
+      handle: 'u',
+      display_name: 'U',
+      created_at: 0,
+      verified_at: 0,
+    });
+    db.sessions.push({ token: 'tok', user_id: 'u1', created_at: 0, expires_at: Date.now() + 3_600_000 });
+    const real = db.prepare.bind(db);
+    let userReads = 0;
+    // The session checks work; the account's read (the gate's, the only one here) fails.
+    db.prepare = (query: string) => {
+      if (/from users where id/i.test(query)) {
+        userReads += 1;
+        return (failingDb() as unknown as MemoryD1).prepare(query);
+      }
+      return real(query);
+    };
+    const env = { ...makeEnv(), USERS_DB: db as unknown as Env['USERS_DB'] };
+    expect(
+      await call(env, '/workspace', { method: 'POST', cookie: 'tok', body: { name: 'A', code: '', isPublic: true } }),
+    ).toEqual(TRY_AGAIN);
+    expect(userReads).toBe(1);
+  });
+
+  it('claiming anonymous workspaces (requireSessionUserId): 503 too', async () => {
+    const env = { ...makeEnv(), USERS_DB: failingDb() };
+    expect(
+      await call(env, '/auth/claim', { method: 'POST', cookie: 'tok', body: { anonymousUserId: 'anon-x' } }),
+    ).toEqual(TRY_AGAIN);
+  });
+
   it('a stale cookie with no sessions table (local dev, no migrations) still goes on as anonymous', async () => {
     const env = makeEnv();
     const statement = {

@@ -149,6 +149,11 @@ describe('getEffectiveUserId', () => {
     expect(await getEffectiveUserId(withHeaderId('anon-z'), env)).toBe('anon-z');
   });
 
+  it('in production, a missing users table is a fault: the header is never trusted then', async () => {
+    const env = { ...makeEnv(), USERS_DB: failingDb('no such table: users'), PRODUCTION: '1' };
+    await expect(getEffectiveUserId(withHeaderId('real-user-id'), env)).rejects.toThrow(UserLookupError);
+  });
+
   it('returns null when an attacker pairs a stale token with a real user header', async () => {
     const env = makeEnv();
     (env.USERS_DB as MemoryD1).users.push({

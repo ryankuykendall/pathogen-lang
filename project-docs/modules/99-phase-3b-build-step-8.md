@@ -122,6 +122,18 @@ Tests:
 - `tests/auth/effective-id.test.ts`: a header the database fails to check throws; with no users table, the header is the anonymous id.
 - `tests/api/session-lookup-failure.test.ts`: an anonymous `POST /workspace` the database fails to check answers 503.
 
+### The code review of the two fixes
+
+Approve, nothing critical. Taken, in a third commit:
+- **In production, a missing users table is a fault,** never "no accounts": the header isn't trusted then, since the KV still holds real users' workspaces. "No such table" still means local dev only where `PRODUCTION` isn't set.
+- **The publishing gate's read of the account** answers 503 when it fails, as its session check does, instead of a raw 500.
+- **Tests:** claiming anonymous workspaces answers 503; the gate's failed account read answers 503; production with no users table refuses the header.
+
+Not taken:
+- **The admin checks** answer a failure as "not an admin" (403). They fail closed, as left above.
+- **A `Retry-After` header:** autosave retries on its own interval.
+- **`/me` rethrowing anything but `UserLookupError`:** its rule is never to answer 500.
+
 ## Next
 
 Step 9, the release:
