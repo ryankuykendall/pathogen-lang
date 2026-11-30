@@ -42,13 +42,13 @@ No code changed for step 9. The first run stopped at the playground: the dev API
 
 ## The CHANGELOG
 
-The draft is `tmp/phase3/changelog-3b-draft.md`. It covers every commit since the last entry (92e0c7b0, 2026-11-27): notes 87 to 100, steps 0 to 9, and the auth fixes. It names the four new built-in names. Its content review is `reviews/phase-3b-changelog-review.md`. It goes into CHANGELOG.md only with your approval, with the test count of the tree that's pushed.
+The draft is `tmp/phase3/changelog-3b-draft.md`. It covers every commit since the last entry (92e0c7b0, 2026-11-27): notes 87 to 100, steps 0 to 9, and the auth fixes. It names the four new built-in names. Its content review, two passes, is `reviews/phase-3b-changelog-review.md`: five must-fix findings, all taken, and the rest taken too. It goes into CHANGELOG.md only with your approval. The test count is step 9's tree's, 10,347 (`tmp/phase3/3b-step9-tree.log`).
 
 ## The push
 
 Note 91 says "API first", as 3a's push was (note 84). In 3b that can't be clean. `.csv` and `.tsv` join one list, `DATA_EXTENSIONS`, which the API and the playground both read. Every commit that teaches the API CSV also teaches the playground. And Pages deploys every push to main.
 
-What's unpushed (43 commits after step 9's) that redeploys the API: steps 0 to 5a (the API's watch list, the data extensions, the messages), and the three auth fixes.
+What's unpushed that redeploys the API: steps 0 to 5a (the API's watch list, the data extensions, the messages), and the three auth fixes.
 
 1. **Two pushes, API first** (as 3a):
    - `git push origin 2815c09b:main` sends steps 0 to 5a. The API learns CSV. The site deploys at the same commit, with CSV files but without steps 6 and 7: the editor checks a CSV as JSON, and it's highlighted as JSON, for the minutes until the second push.
