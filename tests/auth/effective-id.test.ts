@@ -7,10 +7,28 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { getEffectiveUserId } from '../../website/auth/effective-id';
-import { createSession, SESSION_COOKIE_NAME } from '../../website/auth/session';
-import type { AuthEnv } from '../../website/auth/types';
 import { MemoryD1, MemoryKV } from './helpers';
+import { getEffectiveUserId } from '../../website/auth/effective-id';
+import { createSession, SESSION_COOKIE_NAME, USER_LOOKUP_FAILED, UserLookupError } from '../../website/auth/session';
+
+import type { AuthEnv } from '../../website/auth/types';
+
+/** A D1 whose every query throws `message`. */
+function failingDb(message: string): MemoryD1 {
+  const statement = {
+    bind: () => statement,
+    first: async () => {
+      throw new Error(message);
+    },
+    all: async () => {
+      throw new Error(message);
+    },
+    run: async () => {
+      throw new Error(message);
+    },
+  };
+  return { prepare: () => statement, exec: async () => null } as unknown as MemoryD1;
+}
 
 function makeEnv(): AuthEnv {
   return {
@@ -94,6 +112,29 @@ describe('getEffectiveUserId', () => {
       env,
     );
     expect(id).toBe('anon-z');
+  });
+
+  // Phase 3b step 8 (note 99): a session cookie the database fails to check was
+  // taken for anonymous, so a signed-in person got "User ID required".
+  it('a session cookie the database fails to check throws UserLookupError (the router answers 503)', async () => {
+    const env = { ...makeEnv(), USERS_DB: failingDb('D1_ERROR: internal error') };
+    await expect(getEffectiveUserId(withCookieAndHeader('tok', 'anon-z'), env)).rejects.toThrow(UserLookupError);
+    await expect(getEffectiveUserId(withCookie('tok'), env)).rejects.toThrow(USER_LOOKUP_FAILED);
+  });
+
+  it('no sessions table (local dev with no migrations applied) is no session: the header path, as before', async () => {
+    const env = { ...makeEnv(), USERS_DB: failingDb('no such table: sessions') };
+    expect(await getEffectiveUserId(withCookieAndHeader('tok', 'anon-z'), env)).toBe('anon-z');
+  });
+
+  it('an expired session whose revoke fails is still no session', async () => {
+    const env = makeEnv();
+    const db = env.USERS_DB as MemoryD1;
+    db.sessions.push({ token: 'old', user_id: 'u1', created_at: 0, expires_at: 1 });
+    const real = db.prepare.bind(db);
+    db.prepare = (query: string) =>
+      /^delete/i.test(query.trim()) ? failingDb('D1_ERROR: busy').prepare(query) : real(query);
+    expect(await getEffectiveUserId(withCookieAndHeader('old', 'anon-z'), env)).toBe('anon-z');
   });
 
   it('returns null when an attacker pairs a stale token with a real user header', async () => {

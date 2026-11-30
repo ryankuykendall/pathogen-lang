@@ -9,7 +9,7 @@ import {
   buildClearSessionCookie,
   buildSetSessionCookie,
   createSession,
-  getSessionUserId,
+  lookupSessionUserId,
   readSessionTokenFromRequest,
   revokeSession,
   SESSION_COOKIE_NAME,
@@ -206,15 +206,18 @@ export async function handleMe(request: Request, env: AuthEnv): Promise<Response
   // /me is a status probe — clients call it on every page load to find out
   // whether they're signed in. A 500 here cascades into a noisy red error
   // for every visitor (signed-in or not) whenever D1 is degraded or, in
-  // local dev, has no migrations applied. Treat any D1 failure the same
-  // as "no valid session" so the client just renders the signed-out UI.
+  // local dev, has no migrations applied. So a check that fails answers "not
+  // signed in" for this page, and the client renders the signed-out UI.
+  //
+  // But only a session that's gone (no such session, expired, or no sessions
+  // table) drops the cookie. A check that failed keeps it: the session may be
+  // fine, and the next request asks again. Dropping it signed people out on a
+  // passing database error (phase 3b step 8, note 99).
   let userId: string | null;
   try {
-    userId = await getSessionUserId(env.USERS_DB, token);
+    userId = await lookupSessionUserId(env.USERS_DB, token);
   } catch {
-    return jsonResponse({ currentUser: null }, 200, {
-      'Set-Cookie': buildClearSessionCookie(env),
-    });
+    return jsonResponse({ currentUser: null }, 200);
   }
   if (!userId) {
     return jsonResponse({ currentUser: null }, 200, {
@@ -226,9 +229,7 @@ export async function handleMe(request: Request, env: AuthEnv): Promise<Response
   try {
     user = await findUserById(env.USERS_DB, userId);
   } catch {
-    return jsonResponse({ currentUser: null }, 200, {
-      'Set-Cookie': buildClearSessionCookie(env),
-    });
+    return jsonResponse({ currentUser: null }, 200);
   }
   if (!user) {
     return jsonResponse({ currentUser: null }, 200, {
@@ -293,11 +294,12 @@ export async function handlePublicProfile(_request: Request, env: AuthEnv, handl
 }
 
 // Helper used by other API handlers (e.g. the workspace endpoints) to enforce
-// session auth on writes. Returns the authenticated user id or null.
+// session auth on writes. Returns the authenticated user id or null; throws
+// UserLookupError when the database fails (the router answers 503).
 export async function requireSessionUserId(request: Request, env: AuthEnv): Promise<string | null> {
   const token = readSessionTokenFromRequest(request);
   if (!token) return null;
-  return getSessionUserId(env.USERS_DB, token);
+  return lookupSessionUserId(env.USERS_DB, token);
 }
 
 export { SESSION_COOKIE_NAME };

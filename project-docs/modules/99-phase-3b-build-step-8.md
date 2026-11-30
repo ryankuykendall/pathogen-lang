@@ -64,6 +64,48 @@ The cause is `getEffectiveUserId` (`website/auth/effective-id.ts:24-33`). When t
 
 A fix would answer 503 ("try again") when the session lookup fails for a request that carries a session cookie, instead of falling through. That touches the API's auth, which the API Worker deploys, so it waits for your word.
 
+### Corrected 2026-11-30: most likely, /me dropped the cookie
+
+The user: "Let's fix the auth bug then move onto step 9". Read again before fixing, the log puts the database's error inside `GET /me`, the check each page makes for who's signed in. The `POST /workspace` came after it, with a 401. `handleMe` (`website/auth/handlers.ts`) answered any failed lookup with "not signed in" and also cleared the session cookie. So the browser most likely dropped the owner's cookie, and the create went with no session at all. `getEffectiveUserId`'s fall-through (above) is real, but on its own it wouldn't have made this failure. The log fits a dropped cookie but doesn't prove it; the round trip, run again after the fix, records whether the cookie is still there if it fails.
+
+So a passing database error didn't just refuse one request: it signed the person out.
+
+### The fix: a failed session check is never taken for signed out
+
+The same flaw was in four places. Each is now fixed through one check, `lookupSessionUserId` (`website/auth/session.ts`):
+- **No session** (none for the token, expired, or no sessions table: local dev with no migrations applied) answers null, as before.
+- **A database failure** throws `UserLookupError`.
+- **An expired session whose revoke fails** is still no session.
+
+| Where | Before, on a database error | After |
+|---|---|---|
+| `GET /me` (`handleMe`) | "Not signed in", and the cookie cleared: signed out | "Not signed in" for this page, the cookie kept; only a session that's gone drops it |
+| `getEffectiveUserId` (every workspace route) | Taken for anonymous: `401 User ID required` | `503`, try again |
+| Snapshots (`snapshots.ts`) | `401 Sign in to save snapshots` | `503` |
+| The publishing gate (`requirePublishingFeature`) | `Publishing requires a signed-in account` | `503` |
+| `requireSessionUserId` (claiming anonymous workspaces) | A raw error, so a 500 | `503` |
+
+`handleApiRequest` answers `UserLookupError` with 503 for every route. In the two handlers whose catch-all would have made it a 500 (`getWorkspace`, `getWorkspaceFile`), and in the publishing gate, `lookupFailedResponse` answers it the same way. Autosave already retries a failed save after its interval, so a 503 is retried; meanwhile the save status shows the message.
+
+Left as they were, and why:
+- **The admin checks** (`isAdminRequest`, and the two places that record which admin acted): a failure denies admin access, or records the action as the admin token. That fails closed, or only changes a log.
+- **The server-rendered pages' header** (`getSsrUser` in `_worker.ts`): a failure draws the signed-out header for that page, and drops nothing.
+
+**Wording for your approval** (new; the 503's message, which the copy form and the save status show): `Couldn't check who you are just now. Try again in a moment.`
+
+Tests:
+- `tests/auth/me-handler.test.ts`: a failed session lookup, and a failed user lookup, keep the cookie; no sessions table still drops it.
+- `tests/auth/effective-id.test.ts`: a failed lookup throws `UserLookupError`; no sessions table still goes on as anonymous; an expired session whose revoke fails is no session.
+- `tests/api/session-lookup-failure.test.ts` (new), through the router, each answering 503 with the message:
+  - `POST /workspace`;
+  - `GET /workspace/:id` and a file by its hash (inside the catch-alls);
+  - a snapshot's save;
+  - submit-for-review;
+  - the publishing gate's own check;
+  - and a stale cookie with no sessions table still creates as anonymous.
+
+Checks: the changed API and auth files type-check under `--strict` with no errors, as before the change. The API Worker bundles (`wrangler deploy --dry-run`).
+
 ## Next
 
 Step 9, the release:

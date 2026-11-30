@@ -41,6 +41,57 @@ export async function getSessionUserId(db: D1Database, token: string): Promise<s
   return row.user_id;
 }
 
+/**
+ * What a request answers when its session can't be checked because the
+ * database failed (not because there's no session): try again, never "sign
+ * in" (phase 3b step 8, note 99).
+ */
+export const USER_LOOKUP_FAILED = "Couldn't check who you are just now. Try again in a moment.";
+
+/**
+ * A session check that couldn't be made: the database failed. Who sent the
+ * request can't be known, so it mustn't be taken for signed out. The API
+ * answers it with 503 and USER_LOOKUP_FAILED (router.ts handleApiRequest).
+ */
+export class UserLookupError extends Error {
+  constructor() {
+    super(USER_LOOKUP_FAILED);
+    this.name = 'UserLookupError';
+  }
+}
+
+/** A D1 error saying a table isn't there: local dev with no migrations applied, where no session or user exists. */
+export function isMissingTable(err: unknown): boolean {
+  return /no such table/i.test(err instanceof Error ? err.message : String(err));
+}
+
+/**
+ * The session's user id, or null when there's no session: none for this
+ * token, expired, or no sessions table (local dev with no migrations
+ * applied). Throws UserLookupError when the database fails, so a signed-in
+ * person is never taken for signed out. An expired session is revoked if it
+ * can be; a revoke that fails still answers null: the session is over.
+ */
+export async function lookupSessionUserId(db: D1Database, token: string): Promise<string | null> {
+  if (!token) return null;
+  let row: { user_id: string; expires_at: number } | null;
+  try {
+    row = await db
+      .prepare('SELECT user_id, expires_at FROM sessions WHERE token = ?')
+      .bind(token)
+      .first<{ user_id: string; expires_at: number }>();
+  } catch (err) {
+    if (isMissingTable(err)) return null;
+    throw new UserLookupError();
+  }
+  if (!row) return null;
+  if (row.expires_at <= Date.now()) {
+    await revokeSession(db, token).catch(() => undefined);
+    return null;
+  }
+  return row.user_id;
+}
+
 export async function revokeSession(db: D1Database, token: string): Promise<void> {
   if (!token) return;
   await db.prepare('DELETE FROM sessions WHERE token = ?').bind(token).run();

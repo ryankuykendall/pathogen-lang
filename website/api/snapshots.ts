@@ -25,7 +25,7 @@
 // router.ts, responses here are CORS-naked; the Worker entry point applies
 // the CORS policy.
 
-import { getSessionUserId, readSessionTokenFromRequest } from '../auth/session.js';
+import { lookupSessionUserId, readSessionTokenFromRequest } from '../auth/session.js';
 import type { Env, Workspace } from './types.js';
 import { errorResponse, generateNanoId, jsonResponse, slugify } from './utils.js';
 import { isJustMain, MAIN_FILE } from './workspace-files.js';
@@ -271,14 +271,15 @@ function parseFiniteOrNull(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
+/**
+ * The signed-in user, or null. Throws UserLookupError when the database
+ * fails, which the router answers with 503 "try again": taken for null, a
+ * signed-in person was told "Sign in to save snapshots" (note 99).
+ */
 async function sessionUserId(request: Request, env: Env): Promise<string | null> {
   const token = readSessionTokenFromRequest(request);
   if (!token || !env.USERS_DB) return null;
-  try {
-    return await getSessionUserId(env.USERS_DB, token);
-  } catch {
-    return null;
-  }
+  return lookupSessionUserId(env.USERS_DB, token);
 }
 
 function signInRequired(): Response {

@@ -11,8 +11,13 @@
 //      /u/:handle, public:workspaces, etc.) could mutate that user's
 //      workspaces.
 //   4. No header, no session -> null.
+//   5. A session cookie the database fails to check -> UserLookupError, which
+//      the router answers with 503 "try again". Taken for anonymous, a
+//      signed-in person was refused with "User ID required" (phase 3b
+//      step 8, note 99). With no sessions table (local dev with no
+//      migrations applied), there's no session: the header path, as before.
 
-import { getSessionUserId, readSessionTokenFromRequest } from './session.js';
+import { lookupSessionUserId, readSessionTokenFromRequest } from './session.js';
 import type { AuthEnv } from './types.js';
 import { findUserById } from './users.js';
 
@@ -22,14 +27,11 @@ export async function getEffectiveUserId(
 ): Promise<string | null> {
   const token = readSessionTokenFromRequest(request);
   if (token && env.USERS_DB) {
-    try {
-      const sessionUserId = await getSessionUserId(env.USERS_DB, token);
-      if (sessionUserId) return sessionUserId;
-    } catch {
-      // D1 query failed (commonly: local dev with no migrations applied).
-      // Fall through to the header path so an anonymous user with a stale
-      // session cookie can still use the playground.
-    }
+    // Null for no session (a stale cookie, or no sessions table): an anonymous
+    // user with a stale cookie still uses the playground by the header. Throws
+    // UserLookupError when the database fails.
+    const sessionUserId = await lookupSessionUserId(env.USERS_DB, token);
+    if (sessionUserId) return sessionUserId;
   }
   const headerId = request.headers.get('X-User-Id');
   if (!headerId) return null;

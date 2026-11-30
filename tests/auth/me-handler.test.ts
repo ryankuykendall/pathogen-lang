@@ -19,6 +19,25 @@ function makeEnv(overrides: Partial<AuthEnv> = {}): AuthEnv {
   } as AuthEnv;
 }
 
+/** A D1 whose every query throws `message`. */
+function failingDb(message: string): AuthEnv['USERS_DB'] {
+  const statement = {
+    bind() {
+      return statement;
+    },
+    async first() {
+      throw new Error(message);
+    },
+    async all() {
+      throw new Error(message);
+    },
+    async run() {
+      throw new Error(message);
+    },
+  };
+  return { prepare: () => statement, exec: async () => null };
+}
+
 function makeRequest(cookie?: string): Request {
   const headers: Record<string, string> = {};
   if (cookie) headers['Cookie'] = cookie;
@@ -71,6 +90,35 @@ describe('handleMe', () => {
     const res = await handleMe(makeRequest('pathogen_session=anything'), env);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ currentUser: null });
+  });
+
+  // Phase 3b step 8 (note 99): a passing database error signed people out,
+  // since the answer cleared the session cookie. It answers "not signed in"
+  // for this page and keeps the cookie; only a session that's gone drops it.
+  it('a session lookup the database fails: 200 + currentUser:null, and the cookie is kept', async () => {
+    const env = makeEnv({ USERS_DB: failingDb('D1_ERROR: internal error') });
+    const res = await handleMe(makeRequest('pathogen_session=tok-real'), env);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ currentUser: null });
+    expect(res.headers.get('Set-Cookie')).toBeNull();
+  });
+
+  it('a user lookup the database fails, after the session resolved: the cookie is kept too', async () => {
+    const db = new MemoryD1();
+    db.sessions.push({ token: 'tok-x', user_id: 'u1', created_at: Date.now(), expires_at: Date.now() + 3_600_000 });
+    const real = db.prepare.bind(db);
+    db.prepare = (query: string) =>
+      /from users/i.test(query) ? failingDb('D1_ERROR: internal error').prepare(query) : real(query);
+    const res = await handleMe(makeRequest('pathogen_session=tok-x'), makeEnv({ USERS_DB: db }));
+    expect(await res.json()).toEqual({ currentUser: null });
+    expect(res.headers.get('Set-Cookie')).toBeNull();
+  });
+
+  it('no sessions table (local dev with no migrations applied) is no session: the cookie is dropped, as before', async () => {
+    const env = makeEnv({ USERS_DB: failingDb('no such table: sessions') });
+    const res = await handleMe(makeRequest('pathogen_session=anything'), env);
+    expect(await res.json()).toEqual({ currentUser: null });
+    expect(res.headers.get('Set-Cookie')).toMatch(/Max-Age=0/);
   });
 
   it('returns 200 + currentUser:null when the session resolves but the user row is missing', async () => {

@@ -17,7 +17,12 @@ import {
 } from '../auth/handlers.js';
 import { getEffectiveUserId } from '../auth/effective-id.js';
 import { computeUserFeatures, isAdminUser } from '../auth/features.js';
-import { readSessionTokenFromRequest, getSessionUserId } from '../auth/session.js';
+import {
+  readSessionTokenFromRequest,
+  getSessionUserId,
+  lookupSessionUserId,
+  UserLookupError,
+} from '../auth/session.js';
 import { findUserById } from '../auth/users.js';
 import { UserFeature } from '../auth/types.js';
 import {
@@ -325,6 +330,15 @@ async function resolveAdminUserId(request: Request, env: Env): Promise<string> {
   }
 }
 
+/**
+ * The answer to a session check the database failed (UserLookupError): 503,
+ * try again. Null for any other error. For the catch-alls that would make it
+ * a 500; handleApiRequest answers it for everything else.
+ */
+function lookupFailedResponse(err: unknown): Response | null {
+  return err instanceof UserLookupError ? errorResponse(err.message, 503) : null;
+}
+
 async function requirePublishingFeature(request: Request, env: Env): Promise<Response | null> {
   const token = readSessionTokenFromRequest(request);
   if (!token || !env.USERS_DB) {
@@ -332,9 +346,12 @@ async function requirePublishingFeature(request: Request, env: Env): Promise<Res
   }
   let sessionUserId: string | null = null;
   try {
-    sessionUserId = await getSessionUserId(env.USERS_DB, token);
-  } catch {
-    sessionUserId = null;
+    sessionUserId = await lookupSessionUserId(env.USERS_DB, token);
+  } catch (err) {
+    // The database failed: try again, never "requires a signed-in account" (note 99).
+    const failed = lookupFailedResponse(err);
+    if (failed) return failed;
+    throw err;
   }
   if (!sessionUserId) {
     return publishingError('Publishing requires a signed-in account', 'publishing-not-available');
@@ -608,7 +625,7 @@ export const apiHandlers: Record<string, (request: Request, env: Env, ...args: s
         snapshotCount,
       });
     } catch (err) {
-      return errorResponse('Failed to load workspace: ' + (err as Error).message, 500);
+      return lookupFailedResponse(err) ?? errorResponse('Failed to load workspace: ' + (err as Error).message, 500);
     }
   },
 
@@ -981,7 +998,7 @@ export const apiHandlers: Record<string, (request: Request, env: Env, ...args: s
       if (!object) return errorResponse('File not found', 404);
       return new Response(object.body, { headers });
     } catch (err) {
-      return errorResponse('Failed to read file: ' + (err as Error).message, 500);
+      return lookupFailedResponse(err) ?? errorResponse('Failed to read file: ' + (err as Error).message, 500);
     }
   },
 
@@ -2352,7 +2369,23 @@ export const apiHandlers: Record<string, (request: Request, env: Env, ...args: s
 // Dispatcher. The caller (Worker entry point) is responsible for OPTIONS
 // preflight handling and applying the appropriate CORS policy to the
 // returned Response.
+/**
+ * Every API request. A session check the database failed (UserLookupError,
+ * from getEffectiveUserId or a snapshot's session check) answers 503 "try
+ * again", never "User ID required" or "Sign in": a signed-in person isn't
+ * taken for signed out (phase 3b step 8, note 99).
+ */
 export async function handleApiRequest(request: Request, env: Env, apiPath: string): Promise<Response> {
+  try {
+    return await routeApiRequest(request, env, apiPath);
+  } catch (err) {
+    const failed = lookupFailedResponse(err);
+    if (failed) return failed;
+    throw err;
+  }
+}
+
+async function routeApiRequest(request: Request, env: Env, apiPath: string): Promise<Response> {
   const url = new URL(request.url);
   const method = request.method;
 
