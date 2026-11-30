@@ -85,21 +85,19 @@ interface PickerItem {
   /** The line under it. */
   detail: string;
 }
+// The names are in the page's own font (the content review: setting each in its face
+// would read every font file, up to 20 MB, just to open the list). `face` stays empty.
 const AT_FONT_ITEMS: PickerItem[] = [
-  {
-    label: 'Inconsolata-Regular.ttf',
-    face: 'Inconsolata-Regular',
-    detail: './fonts/Inconsolata-Regular.ttf · weight 400',
-  },
-  { label: 'Raleway-Bold.ttf', face: 'Raleway-Bold', detail: './fonts/Raleway-Bold.ttf · weight 700' },
+  { label: 'Inconsolata-Regular.ttf', face: '', detail: './fonts/Inconsolata-Regular.ttf · weight 400' },
+  { label: 'Raleway-Bold.ttf', face: '', detail: './fonts/Raleway-Bold.ttf · weight 700' },
 ];
 const TEXT_LAYER_ITEMS: PickerItem[] = [
   {
     label: 'Inconsolata-Regular',
-    face: 'Inconsolata-Regular',
-    detail: 'fonts/Inconsolata-Regular.ttf · adds its @font line',
+    face: '',
+    detail: './fonts/Inconsolata-Regular.ttf · adds its @font line',
   },
-  { label: 'Raleway-Bold', face: 'Raleway-Bold', detail: 'fonts/Raleway-Bold.ttf · weight 700' },
+  { label: 'Raleway-Bold', face: '', detail: './fonts/Raleway-Bold.ttf · weight 700' },
 ];
 
 const FIND = `window.__find = (sel) => { const walk = (r) => { const hit = r.querySelector(sel); if (hit) return hit; for (const el of r.querySelectorAll('*')) { const inner = el.shadowRoot ? walk(el.shadowRoot) : null; if (inner) return inner; } return null; }; return walk(document); };`;
@@ -147,11 +145,17 @@ window.__mock = {
     input.focus();
     return 'ok';
   },
-  // The proposal: "In this workspace" above the Google families, each name set in its own face.
-  addWorkspaceSection(items, fontIcon) {
+  // The proposal: "In this workspace" above the families by name.
+  addWorkspaceSection(items, fontIcon, dropGenerics) {
     const pane = __find('code-editor-pane');
     const dropdown = pane._editor.dom.querySelector('.cm-textlayer-editor .cm-textlayer-font-dropdown');
     if (!dropdown) return 'no list';
+    // Beside @font, a generic family is an error (docs/path-blocks.md), so that picker leaves them out.
+    if (dropGenerics) {
+      for (const el of [...dropdown.querySelectorAll('.cm-textlayer-font-item')]) {
+        if (/^(sans-serif|serif|monospace|cursive|fantasy|system-ui)$/.test(el.textContent.trim())) el.remove();
+      }
+    }
     dropdown.style.display = '';
     // A path and its detail need more room than a family's name: the list is wider.
     dropdown.style.width = '300px';
@@ -169,19 +173,19 @@ window.__mock = {
     dropdown.insertBefore(head('In this workspace'), first);
     for (const it of items) {
       const item = document.createElement('div');
-      item.className = 'cm-textlayer-font-item';
+      item.className = 'cm-textlayer-font-item mock-ws';
       item.style.display = 'grid';
       item.style.gridTemplateColumns = '16px minmax(0, 1fr)';
       item.style.columnGap = '8px';
       item.style.alignItems = 'center';
       item.innerHTML =
         '<span style="width:16px;height:16px;color:var(--text-secondary)">' + fontIcon + '</span>' +
-        '<span><span style="font-family:\\'' + it.face + '\\';font-size:14px">' + it.label + '</span><br>' +
+        '<span><span style="' + (it.face ? 'font-family:\\'' + it.face + '\\';' : '') + 'font-size:14px">' + it.label + '</span><br>' +
         '<span style="font: 11px var(--font-sans, system-ui); color: var(--text-secondary)">' + it.detail + '</span></span>';
       dropdown.insertBefore(item, first);
     }
-    // Not "Google Fonts": the list starts with the generic families (sans-serif, serif, …).
-    dropdown.insertBefore(head('By family name'), first);
+    // Not "Google Fonts": a text layer's list starts with the generic families (sans-serif, serif, …).
+    dropdown.insertBefore(head('By family name'), dropdown.querySelector('.cm-textlayer-font-item:not(.mock-ws)'));
     const items2 = dropdown.querySelectorAll('.cm-textlayer-font-item');
     items2.forEach((el, i) => el.classList.toggle('is-active', i === items.length - 1));
     dropdown.scrollTop = 0;
@@ -280,10 +284,12 @@ async function picker(page: Page, text: string, button: number, items: PickerIte
     input.dispatchEvent(new Event('input', { bubbles: true }));
   });
   await wait(300);
+  // The @font picker (the first button) leaves the generic families out.
   const added = await page.evaluate(
-    (its: PickerItem[], svg: string) => (window as any).__mock.addWorkspaceSection(its, svg),
+    (its: PickerItem[], svg: string, drop: boolean) => (window as any).__mock.addWorkspaceSection(its, svg, drop),
     items,
     FONT_ICON,
+    button === 0,
   );
   if (added !== 'ok') throw new Error(`the section wasn't added: ${added}`);
   await page.evaluate((f: TreeFile[]) => (window as any).__mock.patchTree(f), WITH_FONTS);

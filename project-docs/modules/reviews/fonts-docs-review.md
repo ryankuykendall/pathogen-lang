@@ -34,6 +34,19 @@ After the first review, the drafts took on the recommended answers to note 103's
 | 7 | Two subjects in one sentence (the Make public line) | nit | Split |
 | 8 | Which line gets the warning | nit | "at the style's line" |
 
+## The pickers' line
+
+The bullet "The font pickers, …" (note 104, from the user's question on note 103's answer 1), with mockups v2.
+
+| # | Finding | Severity | Done |
+|---|---|---|---|
+| 1 | "each name set in its own font" means reading every font file, up to 20 MB, to open the list | should-fix | Dropped: the names are in the page's font, in the bullet and the mockups |
+| 2 | "adds the file's `@font` line to the file when it has none" is ambiguous; say where it goes, and write `font-weight` to match | should-fix | "When no line loads the font yet, it also adds `@font "./fonts/Raleway-Bold.ttf" 700;` to the program, after its imports"; the picker writes `font-weight` too |
+| 3 | Which weight, and which form of path | should-fix | "the weight the font file gives itself"; the path "from the file the line is in (`../fonts/…` from a folder)" |
+| 4 | The `@font` picker offers generic families, which are errors after `@font` | should-fix (older) | Note 104, decision 11: that picker stops offering them; the mockup shows it |
+| 5 | The paths written two ways | nit | `./fonts/…` in both mockups |
+| 6 | The text layer's popup has a large grey area and a stray box | nit | Today's popup, unchanged; said in the gallery's caption |
+
 ## Found, not changed
 
 - **docs/security.md says the static blog renders compiled SVG "inside a sandboxed iframe"**, but `website/blog-static/` pages have no iframe or CSP. The claim predates this draft. Recorded in note 103.
