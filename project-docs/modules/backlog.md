@@ -238,6 +238,17 @@ Existing issues outside the modules work, found while mapping phase 2 (`38-phase
   They're the known exceptions to note 91's approved "The main thread never parses a data file, so typing never stalls, whatever the size".
 - **Needs:** `src/language-services/data-shapes.ts` to take its shapes from the worker's answer; tests that hover, completion and the underlines give the same as now; the typing gate run again on the hints.
 - **From:** note 97, "For your decision", option 2. Your answer 4 on step 6, 2026-11-30: option 1, "leave it, and add it to the backlog".
+- **3b's step 9 measured it again:** 95–110 ms a pause (note 98).
+
+### Pauses of about 60 ms while typing in a large data file
+- **What:** find what makes the one or two tasks of about 60 ms while typing in a 5 MB CSV, and cut them.
+- **Today (3b, notes 97 and 98):** the typing gate (`verify/verify-3b-step6-typing.ts`) sees 1 or 2 long tasks of 56–63 ms across 30 keystrokes in a 5.1 MB CSV. A small CSV typed the same way sees 0 or 1, of 51–54 ms. They're under the gate's 100 ms, and they aren't CodeMirror's drawing: opening, re-colouring and scrolling the same file costs no long task (`verify-3b-step7-recolour.ts`). Not traced.
+- **The likely suspects, our own code:**
+  - on every keystroke, the editor builds the whole document as one 5 MB string twice (`_updateExtension` in `code-editor-pane.ts`: once for the store's `code`, once for the `code-change` event);
+  - the workspace hands that text on to the autosave;
+  - after the pause, the compile's request copies it to its worker.
+- **Needs:** a performance trace of the typing gate to name the task. Then cut the copies it shows: build the text once a keystroke, or not at all for a data file, whose text the store and the compile could read from the editor when they need it.
+- **From:** the user's question on 2026-11-30 ("Does CodeMirror allow us to virtualize the rendering of large files…?", note 98, "Large files in the editor"), then "let's add these to the backlog".
 
 ## Storage
 
