@@ -77,8 +77,15 @@ The first would add a sentence to "How cells are read": *"When they come from a 
 
 ## Known gaps, each with its step
 
-- **Step 3, the editors:** `src/language-services/data-shapes.ts` looks a data file up by its path, so a CSV read with hints gets no member completion or shapes yet. It should look the import up by `dataKeys`, by the file it's in and where its statement starts.
+- **Step 3, the editors:**
+  - `src/language-services/data-shapes.ts` looks a data file up by its path, so a CSV read with hints gets no member completion or shapes yet. It should look the import up by `dataKeys`, by the file it's in and where its statement starts.
+  - The playground's language-service graph (`graphKey` in `playground/services/workspace-modules.ts`) is keyed by the open file's import paths alone. So an edit to an import's hints keeps the old graph, and a line typed above the imports moves every statement away from its `dataKeys` entry. The key needs each import's hints. The lookup by place needs the fallback below, or the place written into the key.
 - **Step 4, VS Code:** `packages/vscode-pathogen/src/preview-modules.ts` builds each data entry by path, without its key, format and hints, and the message has no `dataKeys`. So the VS Code preview reads a CSV with hints as if it had none, or not at all. The fix: send `{ path, key, format, hints, where, text, name, importedFrom }` by key, add `dataKeys`, and rebuild the `.vsix`.
+  - Until then, the fixture project's own preview fails: `test-fixtures/modules/main.pathogen` reads `sizes.csv` with `sizesFormat` (semicolons, a comment line), which the preview reads with commas. A hand check of the VS Code preview before step 4 shouldn't take that for a new bug.
+
+**Main isn't pushable until step 9.** The local commits include the approved CSV docs, which the VS Code preview and the playground editor don't match yet. An unrelated fix goes out as a push of its own commit (`git push origin <sha>:main`), as 644cd0d2 did.
+
+**An import its statement's place doesn't find** (follow-up commit after 2c). A graph built from an earlier text of the file, such as one a keystroke old, has its imports starting elsewhere. 2a+b's strict lookup would have made every such import "not loaded", JSON included, where 3a bound JSON by path. Now a file the compile reads one way binds as before, which covers every JSON file. Only a file read two ways with other hints is "not loaded" rather than guessed. The compile paths checked pair the graph with the text it was built from: the playground worker, the CLI, and the language server's check. The test resolves on one text and compiles it with a line added above the imports.
 - **Steps 6 and 7, the playground:** until then the editor treats a CSV like JSON in `_markJsonMistake`, its viewer's language and the debug fence.
 - **Left alone:**
   - `skip` larger than the file gives an empty table. The docs don't promise an error, and a file that's all notes is one too.

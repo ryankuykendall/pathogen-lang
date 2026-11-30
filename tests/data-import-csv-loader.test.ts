@@ -15,6 +15,7 @@ import { describe, expect, it } from 'vitest';
 import { filesUsed } from '../playground/services/workspace-modules';
 import { compile, resolveModules } from '../src';
 import { formatModuleLoadError, graphForMessage, graphFromMessage } from '../src/host/load-modules';
+import { moduleNotLoadedError } from '../src/module-messages';
 import { editorModulePaths } from '../src/node';
 import { parse } from '../src/parser';
 
@@ -301,6 +302,30 @@ describe('a mistake in the file', () => {
         "Error: data/parts.csv line 2, col 6: 12.5 in count isn't a whole number. For a column with decimals, declare it as a Number in formats.partsFormat's columns, in formats.pathogen.\n  imported from main.pathogen line 2",
       ],
     ]);
+  });
+});
+
+describe('a graph built from an earlier text of the file, where each import started elsewhere', () => {
+  // A surface can hold a graph a keystroke old (the playground's language
+  // services key theirs by the import paths alone). A file read one way, as
+  // every JSON file is, still binds; one read two ways isn't guessed at.
+  const files = { '/data/gears.json': '[{ "teeth": 12 }]', '/data/parts.csv': PARTS };
+  const shifted = (main: string): string => `\n// a line typed above the imports\n${main}`;
+
+  it('a JSON file, and a CSV file read one way, still bind', async () => {
+    const main =
+      'import gears from "./data/gears.json";\nimport parts from "./data/parts.csv" with { delimiter: ";", decimal: "," };\nlog(gears[0].teeth, parts[0].price);';
+    const { graph } = await load(main, files);
+    expect(logsOf(compile(shifted(main), { modules: graph }))).toEqual(logsOf(compile(main, { modules: graph })));
+    expect(logsOf(compile(main, { modules: graph }))).toEqual(['12 0.25']);
+  });
+
+  it('a CSV file read two ways is "not loaded" rather than the other reading', async () => {
+    const main =
+      'import parts from "./data/parts.csv" with { delimiter: ";", decimal: "," };\nimport raw from "./data/parts.csv" with { delimiter: ";" };\nlog(parts[0].price, raw[0].price);';
+    const { graph } = await load(main, files);
+    expect(logsOf(compile(main, { modules: graph }))).toEqual(['0.25 0,25']);
+    expect(() => compile(shifted(main), { modules: graph })).toThrow(moduleNotLoadedError('./data/parts.csv'));
   });
 });
 

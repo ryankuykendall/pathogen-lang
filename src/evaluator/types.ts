@@ -1334,10 +1334,18 @@ export interface EvaluationState {
   dataImports?: Map<string, Value>;
   /**
    * Which data key each data import reads: by the file it's written in, then
-   * by where its statement starts (ModuleGraph.dataKeys). Without an entry,
-   * an import's key is its path.
+   * by where its statement starts (ModuleGraph.dataKeys). Without the map (a
+   * graph made before 3b), an import's key is its path.
    */
   dataKeys?: ReadonlyMap<string, ReadonlyMap<number, string>>;
+  /**
+   * Each data file's key when the compile reads it one way, by path; null
+   * when it reads it two or more ways (other hints). An import whose
+   * statement `dataKeys` doesn't find (a graph built from an earlier text of
+   * the file, where the import started elsewhere) still finds a file read one
+   * way, as every JSON file is.
+   */
+  dataOnlyKey?: ReadonlyMap<string, string | null>;
   /** Ids across files (docs/modules.md "Ids from other files"). Shared like `modules`; absent without files. */
   moduleDefs?: ModuleDefs;
   /**

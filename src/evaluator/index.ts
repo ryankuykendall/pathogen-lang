@@ -3183,6 +3183,7 @@ function sharedProgramState(parent: EvaluationState | undefined) {
     modules: parent?.modules,
     dataImports: parent?.dataImports,
     dataKeys: parent?.dataKeys,
+    dataOnlyKey: parent?.dataOnlyKey,
     // A def made in a block is still a def of the file whose code made it.
     moduleDefs: parent?.moduleDefs,
   } satisfies Partial<EvaluationState> & Record<Exclude<keyof EvaluationState, BlockLocalField>, unknown>;
@@ -11563,17 +11564,14 @@ function evaluateStatementToAccum(stmt: Statement, scope: Scope, accum: PathStor
       if (stmt.defaultImport) {
         // Its hints make it a reading of its own (docs/data-import.md "Hints"):
         // the loader says which, by this file and where the statement starts.
-        // With the loader's keys, an import it didn't record isn't loaded: never
-        // fall back to the path, which could be another reading of the file.
-        // Without them (a graph made before 3b), an import's key is its path.
+        // Where the statement isn't found (a graph built from an earlier text
+        // of the file), a file read only one way is still that reading; one
+        // read two ways isn't guessed at. Without the loader's keys (a graph
+        // made before 3b), an import's key is its path.
         const allKeys = scope.evalState?.dataKeys;
-        const key = allKeys
-          ? from && stmt.loc
-            ? allKeys.get(from.path)?.get(stmt.loc.offset)
-            : undefined
-          : resolved.ok
-            ? resolved.path
-            : undefined;
+        const placed = allKeys && from && stmt.loc ? allKeys.get(from.path)?.get(stmt.loc.offset) : undefined;
+        const onlyKey = resolved.ok ? (scope.evalState?.dataOnlyKey?.get(resolved.path) ?? undefined) : undefined;
+        const key = allKeys ? (placed ?? onlyKey) : resolved.ok ? resolved.path : undefined;
         const value = key !== undefined ? scope.evalState?.dataImports?.get(key) : undefined;
         if (value === undefined) {
           throw new Error(formatError(moduleNotLoadedError(stmt.source), stmt.loc?.line, stmt.loc?.column));
@@ -12588,13 +12586,16 @@ function loadModules(graph: ModuleGraph, main: EvaluationState, fixed: FixedValu
   if (graph.data && graph.data.size > 0) {
     dataImports = new Map();
     const names = new Map<string, string>();
+    const onlyKey = new Map<string, string | null>();
     for (const [key, file] of graph.data) {
       markData(file.value, file.path);
       dataImports.set(key, file.value);
       if (!names.has(file.path)) names.set(file.path, file.name);
+      onlyKey.set(file.path, onlyKey.has(file.path) ? null : key);
     }
     main.dataImports = dataImports;
     main.dataKeys = graph.dataKeys;
+    main.dataOnlyKey = onlyKey;
     dataNames = names;
   }
   // The loader's log lines (a CSV import's types, its columns left out), first:
@@ -12622,6 +12623,7 @@ function loadModules(graph: ModuleGraph, main: EvaluationState, fixed: FixedValu
     state.modules = records;
     state.dataImports = dataImports;
     state.dataKeys = graph.dataKeys;
+    state.dataOnlyKey = main.dataOnlyKey;
     state.moduleDefs = main.moduleDefs;
     const scope = createScope();
     scope.evalState = state;
