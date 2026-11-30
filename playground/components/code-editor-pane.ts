@@ -8,6 +8,8 @@ import {
   runRename,
   type ErrorHighlightHandle,
 } from '../utils/cm-language-services.js';
+import { checkDataFile, dataCheckWait, dataMistakeMarks } from '../services/data-check.js';
+import type { DataCheckOutcome } from '../services/data-check.js';
 import { PROJECT_FILE } from '../services/workspace-edits.js';
 import { isDataFile } from '../services/workspace-files.js';
 import { changedLinesExtension, editedLines, spanChange } from '../utils/cm-changed-lines.js';
@@ -110,8 +112,6 @@ const READ_ONLY_NOTE =
 /** What the tip at the cursor says when you type in it. */
 const READ_ONLY_TIP = 'Read-only. Set as main changes this list';
 const READ_ONLY_HINT_MS = 2000;
-// A data file's JSON is read again this long after typing pauses, as a compile waits (a 5 MB file takes about 50 ms).
-const DATA_LINT_MS = 150;
 // A data file with a line longer than LONG_DATA_LINE is shown plain: no highlighting, no wrapping (_dataExtensions).
 
 interface CmTransaction {
@@ -261,9 +261,9 @@ export class CodeEditorPane extends HTMLElement {
   }
 
   /**
-   * Whether the file shown is a data file (phase 3a): JSON, edited as text,
-   * with none of Pathogen's language services. Its marks are its own JSON
-   * mistake's (_dataLint), never a compile's.
+   * Whether the file shown is a data file (phase 3a): JSON or CSV, edited as
+   * text, with none of Pathogen's language services. Its marks are its own
+   * check's (_dataLint), never a compile's.
    */
   get isData(): boolean {
     return this._activePath !== null && isDataFile(this._activePath);
@@ -521,7 +521,7 @@ export class CodeEditorPane extends HTMLElement {
   private _newState(text: string, path: string): CmEditorState {
     let extensions: unknown[];
     if (path === PROJECT_FILE) extensions = this._readOnlyExtensions();
-    else if (isDataFile(path)) extensions = this._dataExtensions(text);
+    else if (isDataFile(path)) extensions = this._dataExtensions(text, path);
     else extensions = this._buildExtensions();
     return this._cmModules!.state.EditorState.create({ doc: text, extensions }) as CmEditorState;
   }
@@ -531,15 +531,15 @@ export class CodeEditorPane extends HTMLElement {
    * JSON, highlighted and editable, with its own undo history and the update
    * listener, so an edit reaches the store, autosave and the programs that
    * read it. None of Pathogen's language services, keys or pickers: its
-   * completions, hover, rename and Format Document are Pathogen's. Its JSON
-   * mistake is marked as you type, with the message its import would give
+   * completions, hover, rename and Format Document are Pathogen's. Its
+   * mistakes are marked as you type, with the message its import would give
    * (_dataLint).
    *
    * A file written on long lines (minified JSON, up to 5 MB on one line) is
    * shown without highlighting or wrapping: CodeMirror highlights and lays
    * out a line whole, so each keystroke would go through all of it.
    */
-  private _dataExtensions(text: string): unknown[] {
+  private _dataExtensions(text: string, path: string): unknown[] {
     const { view, commands, language, autocomplete } = this._cmModules!;
     const plain = longestLine(text) > LONG_DATA_LINE;
     return [
@@ -568,49 +568,83 @@ export class CodeEditorPane extends HTMLElement {
       ...(this._changedLines?.extension ?? []),
       this._updateExtension(),
       this._blurExtension(),
-      this._dataLint(),
+      this._dataLint(path),
       ...(plain ? [] : [view.EditorView.lineWrapping]),
     ];
   }
 
   /**
-   * A data file's JSON mistake, marked with the message its import would give
-   * (the engine's own reader): when the file shows, and after each pause in
-   * typing. A compile's marks pass a data file by (highlightErrors), so these
-   * stay until the JSON reads.
+   * A data file's mistakes, marked with the message its import would give:
+   * when the file shows, and after each pause in typing. The file is read in
+   * the data checker's worker, once for each way the workspace's imports read
+   * it (services/data-check.ts), so the page never reads it. One check is out
+   * at a time, and the pause after an edit follows how long the last one took
+   * (dataCheckWait), so a large file never queues reads behind each other. A
+   * compile's marks pass a data file by (highlightErrors), so these stay until
+   * the file reads.
    */
-  private _dataLint(): unknown {
+  private _dataLint(path: string): unknown {
     const { view } = this._cmModules!;
     return view.ViewPlugin.define((editor: CmEditorView) => {
       let timer: ReturnType<typeof setTimeout> | null = null;
+      // setState destroys a state's plugins: a check for a file no longer shown is dropped.
+      let shown = true;
+      // A check asked for while one is out runs when that one comes back.
+      let checking = false;
+      let again = false;
+      let lastCheckMs = 0;
+      const run = (): void => {
+        timer = null;
+        if (checking) {
+          again = true;
+          return;
+        }
+        checking = true;
+        again = false;
+        const doc = editor.state.doc;
+        const started = performance.now();
+        checkDataFile(path, doc.toString())
+          .then((outcome) => {
+            // Every check sets the pace, its answer used or not.
+            lastCheckMs = performance.now() - started;
+            // An answer for an older text is dropped: the newer one is checked next.
+            if (!outcome || !shown || editor.state.doc !== doc) return;
+            this._markDataMistakes(editor, outcome);
+          })
+          .catch((err: unknown) => {
+            if ((err as Error | null)?.name !== 'CompileCancelled') {
+              console.warn('[data-check] the file was not checked:', err);
+            }
+          })
+          .finally(() => {
+            checking = false;
+            if (again && shown && timer === null) run();
+          });
+      };
       const schedule = (delay: number): void => {
         if (timer) clearTimeout(timer);
-        timer = setTimeout(() => {
-          timer = null;
-          this._markJsonMistake(editor);
-        }, delay);
+        timer = setTimeout(run, delay);
       };
       schedule(0);
       return {
         update: (update: CmViewUpdate) => {
-          if (update.docChanged) schedule(DATA_LINT_MS);
+          if (update.docChanged) schedule(dataCheckWait(lastCheckMs));
         },
         destroy: () => {
+          shown = false;
           if (timer) clearTimeout(timer);
         },
       };
     });
   }
 
-  // (setState destroys a state's plugins, so a timer from a file no longer shown never fires.)
-  private _markJsonMistake(editor: CmEditorView): void {
-    const readJson = window.PathogenLang?.readJson;
-    if (!this._errorHighlight || typeof readJson !== 'function') return;
-    const read = readJson(editor.state.doc.toString());
-    if (read.ok) this._errorHighlight.clearError(editor);
-    else this._errorHighlight.setErrors(editor, [{ line: read.line, column: read.column, message: read.message }]);
+  private _markDataMistakes(editor: CmEditorView, outcome: DataCheckOutcome): void {
+    if (!this._errorHighlight) return;
+    const { positions, status } = dataMistakeMarks(outcome.mistakes, outcome.ways);
+    if (positions.length === 0) this._errorHighlight.clearError(editor);
+    else this._errorHighlight.setErrors(editor, positions);
     // The same words for a screen reader, which can't reach the mark's hover text.
-    this._setDataStatus(read.ok ? '' : `Line ${read.line}: ${read.message}`);
+    this._setDataStatus(status);
   }
 
   private _setDataStatus(text: string): void {
@@ -946,7 +980,7 @@ export class CodeEditorPane extends HTMLElement {
 
   // Marks need a file: with none open there's nothing to mark (a file shown
   // later gets its marks from workspace-view). A data file's marks are its own
-  // JSON mistake's (_dataLint): a compile's marks and clears pass it by.
+  // check's (_dataLint): a compile's marks and clears pass it by.
   highlightError(line: number, column: number): void {
     if (this._activePath === null || this.isData) return;
     this._pendingError = { line, column };

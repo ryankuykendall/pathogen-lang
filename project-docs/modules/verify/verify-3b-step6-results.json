@@ -1,0 +1,57 @@
+{
+  "date": "2026-11-30T16:19:07.080Z",
+  "results": [
+    {
+      "check": "the dev API creates a workspace with CSV files",
+      "ok": true
+    },
+    {
+      "check": "the main draws a circle per row of data/cities.csv",
+      "ok": true
+    },
+    {
+      "check": "prices.csv: one mark, from other.pathogen’s plain import, naming it; the format’s reading finds none",
+      "ok": true
+    },
+    {
+      "check": "the screen reader hears the same, with the import named",
+      "ok": true
+    },
+    {
+      "check": "orphan.csv (no import): checked without hints, the delimiter advice, no import named",
+      "ok": true
+    },
+    {
+      "check": "cities.csv, as imported: no mark",
+      "ok": true
+    },
+    {
+      "check": "editing cities.csv redraws the main with the new radius",
+      "ok": true
+    },
+    {
+      "check": "the row with a cell too many is marked at its line, with the import’s words alone (one reading)",
+      "ok": true
+    },
+    {
+      "check": "the panel shows it under data/cities.csv at line 3, imported from main.pathogen line 1",
+      "ok": true
+    },
+    {
+      "check": "the tree dots data/cities.csv",
+      "ok": true
+    },
+    {
+      "check": "fixed: the panel closes, the mark and the dot go",
+      "ok": true
+    },
+    {
+      "check": "the compile and the check ran in workers the page started",
+      "ok": true
+    },
+    {
+      "check": "no page errors",
+      "ok": true
+    }
+  ]
+}

@@ -35,6 +35,9 @@ type Lib = Window['PathogenLang'];
 type CompileResponse = Awaited<ReturnType<Lib['answerCompileRequest']>>;
 /** A walk's recorded answers (src/host/recorded-host.ts), posted with the compile: the worker reads the imports again from them. */
 type RecordedImports = NonNullable<NonNullable<Parameters<Lib['answerCompileRequest']>[0]['options']>['imports']>;
+/** The editor's check of a data file (src/data-check.ts). */
+type DataCheckRequest = Parameters<Lib['answerDataCheck']>[0];
+export type DataCheckResult = Extract<ReturnType<Lib['answerDataCheck']>, { success: true }>['result'];
 
 /**
  * Rejection value for a request that was cancelled before the worker
@@ -438,6 +441,32 @@ export class CompilerWorkerClient {
   }
 
   /**
+   * Check a data file in this client's worker (src/data-check.ts): its text
+   * read once for each way the workspace's imports read it. Never cancelled
+   * or stale-checked here: the editor drops an answer for a text it no longer
+   * shows. With no worker, it runs on this thread, as the worker's code.
+   */
+  async checkData(request: Omit<DataCheckRequest, 'id' | 'type'>): Promise<DataCheckResult> {
+    const w = this.initWorker();
+    if (!w) {
+      // No worker (a page that can't start one): the page reads the file, as its compile does then.
+      const lib = window.PathogenLang as unknown as Lib;
+      const response = lib.answerDataCheck({ ...request, id: 0, type: 'checkData' });
+      if (!response.success) throw new Error(response.error);
+      return response.result;
+    }
+    const id = ++this.requestId;
+    return new Promise((resolve, reject) => {
+      this.pendingRequests.set(id, {
+        resolve: (result) => resolve(result as DataCheckResult),
+        reject,
+        compilationId: 0,
+      });
+      w.postMessage({ ...request, id, type: 'checkData' });
+    });
+  }
+
+  /**
    * Check if the worker is available
    * @returns Whether a worker is available
    */
@@ -467,6 +496,14 @@ export const editorCompiler = new CompilerWorkerClient({ label: 'editor' });
  * compile, so only a workspace with two programs or more has one.
  */
 export const programsCompiler = new CompilerWorkerClient({ label: 'programs' });
+
+/**
+ * The editor's check of an open data file (phase 3b step 6b), on a worker of
+ * its own: a compile cancelled by a keystroke never takes a check with it,
+ * and reading a large file never waits behind a compile. It starts with the
+ * first data file opened.
+ */
+export const dataChecker = new CompilerWorkerClient({ label: 'data' });
 
 /** @see CompilerWorkerClient.compile — on the shared instance. */
 export async function compile(

@@ -78,10 +78,74 @@ Two older tests changed with the new shape: `playground-workspace-files.test.ts`
   - the fallback guards a page served with an older library, as the editor's graph does;
   - this note's lines on typing hints, and on the order of work.
 
+## 6b: the editor's check, in a worker, with each import's hints
+
+| | Before | After |
+|---|---|---|
+| Where an open data file is checked | On the page (`_markJsonMistake`, the JSON reader), after each pause | In a worker of its own, the data checker (`dataChecker`); the page never reads the file |
+| A CSV file | Read as JSON: every CSV showed a JSON mistake (step 2's known gap) | Read as CSV |
+| How it's read | One way, JSON | Once for each way the workspace's imports read it, as each import's compile would: its hints, or its format's from a module. No import: its format's defaults (docs/workspace-files.md "Data files") |
+| Imports whose hints have a mistake | — | A CSV or TSV file isn't read: the mistake shows at the import, and the hints are what say how to read the file. A JSON file reads one way whatever its imports say, so it's still checked |
+| A mistake found by one reading of two | — | Its mark names the imports whose hints find it, in the error panel's words (wording below) |
+| The wait after an edit | 150 ms | Twice the last check's time, from asking to the answer, at least 150 ms and at most a second (`dataCheckWait`; note 91) |
+| An answer for a text no longer shown | (none: the check was synchronous) | Dropped; the newer text is checked next |
+| Typing while a check is out | — | One check at a time: the next goes out when that one comes back, with the text then shown |
+
+How:
+- **How the imports read the file** (`dataFileReadings`, `src/host/data-readings.ts`): each Pathogen file that imports it is walked as its own compile walks it, without reading a data file (6a's walk), so a format comes from the module that file imports it from. Readings with the same hints are one, listing every import; the first import's format name stays, as in a compile. Worked out on the page, and kept until a Pathogen file, a path or a folder changes (`services/data-check.ts`): typing in the data file doesn't change them.
+- **The reads** (`answerDataCheck`, `src/data-check.ts`) run in the data checker's worker. A mistake that two readings find is listed once, with both imports. The answer says how long the reads took, for the wait.
+- **Its own worker,** so a compile cancelled by a keystroke never takes a check with it, and a check never waits behind a compile. It starts with the first data file opened. In a page that can't start a worker, the check runs on the page, as the compile does then: the one case where the page reads a data file.
+- **One check at a time.** A pause that ends while a check is out waits for it, then checks the text then shown. Every check sets the pace, its answer used or dropped, so typing faster than a large file reads still spaces the reads out.
+- **A check that fails answers why** (`answerDataCheck` never throws), so the editor hears back; a check stopped with its worker is quiet.
+- An import counts whether it's in a program or a module. The docs say "A CSV file no program imports is checked without hints": a module's import of it counts too, since that's how the file is read when a program uses the module.
+
+### Wording for your approval
+
+The docs say the underline "names the import whose hints it's for" but don't write it out. As built, it uses the error panel's own words for an import, `imported from <file> line <n>`, only when the file is read two ways or more. For `prices.csv`, read with `semis` by `main.pathogen` and without hints by `other.pathogen`:
+
+- **On hover over the mark** (the message, then one line for each import whose hints find it):
+  ```
+  2 cells, but the header has 1. The header is one column, part;price: if the file is separated by semicolons, import it with { delimiter: ";", decimal: "," }.
+  imported from other.pathogen line 1
+  ```
+- **For a screen reader** (the status line under the editor): `Line 2: 2 cells, but the header has 1. … import it with { delimiter: ";", decimal: "," }. (imported from other.pathogen line 1)`. With several imports: `(imported from main.pathogen line 1, parts/kit.pathogen line 2)`. Several mistakes are each a sentence, ending in a full stop, so a screen reader pauses between them.
+
+Read one way, a mark is the message alone, as a JSON mistake's was.
+
+### Tests (6b)
+
+- `tests/playground-data-check.test.ts` (new):
+  - the readings: no import; one, with its file and line; the same hints in two files as one reading, other hints as another; a format's hints with its name and module; hints with a mistake (written out, or a format that isn't imported) read nothing; an import whose path differs in letter case isn't this file's;
+  - the check: no import reads with the defaults, so semicolons get the delimiter advice; the semicolon hints find nothing; of two readings, the mistake names only its own import, in the compile's words (compared with `resolveModules`' error for the same workspace); one mistake two readings find, listed once with both; hints with a mistake read nothing; JSON as before;
+  - the marks and the screen reader's line, one reading and two, and two mistakes at one place in one mark;
+  - the wait: 150, 150, 200, 600, 998 and 1000 ms after reads of 0, 40, 100, 300, 499 and 800 ms;
+  - the readings are worked out once while the CSV is typed in, and again when the program's import changes;
+  - the data checker posts to its own worker and hears back.
+- `tests/playground-editor-data-file.test.ts`: the JSON mark now follows the checker's answer; an answer for a text no longer shown is dropped (it fails with that check taken out); with a worker slower than the typing, one check is out at a time, and a dropped answer's 400 ms sets the next wait to 800 ms (it fails, 150 ms, with the old order).
+- Added after the code review: a JSON file imported only with hints is still checked; one file importing the same CSV twice with the same hints in another order is one reading; a check that fails answers why.
+
+### Checks (6b)
+
+- `project-docs/modules/verify/verify-3b-step6.ts` (new) on the dev playground, with the real compile worker and data checker, 13/13: the main draws a circle per CSV row; `prices.csv` has one mark, naming `other.pathogen`'s plain import, and the format's reading finds none; the screen reader's line names it too; `orphan.csv`, imported by nothing, is checked without hints; an edit to `cities.csv` redraws; a row with a cell too many is marked at its line (no import named: one reading), shown in the panel under `data/cities.csv` with `imported from main.pathogen line 1`, and dotted in the tree; fixed, all three go; the page started the workers; no page errors.
+- `verify-3a-step7.ts` again: the JSON marks pass in both themes (32 checks). Its two failures are the new-file dialog's list, which the script expects to hold four extensions: it has six since CSV and TSV came in step 2. The script is out of date, not the dialog; step 7 checks the dialog again.
+- The full suite; this commit's tree alone; `npm run build`; the typecheck (the three known errors); lint on the changed lines.
+- A code review. Taken:
+  - **critical:** the wait followed only answers that were used, so typing faster than a large file reads never slowed the checks; now every check sets it;
+  - checks could queue behind each other in the worker: now one is out at a time;
+  - a check that threw in the worker had no answer;
+  - a JSON file imported only with hints wasn't checked;
+  - the screen reader's line runs mistakes together without a stop;
+  - tests for each, and for one file importing the same CSV twice.
+
+  Left, with the reason:
+  - **A CSV whose imports all have hint mistakes isn't checked.** Read with the defaults instead, a file with semicolons would show rows with too many cells while you're still typing its `delimiter`: the import's own mistake says what's wrong.
+  - **Readings with the same hints share the first import's format name,** which a mistake's advice may name. A compile does the same, so the check gives the compile's words.
+
 ## For the CHANGELOG (step 9)
 
 - **Playground, Fixed:** in a page that can't start the compile worker, a program that imports a data file failed with `the file was not loaded`. (3a shipped this.)
 - **Playground, Changed:** typing in a large data file no longer stalls the editor: the compile reads it in the worker, once, where it read it on the page too. A failure's place is found in the worker too.
+- **Playground, under 3b's CSV entry:** an open CSV file is checked with the hints of the imports that read it, in a worker; read two ways, a mark names the import whose hints find it.
 
 ## For your decision
 

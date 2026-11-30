@@ -96,6 +96,12 @@ export { recordingHost, replayHost } from './host/recorded-host';
 export type { RecordedAnswer, RecordedAnswers, RecordedImports } from './host/recorded-host';
 export { answerCompileRequest } from './compile-request';
 export type { CompileRequestOptions, FontBuffer, WorkerRequest, WorkerResponse } from './compile-request';
+// The editor's check of an open data file (phase 3b step 6b): how the imports
+// read it, worked out on the page; the reads, in the worker.
+export { dataFileReadings } from './host/data-readings';
+export type { DataFileReading, DataFileReadings } from './host/data-readings';
+export { answerDataCheck } from './data-check';
+export type { DataCheckRequest, DataCheckResponse, DataCheckResult, DataMistake } from './data-check';
 // Data imports (docs/data-import.md): the data extensions, and the JSON reader
 // a graph sent as text (the VS Code preview's webview) reads its data with.
 export { DEFAULT_MAX_DATA_BYTES } from './host/load-modules';

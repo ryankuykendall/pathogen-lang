@@ -163,7 +163,8 @@ describe('a data file in the editor', () => {
     expect(calls).toEqual([]);
   });
 
-  it('marks its JSON mistake with the message its import would give, as it shows and after typing pauses', () => {
+  // The check answers from the data checker (no worker here: on this thread), so the marks follow its answer.
+  it('marks its JSON mistake with the message its import would give, as it shows and after typing pauses', async () => {
     vi.useFakeTimers();
     const pane = makePane();
     const { calls, handle } = recordingHighlight();
@@ -174,6 +175,7 @@ describe('a data file in the editor', () => {
     pane._editor = editor;
     const plugin = plugins[0](editor);
     vi.advanceTimersByTime(0);
+    await vi.waitFor(() => expect(calls).toHaveLength(1));
     expect(calls).toEqual([['set', [{ line: 3, column: 3, message: 'expected , or ] after an array item' }]]]);
     // The same words for a screen reader.
     const status = pane.shadowRoot!.querySelector('.data-status')!;
@@ -182,13 +184,109 @@ describe('a data file in the editor', () => {
       'Line 3: expected , or ] after an array item',
     ]);
 
+    // A small file's last read took no time: the next check waits 150 ms, today's pace.
     doc = '[{ "x": 1 }]';
     plugin.update?.({ docChanged: true });
     vi.advanceTimersByTime(149);
+    await Promise.resolve();
     expect(calls).toHaveLength(1);
     vi.advanceTimersByTime(1);
+    await vi.waitFor(() => expect(calls).toHaveLength(2));
     expect(calls[1]).toEqual(['clear']);
     expect(status.textContent).toBe('');
+  });
+
+  it('an answer for a text no longer shown is dropped: the newer text is checked after its own pause', async () => {
+    vi.useFakeTimers();
+    const pane = makePane();
+    const { calls, handle } = recordingHighlight();
+    pane._errorHighlight = handle;
+    pane._newState('{}', 'data/gears.json');
+    const editor = { state: { doc: { toString: () => '[' } as object } };
+    const plugin = plugins[0](editor);
+    vi.advanceTimersByTime(0);
+    // Typed before the answer came: a new document.
+    editor.state.doc = { toString: () => '[1]' };
+    plugin.update?.({ docChanged: true });
+    vi.advanceTimersByTime(150);
+    // Only the newer text's answer marks anything: the first, a mistake, never shows.
+    await vi.waitFor(() => expect(calls).toEqual([['clear']]));
+  });
+
+  describe('with a worker slower than the typing (code review, note 97)', () => {
+    /** The data checker's worker: it answers, with the real check, only when told. */
+    class SlowWorker {
+      static last: SlowWorker | null = null;
+
+      onmessage: ((event: { data: unknown }) => void) | null = null;
+
+      onerror: ((event: unknown) => void) | null = null;
+
+      posted: unknown[] = [];
+
+      constructor() {
+        SlowWorker.last = this;
+      }
+
+      postMessage(message: unknown): void {
+        this.posted.push(structuredClone(message));
+      }
+
+      async answerNext(): Promise<void> {
+        const engine = await import('../src');
+        const request = this.posted.shift() as Parameters<typeof engine.answerDataCheck>[0];
+        this.onmessage?.({ data: engine.answerDataCheck(request) });
+      }
+
+      terminate(): void {
+        this.posted = [];
+      }
+    }
+
+    afterEach(async () => {
+      const { dataChecker } = await import('../playground/services/compiler-worker.js');
+      dataChecker.terminate();
+      vi.unstubAllGlobals();
+    });
+
+    it('one check at a time, and a dropped answer still sets the pace', async () => {
+      vi.stubGlobal('Worker', SlowWorker);
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+      const pane = makePane();
+      pane._errorHighlight = recordingHighlight().handle;
+      pane._newState('[]', 'data/gears.json');
+      const editor = { state: { doc: { toString: () => '[1' } as object } };
+      const plugin = plugins[0](editor);
+      const sent = (): number => (SlowWorker.last?.posted.length ?? 0) + answered;
+      let answered = 0;
+      // Microtasks only (vi.waitFor would move the fake clock while it polls).
+      const until = async (done: () => boolean): Promise<void> => {
+        for (let i = 0; i < 500 && !done(); i++) await Promise.resolve();
+      };
+      vi.advanceTimersByTime(0);
+      await until(() => sent() === 1);
+      expect(sent()).toBe(1);
+
+      // Typed while the first check is out: its pause ends, but no second check goes out yet.
+      editor.state.doc = { toString: () => '[1,' };
+      plugin.update?.({ docChanged: true });
+      vi.advanceTimersByTime(400);
+      expect(sent()).toBe(1);
+
+      // The first answer, 400 ms on, is for an older text: dropped, and the waiting check goes out.
+      await SlowWorker.last!.answerNext();
+      answered += 1;
+      await until(() => sent() === 2);
+      expect(sent()).toBe(2);
+
+      // The next pause follows that dropped check's 400 ms: twice it.
+      editor.state.doc = { toString: () => '[1, 2' };
+      plugin.update?.({ docChanged: true });
+      const before = performance.now();
+      vi.advanceTimersToNextTimer();
+      expect(performance.now() - before).toBe(800);
+      expect(sent()).toBe(2);
+    });
   });
 
   it('a mistake on an empty line (the end of the file) shows its message over the line', async () => {
