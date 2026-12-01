@@ -9,6 +9,7 @@
 // shares). Reading turns a file's bytes into a .pathogen text. workspace-view
 // asks about the clashes and plans the change (workspace-edits' planUpload).
 
+import type { FontDetailsAnswer } from './compiler-worker.js';
 import type { WorkspaceState } from './workspace-edits.js';
 
 type Lib = Window['PathogenLang'];
@@ -361,23 +362,33 @@ export function sortUpload(
 export interface FontFileRead {
   font: { sha256: string; size: number };
   bytes: Uint8Array;
+  /** What reading it found (its family, weight, characters…): kept by its hash once stored, so its view and the pickers open with it. */
+  details?: Extract<FontDetailsAnswer, { ok: true }>;
 }
 
 /**
- * A font file's bytes checked as the CLI checks a font it loads (the
- * engine's checkFontFile): its hash and size, or why it can't be added, as
- * the end of a sentence whose subject is its name (`is damaged or
- * incomplete: …`). `decode` decodes a WOFF2 file so the font inside is
- * checked too: the playground's decoder (font-loader.ts decodeWoff2), or a
- * test's. Without one, a WOFF2 file is checked by its header only.
+ * Reads a font file: the loader's check, then its details (the engine's
+ * fontFileDetails), a WOFF2 file decoded on the way. The playground's is the
+ * font worker's (`fontWorker.fontDetails`, note 110), so a 20 MB file is
+ * never decoded on the page; a test's is the engine's with a decoder.
  */
-export async function readFontFile(
-  bytes: Uint8Array,
-  decode?: (bytes: Uint8Array) => Promise<Uint8Array>,
-): Promise<FontFileRead | { problem: string }> {
-  const check = await lib().checkFontFile(bytes, decode);
-  if (!check.ok) return { problem: check.problem };
-  return { font: await lib().workspaceFileEntryForBytes(bytes), bytes };
+export type FontLook = (bytes: Uint8Array) => Promise<FontDetailsAnswer>;
+
+/**
+ * A font file's bytes checked as the CLI checks a font it loads: its hash,
+ * size and details, or why it can't be added, as the end of a sentence
+ * whose subject is its name (`is damaged or incomplete: …`). Without `look`,
+ * the engine's checkFontFile on the page, a WOFF2 file by its header only.
+ */
+export async function readFontFile(bytes: Uint8Array, look?: FontLook): Promise<FontFileRead | { problem: string }> {
+  if (!look) {
+    const check = await lib().checkFontFile(bytes);
+    if (!check.ok) return { problem: check.problem };
+    return { font: await lib().workspaceFileEntryForBytes(bytes), bytes };
+  }
+  const answer = await look(bytes);
+  if (!answer.ok) return { problem: answer.problem };
+  return { font: await lib().workspaceFileEntryForBytes(bytes), bytes, details: answer };
 }
 
 const BOM = 0xfeff;

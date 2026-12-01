@@ -10,7 +10,7 @@
 
 import { workspaceApi } from '../../services/api.js';
 import { autosave } from '../../services/autosave.js';
-import { decodeWoff2 } from '../../services/font-loader.js';
+import { fontWorker } from '../../services/compiler-worker.js';
 import {
   droppedSentence,
   pickFromDrop,
@@ -541,8 +541,9 @@ class NewWorkspaceView extends HTMLElement {
       if ('ok' in picked) {
         next = { kind: 'pick-error', message: picked.message };
       } else {
-        // A font file's WOFF2 data is decoded and checked as the CLI checks it (note 108).
-        const result = await planImport(picked, { decode: decodeWoff2 });
+        // A font file is checked as the CLI checks it (note 108), and read, in the font
+        // worker (note 110, 5f): a 20 MB WOFF2 file is never decoded on the page.
+        const result = await planImport(picked, { look: async (bytes) => fontWorker.fontDetails(bytes) });
         next = result.ok ? { kind: 'plan', plan: result } : { kind: 'refused', refusal: result };
       }
     } catch (err: unknown) {
@@ -886,6 +887,11 @@ class NewWorkspaceView extends HTMLElement {
       ...plan.dataFiles.map(
         (path) =>
           `<li class="data">${fileIcon('data', path)}<span class="p">${codeHtml(path)}<span class="kind">data</span></span></li>`,
+      ),
+      // Font files (note 110, 5f): after the data files, with the "Aa" (no mockup; a gallery screenshot for approval).
+      ...plan.fontFiles.map(
+        (path) =>
+          `<li class="font">${FILE_ICONS.font}<span class="p">${codeHtml(path)}<span class="kind">font</span></span></li>`,
       ),
       ...(plan.generated !== null
         ? [

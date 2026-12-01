@@ -19,7 +19,7 @@ import './edit-workspace-metadata-modal.js';
 import gpuGradientService from '../gpu/gradient-service.js';
 import { workspaceApi } from '../services/api.js';
 import { autosave, SaveStatus } from '../services/autosave.js';
-import compilerWorker, { editorCompiler, programsCompiler } from '../services/compiler-worker.js';
+import compilerWorker, { editorCompiler, fontWorker, programsCompiler } from '../services/compiler-worker.js';
 import { dataCheckWait } from '../services/data-check.js';
 import { ProgramDrawings } from '../services/program-drawings.js';
 import {
@@ -33,7 +33,7 @@ import {
 } from '../services/uploads.js';
 import type { CapturedDrop, FontFileRead, LeftOut, PickedFile, Renamed } from '../services/uploads.js';
 import type { ClashChoice } from './clash-prompt.js';
-import { decodeWoff2, formatFontSubstitutions } from '../services/font-loader.js';
+import { formatFontSubstitutions } from '../services/font-loader.js';
 import type { FontBinaryEntry } from '../services/font-loader.js';
 import { fontFileBytes, storeFontFiles, workspaceFontInput } from '../services/font-files.js';
 import { fontDetailsFor } from '../services/font-details.js';
@@ -2186,7 +2186,10 @@ export class WorkspaceView extends HTMLElement {
       if (isFontFile(candidate.path)) {
         let read: FontFileRead | { problem: string };
         try {
-          read = await readFontFile(new Uint8Array(await candidate.file.read()), decodeWoff2);
+          // Read in the font worker (note 110, 5f): a 20 MB WOFF2 file is never decoded on the page.
+          read = await readFontFile(new Uint8Array(await candidate.file.read()), async (bytes) =>
+            fontWorker.fontDetails(bytes),
+          );
         } catch {
           read = { problem: "couldn't be read." };
         }

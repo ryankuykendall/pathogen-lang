@@ -55,7 +55,7 @@
 // the keyboard; a file row gives its folder), else the folder of the file in
 // the editor (opening a file resets the row), else the top of the workspace.
 
-import { captureDrop, pickedFromInput } from '../services/uploads.js';
+import { captureDrop, HOLDS_FONT_FILES, pickedFromInput } from '../services/uploads.js';
 import { extensionFor, renamedPath } from '../services/workspace-edits.js';
 import { FILE_ICONS, fileIcon, MAIN_BADGE_TITLE } from '../utils/file-icons.js';
 import { treeRows } from '../utils/file-tree-rows.js';
@@ -200,12 +200,15 @@ const MOVE_FILE: MenuItem = {
 const MOVE_FOLDER: MenuItem = { ...MOVE_FILE, detail: 'Into another folder, or to the top' };
 
 /**
- * What Upload files…'s picker offers: .pathogen files and data files
- * (docs/workspace-files.md "Uploading files"), the engine's own list.
+ * What Upload files…'s picker offers: .pathogen files, data files and font
+ * files (docs/workspace-files.md "Uploading files"), the engine's own lists.
+ * Font files once the playground holds them (uploads.ts HOLDS_FONT_FILES).
  */
-function pickAccept(): string {
-  const data = (typeof window === 'undefined' ? undefined : window.PathogenLang?.DATA_EXTENSIONS) ?? [];
-  return ['.pathogen', ...data].join(',');
+export function pickAccept(fonts = HOLDS_FONT_FILES): string {
+  const lib = typeof window === 'undefined' ? undefined : window.PathogenLang;
+  const data = lib?.DATA_EXTENSIONS ?? [];
+  const fontFiles = fonts ? (lib?.WORKSPACE_FONT_EXTENSIONS ?? []) : [];
+  return ['.pathogen', ...data, ...fontFiles].join(',');
 }
 
 /** "Add to parts/" or "Add at the top": where a New item puts the file. */

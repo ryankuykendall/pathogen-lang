@@ -20,13 +20,13 @@ export type FileKind = 'pathogen' | 'data' | 'font';
  * JSON, GeoJSON, TopoJSON, FOLD; CSV and TSV join in phase 3b). Fonts are
  * known so the limits can name them, but no workspace holds one yet.
  */
+/** A font file's extensions (docs/workspace-files.md "Font files"): the playground's upload picker offers them. */
+export const FONT_EXTENSIONS: readonly string[] = ['.ttf', '.otf', '.woff', '.woff2'];
+
 const KIND_BY_EXTENSION: Record<string, FileKind> = {
   '.pathogen': 'pathogen',
   ...Object.fromEntries(DATA_EXTENSIONS.map((extension) => [extension, 'data'])),
-  '.ttf': 'font',
-  '.otf': 'font',
-  '.woff': 'font',
-  '.woff2': 'font',
+  ...Object.fromEntries(FONT_EXTENSIONS.map((extension) => [extension, 'font'])),
 };
 
 /**

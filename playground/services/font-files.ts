@@ -7,6 +7,7 @@
 // /workspace/:id/file/:sha256, which the browser also keeps).
 
 import { workspaceApi } from './api.js';
+import { keepFontDetails } from './font-details.js';
 
 import type { FontFileRead } from './uploads.js';
 import type { FontEntry } from './workspace-files.js';
@@ -90,19 +91,22 @@ export function workspaceFontInput(
 
 /**
  * Store font files on the server ahead of the save that names them (PUT
- * /workspace/:id/font), and keep their bytes. Each hash the server answers
- * must be the one the page worked out, which the change was planned with.
+ * /workspace/:id/font), and keep their bytes, and their details when the
+ * check read them (note 110, 5f: the font view and the pickers open with
+ * them). Each hash the server answers must be the one the page worked out,
+ * which the change was planned with.
  */
 export async function storeFontFiles(
   workspaceId: string,
   fonts: readonly FontFileRead[],
   store: (id: string, bytes: Uint8Array) => Promise<{ sha256: string }> = workspaceApi.storeFont,
 ): Promise<void> {
-  for (const { font, bytes } of fonts) {
+  for (const { font, bytes, details } of fonts) {
     const stored = await store(workspaceId, bytes);
     if (stored.sha256 !== font.sha256) {
       throw new Error('The server stored a font file with another hash than its bytes have, so nothing was added.');
     }
     keepFontBytes(font.sha256, bytes);
+    if (details) keepFontDetails(font.sha256, details);
   }
 }

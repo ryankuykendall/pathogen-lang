@@ -24,6 +24,7 @@ const loadEngine = async () => import('../src');
 const loadNode = async () => import('../src/node');
 const loadUploads = async () => import('../playground/services/uploads.js');
 const loadFontFiles = async () => import('../playground/services/font-files.js');
+const loadFontDetails = async () => import('../playground/services/font-details.js');
 const loadEdits = async () => import('../playground/services/workspace-edits.js');
 const loadImport = async () => import('../playground/services/project-import.js');
 const loadCreate = async () => import('../playground/services/workspace-create.js');
@@ -35,6 +36,8 @@ let projectImport: Awaited<ReturnType<typeof loadImport>>;
 let create: Awaited<ReturnType<typeof loadCreate>>;
 /** The CLI's own WOFF2 decoder, standing in for the playground's bundle. */
 let decode: (bytes: Uint8Array) => Promise<Uint8Array>;
+/** The font worker's reading (fontWorker.fontDetails), here the engine's on the CLI's decoder. */
+let look: (bytes: Uint8Array) => ReturnType<typeof engine.fontFileDetails>;
 
 beforeAll(async () => {
   engine = await loadEngine();
@@ -45,6 +48,7 @@ beforeAll(async () => {
   projectImport = await loadImport();
   create = await loadCreate();
   decode = (await loadNode()).createNodeFontHost({ root: '.', offlineReason: 'tests' }).decodeWoff2!;
+  look = async (bytes) => engine.fontFileDetails(bytes, decode);
 });
 
 const MB = 1024 * 1024;
@@ -99,7 +103,7 @@ describe('the messages the docs give', () => {
 
   it('a damaged font is left out in one sentence (docs "Font files")', async () => {
     const cut = RALEWAY_TTF.slice(0, 4000);
-    const read = await uploads.readFontFile(cut, decode);
+    const read = await uploads.readFontFile(cut, look);
     expect(read).toEqual({ problem: 'is damaged or incomplete: its tables run past the end of the file.' });
     const line = uploads.leftOutLine({
       name: 'Raleway-Bold.ttf',
@@ -111,23 +115,31 @@ describe('the messages the docs give', () => {
 });
 
 describe('a font file read from its bytes', () => {
-  it('a TrueType file: its hash and size, by the server’s rule', async () => {
-    const read = (await uploads.readFontFile(RALEWAY_TTF, decode)) as FontFileRead;
+  it('a TrueType file: its hash and size, by the server’s rule, and its details', async () => {
+    const read = (await uploads.readFontFile(RALEWAY_TTF, look)) as FontFileRead;
     expect(read.font).toEqual({ sha256: await sha(RALEWAY_TTF), size: RALEWAY_TTF.byteLength });
     expect(read.bytes).toBe(RALEWAY_TTF);
+    expect([read.details?.details.family, read.details?.details.weight]).toEqual(['Raleway', 700]);
   });
 
   it('a WOFF2 file is decoded and the font inside checked; stored and hashed as given', async () => {
-    const read = (await uploads.readFontFile(RALEWAY_WOFF2, decode)) as FontFileRead;
+    const read = (await uploads.readFontFile(RALEWAY_WOFF2, look)) as FontFileRead;
     expect(read.font).toEqual({ sha256: await sha(RALEWAY_WOFF2), size: RALEWAY_WOFF2.byteLength });
-    const broken = await uploads.readFontFile(RALEWAY_WOFF2, async () => {
-      throw new Error('bad stream');
-    });
+    const broken = await uploads.readFontFile(RALEWAY_WOFF2, async (bytes) =>
+      engine.fontFileDetails(bytes, async () => {
+        throw new Error('bad stream');
+      }),
+    );
     expect(broken).toEqual({ problem: 'is a damaged WOFF2 file: bad stream' });
   });
 
+  it('without a reader, the page’s check: a WOFF2 file by its header, no details', async () => {
+    const read = (await uploads.readFontFile(RALEWAY_WOFF2)) as FontFileRead;
+    expect([read.font.sha256, read.details]).toEqual([await sha(RALEWAY_WOFF2), undefined]);
+  });
+
   it('a file that isn’t a font', async () => {
-    expect(await uploads.readFontFile(text('not a font at all'), decode)).toEqual({
+    expect(await uploads.readFontFile(text('not a font at all'), look)).toEqual({
       problem: 'is not a font file: expected TrueType (.ttf), OpenType (.otf), WOFF or WOFF2 data.',
     });
   });
@@ -177,13 +189,14 @@ describe('an upload with font files (the door open)', () => {
     expect(replaced.fonts).toEqual({ 'fonts/Raleway-Bold.ttf': font });
   });
 
-  it('stores each font before the save names it, checks the server’s hash, and keeps the bytes', async () => {
-    const read = (await uploads.readFontFile(RALEWAY_TTF, decode)) as FontFileRead;
+  it('stores each font before the save names it, checks the server’s hash, and keeps the bytes and the details', async () => {
+    const read = (await uploads.readFontFile(RALEWAY_TTF, look)) as FontFileRead;
     const store = vi.fn(async () => ({ sha256: read.font.sha256, size: read.font.size }));
     await fontFiles.storeFontFiles('ws-1', [read], store);
     expect(store.mock.calls).toEqual([['ws-1', RALEWAY_TTF]]);
-    // Kept: read back without a request.
+    // Kept: read back without a request; its view and the pickers open with its details (note 110, 5f).
     expect(await fontFiles.fontFileBytes('ws-1', read.font.sha256)).toBe(RALEWAY_TTF);
+    expect(await (await loadFontDetails()).keptFontDetails(read.font.sha256)).toBe(read.details);
     const wrong = vi.fn(async () => ({ sha256: '0'.repeat(64), size: 1 }));
     await expect(fontFiles.storeFontFiles('ws-1', [read], wrong)).rejects.toThrow(
       'The server stored a font file with another hash than its bytes have, so nothing was added.',
@@ -311,7 +324,7 @@ describe('a project with font files (the door open)', () => {
           picked('fonts/Raleway Bold.ttf', RALEWAY_TTF),
           picked('fonts/Cut.ttf', RALEWAY_TTF.slice(0, 4000)),
         ]),
-        { fonts: true, decode },
+        { fonts: true, look },
       ),
     );
     expect(plan.fontFiles).toEqual(['fonts/Raleway-Bold.ttf']);
@@ -342,7 +355,7 @@ describe('a project with font files (the door open)', () => {
 
   it('a project of only font files is one', async () => {
     const plan = planned(
-      await projectImport.planImport(pick([picked('A.ttf', minimalSfnt())]), { fonts: true, decode }),
+      await projectImport.planImport(pick([picked('A.ttf', RALEWAY_TTF)]), { fonts: true, look }),
     );
     expect([plan.fontFiles, plan.entryPoints, Object.keys(plan.files)]).toEqual([['A.ttf'], [], []]);
   });

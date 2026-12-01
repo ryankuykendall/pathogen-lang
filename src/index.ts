@@ -150,6 +150,7 @@ export {
   contentHashOf as workspaceContentHash,
   entryForBytes as workspaceFileEntryForBytes,
   entryForText as workspaceFileEntry,
+  FONT_EXTENSIONS as WORKSPACE_FONT_EXTENSIONS,
   fileKind as workspaceFileKind,
   isJustMain as isJustMainWorkspace,
   KINDS_HELD as WORKSPACE_KINDS_HELD,

@@ -39,7 +39,7 @@ import {
 } from './uploads.js';
 
 import type { ZipEntry } from './zip.js';
-import type { CapturedDrop, DroppedEntry, FontFileRead, LeftOut, PickedFile, Renamed } from './uploads.js';
+import type { CapturedDrop, DroppedEntry, FontFileRead, FontLook, LeftOut, PickedFile, Renamed } from './uploads.js';
 
 type Lib = Window['PathogenLang'];
 
@@ -274,15 +274,12 @@ interface Kept {
  * What a new workspace made from `pick` holds, or why nothing is added. Reads
  * the project's pathogen.json and the files it can take (no more than the
  * limit allows); nothing else is read. `fonts` is the door (uploads.ts
- * HOLDS_FONT_FILES); `decode` the WOFF2 decoder a font file is checked with
- * (the page passes font-loader.ts decodeWoff2).
+ * HOLDS_FONT_FILES); `look` reads a font file (uploads.ts FontLook: the page
+ * passes the font worker's).
  */
 export async function planImport(
   pick: ProjectPick,
-  {
-    fonts: holdsFonts = HOLDS_FONT_FILES,
-    decode,
-  }: { fonts?: boolean; decode?: (bytes: Uint8Array) => Promise<Uint8Array> } = {},
+  { fonts: holdsFonts = HOLDS_FONT_FILES, look }: { fonts?: boolean; look?: FontLook } = {},
 ): Promise<ImportPlan | ImportRefusal> {
   const l = lib();
   const limits = l.WORKSPACE_LIMITS;
@@ -421,7 +418,7 @@ export async function planImport(
     if (isFont(candidate.picked)) {
       let read: FontFileRead | { problem: string };
       try {
-        read = await readFontFile(new Uint8Array(await candidate.file.read()), decode);
+        read = await readFontFile(new Uint8Array(await candidate.file.read()), look);
       } catch (err) {
         read = { problem: err instanceof ZipError ? err.message : 'couldn’t be read.' };
       }
