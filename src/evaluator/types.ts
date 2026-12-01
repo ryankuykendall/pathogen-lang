@@ -8,7 +8,6 @@
 
 import type { OKLCH } from '../color';
 import type { PathContext, Point, TransformState } from './context';
-import type { FontFamilyRef, FontNameContext } from './font-name-check';
 import type { ColumnTypeName } from '../data/column-types';
 import type { SourceLocation, Statement } from '../parser/ast';
 
@@ -1364,6 +1363,29 @@ export interface EvaluationState {
    * in that file's state, so neither is ever sealed.
    */
   drawingSealed?: boolean;
+}
+
+/** What a compile's `@font` lines load, from every file in it (font-name-check.ts). */
+export interface FontNameContext {
+  /** Families loaded by name, lower-cased. */
+  byName: Set<string>;
+  files: {
+    /** The path as its `@font` line writes it. */
+    written: string;
+    /** The family it's loaded as: the file's name without its extension. */
+    stem: string;
+    weight: number;
+  }[];
+}
+
+/** A `font-family` as a style wrote it, with where (font-name-check.ts). */
+export interface FontFamilyRef {
+  value: string;
+  weight: number;
+  line?: number;
+  column?: number;
+  /** The imported file it's in, for the warning (absent for the compiled file). */
+  file?: string;
 }
 
 /** The six maps of defs on an EvaluationState, by name. */

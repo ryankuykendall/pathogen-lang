@@ -23,33 +23,14 @@ import { classifyFontSource, GENERIC_FONT_FAMILIES, projectPathStem } from '../h
 import { fontNameWarning } from '../module-messages';
 import { resolveFontDirectives } from '../parser/font-directives';
 
-import type { FontRegistry } from './types';
+import type { FontFamilyRef, FontNameContext, FontRegistry } from './types';
 import type { Program } from '../parser/ast';
 
-interface FileFont {
-  /** The path as its `@font` line writes it. */
-  written: string;
-  /** The family it's loaded as: the file's name without its extension. */
-  stem: string;
-  weight: number;
-}
+// The two shapes live in types.ts, with the evaluation state that holds them,
+// so that types.ts doesn't import this file (and the font provider with it).
+export type { FontFamilyRef, FontNameContext } from './types';
 
-/** What a compile's `@font` lines load, from every file in it. */
-export interface FontNameContext {
-  /** Families loaded by name, lower-cased. */
-  byName: Set<string>;
-  files: FileFont[];
-}
-
-/** A `font-family` as a style wrote it, with where. */
-export interface FontFamilyRef {
-  value: string;
-  weight: number;
-  line?: number;
-  column?: number;
-  /** The imported file it's in, for the warning (absent for the compiled file). */
-  file?: string;
-}
+type FileFont = FontNameContext['files'][number];
 
 const CSS_KEYWORDS = new Set(['inherit', 'initial', 'unset', 'revert']);
 
