@@ -3021,8 +3021,9 @@ function lineColLoc(source: string, offset: number): SourceLocation {
  * completion). The evaluator throws the marker as a strict error, so a missing
  * `;` still fails compilation and shows as an editor diagnostic (Phase 3 eval).
  * `baseOffset` is the absolute offset of `raw` within `source`.
+ * (Also read by style-declarations.ts, for the editors.)
  */
-function parseStyleDeclarations(
+export function parseStyleDeclarations(
   raw: string,
   baseOffset: number,
   source: string,

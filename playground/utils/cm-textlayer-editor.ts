@@ -7,6 +7,9 @@ import type { Tree } from '@lezer/common';
 import { createColorChip } from './cm-color-picker.js';
 import { parseColor } from './color.js';
 import { fetchGoogleFonts, getAvailableWeights, loadGoogleFont } from './google-fonts.js';
+import { styleBlockEdits } from './style-block-edits.js';
+
+import type { StyleDeclaration } from './style-block-edits.js';
 
 /** Strip surrounding `'...'` or `"..."` from a CSS font-family value. */
 function unquoteFontFamily(raw: string): string {
@@ -267,15 +270,19 @@ export function findFontTargets(tree: Tree, docText: string): FontTarget[] {
   return results;
 }
 
-// Serialize style properties back to block content
-function serializeStyleBlock(props: StyleProps): string {
-  const lines: string[] = [];
-  for (const [key, value] of props) {
-    if (value !== undefined && value !== '') {
-      lines.push(`  ${key}: ${value};`);
-    }
-  }
-  return `\n${lines.join('\n')}\n`;
+/**
+ * A text layer's style block as the compiler reads it, with where each
+ * declaration is (the engine's styleDeclarationsIn), when the block is still
+ * between `#{` and `}`; null otherwise, or without the library.
+ */
+function readStyleBlock(
+  docText: string,
+  block: TextLayerTarget,
+): { declarations: StyleDeclaration[]; complete: boolean } | null {
+  const read = (window as { PathogenLang?: Partial<Window['PathogenLang']> }).PathogenLang?.styleDeclarationsIn;
+  if (!read) return null;
+  if (docText.slice(block.blockFrom - 2, block.blockFrom) !== '#{' || docText[block.blockTo] !== '}') return null;
+  return read(docText, block.blockFrom, block.blockTo);
 }
 
 // Singleton: track which popup is currently open
@@ -442,6 +449,13 @@ export function textLayerEditorExtension(cmViewModule: CMViewModule, cmLanguageM
     private _fontListIndex: number = -1;
 
     /**
+     * The properties changed here: only these are written, each in its own
+     * declaration, so the rest of the block stays as written (a default shown
+     * in a field, like `font-style: normal`, is never added by opening it).
+     */
+    private _touched = new Set<string>();
+
+    /**
      * Looks up the current target in the AST each time a change is applied
      * so dispatches survive earlier edits that shifted positions. Provided
      * by the widget so the popup doesn't need the language module directly.
@@ -456,7 +470,9 @@ export function textLayerEditorExtension(cmViewModule: CMViewModule, cmLanguageM
     ) {
       this.view = view;
       this.block = block;
-      this.props = new Map(block.props);
+      // The values as the compiler reads them (an interpolation whole), the last of a name winning.
+      const read = readStyleBlock(view.state.doc.toString(), block);
+      this.props = read ? new Map(read.declarations.map((d) => [d.name, d.value])) : new Map(block.props);
       this.el = null;
       this.fontListEl = null;
       this._lookup = lookup;
@@ -679,6 +695,7 @@ export function textLayerEditorExtension(cmViewModule: CMViewModule, cmLanguageM
           // Quote the value before writing it back so names containing
           // spaces round-trip safely and generic keywords stay usable.
           this.props.set('font-family', quoteFontFamily(font.family));
+          this._touched.add('font-family');
           loadGoogleFont(font.family);
           this._updateWeightSelect();
           this._updatePreview();
@@ -724,6 +741,7 @@ export function textLayerEditorExtension(cmViewModule: CMViewModule, cmLanguageM
       } else {
         this._weightSelect.value = '400';
         this.props.set('font-weight', '400');
+        this._touched.add('font-weight');
       }
     }
 
@@ -747,6 +765,7 @@ export function textLayerEditorExtension(cmViewModule: CMViewModule, cmLanguageM
 
       select.addEventListener('change', () => {
         this.props.set(prop, select.value);
+        this._touched.add(prop);
         this._updatePreview();
         this._applyChanges();
       });
@@ -776,6 +795,7 @@ export function textLayerEditorExtension(cmViewModule: CMViewModule, cmLanguageM
 
       input.addEventListener('input', () => {
         this.props.set(prop, input.value);
+        this._touched.add(prop);
         this._updatePreview();
         this._applyChanges();
       });
@@ -817,6 +837,7 @@ export function textLayerEditorExtension(cmViewModule: CMViewModule, cmLanguageM
         onChange: (c: string) => {
           textInput.value = c;
           this.props.set(prop, c);
+          this._touched.add(prop);
           this._updatePreview();
           this._applyChanges();
         },
@@ -830,6 +851,7 @@ export function textLayerEditorExtension(cmViewModule: CMViewModule, cmLanguageM
       textInput.addEventListener('change', () => {
         const val = textInput.value.trim();
         this.props.set(prop, val);
+        this._touched.add(prop);
         chip.updateColor(val);
         this._updatePreview();
         this._applyChanges();
@@ -910,27 +932,25 @@ export function textLayerEditorExtension(cmViewModule: CMViewModule, cmLanguageM
       this._bgChip.style.borderRadius = '3px';
     }
 
+    /**
+     * Write each property changed here into its own declaration, nothing
+     * else: found again in the program as it is now, still between `#{` and
+     * `}` (readStyleBlock), and read to its end (a block with a declaration
+     * the compiler can't read is left alone; its error says why).
+     */
     _applyChanges(): void {
       const block = this._lookup(this.view, this.block.buttonPos);
       if (!block) return;
-
-      // Safety: confirm the range still brackets a style block before
-      // overwriting. Guards against rapid edits that shifted positions
-      // between the popup opening and the dispatch firing.
-      const doc = this.view.state.doc;
-      const before = doc.sliceString(Math.max(0, block.blockFrom - 2), block.blockFrom);
-      const after = doc.sliceString(block.blockTo, Math.min(doc.length, block.blockTo + 1));
-      if (before !== '${' || after !== '}') return;
-
-      const newContent = serializeStyleBlock(this.props);
-      this.view.dispatch({
-        changes: { from: block.blockFrom, to: block.blockTo, insert: newContent },
-      });
-
-      // Update stored block position references for subsequent edits.
-      this.block.buttonPos = block.buttonPos;
-      this.block.blockFrom = block.blockFrom;
-      this.block.blockTo = block.blockFrom + newContent.length;
+      const source = this.view.state.doc.toString();
+      const read = readStyleBlock(source, block);
+      if (!read?.complete) return;
+      const wanted = [...this._touched].map((name) => [name, this.props.get(name) ?? ''] as const);
+      const changes = styleBlockEdits(source, block.blockFrom, block.blockTo, read.declarations, wanted);
+      if (changes.length === 0) return;
+      const tr = this.view.state.update({ changes });
+      this.view.dispatch(tr);
+      // The next change finds the block again from here.
+      this.block.buttonPos = tr.changes.mapPos(block.buttonPos);
     }
 
     _attachListeners(): void {

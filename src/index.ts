@@ -4,7 +4,15 @@ import { parse } from './parser';
 import type { CompileResult, StrictOption } from './evaluator';
 import type { ModuleGraph } from './host/load-modules';
 
-export { LEGACY_STYLE_OPENER_MESSAGE, lezerParser, parse, parseLezer, parseWithComments } from './parser';
+export {
+  LEGACY_STYLE_OPENER_MESSAGE,
+  lezerParser,
+  parse,
+  parseLezer,
+  parseWithComments,
+  styleDeclarationsIn,
+} from './parser';
+export type { StyleDeclarationSpan } from './parser';
 export { editorParser, styleParser } from './parser/editor-parser';
 export { resolveFontDirectives } from './parser/font-directives';
 export type { ResolvedFontDirective, FontDirectiveError } from './parser/font-directives';

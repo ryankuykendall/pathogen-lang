@@ -162,6 +162,10 @@ export function parseLezer(input: string): { tree: import('@lezer/common').Tree;
 /** Export the Lezer parser for direct CodeMirror integration. */
 export { lezerParser };
 
+// A style block's declarations with their positions: the playground's text layer picker changes one value at a time.
+export { styleDeclarationsIn } from './style-declarations';
+export type { StyleDeclarationSpan } from './style-declarations';
+
 export { describeBareRange, RANGE_IN_PATH_ARGS, RANGE_NEEDS_BOTH_BOUNDS } from './range-value-errors';
 
 export interface ParseOptions {
