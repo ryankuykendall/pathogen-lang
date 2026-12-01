@@ -164,6 +164,11 @@ export type { HostFetch, HostFetchResponse, WeightSubstitution } from './host/go
 // The loader's checks on a font file's bytes, for a font being added to a workspace.
 export { checkFontFile, FONT_COLLECTION_PROBLEM, fontFileKind } from './host/font-file-check';
 export type { DecodeWoff2, FontFileCheck, FontFileKind } from './host/font-file-check';
+// A font file's details, read in the worker (font files, note 110), and its requests.
+export { fontFileDetails } from './host/font-details';
+export type { FontDetailsAnswer, FontFileDetails } from './host/font-details';
+export { answerFontRequest } from './font-request';
+export type { FontRequest, FontResponse } from './font-request';
 export { fontFaceCss, toBase64 } from './host/font-face-css';
 export type { FontFaceSource } from './host/font-face-css';
 

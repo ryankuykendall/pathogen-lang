@@ -42,6 +42,15 @@ type CompileResponse = Awaited<ReturnType<Lib['answerCompileRequest']>>;
 type RecordedImports = NonNullable<NonNullable<Parameters<Lib['answerCompileRequest']>[0]['options']>['imports']>;
 /** The editor's check of a data file (src/data-check.ts). */
 type DataCheckRequest = Parameters<Lib['answerDataCheck']>[0];
+/** A font request's answer (src/font-request.ts). */
+type FontResponse = Awaited<ReturnType<Lib['answerFontRequest']>>;
+export type FontDetailsAnswer = Extract<FontResponse, { type: 'fontDetails'; success: true }>['answer'];
+
+/**
+ * The WOFF2 decoder the worker loads with importScripts: the IIFE build of the
+ * page's own (scripts/build-vendor.ts), beside it in /vendor/.
+ */
+const WOFF2_DECODER_URL = new URL('../vendor/woff2-decompress.iife.js', import.meta.url).href;
 export type DataCheckResult = Extract<ReturnType<Lib['answerDataCheck']>, { success: true }>['result'];
 
 /**
@@ -255,12 +264,18 @@ export class CompilerWorkerClient {
       // A new worker holds no font (after a cancel, a crash or a terminate).
       this.delivered = new Set();
 
-      w.onmessage = (event: MessageEvent<CompileResponse>) => {
+      w.onmessage = (event: MessageEvent<CompileResponse | FontResponse>) => {
         const response = event.data;
         const pending = this.pendingRequests.get(response.id);
 
         if (pending) {
           this.pendingRequests.delete(response.id);
+          // A font request's answer is the response itself (fontRequest unpacks it).
+          if (response.type === 'fontDetails' || response.type === 'decodeWoff2') {
+            if (response.success) pending.resolve(response);
+            else pending.reject(new Error(response.error));
+            return;
+          }
           // A failure keeps the Font slices it needed, so compileAs can fetch
           // them and retry (see recoverFontCoverage), and its placed diagnostics.
           if (response.success) pending.resolve(response.result);
@@ -495,7 +510,8 @@ export class CompilerWorkerClient {
               entry: workspace.entry,
               label: workspace.label,
             },
-            decodeWoff2,
+            // In the font worker, never on the page (note 109's gate; note 110).
+            async (bytes) => fontWorker.decodeWoff2(bytes),
           )
         : null;
     // Families a font file provides, at their weights: never looked up on Google.
@@ -571,6 +587,49 @@ export class CompilerWorkerClient {
   }
 
   /**
+   * A font file's details, read in the worker (font files, note 110): its own
+   * name, style, weight, characters and license, or the loader's problem with
+   * it. A 20 MB font is never parsed on the page.
+   */
+  async fontDetails(bytes: Uint8Array): Promise<FontDetailsAnswer> {
+    const response = await this.fontRequest('fontDetails', bytes);
+    if (response.type !== 'fontDetails') throw new Error('a font request answered as another');
+    return response.answer;
+  }
+
+  /** A WOFF2 file decoded in the worker, to the TrueType or OpenType font inside it. */
+  async decodeWoff2(bytes: Uint8Array): Promise<Uint8Array> {
+    const response = await this.fontRequest('decodeWoff2', bytes);
+    if (response.type !== 'decodeWoff2') throw new Error('a font request answered as another');
+    return response.bytes;
+  }
+
+  private async fontRequest(
+    type: 'fontDetails' | 'decodeWoff2',
+    bytes: Uint8Array,
+  ): Promise<Extract<FontResponse, { success: true }>> {
+    const w = this.initWorker();
+    if (!w) {
+      // No worker: the page answers, with its own decoder.
+      const lib = window.PathogenLang as unknown as Lib;
+      const response = await lib.answerFontRequest({ id: 0, type, bytes }, () => decodeWoff2);
+      if (!response.success) throw new Error(response.error);
+      return response;
+    }
+    const id = ++this.requestId;
+    // A copy goes: the page keeps its own bytes (fontFileBytes's, which decodes are kept by).
+    const copy = bytes.slice();
+    return new Promise((resolve, reject) => {
+      this.pendingRequests.set(id, {
+        resolve: (result) => resolve(result as Extract<FontResponse, { success: true }>),
+        reject,
+        compilationId: 0,
+      });
+      w.postMessage({ id, type, bytes: copy, decoderUrl: WOFF2_DECODER_URL }, [copy.buffer]);
+    });
+  }
+
+  /**
    * Check if the worker is available
    * @returns Whether a worker is available
    */
@@ -608,6 +667,14 @@ export const programsCompiler = new CompilerWorkerClient({ label: 'programs' });
  * first data file opened.
  */
 export const dataChecker = new CompilerWorkerClient({ label: 'data' });
+
+/**
+ * Font files' details and WOFF2 decodes (font files, note 110), on a worker of
+ * their own: never cancelled by a keystroke's compile, and a 20 MB font's
+ * parse or decode never holds the page or a compile. It starts with the first
+ * font that needs it.
+ */
+export const fontWorker = new CompilerWorkerClient({ label: 'fonts' });
 
 /** @see CompilerWorkerClient.compile — on the shared instance. */
 export async function compile(

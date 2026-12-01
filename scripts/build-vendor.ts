@@ -28,6 +28,10 @@ interface VendorEntry {
    *  inline WASM (e.g. woff2-encoder/decompress) — bundling them through esbuild's CJS-shim
    *  path can break Emscripten runtime initialization. */
   copyOnly?: boolean;
+  /** 'iife' for a classic script, as a classic Web Worker loads with importScripts; ESM otherwise. */
+  format?: 'esm' | 'iife';
+  /** The IIFE build's global. */
+  globalName?: string;
 }
 
 const VENDORS: VendorEntry[] = [
@@ -35,6 +39,16 @@ const VENDORS: VendorEntry[] = [
   // woff2-encoder ships clean ESM with inline WASM and the modern `Module.ready`
   // pattern (no race against `onRuntimeInitialized`). Copy as-is.
   { name: 'woff2-encoder', entry: 'decompress', outFile: 'woff2-decompress.js', copyOnly: true },
+  // The same decoder for the compile worker (font files, note 110): it's a classic
+  // script (tsup IIFE), which can't import an ES module, so it loads this with
+  // importScripts. Global: PathogenWoff2.default(bytes) → the font inside.
+  {
+    name: 'woff2-encoder',
+    entry: 'decompress',
+    outFile: 'woff2-decompress.iife.js',
+    format: 'iife',
+    globalName: 'PathogenWoff2',
+  },
   // jsPDF + svg2pdf.js bundled together (shared jsPDF instance) for the
   // Export-with-Legend PDF download path; lazy-imported on demand.
   { name: 'pdf-export', entryPath: 'scripts/vendor-entries/pdf-export.ts', outFile: 'pdf-export.js' },
@@ -59,7 +73,8 @@ export async function buildVendor(options: { watch?: boolean } = {}): Promise<vo
       entryPoints: [entry],
       outfile,
       bundle: true,
-      format: 'esm',
+      format: vendor.format ?? 'esm',
+      ...(vendor.globalName ? { globalName: vendor.globalName } : {}),
       platform: 'browser',
       target: 'es2022',
       minify: !options.watch,
