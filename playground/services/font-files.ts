@@ -33,14 +33,26 @@ export function keepFontBytes(sha256: string, bytes: Uint8Array): void {
   }
 }
 
-/** A font file's bytes: kept ones, or read from the workspace by hash (and kept). */
-export async function fontFileBytes(workspaceId: string, sha256: string): Promise<Uint8Array> {
+/**
+ * A font file's bytes: kept ones, or read from the workspace by hash (and
+ * kept). Bytes that don't have that hash (damaged on the way) are refused,
+ * never kept.
+ */
+export async function fontFileBytes(
+  workspaceId: string,
+  sha256: string,
+  read: (id: string, sha256: string) => Promise<Uint8Array> = workspaceApi.fileBytes,
+): Promise<Uint8Array> {
   const have = kept.get(sha256);
   if (have !== undefined) {
     keepFontBytes(sha256, have);
     return have;
   }
-  const bytes = await workspaceApi.fileBytes(workspaceId, sha256);
+  const bytes = await read(workspaceId, sha256);
+  const lib = (window as { PathogenLang?: Window['PathogenLang'] }).PathogenLang;
+  if (lib && (await lib.workspaceFileEntryForBytes(bytes)).sha256 !== sha256) {
+    throw new Error('it came back damaged; try again');
+  }
   keepFontBytes(sha256, bytes);
   return bytes;
 }

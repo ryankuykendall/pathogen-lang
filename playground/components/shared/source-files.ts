@@ -696,7 +696,8 @@ export class SourceFiles extends HTMLElement {
   /** The code box's state classes: a file that couldn't be read, whose text hasn't come, or a font file. */
   private _codeClass(): string {
     const pending = this._shownPending();
-    const font = this._shownFont() && !this._shownLost() ? ' font' : '';
+    // A font whose source hasn't come (View source, before source.json) shows the wait, not its place.
+    const font = this._shownFont() && !this._shownLost() && pending === null ? ' font' : '';
     return `${this._shownLost() ? ' lost' : ''}${pending === 'loading' ? ' waiting' : pending === 'failed' ? ' failed' : ''}${font}`;
   }
 

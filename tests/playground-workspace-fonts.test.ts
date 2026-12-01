@@ -113,7 +113,10 @@ describe('a load holds font files by hash, never as text', () => {
     expect(filesWithoutText(loaded)).toEqual([]);
   });
 
-  it('a font without its hash (withheld, as a visitor gets it) is one the playground can’t hold', () => {
+  // GET /workspace/:id answers only the owner and an admin, who get a font by its hash: a
+  // withheld one (only the public source sends those) never reaches a load. If one did, the
+  // workspace mustn't arm autosave, since a save without it would delete it.
+  it('a font without its hash (withheld) is one the playground can’t hold', () => {
     const withheld = {
       ...answer,
       files: { ...answer.files, 'fonts/Raleway-Bold.ttf': { size: BOLD.size, withheld: true } },
@@ -253,6 +256,34 @@ describe('autosave names font files by hash in every save', () => {
     expect(body.files).toEqual({
       'main.pathogen': { text: MAIN },
       'fonts/Raleway-Bold.ttf': { sha256: BOLD.sha256 },
+    });
+  });
+
+  it('main.pathogen and a font, the font deleted: the save is files (which deletes it), never code', async () => {
+    const texts = { 'main.pathogen': MAIN };
+    store.update({
+      workspaceFiles: texts,
+      workspaceFonts: FONTS,
+      workspaceFolders: [],
+      workspaceEntryPoints: ['main.pathogen'],
+      openFile: 'main.pathogen',
+      code: MAIN,
+    });
+    autosave.init('ws-font-5', await serverHash(texts, FONTS, [], ['main.pathogen']), 1, {
+      shas: { 'main.pathogen': await shaOf(MAIN) },
+      texts,
+      justMain: false,
+    });
+    // The font deleted: just main.pathogen is left, but the server still holds the font.
+    store.update({ workspaceFonts: {} });
+    autosave.onChange(workspaceNow());
+    updateSpy.mockResolvedValueOnce({ rev: 2 });
+    await autosave.saveNow();
+    expect(updateSpy.mock.calls[0][1]).toEqual({
+      files: { 'main.pathogen': { sha256: await shaOf(MAIN) } },
+      folders: [],
+      entryPoints: ['main.pathogen'],
+      baseRev: 1,
     });
   });
 });
@@ -596,6 +627,16 @@ describe('a rename or a move rewrites @font lines and font-family names', () => 
     expect(() => applyChange(typed, undo)).toThrow(
       'parts/badge.pathogen no longer names the font Raleway-Heavy where it did, so its font-family names were left as they are.',
     );
+  });
+
+  // The Undo leans on the rewrite keeping each file's font references in their places: a new
+  // name can't hold a comma (which would split a font-family list) or a $ (which makes a value
+  // built, not written). The name rules refuse them before any rewrite is planned.
+  it('a name that would change the references’ shape is refused by the name rules', () => {
+    for (const typed of ['A,B', 'a$b', 'Raleway Heavy', 'x"y']) {
+      const planned = planRename(posterWorkspace(), 'fonts/Raleway-Bold.ttf', typed);
+      expect([typed, planned.ok]).toEqual([typed, false]);
+    }
   });
 });
 

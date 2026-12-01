@@ -2178,6 +2178,9 @@ export class WorkspaceView extends HTMLElement {
     }
     // Font files are stored by themselves before the save that names them by hash: only once
     // the upload is planned, so a refused one stores nothing. A store that fails adds nothing.
+    // A font stored before a later one fails, or before another workspace opens or the change
+    // turns out stale, stays stored and unnamed: harmless (the next upload of it names the same
+    // hash), and the count of unnamed bytes sees it (scripts/count-unnamed-files.ts; note 107).
     const fonts = going.flatMap((r) => (r.font !== null ? [r.font] : []));
     if (fonts.length > 0) {
       try {

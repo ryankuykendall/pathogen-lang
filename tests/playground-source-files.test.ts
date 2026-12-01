@@ -350,6 +350,18 @@ describe('a font file', () => {
     expect([$(el, '.code')!.classList.contains('font'), text($(el, '.fontinfo'))]).toEqual([false, '']);
   });
 
+  it('a font whose source hasn’t come shows only the wait, not its place too', () => {
+    const el = mount(
+      [
+        { path: 'main.pathogen', text: MAIN, kind: 'program' },
+        { path: 'fonts/Raleway-Bold.ttf', text: '', kind: 'font', pending: 'loading' },
+      ],
+      { open: 'fonts/Raleway-Bold.ttf' },
+    );
+    const code = $(el, '.code')!;
+    expect([code.classList.contains('waiting'), code.classList.contains('font')]).toEqual([true, false]);
+  });
+
   it('with no file asked for, a program opens first, never the font', () => {
     const el = document.createElement('source-files') as SourceFiles;
     el.files = [

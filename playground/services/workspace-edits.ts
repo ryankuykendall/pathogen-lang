@@ -326,8 +326,11 @@ const alikeKey = (kind: string, written: string): string => `${kind}:${written}`
 /**
  * A file's font references (the engine's fontRefsIn), indexed, kept by text:
  * one plan reads a file's several times (planned, checked, undone, applied),
- * and Rename… plans on each keystroke.
+ * and Rename… plans on each keystroke. Room for every program of a full
+ * workspace (20 files) before and after a change, so a font's rename, which
+ * reads them all, finds each again within one plan.
  */
+const FONT_REFS_KEPT = 48;
 const fontRefsKept = new Map<string, FontRefIndex>();
 function fontRefs(text: string): FontRefIndex {
   let index = fontRefsKept.get(text);
@@ -342,7 +345,7 @@ function fontRefs(text: string): FontRefIndex {
       list.push(ref);
       index.alike.set(key, list);
     }
-    if (fontRefsKept.size >= 16) fontRefsKept.delete(fontRefsKept.keys().next().value!);
+    if (fontRefsKept.size >= FONT_REFS_KEPT) fontRefsKept.delete(fontRefsKept.keys().next().value!);
     fontRefsKept.set(text, index);
   }
   return index;
@@ -526,8 +529,17 @@ function invertSteps(steps: readonly Step[], before: WorkspaceState): Step[] {
       case 'fontRefs': {
         // The same places, by their place among the ones saying the new text:
         // only their text changed, so each keeps its place in the file's list.
+        // (A new text is a path or a file's name, which the name rules hold to
+        // letters, digits, -, _, . and /: it can't split a font-family list or
+        // open a string, so the list keeps its shape. If it ever didn't, the
+        // Undo would name other places: refused here instead.)
         const pre = fontRefs(state.files[step.path]);
         const post = fontRefs(applyChange(state, { steps: [step], importsUpdated: [] }).files[step.path]);
+        if (post.refs.length !== pre.refs.length) {
+          throw new StaleChangeError(
+            `${step.path}: its @font lines and font-family names changed shape, so this can't be undone.`,
+          );
+        }
         const changes = step.changes.map((change) => {
           const at = pre.at.get(alikeIn(pre, change.kind, change.written)[change.nth])!;
           const placed = post.refs[at];
@@ -583,7 +595,14 @@ function finish(
     extra.show ?? (state.entryPoints.length === 0 && normal.entryPoints.length > 0 ? normal.entryPoints[0] : undefined);
   const change: Change = { ...extra, show, steps, importsUpdated: extra.importsUpdated ?? [] };
   if (change.show === undefined) delete change.show;
-  const undo: Change = { steps: invertSteps(steps, state), importsUpdated: [] };
+  let undo: Change;
+  try {
+    undo = { steps: invertSteps(steps, state), importsUpdated: [] };
+  } catch (err) {
+    // A change whose Undo can't be built isn't made.
+    if (err instanceof StaleChangeError) return { ok: false, message: err.message };
+    throw err;
+  }
   return { ok: true, change, undo };
 }
 

@@ -189,6 +189,19 @@ describe('an upload with font files (the door open)', () => {
       'The server stored a font file with another hash than its bytes have, so nothing was added.',
     );
   });
+
+  it('bytes read by hash that don’t have that hash are refused, and never kept', async () => {
+    const sha256 = 'c'.repeat(64);
+    const damaged = vi.fn(async () => minimalSfnt('not these'));
+    await expect(fontFiles.fontFileBytes('ws-2', sha256, damaged)).rejects.toThrow('it came back damaged; try again');
+    const right = minimalSfnt('right');
+    const rightSha = await sha(right);
+    const read = vi.fn(async () => right);
+    expect(await fontFiles.fontFileBytes('ws-2', rightSha, read)).toBe(right);
+    // Kept now: the second read makes no request.
+    expect(await fontFiles.fontFileBytes('ws-2', rightSha, read)).toBe(right);
+    expect(read).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('a new workspace with font files', () => {
