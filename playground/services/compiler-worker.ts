@@ -14,6 +14,7 @@ import {
   fetchFontSubsetsForChars,
   fetchFontSubsetsForRanges,
   fileFontNotice,
+  fontIdOf,
   hasSubsetSlices,
   getFetchedSubsetEntries,
   planFontDirectivesViaLibrary,
@@ -126,11 +127,17 @@ export class WorkspaceLoadError extends Error {
  * (placeErrors), and the Font slices it needed (see recoverFontCoverage).
  */
 function failureOf(
-  response: Pick<CompileResponse, 'error' | 'loadErrors' | 'diagnostics' | 'fontCoverageRequests'>,
+  response: Pick<CompileResponse, 'error' | 'loadErrors' | 'diagnostics' | 'fontCoverageRequests' | 'missingFontIds'>,
 ): Error {
-  const { loadErrors, diagnostics, fontCoverageRequests } = response;
+  const { loadErrors, diagnostics, fontCoverageRequests, missingFontIds } = response;
   const error = loadErrors && loadErrors.length > 0 ? new WorkspaceLoadError(loadErrors) : new Error(response.error);
-  return Object.assign(error, fontCoverageRequests ? { fontCoverageRequests } : {}, diagnostics ? { diagnostics } : {});
+  return Object.assign(
+    error,
+    fontCoverageRequests ? { fontCoverageRequests } : {},
+    diagnostics ? { diagnostics } : {},
+    // Fonts the worker doesn't hold: sendRequest sends their bytes again.
+    missingFontIds ? { missingFontIds } : {},
+  );
 }
 
 function describeLoadError(error: LoadError): string {
@@ -198,13 +205,21 @@ export async function resolveWorkspaceImports(
 /**
  * One compiler worker plus its request bookkeeping. The worker is spawned
  * lazily on the first request and respawned after `cancelInFlight()` /
- * `terminate()`; nothing is lost on respawn because fonts travel with every
- * request and the worker rebuilds its registry per message.
+ * `terminate()`. Each font's bytes go to a worker once (note 109, decision
+ * 5): later requests name it by id, and the worker keeps it parsed. A new
+ * worker holds nothing, so the list of what was sent starts again with it.
  */
 export class CompilerWorkerClient {
   readonly label: string;
 
   private worker: Worker | null = null;
+
+  /**
+   * Font ids sent with their bytes to the worker now running. A request still
+   * out counts: the worker reads its messages in order. A worker that let a
+   * font go answers `missingFontIds`, and the request goes again with bytes.
+   */
+  private delivered = new Set<string>();
 
   // Monotonic across respawns so a reply from any worker generation can be
   // matched unambiguously (and never collides with a newer request's id).
@@ -237,6 +252,8 @@ export class CompilerWorkerClient {
 
       const w = new Worker(workerPath);
       this.worker = w;
+      // A new worker holds no font (after a cancel, a crash or a terminate).
+      this.delivered = new Set();
 
       w.onmessage = (event: MessageEvent<CompileResponse>) => {
         const response = event.data;
@@ -309,8 +326,8 @@ export class CompilerWorkerClient {
   }
 
   /**
-   * Send a compilation request to the worker, optionally with font buffers.
-   * Font buffers are transferred (zero-copy) to the worker.
+   * Send a compilation request to the worker, with its fonts: the bytes of
+   * each the worker hasn't been sent (a copy, transferred), the rest by id.
    */
   private async sendRequest(
     type: CompilationType,
@@ -337,6 +354,27 @@ export class CompilerWorkerClient {
       return fallbackSync(type, source, options, fontBuffers);
     }
 
+    try {
+      return await this.post(w, type, source, compilationId, isStale, options, fontBuffers, false);
+    } catch (err) {
+      if (!(err as { missingFontIds?: string[] }).missingFontIds?.length) throw err;
+      // The worker let a font go (or never got it): the request again, every font with its bytes.
+      const again = this.initWorker();
+      if (!again) return fallbackSync(type, source, options, fontBuffers);
+      return this.post(again, type, source, compilationId, isStale, options, fontBuffers, true);
+    }
+  }
+
+  private async post(
+    w: Worker,
+    type: CompilationType,
+    source: string,
+    compilationId: number,
+    isStale: ((id: number) => boolean) | undefined,
+    options: Record<string, unknown> | undefined,
+    fontBuffers: FontBinaryEntry[] | undefined,
+    allBytes: boolean,
+  ): Promise<unknown> {
     const id = ++this.requestId;
 
     return new Promise((resolve, reject) => {
@@ -355,15 +393,21 @@ export class CompilerWorkerClient {
 
       const message: Record<string, unknown> = { id, type, source, options };
       if (fontBuffers && fontBuffers.length > 0) {
-        // Clone each cached buffer before transferring. The font-loader cache
-        // (services/font-loader.ts) stores the ArrayBuffer reference; after
-        // postMessage detaches it, the next compile's postMessage would throw
-        // "ArrayBuffer at index 0 is already detached". Slicing yields a fresh
-        // buffer per request, leaving the cached copy intact.
-        const clonedEntries = fontBuffers.map((fb) => ({ ...fb, buffer: fb.buffer.slice(0) }));
-        message.fontBuffers = clonedEntries;
-        const transferables = clonedEntries.map((fb) => fb.buffer);
-        w.postMessage(message, transferables);
+        const transfer: ArrayBuffer[] = [];
+        message.fontBuffers = fontBuffers.map((fb) => {
+          const fontId = fontIdOf(fb);
+          if (!allBytes && this.delivered.has(fontId)) {
+            return { family: fb.family, weight: fb.weight, style: fb.style, id: fontId };
+          }
+          this.delivered.add(fontId);
+          // A copy is transferred: the page keeps its bytes (the font-loader
+          // cache, a workspace's fonts) for the preview, the PNG and the next
+          // worker. Transferring the original would detach it.
+          const buffer = fb.buffer.slice(0);
+          transfer.push(buffer);
+          return { ...fb, id: fontId, buffer };
+        });
+        w.postMessage(message, transfer);
       } else {
         w.postMessage(message);
       }

@@ -1072,13 +1072,47 @@ export function fontBinaryToCss(e: FontBinaryEntry): string {
   // Subset slices declare their coverage so the browser composes them
   // into one logical face instead of letting the last-declared win.
   const rangeDecl = e.unicodeRanges?.length ? `\n  unicode-range: ${unicodeRangeValue(e.unicodeRanges)};` : '';
+  // Each font's own format (a workspace's OpenType file says so; note 109).
+  const { mime, format } = FONT_FORMATS[e.kind ?? 'ttf'];
   return `@font-face {
   font-family: "${escapeFontFamily(e.family)}";
   font-weight: ${e.weight};
   font-style: ${e.style};
   font-display: swap;${rangeDecl}
-  src: url("data:font/ttf;base64,${cachedBase64(e.buffer)}") format("truetype");
+  src: url("data:${mime};base64,${cachedBase64(e.buffer)}") format("${format}");
 }`;
+}
+
+/** The `@font-face` words for each kind of font data (as src/host/font-face-css.ts writes them). */
+const FONT_FORMATS: Record<NonNullable<FontBinaryEntry['kind']>, { mime: string; format: string }> = {
+  ttf: { mime: 'font/ttf', format: 'truetype' },
+  otf: { mime: 'font/otf', format: 'opentype' },
+  woff: { mime: 'font/woff', format: 'woff' },
+  woff2: { mime: 'font/woff2', format: 'woff2' },
+};
+
+/** Ids given to fonts that have none of their own (Google's), kept with their bytes. */
+const bufferIds = new WeakMap<ArrayBuffer, string>();
+let nextBufferId = 0;
+
+/**
+ * A font's face across compiles (note 109, decision 5): a workspace font's
+ * loader id (its bytes, family and weight); any other's, given once to its
+ * bytes. The preview adds one `@font-face` per face.
+ */
+export function faceIdOf(entry: FontBinaryEntry): string {
+  if (entry.id !== undefined) return entry.id;
+  let id = bufferIds.get(entry.buffer);
+  if (id === undefined) {
+    id = `g${(nextBufferId += 1)}`;
+    bufferIds.set(entry.buffer, id);
+  }
+  return id;
+}
+
+/** The id the worker keeps a font by: its face, and `partial`, a flag the worker keeps with it. */
+export function fontIdOf(entry: FontBinaryEntry): string {
+  return entry.partial ? `${faceIdOf(entry)}p` : faceIdOf(entry);
 }
 
 /** A slice's coverage as a CSS `unicode-range` value, such as `U+0-FF, U+131`. */

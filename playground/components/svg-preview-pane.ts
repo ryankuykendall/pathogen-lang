@@ -32,7 +32,7 @@ import type { FitCanvas } from '../utils/preview-fit.js';
 import { usesRandomValues } from '../utils/uses-random.js';
 import { compilationStatusStyles, compilationStatusView } from '../utils/compilation-status.js';
 import type { FontBinaryEntry } from '../services/font-loader.js';
-import { fontBinariesToCss } from '../services/font-loader.js';
+import { faceIdOf, fontBinaryToCss } from '../services/font-loader.js';
 import { perfSpan } from '../utils/perf-marks.js';
 import { getUserId } from '../services/user-id.js';
 import './shared/snapshot-tray.js';
@@ -754,31 +754,37 @@ export class SvgPreviewPane extends HTMLElement {
   }
 
   /**
-   * Maintain a `<style id="pathogen-fonts">` element in the iframe's <head>
-   * containing @font-face declarations for every font binary the compiler
-   * worker resolved. Without this, `<text font-family="…">` inside the
-   * iframe falls back to the browser default (Times New Roman) because the
-   * iframe CSP forbids loading fonts from the network and the parent
-   * document's loaded fonts don't cross the iframe boundary.
+   * Keep one `<style data-font-face="…">` in the iframe's <head> per font the
+   * drawing loaded, with its `@font-face`. Without these, `<text
+   * font-family="…">` inside the iframe falls back to the browser default
+   * (Times New Roman) because the iframe CSP forbids loading fonts from the
+   * network and the parent document's loaded fonts don't cross the iframe
+   * boundary.
    *
-   * Called every compile with the current set of binaries; an empty list
-   * clears prior rules so removed fonts don't linger.
+   * Called every compile with the current set of binaries. A font already
+   * there is left alone (note 109, decision 5: typing never re-encodes or
+   * re-parses a 20 MB font); a new one is added; one no longer loaded goes.
    */
   private _updateIframeFonts(binaries: FontBinaryEntry[]): void {
     if (!this._iframeDoc) return;
     const head = this._iframeDoc.head;
     if (!head) return;
-    let styleEl = this._iframeDoc.getElementById('pathogen-fonts') as HTMLStyleElement | null;
-    if (binaries.length === 0) {
-      if (styleEl) styleEl.textContent = '';
-      return;
+    const wanted = new Map(binaries.map((b) => [faceIdOf(b), b]));
+    const present = new Set<string>();
+    for (const el of [...head.querySelectorAll<HTMLStyleElement>('style[data-font-face]')]) {
+      const id = el.dataset.fontFace!;
+      if (wanted.has(id) && !present.has(id)) present.add(id);
+      else el.remove();
     }
-    if (!styleEl) {
-      styleEl = this._iframeDoc.createElement('style');
-      styleEl.id = 'pathogen-fonts';
-      head.appendChild(styleEl);
-    }
-    styleEl.textContent = perfSpan('iframe-fonts-css', () => fontBinariesToCss(binaries));
+    perfSpan('iframe-fonts-css', () => {
+      for (const [id, binary] of wanted) {
+        if (present.has(id)) continue;
+        const el = this._iframeDoc!.createElement('style');
+        el.dataset.fontFace = id;
+        el.textContent = fontBinaryToCss(binary);
+        head.appendChild(el);
+      }
+    });
   }
 
   set pathData(value: string) {
