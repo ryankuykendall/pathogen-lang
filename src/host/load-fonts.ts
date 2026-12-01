@@ -8,18 +8,13 @@
 import { addFont, addFontData, createFontRegistry } from '../evaluator/font-provider';
 import { fontClashError } from '../module-messages';
 import { parse } from '../parser';
-import {
-  CURATED_GOOGLE_FONTS,
-  fontFileKind,
-  formatWeightSubstitution,
-  lookupGoogleFont,
-  sfntLooksComplete,
-  woffLooksComplete,
-} from './google-fonts';
+import { checkFontFile, fontFileKind, sfntLooksComplete } from './font-file-check';
+import { CURATED_GOOGLE_FONTS, formatWeightSubstitution, lookupGoogleFont } from './google-fonts';
 import { classifyFontSource, projectPathStem, resolveProjectPath, respell } from './paths';
 import { resolveFontDirectives } from '../parser/font-directives';
 
-import type { FontFileKind, WeightSubstitution } from './google-fonts';
+import type { FontFileKind } from './font-file-check';
+import type { WeightSubstitution } from './google-fonts';
 import type { FontHost } from './types';
 import type { FontData, FontRegistry } from '../evaluator/types';
 import type { Program, SourceLocation } from '../parser/ast';
@@ -282,7 +277,10 @@ async function loadFile(
       const rootHint = written.startsWith('/')
         ? " A leading / means the project folder, not your computer's root."
         : '';
-      messages.push(at(loc, 'error', `@font file "${written}" was not found (looked for ${read.osPath}).${rootHint}`));
+      const hostHint = host.missingFileHint ? ` ${host.missingFileHint}` : '';
+      messages.push(
+        at(loc, 'error', `@font file "${written}" was not found (looked for ${read.osPath}).${rootHint}${hostHint}`),
+      );
     } else if (read.code === 'folder') {
       messages.push(at(loc, 'error', `@font path "${written}" is a folder, not a font file.`));
     } else {
@@ -293,70 +291,24 @@ async function loadFile(
     return null;
   }
 
-  let bytes = read.bytes;
-  let kind = fontFileKind(bytes);
-  if (kind === null) {
+  // The loader reads a WOFF2 file's font, so a host without a decoder can't load one.
+  if (fontFileKind(read.bytes) === 'woff2' && !host.decodeWoff2) {
     messages.push(
       at(
         loc,
         'error',
-        `@font file "${written}" is not a font file: expected TrueType (.ttf), OpenType (.otf), WOFF or WOFF2 data.`,
+        `@font file "${written}" is WOFF2, which can't be read here. Use the .ttf or .otf file instead.`,
       ),
     );
     return null;
   }
-  if (kind === 'collection') {
-    messages.push(
-      at(
-        loc,
-        'error',
-        `@font file "${written}" is a font collection (.ttc), which isn't supported. Use a single .ttf or .otf file.`,
-      ),
-    );
+  const check = await checkFontFile(read.bytes, host.decodeWoff2);
+  if (!check.ok) {
+    messages.push(at(loc, 'error', `@font file "${written}" ${check.problem}`));
     return null;
   }
-  if (kind === 'woff2') {
-    if (!host.decodeWoff2) {
-      messages.push(
-        at(
-          loc,
-          'error',
-          `@font file "${written}" is WOFF2, which can't be read here. Use the .ttf or .otf file instead.`,
-        ),
-      );
-      return null;
-    }
-    try {
-      bytes = await host.decodeWoff2(bytes);
-    } catch (err) {
-      messages.push(
-        at(
-          loc,
-          'error',
-          `@font file "${written}" is a damaged WOFF2 file: ${err instanceof Error ? err.message : String(err)}`,
-        ),
-      );
-      return null;
-    }
-    kind = fontFileKind(bytes);
-    if (kind !== 'ttf' && kind !== 'otf') {
-      messages.push(
-        at(
-          loc,
-          'error',
-          `@font file "${written}" is a damaged WOFF2 file: it didn't decode to a TrueType or OpenType font.`,
-        ),
-      );
-      return null;
-    }
-  }
-  const complete = kind === 'woff' ? woffLooksComplete(bytes) : sfntLooksComplete(bytes);
-  if (!complete) {
-    messages.push(
-      at(loc, 'error', `@font file "${written}" is damaged or incomplete: its tables run past the end of the file.`),
-    );
-    return null;
-  }
+  const bytes = check.decodedBytes;
+  const kind = check.decodedKind;
   const family = projectPathStem(resolved.path);
   return { id: fontId(family, weight, bytes), family, weight, style: 'normal', bytes, kind, origin: 'file' };
 }

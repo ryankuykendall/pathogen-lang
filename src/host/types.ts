@@ -79,4 +79,9 @@ export interface FontHost {
   cache?: FontCache;
   /** WOFF2 → TrueType. Hosts without a decoder report .woff2 files as unsupported. */
   decodeWoff2?: (bytes: Uint8Array) => Promise<Uint8Array>;
+  /**
+   * A sentence added to a font file's not-found message: where this tool's
+   * files come from. A workspace's is WORKSPACE_FONT_FILE_HINT (module-messages.ts).
+   */
+  missingFileHint?: string;
 }

@@ -277,10 +277,14 @@ export async function contentHashOf(manifest: WorkspaceManifest): Promise<string
   return shortContentHash(JSON.stringify([files, manifest.entryPoints, [...manifest.folders].sort()]));
 }
 
-/** The full SHA-256 of a text's UTF-8 bytes, in lowercase hex. */
-export async function sha256Hex(text: string): Promise<string> {
+/**
+ * The full SHA-256 in lowercase hex: of a text's UTF-8 bytes, or of bytes as
+ * they are (a font file, hashed as it was added).
+ */
+export async function sha256Hex(data: string | Uint8Array): Promise<string> {
+  const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data;
   // eslint-disable-next-line n/no-unsupported-features/node-builtins -- as in shortContentHash
-  const digest = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>);
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
@@ -291,4 +295,9 @@ export function utf8Size(text: string): number {
 /** A text as a file entry. */
 export async function entryForText(text: string): Promise<FileEntry> {
   return { sha256: await sha256Hex(text), size: utf8Size(text) };
+}
+
+/** A file held as bytes (a font file) as a file entry: its hash and size as added. */
+export async function entryForBytes(bytes: Uint8Array): Promise<FileEntry> {
+  return { sha256: await sha256Hex(bytes), size: bytes.byteLength };
 }

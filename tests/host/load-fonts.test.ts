@@ -12,6 +12,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ttfToWoff } from './font-bytes';
 import { buildFontRegistry, FONT_CACHE_TTL_MS, planFontDirectives, resolveFonts } from '../../src/host/load-fonts';
+import { WORKSPACE_FONT_FILE_HINT } from '../../src/module-messages';
 
 import type { HostFetchResponse } from '../../src/host/google-fonts';
 import type { FontHost, HostReadResult, LocalFontMatch } from '../../src/host/types';
@@ -221,6 +222,18 @@ describe('resolveFonts — file paths', () => {
     expect(messages.map((m) => m.message)).toEqual([
       '@font file "./fonts/Missing.ttf" was not found (looked for /Users/you/my-gears/fonts/Missing.ttf).',
       '@font file "/System/Library/Fonts/Georgia.ttf" was not found (looked for /Users/you/my-gears/System/Library/Fonts/Georgia.ttf). A leading / means the project folder, not your computer\'s root.',
+    ]);
+  });
+
+  it("a workspace's host adds where its files come from to a missing file's message (note 103)", async () => {
+    const workspace: FontHost = {
+      projectLabel: 'Gear Works',
+      readFile: async (path) => ({ ok: false, code: 'not-found', osPath: path.replace(/^\//, '') }),
+      missingFileHint: WORKSPACE_FONT_FILE_HINT,
+    };
+    const { messages } = await resolveFonts('@font "./fonts/Raleway-Bold.ttf" 700;', { host: workspace, entry: ENTRY });
+    expect(messages.map((m) => m.message)).toEqual([
+      '@font file "./fonts/Raleway-Bold.ttf" was not found (looked for fonts/Raleway-Bold.ttf). Add the font file with Upload files…, or drag it onto the tree.',
     ]);
   });
 

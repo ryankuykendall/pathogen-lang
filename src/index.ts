@@ -135,6 +135,7 @@ export type { MemoryProjectOptions } from './host/memory-host';
 export {
   checkManifest as checkWorkspaceManifest,
   contentHashOf as workspaceContentHash,
+  entryForBytes as workspaceFileEntryForBytes,
   entryForText as workspaceFileEntry,
   fileKind as workspaceFileKind,
   isJustMain as isJustMainWorkspace,
@@ -148,16 +149,18 @@ export {
 export type { FileEntry as WorkspaceFileEntry, WorkspaceManifest } from './workspace/files';
 // Sizes as every message says them (rounded up to a tenth): the playground's refused saves too.
 // A CSV or TSV file's advice when it isn't UTF-8: the playground's uploads give the import's words.
-export { megabytes, notUtf8Advice } from './module-messages';
+export { megabytes, notUtf8Advice, WORKSPACE_FONT_FILE_HINT } from './module-messages';
 export {
   CURATED_GOOGLE_FONTS,
   curatedVariants,
-  fontFileKind,
   formatWeightSubstitution,
   lookupGoogleFont,
   nearestWeight,
 } from './host/google-fonts';
-export type { FontFileKind, HostFetch, HostFetchResponse, WeightSubstitution } from './host/google-fonts';
+export type { HostFetch, HostFetchResponse, WeightSubstitution } from './host/google-fonts';
+// The loader's checks on a font file's bytes, for a font being added to a workspace.
+export { checkFontFile, fontFileKind } from './host/font-file-check';
+export type { DecodeWoff2, FontFileCheck, FontFileKind } from './host/font-file-check';
 export { fontFaceCss, toBase64 } from './host/font-face-css';
 export type { FontFaceSource } from './host/font-face-css';
 

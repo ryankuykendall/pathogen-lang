@@ -270,6 +270,16 @@ export function fontClashError(
   return `Two files load different fonts as "${family}" ${weight}: ${firstWritten} (${firstLabel}) and ${secondWritten} (${secondLabel}). Use the same font in both files.`;
 }
 
+// --- Font files in a workspace (docs/workspace-files.md "Font files"; note 103) ---
+
+/**
+ * What a workspace's not-found message for an `@font` file adds (FontHost
+ * missingFileHint): `@font file "./fonts/Raleway-Bold.ttf" was not found
+ * (looked for fonts/Raleway-Bold.ttf). Add the font file with Upload files…,
+ * or drag it onto the tree.`
+ */
+export const WORKSPACE_FONT_FILE_HINT = 'Add the font file with Upload files…, or drag it onto the tree.';
+
 // --- Loading files (src/host/load-modules.ts; docs/modules.md "Errors") ---
 
 /** A path as a file label in messages: the project path without its leading `/`. */

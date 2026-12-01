@@ -224,57 +224,7 @@ export async function lookupGoogleFont(family: string, weight: number, fetch: Ho
   return { ok: false, reason: 'not-found', detail: `Google Fonts has no family named "${family}"` };
 }
 
-export type FontFileKind = 'ttf' | 'otf' | 'woff' | 'woff2' | 'collection';
-
-/** Recognize a font file by its first four bytes; null when it isn't one. */
-export function fontFileKind(bytes: Uint8Array): FontFileKind | null {
-  if (bytes.length < 4) return null;
-  const tag = String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]);
-  if (bytes[0] === 0x00 && bytes[1] === 0x01 && bytes[2] === 0x00 && bytes[3] === 0x00) return 'ttf';
-  if (tag === 'true') return 'ttf';
-  if (tag === 'OTTO') return 'otf';
-  if (tag === 'wOFF') return 'woff';
-  if (tag === 'wOF2') return 'woff2';
-  if (tag === 'ttcf') return 'collection';
-  return null;
-}
-
-/**
- * A TrueType or OpenType file whose table directory fits inside it: catches a
- * truncated download or cache entry, or a damaged file, before a glyph call
- * fails on it with an opaque parse error. Reads only the directory.
- */
-export function sfntLooksComplete(bytes: Uint8Array): boolean {
-  const kind = fontFileKind(bytes);
-  if ((kind !== 'ttf' && kind !== 'otf') || bytes.length < 12) return false;
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const numTables = view.getUint16(4);
-  if (numTables === 0 || 12 + numTables * 16 > bytes.length) return false;
-  for (let i = 0; i < numTables; i++) {
-    const record = 12 + i * 16;
-    const offset = view.getUint32(record + 8);
-    const length = view.getUint32(record + 12);
-    if (offset + length > bytes.length) return false;
-  }
-  return true;
-}
-
-/**
- * The same check for a WOFF (1.0) file: its header states the file's length,
- * and every compressed table must lie inside it. (A damaged WOFF2 file is
- * caught by its decoder.)
- */
-export function woffLooksComplete(bytes: Uint8Array): boolean {
-  if (fontFileKind(bytes) !== 'woff' || bytes.length < 44) return false;
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  if (view.getUint32(8) !== bytes.length) return false;
-  const numTables = view.getUint16(12);
-  if (numTables === 0 || 44 + numTables * 20 > bytes.length) return false;
-  for (let i = 0; i < numTables; i++) {
-    const entry = 44 + i * 20;
-    const offset = view.getUint32(entry + 4);
-    const compressedLength = view.getUint32(entry + 8);
-    if (offset + compressedLength > bytes.length) return false;
-  }
-  return true;
-}
+// The checks on a font file's bytes live in font-file-check.ts, which imports
+// nothing, so a server can check a font without this catalog.
+export { fontFileKind, sfntLooksComplete, woffLooksComplete } from './font-file-check';
+export type { FontFileKind } from './font-file-check';
