@@ -46,6 +46,12 @@
 | 4e | The approval paths: Approve, Regenerate, Set thumbnail, the backfill script |
 | 4f | The check on the dev stack: a workspace font in the preview, PNG, PDF, thumbnail, a snapshot's Export and an approval; the gates with a 20 MB font |
 
+## Done
+
+| | Commit | What |
+|---|---|---|
+| 4a | (this commit) | `resolveFontsInFiles`'s `families: false`: the font files only, with every check, clash and message, and neither family names nor the plan's own errors (trap 1). The worker (src/compile-request.ts) keeps fonts by id (`FontBuffer.id`, `buffer` optional): one FontData object per id, so its parse is kept; at most 160 MB, the longest unused let go; a request naming an id it doesn't hold compiles nothing and answers `missingFontIds`. A font without an id is used for its request only, as before (the no-worker fallback) |
+
 ## The gates
 
 - **Typing with a 20 MB font loaded:** no long task over 100 ms while typing in the program that uses it.

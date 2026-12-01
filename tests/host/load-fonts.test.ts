@@ -11,7 +11,13 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { ttfToWoff } from './font-bytes';
-import { buildFontRegistry, FONT_CACHE_TTL_MS, planFontDirectives, resolveFonts } from '../../src/host/load-fonts';
+import {
+  buildFontRegistry,
+  FONT_CACHE_TTL_MS,
+  planFontDirectives,
+  resolveFonts,
+  resolveFontsInFiles,
+} from '../../src/host/load-fonts';
 import { WORKSPACE_FONT_FILE_HINT } from '../../src/module-messages';
 
 import type { HostFetchResponse } from '../../src/host/google-fonts';
@@ -765,6 +771,57 @@ describe('resolveFonts — family names', () => {
     const host = fakeHost({ routes: google({ Inter: 400 }) });
     const { fonts } = await resolveFonts('@font "Inter";\n@font "Inter" 400;', { host, entry: ENTRY });
     expect(fonts).toHaveLength(1);
+  });
+});
+
+// The playground's mode (font files, note 109): font files through this loader, family
+// names and the plan's own errors left to the page, which loads and reports them itself.
+describe('resolveFontsInFiles — font files only (families: false)', () => {
+  const MAIN = [
+    '@font "./fonts/Inter-Regular.ttf";',
+    '@font "Raleway" 700;',
+    '@font "serif";',
+    '@font "./fonts/Missing.ttf";',
+    '',
+  ].join('\n');
+
+  it('loads the font files, with the CLI’s messages and the host’s hint, and nothing else', async () => {
+    const host = fakeHost({ files: { '/fonts/Inter-Regular.ttf': ttf } });
+    host.missingFileHint = WORKSPACE_FONT_FILE_HINT;
+    const result = await resolveFontsInFiles([{ path: ENTRY, source: MAIN, label: 'main.pathogen' }], {
+      host,
+      families: false,
+    });
+    expect(result.fonts.map((f) => [f.family, f.weight, f.origin])).toEqual([['Inter-Regular', 400, 'file']]);
+    // Only the file's own message: no "serif" plan error (the page reports it), no Raleway lookup.
+    expect(result.messages).toEqual([
+      {
+        severity: 'error',
+        message: `@font file "./fonts/Missing.ttf" was not found (looked for /Users/you/my-gears/fonts/Missing.ttf). ${WORKSPACE_FONT_FILE_HINT}`,
+        line: 4,
+        column: 1,
+      },
+    ]);
+    expect(host.requests).toEqual([]);
+  });
+
+  it('keeps the clash between two files loading different fonts as one family', async () => {
+    const other = new Uint8Array(ttf);
+    other[other.length - 1] ^= 0xff;
+    const host = fakeHost({ files: { '/fonts/Inter-Regular.ttf': ttf, '/parts/fonts/Inter-Regular.ttf': other } });
+    const result = await resolveFontsInFiles(
+      [
+        { path: ENTRY, source: '@font "./fonts/Inter-Regular.ttf";\n', label: 'main.pathogen' },
+        {
+          path: '/parts/kit.pathogen',
+          source: 'module;\n@font "./fonts/Inter-Regular.ttf";\n',
+          label: 'parts/kit.pathogen',
+          imported: true,
+        },
+      ],
+      { host, families: false },
+    );
+    expect(result.messages.map((m) => [m.file, m.severity])).toEqual([['parts/kit.pathogen', 'error']]);
   });
 });
 

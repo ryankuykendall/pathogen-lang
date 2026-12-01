@@ -9,7 +9,7 @@
  * happens here too, beside the data.
  */
 import { evaluate, evaluateWithContext } from './evaluator';
-import { addFont, createFontRegistry } from './evaluator/font-provider';
+import { addFont, addFontData, createFontRegistry } from './evaluator/font-provider';
 import { formatModuleLoadError, graphFromMessage, resolveModules } from './host/load-modules';
 import { replayHost } from './host/recorded-host';
 import { getDiagnostics } from './language-services/diagnostics';
@@ -17,7 +17,7 @@ import { StringTextDocument } from './language-services/document';
 import { parse } from './parser';
 
 import type { CompileOptions, CompileWithContextOptions } from '.';
-import type { FontRegistry } from './evaluator/types';
+import type { FontData, FontRegistry } from './evaluator/types';
 import type { ModuleGraph, ModuleGraphMessage, ModuleLoadError } from './host/load-modules';
 import type { RecordedImports } from './host/recorded-host';
 import type { Diagnostic } from './language-services/types';
@@ -26,7 +26,16 @@ export interface FontBuffer {
   family: string;
   weight: number;
   style: 'normal' | 'italic';
-  buffer: ArrayBuffer;
+  /**
+   * The font's bytes. Left out when `id` names a font this thread already
+   * holds (font files, note 109): a font crosses to the worker once.
+   */
+  buffer?: ArrayBuffer;
+  /**
+   * Names the font across requests: one sent with its bytes is kept by it,
+   * parsed once, and a later request may send the id alone.
+   */
+  id?: string;
   // Codepoint coverage claim of a Google Fonts subset slice (see FontData.unicodeRanges)
   unicodeRanges?: [number, number][];
   // More slices of this family exist than were sent (see FontData.partial)
@@ -64,14 +73,83 @@ export interface WorkerResponse {
   loadErrors?: ModuleLoadError[];
   /** With placeErrors, the failure's diagnostics: getDiagnostics with the program's graph. */
   diagnostics?: Diagnostic[];
+  /**
+   * Fonts the request named by id alone that this thread doesn't hold (never
+   * sent, or let go): nothing was compiled. Send the request again with their
+   * bytes.
+   */
+  missingFontIds?: string[];
 }
 
-function registryOf(buffers: readonly FontBuffer[]): FontRegistry {
+/** At most this many bytes of fonts are kept by id: past it, the longest unused go. */
+const HELD_FONT_BYTES = 160 * 1024 * 1024;
+
+/**
+ * Fonts kept by id across requests, each as one FontData object, so its
+ * parse (`_parsed`) is kept too: a 20 MB font is parsed once, not on every
+ * keystroke's compile. Most recently used last.
+ */
+const heldFonts = new Map<string, FontData>();
+let heldBytes = 0;
+
+function hold(id: string, data: FontData): void {
+  heldFonts.delete(id);
+  heldFonts.set(id, data);
+  heldBytes = [...heldFonts.values()].reduce((n, d) => n + d.buffer.byteLength, 0);
+  for (const [old, oldData] of heldFonts) {
+    if (heldBytes <= HELD_FONT_BYTES || old === id) break;
+    heldFonts.delete(old);
+    heldBytes -= oldData.buffer.byteLength;
+  }
+}
+
+/** The fonts held by id now (tests). */
+export const heldFontIds = (): string[] => [...heldFonts.keys()];
+
+/** Let every held font go (tests; a fresh worker starts empty anyway). */
+export function releaseHeldFonts(): void {
+  heldFonts.clear();
+  heldBytes = 0;
+}
+
+/**
+ * A registry of the request's fonts, or the ids it named alone that aren't
+ * held. A font sent with its bytes and an id is kept by the id; one named by
+ * its id alone is the one kept, parse and all.
+ */
+function registryOf(buffers: readonly FontBuffer[]): { registry: FontRegistry } | { missing: string[] } {
   const registry = createFontRegistry();
+  const missing: string[] = [];
+  const used: [string, FontData][] = [];
   for (const fb of buffers) {
+    if (fb.id !== undefined) {
+      const held = fb.buffer ? undefined : heldFonts.get(fb.id);
+      const data: FontData | undefined =
+        held ??
+        (fb.buffer
+          ? {
+              family: fb.family,
+              weight: fb.weight,
+              style: fb.style,
+              buffer: fb.buffer,
+              ...(fb.unicodeRanges ? { unicodeRanges: fb.unicodeRanges } : {}),
+              ...(fb.partial ? { partial: true } : {}),
+            }
+          : undefined);
+      if (!data) {
+        missing.push(fb.id);
+        continue;
+      }
+      used.push([fb.id, data]);
+      addFontData(registry, data);
+      continue;
+    }
+    if (!fb.buffer) continue;
     addFont(registry, fb.family, fb.weight, fb.style, fb.buffer, fb.unicodeRanges, fb.partial);
   }
-  return registry;
+  if (missing.length > 0) return { missing };
+  for (const [id, data] of used) hold(id, data);
+  return { registry };
 }
 
 /**
@@ -96,7 +174,15 @@ export async function answerCompileRequest(request: WorkerRequest): Promise<Work
   const { imports, modules: posted, placeErrors = false, ...rest } = options;
   let modules: ModuleGraph | undefined;
   try {
-    const fonts = fontBuffers && fontBuffers.length > 0 ? registryOf(fontBuffers) : rest.fonts;
+    let fonts = rest.fonts;
+    if (fontBuffers && fontBuffers.length > 0) {
+      const held = registryOf(fontBuffers);
+      // A font named by id alone that isn't held: nothing compiled; the page sends its bytes again.
+      if ('missing' in held) {
+        return { id, type, success: false, error: 'Fonts to send again.', missingFontIds: held.missing };
+      }
+      fonts = held.registry;
+    }
     if (imports) {
       const { graph, errors } = await resolveModules(source, { host: replayHost(imports), entry: imports.entry });
       if (errors.length > 0) {

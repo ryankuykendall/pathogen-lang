@@ -58,6 +58,13 @@ export interface ResolveFontsOptions {
   entry: string;
   /** Milliseconds since the epoch; injectable for cache-age tests. */
   now?: () => number;
+  /**
+   * `false`: load the font files only (`./`, `../` and `/` paths), with every
+   * check, clash and message the CLI gives, and leave family names and the
+   * plan's own errors to the caller. The playground loads family names its
+   * own way and reports the plan's errors itself (font files, note 109).
+   */
+  families?: boolean;
 }
 
 /** How long a downloaded font is trusted before Google is asked about a newer release. */
@@ -169,16 +176,21 @@ export async function resolveFontsInFiles(
   files: readonly FontSourceFile[],
   options: Omit<ResolveFontsOptions, 'entry'>,
 ): Promise<ResolveFontsResult> {
+  // (With `families: false`, only the font files: see ResolveFontsOptions.)
   const fonts: ResolvedFont[] = [];
   const outcome = { downloadsSkipped: false, retryable: false };
   const messages: FontLoadMessage[] = [];
   const planned: { directive: PlannedFontDirective; file: FontSourceFile }[] = [];
+  const filesOnly = options.families === false;
   for (const file of files) {
     // A source that doesn't parse has nothing to load yet; the compile reports it.
     const plan = planFontDirectives(file.source);
     if (!plan) continue;
-    messages.push(...plan.errors.map((m) => inFile(m, file)));
-    for (const directive of plan.directives) planned.push({ directive, file });
+    if (!filesOnly) messages.push(...plan.errors.map((m) => inFile(m, file)));
+    for (const directive of plan.directives) {
+      if (filesOnly && directive.kind !== 'file') continue;
+      planned.push({ directive, file });
+    }
   }
 
   const { host } = options;
