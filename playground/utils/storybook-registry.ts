@@ -2,6 +2,7 @@
 // Defines all components available in the storybook with their stories and controls
 
 import type { CanvasSettings } from '../components/canvas-panel.js';
+import type { FontFileViewModel } from '../components/font-file-view.js';
 import type { ProgramItem } from '../services/program-list.js';
 
 interface StoryControl {
@@ -453,6 +454,119 @@ layer('hex').apply { circle(60, 100, 40) }`,
           };
         })
         .catch((err: unknown) => console.error('Editor Zero-State story failed to load:', err));
+    },
+  },
+  {
+    id: 'font-file-view',
+    name: 'Font File View',
+    category: 'Editor',
+    description:
+      'A font file, opened (mockup v1 1a; note 110): read-only, where the editor would be. Its kind, size and that it can’t be edited; a sample set in the font; the @font line and the style to copy, with the weight the file gives itself; the file-name rule; the font’s own details (family, style and weight, characters and their scripts, version, license), read in the font worker.',
+    stories: [
+      { name: 'Raleway Bold', props: { set: 'raleway' } },
+      { name: 'Reading the font', props: { set: 'reading' } },
+      { name: 'Its own name is its file’s', props: { set: 'same-name' } },
+      { name: 'Many scripts, no license', props: { set: 'many-scripts' } },
+      { name: 'Couldn’t be read', props: { set: 'read-error' } },
+      { name: 'Damaged', props: { set: 'damaged' } },
+    ],
+    controls: [],
+    notes:
+      'workspace-view gives it the file (path, size, hash), its details (services/font-details.ts, read in the font worker), and its bytes for the sample, which it sets in a face of its own name (pathogen-font-view-<hash>), never the font’s, so a file named Inter.ttf can’t change the page’s own Inter. Here the sample’s bytes are Raleway Bold from Google Fonts, when the network allows.',
+    render: (container, props) => {
+      Promise.all([import('../components/font-file-view.js'), import('../services/font-loader.js')])
+        .then(async ([, { fetchFontBinary }]) => {
+          const view = document.createElement('font-file-view');
+          view.style.height = '640px';
+          view.style.border = '1px solid var(--border-color, #ddd)';
+          container.appendChild(view);
+          const raleway = {
+            kind: 'ttf' as const,
+            family: 'Raleway',
+            style: 'Bold',
+            weight: 700,
+            characterCount: 936,
+            scripts: [
+              { name: 'Latin', count: 646 },
+              { name: 'Cyrillic', count: 230 },
+              { name: 'Greek', count: 3 },
+            ],
+            version: '4.026',
+            licenseUrl: 'http://scripts.sil.org/OFL',
+          };
+          const sets: Record<string, FontFileViewModel> = {
+            raleway: {
+              path: 'fonts/Raleway-Bold.ttf',
+              size: 138_748,
+              sha256: 'a'.repeat(64),
+              details: { ok: true, details: raleway },
+              readError: null,
+              bytes: null,
+            },
+            reading: {
+              path: 'fonts/Raleway-Bold.ttf',
+              size: 138_748,
+              sha256: 'b'.repeat(64),
+              details: null,
+              readError: null,
+              bytes: null,
+            },
+            'same-name': {
+              path: 'fonts/Raleway.ttf',
+              size: 138_748,
+              sha256: 'c'.repeat(64),
+              details: { ok: true, details: raleway },
+              readError: null,
+              bytes: null,
+            },
+            'many-scripts': {
+              path: 'fonts/NotoSans-Regular.woff2',
+              size: 4_212_880,
+              sha256: 'd'.repeat(64),
+              details: {
+                ok: true,
+                details: {
+                  kind: 'woff2',
+                  family: 'Noto Sans',
+                  style: 'Regular',
+                  weight: 400,
+                  characterCount: 3741,
+                  scripts: ['Latin', 'Cyrillic', 'Greek', 'Devanagari', 'Vietnamese', 'Coptic', 'Glagolitic'].map(
+                    (name, i) => ({ name, count: 1000 - i * 100 }),
+                  ),
+                  version: '2.013',
+                  licenseUrl: null,
+                },
+              },
+              readError: null,
+              bytes: null,
+            },
+            'read-error': {
+              path: 'fonts/Raleway-Bold.ttf',
+              size: 138_748,
+              sha256: 'e'.repeat(64),
+              details: null,
+              readError: 'File not found',
+              bytes: null,
+            },
+            damaged: {
+              path: 'fonts/Broken.ttf',
+              size: 2_000,
+              sha256: 'f'.repeat(64),
+              details: { ok: false, problem: 'is damaged or incomplete: its tables run past the end of the file.' },
+              readError: null,
+              bytes: null,
+            },
+          };
+          const set = sets[String(props.set)] ?? sets.raleway;
+          view.view = set;
+          // The sample in Raleway Bold, when Google Fonts answers.
+          if (set.readError === null && set.details?.ok) {
+            const outcome = await fetchFontBinary('Raleway', 700);
+            if (outcome.ok) view.view = { ...set, bytes: new Uint8Array(outcome.buffer) };
+          }
+        })
+        .catch((err: unknown) => console.error('Font File View story failed to load:', err));
     },
   },
   {
