@@ -11,9 +11,25 @@
 | 2c | **Fonts never sent as text** (decision 8): every load, copy, snapshot view and approval source defers a font (`deferred`, with its hash), never `text: ''`. **Visitors never get a font's bytes** (decision 9): the public approval source lists a font by its size only (`withheld`), and `/approval-source/:id/file/:sha256` refuses a font's hash. The two readers of that source (`website/approval-source.ts`, `playground/utils/detail-source-files.ts`) accept the new entry. Admins still read fonts by hash |
 | 2d | **Your answer 3b:** a count of the bytes nothing names: an admin route that, for one workspace, lists its blobs and the names in its manifest, snapshots, queue entry and approval; a script sums it over the workspaces. And the four comments that say a sweep exists (it doesn't) are corrected |
 
+## Done
+
+| Commit | |
+|---|---|
+| 2a `0d51582e` | The font route, blob types, copies that keep them |
+| 2b `70a139e3` | Saves: font paths name fonts, other paths texts |
+| `2aa67a99` | A fix to step 1b: the playground typecheck had gained a fourth error (`require` in font-provider.ts), because evaluator/types.ts imported font-name-check.ts. Its two types now live in types.ts |
+| 2c `95721897` | Fonts deferred everywhere; withheld for visitors; the 403 |
+| 2d | The count of unnamed bytes; the four comments |
+
 ## Measured
 
-The API Worker, bundled the same way before and after (esbuild, unminified, `api/src/index.ts`): 194,121 bytes before step 2, 200,233 after 2a (+6.1 KB: the font checks and the route). The Google catalog stays out of it.
+The API Worker, bundled the same way before and after (esbuild, unminified, `api/src/index.ts`): 194,121 bytes before step 2, 200,233 after 2a (+6.1 KB: the font checks and the route), 205,284 after 2d (+11.2 KB in all). The Google catalog stays out of it.
+
+The 20 MB gate: a font file of exactly 20 MB is stored, and one byte more is refused before it's checked (`tests/api/workspace-font-files.test.ts`, the memory R2). The body is read under the cap as it arrives (`readCapped`), so the Worker holds at most the 20 MB plus what it reads past the cap before it stops. What the dev stack's wrangler proxy takes is step 3's to record (note 84 saw it fail on large bodies before).
+
+## The count (your answer 3b)
+
+`ADMIN_TOKEN=… npx tsx scripts/count-unnamed-files.ts` (the local API), or `--api-base https://api.pathogen.studio --confirm` for production, which needs your go-ahead to run. It prints the workspaces, the bytes stored, the bytes nothing names, and the workspaces with the most. A limit: blobs left by a workspace whose deletion failed after its record was removed aren't counted, since the count starts from the records.
 
 ## New wordings (for your approval with the CHANGELOG)
 

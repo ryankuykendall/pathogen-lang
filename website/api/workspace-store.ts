@@ -251,7 +251,8 @@ export const COPY_MAX_FILES = 480;
  * text comes back (by sha256), so the caller can answer without reading it
  * again. Other files are copied blob to blob. Refused, before any call, above COPY_MAX_FILES. Blobs are
  * written before the caller stores a manifest naming them; a failure in
- * between leaves blobs nothing names, which the sweep script removes.
+ * between leaves blobs nothing names. They stay: the sweep that would remove
+ * them isn't built (backlog), and scripts/count-unnamed-files.ts counts them.
  */
 export async function copyStoredFiles(
   env: Env,

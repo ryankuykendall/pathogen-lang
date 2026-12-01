@@ -94,6 +94,7 @@ import {
 } from './utils.js';
 import { deletePrefix, deleteWorkspaceFiles, fileKey, putFont, putText, TEXT_TYPE } from './file-store.js';
 import { readCapped, TOO_LARGE } from './request-body.js';
+import { unnamedFilesOf, workspaceIdsPage } from './unnamed-files.js';
 // Alone, not through src/index.ts or the Google catalog: a few KB in the Worker.
 import { checkFontFile } from '../../src/host/font-file-check.js';
 import { fileKind, LIMITS, readStoredFiles } from './workspace-files.js';
@@ -524,7 +525,8 @@ export const apiHandlers: Record<string, (request: Request, env: Env, ...args: s
       // `files` (and folders, entryPoints), or today's playground's one `code`
       // string, which makes a workspace that is just main.pathogen. The
       // blobs are written before the record; a failure in between leaves
-      // blobs nothing names, which the sweep script removes.
+      // blobs nothing names. They stay: the sweep that would remove them
+      // isn't built (backlog), and scripts/count-unnamed-files.ts counts them.
       const change = await filesFromBody(
         env,
         id,
@@ -855,7 +857,8 @@ export const apiHandlers: Record<string, (request: Request, env: Env, ...args: s
       ]);
       // The workspace's files, and its thumbnails (which deleting used to
       // leave behind). Last, so a failure here leaves only blobs nothing
-      // names, which the sweep script removes.
+      // names. They stay: no sweep removes them yet (backlog), and
+      // scripts/count-unnamed-files.ts can't find them once the record is gone.
       await deleteWorkspaceFiles(env, id);
       await deletePrefix(env, `${id}/`);
 
@@ -2320,6 +2323,30 @@ export const apiHandlers: Record<string, (request: Request, env: Env, ...args: s
   // of flag/unflag/unpublish actions over the workspace's lifetime left
   // the index out of sync with the approval record's "currently public"
   // state. Safe to call any time; idempotent.
+  // GET /admin/workspace-ids?cursor= — a page of workspace ids (up to 1,000),
+  // for a count over every workspace (scripts/count-unnamed-files.ts). Admin only.
+  async adminWorkspaceIds(request: Request, env: Env): Promise<Response> {
+    if (!(await isAdminRequest(request, env))) return errorResponse('Unauthorized', 401);
+    try {
+      const cursor = new URL(request.url).searchParams.get('cursor') ?? undefined;
+      return jsonResponse(await workspaceIdsPage(env, cursor));
+    } catch (err) {
+      return errorResponse('Failed to list workspaces: ' + (err as Error).message, 500);
+    }
+  },
+
+  // GET /admin/workspace/:id/unnamed-files — the bytes the workspace stores
+  // that nothing names (font files, note 104, your answer 3b): read-only, a
+  // count for deciding when the sweep is worth building. Admin only.
+  async adminUnnamedFiles(request: Request, env: Env, id: string): Promise<Response> {
+    if (!(await isAdminRequest(request, env))) return errorResponse('Unauthorized', 401);
+    try {
+      return jsonResponse(await unnamedFilesOf(env, id));
+    } catch (err) {
+      return errorResponse('Failed to count files: ' + (err as Error).message, 500);
+    }
+  },
+
   async adminReconcileIndexes(request: Request, env: Env): Promise<Response> {
     if (!(await isAdminRequest(request, env))) return errorResponse('Unauthorized', 401);
     try {
@@ -2519,6 +2546,11 @@ async function routeApiRequest(request: Request, env: Env, apiPath: string): Pro
   if (apiPath === '/admin/workspaces-without-thumbnails' && method === 'GET') {
     return apiHandlers.adminListWithoutThumbnails(request, env);
   }
+  if (apiPath === '/admin/workspace-ids' && method === 'GET') {
+    return apiHandlers.adminWorkspaceIds(request, env);
+  }
+  const unnamedMatch = apiPath.match(/^\/admin\/workspace\/([^/]+)\/unnamed-files$/);
+  if (unnamedMatch && method === 'GET') return apiHandlers.adminUnnamedFiles(request, env, unnamedMatch[1]);
 
   if (apiPath === '/admin/queue/review' && method === 'GET') {
     return apiHandlers.adminListReviewQueue(request, env);

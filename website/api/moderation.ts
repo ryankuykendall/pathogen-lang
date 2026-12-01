@@ -136,6 +136,12 @@ async function readQueue(env: Env, key: string): Promise<ReviewQueueEntry[]> {
   }
 }
 
+/** A workspace's entries in the review and re-review queues: each names the files it froze. Two reads. */
+export async function queueEntriesOf(env: Env, workspaceId: string): Promise<ReviewQueueEntry[]> {
+  const [review, rereview] = await Promise.all([readQueue(env, QUEUE_REVIEW_KEY), readQueue(env, QUEUE_REREVIEW_KEY)]);
+  return [...review, ...rereview].filter((entry) => entry.workspaceId === workspaceId);
+}
+
 async function writeQueue(
   env: Env,
   key: string,

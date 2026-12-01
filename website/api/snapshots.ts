@@ -548,8 +548,8 @@ export const snapshotHandlers = {
     // sent by hash must already be stored) and a manifest naming them. It
     // is checked like a save, and refused before anything is written. A
     // workspace's text is never this snapshot's alone, so undoing a failed
-    // save below leaves those blobs; the sweep script removes them if
-    // nothing names them.
+    // save below leaves those blobs. Any that nothing names stay: the sweep
+    // isn't built (backlog), and scripts/count-unnamed-files.ts counts them.
     const change = await filesFromBody(
       env,
       workspaceId,
