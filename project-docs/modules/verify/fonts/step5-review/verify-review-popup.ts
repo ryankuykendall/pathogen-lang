@@ -35,13 +35,20 @@ const ev = async <T>(page: Page, src: string): Promise<T> =>
   (await page.evaluate(`(async () => { ${DEEP} ${src} })()`)) as T;
 
 async function open(page: Page, line: string): Promise<void> {
-  const source = ['define ViewBox(0, 0, 240, 90);', line, "layer('title').apply {", '  text(20, 57)`Gear Works`', '}', ''].join(
-    '\n',
-  );
+  const source = [
+    'define ViewBox(0, 0, 240, 90);',
+    line,
+    "layer('title').apply {",
+    '  text(20, 57)`Gear Works`',
+    '}',
+    '',
+  ].join('\n');
   const state = Buffer.from(encodeURIComponent(JSON.stringify({ code: source }))).toString('base64');
   await page.goto(`http://localhost:3000/workspace/scratch?state=${state}`, { waitUntil: 'domcontentloaded' });
   for (let i = 0; i < 300; i++) {
-    const ready = await ev<boolean>(page, `return !!__cm()?.dom.querySelector('.cm-textlayer-btn');`).catch(() => false);
+    const ready = await ev<boolean>(page, `return !!__cm()?.dom.querySelector('.cm-textlayer-btn');`).catch(
+      () => false,
+    );
     if (ready) break;
     await new Promise((r) => setTimeout(r, 200));
   }
@@ -90,7 +97,10 @@ try {
   check('the run', false, (err as Error).stack ?? (err as Error).message);
 } finally {
   await browser.close();
-  writeFileSync(`${SHOTS}/verify-review-popup-results.json`, `${JSON.stringify({ ran: new Date().toISOString(), failures, results }, null, 2)}\n`);
+  writeFileSync(
+    `${SHOTS}/verify-review-popup-results.json`,
+    `${JSON.stringify({ ran: new Date().toISOString(), failures, results }, null, 2)}\n`,
+  );
 }
 console.log(failures === 0 ? 'All checks passed' : `${failures} check(s) failed`);
 process.exit(failures === 0 ? 0 : 1);

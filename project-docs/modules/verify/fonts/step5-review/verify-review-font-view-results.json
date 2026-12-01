@@ -1,0 +1,62 @@
+{
+  "ran": "2026-12-01T20:34:14.978Z",
+  "failures": 0,
+  "results": [
+    {
+      "check": "the font opens: its details, its face on the page",
+      "ok": true,
+      "detail": {
+        "family": "Raleway",
+        "faces": [
+          "loaded"
+        ]
+      }
+    },
+    {
+      "check": "back to main: the font view’s face leaves the page",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "check": "the font again: its view and its face back",
+      "ok": true,
+      "detail": {
+        "family": "Raleway",
+        "faces": [
+          "loaded"
+        ]
+      }
+    },
+    {
+      "check": "to the Workspaces page and back (it opens on main.pathogen), the font opened again: its view, never blank or stuck reading",
+      "ok": true,
+      "detail": {
+        "openedOn": "main.pathogen",
+        "view": {
+          "family": "Raleway",
+          "faces": [
+            "loaded"
+          ]
+        }
+      }
+    },
+    {
+      "check": "a reload (it opens on main.pathogen), the font opened: its view, read once the workspace is known",
+      "ok": true,
+      "detail": {
+        "openedOn": "main.pathogen",
+        "view": {
+          "family": "Raleway",
+          "faces": [
+            "loaded"
+          ]
+        }
+      }
+    },
+    {
+      "check": "no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ]
+}

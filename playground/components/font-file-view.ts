@@ -182,6 +182,24 @@ export class FontFileView extends HTMLElement {
     this._dropFace();
   }
 
+  static get observedAttributes(): string[] {
+    return ['hidden'];
+  }
+
+  /**
+   * Hidden (the editor pane shows a program), its face leaves the page, so a
+   * 20 MB font's isn't kept while unseen; shown again, it comes back from the
+   * same bytes, with no read (the code review, step 5).
+   */
+  attributeChangedCallback(): void {
+    if (this.hidden) {
+      this._dropFace();
+      return;
+    }
+    this._syncFace();
+    this._draw();
+  }
+
   set view(view: FontFileViewModel | null) {
     const before = this._view;
     this._view = view;
@@ -214,7 +232,8 @@ export class FontFileView extends HTMLElement {
     const key = view?.bytes ? view.sha256 : null;
     if (key === this._faceFor) return;
     this._dropFace();
-    if (!view?.bytes || !this.isConnected) return;
+    // Hidden, no face: it's added when the view is shown (attributeChangedCallback).
+    if (!view?.bytes || !this.isConnected || this.hidden) return;
     this._faceFor = key;
     if (typeof FontFace === 'undefined' || !document.fonts) {
       this._sample = 'fallback';

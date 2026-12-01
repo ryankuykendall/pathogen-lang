@@ -319,12 +319,9 @@ export class CodeEditorPane extends HTMLElement {
       zero.hidden = !none;
       if (none) zero.view = this._zeroView;
     }
+    // Hidden, the view takes its face off the page, and puts it back when shown (the code review, step 5).
     const fontView = this._fontViewEl;
-    if (fontView) {
-      fontView.hidden = !font;
-      // Hidden, it lets go of the font: its face off the page, its bytes (up to 20 MB) free (the code review, step 5).
-      if (!font) fontView.view = null;
-    }
+    if (fontView) fontView.hidden = !font;
     const container = this.shadowRoot?.querySelector<HTMLElement>('#editor-container');
     if (container) container.hidden = none || font;
   }

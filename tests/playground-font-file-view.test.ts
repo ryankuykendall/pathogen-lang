@@ -165,12 +165,19 @@ describe('the sample’s face', () => {
     expect(fonts.size).toBe(0);
   });
 
-  it('cleared while still on the page (its pane hides it), it takes its face off the page (the code review, step 5)', () => {
+  it('hidden (its pane shows a program), its face leaves the page; shown, it comes back from the same bytes (the code review, step 5)', async () => {
     fake();
-    const { el } = shown(model({ bytes: new Uint8Array([0, 1, 0, 0]) }));
+    const bytes = new Uint8Array([0, 1, 0, 0]);
+    const { el, root } = shown(model({ bytes }));
     expect(fonts.size).toBe(1);
-    (el as HTMLElement & { view: FontFileViewModel | null }).view = null;
-    expect([fonts.size, el.isConnected]).toEqual([0, true]);
+    el.hidden = true;
+    expect([fonts.size, (el as HTMLElement & { view: FontFileViewModel | null }).view?.bytes]).toEqual([0, bytes]);
+    // A model set while hidden adds no face either.
+    (el as HTMLElement & { view: FontFileViewModel | null }).view = model({ bytes, sha256: 'f'.repeat(64) });
+    expect(fonts.size).toBe(0);
+    el.hidden = false;
+    expect([...fonts].map((f) => [f.family, f.source])).toEqual([['pathogen-font-view-ffffffffffff', bytes]]);
+    await vi.waitFor(() => expect(root.querySelector('.sample')?.classList.contains('reading')).toBe(false));
   });
 
   it('a face the browser can’t use: the sample shows in another font, the details stay', async () => {
