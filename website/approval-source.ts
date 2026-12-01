@@ -13,12 +13,15 @@ import type { WorkspaceApproval } from './api/types.js';
  * A file with its text; or, marked `unreadable`, one whose bytes couldn't be
  * read: the others still show (note 59, requirement 9); or, marked
  * `deferred`, a data file sent without its text, which a reader asks
- * /approval-source/:id/file/:sha256 for (phase 3a step 5).
+ * /approval-source/:id/file/:sha256 for (phase 3a step 5); or, marked
+ * `withheld`, a font file, which stays with its owner: its size only (font
+ * files, decision 9).
  */
 export type ApprovalSourceFile =
-  | { sha256?: string; size?: number; text: string; unreadable?: undefined; deferred?: undefined }
-  | { sha256?: string; size?: number; text?: undefined; unreadable: true; deferred?: undefined }
-  | { sha256: string; size: number; text?: undefined; unreadable?: undefined; deferred: true };
+  | { sha256?: string; size?: number; text: string; unreadable?: undefined; deferred?: undefined; withheld?: undefined }
+  | { sha256?: string; size?: number; text?: undefined; unreadable: true; deferred?: undefined; withheld?: undefined }
+  | { sha256: string; size: number; text?: undefined; unreadable?: undefined; deferred: true; withheld?: undefined }
+  | { size: number; text?: undefined; unreadable?: undefined; deferred?: undefined; withheld: true };
 
 export interface ApprovalSource {
   files: Record<string, ApprovalSourceFile>;
@@ -42,7 +45,8 @@ function isApprovalSource(value: unknown): value is ApprovalSource {
         isRecord(f) &&
         (typeof f.text === 'string' ||
           f.unreadable === true ||
-          (f.deferred === true && typeof f.sha256 === 'string')),
+          (f.deferred === true && typeof f.sha256 === 'string') ||
+          (f.withheld === true && typeof f.size === 'number')),
     ) &&
     Array.isArray(value.entryPoints) &&
     Array.isArray(value.folders)

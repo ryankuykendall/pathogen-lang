@@ -96,7 +96,7 @@ import { deletePrefix, deleteWorkspaceFiles, fileKey, putFont, putText, TEXT_TYP
 import { readCapped, TOO_LARGE } from './request-body.js';
 // Alone, not through src/index.ts or the Google catalog: a few KB in the Worker.
 import { checkFontFile } from '../../src/host/font-file-check.js';
-import { LIMITS, readStoredFiles } from './workspace-files.js';
+import { fileKind, LIMITS, readStoredFiles } from './workspace-files.js';
 import {
   copyStoredFiles,
   filesFromBody,
@@ -1292,7 +1292,8 @@ export const apiHandlers: Record<string, (request: Request, env: Env, ...args: s
       }
       const approval = await readApproval(env, id);
       if (!approval) return errorResponse('No approval record', 404);
-      const source = await frozenSource(env, approval, 'all');
+      // Visitors: a font file by its size only (font files, decision 9).
+      const source = await frozenSource(env, approval, 'all', { visitors: true });
       // A file that couldn't be read (2e step 5d) isn't cached, so a repair shows at once.
       const lost = Object.values(source.files).some((f) => 'unreadable' in f && f.unreadable);
       return new Response(
@@ -1326,14 +1327,17 @@ export const apiHandlers: Record<string, (request: Request, env: Env, ...args: s
       const approval = await readApproval(env, id);
       if (!approval) return errorResponse('No approval record', 404);
       const { manifest } = await readStoredFiles(approval, approval.codeHash);
-      if (!Object.values(manifest.files).some((f) => f.sha256 === sha256)) {
-        return errorResponse('File not found', 404);
+      const naming = Object.entries(manifest.files).filter(([, f]) => f.sha256 === sha256);
+      if (naming.length === 0) return errorResponse('File not found', 404);
+      // A font file stays with its owner (font files, decision 9).
+      if (naming.every(([path]) => fileKind(path) === 'font')) {
+        return errorResponse("A workspace's font files stay with its owner.", 403);
       }
       const object = await env.THUMBNAILS.get(fileKey(id, sha256));
       if (!object) return errorResponse('File not found', 404);
       return new Response(object.body, {
         headers: {
-          'Content-Type': 'text/plain; charset=utf-8',
+          'Content-Type': TEXT_TYPE,
           'Cache-Control': 'public, s-maxage=60, max-age=30',
           'X-Content-Type-Options': 'nosniff',
         },

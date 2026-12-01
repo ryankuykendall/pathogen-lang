@@ -94,7 +94,10 @@ describe('the files shown', () => {
       // Phase 3a: a data file left deferred, named by its hash.
       isSourceJson({ ...SOURCE, files: { 'data/b.json': { sha256: 'b', size: 9, deferred: true } } }),
       isSourceJson({ ...SOURCE, files: { 'data/b.json': { size: 9, deferred: true } } }),
-    ]).toEqual([true, false, false, true, false]);
+      // Font files (decision 9): a font file withheld, its size only.
+      isSourceJson({ ...SOURCE, files: { 'fonts/a.ttf': { size: 9, withheld: true } } }),
+      isSourceJson({ ...SOURCE, files: { 'fonts/a.ttf': { withheld: true } } }),
+    ]).toEqual([true, false, false, true, false, true, false]);
   });
 
   it('a data file (phase 3a): the braces before its text comes, and data after', () => {

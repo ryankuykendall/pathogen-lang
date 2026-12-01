@@ -27,11 +27,15 @@ export interface ServedSource {
 /**
  * source.json's answer, as far as the viewer reads it. A data file past the 2 MB
  * of data it carries comes `deferred` (phase 3a): the page reads it from the API's
- * /approval-source/:workspaceId/file/:sha256 before showing the files.
+ * /approval-source/:workspaceId/file/:sha256 before showing the files. A font file
+ * comes `withheld`, its size only: it stays with its owner (font files, decision 9).
  */
 export interface SourceJson {
   workspaceId?: string;
-  files: Record<string, { text?: string; unreadable?: boolean; deferred?: boolean; sha256?: string; size?: number }>;
+  files: Record<
+    string,
+    { text?: string; unreadable?: boolean; deferred?: boolean; withheld?: boolean; sha256?: string; size?: number }
+  >;
   folders: string[];
   entryPoints: string[];
   code?: string;
@@ -61,7 +65,10 @@ export function isSourceJson(value: unknown): value is SourceJson {
     Object.values(value.files).every(
       (f) =>
         isRecord(f) &&
-        (typeof f.text === 'string' || f.unreadable === true || (f.deferred === true && typeof f.sha256 === 'string')),
+        (typeof f.text === 'string' ||
+          f.unreadable === true ||
+          (f.deferred === true && typeof f.sha256 === 'string') ||
+          (f.withheld === true && typeof f.size === 'number')),
     ) &&
     isStrings(value.folders) &&
     isStrings(value.entryPoints)

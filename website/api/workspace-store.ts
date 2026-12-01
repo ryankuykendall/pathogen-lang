@@ -116,8 +116,10 @@ export async function filesWithText(
   const withText: Record<string, FileWithText | DeferredFile> = {};
   for (const [path, entry] of Object.entries(manifest.files)) {
     const text = texts.get(entry.sha256);
+    const kind = fileKind(path);
+    // A font file is never text: always by its hash (font files, decision 8).
     withText[path] =
-      fileKind(path) === 'data' && (!sent.has(entry.sha256) || text === undefined)
+      kind === 'font' || (kind === 'data' && (!sent.has(entry.sha256) || text === undefined))
         ? { ...entry, deferred: true }
         : { ...entry, text: text ?? '' };
   }
@@ -132,10 +134,20 @@ export async function filesWithText(
 }
 
 /**
- * A file a viewer shows: its text, `unreadable` when its bytes can't be read
- * (note 59, requirement 9), or `deferred`, a data file past the budget.
+ * A font file on a page anyone can see: its size, without its bytes or even
+ * their hash (font files, decision 9: "font files stay with their owner").
  */
-export type ShownFile = FileWithText | (FileEntry & { unreadable: true }) | DeferredFile;
+export interface WithheldFile {
+  size: number;
+  withheld: true;
+}
+
+/**
+ * A file a viewer shows: its text, `unreadable` when its bytes can't be read
+ * (note 59, requirement 9), `deferred`, a data file past the budget or a font
+ * file (read by its hash), or `withheld`, a font file a visitor sees.
+ */
+export type ShownFile = FileWithText | (FileEntry & { unreadable: true }) | DeferredFile | WithheldFile;
 
 /**
  * The files with their text for a viewer (a snapshot, an approval), as
@@ -149,6 +161,8 @@ export async function filesToShow(
   env: Env,
   workspaceId: string,
   files: StoredFiles,
+  /** For anyone (a public page's source): a font file is withheld, its size only. */
+  { visitors = false }: { visitors?: boolean } = {},
 ): Promise<{
   files: Record<string, ShownFile>;
   folders: string[];
@@ -161,8 +175,11 @@ export async function filesToShow(
   const { texts, missing } = await readTextsLeniently(env, workspaceId, sent);
   const shown: Record<string, ShownFile> = {};
   for (const [path, entry] of Object.entries(manifest.files)) {
-    if (missing.has(entry.sha256)) shown[path] = { ...entry, unreadable: true };
-    else if (fileKind(path) === 'data' && !sent.has(entry.sha256)) shown[path] = { ...entry, deferred: true };
+    const kind = fileKind(path);
+    // A font file is never read here: deferred by its hash, or for visitors withheld.
+    if (kind === 'font') shown[path] = visitors ? { size: entry.size, withheld: true } : { ...entry, deferred: true };
+    else if (missing.has(entry.sha256)) shown[path] = { ...entry, unreadable: true };
+    else if (kind === 'data' && !sent.has(entry.sha256)) shown[path] = { ...entry, deferred: true };
     else shown[path] = { ...entry, text: texts.get(entry.sha256) ?? '' };
   }
   const main = shown[MAIN_FILE];
@@ -201,14 +218,22 @@ export interface FrozenSource {
  * one with several files comes back as its manifest, whose files an admin
  * reads by hash (GET /workspace/:id/file/:sha256).
  */
-export async function frozenSource(env: Env, record: FrozenRecord, texts: 'all' | 'just-main'): Promise<FrozenSource> {
+export async function frozenSource(
+  env: Env,
+  record: FrozenRecord,
+  texts: 'all' | 'just-main',
+  /** For anyone (a public page's source.json): font files withheld (filesToShow). */
+  options: { visitors?: boolean } = {},
+): Promise<FrozenSource> {
   const stored = await readStoredFiles(record, record.codeHash);
   const { manifest } = stored;
   if (texts === 'just-main' && !isJustMain(manifest)) {
     return { files: manifest.files, folders: manifest.folders, entryPoints: manifest.entryPoints, codeHash: stored.hash };
   }
   const { contentHash, ...shown } =
-    texts === 'all' ? await filesToShow(env, record.workspaceId, stored) : await filesWithText(env, record.workspaceId, stored);
+    texts === 'all'
+      ? await filesToShow(env, record.workspaceId, stored, options)
+      : await filesWithText(env, record.workspaceId, stored);
   return { ...shown, codeHash: contentHash };
 }
 

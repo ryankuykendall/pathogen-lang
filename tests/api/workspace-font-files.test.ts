@@ -11,9 +11,12 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { MemoryR2 } from './memory-r2';
+import { approve, call as harnessCall, makeHarness, send } from './publishing-harness';
 import { copyFiles, fileKey, putText } from '../../website/api/file-store';
 import { handleApiRequest } from '../../website/api/router';
 import { sha256Hex } from '../../website/api/workspace-files';
+import { filesToShow, filesWithText } from '../../website/api/workspace-store';
+import { readApprovalSource } from '../../website/approval-source';
 import { MemoryKV } from '../auth/helpers';
 import { minimalSfnt } from '../host/font-bytes';
 
@@ -195,6 +198,107 @@ describe('a save names a font file by its hash (step 2b)', () => {
       'fonts/gears.ttf': { sha256: await sha256Hex(gears) },
     });
     expect([renamed.status, renamed.data.error]).toEqual([400, '"fonts/gears.ttf" names a file that isn\'t a font.']);
+  });
+});
+
+describe('a font file is never sent as text (decision 8; step 2c)', () => {
+  const FONT_PATH = 'fonts/Inter-Regular.ttf';
+
+  async function workspaceWithFont(env: Env & { THUMBNAILS: MemoryR2 }) {
+    const id = await create(env);
+    const sha256 = (await putFont(env, id, TTF)).data.sha256 as string;
+    const saved = await call(env, 'PUT', `/workspace/${id}`, {
+      files: { 'main.pathogen': { text: MAIN }, [FONT_PATH]: { sha256 } },
+      folders: ['fonts'],
+      entryPoints: ['main.pathogen'],
+    });
+    expect(saved.status, JSON.stringify(saved.data)).toBe(200);
+    return { id, sha256 };
+  }
+
+  it('a load sends it by its hash, deferred, and never reads its bytes', async () => {
+    const env = makeEnv();
+    const { id, sha256 } = await workspaceWithFont(env);
+    env.THUMBNAILS.resetCalls();
+    const loaded = await call(env, 'GET', `/workspace/${id}`);
+    const files = loaded.data.files as Record<string, Record<string, unknown>>;
+    expect(files[FONT_PATH]).toEqual({ sha256, size: TTF.byteLength, deferred: true });
+    expect(env.THUMBNAILS.calls.get).toBe(1); // main.pathogen only
+  });
+
+  it('a copy sends it deferred, and its blob keeps a font’s type', async () => {
+    const env = makeEnv();
+    const { id, sha256 } = await workspaceWithFont(env);
+    const copied = await call(env, 'POST', `/workspace/${id}/copy`, { name: 'Copy' });
+    expect(copied.status, JSON.stringify(copied.data)).toBe(201);
+    const files = copied.data.files as Record<string, Record<string, unknown>>;
+    expect(files[FONT_PATH]).toEqual({ sha256, size: TTF.byteLength, deferred: true });
+    expect(env.THUMBNAILS.contentType(fileKey(copied.data.id as string, sha256))).toBe('font/ttf');
+  });
+
+  it('a viewer (a snapshot, an admin) gets it deferred; a visitor its size only', async () => {
+    const env = makeEnv();
+    const { id, sha256 } = await workspaceWithFont(env);
+    const manifest = {
+      files: {
+        'main.pathogen': { sha256: await sha256Hex(MAIN), size: MAIN.length },
+        [FONT_PATH]: { sha256, size: TTF.byteLength },
+      },
+      folders: ['fonts'],
+      entryPoints: ['main.pathogen'],
+    };
+    const stored = { manifest, hash: 'h' };
+    const loaded = await filesWithText(env, id, stored);
+    const owner = await filesToShow(env, id, stored);
+    const visitor = await filesToShow(env, id, stored, { visitors: true });
+    expect([loaded.files[FONT_PATH], owner.files[FONT_PATH], visitor.files[FONT_PATH]]).toEqual([
+      { sha256, size: TTF.byteLength, deferred: true },
+      { sha256, size: TTF.byteLength, deferred: true },
+      { size: TTF.byteLength, withheld: true },
+    ]);
+  });
+});
+
+describe('a font file stays with its owner on a public page (decision 9; step 2c)', () => {
+  it('source.json lists it by its size only, the file route refuses its hash, and the page takes the source', async () => {
+    const h = await makeHarness();
+    const created = await harnessCall(h, 'POST', '/workspace', {
+      name: 'Gear Works',
+      files: { 'main.pathogen': { text: MAIN } },
+      entryPoints: ['main.pathogen'],
+    });
+    const id = created.data.id as string;
+    const stored = await send(h, 'PUT', `/workspace/${id}/font`, 'owner', TTF, 'application/octet-stream');
+    const { sha256 } = (await stored.json()) as { sha256: string };
+    const saved = await harnessCall(h, 'PUT', `/workspace/${id}`, {
+      files: { 'main.pathogen': { text: MAIN }, 'fonts/Inter-Regular.ttf': { sha256 } },
+      folders: ['fonts'],
+      entryPoints: ['main.pathogen'],
+    });
+    expect(saved.status, JSON.stringify(saved.data)).toBe(200);
+    expect((await harnessCall(h, 'POST', `/workspace/${id}/submit-for-review`)).status).toBe(200);
+    await approve(h, id);
+
+    const source = await harnessCall(h, 'GET', `/approval-source/${id}`, undefined, 'signed-out');
+    const files = source.data.files as Record<string, Record<string, unknown>>;
+    expect(files['fonts/Inter-Regular.ttf']).toEqual({ size: TTF.byteLength, withheld: true });
+    expect(JSON.stringify(source.data)).not.toContain(sha256);
+
+    const read = await send(h, 'GET', `/approval-source/${id}/file/${sha256}`, 'signed-out');
+    expect([read.status, ((await read.json()) as { error: string }).error]).toEqual([
+      403,
+      "A workspace's font files stay with its owner.",
+    ]);
+    // The owner and an admin still read it by its hash.
+    expect((await send(h, 'GET', `/workspace/${id}/file/${sha256}`, 'owner')).status).toBe(200);
+
+    const page = await readApprovalSource(
+      { workspaceId: id },
+      'http://api.test',
+      async () => new Response(JSON.stringify(source.data), { status: 200 }),
+    );
+    // The playground's reader takes it too (tests/playground-detail-source-files.test.ts).
+    expect(page?.files['fonts/Inter-Regular.ttf']).toEqual({ size: TTF.byteLength, withheld: true });
   });
 });
 
