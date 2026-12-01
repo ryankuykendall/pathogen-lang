@@ -28,6 +28,7 @@ import { store } from '../state/store.js';
 import { withTabOpened } from './open-files.js';
 import {
   applyChange,
+  fontRefChangeOffsets,
   importChangeOffsets,
   PROJECT_FILE,
   projectFileText,
@@ -104,12 +105,16 @@ function walk(before: WorkspaceState, change: Change) {
   change.steps.forEach((step, at) => {
     const next = applyChange(state, { steps: [step], importsUpdated: [] });
     if (step.kind === 'move') moves.push({ at, from: step.from, to: step.to });
-    if (step.kind === 'imports') {
+    // The @font paths and font-family names a rename or a move changes reach the editor as imports do.
+    if (step.kind === 'imports' || step.kind === 'fontRefs') {
       const text = state.files[step.path];
       rewrites.push({
         at,
         path: step.path,
-        edits: importChangeOffsets(text, step.path, step.changes),
+        edits:
+          step.kind === 'imports'
+            ? importChangeOffsets(text, step.path, step.changes)
+            : fontRefChangeOffsets(text, step.path, step.changes),
         before: text,
         after: next.files[step.path],
       });

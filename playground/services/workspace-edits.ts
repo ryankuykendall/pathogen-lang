@@ -69,6 +69,21 @@ export interface ImportChange {
   of?: number;
 }
 
+/**
+ * One `@font` path or `font-family` name to replace (note 108, 3b): among the
+ * places of `kind` that say `written` (the engine's fontRefsIn), the nth
+ * (counting from 0) is to say `text` instead. Found again when applied, as an
+ * import is, so an Undo still lands after typing elsewhere in the file.
+ */
+export interface FontRefChange {
+  kind: 'font-path' | 'font-family';
+  written: string;
+  text: string;
+  nth: number;
+  /** How many alike (`kind`, `written`) the file had when planned: a different count refuses the change. */
+  of: number;
+}
+
 /** What an added or removed file holds: its text, or, for a font file, its hash and size. */
 export type FileContent = { text: string; font?: undefined } | { font: FontEntry; text?: undefined };
 
@@ -78,6 +93,7 @@ export type Step =
   | ({ kind: 'remove'; path: string } & FileContent)
   | { kind: 'move'; from: string; to: string }
   | { kind: 'imports'; path: string; changes: ImportChange[] }
+  | { kind: 'fontRefs'; path: string; changes: FontRefChange[] }
   | { kind: 'folders'; before: string[]; after: string[] }
   | { kind: 'entryPoints'; before: string[]; after: string[] };
 
@@ -91,6 +107,11 @@ export interface Change {
   open?: string;
   /** The files whose imports changed, by their paths after the change. */
   importsUpdated: string[];
+  /**
+   * The files whose `@font` paths or `font-family` names changed, by their
+   * paths after the change, and which of the two kinds changed anywhere.
+   */
+  fontRefsUpdated?: { files: string[]; paths: boolean; families: boolean };
 }
 
 export type Planned = { ok: true; change: Change; undo: Change } | { ok: false; message: string };
@@ -270,9 +291,94 @@ export function importChangeOffsets(
 }
 
 function applyImportChanges(text: string, path: string, changes: readonly ImportChange[]): string {
-  let out = text;
-  for (const edit of importChangeOffsets(text, path, changes).sort((a, b) => b.from - a.from)) {
-    out = out.slice(0, edit.from) + edit.insert + out.slice(edit.to);
+  return applyOffsets(text, importChangeOffsets(text, path, changes));
+}
+
+/** `text` with non-overlapping edits made, in one pass (a rename can make thousands in one file). */
+function applyOffsets(text: string, edits: { from: number; to: number; insert: string }[]): string {
+  const pieces: string[] = [];
+  let kept = 0;
+  for (const edit of [...edits].sort((a, b) => a.from - b.from)) {
+    pieces.push(text.slice(kept, edit.from), edit.insert);
+    kept = edit.to;
+  }
+  pieces.push(text.slice(kept));
+  return pieces.join('');
+}
+
+// ---------- @font paths and font-family names, by place among the alike ----------
+
+type FontRef = ReturnType<Lib['fontRefsIn']>[number];
+
+/** A file's font references, and where each one is: in the file's list, and among those alike. */
+interface FontRefIndex {
+  refs: FontRef[];
+  /** By kind and text (`font-family:Raleway-Bold`): the alike, in source order. */
+  alike: Map<string, FontRef[]>;
+  /** Each ref's place among its alike. */
+  nth: Map<FontRef, number>;
+  /** Each ref's place in `refs`. */
+  at: Map<FontRef, number>;
+}
+
+const alikeKey = (kind: string, written: string): string => `${kind}:${written}`;
+
+/**
+ * A file's font references (the engine's fontRefsIn), indexed, kept by text:
+ * one plan reads a file's several times (planned, checked, undone, applied),
+ * and Rename… plans on each keystroke.
+ */
+const fontRefsKept = new Map<string, FontRefIndex>();
+function fontRefs(text: string): FontRefIndex {
+  let index = fontRefsKept.get(text);
+  if (index === undefined) {
+    const refs = lib().fontRefsIn(text);
+    index = { refs, alike: new Map(), nth: new Map(), at: new Map() };
+    for (const [i, ref] of refs.entries()) {
+      const key = alikeKey(ref.kind, ref.written);
+      const list = index.alike.get(key) ?? [];
+      index.nth.set(ref, list.length);
+      index.at.set(ref, i);
+      list.push(ref);
+      index.alike.set(key, list);
+    }
+    if (fontRefsKept.size >= 16) fontRefsKept.delete(fontRefsKept.keys().next().value!);
+    fontRefsKept.set(text, index);
+  }
+  return index;
+}
+
+/** The refs of `kind` saying `written`, in source order. */
+const alikeIn = (index: FontRefIndex, kind: string, written: string): FontRef[] =>
+  index.alike.get(alikeKey(kind, written)) ?? [];
+
+/** Why a font change can't be made in `path`: what it would replace isn't where it was. */
+function fontRefStale(path: string, change: FontRefChange): string {
+  return change.kind === 'font-path'
+    ? `${path} no longer loads "${change.written}" where it did, so its @font lines were left as they are.`
+    : `${path} no longer names the font ${change.written} where it did, so its font-family names were left as they are.`;
+}
+
+/**
+ * Where each font change lands in `text`, for an editor to dispatch. Throws
+ * StaleChangeError when a place a change names isn't there any more, or the
+ * file now says the same thing a different number of times (the nth would
+ * be another place).
+ */
+export function fontRefChangeOffsets(
+  text: string,
+  path: string,
+  changes: readonly FontRefChange[],
+): { from: number; to: number; insert: string }[] {
+  const index = fontRefs(text);
+  const out = changes.map((change) => {
+    const alike = alikeIn(index, change.kind, change.written);
+    const ref = alike[change.nth];
+    if (!ref || alike.length !== change.of) throw new StaleChangeError(fontRefStale(path, change));
+    return { from: ref.from, to: ref.to, insert: change.text };
+  });
+  if (new Set(out.map((o) => o.from)).size !== out.length) {
+    throw new StaleChangeError(`${path}: two changes name the same @font line or font-family name.`);
   }
   return out;
 }
@@ -323,6 +429,13 @@ export function applyChange(state: WorkspaceState, change: Change): WorkspaceSta
       case 'imports':
         if (!(step.path in files)) throw new StaleChangeError(`${step.path} isn't in the workspace any more.`);
         files[step.path] = applyImportChanges(files[step.path], step.path, step.changes);
+        break;
+      case 'fontRefs':
+        if (!(step.path in files)) throw new StaleChangeError(`${step.path} isn't in the workspace any more.`);
+        files[step.path] = applyOffsets(
+          files[step.path],
+          fontRefChangeOffsets(files[step.path], step.path, step.changes),
+        );
         break;
       case 'folders':
         if (!sameList(folders, step.before)) throw new StaleChangeError("The workspace's folders changed since.");
@@ -408,6 +521,25 @@ function invertSteps(steps: readonly Step[], before: WorkspaceState): Step[] {
           return { written: change.text, text: change.written, clause: change.clause, nth, of };
         });
         inverse = { kind: 'imports', path: step.path, changes };
+        break;
+      }
+      case 'fontRefs': {
+        // The same places, by their place among the ones saying the new text:
+        // only their text changed, so each keeps its place in the file's list.
+        const pre = fontRefs(state.files[step.path]);
+        const post = fontRefs(applyChange(state, { steps: [step], importsUpdated: [] }).files[step.path]);
+        const changes = step.changes.map((change) => {
+          const at = pre.at.get(alikeIn(pre, change.kind, change.written)[change.nth])!;
+          const placed = post.refs[at];
+          return {
+            kind: change.kind,
+            written: change.text,
+            text: change.written,
+            nth: post.nth.get(placed)!,
+            of: alikeIn(post, change.kind, change.text).length,
+          };
+        });
+        inverse = { kind: 'fontRefs', path: step.path, changes };
         break;
       }
       case 'folders':
@@ -608,7 +740,7 @@ export function planNewFolder(state: WorkspaceState, folder: string, typed: stri
 function planMoves(
   state: WorkspaceState,
   moves: { from: string; to: string }[],
-  message: (updated: string[]) => string,
+  message: (updated: Rewritten) => string,
 ): Planned {
   const projectMoves = moves.map((m) => ({ from: `/${m.from}`, to: `/${m.to}` }));
   const after = (path: string): string => lib().pathAfterMoves(`/${path}`, projectMoves).slice(1);
@@ -631,7 +763,8 @@ function planMoves(
     steps.push({ kind: 'imports', path, changes });
     importsUpdated.push(after(path));
   }
-  // Font files move as every file does (their @font lines: note 108's 3b).
+  const fontRefsUpdated = fontRefSteps(state, projectMoves, after, steps);
+  // Font files move as every file does.
   for (const path of allPaths(state)) {
     const to = after(path);
     if (to !== path) steps.push({ kind: 'move', from: path, to });
@@ -639,26 +772,104 @@ function planMoves(
   // A folder goes with a folder move; a file's own folder stays where it was, empty if it's the last.
   const folders = [...allFolders(state)].map((f) => after(f));
   const entryPoints = state.entryPoints.map((p) => after(p));
+  const extra = { importsUpdated, ...(fontRefsUpdated.files.length > 0 ? { fontRefsUpdated } : {}) };
   return finish(state, steps, folders, entryPoints, {
-    message: message(importsUpdated),
-    importsUpdated,
+    message: message(rewritten({ steps: [], ...extra })),
+    ...extra,
   });
 }
 
-const updatedTail = (updated: string[]): string =>
-  updated.length > 0 ? `, and updated the imports in ${nameList(updated)}.` : '.';
+/**
+ * The `@font` paths and `font-family` names the moves change (docs/workspace-
+ * files.md "Renaming, moving and deleting"; the engine's fontEditsForMoves),
+ * each kept as its place among the alike (FontRefChange), added to `steps`
+ * one file at a time. Only the files that can change are read (Rename…
+ * plans on each keystroke, and a 900 KB program takes about 0.1 s to read):
+ * - a font file renamed or moved: every program, since any may name it;
+ * - otherwise, the files that write `@font` and either move themselves
+ *   (their own `./` paths) or name what moves: a path that reaches a moved
+ *   file or into a moved folder, from a file that stays, names it.
+ */
+function fontRefSteps(
+  state: WorkspaceState,
+  projectMoves: { from: string; to: string }[],
+  after: (path: string) => string,
+  steps: Step[],
+): { files: string[]; paths: boolean; families: boolean } {
+  const fontMoved = projectMoves.some((m) => m.from.slice(1) in state.fonts);
+  const movedNames = projectMoves.map((m) => baseOf(m.from));
+  const mayChange = (path: string, text: string): boolean =>
+    fontMoved || (text.includes('@font') && (after(path) !== path || movedNames.some((n) => text.includes(n))));
+  const read = Object.entries(state.files).filter(([path, text]) => path.endsWith(EXTENSION) && mayChange(path, text));
+  const out = { files: [] as string[], paths: false, families: false };
+  if (read.length === 0) return out;
+  const fontPaths = Object.keys(state.fonts).map((p) => `/${p}`);
+  const projectFiles = Object.fromEntries(read.map(([p, t]) => [`/${p}`, t]));
+  for (const file of lib().fontEditsForMoves(projectFiles, projectMoves, fontPaths)) {
+    const path = file.file.slice(1);
+    const index = fontRefs(state.files[path]);
+    const byStart = new Map(index.refs.map((r) => [r.from, r]));
+    const changes = file.edits.map((edit): FontRefChange => {
+      const ref = byStart.get(edit.from);
+      if (ref?.to !== edit.to || ref.kind !== edit.kind) {
+        throw new Error(`${path} line ${edit.line}: a font edit the engine made isn't among its font references.`);
+      }
+      const alike = alikeIn(index, edit.kind, edit.written);
+      const nth = index.nth.get(ref)!;
+      out.paths ||= edit.kind === 'font-path';
+      out.families ||= edit.kind === 'font-family';
+      return { kind: edit.kind, written: edit.written, text: edit.text, nth, of: alike.length };
+    });
+    steps.push({ kind: 'fontRefs', path, changes });
+    out.files.push(after(path));
+  }
+  return out;
+}
+
+/**
+ * What a change's rewrites touch, for its hints and its message, in one
+ * place so they never disagree: the files (paths after the change), and what
+ * changed in them, "the imports" for imports alone (the words before fonts).
+ */
+interface Rewritten {
+  files: string[];
+  what: string;
+}
+
+function rewritten(change: Change): Rewritten {
+  const fonts = change.fontRefsUpdated;
+  const files = [...change.importsUpdated];
+  for (const file of fonts?.files ?? []) if (!files.includes(file)) files.push(file);
+  const kinds = [
+    ...(change.importsUpdated.length > 0 ? ['imports'] : []),
+    ...(fonts?.paths ? ['@font lines'] : []),
+    ...(fonts?.families ? ['font-family names'] : []),
+  ];
+  const what =
+    kinds.length <= 1
+      ? `the ${kinds[0] ?? 'imports'}`
+      : `the ${kinds.slice(0, -1).join(', ')} and ${kinds[kinds.length - 1]}`;
+  return { files, what };
+}
+
+/** What a move that changes nothing says it changes none of: a font file's @font lines, else imports. */
+const noneOf = (path: string): string => (isFontFile(path) ? '@font lines' : 'imports');
+
+const updatedTail = (updated: Rewritten): string =>
+  updated.files.length > 0 ? `, and updated ${updated.what} in ${nameList(updated.files)}.` : '.';
 
 const fileWord = (n: number): string => (n === 1 ? '1 file' : `${n} files`);
 
 /**
  * Rename…'s line under its field (mockup v7 screen F, states 2 and 5), for a
  * planned rename: the files a folder's rename moves, and the files whose
- * imports change. Undefined when no import changes and no file moves.
+ * imports (or a font file's @font lines and font-family names) change.
+ * Undefined when nothing changes and no file moves.
  */
 export function renameHint(change: Change, isFolder: boolean): string | undefined {
   const moved = change.steps.filter((s) => s.kind === 'move').length;
-  const updated = change.importsUpdated.length;
-  const imports = updated > 0 ? `the imports in ${fileWord(updated)}` : '';
+  const updated = rewritten(change);
+  const imports = updated.files.length > 0 ? `${updated.what} in ${fileWord(updated.files.length)}` : '';
   if (isFolder && moved > 0) {
     const files = `Moves its ${moved === 1 ? 'file' : `${moved} files`}`;
     return imports ? `${files}, and updates ${imports}` : files;
@@ -668,32 +879,34 @@ export function renameHint(change: Change, isFolder: boolean): string | undefine
 
 /**
  * Move to…'s last line (mockup v7 screen F, state 6), for a planned move of
- * `path` into `toFolder`: the files whose imports change, a moved file's own
- * last.
+ * `path` into `toFolder`: the files whose imports (or @font lines) change, a
+ * moved file's own last.
  */
 export function moveHint(change: Change, path: string, toFolder: string, isFolder: boolean): string {
   const dest = toFolder ? `${toFolder}/` : 'the top';
-  const updated = change.importsUpdated;
-  if (updated.length === 0) return `Moving it to ${dest} changes no imports.`;
-  if (isFolder) return `Moving it to ${dest} updates the imports in ${nameList(updated)}.`;
+  const { files: updated, what } = rewritten(change);
+  if (updated.length === 0) return `Moving it to ${dest} changes no ${noneOf(path)}.`;
+  if (isFolder) return `Moving it to ${dest} updates ${what} in ${nameList(updated)}.`;
   const name = baseOf(path);
   const to = join(toFolder, name);
   const others = updated.filter((p) => p !== to);
-  if (others.length === 0) return `Moving it to ${dest} updates ${name}’s own imports.`;
+  if (others.length === 0) return `Moving it to ${dest} updates ${name}’s own ${what.slice('the '.length)}.`;
   const own = updated.includes(to) ? `, and ${name}’s own` : '';
-  return `Moving it to ${dest} updates the imports in ${nameList(others)}${own}.`;
+  return `Moving it to ${dest} updates ${what} in ${nameList(others)}${own}.`;
 }
 
 /**
  * The label by the pointer while a file or folder is dragged onto `toFolder`
- * (step 6b; mockup v7 screen F, state 7): the files whose imports change,
- * counted, a moved file's own included. Move to… names them (moveHint).
+ * (step 6b; mockup v7 screen F, state 7): the files whose imports (or @font
+ * lines) change, counted, a moved file's own included. Move to… names them
+ * (moveHint).
  */
-export function moveLabel(change: Change, toFolder: string): string {
+export function moveLabel(change: Change, toFolder: string, path = ''): string {
   const dest = toFolder ? `${toFolder}/` : 'the top';
-  const count = change.importsUpdated.length;
-  if (count === 0) return `Move to ${dest} · no imports change`;
-  return `Move to ${dest} · updates the imports in ${count} ${count === 1 ? 'file' : 'files'}`;
+  const { files, what } = rewritten(change);
+  const count = files.length;
+  if (count === 0) return `Move to ${dest} · no ${noneOf(path)} change`;
+  return `Move to ${dest} · updates ${what} in ${count} ${count === 1 ? 'file' : 'files'}`;
 }
 
 /**

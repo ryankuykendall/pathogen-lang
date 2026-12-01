@@ -59,9 +59,39 @@ The server accepts a manifest that leaves a font out (that's a delete), so any p
 
 | | Commit | What |
 |---|---|---|
-| 3a | (this commit) | `FontEntry`, `isFontFile`; `WorkspaceTexts.fonts` and `WorkspaceState.fonts` required, so the type check lists every place that builds one; store `workspaceFonts`; `RenderedFiles.fonts`. Loads: `withDeferredTexts` never reads a font (`readDeferredFiles`'s `leave`), `workspaceFromAnswer` puts fonts by hash and size, `filesWithoutText` counts only what's neither. `isJustMainWorkspace` (fonts make it more: trap 2), used by the load and autosave. Autosave: fonts by hash in every body (normal, teardown, a snapshot's); the hash counts them by their entries (trap 8). Save limits: font sizes toward 50 MB, 20 MB each, "a font file". Edits: add, remove and move carry a font (`FileContent`); counts, clashes and implied folders see fonts (trap 3's helper: `allPaths`, `holdsFile`); Duplicate copies a font's entry; Set as main refuses; the server-rules check gets the fonts' sizes. The store change lands with `workspaceFonts`. The thumbnail's "changed since" hash counts fonts. Tests: tests/playground-workspace-fonts.test.ts (24); fixtures given `fonts` in five test files |
+| 3a | e457f4cd | `FontEntry`, `isFontFile`; `WorkspaceTexts.fonts` and `WorkspaceState.fonts` required, so the type check lists every place that builds one; store `workspaceFonts`; `RenderedFiles.fonts`. Loads: `withDeferredTexts` never reads a font (`readDeferredFiles`'s `leave`), `workspaceFromAnswer` puts fonts by hash and size, `filesWithoutText` counts only what's neither. `isJustMainWorkspace` (fonts make it more: trap 2), used by the load and autosave. Autosave: fonts by hash in every body (normal, teardown, a snapshot's); the hash counts them by their entries (trap 8). Save limits: font sizes toward 50 MB, 20 MB each, "a font file". Edits: add, remove and move carry a font (`FileContent`); counts, clashes and implied folders see fonts (trap 3's helper: `allPaths`, `holdsFile`); Duplicate copies a font's entry; Set as main refuses; the server-rules check gets the fonts' sizes. The store change lands with `workspaceFonts`. The thumbnail's "changed since" hash counts fonts. Tests: tests/playground-workspace-fonts.test.ts (24); fixtures given `fonts` in five test files |
+
+| 3b | (this commit) | Engine: `fontRefsIn(source)` lists every place `fontEditsForMoves` may edit (sharing its code), tested to hold each edit exactly once. Playground: a `fontRefs` step keeps each `@font` path or `font-family` name change as its place among the alike (kind, text, nth, of), found again when applied, so an Undo lands after typing; its inverse is built as the imports' is (the advisor withdrew trap 5's "recompute" recipe: it would turn a name written `raleway-bold` back into `Raleway-Bold`). `walk()` hands the font rewrites to the editor as it does imports. One phrase builder (`rewritten`) for the Rename… hint, Move to…'s hint, the drag label and the toast; text-only wordings unchanged (the edits tests pass as they were) |
+
+### 3b: the wordings, for your approval
+
+Only the rename hint was approved (note 103, question 2). The others follow the imports' words:
+
+| Where | Wording |
+|---|---|
+| Rename… hint, a font file | `Updates the @font lines and font-family names in 2 files` (approved) |
+| Rename… hint, when another font file has the same name (names kept) | `Updates the @font lines in 1 file` |
+| Rename… hint, a folder holding modules and fonts | `Moves its 3 files, and updates the imports and @font lines in 1 file` |
+| Move to… hint, a font file | `Moving it to parts/ updates the @font lines in main.pathogen.` |
+| Move to… hint, a font file no program loads | `Moving it to parts/ changes no @font lines.` |
+| Move to… hint, a program with imports and `@font` lines of its own | `Moving it to parts/ updates main.pathogen’s own imports and @font lines.` |
+| Drag label | `Move to parts/ · updates the @font lines in 1 file`; `Move to parts/ · no @font lines change` |
+| Toast | `Renamed fonts/Raleway-Bold.ttf to Raleway-Heavy.ttf, and updated the @font lines and font-family names in main.pathogen and parts/badge.pathogen.` |
+| All three kinds | `the imports, @font lines and font-family names` |
+| Undo refused, an `@font` line retyped | `main.pathogen no longer loads "./fonts/Raleway-Heavy.ttf" where it did, so its @font lines were left as they are.` |
+| Undo refused, a name retyped or typed again | `parts/badge.pathogen no longer names the font Raleway-Heavy where it did, so its font-family names were left as they are.` |
+
+These aren't reachable until step 5 shows font files in the tree. Screenshots of them go in step 5's gallery page.
+
+### 3b: decided
+
+- **The count of alike (`of`) refuses an Undo** when the new name was typed again since the rename, as for imports: without it, the nth would be a name you typed and the Undo would change that one. Tested.
+- **The cost, per keystroke in Rename…** (tmp/fonts/probe-3b-cost.ts, a 900 KB program with 15,000 `font-family` names): the first version took 25 s to plan a font's rename. The engine worked out each edit's line by reading all the text before it, and the playground copied the whole text once per edit and searched the whole list once per change. Now the engine finds lines from line starts read once, edits are joined in one pass, and the places are indexed once per text (kept for 16 texts). Font rename: 0.34 s. A module's rename: 58 ms (only files writing `@font` that move or name what moves are read). A folder's rename: 536 ms, against 400 ms for its imports alone.
 
 ## Left for later steps (found in 3a)
+
+- **Step 5:** `open-files.ts` ~142 and ~169 write the editor's `code` to the open file's path whenever it's a workspace file; once a font can be open, that would make a text entry at a font's path.
+- **3c:** a project's import has no Undo, so its font renames use `applyFontEdits` directly, not the find-again steps.
 
 - **Step 4/5, the font view:** a font file's tab. `workspace-apply.ts` picks the tab that shows after a delete and reads `next.files[shownFile]` as its text; an open font has none. `open-file` of a font path (workspace-view ~1056) checks `texts`. The tree lists texts only, so a folder holding only fonts doesn't show until step 5's tree.
 - **3d, the carriers:** the snapshots page, the review screen and the admin thumbnails page call `readDeferredFiles` without `leave`, so they still read a font as text there. (Make public's read goes through `withDeferredTexts`, which leaves it.) Download and Copy Debug Info list texts only.

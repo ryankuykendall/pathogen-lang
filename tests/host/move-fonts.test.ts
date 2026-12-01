@@ -9,7 +9,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { applyFontEdits, fontEditsForMoves } from '../../src/host/move-fonts';
+import { applyFontEdits, fontEditsForMoves, fontRefsIn } from '../../src/host/move-fonts';
 
 import type { FileFontEdits } from '../../src/host/move-fonts';
 
@@ -194,7 +194,71 @@ describe('fontEditsForMoves', () => {
   });
 });
 
+describe('fontRefsIn', () => {
+  const SOURCE =
+    'const bold = "./fonts/Raleway-Bold.ttf";\n' +
+    '@font bold 700;\n' +
+    '@font bold 700;\n' +
+    '@font "Inconsolata";\n' +
+    '@font "./fonts/Raleway-Re\n' +
+    "define TextLayer('title') #{ font-family: Raleway-Bold, 'Inter-Regular', serif; }\n" +
+    'let family = "Raleway-Bold";\n' +
+    'let built = #{ font-family: ${family}; };\n';
+
+  it("lists each @font line's string once (a const's too, a closed one only) and each font-family name written out", () => {
+    const refs = fontRefsIn(SOURCE).map((ref) => [ref.kind, ref.written, SOURCE.slice(ref.from, ref.to)]);
+    expect(refs).toEqual([
+      ['font-path', './fonts/Raleway-Bold.ttf', './fonts/Raleway-Bold.ttf'],
+      ['font-path', 'Inconsolata', 'Inconsolata'],
+      ['font-family', 'Raleway-Bold', 'Raleway-Bold'],
+      ['font-family', 'Inter-Regular', 'Inter-Regular'],
+      ['font-family', 'serif', 'serif'],
+    ]);
+  });
+
+  it('every edit fontEditsForMoves makes is exactly one of them, by kind, place and text', () => {
+    const files = {
+      '/main.pathogen': SOURCE,
+      '/posters/a.pathogen':
+        'import { x } from "../main.pathogen";\n@font "../fonts/Raleway-Bold.ttf" 700;\n' +
+        'let s = #{ font-family: "Raleway-Bold", raleway-bold; };\n',
+    };
+    const moves = [...RENAME, { from: '/posters', to: '/print/posters' }];
+    const edits = fontEditsForMoves(files, moves, FONTS);
+    expect(edits.flatMap((file) => file.edits).length).toBeGreaterThan(4);
+    for (const { file, edits: list } of edits) {
+      const refs = fontRefsIn(files[file as keyof typeof files]);
+      for (const edit of list) {
+        const same = refs.filter(
+          (ref) =>
+            ref.kind === edit.kind && ref.from === edit.from && ref.to === edit.to && ref.written === edit.written,
+        );
+        expect(same, `${file} line ${edit.line}`).toHaveLength(1);
+      }
+    }
+  });
+});
+
 describe('applyFontEdits', () => {
+  it('makes many edits in one pass, each at its line and column, and refuses two that overlap', () => {
+    const names = Array.from({ length: 200 }, (_, i) => `let s${i} = #{ font-family: Raleway-Bold; };`).join('\n');
+    const files = { '/main.pathogen': `@font "./fonts/Raleway-Bold.ttf" 700;\n${names}\n` };
+    const [{ edits }] = fontEditsForMoves(files, RENAME, FONTS);
+    expect(edits).toHaveLength(201);
+    // The last name: line 201, after `let s199 = #{ font-family: `.
+    expect([edits[200].line, edits[200].column]).toEqual([201, 'let s199 = #{ font-family: '.length + 1]);
+    const source = files['/main.pathogen'];
+    expect(applyFontEdits(source, edits)).toBe(source.replaceAll('Raleway-Bold', 'Raleway-Heavy'));
+    const [first] = edits;
+    const shifted = {
+      ...first,
+      from: first.from + 2,
+      to: first.to + 2,
+      written: source.slice(first.from + 2, first.to + 2),
+    };
+    expect(() => applyFontEdits(source, [first, shifted])).toThrow('Two font edits overlap at line 1.');
+  });
+
   it('refuses edits made for another version of the text', () => {
     const files = { '/main.pathogen': '@font "./fonts/Raleway-Bold.ttf" 700;\n' };
     const [{ edits }] = fontEditsForMoves(files, RENAME, FONTS);

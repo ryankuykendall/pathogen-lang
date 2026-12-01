@@ -74,6 +74,7 @@ export function fontEditsForMoves(
   for (const [file, source] of entries) {
     const program = programs.get(file)!;
     const fileAfter = pathAfterMoves(file, moves);
+    const at = positionsIn(source);
     const edits: FontTextEdit[] = [];
     for (const { node: path, written, resolved } of program.fontFiles) {
       const target = pathAfterMoves(resolved, moves);
@@ -87,11 +88,11 @@ export function fontEditsForMoves(
         to: path.to - 1,
         written,
         text,
-        ...at(source, path.from + 1),
+        ...at(path.from + 1),
       });
     }
     const renamed = renamesOf.get(file);
-    if (renamed) edits.push(...familyEdits(program.ast, source, renamed));
+    if (renamed) edits.push(...familyEdits(program.ast, source, renamed, at));
     edits.sort((a, b) => a.from - b.from);
     if (edits.length > 0) out.push({ file, edits });
   }
@@ -189,19 +190,22 @@ function familyRenamesByFile(
  * `written` must still be where it was.
  */
 export function applyFontEdits(source: string, edits: readonly FontTextEdit[]): string {
-  let text = source;
-  const ordered = [...edits].sort((a, b) => b.from - a.from);
-  ordered.forEach((edit, i) => {
+  // In source order, the text between the edits and each edit's text, joined once.
+  const ordered = [...edits].sort((a, b) => a.from - b.from);
+  const pieces: string[] = [];
+  let kept = 0;
+  for (const edit of ordered) {
     if (source.slice(edit.from, edit.to) !== edit.written) {
       throw new Error(
         `The text at line ${edit.line} has changed since its edit was made (expected "${edit.written}"). Make the edits again from the current text.`,
       );
     }
-    const later = ordered[i - 1];
-    if (later && later.from < edit.to) throw new Error(`Two font edits overlap at line ${edit.line}.`);
-    text = text.slice(0, edit.from) + edit.text + text.slice(edit.to);
-  });
-  return text;
+    if (edit.from < kept) throw new Error(`Two font edits overlap at line ${edit.line}.`);
+    pieces.push(source.slice(kept, edit.from), edit.text);
+    kept = edit.to;
+  }
+  pieces.push(source.slice(kept));
+  return pieces.join('');
 }
 
 /**
@@ -234,16 +238,66 @@ function fontPathStrings(top: SyntaxNode, source: string): SyntaxNode[] {
   return [...found.values()].sort((a, b) => a.from - b.from);
 }
 
+/** One place fontEditsForMoves may edit: an `@font` path's text, or a `font-family` name a style writes out. */
+export interface FontRef {
+  kind: 'font-path' | 'font-family';
+  /** Offsets of the text: a path between its quotes, a name without them. */
+  from: number;
+  to: number;
+  written: string;
+}
+
+/**
+ * Every place fontEditsForMoves may edit in a source, in source order: the
+ * text of each `@font` line's string (once for a `const` several lines
+ * name, and only once it's closed), and each `font-family` name a style
+ * writes out. Each edit fontEditsForMoves returns is one of these, so an
+ * editor can find an edit again among them, by its kind, its text and how
+ * many alike come before it, after typing has moved it (the playground's
+ * Undo of a rename).
+ */
+export function fontRefsIn(source: string): FontRef[] {
+  const { tree, ast } = parseLezer(source);
+  const refs: FontRef[] = fontPathStrings(tree.topNode, source).map((node) => ({
+    kind: 'font-path',
+    from: node.from + 1,
+    to: node.to - 1,
+    written: source.slice(node.from + 1, node.to - 1),
+  }));
+  forEachFamilyProperty(ast, (property) => {
+    for (const name of familyNamesIn(property, source)) refs.push({ kind: 'font-family', ...name });
+  });
+  return refs.sort((a, b) => a.from - b.from);
+}
+
 /** The edits for the font-family names a style writes out that a rename changes. */
-function familyEdits(ast: unknown, source: string, renamed: Map<string, string>): FontTextEdit[] {
+function familyEdits(
+  ast: unknown,
+  source: string,
+  renamed: Map<string, string>,
+  at: (offset: number) => { line: number; column: number },
+): FontTextEdit[] {
   const edits: FontTextEdit[] = [];
+  forEachFamilyProperty(ast, (property) => {
+    for (const { from, to, written } of familyNamesIn(property, source)) {
+      const after = renamed.get(written.toLowerCase());
+      if (after !== undefined && after !== written) {
+        edits.push({ kind: 'font-family', from, to, written, text: after, ...at(from) });
+      }
+    }
+  });
+  return edits;
+}
+
+/** Each `font-family` style property in a program's AST, once. */
+function forEachFamilyProperty(ast: unknown, visitProperty: (property: Record<string, unknown>) => void): void {
   const seen = new Set<object>();
   const visit = (node: unknown): void => {
     if (!node || typeof node !== 'object' || seen.has(node)) return;
     seen.add(node);
     const record = node as Record<string, unknown>;
     if (record.type === 'StyleProperty' && record.name === 'font-family') {
-      edits.push(...namesIn(record, source, renamed));
+      visitProperty(record);
       return;
     }
     for (const value of Object.values(record)) {
@@ -252,18 +306,17 @@ function familyEdits(ast: unknown, source: string, renamed: Map<string, string>)
     }
   };
   visit(ast);
-  return edits;
 }
 
-/** In one `font-family` value written out, each family name a rename changes. */
-function namesIn(property: Record<string, unknown>, source: string, renamed: Map<string, string>): FontTextEdit[] {
+/** In one `font-family` value written out, each family name, without its quotes. */
+function familyNamesIn(property: Record<string, unknown>, source: string): Omit<FontRef, 'kind'>[] {
   const start = (property.valueLoc as { offset?: number } | undefined)?.offset;
   const end = property.valueEnd as number | undefined;
   if (start === undefined || end === undefined) return [];
   const value = source.slice(start, end);
   // Only a value written out: not a template, an interpolation or a variable's name.
   if (value !== property.value || /[`$]/.test(value)) return [];
-  const edits: FontTextEdit[] = [];
+  const names: Omit<FontRef, 'kind'>[] = [];
   let tokenStart = 0;
   for (let i = 0; i <= value.length; i++) {
     if (i < value.length && value[i] !== ',') continue;
@@ -276,19 +329,28 @@ function namesIn(property: Record<string, unknown>, source: string, renamed: Map
       from++;
       to--;
     }
-    const name = source.slice(from, to);
-    const after = renamed.get(name.toLowerCase());
-    if (after !== undefined && after !== name) {
-      edits.push({ kind: 'font-family', from, to, written: name, text: after, ...at(source, from) });
-    }
+    names.push({ from, to, written: source.slice(from, to) });
     tokenStart = i + 1;
   }
-  return edits;
+  return names;
 }
 
-/** 1-based line and column of an offset. */
-function at(source: string, offset: number): { line: number; column: number } {
-  const before = source.slice(0, offset);
-  const lineStart = before.lastIndexOf('\n') + 1;
-  return { line: before.split('\n').length, column: offset - lineStart + 1 };
+/**
+ * 1-based line and column of offsets in one source, found from its line
+ * starts, read once: a rename can edit thousands of names in one file, and
+ * reading the text before each one again took seconds.
+ */
+function positionsIn(source: string): (offset: number) => { line: number; column: number } {
+  const starts = [0];
+  for (let i = source.indexOf('\n'); i !== -1; i = source.indexOf('\n', i + 1)) starts.push(i + 1);
+  return (offset) => {
+    let low = 0;
+    let high = starts.length - 1;
+    while (low < high) {
+      const mid = (low + high + 1) >> 1;
+      if (starts[mid] <= offset) low = mid;
+      else high = mid - 1;
+    }
+    return { line: low + 1, column: offset - starts[low] + 1 };
+  };
 }

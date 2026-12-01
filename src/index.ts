@@ -127,8 +127,8 @@ export type { ParsedProjectFile, ProjectEntry, ProjectFile, ProjectMain } from '
 export { applyImportEdits, importEditsForMoves, pathAfterMoves } from './host/move-imports';
 export type { FileImportEdits, ImportPathEdit, PathMove } from './host/move-imports';
 // The @font paths and font-family names a move or a rename changes (docs/workspace-files.md "Font files").
-export { applyFontEdits, fontEditsForMoves } from './host/move-fonts';
-export type { FileFontEdits, FontTextEdit } from './host/move-fonts';
+export { applyFontEdits, fontEditsForMoves, fontRefsIn } from './host/move-fonts';
+export type { FileFontEdits, FontRef, FontTextEdit } from './host/move-fonts';
 // A project held in memory: the playground's workspace (note 51).
 export { createMemoryProjectHost } from './host/memory-host';
 export type { MemoryProjectOptions } from './host/memory-host';

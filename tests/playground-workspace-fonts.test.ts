@@ -14,6 +14,8 @@ import { saveRefusal } from '../playground/services/save-limits.js';
 import { applyToWorkspace } from '../playground/services/workspace-apply.js';
 import {
   applyChange,
+  moveHint,
+  moveLabel,
   planDelete,
   planDuplicate,
   planMove,
@@ -22,6 +24,7 @@ import {
   planRename,
   planSetMain,
   planUpload,
+  renameHint,
 } from '../playground/services/workspace-edits.js';
 import {
   filesWithoutText,
@@ -306,10 +309,13 @@ describe('the edits carry font files', () => {
   }
   const refused = (planned: Planned): string => (planned.ok ? 'not refused' : planned.message);
 
-  it('Rename… keeps a font file’s extension and moves its entry', () => {
+  it('Rename… keeps a font file’s extension and moves its entry (and the @font line follows: 3b)', () => {
     const after = made(fontsWorkspace(), planRename(fontsWorkspace(), 'fonts/Raleway-Bold.ttf', 'Raleway-Heavy'));
     expect(after.fonts).toEqual({ 'fonts/Raleway-Heavy.ttf': BOLD, 'fonts/Raleway-Regular.ttf': REGULAR });
-    expect(after.files).toEqual(fontsWorkspace().files);
+    expect(after.files).toEqual({
+      ...fontsWorkspace().files,
+      'main.pathogen': MAIN.replace('Raleway-Bold.ttf', 'Raleway-Heavy.ttf'),
+    });
   });
 
   it('Rename… of the folder moves the font files in it', () => {
@@ -397,7 +403,7 @@ describe('a change lands in the store with the fonts', () => {
       code: MAIN,
     });
     const state = (): WorkspaceState => ({
-      files: { 'main.pathogen': MAIN },
+      files: store.get('workspaceFiles') as Record<string, string>,
       fonts: store.get('workspaceFonts') as Record<string, FontEntry>,
       folders: store.get('workspaceFolders') as string[],
       entryPoints: ['main.pathogen'],
@@ -413,6 +419,294 @@ describe('a change lands in the store with the fonts', () => {
     const result = applyToWorkspace(deleted.change);
     expect(result.ok && result.removed).toEqual(['fonts/Raleway-Heavy.ttf']);
     expect(store.get('workspaceFonts')).toEqual({});
-    expect(store.get('workspaceFiles')).toEqual({ 'main.pathogen': MAIN });
+    // The rename's @font line stays: deleting a font file changes no program (docs: an error at its @font line).
+    expect(store.get('workspaceFiles')).toEqual({ 'main.pathogen': MAIN.replace('Raleway-Bold', 'Raleway-Heavy') });
+  });
+});
+
+// 3b: Rename… and Move to… rewrite the @font paths and font-family names
+// (docs/workspace-files.md "Font files" and "Renaming, moving and deleting"),
+// each kept as its place among the alike, so the Undo lands after typing.
+describe('a rename or a move rewrites @font lines and font-family names', () => {
+  const POSTER =
+    '@font "./fonts/Raleway-Bold.ttf" 700;\n' +
+    'import { badge } from "./parts/badge.pathogen";\n' +
+    "define TextLayer('title') #{ font-family: Raleway-Bold; font-weight: 700; }\n" +
+    'let quiet = #{ font-family: "raleway-bold", serif; };\n';
+  const BADGE = 'module;\nexport const badge = #{ font-family: Raleway-Bold; };\n';
+  const OTHER = 'module;\nexport const note = #{ font-family: Raleway-Bold; };\n';
+  const posterWorkspace = (): WorkspaceState => ({
+    files: { 'main.pathogen': POSTER, 'parts/badge.pathogen': BADGE, 'parts/other.pathogen': OTHER },
+    fonts: { 'fonts/Raleway-Bold.ttf': BOLD, 'fonts/Raleway-Regular.ttf': REGULAR },
+    folders: [],
+    entryPoints: ['main.pathogen'],
+  });
+  const planOf = (planned: Planned) => {
+    if (!planned.ok) throw new Error(planned.message);
+    return planned;
+  };
+  const made = (state: WorkspaceState, planned: Planned): WorkspaceState => {
+    const { change, undo } = planOf(planned);
+    const after = applyChange(state, change);
+    expect(applyChange(after, undo)).toEqual(state);
+    return after;
+  };
+
+  it('a rename updates the @font path, and the font-family names in the files that use the font', () => {
+    const planned = planRename(posterWorkspace(), 'fonts/Raleway-Bold.ttf', 'Raleway-Heavy');
+    const after = made(posterWorkspace(), planned);
+    expect(after.files).toEqual({
+      'main.pathogen':
+        '@font "./fonts/Raleway-Heavy.ttf" 700;\n' +
+        'import { badge } from "./parts/badge.pathogen";\n' +
+        "define TextLayer('title') #{ font-family: Raleway-Heavy; font-weight: 700; }\n" +
+        'let quiet = #{ font-family: "Raleway-Heavy", serif; };\n',
+      // Imported by the program that loads the font: its names change too.
+      'parts/badge.pathogen': 'module;\nexport const badge = #{ font-family: Raleway-Heavy; };\n',
+      // Not joined to it: its name may mean another font.
+      'parts/other.pathogen': OTHER,
+    });
+    const { change } = planOf(planned);
+    // The docs' hint (note 103, question 2), and the toast after it.
+    expect(renameHint(change, false)).toBe('Updates the @font lines and font-family names in 2 files');
+    expect(change.message).toBe(
+      'Renamed fonts/Raleway-Bold.ttf to Raleway-Heavy.ttf, and updated the @font lines and font-family names in main.pathogen and parts/badge.pathogen.',
+    );
+  });
+
+  it('the Undo puts back each name as it was written, letter case and all', () => {
+    const after = made(posterWorkspace(), planRename(posterWorkspace(), 'fonts/Raleway-Bold.ttf', 'Raleway-Heavy'));
+    expect(after.files['main.pathogen']).toContain('"Raleway-Heavy", serif');
+    // made() checked the Undo gives back `"raleway-bold"`, as written, not the file's own spelling.
+  });
+
+  it('a move keeps the names: only the @font paths change', () => {
+    const planned = planMove(posterWorkspace(), 'fonts/Raleway-Bold.ttf', 'parts');
+    const after = made(posterWorkspace(), planned);
+    expect(after.files['main.pathogen']).toBe(POSTER.replace('./fonts/Raleway-Bold.ttf', './parts/Raleway-Bold.ttf'));
+    expect(after.files['parts/badge.pathogen']).toBe(BADGE);
+    const { change } = planOf(planned);
+    expect(moveHint(change, 'fonts/Raleway-Bold.ttf', 'parts', false)).toBe(
+      'Moving it to parts/ updates the @font lines in main.pathogen.',
+    );
+    expect(moveLabel(change, 'parts', 'fonts/Raleway-Bold.ttf')).toBe(
+      'Move to parts/ · updates the @font lines in 1 file',
+    );
+  });
+
+  it('a font file no program loads changes no @font lines, and says so in those words', () => {
+    const planned = planOf(planMove(posterWorkspace(), 'fonts/Raleway-Regular.ttf', 'parts'));
+    expect(moveHint(planned.change, 'fonts/Raleway-Regular.ttf', 'parts', false)).toBe(
+      'Moving it to parts/ changes no @font lines.',
+    );
+    expect(moveLabel(planned.change, 'parts', 'fonts/Raleway-Regular.ttf')).toBe(
+      'Move to parts/ · no @font lines change',
+    );
+  });
+
+  it('moving a program updates its own @font paths with its imports', () => {
+    const planned = planMove(posterWorkspace(), 'main.pathogen', 'parts');
+    const after = made(posterWorkspace(), planned);
+    expect(after.files['parts/main.pathogen']).toBe(
+      POSTER.replace('./fonts/Raleway-Bold.ttf', '../fonts/Raleway-Bold.ttf').replace(
+        './parts/badge.pathogen',
+        './badge.pathogen',
+      ),
+    );
+    expect(moveHint(planOf(planned).change, 'main.pathogen', 'parts', false)).toBe(
+      'Moving it to parts/ updates main.pathogen’s own imports and @font lines.',
+    );
+  });
+
+  it('a folder holding a module and a font: the hint names both kinds', () => {
+    const state: WorkspaceState = {
+      files: {
+        'main.pathogen': '@font "./parts/Raleway-Bold.ttf" 700;\nimport { badge } from "./parts/badge.pathogen";\n',
+        'parts/badge.pathogen': BADGE,
+        'parts/other.pathogen': OTHER,
+      },
+      fonts: { 'parts/Raleway-Bold.ttf': BOLD },
+      folders: [],
+      entryPoints: ['main.pathogen'],
+    };
+    const planned = planRename(state, 'parts', 'bits');
+    const after = made(state, planned);
+    expect(after.files['main.pathogen']).toBe(
+      '@font "./bits/Raleway-Bold.ttf" 700;\nimport { badge } from "./bits/badge.pathogen";\n',
+    );
+    expect(renameHint(planOf(planned).change, true)).toBe(
+      'Moves its 3 files, and updates the imports and @font lines in 1 file',
+    );
+  });
+
+  it('a folder that holds the program and its fonts moves with nothing to rewrite', () => {
+    const state: WorkspaceState = {
+      files: { 'poster/main.pathogen': '@font "./fonts/Raleway-Bold.ttf" 700;\nM 0 0\n' },
+      fonts: { 'poster/fonts/Raleway-Bold.ttf': BOLD },
+      folders: [],
+      entryPoints: ['poster/main.pathogen'],
+    };
+    const planned = planOf(planRename(state, 'poster', 'print'));
+    expect(planned.change.steps.filter((s) => s.kind === 'fontRefs')).toEqual([]);
+    expect(renameHint(planned.change, true)).toBe('Moves its 2 files');
+  });
+
+  it('another font file of the same name keeps the font-family names (fontPaths), and the hint says @font lines only', () => {
+    const state = { ...posterWorkspace(), fonts: { ...posterWorkspace().fonts, 'alt/Raleway-Bold.otf': REGULAR } };
+    const planned = planRename(state, 'fonts/Raleway-Bold.ttf', 'Raleway-Heavy');
+    const after = made(state, planned);
+    expect(after.files['main.pathogen']).toBe(POSTER.replace('./fonts/Raleway-Bold.ttf', './fonts/Raleway-Heavy.ttf'));
+    expect(after.files['parts/badge.pathogen']).toBe(BADGE);
+    expect(renameHint(planOf(planned).change, false)).toBe('Updates the @font lines in 1 file');
+  });
+
+  it('the Undo still lands after typing elsewhere in a file it changed, and keeps what was typed', () => {
+    const { change, undo } = planOf(planRename(posterWorkspace(), 'fonts/Raleway-Bold.ttf', 'Raleway-Heavy'));
+    const after = applyChange(posterWorkspace(), change);
+    const typed = {
+      ...after,
+      files: { ...after.files, 'main.pathogen': `// a poster\n${after.files['main.pathogen']}h 10\n` },
+    };
+    expect(applyChange(typed, undo).files['main.pathogen']).toBe(`// a poster\n${POSTER}h 10\n`);
+  });
+
+  it('the Undo is refused, changing nothing, when an @font line it would put back was retyped', () => {
+    const { change, undo } = planOf(planRename(posterWorkspace(), 'fonts/Raleway-Bold.ttf', 'Raleway-Heavy'));
+    const after = applyChange(posterWorkspace(), change);
+    const retyped = {
+      ...after,
+      files: {
+        ...after.files,
+        'main.pathogen': after.files['main.pathogen'].replace('./fonts/Raleway-Heavy.ttf', './x.ttf'),
+      },
+    };
+    expect(() => applyChange(retyped, undo)).toThrow(
+      'main.pathogen no longer loads "./fonts/Raleway-Heavy.ttf" where it did, so its @font lines were left as they are.',
+    );
+  });
+
+  it('the Undo is refused when the new name was typed once more since: the one it counted to may be another now', () => {
+    const { change, undo } = planOf(planRename(posterWorkspace(), 'fonts/Raleway-Bold.ttf', 'Raleway-Heavy'));
+    const after = applyChange(posterWorkspace(), change);
+    const more = `let first = #{ font-family: Raleway-Heavy; };\n`;
+    const typed = {
+      ...after,
+      files: { ...after.files, 'parts/badge.pathogen': `${after.files['parts/badge.pathogen']}${more}` },
+    };
+    expect(() => applyChange(typed, undo)).toThrow(
+      'parts/badge.pathogen no longer names the font Raleway-Heavy where it did, so its font-family names were left as they are.',
+    );
+  });
+});
+
+const nothing = (): void => undefined;
+
+/** A stand-in for the editor that applies each rewrite by its offsets, as CodeMirror does, when it holds `before`. */
+class EditingEditor {
+  texts = new Map<string, string>();
+
+  byOffsets = 0;
+
+  shown: string | null;
+
+  constructor(shown: string | null, texts: Record<string, string>) {
+    this.shown = shown;
+    for (const [path, text] of Object.entries(texts)) this.texts.set(path, text);
+  }
+
+  renameFiles = (moves: { from: string; to: string }[]): void => {
+    for (const { from, to } of moves) {
+      if (this.shown === from) this.shown = to;
+      const text = this.texts.get(from);
+      if (text !== undefined) {
+        this.texts.delete(from);
+        this.texts.set(to, text);
+      }
+    }
+  };
+
+  editFile = (path: string, edits: { from: number; to: number; insert: string }[], before: string, after: string) => {
+    const text = this.texts.get(path);
+    if (text !== before) {
+      if (text !== undefined) this.texts.set(path, after);
+      return;
+    }
+    let out = text;
+    for (const edit of [...edits].sort((a, b) => b.from - a.from)) {
+      out = out.slice(0, edit.from) + edit.insert + out.slice(edit.to);
+    }
+    this.byOffsets++;
+    this.texts.set(path, out);
+  };
+
+  showFile = nothing;
+
+  showNone = nothing;
+
+  forgetFiles = nothing;
+
+  refreshShown = nothing;
+
+  replaceFiles = nothing;
+}
+
+describe('the editor gets the font rewrites, as it gets the imports', () => {
+  const POSTER =
+    '@font "./fonts/Raleway-Bold.ttf" 700;\nimport { k } from "./parts/kit.pathogen";\n#{ font-family: Raleway-Bold; };\n';
+  const KIT = 'module;\nexport const k = 2;\n';
+
+  function start(openFile: string): EditingEditor {
+    const files = { 'main.pathogen': POSTER, 'parts/kit.pathogen': KIT };
+    store.update({
+      workspaceId: 'ws-editor',
+      workspaceFiles: files,
+      workspaceFonts: { 'fonts/Raleway-Bold.ttf': BOLD },
+      workspaceFolders: [],
+      workspaceEntryPoints: ['main.pathogen'],
+      openFile,
+      openFiles: ['main.pathogen', 'parts/kit.pathogen'],
+      code: files[openFile as keyof typeof files],
+      shownProgram: null,
+    });
+    return new EditingEditor(openFile, files);
+  }
+  const current = (): WorkspaceState => ({
+    files: Object.fromEntries(workspaceNow().texts),
+    fonts: Object.fromEntries(workspaceNow().fonts),
+    folders: [],
+    entryPoints: store.get('workspaceEntryPoints') as string[],
+  });
+  afterEach(() => {
+    store.update({ workspaceFiles: {}, workspaceFonts: {}, workspaceFolders: [], workspaceEntryPoints: [] });
+  });
+
+  it('a font renamed while the program that loads it is open', () => {
+    const editor = start('main.pathogen');
+    const planned = planRename(current(), 'fonts/Raleway-Bold.ttf', 'Raleway-Heavy');
+    if (!planned.ok) throw new Error(planned.message);
+    expect(applyToWorkspace(planned.change, editor).ok).toBe(true);
+    const expected = POSTER.replaceAll('Raleway-Bold', 'Raleway-Heavy');
+    expect([editor.texts.get('main.pathogen'), store.get('code'), editor.byOffsets]).toEqual([expected, expected, 1]);
+  });
+
+  it('a font renamed while that program is in a tab behind', () => {
+    const editor = start('parts/kit.pathogen');
+    const planned = planRename(current(), 'fonts/Raleway-Bold.ttf', 'Raleway-Heavy');
+    if (!planned.ok) throw new Error(planned.message);
+    applyToWorkspace(planned.change, editor);
+    expect(editor.texts.get('main.pathogen')).toBe(POSTER.replaceAll('Raleway-Bold', 'Raleway-Heavy'));
+    expect((store.get('workspaceFiles') as Record<string, string>)['main.pathogen']).toBe(
+      editor.texts.get('main.pathogen'),
+    );
+  });
+
+  it('a moved program whose imports and @font lines both change: two rewrites, one after the other', () => {
+    const editor = start('main.pathogen');
+    const planned = planMove(current(), 'main.pathogen', 'parts');
+    if (!planned.ok) throw new Error(planned.message);
+    applyToWorkspace(planned.change, editor);
+    const moved = (store.get('workspaceFiles') as Record<string, string>)['parts/main.pathogen'];
+    expect(moved).toBe(POSTER.replace('./fonts/', '../fonts/').replace('./parts/kit.pathogen', './kit.pathogen'));
+    expect([editor.texts.get('parts/main.pathogen'), editor.byOffsets]).toEqual([moved, 2]);
   });
 });

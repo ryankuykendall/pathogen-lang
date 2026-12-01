@@ -1156,7 +1156,7 @@ export class WorkspaceView extends HTMLElement {
           () => planMove(workspaceState(), path, folder),
           (change) => ({
             hint: moveHint(change, path, folder, this._isFolderPath(path)),
-            label: moveLabel(change, folder),
+            label: moveLabel(change, folder, path),
           }),
         );
     }
