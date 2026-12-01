@@ -83,3 +83,13 @@ Each step is its own commits; each commit's tree passes the suite alone in a fre
 ## Next
 
 On your approval: step 0.
+
+## Your answers, 2026-11-30
+
+- **Note 103's question 4, confirmed:** "Yes the publicly visible files in Explore and Featured should remain SVGs. The expectation is that they can be public because they are using freely available fonts." The committed docs already say the drawing stays an SVG. Publishing a workspace with a restricted font stays on the backlog.
+- **1:** (a), "agreed". The text layer's picker adds the `@font` line, after any imports, when none loads the font.
+- **2:** "Approved". The headings stay "In this workspace" and "By family name".
+- **3:** (b), "Agreed with this." Step 2 adds a count of the bytes nothing names; the sweep stays on the backlog.
+- **4:** "Approved." The plan, and the pickers' docs line, committed with this note.
+
+So the build starts at step 0.

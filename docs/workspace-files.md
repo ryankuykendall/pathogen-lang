@@ -86,6 +86,10 @@ view (3a); a public page doesn't hand font files out (4b); completion lists font
 font-name warning (3b); the public page's drawing stays an SVG (4d). Two content reviews
 (project-docs/modules/reviews/fonts-docs-review.md). Approved 2026-11-30 (note 103). Committed before
 the build, as the playground can't hold a font yet: the build plan is note 104.
+The font pickers' bullet (note 104, mockups v2): the pickers list the workspace's font files first;
+the text layer's picker adds the @font line when none loads the font (104's 1a); the headings "In
+this workspace" and "By family name" (104's 2). Content review: fonts-docs-review.md, "The pickers'
+line". Approved 2026-11-30 with the plan.
 -->
 
 
@@ -165,6 +169,9 @@ layer('title').apply {
 - **Opening a font file shows it,** read-only, where the editor would be: the name your styles use, the `@font` line to copy, the font's own name and weight, its size, how many characters it has, and a line of sample text set in it. A font file can't be edited.
 - **A font file is read the first time a program uses it,** then your browser keeps it. Opening a workspace doesn't wait for its fonts.
 - **Typing a path inside `@font "…"`** lists the workspace's font files, as completion lists files inside an `import`'s quotes.
+- **The font pickers,** opened by the **Aa** beside an `@font` line or a text layer, list the workspace's font files first, under "In this workspace".
+  - Beside `@font`, choosing one writes its path, from the file the line is in (`../fonts/…` from a folder), and the weight the font file gives itself.
+  - Beside a text layer, choosing one writes the name and the weight to match the file, as `font-family: Raleway-Bold; font-weight: 700;`. When no line loads the font yet, it also adds `@font "./fonts/Raleway-Bold.ttf" 700;` to the program, after its imports.
 - **Renaming or moving a font file** updates the `@font` lines that name it. A rename also changes the name your styles use, so it updates the `font-family` names that say the old one, where a style writes it out, as `font-family: Raleway-Bold;` does. A name a program builds some other way, such as `font-family: ${family};`, is yours to change ([Renaming, moving and deleting](#workspace-files-renaming-moving-and-deleting)).
 - **A font file can be up to 20 MB,** and counts toward the workspace's 50 MB and 20 files ([Limits](#workspace-files-limits)).
 - **On a public page, font files stay with their owner.** **View source** lists each font file by name and size, without its contents. **Open as new workspace** leaves font files out and says which. In the copy, each program that loads one stops with an error at its `@font` line until you add your own copy of the font, at the same path ([Snapshots, copies and publishing](#workspace-files-snapshots-copies-and-publishing)).
