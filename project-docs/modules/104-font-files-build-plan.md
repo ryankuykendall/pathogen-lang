@@ -101,3 +101,8 @@ Step 0 added three things the plan didn't name, so later steps must carry them:
 - **Step 4, Done when, also:** Export from a saved snapshot (the snapshots page) sets a workspace font's text in its font, from the snapshot's own font file, and never asks Google Fonts for a workspace font's name. Today `fetchTextFonts` looks every family up on Google by name.
 - **Gates, also:** with a 20 MB workspace font, no long task over 100 ms in `buildRenderSnapshots` (synchronous by design: the thumbnail's capture on the way out of a workspace builds the embedded CSS for two copies) or in the crop dialog's size previews (redrawn as the crop moves). Measured with Google fonts in note 105: 8 to 11 ms and 1 to 5 ms.
 - **Step 8's CHANGELOG** covers step 0 under Fixed: PNG export, thumbnails and cards set a text layer's text in its font; the export and crop dialogs show it; Export on the snapshots page fetches the Google families its text names.
+
+## Added after step 1 (note 106)
+
+- **Step 4, Done when, also:** the blog's and the docs' examples that load a font file by path (post22, post27's glyph samples, post30) behave as today in their mini-workspaces, which can't hold a font file: a missing font file is an error in a workspace, not there.
+- **Step 8's CHANGELOG** also names the fix to positions inside a fn's return value (an error in a style value there read "Line 1").

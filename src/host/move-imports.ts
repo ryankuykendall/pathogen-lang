@@ -86,8 +86,11 @@ export function pathAfterMoves(path: string, moves: readonly PathMove[]): string
   return best ? best.to + path.slice(best.from.length) : path;
 }
 
-/** The written path from a file to a project path: `./parts/gears.pathogen`, `../kit.pathogen`. */
-function relativePath(fromFile: string, target: string): string {
+/**
+ * The written path from a file to a project path: `./parts/gears.pathogen`,
+ * `../kit.pathogen`. An `@font` path is written the same way (move-fonts.ts).
+ */
+export function relativePath(fromFile: string, target: string): string {
   const from = projectDirname(fromFile).split('/').filter(Boolean);
   const to = target.split('/').filter(Boolean);
   let shared = 0;
