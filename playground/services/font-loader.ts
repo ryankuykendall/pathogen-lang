@@ -719,8 +719,9 @@ const WEIGHT_NAMES: Record<string, number> = {
 };
 
 /**
- * The warning for a file path in `@font`, which the playground can't load yet
- * (docs/projects.md § In each tool). A file named the Google Fonts way
+ * The warning for a file path in `@font` in a program with no saved workspace
+ * (a `?state=` link, a scratch page): there's no workspace to hold the file,
+ * so it's skipped (note 110's wording). A file named the Google Fonts way
  * (`PlayfairDisplay-Bold.ttf`) whose family is in the curated list gets the
  * exact directive to use instead.
  */
@@ -732,7 +733,7 @@ export function fileFontNotice(path: string): string {
     .replace(/([a-z])([A-Z])/g, '$1 $2')
     .trim();
   const weight = suffix ? WEIGHT_NAMES[suffix[1].toLowerCase()] : 400;
-  const lead = `@font "${path}": the playground can't load font files yet, so this font was skipped.`;
+  const lead = `@font "${path}": a program outside a workspace can't load font files, so this font was skipped.`;
   if (family && isKnownGoogleFont(family)) {
     const directive = weight === 400 ? `@font "${family}";` : `@font "${family}" ${weight};`;
     return `${lead} Use the Google Fonts family instead: ${directive}`;

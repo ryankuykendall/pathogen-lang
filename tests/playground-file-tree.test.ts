@@ -1194,7 +1194,7 @@ describe('uploads', () => {
     expect(uploads.map((u) => [u.folder, u.picked.map((p) => p.path)])).toEqual([['parts', ['springs.pathogen']]]);
   });
 
-  it('with the library loaded, as in the browser, the picker offers data files too (phase 3a)', async () => {
+  it('with the library loaded, as in the browser, the picker offers data files and font files too (phase 3a; font files, 5g)', async () => {
     const global = window as unknown as { PathogenLang?: unknown };
     const before = global.PathogenLang;
     global.PathogenLang = await import('../src');
@@ -1203,7 +1203,7 @@ describe('uploads', () => {
       document.body.appendChild(fresh);
       fresh.files = GEARS;
       expect(fresh.shadowRoot!.querySelector<HTMLInputElement>('.pick-files')!.accept).toBe(
-        '.pathogen,.json,.geojson,.topojson,.fold,.csv,.tsv',
+        '.pathogen,.json,.geojson,.topojson,.fold,.csv,.tsv,.ttf,.otf,.woff,.woff2',
       );
     } finally {
       global.PathogenLang = before;

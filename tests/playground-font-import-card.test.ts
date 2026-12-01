@@ -3,8 +3,8 @@
 // Font files, step 5f (note 110): a project's font files on the New Workspace
 // page's import card, after its data files, with the "Aa"; each read in the
 // font worker (here its fallback on the page), its details kept for its view
-// and the pickers; and Upload files…'s picker offering font files. The door
-// (uploads.ts HOLDS_FONT_FILES) opens in 5g: here it's opened by a mock.
+// and the pickers; and Upload files…'s picker offering font files (the door
+// open since 5g).
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -24,11 +24,6 @@ vi.mock('../playground/services/autosave.js', () => ({ autosave: { awaitPendingF
 vi.mock('../playground/utils/router.js', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   navigateTo: navSpy,
-}));
-// The door, open (5g removes it).
-vi.mock('../playground/services/uploads.js', async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
-  HOLDS_FONT_FILES: true,
 }));
 
 const RALEWAY_TTF = new Uint8Array(readFileSync(join(__dirname, '..', 'fonts', 'Raleway', 'Raleway-Bold.ttf')));
@@ -90,9 +85,12 @@ describe('a project’s font files on the import card', () => {
 });
 
 describe('Upload files…’s picker', () => {
-  it('offers font files once the playground holds them, after the .pathogen and data files', async () => {
+  it('offers font files, after the .pathogen and data files, and its input says so', async () => {
     const { pickAccept } = await import('../playground/components/file-tree.ts');
-    expect(pickAccept(true)).toBe('.pathogen,.json,.geojson,.topojson,.fold,.csv,.tsv,.ttf,.otf,.woff,.woff2');
-    expect(pickAccept(false)).toBe('.pathogen,.json,.geojson,.topojson,.fold,.csv,.tsv');
+    const accept = '.pathogen,.json,.geojson,.topojson,.fold,.csv,.tsv,.ttf,.otf,.woff,.woff2';
+    expect(pickAccept()).toBe(accept);
+    const tree = document.createElement('file-tree');
+    document.body.appendChild(tree);
+    expect(tree.shadowRoot!.querySelector<HTMLInputElement>('input.pick-files')!.accept).toBe(accept);
   });
 });

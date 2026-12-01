@@ -1695,7 +1695,8 @@ layer('hex').apply { circle(60, 100, 40) }`,
           items: [
             // Phase 3b step 5's reason for a CSV that isn't UTF-8 (note 96).
             'cities.csv: isn\'t UTF-8 text, so it can\'t be a data file. In Excel, save it as "CSV UTF-8".',
-            'Raleway-Bold.ttf: the playground can\'t load font files yet. Use the Google Fonts family instead: @font "Raleway" 700;',
+            // A font that's cut short (docs/workspace-files.md "Font files").
+            'Raleway-Bold.ttf is damaged or incomplete: its tables run past the end of the file.',
           ],
           action: 'Undo',
         },

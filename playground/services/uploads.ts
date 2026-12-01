@@ -122,62 +122,17 @@ export function fittedName(name: string, isFile: boolean): string {
   return `${stem}${ext}`;
 }
 
-const WEIGHTS: Record<string, number> = {
-  thin: 100,
-  hairline: 100,
-  extralight: 200,
-  ultralight: 200,
-  light: 300,
-  regular: 400,
-  normal: 400,
-  book: 400,
-  medium: 500,
-  semibold: 600,
-  demibold: 600,
-  bold: 700,
-  extrabold: 800,
-  ultrabold: 800,
-  black: 900,
-  heavy: 900,
-};
-
-/**
- * The Google Fonts line a font file's name suggests: `Raleway-Bold.ttf` →
- * `@font "Raleway" 700;`, `OpenSans-Regular.ttf` → `@font "Open Sans" 400;`.
- */
-export function fontSuggestion(name: string): string {
-  const parts = name
-    .replace(/\.[^.]*$/, '')
-    .replace(/"/g, '')
-    .split(/[-_]/)
-    .filter((p) => p !== '');
-  // The last part names the weight when it's one (`Bold`, `SemiBoldItalic`); the rest is the family.
-  const weight = parts.length > 1 ? WEIGHTS[parts[parts.length - 1].toLowerCase().replace(/italic$/, '')] : undefined;
-  const familyParts = weight !== undefined ? parts.slice(0, -1) : parts;
-  const family = familyParts.map((p) => p.replace(/([a-z])([A-Z])/g, '$1 $2')).join(' ');
-  return weight ? `@font "${family}" ${weight};` : `@font "${family}";`;
-}
-
-/**
- * Whether the playground takes font files in yet (font files, note 104,
- * decision 2): not until it can show and compile them (step 5). Until then
- * uploads and a project's import leave fonts out by this one rule, and step
- * 5's last commit turns it on. Tests pass `fonts: true` to reach what's
- * behind it.
- */
-export const HOLDS_FONT_FILES = false;
-
 /**
  * Whether a picked file's kind can go in a workspace: a .pathogen file, a
- * data file (phase 3a) or, once the playground holds them, a font file
+ * data file (phase 3a) or a font file (font files, note 110)
  * (docs/workspace-files.md "Uploading files"). Not a pathogen.json, though it
  * ends in .json: the playground writes the workspace's own, and one in a
  * folder would make that folder a project (kindReason says which).
  */
-export const canHold = (name: string, fonts = HOLDS_FONT_FILES): boolean => {
+export const canHold = (name: string): boolean => {
   if (name.toLowerCase() === PROJECT_FILE) return false;
   const kind = lib().workspaceFileKind(name);
-  return kind === 'pathogen' || kind === 'data' || (fonts && kind === 'font');
+  return kind === 'pathogen' || kind === 'data' || kind === 'font';
 };
 
 /**
@@ -196,10 +151,6 @@ export function kindLeftOut(picked: string, name: string, folder: string): LeftO
   }
   // A font collection gets the CLI's own message (docs: `Menlo.ttc is a font collection (.ttc), …`).
   if (/\.ttc$/i.test(name)) return { name: picked, reason: lib().FONT_COLLECTION_PROBLEM, sentence: true };
-  if (lib().workspaceFileKind(name) === 'font') {
-    const reason = `the playground can't load font files yet. Use the Google Fonts family instead: ${fontSuggestion(name)}`;
-    return { name: picked, reason };
-  }
   // The docs' words, with the engine's list of data extensions: "a workspace holds .pathogen files, data
   // files (.json, .geojson, .topojson, .fold, .csv and .tsv) and font files (.ttf, .otf, .woff and .woff2)."
   return { name: picked, reason: lib().WORKSPACE_KINDS_HELD };
@@ -245,7 +196,6 @@ export function sortUpload(
   folder: string,
   picked: readonly PickedFile[],
   emptyFolders: readonly string[] = [],
-  { fonts = HOLDS_FONT_FILES }: { fonts?: boolean } = {},
 ): SortedUpload {
   const existingFolders = foldersOf(state);
   const folderSpelling = new Map(existingFolders.map((f) => [f.toLowerCase(), f]));
@@ -292,7 +242,7 @@ export function sortUpload(
       leftOut.push({ name: file.path, reason });
     };
     const { at, changed, blocked } = placeFolders(segments.slice(0, -1));
-    if (!canHold(name, fonts)) {
+    if (!canHold(name)) {
       leftOut.push(kindLeftOut(file.path, name, at));
       continue;
     }

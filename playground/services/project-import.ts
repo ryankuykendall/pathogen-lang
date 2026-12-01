@@ -26,7 +26,6 @@ import { readZip, ZipError } from './zip.js';
 import {
   canHold,
   fittedName,
-  HOLDS_FONT_FILES,
   kindLeftOut,
   MAX_PICKED,
   overLimit,
@@ -273,13 +272,12 @@ interface Kept {
 /**
  * What a new workspace made from `pick` holds, or why nothing is added. Reads
  * the project's pathogen.json and the files it can take (no more than the
- * limit allows); nothing else is read. `fonts` is the door (uploads.ts
- * HOLDS_FONT_FILES); `look` reads a font file (uploads.ts FontLook: the page
- * passes the font worker's).
+ * limit allows); nothing else is read. `look` reads a font file (uploads.ts
+ * FontLook: the page passes the font worker's).
  */
 export async function planImport(
   pick: ProjectPick,
-  { fonts: holdsFonts = HOLDS_FONT_FILES, look }: { fonts?: boolean; look?: FontLook } = {},
+  { look }: { look?: FontLook } = {},
 ): Promise<ImportPlan | ImportRefusal> {
   const l = lib();
   const limits = l.WORKSPACE_LIMITS;
@@ -313,7 +311,7 @@ export async function planImport(
       projectFile = file;
       continue;
     }
-    if (!canHold(fileName, holdsFonts)) {
+    if (!canHold(fileName)) {
       leftOut.push(kindLeftOut(path, fileName, segments.slice(0, -1).join('/')));
       continue;
     }

@@ -306,11 +306,13 @@ describe('a snapshot’s own font files (its Export on the snapshots page)', () 
 });
 
 describe('a scratch program (no workspace held)', () => {
-  it('skips its font file lines with today’s notice, reading nothing', async () => {
+  it('skips its font file lines with the no-workspace notice (note 110), reading nothing', async () => {
     const { compile } = await import('../playground/services/compiler-worker.js');
     const err = (await compile(MAIN, 1, undefined, {
       workspace: { files: new Map([['main.pathogen', MAIN]]), entry: 'main.pathogen', label: 'scratch' },
     }).catch((e: unknown) => e)) as Error & { fontNotices?: string[] };
-    expect(err.fontNotices?.[0]).toMatch(/the playground can't load font files yet, so this font was skipped/);
+    expect(err.fontNotices?.[0]).toMatch(
+      /: a program outside a workspace can't load font files, so this font was skipped\. /,
+    );
   });
 });

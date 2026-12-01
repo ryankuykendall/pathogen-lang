@@ -832,7 +832,7 @@ export async function resolveFontsForSource(
       .join('\n');
     return { binaries: [], failures: [], substitutions: [], notices: [], sourceError };
   }
-  // A workspace's font files loaded (loadWorkspaceFontFiles): no "can't load font files yet".
+  // A workspace's font files loaded (loadWorkspaceFontFiles): no "outside a workspace" notice.
   const fileNotices =
     plan && !options.filesLoaded
       ? plan.directives.filter((d) => d.kind === 'file').map((d) => fileFontNotice(d.source))

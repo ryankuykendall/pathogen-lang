@@ -290,9 +290,11 @@ describe("what's left out is what an upload leaves out", () => {
       { name: 'README.md', reason: HOLDS },
       { name: 'binary.pathogen', reason: "isn't UTF-8 text, so it can't be a .pathogen file." },
       { name: 'demos/pathogen.json', reason: 'inside a folder, it would make that folder a project of its own.' },
+      // A font file is held (font files, step 5g), and checked: this one isn't a font.
       {
         name: 'fonts/Inter-Regular.ttf',
-        reason: 'the playground can\'t load font files yet. Use the Google Fonts family instead: @font "Inter" 400;',
+        reason: 'is not a font file: expected TrueType (.ttf), OpenType (.otf), WOFF or WOFF2 data.',
+        sentence: true,
       },
       { name: 'huge.pathogen', reason: '1.1 MB, more than the 1 MB a .pathogen file can be in a workspace.' },
       // .svg isn't a data file (note 76).

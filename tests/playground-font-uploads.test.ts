@@ -3,9 +3,8 @@
 // Adding font files (font files, build step 3c; note 108; docs/workspace-files.md
 // "Font files", "Uploading files", "A workspace from a project"). A font comes in
 // as bytes, is checked as the CLI checks a font it loads, is stored on the server
-// by itself once the change is planned, and is named by its hash. The playground
-// still leaves fonts out until step 5 (HOLDS_FONT_FILES, note 104 decision 2):
-// these tests open that door with `fonts: true`.
+// by itself once the change is planned, and is named by its hash. The door
+// (note 104 decision 2) opened at step 5g (note 110): the playground holds fonts.
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -63,39 +62,31 @@ const picked = (path: string, bytes: Uint8Array, size = bytes.byteLength): Picke
 const text = (s: string): Uint8Array => new TextEncoder().encode(s);
 const sha = async (bytes: Uint8Array): Promise<string> => (await engine.workspaceFileEntryForBytes(bytes)).sha256;
 
-describe('the door: the playground leaves font files out until step 5', () => {
-  it('is shut, and a font file gets the message it got before', () => {
-    expect(uploads.HOLDS_FONT_FILES).toBe(false);
-    expect(uploads.canHold('Raleway-Bold.ttf')).toBe(false);
-    expect(uploads.canHold('Raleway-Bold.ttf', true)).toBe(true);
-    const sorted = uploads.sortUpload({ files: {}, fonts: {}, folders: [], entryPoints: [] }, '', [
+describe('the door is open (step 5g)', () => {
+  it('a font file of each kind is held, and an upload takes it', () => {
+    expect(
+      ['Raleway-Bold.ttf', 'A.otf', 'A.woff', 'A.WOFF2', 'Menlo.ttc'].map((name) => uploads.canHold(name)),
+    ).toEqual([true, true, true, true, false]);
+    const sorted = uploads.sortUpload({ files: {}, fonts: {}, folders: [], entryPoints: [] }, 'fonts', [
       picked('Raleway-Bold.ttf', RALEWAY_TTF),
     ]);
-    expect(uploads.leftOutLines(sorted.leftOut)).toEqual([
-      'Raleway-Bold.ttf: the playground can\'t load font files yet. Use the Google Fonts family instead: @font "Raleway" 700;',
-    ]);
+    expect([sorted.candidates.map((c) => c.path), sorted.leftOut]).toEqual([['fonts/Raleway-Bold.ttf'], []]);
   });
 });
 
 describe('the messages the docs give', () => {
-  it('a font collection gets the CLI’s message, by its name, door open or shut', () => {
+  it('a font collection gets the CLI’s message, by its name', () => {
     const state: WorkspaceState = { files: {}, fonts: {}, folders: [], entryPoints: [] };
-    for (const fonts of [false, true]) {
-      const sorted = uploads.sortUpload(state, '', [picked('Menlo.ttc', text('ttcf'))], [], { fonts });
-      expect(uploads.leftOutLines(sorted.leftOut)).toEqual([
-        "Menlo.ttc is a font collection (.ttc), which isn't supported. Use a single .ttf or .otf file.",
-      ]);
-    }
+    const sorted = uploads.sortUpload(state, '', [picked('Menlo.ttc', text('ttcf'))]);
+    expect(uploads.leftOutLines(sorted.leftOut)).toEqual([
+      "Menlo.ttc is a font collection (.ttc), which isn't supported. Use a single .ttf or .otf file.",
+    ]);
   });
 
   it('a font file over 20 MB: note 103’s words', () => {
-    const sorted = uploads.sortUpload(
-      { files: {}, fonts: {}, folders: [], entryPoints: [] },
-      '',
-      [picked('NotoSansSC-Regular.otf', text('OTTO'), 23.4 * MB)],
-      [],
-      { fonts: true },
-    );
+    const sorted = uploads.sortUpload({ files: {}, fonts: {}, folders: [], entryPoints: [] }, '', [
+      picked('NotoSansSC-Regular.otf', text('OTTO'), 23.4 * MB),
+    ]);
     expect(uploads.leftOutLines(sorted.leftOut)).toEqual([
       'NotoSansSC-Regular.otf: 23.4 MB, more than the 20 MB a font file can be in a workspace.',
     ]);
@@ -145,7 +136,7 @@ describe('a font file read from its bytes', () => {
   });
 });
 
-describe('an upload with font files (the door open)', () => {
+describe('an upload with font files', () => {
   const BOLD = { sha256: 'b'.repeat(64), size: 140_000 };
   const state = (): WorkspaceState => ({
     files: { 'main.pathogen': '@font "./fonts/Raleway-Bold.ttf" 700;\n' },
@@ -161,9 +152,7 @@ describe('an upload with font files (the door open)', () => {
   };
 
   it('sorts a font in: a name taken in any letter case clashes, into the folder spelled as the workspace spells it', () => {
-    const sorted = uploads.sortUpload(state(), '', [picked('FONTS/raleway-bold.TTF', RALEWAY_TTF)], [], {
-      fonts: true,
-    });
+    const sorted = uploads.sortUpload(state(), '', [picked('FONTS/raleway-bold.TTF', RALEWAY_TTF)]);
     expect(sorted.candidates.map((c) => [c.path, c.clashesWith])).toEqual([
       ['fonts/raleway-bold.TTF', 'fonts/Raleway-Bold.ttf'],
     ]);
@@ -299,7 +288,7 @@ describe('a new workspace with font files', () => {
   });
 });
 
-describe('a project with font files (the door open)', () => {
+describe('a project with font files', () => {
   const pick = (files: PickedFile[]): ProjectPick => ({
     kind: 'folder',
     picked: 'poster',
@@ -324,7 +313,7 @@ describe('a project with font files (the door open)', () => {
           picked('fonts/Raleway Bold.ttf', RALEWAY_TTF),
           picked('fonts/Cut.ttf', RALEWAY_TTF.slice(0, 4000)),
         ]),
-        { fonts: true, look },
+        { look },
       ),
     );
     expect(plan.fontFiles).toEqual(['fonts/Raleway-Bold.ttf']);
@@ -344,19 +333,8 @@ describe('a project with font files (the door open)', () => {
     ]);
   });
 
-  it('with the door shut, a project’s fonts are left out as before', async () => {
-    const plan = planned(
-      await projectImport.planImport(
-        pick([picked('main.pathogen', text('M 0 0')), picked('fonts/A.ttf', minimalSfnt())]),
-      ),
-    );
-    expect([plan.fontFiles, plan.leftOut.map((l) => l.name)]).toEqual([[], ['fonts/A.ttf']]);
-  });
-
   it('a project of only font files is one', async () => {
-    const plan = planned(
-      await projectImport.planImport(pick([picked('A.ttf', RALEWAY_TTF)]), { fonts: true, look }),
-    );
+    const plan = planned(await projectImport.planImport(pick([picked('A.ttf', RALEWAY_TTF)]), { look }));
     expect([plan.fontFiles, plan.entryPoints, Object.keys(plan.files)]).toEqual([['A.ttf'], [], []]);
   });
 });

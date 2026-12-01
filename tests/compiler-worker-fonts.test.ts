@@ -308,7 +308,7 @@ describe('the shared @font plan in the playground (same rules and messages as th
     expect(result.sourceError).toBeUndefined();
     expect(result.failures).toEqual([]);
     expect(result.notices).toEqual([
-      '@font "./fonts/Raleway-Bold.ttf": the playground can\'t load font files yet, so this font was skipped. Use the Google Fonts family instead: @font "Raleway" 700;',
+      '@font "./fonts/Raleway-Bold.ttf": a program outside a workspace can\'t load font files, so this font was skipped. Use the Google Fonts family instead: @font "Raleway" 700;',
     ]);
     expect(fetch).not.toHaveBeenCalled();
   });
@@ -328,7 +328,7 @@ describe('the shared @font plan in the playground (same rules and messages as th
     const err = (await compile(source, 1, undefined, {}).catch((e: unknown) => e)) as Error & { fontNotices?: string[] };
     expect(err.message).toMatch(/no fonts were loaded/);
     expect(err.fontNotices).toEqual([
-      '@font "./fonts/Raleway-Bold.ttf": the playground can\'t load font files yet, so this font was skipped. Use the Google Fonts family instead: @font "Raleway" 700;',
+      '@font "./fonts/Raleway-Bold.ttf": a program outside a workspace can\'t load font files, so this font was skipped. Use the Google Fonts family instead: @font "Raleway" 700;',
     ]);
   });
 
@@ -353,7 +353,7 @@ describe('the shared @font plan in the playground (same rules and messages as th
   it('a file named outside the curated list gets a general suggestion', async () => {
     const { fileFontNotice } = await import('../playground/services/font-loader');
     expect(fileFontNotice('../art/MyHandwriting.otf')).toBe(
-      '@font "../art/MyHandwriting.otf": the playground can\'t load font files yet, so this font was skipped. Use a family from Google Fonts instead, such as @font "Inter";',
+      '@font "../art/MyHandwriting.otf": a program outside a workspace can\'t load font files, so this font was skipped. Use a family from Google Fonts instead, such as @font "Inter";',
     );
   });
 });

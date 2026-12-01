@@ -11,7 +11,6 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import {
   captureDrop,
   fittedName,
-  fontSuggestion,
   leftOutLines,
   linesHeading,
   MAX_PICKED,
@@ -97,16 +96,18 @@ describe('sortUpload: where each file goes', () => {
       picked('data/gears.json', '[]'),
       picked('data/trips.json', '[]', Math.floor(6.2 * 1024 * 1024)),
     ]);
-    expect(sorted.candidates.map((c) => c.path)).toEqual(['springs.pathogen', 'cities.csv', 'data/gears.json']);
+    // A font file goes in too (font files, step 5g); its bytes are checked as it's read.
+    expect(sorted.candidates.map((c) => c.path)).toEqual([
+      'springs.pathogen',
+      'cities.csv',
+      'Raleway-Bold.ttf',
+      'data/gears.json',
+    ]);
     // The docs' reasons (docs/workspace-files.md "Uploading files").
     const holds =
       'a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .csv and .tsv) and font files (.ttf, .otf, .woff and .woff2).';
     expect(sorted.leftOut).toEqual([
       { name: 'sizes.xlsx', reason: holds },
-      {
-        name: 'Raleway-Bold.ttf',
-        reason: 'the playground can\'t load font files yet. Use the Google Fonts family instead: @font "Raleway" 700;',
-      },
       { name: 'notes', reason: holds },
       {
         name: 'pathogen.json',
@@ -375,19 +376,6 @@ describe('empty folders (your answer 7)', () => {
       ok: false,
       message: 'A workspace can hold at most 50 MB: its files are 45 MB, and the upload would make them 55 MB.',
     });
-  });
-});
-
-describe('fontSuggestion', () => {
-  it('the Google Fonts line a font file’s name suggests', () => {
-    expect(fontSuggestion('Raleway-Bold.ttf')).toBe('@font "Raleway" 700;');
-    expect(fontSuggestion('OpenSans-Regular.ttf')).toBe('@font "Open Sans" 400;');
-    expect(fontSuggestion('Inter_SemiBoldItalic.woff2')).toBe('@font "Inter" 600;');
-    expect(fontSuggestion('Lobster.otf')).toBe('@font "Lobster";');
-    // A family with a hyphen in its file name, and a quote that would break the line.
-    expect(fontSuggestion('Open-Sans-Bold.ttf')).toBe('@font "Open Sans" 700;');
-    expect(fontSuggestion('Fira-Code.woff2')).toBe('@font "Fira Code";');
-    expect(fontSuggestion('Odd"Name.ttf')).toBe('@font "Odd Name";');
   });
 });
 
