@@ -13,19 +13,29 @@ import { realpathSync } from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { editorModulePaths, listProjectDataFiles, listProjectModules, resolveEditorModules } from 'pathogen-lang/node';
+import {
+  editorModulePaths,
+  listProjectDataFiles,
+  listProjectFontFiles,
+  listProjectModules,
+  resolveEditorModules,
+} from 'pathogen-lang/node';
 
 import type { LanguageServiceOptions, ModuleLoadError } from 'pathogen-lang';
 import type { EditorModules } from 'pathogen-lang/node';
 
 /**
- * What an import's path may name in a project: its modules (for braces and
- * `* as`) and its data files (for a name alone), in one sorted list; the
- * language services offer each import the kind it reads.
+ * What a path may name in a project: its modules (for braces and `* as`),
+ * its data files (for a name alone) and its font files (for `@font`), in one
+ * sorted list; the language services offer each place the kind it reads.
  */
 async function listImportable(root: string): Promise<string[]> {
-  const [modules, data] = await Promise.all([listProjectModules(root), listProjectDataFiles(root)]);
-  return [...modules, ...data].sort();
+  const [modules, data, fonts] = await Promise.all([
+    listProjectModules(root),
+    listProjectDataFiles(root),
+    listProjectFontFiles(root),
+  ]);
+  return [...modules, ...data, ...fonts].sort();
 }
 
 interface Known {

@@ -268,6 +268,32 @@ export function importCompletionContextAt(tree: Tree, source: string, offset: nu
 }
 
 /**
+ * Inside an `@font` line's quotes: what is typed so far, which starts at
+ * offset `from` (docs/workspace-files.md "Font files": typing a path inside
+ * `@font "…"` lists the project's font files). Null anywhere else.
+ */
+export function fontPathCompletionContextAt(
+  tree: Tree,
+  source: string,
+  offset: number,
+): { typed: string; from: number } | null {
+  for (let at: SyntaxNode | null = tree.resolveInner(offset, -1); at; at = at.parent) {
+    if (at.name === 'String' && at.parent?.name === 'FontDirective') {
+      // Strings in the tree are closed: inside means before the closing quote.
+      return offset > at.from && offset < at.to
+        ? { typed: source.slice(at.from + 1, offset), from: at.from + 1 }
+        : null;
+    }
+    if (at.name === 'FontDirective' || at.name === 'Program') break;
+  }
+  // A path whose closing quote isn't typed yet doesn't parse as a string, so
+  // it's read from the line, as an import's is.
+  const lineStart = source.lastIndexOf('\n', offset - 1) + 1;
+  const open = /^\s*@font\s*"([^"\n]*)$/.exec(source.slice(lineStart, offset));
+  return open ? { typed: open[1], from: offset - open[1].length } : null;
+}
+
+/**
  * Where in a `with { }` clause the cursor is, from the tree (it recovers a
  * clause still being typed into the same shape): between hints, a hint's
  * name; after `columns:`, its value; after a column's `type:`, a type.

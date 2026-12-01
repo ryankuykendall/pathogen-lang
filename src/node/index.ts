@@ -21,6 +21,7 @@ import {
   withOpenDocuments,
 } from '../host/load-modules';
 import { resolveProjectPath } from '../host/paths';
+import { fileKind } from '../workspace/files';
 import {
   mainCaseMessage,
   mainIsModuleMessage,
@@ -955,7 +956,32 @@ export function editorModulePaths(modules: EditorModules): string[] {
  * `maxFiles` data files.
  */
 export async function listProjectDataFiles(root: string, limits: { maxFiles?: number } = {}): Promise<string[]> {
-  const maxFiles = limits.maxFiles ?? 2000;
+  return listProjectFilesNamed(
+    root,
+    (name) => name !== PROJECT_FILE_NAME && dataFormatOf(name) !== null,
+    limits.maxFiles ?? 2000,
+  );
+}
+
+/**
+ * The project's font files by project path, for completing an `@font`
+ * line's path (docs/workspace-files.md "Font files"): every `.ttf`, `.otf`,
+ * `.woff` and `.woff2` file, skipped and limited as listProjectDataFiles.
+ */
+export async function listProjectFontFiles(root: string, limits: { maxFiles?: number } = {}): Promise<string[]> {
+  return listProjectFilesNamed(root, (name) => fileKind(name) === 'font', limits.maxFiles ?? 2000);
+}
+
+/**
+ * Every file under `root` whose name passes `wanted`, by project path:
+ * folders named `node_modules` or starting with a dot are skipped, links are
+ * not followed, and the walk stops after `maxFiles` files.
+ */
+async function listProjectFilesNamed(
+  root: string,
+  wanted: (name: string) => boolean,
+  maxFiles: number,
+): Promise<string[]> {
   const found: string[] = [];
   const queue: string[] = [''];
   while (queue.length > 0 && found.length < maxFiles) {
@@ -971,9 +997,7 @@ export async function listProjectDataFiles(root: string, limits: { maxFiles?: nu
       if (entry.name.startsWith('.') || entry.name === 'node_modules') continue;
       const path = `${folder}/${entry.name}`;
       if (entry.isDirectory()) queue.push(path);
-      else if (entry.isFile() && entry.name !== PROJECT_FILE_NAME && dataFormatOf(entry.name) !== null) {
-        found.push(path);
-      }
+      else if (entry.isFile() && wanted(entry.name)) found.push(path);
     }
   }
   return found.sort();

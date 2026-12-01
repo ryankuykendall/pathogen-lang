@@ -13,7 +13,7 @@ import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { DocumentModules } from '../packages/pathogen-language-server/src/modules';
-import { getDiagnostics, getHoverInfo, StringTextDocument } from '../src';
+import { getCompletions, getDiagnostics, getHoverInfo, StringTextDocument } from '../src';
 
 const TMP = join(__dirname, 'tmp');
 /** macOS and Windows by default: this file is found under another letter case. */
@@ -110,6 +110,25 @@ describe('DocumentModules', () => {
       '/parts/gears.pathogen',
       '/parts/marks.pathogen',
     ]);
+  });
+
+  it("the project's font files too, for completing an @font line's path", async () => {
+    mkdirSync(join(project, 'fonts'), { recursive: true });
+    writeFileSync(join(project, 'fonts', 'Raleway-Bold.ttf'), 'x');
+    try {
+      const modules = serverWith();
+      const source = '@font "./";\nM 0 0\n';
+      await modules.refresh(uriOf('main.pathogen'), source);
+      await modules.listed(uriOf('main.pathogen'));
+      const options = modules.optionsFor(uriOf('main.pathogen'));
+      expect(options.projectFiles).toContain('/fonts/Raleway-Bold.ttf');
+      const items = getCompletions(new StringTextDocument(source), { line: 0, character: 9 }, options);
+      expect(items.map((i) => [i.label, i.kind, i.detail])).toEqual([
+        ['./fonts/Raleway-Bold.ttf', 'file', 'font file'],
+      ]);
+    } finally {
+      rmSync(join(project, 'fonts'), { recursive: true, force: true });
+    }
   });
 
   it('an unsaved document: its imports are load errors that say to save it', async () => {

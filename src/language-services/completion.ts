@@ -21,6 +21,7 @@ import { inferObjectProperties, regexNameResolver, resolveMemberAccess } from '.
 import {
   declarationSignature,
   exportsOf,
+  fontPathCompletionContextAt,
   importCompletionContextAt,
   importedFile,
   namespaceReceiverAt,
@@ -34,6 +35,7 @@ import { findDeclaration, inferDeclType, inferExprElementType } from './type-inf
 import { dataFormatOf } from '../data/data-files';
 import { FILTER_CONSTRUCTORS } from '../evaluator/constructor-registry';
 import { fileLabel } from '../module-messages';
+import { fileKind } from '../workspace/files';
 
 import type { CompletionEntry } from './completion-data-static';
 import type { TextDocument } from './document';
@@ -87,6 +89,13 @@ export function getCompletions(
   if (source.includes('import')) {
     const context = importCompletionContextAt(syntaxTreeOf(getScopeInfo(), source), source, offset);
     if (context) return importCompletions(context, options, document, position);
+  }
+
+  // Inside an `@font` line's quotes, a path: the project's font files.
+  if (source.includes('@font')) {
+    const context = fontPathCompletionContextAt(syntaxTreeOf(getScopeInfo(), source), source, offset);
+    const items = context ? fontPathCompletions(context, options, document, position) : null;
+    if (items) return items;
   }
 
   // `gears.` where gears is `* as gears`: the exports of its file.
@@ -421,6 +430,35 @@ function importCompletions(
       };
     });
   return filterByPrefix(items, context.typed);
+}
+
+/**
+ * The project's font files inside an `@font` line's quotes, written from the
+ * document's own folder (`../fonts/…` from a folder), or from the project
+ * folder after a `/`. Only for a path: what's typed is empty or starts with
+ * `./`, `../` or `/`. A family name being typed (`@font "Ral`) is left to the
+ * other completions, as before, and so is an empty one with no font files.
+ */
+function fontPathCompletions(
+  context: { typed: string; from: number },
+  options: LanguageServiceOptions,
+  document: TextDocument,
+  position: Position,
+): CompletionItem[] | null {
+  const { typed } = context;
+  const pathLike = typed === '' || typed.startsWith('.') || typed.startsWith('/');
+  const graph = options.modules;
+  if (!pathLike || !graph || !options.projectFiles) return null;
+  const range = { start: document.positionAt(context.from), end: position };
+  const fromRoot = typed.startsWith('/');
+  const items = options.projectFiles
+    .filter((path) => fileKind(path) === 'font')
+    .map((path): CompletionItem => {
+      const label = fromRoot ? path : relativeImportPath(graph.entry, path);
+      return { label, kind: 'file', detail: 'font file', sortText: sortKey(50, label), range };
+    });
+  if (typed === '' && items.length === 0) return null;
+  return filterByPrefix(items, typed);
 }
 
 /**
