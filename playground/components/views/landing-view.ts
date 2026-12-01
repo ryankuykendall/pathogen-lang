@@ -265,6 +265,8 @@ class LandingView extends HTMLElement {
                 openFile: files.openFile,
               },
               workspace.name || 'this workspace',
+              // This workspace's font files, read by its own id (not the one open, if any).
+              id,
             );
             if (!precheck.ok) {
               toastPublishBlocked(precheck);

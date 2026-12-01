@@ -125,10 +125,23 @@ interface Inputs {
   texts: Map<string, string | undefined>;
   /** Every path and folder, when the files that matter aren't all known (a missing import, a failed compile); else null. */
   layout: string | null;
+  /**
+   * The workspace's font files (path and hash, note 109). Any change redraws:
+   * a font added, replaced or removed can change any program's drawing or
+   * error, and fonts change seldom.
+   */
+  fonts: string;
 }
 
 function layoutOf(workspace: WorkspaceTexts): string {
   return JSON.stringify([[...workspace.texts.keys()].sort(), workspace.folders]);
+}
+
+function fontsOf(workspace: WorkspaceTexts): string {
+  return [...workspace.fonts]
+    .map(([path, font]) => `${path}\n${font.sha256}`)
+    .sort((a, b) => a.localeCompare(b))
+    .join('\n');
 }
 
 /** A program's inputs: its text and its imports' (every file's when its imports aren't known). */
@@ -142,6 +155,7 @@ function inputsOf(
   return {
     texts: new Map(paths.map((p) => [p, workspace.texts.get(p)])),
     layout: withLayout || files === null ? layoutOf(workspace) : null,
+    fonts: fontsOf(workspace),
   };
 }
 
@@ -156,6 +170,7 @@ function layoutOnce(workspace: WorkspaceTexts): () => string {
 
 function changed(inputs: Inputs, workspace: WorkspaceTexts, layout: () => string = layoutOnce(workspace)): boolean {
   if (inputs.layout !== null && inputs.layout !== layout()) return true;
+  if (inputs.fonts !== fontsOf(workspace)) return true;
   for (const [path, text] of inputs.texts) if (workspace.texts.get(path) !== text) return true;
   return false;
 }
@@ -164,6 +179,7 @@ function followInputs(inputs: Inputs, change: Change): Inputs {
   return {
     texts: new Map([...inputs.texts].map(([path, text]) => [pathAfterChange(path, change), text])),
     layout: inputs.layout,
+    fonts: inputs.fonts,
   };
 }
 

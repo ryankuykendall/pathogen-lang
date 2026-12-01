@@ -7,6 +7,7 @@
 // another caller (publish precheck, admin views) is waiting on.
 
 import {
+  decodeWoff2,
   extractFontReferences,
   extractFontReferencesFromCompileResult,
   extractUnknownFontDirectiveFamilies,
@@ -24,7 +25,10 @@ import type {
   FontResolutionResult,
   FontWeightSubstitution,
 } from './font-loader.js';
+import { loadWorkspaceFontFiles } from './workspace-font-load.js';
 import { isKnownGoogleFont } from '../utils/google-fonts.js';
+
+import type { FontEntry } from './workspace-files.js';
 
 declare const window: Window & { PathogenLang?: Record<string, Function> };
 
@@ -75,6 +79,17 @@ export interface WorkspaceCompileInput {
   entry: string;
   /** How messages name the workspace. */
   label: string;
+  /**
+   * The workspace's font files by path (font files, note 109): an `@font`
+   * line naming a file loads it through the CLI's loader. Absent for a
+   * program with no workspace (a scratch link): such a line is skipped, with
+   * its notice, as before.
+   */
+  fonts?: ReadonlyMap<string, FontEntry>;
+  /** Reads a font file's bytes by its hash: this compile's own reader (the owner's, an admin's, a script's). */
+  readFont?: (sha256: string) => Promise<Uint8Array>;
+  /** What a font file's "not found" adds (the owner's editor: where to add it). */
+  missingFontHint?: string;
 }
 
 /** One import that can't load (src/host/load-modules.ts ModuleLoadError). */
@@ -126,6 +141,14 @@ function describeLoadError(error: LoadError): string {
     `${label(error.file)} line ${error.line}${column}: ${error.message}`,
     ...error.importedFrom.map((site) => `  imported from ${label(site.file)} line ${site.line}`),
   ].join('\n');
+}
+
+/** How a compile's family names are loaded beside its font files (note 109). */
+export interface FontFamilyOptions {
+  /** The workspace's font files were loaded (loadWorkspaceFontFiles): their lines get no "can't load" notice. */
+  filesLoaded?: boolean;
+  /** `family:weight` keys a font file provides: never asked of Google. */
+  skip?: ReadonlySet<string>;
 }
 
 /** A file whose `@font` directives the compile loads: the program, then each file it imports. */
@@ -403,7 +426,29 @@ export class CompilerWorkerClient {
       // Imports that can't load stop the compile before it runs: no font is loaded for it.
       fontFiles = resolved.hasErrors ? [] : resolved.fontFiles;
     }
-    const { binaries, failures, substitutions, notices, sourceError } = await resolveFontsForFiles(fontFiles);
+    // A workspace's font files load through the CLI's loader (note 109); a scratch program's are skipped.
+    const fileLoad =
+      workspace?.fonts && workspace.readFont
+        ? await loadWorkspaceFontFiles(
+            fontFiles,
+            {
+              fonts: workspace.fonts,
+              readFont: workspace.readFont,
+              ...(workspace.missingFontHint ? { missingFontHint: workspace.missingFontHint } : {}),
+              texts: workspace.files,
+              ...(workspace.folders ? { folders: workspace.folders } : {}),
+              entry: workspace.entry,
+              label: workspace.label,
+            },
+            decodeWoff2,
+          )
+        : null;
+    // Families a font file provides, at their weights: never looked up on Google.
+    const fromFiles = new Set((fileLoad?.binaries ?? []).map((b) => `${b.family}:${b.weight}`));
+    const families = await resolveFontsForFiles(fontFiles, { filesLoaded: fileLoad !== null, skip: fromFiles });
+    const { failures, substitutions, sourceError } = families;
+    const binaries = [...(fileLoad?.binaries ?? []), ...families.binaries];
+    const notices = [...(fileLoad?.notices ?? []), ...families.notices];
     // A failed compile keeps this compile's font notices (a skipped file
     // path, a substituted weight): they explain errors such as "no fonts were
     // loaded", and the workspace shows them instead of clearing the banner.
@@ -413,6 +458,10 @@ export class CompilerWorkerClient {
         : err;
     if (sourceError) {
       throw withFontNotices(new Error(sourceError));
+    }
+    // A font file the CLI couldn't load stops the compile, as in the CLI (note 102, answer 2a).
+    if (fileLoad?.error) {
+      throw withFontNotices(new Error(fileLoad.error));
     }
     if (failures.length > 0) {
       throw withFontNotices(new Error(formatFontFailures(failures)));
@@ -641,6 +690,7 @@ export async function resolveFontsForSource(
   source: string,
   /** The file's workspace path, for a file the compiled program imports; its mistakes are named by it. */
   label: string | null = null,
+  options: FontFamilyOptions = {},
 ): Promise<FontResolutionResult & { notices: string[]; sourceError?: string }> {
   const plan = planFontDirectivesViaLibrary(source);
   if (plan && plan.errors.length > 0) {
@@ -660,13 +710,18 @@ export async function resolveFontsForSource(
       .join('\n');
     return { binaries: [], failures: [], substitutions: [], notices: [], sourceError };
   }
-  const fileNotices = plan ? plan.directives.filter((d) => d.kind === 'file').map((d) => fileFontNotice(d.source)) : [];
+  // A workspace's font files loaded (loadWorkspaceFontFiles): no "can't load font files yet".
+  const fileNotices =
+    plan && !options.filesLoaded
+      ? plan.directives.filter((d) => d.kind === 'file').map((d) => fileFontNotice(d.source))
+      : [];
   const withFileNotices = (
     result: FontResolutionResult & { notices: string[] },
   ): FontResolutionResult & { notices: string[] } =>
     fileNotices.length > 0 ? { ...result, notices: [...fileNotices, ...result.notices] } : result;
 
-  const refs = extractFontReferences(source, plan);
+  // A family a font file provides, at that weight, isn't asked of Google.
+  const refs = extractFontReferences(source, plan).filter((r) => !options.skip?.has(`${r.family}:${r.weight ?? 400}`));
   const unknownDirectives = extractUnknownFontDirectiveFamilies(source, plan);
 
   const unknownFailures = unknownDirectives
@@ -742,9 +797,10 @@ export async function resolveFontsForSource(
  */
 export async function resolveFontsForFiles(
   files: readonly FontSourceFile[],
+  options: FontFamilyOptions = {},
 ): Promise<FontResolutionResult & { notices: string[]; sourceError?: string }> {
-  if (files.length === 1) return resolveFontsForSource(files[0].source, files[0].label);
-  const results = await Promise.all(files.map((f) => resolveFontsForSource(f.source, f.label)));
+  if (files.length === 1) return resolveFontsForSource(files[0].source, files[0].label, options);
+  const results = await Promise.all(files.map(async (f) => resolveFontsForSource(f.source, f.label, options)));
   const withError = results.find((r) => r.sourceError !== undefined);
   if (withError) return { binaries: [], failures: [], substitutions: [], notices: [], sourceError: withError.sourceError };
   const unique = <T>(items: T[], key: (item: T) => string): T[] => {
@@ -835,13 +891,14 @@ function formatFontFailures(failures: FontResolutionResult['failures']): string 
  */
 function appendCachedSubsetEntries(input: FontBinaryEntry[]): FontBinaryEntry[] {
   // A family Google serves in slices is marked partial on its primary entry,
-  // so the Font namespace knows to ask for the slices it needs.
+  // so the Font namespace knows to ask for the slices it needs. A font file is
+  // whole, whatever a Google family of its name does (note 109).
   const binaries = input.map((b) =>
-    !b.subsetUrl && hasSubsetSlices(b.family, b.weight) ? { ...b, partial: true } : b,
+    !b.subsetUrl && !b.fromFile && hasSubsetSlices(b.family, b.weight) ? { ...b, partial: true } : b,
   );
   const extras: FontBinaryEntry[] = [];
   for (const b of binaries) {
-    if (b.subsetUrl) continue; // already a subset slice
+    if (b.subsetUrl || b.fromFile) continue; // already a subset slice, or a whole font file
     for (const entry of getFetchedSubsetEntries(b.family, b.weight)) {
       const seen = [...binaries, ...extras].some(
         (x) => x.family === entry.family && x.weight === entry.weight && x.subsetUrl === entry.subsetUrl,
@@ -917,8 +974,11 @@ async function fetchForFontReports(
   current: FontBinaryEntry[],
 ): Promise<{ newEntries: FontBinaryEntry[]; notices: string[] }> {
   const r = source as FontReports;
-  const reports = Array.isArray(r.missingGlyphs) ? r.missingGlyphs : [];
-  const requests = Array.isArray(r.fontCoverageRequests) ? r.fontCoverageRequests : [];
+  // A font file's family, at its weight, is never Google's to fill in: its missing glyphs stay missing (note 109).
+  const fromFile = new Set(current.filter((b) => b.fromFile).map((b) => `${b.family}:${b.weight}`));
+  const ownedByGoogle = (q: { family: string; weight: number }): boolean => !fromFile.has(`${q.family}:${q.weight}`);
+  const reports = (Array.isArray(r.missingGlyphs) ? r.missingGlyphs : []).filter(ownedByGoogle);
+  const requests = (Array.isArray(r.fontCoverageRequests) ? r.fontCoverageRequests : []).filter(ownedByGoogle);
   const fetched: FontBinaryEntry[] = [];
   const notices: string[] = [];
   for (const report of reports) {
@@ -992,6 +1052,7 @@ async function resolvePostCompileFonts(
   const postRefs = extractFontReferencesFromCompileResult(
     result as { layers?: { styles?: Record<string, string> }[] },
   );
+  // A font file's family at its weight is among `binaries`, so it's never asked of Google (note 109).
   const missing = postRefs.filter(
     (r) => !binaries.some((b) => b.family === r.family && b.weight === (r.weight ?? 400)),
   );

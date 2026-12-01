@@ -12,6 +12,7 @@
 // `submitWorkspaceForReview`.
 
 import compilerWorker from './compiler-worker.js';
+import { workspaceFontInput } from './font-files.js';
 
 import type { WorkspaceCompileInput } from './compiler-worker.js';
 import type { WorkspaceTexts } from './workspace-files.js';
@@ -69,7 +70,12 @@ function layerHasContent(layer: PrecheckLayer | null | undefined): boolean {
  * published (answer 1), compiled with its imports, as the preview and the review
  * screen compile it. A workspace with no program has nothing to publish.
  */
-export async function precheckWorkspace(workspace: WorkspaceTexts, label: string): Promise<PrecheckResult> {
+export async function precheckWorkspace(
+  workspace: WorkspaceTexts,
+  label: string,
+  /** The saved workspace's id, whose font files the check reads (note 109); null: none. */
+  workspaceId: string | null,
+): Promise<PrecheckResult> {
   const main = workspace.entryPoints.find((path) => workspace.texts.has(path));
   if (main === undefined) {
     return { ok: false, reason: 'empty', message: 'This workspace has no program to publish.' };
@@ -79,6 +85,7 @@ export async function precheckWorkspace(workspace: WorkspaceTexts, label: string
     folders: workspace.folders,
     entry: main,
     label,
+    ...workspaceFontInput(workspaceId, workspace.fonts),
   });
 }
 

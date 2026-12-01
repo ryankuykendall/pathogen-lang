@@ -768,7 +768,7 @@ class AppBreadcrumb extends HTMLElement {
       // is the first program the workspace holds, which is what the server
       // freezes; with none, there's nothing to publish (the menu waits then).
       const label = (store.get('workspaceName') as string | null) ?? 'this workspace';
-      const precheck = await precheckWorkspace(workspaceNow(), label);
+      const precheck = await precheckWorkspace(workspaceNow(), label, store.get('workspaceId') as string | null);
       if (!precheck.ok) {
         toastPublishBlocked(precheck);
         return;

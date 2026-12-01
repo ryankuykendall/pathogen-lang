@@ -14,6 +14,16 @@ export interface FontBinaryEntry {
   subsetUrl?: string;
   /** More slices of this family exist than this set carries (see FontData.partial). */
   partial?: boolean;
+  /**
+   * A workspace's font file (font files, note 109), loaded through the shared
+   * loader: whole, never a slice, and never looked up on Google by its name
+   * (its file's name, which a Google family may share).
+   */
+  fromFile?: true;
+  /** Names the font across compiles: the worker keeps it by this, and the preview adds its face once. */
+  id?: string;
+  /** Its bytes' format (`ttf`, `otf`): the `@font-face` names it. Absent means TrueType. */
+  kind?: 'ttf' | 'otf' | 'woff' | 'woff2';
 }
 
 export interface FontResolutionFailure {
@@ -667,14 +677,33 @@ interface PathogenLangGlobal {
  * global isn't loaded (or predates it) or the source doesn't parse mid-typing;
  * callers then use the AST / regex scans below.
  */
+/**
+ * Plans kept by source text: a compile plans each file once for its family
+ * names and once for its font files (note 109), and the program list compiles
+ * every program on each change. Most recently used last.
+ */
+const plansKept = new Map<string, FontDirectivePlanLike | null>();
+const PLANS_KEPT = 48;
+
 export function planFontDirectivesViaLibrary(source: string): FontDirectivePlanLike | null {
+  if (plansKept.has(source)) {
+    const plan = plansKept.get(source)!;
+    plansKept.delete(source);
+    plansKept.set(source, plan);
+    return plan;
+  }
+  let plan: FontDirectivePlanLike | null;
   try {
     const lib =
       typeof window !== 'undefined' ? ((window as { PathogenLang?: PathogenLangGlobal }).PathogenLang ?? null) : null;
-    return lib?.planFontDirectives ? lib.planFontDirectives(source) : null;
+    if (!lib?.planFontDirectives) return null;
+    plan = lib.planFontDirectives(source);
   } catch {
     return null;
   }
+  if (plansKept.size >= PLANS_KEPT) plansKept.delete(plansKept.keys().next().value!);
+  plansKept.set(source, plan);
+  return plan;
 }
 
 const WEIGHT_NAMES: Record<string, number> = {

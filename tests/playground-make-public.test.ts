@@ -122,13 +122,39 @@ describe('precheckWorkspace', () => {
       ['parts/gears.pathogen', GEARS],
       ['main.pathogen', MAIN],
     ]);
+    const fonts = new Map([['fonts/Inter.ttf', { sha256: 'a'.repeat(64), size: 300_000 }]]);
     const result = await precheckWorkspace(
-      { texts, folders: ['parts'], entryPoints: ['main.pathogen'], openFile: 'parts/gears.pathogen' },
+      { texts, fonts, folders: ['parts'], entryPoints: ['main.pathogen'], openFile: 'parts/gears.pathogen' },
       'Gears',
+      'ws-1',
     );
     expect(result).toEqual({ ok: true });
+    // The saved workspace's font files go with it (note 109), read by that workspace's id.
     expect(compileSpy).toHaveBeenCalledWith(MAIN, expect.any(Number), undefined, {
-      workspace: { files: texts, folders: ['parts'], entry: 'main.pathogen', label: 'Gears' },
+      workspace: {
+        files: texts,
+        folders: ['parts'],
+        entry: 'main.pathogen',
+        label: 'Gears',
+        fonts,
+        readFont: expect.any(Function),
+        // The owner's check: a missing font says where to add it.
+        missingFontHint: (window as unknown as { PathogenLang: { WORKSPACE_FONT_FILE_HINT: string } }).PathogenLang
+          .WORKSPACE_FONT_FILE_HINT,
+      },
+    });
+  });
+
+  it('a workspace with no id yet compiles without font files', async () => {
+    const { precheckWorkspace } = await import('../playground/services/publish-precheck.ts');
+    const texts = new Map([['main.pathogen', MAIN]]);
+    await precheckWorkspace(
+      { texts, fonts: new Map(), folders: [], entryPoints: ['main.pathogen'], openFile: null },
+      'G',
+      null,
+    );
+    expect(compileSpy).toHaveBeenLastCalledWith(MAIN, expect.any(Number), undefined, {
+      workspace: { files: texts, folders: [], entry: 'main.pathogen', label: 'G' },
     });
   });
 
@@ -137,13 +163,19 @@ describe('precheckWorkspace', () => {
     compileSpy.mockRejectedValueOnce(new Error('Line 1, col 22: Cannot find "./parts/gears.pathogen"'));
     const texts = new Map([['main.pathogen', MAIN]]);
     expect(
-      await precheckWorkspace({ texts, folders: [], entryPoints: ['main.pathogen'], openFile: null }, 'G'),
+      await precheckWorkspace(
+        { texts, fonts: new Map(), folders: [], entryPoints: ['main.pathogen'], openFile: null },
+        'G',
+        'ws-1',
+      ),
     ).toEqual({
       ok: false,
       reason: 'compile-error',
       message: 'Line 1, col 22: Cannot find "./parts/gears.pathogen"',
     });
-    expect(await precheckWorkspace({ texts, folders: [], entryPoints: [], openFile: null }, 'G')).toEqual({
+    expect(
+      await precheckWorkspace({ texts, fonts: new Map(), folders: [], entryPoints: [], openFile: null }, 'G', 'ws-1'),
+    ).toEqual({
       ok: false,
       reason: 'empty',
       message: 'This workspace has no program to publish.',

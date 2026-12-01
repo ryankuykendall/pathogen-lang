@@ -35,7 +35,7 @@ import type { CapturedDrop, FontFileRead, LeftOut, PickedFile, Renamed } from '.
 import type { ClashChoice } from './clash-prompt.js';
 import { decodeWoff2, formatFontSubstitutions } from '../services/font-loader.js';
 import type { FontBinaryEntry } from '../services/font-loader.js';
-import { storeFontFiles } from '../services/font-files.js';
+import { storeFontFiles, workspaceFontInput } from '../services/font-files.js';
 import type { TextFontSource } from '../utils/text-fonts.js';
 import thumbnailService from '../services/thumbnail-service.js';
 import { SnapshotController } from '../services/snapshot-controller.js';
@@ -239,6 +239,8 @@ export class WorkspaceView extends HTMLElement {
           folders: workspace.folders,
           entry: program,
           label: (store.get('workspaceName') as string | null) ?? 'this workspace',
+          // The workspace's font files (note 109): the program list draws with them too.
+          ...workspaceFontInput(store.get('workspaceId') as string | null, workspace.fonts),
         },
       })) as CompileResult,
     cancel: () => {
@@ -1118,7 +1120,8 @@ export class WorkspaceView extends HTMLElement {
       this.updatePreview();
     });
     this._programsUnsubscribe = store.subscribe(
-      ['workspaceId', 'workspaceFiles', 'workspaceEntryPoints', 'shownProgram', 'openFile'],
+      // workspaceFonts: a font file added, replaced or removed redraws the programs (note 109).
+      ['workspaceId', 'workspaceFiles', 'workspaceFonts', 'workspaceEntryPoints', 'shownProgram', 'openFile'],
       () => {
         // The files, the list, the workspace, or the file open changed: which files are programs may have too.
         this._programsToDrawCache = null;
@@ -2575,6 +2578,8 @@ export class WorkspaceView extends HTMLElement {
           folders: workspace.folders,
           entry: shown,
           label: (store.get('workspaceName') as string | null) ?? 'this workspace',
+          // The workspace's font files (note 109); none for a program with no saved workspace.
+          ...workspaceFontInput(store.get('workspaceId') as string | null, workspace.fonts),
         },
       };
       const result = (await perfSpanAsync('compile-roundtrip', async () =>

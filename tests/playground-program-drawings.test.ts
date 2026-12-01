@@ -131,8 +131,15 @@ function harness() {
   const compiled: string[] = [];
   let urls = 0;
   const live = new Set<string>();
+  const fonts = new Map<string, { sha256: string; size: number }>();
   const deps: ProgramDrawingsDeps = {
-    workspace: () => ({ texts: new Map(texts), folders: [], entryPoints: state.programs, openFile: null }),
+    workspace: () => ({
+      texts: new Map(texts),
+      fonts: new Map(fonts),
+      folders: [],
+      entryPoints: state.programs,
+      openFile: null,
+    }),
     programs: () => state.programs,
     shown: () => state.shown,
     busy: () => state.busy,
@@ -192,6 +199,7 @@ function harness() {
   };
   return {
     texts,
+    fonts,
     graphs,
     state,
     heldGraphs,
@@ -403,6 +411,31 @@ describe('the rows’ errors', () => {
     h.drawings.edited();
     await vi.advanceTimersByTimeAsync(100);
     expect(h.compiled).toEqual([GEARS_DEMO, TRY, GEARS_DEMO]);
+  });
+
+  it('a font file added, replaced or removed compiles every program again (note 109)', async () => {
+    const h = harness();
+    await h.shownCompiled();
+    await h.finish('Line 1, col 1: @font file "./fonts/Inter.ttf" was not found (looked for fonts/Inter.ttf).');
+    await h.finish();
+    // Typing that leaves the fonts alone compiles nothing here.
+    h.drawings.edited();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(h.compiled).toEqual([GEARS_DEMO, TRY]);
+    // The font is uploaded: the failed program and the drawn one both compile again.
+    h.fonts.set('fonts/Inter.ttf', { sha256: 'a'.repeat(64), size: 300_000 });
+    h.drawings.edited();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(h.compiled).toEqual([GEARS_DEMO, TRY, GEARS_DEMO]);
+    await h.finish();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(h.compiled).toEqual([GEARS_DEMO, TRY, GEARS_DEMO, TRY]);
+    await h.finish();
+    // Replaced by another file at the same path: again.
+    h.fonts.set('fonts/Inter.ttf', { sha256: 'b'.repeat(64), size: 310_000 });
+    h.drawings.edited();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(h.compiled).toEqual([GEARS_DEMO, TRY, GEARS_DEMO, TRY, GEARS_DEMO]);
   });
 
   it('a stopped compile is no error: the row keeps spinning, and the next run draws it', async () => {

@@ -9,6 +9,7 @@
 import { workspaceApi } from './api.js';
 
 import type { FontFileRead } from './uploads.js';
+import type { FontEntry } from './workspace-files.js';
 
 /** At most this many bytes of fonts are kept: past it, the longest unused go. */
 const KEPT_BYTES = 100 * 1024 * 1024;
@@ -55,6 +56,31 @@ export async function fontFileBytes(
   }
   keepFontBytes(sha256, bytes);
   return bytes;
+}
+
+/**
+ * What a compile of a saved workspace's program needs for its font files
+ * (note 109): the fonts, a reader for this workspace, and the owner's hint
+ * for a font that isn't there. Nothing for a program with no saved workspace
+ * (a scratch link, a new workspace not saved yet): its font file lines are
+ * skipped with their notice, as before.
+ */
+export function workspaceFontInput(
+  workspaceId: string | null,
+  fonts: ReadonlyMap<string, FontEntry>,
+): {
+  fonts?: ReadonlyMap<string, FontEntry>;
+  readFont?: (sha256: string) => Promise<Uint8Array>;
+  missingFontHint?: string;
+} {
+  if (!workspaceId) return {};
+  const hint = (window as { PathogenLang?: { WORKSPACE_FONT_FILE_HINT?: string } }).PathogenLang
+    ?.WORKSPACE_FONT_FILE_HINT;
+  return {
+    fonts,
+    readFont: async (sha256) => fontFileBytes(workspaceId, sha256),
+    ...(hint ? { missingFontHint: hint } : {}),
+  };
 }
 
 /**
