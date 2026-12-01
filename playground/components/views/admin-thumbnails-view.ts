@@ -5,7 +5,8 @@ import { thumbnailApi, workspaceApi } from '../../services/api.js';
 import compilerWorker from '../../services/compiler-worker.js';
 import thumbnailService from '../../services/thumbnail-service.js';
 import { store } from '../../state/store.js';
-import { fetchReader } from '../../utils/deferred-files.js';
+import { fetchBytesReader, fetchReader } from '../../utils/deferred-files.js';
+import { fontFileBytes } from '../../services/font-files.js';
 import { reviewCompileInput, sourceFromAnswer, unreadableFiles, withFilesRead } from '../../utils/review-entry.js';
 import { buildWorkspaceSlugId, navigateTo } from '../../utils/router.js';
 import styles from './admin-thumbnails-view.css';
@@ -118,15 +119,15 @@ class AdminThumbnailsView extends HTMLElement {
     try {
       // Fetch workspace data (admin token bypasses ownership check)
       const loaded = (await workspaceApi.get(workspaceId, { adminToken: this._token! })) as AdminWorkspace;
-      // Its deferred data files (phase 3a), read by hash with the admin token.
+      // Its deferred data files (phase 3a), read by hash with the admin token; its
+      // font files too, as bytes, when the compile reads them (note 109).
       const token = encodeURIComponent(this._token!);
-      const workspace = await withFilesRead(
-        loaded,
-        fetchReader(
-          (sha256) => `${API_BASE}/workspace/${encodeURIComponent(workspaceId)}/file/${sha256}?token=${token}`,
-          { credentials: 'include' },
-        ),
-      );
+      const fileUrl = (sha256: string): string =>
+        `${API_BASE}/workspace/${encodeURIComponent(workspaceId)}/file/${sha256}?token=${token}`;
+      const workspace = await withFilesRead(loaded, fetchReader(fileUrl, { credentials: 'include' }));
+      const readFontBytes = fetchBytesReader(fileUrl, { credentials: 'include' });
+      const readFont = async (sha256: string): Promise<Uint8Array> =>
+        fontFileBytes(workspaceId, sha256, async (_id, hash) => readFontBytes(hash));
 
       // Compile the main to get path data, with its imports (2e step 5f): a workspace of
       // several files draws as it does in the editor. A file that can't be read fails it;
@@ -134,7 +135,7 @@ class AdminThumbnailsView extends HTMLElement {
       const source = sourceFromAnswer(workspaceId, workspace.name, workspace);
       const lost = unreadableFiles(source);
       if (lost.length > 0) throw new Error(`${lost.join(', ')} couldn't be read`);
-      const input = reviewCompileInput(source);
+      const input = reviewCompileInput(source, readFont);
       if (!input?.text.trim()) {
         console.warn(`Workspace ${workspaceId} has ${input ? 'an empty main' : 'no program'}, skipping`);
         this._statuses[workspaceId] = 'done';

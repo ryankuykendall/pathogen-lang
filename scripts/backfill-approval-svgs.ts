@@ -45,13 +45,14 @@
 // public/ — the harness serves the built modules.
 
 import { Command } from 'commander';
+import { createHash } from 'node:crypto';
 import { createServer, type Server } from 'http';
 import { readFile } from 'fs/promises';
 import { existsSync } from 'fs';
 import { join, resolve, extname, normalize, sep } from 'path';
 import puppeteer, { type Browser, type Page } from 'puppeteer';
 
-import { fetchReader } from '../playground/utils/deferred-files.js';
+import { fetchBytesReader, fetchReader } from '../playground/utils/deferred-files.js';
 import {
   reviewCompileInput,
   sourceFromAnswer,
@@ -65,9 +66,16 @@ import type { FilesAnswer } from '../playground/utils/review-entry.js';
 /** A font file, by the engine's rule: never read as text (note 108). */
 const isFont = (path: string): boolean => fileKind(path) === 'font';
 
-/** A workspace compile as it crosses into the page: the files' Map as entries. */
+/**
+ * A workspace compile as it crosses into the page: the files' Map as entries.
+ * Its font files go by hash: the page reads each from the harness's /font
+ * route (note 109), which reads it through the API with the token, so the
+ * token never enters the page.
+ */
 interface PageWorkspace {
+  workspaceId: string;
   files: [string, string][];
+  fonts: [string, { sha256: string; size: number }][];
   folders: string[];
   entry: string;
   label: string;
@@ -97,8 +105,21 @@ const HARNESS_HTML = `<!DOCTYPE html>
   // Same call sequence as admin-moderation-view.ts _fetchAndCompileApproval: the
   // main, its imports read from the approval's files.
   window.__compileApproval = async (code, workspace) => {
+    // A font file by its hash, through the harness (which reads it with the token).
+    const readFont = async (sha256) => {
+      const res = await fetch('/font/' + encodeURIComponent(workspace.workspaceId) + '/' + sha256);
+      if (!res.ok) throw new Error((await res.text()) || 'HTTP ' + res.status);
+      return new Uint8Array(await res.arrayBuffer());
+    };
     const options = {
-      workspace: { files: new Map(workspace.files), folders: workspace.folders, entry: workspace.entry, label: workspace.label },
+      workspace: {
+        files: new Map(workspace.files),
+        fonts: new Map(workspace.fonts),
+        readFont,
+        folders: workspace.folders,
+        entry: workspace.entry,
+        label: workspace.label,
+      },
     };
     const result = await compileWithContext(code, 1, undefined, options);
     const dims = dimensionsOrDefault(code);
@@ -118,7 +139,10 @@ interface QueueEntry {
   featuredAt: string | null;
 }
 
-function startHarnessServer(): Promise<{ server: Server; port: number }> {
+async function startHarnessServer(
+  /** A workspace's font file by its hash, read through the API with the token. */
+  readFont: (workspaceId: string, sha256: string) => Promise<Uint8Array>,
+): Promise<{ server: Server; port: number }> {
   const server = createServer(async (req, res) => {
     // Whole handler guarded: a malformed percent-encoding in the URL would
     // otherwise throw in decodeURIComponent and crash the process mid-sweep.
@@ -127,6 +151,20 @@ function startHarnessServer(): Promise<{ server: Server; port: number }> {
       if (urlPath === '/backfill-harness.html') {
         res.writeHead(200, { 'Content-Type': 'text/html' });
         res.end(HARNESS_HTML);
+        return;
+      }
+      // GET /font/:workspaceId/:sha256: the bytes, checked against their hash.
+      const font = /^\/font\/([^/]+)\/([0-9a-f]{64})$/.exec(urlPath);
+      if (font) {
+        try {
+          const bytes = await readFont(font[1], font[2]);
+          if (createHash('sha256').update(bytes).digest('hex') !== font[2]) throw new Error('it came back damaged');
+          res.writeHead(200, { 'Content-Type': 'application/octet-stream' });
+          res.end(bytes);
+        } catch (err) {
+          res.writeHead(502, { 'Content-Type': 'text/plain' });
+          res.end((err as Error).message);
+        }
         return;
       }
       const filePath = normalize(join(PUBLIC_DIR, urlPath));
@@ -229,10 +267,14 @@ program
       failed: [] as [string, string][],
     };
 
+    // A workspace's font file by hash, as an admin (note 109): the compile in the page reads it.
+    const readFont = async (workspaceId: string, sha256: string): Promise<Uint8Array> =>
+      fetchBytesReader((hash) => authed(`/workspace/${encodeURIComponent(workspaceId)}/file/${hash}`))(sha256);
+
     try {
       let page: Page | null = null;
       if (!opts.dryRun) {
-        const started = await startHarnessServer();
+        const started = await startHarnessServer(readFont);
         server = started.server;
         browser = await puppeteer.launch({ headless: true });
         page = await browser.newPage();
@@ -258,7 +300,7 @@ program
           const source = sourceFromAnswer(entry.workspaceId, entry.name, approval);
           const lost = unreadableFiles(source, isFont);
           if (lost.length > 0) throw new Error(`${lost.join(', ')} couldn't be read`);
-          const input = reviewCompileInput(source, isFont);
+          const input = reviewCompileInput(source, async (sha256) => readFont(entry.workspaceId, sha256), isFont);
           if (!input?.text.trim()) throw new Error('approval record has no code');
           const texts = [...input.workspace.files.values()];
 
@@ -275,7 +317,9 @@ program
           }
 
           const workspace: PageWorkspace = {
+            workspaceId: entry.workspaceId,
             files: [...input.workspace.files],
+            fonts: [...(input.workspace.fonts ?? [])],
             folders: [...(input.workspace.folders ?? [])],
             entry: input.workspace.entry,
             label: input.workspace.label,

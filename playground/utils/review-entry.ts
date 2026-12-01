@@ -180,20 +180,27 @@ export function unreadableFiles(source: Pick<ReviewSource, 'files'>, isFont: IsF
  * What compiles the entry's drawing: the main's text and the workspace it imports
  * from, as the preview compiles it. Null with no main, or with any file whose text
  * isn't here (unread, or deferred and not read: never compiled as empty). Font
- * files aren't among its texts (the compile reads fonts by hash: step 4).
+ * files aren't among its texts: the compile reads each by its hash with `readFont`,
+ * the caller's own reader (an admin's, a script's; note 109). A reviewer's compile
+ * adds no hint to a font that isn't there: the hint is the owner's.
  */
 export function reviewCompileInput(
   source: Pick<ReviewSource, 'files' | 'folders' | 'entryPoints' | 'name'>,
+  readFont: (sha256: string) => Promise<Uint8Array>,
   isFont: IsFontFile = pageIsFont,
 ): { main: string; text: string; workspace: WorkspaceCompileInput } | null {
   const main = reviewMain(source);
   if (main === null || unreadableFiles(source, isFont).length > 0) return null;
   const files = new Map<string, string>();
-  for (const [path, file] of Object.entries(source.files)) if (!isFont(path)) files.set(path, file.text ?? '');
+  const fonts = new Map<string, { sha256: string; size: number }>();
+  for (const [path, file] of Object.entries(source.files)) {
+    if (!isFont(path)) files.set(path, file.text ?? '');
+    else fonts.set(path, { sha256: file.sha256, size: file.size });
+  }
   return {
     main,
     text: files.get(main) ?? '',
-    workspace: { files, folders: source.folders, entry: main, label: source.name || 'this workspace' },
+    workspace: { files, folders: source.folders, entry: main, label: source.name || 'this workspace', fonts, readFont },
   };
 }
 

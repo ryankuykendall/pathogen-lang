@@ -41,7 +41,8 @@ import {
   unreadableFiles,
   withFilesRead,
 } from '../../utils/review-entry.js';
-import { fetchReader } from '../../utils/deferred-files.js';
+import { fetchBytesReader, fetchReader } from '../../utils/deferred-files.js';
+import { fontFileBytes } from '../../services/font-files.js';
 import { reviewViewerFiles } from '../../utils/review-viewer-files.js';
 import { dimensionsOrDefault } from '../../utils/source-dimensions.js';
 import { computeOriginNormalization } from '../../utils/svg-origin.js';
@@ -78,6 +79,14 @@ const adminFileReader = (workspaceId: string): ((sha256: string) => Promise<stri
   fetchReader((sha256) => `${API_BASE}/workspace/${encodeURIComponent(workspaceId)}/file/${sha256}`, {
     credentials: 'include',
   });
+
+/** The same route for a font file's bytes, which the compile reads by hash (note 109), checked against it. */
+const adminFontReader = (workspaceId: string): ((sha256: string) => Promise<Uint8Array>) => {
+  const read = fetchBytesReader((sha256) => `${API_BASE}/workspace/${encodeURIComponent(workspaceId)}/file/${sha256}`, {
+    credentials: 'include',
+  });
+  return async (sha256) => fontFileBytes(workspaceId, sha256, async (_id, hash) => read(hash));
+};
 
 /** The engine's calls the viewer's files need, once the library has loaded. */
 function engine(): SnapshotFilesEngine | null {
@@ -530,7 +539,7 @@ class AdminModerationView extends HTMLElement {
 
   /** An entry's drawing: its main compiled with its imports. Null with a file unread or no program. */
   private async _compileSource(key: string, source: ReviewSource): Promise<string | null> {
-    const input = reviewCompileInput(source);
+    const input = reviewCompileInput(source, adminFontReader(source.workspaceId));
     if (!input) return null;
     return this._compileSvg(input.text, key, input.workspace);
   }
@@ -1096,7 +1105,7 @@ class AdminModerationView extends HTMLElement {
       this._approved.find((x) => x.workspaceId === workspaceId)?.name ??
       this._featured.find((x) => x.workspaceId === workspaceId)?.name ??
       '';
-    const input = reviewCompileInput(sourceFromAnswer(workspaceId, name, data));
+    const input = reviewCompileInput(sourceFromAnswer(workspaceId, name, data), adminFontReader(workspaceId));
     if (!input?.text.trim()) throw new Error('Approval record has no source code');
 
     // 2. Compile once; render the full-aspect preview.

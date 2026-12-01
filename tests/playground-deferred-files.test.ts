@@ -4,7 +4,13 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { fetchReader, isDeferred, readApprovalFiles, readDeferredFiles } from '../playground/utils/deferred-files.js';
+import {
+  fetchBytesReader,
+  fetchReader,
+  isDeferred,
+  readApprovalFiles,
+  readDeferredFiles,
+} from '../playground/utils/deferred-files.js';
 
 describe('readDeferredFiles', () => {
   it('reads each deferred file by its hash, once a hash, and leaves the rest as they are', async () => {
@@ -128,5 +134,15 @@ describe('fetchReader', () => {
     expect(await read('good')).toBe('[1, 2]');
     await expect(read('bad')).rejects.toThrow('File not found');
     expect(urls).toEqual(['https://api.example/workspace/w1/file/good', 'https://api.example/workspace/w1/file/bad']);
+  });
+
+  it('fetchBytesReader: a font file’s bytes, as they came; the same errors (note 109)', async () => {
+    const fake = (async (url: string) =>
+      url.endsWith('/bad')
+        ? new Response(JSON.stringify({ error: 'File not found' }), { status: 404 })
+        : new Response(new Uint8Array([0, 1, 0, 0, 255]))) as unknown as typeof fetch;
+    const read = fetchBytesReader((sha256) => `https://api.example/workspace/w1/file/${sha256}`, {}, fake);
+    expect([...(await read('good'))]).toEqual([0, 1, 0, 0, 255]);
+    await expect(read('bad')).rejects.toThrow('File not found');
   });
 });

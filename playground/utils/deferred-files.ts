@@ -120,12 +120,23 @@ export function fetchReader(
   init: RequestInit = {},
   fetchImpl: typeof fetch = fetch,
 ): (sha256: string) => Promise<string> {
-  return async (sha256) => {
-    const response = await fetchImpl(url(sha256), init);
-    if (!response.ok) {
-      const data = (await response.json().catch(() => ({}))) as { error?: string };
-      throw new Error(data.error || `HTTP ${response.status}`);
-    }
-    return response.text();
-  };
+  return async (sha256) => (await fetched(url(sha256), init, fetchImpl)).text();
+}
+
+/** fetchReader for a font file: the response's bytes (font files, note 109). */
+export function fetchBytesReader(
+  url: (sha256: string) => string,
+  init: RequestInit = {},
+  fetchImpl: typeof fetch = fetch,
+): (sha256: string) => Promise<Uint8Array> {
+  return async (sha256) => new Uint8Array(await (await fetched(url(sha256), init, fetchImpl)).arrayBuffer());
+}
+
+async function fetched(url: string, init: RequestInit, fetchImpl: typeof fetch): Promise<Response> {
+  const response = await fetchImpl(url, init);
+  if (!response.ok) {
+    const data = (await response.json().catch(() => ({}))) as { error?: string };
+    throw new Error(data.error || `HTTP ${response.status}`);
+  }
+  return response;
 }

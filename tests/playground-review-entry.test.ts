@@ -26,6 +26,10 @@ import type { ReviewChanges } from '../playground/utils/review-entry.ts';
 const MAIN = 'import { gear } from "./parts/gears.pathogen";\ngear(4);\n';
 const GEARS = 'module;\nexport fn gear(r) {\n  circle(0, 0, r);\n}\n';
 const file = (text: string) => ({ sha256: 'x', size: text.length, text });
+/** The font reader of an entry holding no font file: never called. */
+const noFonts = async (): Promise<Uint8Array> => {
+  throw new Error('this entry has no font file');
+};
 const SOURCE = {
   name: 'Gears',
   files: { 'parts/gears.pathogen': file(GEARS), 'main.pathogen': file(MAIN) },
@@ -61,7 +65,7 @@ const R4: ReviewChanges = {
 describe('an entry’s source', () => {
   it('the main is the first program it holds; the compile input is the main with every file', () => {
     expect(reviewMain(SOURCE)).toBe('main.pathogen');
-    const input = reviewCompileInput(SOURCE)!;
+    const input = reviewCompileInput(SOURCE, noFonts)!;
     expect([input.main, input.text, input.workspace.entry, input.workspace.label]).toEqual([
       'main.pathogen',
       MAIN,
@@ -82,8 +86,8 @@ describe('an entry’s source', () => {
       ...SOURCE,
       files: { ...SOURCE.files, 'parts/gears.pathogen': { sha256: 'g', size: 1, unreadable: true as const } },
     };
-    expect([unreadableFiles(lost), reviewCompileInput(lost)]).toEqual([['parts/gears.pathogen'], null]);
-    expect(reviewCompileInput({ ...SOURCE, entryPoints: [] })).toBeNull();
+    expect([unreadableFiles(lost), reviewCompileInput(lost, noFonts)]).toEqual([['parts/gears.pathogen'], null]);
+    expect(reviewCompileInput({ ...SOURCE, entryPoints: [] }, noFonts)).toBeNull();
   });
 
   it('an empty CSV (a new CSV starts empty; phase 3b step 8) has been read: it compiles as empty, Approve stays on', () => {
@@ -92,7 +96,7 @@ describe('an entry’s source', () => {
       files: { ...SOURCE.files, 'data/stations.csv': { sha256: 'e3b0', size: 0, text: '' } },
     };
     expect(unreadableFiles(withEmpty)).toEqual([]);
-    expect(reviewCompileInput(withEmpty)!.workspace.files.get('data/stations.csv')).toBe('');
+    expect(reviewCompileInput(withEmpty, noFonts)!.workspace.files.get('data/stations.csv')).toBe('');
   });
 
   it('a deferred data file (phase 3a): never compiled as empty; read by its hash, it compiles with the rest', async () => {
@@ -102,7 +106,7 @@ describe('an entry’s source', () => {
       files: { ...SOURCE.files, 'data/gears.json': { sha256: 'd1', size: 12, deferred: true as const } },
     };
     // Not read yet: counted with the files nobody has seen, and nothing to compile.
-    expect([unreadableFiles(deferred), reviewCompileInput(deferred)]).toEqual([['data/gears.json'], null]);
+    expect([unreadableFiles(deferred), reviewCompileInput(deferred, noFonts)]).toEqual([['data/gears.json'], null]);
     const asked: string[] = [];
     const read = await withFilesRead(deferred, async (sha256) => {
       asked.push(sha256);
@@ -110,13 +114,13 @@ describe('an entry’s source', () => {
     });
     expect(asked).toEqual(['d1']);
     expect(read.files['data/gears.json']).toEqual({ sha256: 'd1', size: 12, text: GEARS_JSON });
-    expect(reviewCompileInput(read)!.workspace.files.get('data/gears.json')).toBe(GEARS_JSON);
+    expect(reviewCompileInput(read, noFonts)!.workspace.files.get('data/gears.json')).toBe(GEARS_JSON);
     // A read that fails: marked unreadable, so the screens say so and Approve stays off.
     const failed = await withFilesRead(deferred, async () => {
       throw new Error('File not found');
     });
     expect(failed.files['data/gears.json']).toEqual({ sha256: 'd1', size: 12, unreadable: true });
-    expect(reviewCompileInput(failed)).toBeNull();
+    expect(reviewCompileInput(failed, noFonts)).toBeNull();
   });
 
   it('the viewer’s files: each file’s kind, pathogen.json last, opening on the program compiled, with the marks', () => {
@@ -169,7 +173,7 @@ describe('an entry’s source', () => {
     const approval = { files: SOURCE.files, folders: ['empty'], entryPoints: ['main.pathogen'], codeHash: 'h' };
     const source = sourceFromAnswer('w', 'Gears', approval);
     expect(source).toEqual({ workspaceId: 'w', name: 'Gears', codeHash: 'h', ...approval });
-    expect(reviewCompileInput(source)?.workspace.files).toEqual(
+    expect(reviewCompileInput(source, noFonts)?.workspace.files).toEqual(
       new Map([
         ['parts/gears.pathogen', GEARS],
         ['main.pathogen', MAIN],
@@ -179,14 +183,14 @@ describe('an entry’s source', () => {
 
   it('an approval carrying only its one text reads as main.pathogen, its size in bytes', () => {
     const source = sourceFromAnswer('w', 'Old', { code: 'M 1 1' });
-    expect([source.files, source.entryPoints, reviewCompileInput(source)?.text]).toEqual([
+    expect([source.files, source.entryPoints, reviewCompileInput(source, noFonts)?.text]).toEqual([
       { 'main.pathogen': { sha256: '', size: 5, text: 'M 1 1' } },
       ['main.pathogen'],
       'M 1 1',
     ]);
     // "é" is one character, two bytes.
     expect(sourceFromAnswer('w', 'Old', { code: '// é' }).files['main.pathogen'].size).toBe(5);
-    expect(reviewCompileInput(sourceFromAnswer('w', 'None', {}))).toBeNull();
+    expect(reviewCompileInput(sourceFromAnswer('w', 'None', {}), noFonts)).toBeNull();
   });
 
   it('counts pathogen.json with several files, as the list does', () => {
@@ -292,12 +296,20 @@ describe('a font file in an entry', () => {
     expect(answer.files['fonts/Raleway-Bold.ttf']).toEqual(font);
     expect(answer.files['data/big.json']).toEqual({ sha256: 'd'.repeat(64), size: 3, text: '[1]' });
     expect(unreadableFiles(answer, isFont)).toEqual([]);
-    const input = reviewCompileInput(answer, isFont);
+    const readFont = async (): Promise<Uint8Array> => new Uint8Array([0, 1, 0, 0]);
+    const input = reviewCompileInput(answer, readFont, isFont);
     expect([...(input?.workspace.files.keys() ?? [])].sort()).toEqual([
       'data/big.json',
       'main.pathogen',
       'parts/gears.pathogen',
     ]);
+    // The compile reads it by its hash with the caller's own reader (note 109), and adds no
+    // hint to a font that isn't there: a reviewer can't add one.
+    expect(input?.workspace.fonts).toEqual(
+      new Map([['fonts/Raleway-Bold.ttf', { sha256: font.sha256, size: font.size }]]),
+    );
+    expect(input?.workspace.readFont).toBe(readFont);
+    expect(input?.workspace.missingFontHint).toBeUndefined();
   });
 
   it('without the font rule (a script that passed none), it would count as unread: the rule is what lets it through', () => {
