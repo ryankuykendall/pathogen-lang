@@ -1,0 +1,251 @@
+{
+  "ran": "2026-12-01T17:05:28.033Z",
+  "failures": 2,
+  "results": [
+    {
+      "check": "the CLI draws the glyphs from the file",
+      "ok": true
+    },
+    {
+      "check": "the preview compiles with no error",
+      "ok": true
+    },
+    {
+      "check": "its path equals the CLI’s for the same files",
+      "ok": true
+    },
+    {
+      "check": "its log (the first glyph’s advance) equals the CLI’s",
+      "ok": true
+    },
+    {
+      "check": "the preview holds one face for the file (made from its bytes, no CSS), and the text layer’s font loads from it",
+      "ok": true
+    },
+    {
+      "check": "PNG export and the thumbnail carry the file’s face",
+      "ok": true
+    },
+    {
+      "check": "PDF export outlines the text (no text left, so no font asked for by name)",
+      "ok": true
+    },
+    {
+      "check": "Make public’s check compiles with the font: nothing blocks it",
+      "ok": true
+    },
+    {
+      "check": "a snapshot is saved",
+      "ok": true
+    },
+    {
+      "check": "the snapshots page’s Export sets the text in the snapshot’s own font file",
+      "ok": true
+    },
+    {
+      "check": "no page asked Google Fonts for Roboto (the editor, the exports, the snapshots page)",
+      "ok": true
+    },
+    {
+      "check": "no page errors in the owner’s pages",
+      "ok": true
+    },
+    {
+      "check": "a missing font file stops the compile with the CLI’s message and the owner’s hint",
+      "ok": true
+    },
+    {
+      "check": "submitted for review",
+      "ok": true
+    },
+    {
+      "check": "the review card draws the glyphs from the file, and Approve is on",
+      "ok": true
+    },
+    {
+      "check": "Regenerate preview stores the drawing made with the font",
+      "ok": true
+    },
+    {
+      "check": "the review screen never asked Google Fonts for Roboto",
+      "ok": true
+    },
+    {
+      "check": "no page errors on the review screen",
+      "ok": true
+    },
+    {
+      "check": "the admin thumbnails page compiles it with the font and makes its thumbnail",
+      "ok": true
+    },
+    {
+      "check": "the backfill script compiles it with the font, read through its harness",
+      "ok": true
+    },
+    {
+      "check": "Raleway-Big.ttf: the first load draws with no error",
+      "ok": true
+    },
+    {
+      "check": "Raleway-Big.ttf: typing (burst and slow) compiles each time, with no long task over 100 ms",
+      "ok": true
+    },
+    {
+      "check": "Raleway-Big.ttf: the first load: no long task over 100 ms",
+      "ok": true
+    },
+    {
+      "check": "Raleway-Big.ttf: the thumbnail's capture and the crop dialog: no long task over 100 ms (gate open)",
+      "ok": false,
+      "detail": {
+        "captureMs": 368,
+        "cropMs": [
+          69,
+          70,
+          69
+        ],
+        "tasks": [
+          142,
+          193,
+          72,
+          87,
+          191,
+          190,
+          70,
+          192,
+          68,
+          187
+        ]
+      }
+    },
+    {
+      "check": "Raleway-Big.ttf: no page errors",
+      "ok": true
+    },
+    {
+      "check": "Raleway-Big.woff2: the first load draws with no error",
+      "ok": true
+    },
+    {
+      "check": "Raleway-Big.woff2: typing (burst and slow) compiles each time, with no long task over 100 ms",
+      "ok": true
+    },
+    {
+      "check": "Raleway-Big.woff2: the first load: no long task over 100 ms",
+      "ok": true
+    },
+    {
+      "check": "Raleway-Big.woff2: the thumbnail's capture and the crop dialog: no long task over 100 ms (gate open)",
+      "ok": false,
+      "detail": {
+        "captureMs": 364,
+        "cropMs": [
+          68,
+          90,
+          73
+        ],
+        "tasks": [
+          141,
+          190,
+          71,
+          87,
+          192,
+          194,
+          90,
+          201,
+          72,
+          188
+        ]
+      }
+    },
+    {
+      "check": "Raleway-Big.woff2: no page errors",
+      "ok": true
+    }
+  ],
+  "measures": {
+    "Raleway-Big.ttf": {
+      "bytes": 20447232,
+      "firstLoadMs": 988,
+      "firstLoadLongTasksMs": [
+        93
+      ],
+      "typing": {
+        "burst": {
+          "settledMs": 155,
+          "status": "completed",
+          "longTasksMs": [],
+          "over100": 0
+        },
+        "slow": {
+          "settledMs": 52,
+          "status": "completed",
+          "longTasksMs": [],
+          "over100": 0
+        }
+      },
+      "capture": {
+        "captureMs": 368,
+        "cropMs": [
+          69,
+          70,
+          69
+        ],
+        "tasks": [
+          142,
+          193,
+          72,
+          87,
+          191,
+          190,
+          70,
+          192,
+          68,
+          187
+        ]
+      }
+    },
+    "Raleway-Big.woff2": {
+      "bytes": 20363676,
+      "firstLoadMs": 768,
+      "firstLoadLongTasksMs": [
+        94,
+        98
+      ],
+      "typing": {
+        "burst": {
+          "settledMs": 157,
+          "status": "completed",
+          "longTasksMs": [],
+          "over100": 0
+        },
+        "slow": {
+          "settledMs": 53,
+          "status": "completed",
+          "longTasksMs": [],
+          "over100": 0
+        }
+      },
+      "capture": {
+        "captureMs": 364,
+        "cropMs": [
+          68,
+          90,
+          73
+        ],
+        "tasks": [
+          141,
+          190,
+          71,
+          87,
+          192,
+          194,
+          90,
+          201,
+          72,
+          188
+        ]
+      }
+    }
+  }
+}

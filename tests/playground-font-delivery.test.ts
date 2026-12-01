@@ -189,48 +189,79 @@ describe('font ids', () => {
 
 describe('the preview’s faces', () => {
   type Pane = HTMLElement & { _iframeDoc: Document; _updateIframeFonts: (b: FontBinaryEntry[]) => void };
-  const entry = (family: string, kind?: FontBinaryEntry['kind'], id?: string): FontBinaryEntry => ({
+  const entry = (family: string, extra: Partial<FontBinaryEntry> = {}): FontBinaryEntry => ({
     family,
     weight: 400,
     style: 'normal',
     buffer: new Uint8Array([0, 1, 0, 0, family.length]).buffer,
-    ...(kind ? { kind } : {}),
-    ...(id ? { id, fromFile: true as const } : {}),
+    ...extra,
   });
 
-  async function pane(): Promise<{ pane: Pane; faces: () => HTMLStyleElement[] }> {
-    await import('../playground/components/svg-preview-pane.ts');
-    const el = document.createElement('svg-preview-pane') as Pane;
-    el._iframeDoc = document.implementation.createHTMLDocument('preview');
-    return {
-      pane: el,
-      faces: () => [...el._iframeDoc.head.querySelectorAll<HTMLStyleElement>('style[data-font-face]')],
-    };
+  /** The browser's FontFace, as far as the pane uses it: made from bytes, loaded, or not. */
+  class FakeFontFace {
+    static made: FakeFontFace[] = [];
+
+    constructor(
+      readonly family: string,
+      readonly source: ArrayBuffer | string,
+      readonly descriptors: Record<string, string>,
+    ) {
+      FakeFontFace.made.push(this);
+    }
+
+    async load(): Promise<this> {
+      if (this.family === 'Broken') throw new Error('bad font data');
+      return this;
+    }
   }
 
-  it('one face per font, added once: a compile with the same fonts leaves them as they are', async () => {
+  /** A preview pane whose iframe document has fonts (jsdom has none). */
+  async function pane(): Promise<{ pane: Pane; faces: () => FakeFontFace[] }> {
+    await import('../playground/components/svg-preview-pane.ts');
+    const el = document.createElement('svg-preview-pane') as Pane;
+    const frame = document.createElement('iframe');
+    document.body.appendChild(frame);
+    const doc = frame.contentDocument!;
+    Object.assign(frame.contentWindow!, { FontFace: FakeFontFace });
+    const set = new Set<FakeFontFace>();
+    Object.defineProperty(doc, 'fonts', { value: set });
+    el._iframeDoc = doc;
+    FakeFontFace.made = [];
+    return { pane: el, faces: () => [...set] };
+  }
+
+  it('one face per font, made from its bytes (no data URI), added once: the same fonts leave them as they are', async () => {
     const { pane: p, faces } = await pane();
-    const fonts = [entry('Roboto'), entry('Display', 'otf', 'file:fone')];
+    const display = entry('Display', { kind: 'otf', id: 'file:fone', fromFile: true });
+    const fonts = [entry('Roboto'), display];
     p._updateIframeFonts(fonts);
     const before = faces();
-    expect(before.map((f) => f.dataset.fontFace)).toEqual([expect.stringMatching(/^g\d+$/), 'file:fone']);
+    expect(before.map((f) => [f.family, f.source])).toEqual([
+      ['Roboto', fonts[0].buffer],
+      ['Display', display.buffer],
+    ]);
     p._updateIframeFonts(fonts);
     expect(faces()).toEqual(before);
-    expect(faces().every((f, i) => f === before[i])).toBe(true);
+    expect(FakeFontFace.made).toHaveLength(2);
   });
 
-  it('a font no longer loaded goes; a new one is added; each says its own format', async () => {
+  it('a font no longer loaded goes; a new one is added; a slice keeps its range', async () => {
     const { pane: p, faces } = await pane();
     const roboto = entry('Roboto');
-    p._updateIframeFonts([roboto, entry('Display', 'otf', 'file:fone')]);
+    p._updateIframeFonts([roboto, entry('Display', { id: 'file:fone', fromFile: true })]);
     const robotoFace = faces()[0];
-    p._updateIframeFonts([roboto, entry('Other', undefined, 'file:ftwo')]);
-    expect(faces().map((f) => f.dataset.fontFace)).toEqual([robotoFace.dataset.fontFace, 'file:ftwo']);
+    const kana = entry('Noto Sans JP', { unicodeRanges: [[0x3040, 0x309f]], subsetUrl: 'kana' });
+    p._updateIframeFonts([roboto, kana]);
+    expect(faces().map((f) => f.family)).toEqual(['Roboto', 'Noto Sans JP']);
     expect(faces()[0]).toBe(robotoFace);
-    p._updateIframeFonts([entry('Display', 'otf', 'file:fone')]);
-    expect(faces()[0].textContent).toContain('src: url("data:font/otf;base64,');
-    expect(faces()[0].textContent).toContain('format("opentype")');
+    expect(faces()[1].descriptors).toEqual({ weight: '400', style: 'normal', unicodeRange: 'U+3040-309F' });
     p._updateIframeFonts([]);
     expect(faces()).toEqual([]);
+  });
+
+  it('a face the browser can’t read is dropped: its text shows in another font', async () => {
+    const { pane: p, faces } = await pane();
+    p._updateIframeFonts([entry('Broken'), entry('Roboto')]);
+    await vi.waitFor(() => expect(faces().map((f) => f.family)).toEqual(['Roboto']));
   });
 });

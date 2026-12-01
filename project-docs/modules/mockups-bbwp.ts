@@ -311,6 +311,21 @@ const SETS: MockupSet[] = [
     ],
   },
   {
+    dir: 'verify/fonts/step4f',
+    stamp: '2026-12-01-09:30:00',
+    slug: 'font-files-4f-every-output',
+    title: 'Font files 4f: a workspace font in every output',
+    lede: 'Font files, build step 4f (note 109). Screenshots and exports from <code>verify-4f.ts</code> on the dev stack, signed in. The workspace holds Baumans, a display face, stored as <code>fonts/Roboto.ttf</code>, so its family is Roboto: a fallback to Google’s Roboto or to Inter would draw other shapes and ask Google Fonts for them. No page asked, and the editor’s path and log equal the CLI’s for the same files. “Gear” is drawn from the glyphs (<code>PathBlock.fromGlyph</code>); “Works” is a text layer.',
+    figures: [
+      { base: 'preview', caption: 'The editor', note: 'The preview draws both words in the file’s face, with no error and no notice.', lightOnly: true },
+      { base: 'png-export', caption: 'PNG export', note: 'The copy carries the file’s face, so the text layer keeps it.', lightOnly: true },
+      { base: 'thumbnail', caption: 'The thumbnail', note: 'As the thumbnail service builds and draws it.', lightOnly: true },
+      { base: 'snapshot-page-png-export', caption: 'A snapshot’s Export, on the snapshots page', note: 'The face comes from the snapshot’s own font file, read by its hash; Google Fonts isn’t asked for its name.', lightOnly: true },
+      { base: 'review-card', caption: 'The review screen, as the admin', note: 'The card draws the glyphs from the file (its path equals the CLI’s), and Approve is on.', lightOnly: true },
+      { base: 'missing-font', caption: 'A font file that isn’t there', note: 'The CLI’s message, with the owner’s hint (where to add the file); the compile stops at the <code>@font</code> line.', lightOnly: true },
+    ],
+  },
+  {
     dir: 'mockups-fonts-v2',
     stamp: '2026-11-30-15:30:00',
     slug: 'font-files-mockups-v2-pickers',

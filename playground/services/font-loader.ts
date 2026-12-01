@@ -1128,6 +1128,23 @@ export function unicodeRangeValue(ranges: readonly (readonly [number, number])[]
 
 const base64Cache = new WeakMap<ArrayBuffer, string>();
 
+/**
+ * Work out a font's base64 ahead, through FileReader rather than a loop on
+ * the page, so the first raster copy (a thumbnail, a PNG, a card) finds it
+ * ready: a 20 MB font's took 270 ms on the page (note 109, 4f). The preview
+ * calls it for each face it adds.
+ */
+export function warmBase64(buffer: ArrayBuffer): void {
+  if (base64Cache.has(buffer) || typeof FileReader === 'undefined' || typeof Blob === 'undefined') return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const url = typeof reader.result === 'string' ? reader.result : '';
+    const comma = url.indexOf(',');
+    if (comma > 0 && !base64Cache.has(buffer)) base64Cache.set(buffer, url.slice(comma + 1));
+  };
+  reader.readAsDataURL(new Blob([buffer]));
+}
+
 function cachedBase64(buffer: ArrayBuffer): string {
   let b64 = base64Cache.get(buffer);
   if (b64 === undefined) {

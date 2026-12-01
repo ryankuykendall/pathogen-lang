@@ -32,7 +32,7 @@ import type { FitCanvas } from '../utils/preview-fit.js';
 import { usesRandomValues } from '../utils/uses-random.js';
 import { compilationStatusStyles, compilationStatusView } from '../utils/compilation-status.js';
 import type { FontBinaryEntry } from '../services/font-loader.js';
-import { faceIdOf, fontBinaryToCss } from '../services/font-loader.js';
+import { faceIdOf, unicodeRangeValue, warmBase64 } from '../services/font-loader.js';
 import { perfSpan } from '../utils/perf-marks.js';
 import { getUserId } from '../services/user-id.js';
 import './shared/snapshot-tray.js';
@@ -203,6 +203,11 @@ export class SvgPreviewPane extends HTMLElement {
   // The fonts the drawing on show was set in: what a copy of it needs to draw
   // its text the same way through an <img> (utils/text-fonts.ts).
   private _renderedFontBinaries: readonly FontBinaryEntry[] = [];
+
+  /** The faces in the iframe's fonts, by face id (faceIdOf), and the document they belong to. */
+  private _faces = new Map<string, FontFace>();
+
+  private _facesDoc: Document | null = null;
 
   // In the workspace (option 1, project-docs/preview-raster-perf/option-1-build-plan.md), the
   // pane is the gap the other panes leave, and its iframe is held at the whole workspace's
@@ -754,35 +759,53 @@ export class SvgPreviewPane extends HTMLElement {
   }
 
   /**
-   * Keep one `<style data-font-face="…">` in the iframe's <head> per font the
-   * drawing loaded, with its `@font-face`. Without these, `<text
-   * font-family="…">` inside the iframe falls back to the browser default
-   * (Times New Roman) because the iframe CSP forbids loading fonts from the
-   * network and the parent document's loaded fonts don't cross the iframe
+   * Keep one FontFace in the iframe's fonts per font the drawing loaded.
+   * Without them, `<text font-family="…">` inside the iframe falls back to the
+   * browser default (Times New Roman): the iframe CSP forbids loading fonts
+   * from the network, and the parent document's fonts don't cross the iframe
    * boundary.
    *
-   * Called every compile with the current set of binaries. A font already
-   * there is left alone (note 109, decision 5: typing never re-encodes or
-   * re-parses a 20 MB font); a new one is added; one no longer loaded goes.
+   * Each face is made from the font's bytes (no data URI: a 20 MB font's
+   * base64 and its CSS cost the page half a second; note 109, 4f). Called
+   * every compile with the current set: a face already there is left alone,
+   * a new one is added, one no longer loaded goes. A face whose data can't be
+   * read is dropped, and its text shows in another font, as before.
    */
   private _updateIframeFonts(binaries: FontBinaryEntry[]): void {
-    if (!this._iframeDoc) return;
-    const head = this._iframeDoc.head;
-    if (!head) return;
-    const wanted = new Map(binaries.map((b) => [faceIdOf(b), b]));
-    const present = new Set<string>();
-    for (const el of [...head.querySelectorAll<HTMLStyleElement>('style[data-font-face]')]) {
-      const id = el.dataset.fontFace!;
-      if (wanted.has(id) && !present.has(id)) present.add(id);
-      else el.remove();
+    const doc = this._iframeDoc;
+    const win = doc?.defaultView;
+    if (!doc || !win?.FontFace || !doc.fonts) return;
+    // A new iframe document starts with no face of ours.
+    if (this._facesDoc !== doc) {
+      this._faces = new Map();
+      this._facesDoc = doc;
     }
-    perfSpan('iframe-fonts-css', () => {
+    const wanted = new Map(binaries.map((b) => [faceIdOf(b), b]));
+    for (const [id, face] of this._faces) {
+      if (wanted.has(id)) continue;
+      doc.fonts.delete(face);
+      this._faces.delete(id);
+    }
+    perfSpan('iframe-fonts', () => {
       for (const [id, binary] of wanted) {
-        if (present.has(id)) continue;
-        const el = this._iframeDoc!.createElement('style');
-        el.dataset.fontFace = id;
-        el.textContent = fontBinaryToCss(binary);
-        head.appendChild(el);
+        if (this._faces.has(id)) continue;
+        try {
+          const face = new win.FontFace(binary.family, binary.buffer, {
+            weight: String(binary.weight),
+            style: binary.style,
+            ...(binary.unicodeRanges?.length ? { unicodeRange: unicodeRangeValue(binary.unicodeRanges) } : {}),
+          });
+          doc.fonts.add(face);
+          this._faces.set(id, face);
+          // The raster copies (PNG, thumbnail, card) carry it as data: its base64, made ahead.
+          warmBase64(binary.buffer);
+          face.load().catch(() => {
+            doc.fonts.delete(face);
+            if (this._faces.get(id) === face) this._faces.delete(id);
+          });
+        } catch {
+          // Data the browser can't read: the text shows in another font.
+        }
       }
     });
   }
