@@ -92,8 +92,10 @@ import {
   slugify,
   writeThumbMeta,
 } from './utils.js';
-import { deletePrefix, deleteWorkspaceFiles, fileKey, putText } from './file-store.js';
+import { deletePrefix, deleteWorkspaceFiles, fileKey, putFont, putText, TEXT_TYPE } from './file-store.js';
 import { readCapped, TOO_LARGE } from './request-body.js';
+// Alone, not through src/index.ts or the Google catalog: a few KB in the Worker.
+import { checkFontFile } from '../../src/host/font-file-check.js';
 import { LIMITS, readStoredFiles } from './workspace-files.js';
 import {
   copyStoredFiles,
@@ -969,6 +971,33 @@ export const apiHandlers: Record<string, (request: Request, env: Env, ...args: s
     }
   },
 
+  // PUT /workspace/:id/font — store one font file, the raw body, for a save
+  // to name by its hash (font files, note 104 decision 7). Read under the
+  // 20 MB cap a font file can be, checked with the loader's own checks
+  // (checkFontFile; with no WOFF2 decoder here, a .woff2 file is checked by
+  // its header), and stored as sent, hashed as sent, with its type
+  // (font/ttf, font/woff2…), which is how a save knows a font path names a
+  // font. Owner only. Answers `{ sha256, size }`; nothing names it until a
+  // save does, as for PUT /workspace/:id/file.
+  async putWorkspaceFont(request: Request, env: Env, id: string): Promise<Response> {
+    const userId = await getEffectiveUserId(request, env);
+    if (!userId) return errorResponse('User ID required', 401);
+    try {
+      const workspace = await readWorkspaceRecord(env, id);
+      if (!workspace) return errorResponse('Workspace not found', 404);
+      if (workspace.userId !== userId) return errorResponse('Access denied', 403);
+      const limit = LIMITS.fileBytes.font;
+      const read = await readCapped(request, limit, (r) => r.arrayBuffer());
+      if (read === TOO_LARGE) return errorResponse(`A font file can be at most ${limit / (1024 * 1024)} MB.`, 413);
+      const bytes = new Uint8Array(read);
+      const check = await checkFontFile(bytes);
+      if (!check.ok) return errorResponse(`The file ${check.problem}`, 400);
+      return jsonResponse(await putFont(env, id, bytes, check.kind), 201);
+    } catch (err) {
+      return errorResponse('Failed to store font file: ' + (err as Error).message, 500);
+    }
+  },
+
   // GET /workspace/:id/file/:sha256 — one of the workspace's files, by its
   // hash (note 48 §2). The owner and an admin may read it; others get 403.
   // A hash the live workspace doesn't name is a 404, except for an admin,
@@ -996,13 +1025,14 @@ export const apiHandlers: Record<string, (request: Request, env: Env, ...args: s
         admin ??= await isAdminRequest(request, env);
         if (!admin) return errorResponse('File not found', 404);
       }
+      const object = await env.THUMBNAILS.get(fileKey(id, sha256));
+      if (!object) return errorResponse('File not found', 404);
+      // The type it was stored with: a text, or a font (font/ttf…).
       const headers = {
-        'Content-Type': 'text/plain; charset=utf-8',
+        'Content-Type': object.httpMetadata?.contentType ?? TEXT_TYPE,
         'Cache-Control': 'private, max-age=31536000, immutable',
         'X-Content-Type-Options': 'nosniff',
       };
-      const object = await env.THUMBNAILS.get(fileKey(id, sha256));
-      if (!object) return errorResponse('File not found', 404);
       return new Response(object.body, { headers });
     } catch (err) {
       return lookupFailedResponse(err) ?? errorResponse('Failed to read file: ' + (err as Error).message, 500);
@@ -2428,6 +2458,9 @@ async function routeApiRequest(request: Request, env: Env, apiPath: string): Pro
 
   const filePutMatch = apiPath.match(/^\/workspace\/([^/]+)\/file$/);
   if (filePutMatch && method === 'PUT') return apiHandlers.putWorkspaceFile(request, env, filePutMatch[1]);
+
+  const fontPutMatch = apiPath.match(/^\/workspace\/([^/]+)\/font$/);
+  if (fontPutMatch && method === 'PUT') return apiHandlers.putWorkspaceFont(request, env, fontPutMatch[1]);
 
   const copyMatch = apiPath.match(/^\/workspace\/([^/]+)\/copy$/);
   if (copyMatch && method === 'POST') return apiHandlers.copyWorkspace(request, env, copyMatch[1]);

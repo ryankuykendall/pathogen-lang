@@ -30,7 +30,7 @@ import type { Env, Workspace } from './types.js';
 import { errorResponse, generateNanoId, jsonResponse, slugify } from './utils.js';
 import { isJustMain, MAIN_FILE } from './workspace-files.js';
 import type { StoredFiles, WorkspaceManifest } from './workspace-files.js';
-import { fileKey, readTexts } from './file-store.js';
+import { fileKey, readTexts, TEXT_TYPE } from './file-store.js';
 import { copyStoredFiles, filesFromBody, filesToShow, filesWithText, setFiles, storedFilesOf } from './workspace-store.js';
 
 export const SNAPSHOT_LIMITS = {
@@ -759,7 +759,8 @@ export const snapshotHandlers = {
       if (!object) return errorResponse('File not found', 404);
       return new Response(object.body, {
         headers: {
-          'Content-Type': 'text/plain; charset=utf-8',
+          // The type it was stored with: a text, or a font (font/ttf…).
+          'Content-Type': object.httpMetadata?.contentType ?? TEXT_TYPE,
           'Cache-Control': 'private, max-age=31536000, immutable',
           'X-Content-Type-Options': 'nosniff',
         },

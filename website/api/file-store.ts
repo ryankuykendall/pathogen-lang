@@ -8,12 +8,26 @@
 // read only what they need, and saves never check blobs a stored manifest
 // already names: saves never delete, so those exist.
 
-import { entryForText } from './workspace-files.js';
+import { entryForBytes, entryForText } from './workspace-files.js';
 
-import type { Env } from './types.js';
+import type { Env, R2HttpMetadata } from './types.js';
 import type { FileEntry } from './workspace-files.js';
+import type { FontFileKind } from '../../src/host/font-file-check.js';
 
-const TEXT_TYPE = 'text/plain; charset=utf-8';
+export const TEXT_TYPE = 'text/plain; charset=utf-8';
+
+/** A font file's type, by what its bytes are (checkFontFile), not its name. */
+const FONT_TYPES: Record<Exclude<FontFileKind, 'collection'>, string> = {
+  ttf: 'font/ttf',
+  otf: 'font/otf',
+  woff: 'font/woff',
+  woff2: 'font/woff2',
+};
+
+/** Whether a stored type is a font's: a blob added through the font route. */
+export function isFontType(contentType: string | undefined): boolean {
+  return contentType?.startsWith('font/') ?? false;
+}
 /** R2 deletes at most 1,000 keys per call. */
 const DELETE_BATCH = 1000;
 
@@ -30,6 +44,44 @@ export async function putText(env: Env, workspaceId: string, text: string): Prom
   const entry = await entryForText(text);
   await env.THUMBNAILS.put(fileKey(workspaceId, entry.sha256), text, { httpMetadata: { contentType: TEXT_TYPE } });
   return entry;
+}
+
+/**
+ * Store a font file under the workspace by the hash of its bytes, as sent,
+ * with its type (font/ttf, font/woff2…), and return its entry. The type is
+ * how a save knows the blob came through the font route (decision 7).
+ */
+export async function putFont(
+  env: Env,
+  workspaceId: string,
+  bytes: Uint8Array,
+  kind: Exclude<FontFileKind, 'collection'>,
+): Promise<FileEntry> {
+  const entry = await entryForBytes(bytes);
+  await env.THUMBNAILS.put(fileKey(workspaceId, entry.sha256), bytes.slice().buffer, {
+    httpMetadata: { contentType: FONT_TYPES[kind] },
+  });
+  return entry;
+}
+
+/**
+ * A blob's stored size and type; null when it isn't there. One head call
+ * (a get, read through, where a bucket has no head).
+ */
+export async function storedInfo(
+  env: Env,
+  workspaceId: string,
+  sha256: string,
+): Promise<{ size: number; contentType?: string } | null> {
+  const key = fileKey(workspaceId, sha256);
+  if (env.THUMBNAILS.head) {
+    const head = await env.THUMBNAILS.head(key);
+    return head ? { size: head.size, contentType: head.httpMetadata?.contentType } : null;
+  }
+  const object = await env.THUMBNAILS.get(key);
+  if (!object) return null;
+  const size = (await new Response(object.body).arrayBuffer()).byteLength;
+  return { size, contentType: object.httpMetadata?.contentType };
 }
 
 /** At most this many texts are written at once by putTexts. */
@@ -91,10 +143,7 @@ export async function readTextsLeniently(
 
 /** The stored size of a blob under the workspace, in bytes; null when it isn't there. */
 export async function storedSize(env: Env, workspaceId: string, sha256: string): Promise<number | null> {
-  const key = fileKey(workspaceId, sha256);
-  if (env.THUMBNAILS.head) return (await env.THUMBNAILS.head(key))?.size ?? null;
-  const object = await env.THUMBNAILS.get(key);
-  return object ? (await new Response(object.body).arrayBuffer()).byteLength : null;
+  return (await storedInfo(env, workspaceId, sha256))?.size ?? null;
 }
 
 /** Whether a blob is stored under the workspace. */
@@ -109,16 +158,16 @@ const COPY_CONCURRENCY = 6;
  * Copy blobs from one workspace's prefix to another's: a fork, a duplicate,
  * a restored snapshot. Two calls per blob, so the caller keeps the count
  * inside the request's budget. Six at a time (a Worker's connection limit),
- * so a large workspace isn't all in memory at once.
+ * so a large workspace isn't all in memory at once. Each copy keeps the type
+ * its blob was stored with: a font stays a font.
  */
 export async function copyFiles(env: Env, fromId: string, toId: string, hashes: Iterable<string>): Promise<void> {
   const queue = [...new Set(hashes)];
   const copyOne = async (sha256: string): Promise<void> => {
     const object = await env.THUMBNAILS.get(fileKey(fromId, sha256));
     if (!object) throw new Error(`File ${sha256} of workspace ${fromId} is missing from storage`);
-    await env.THUMBNAILS.put(fileKey(toId, sha256), await new Response(object.body).arrayBuffer(), {
-      httpMetadata: { contentType: TEXT_TYPE },
-    });
+    const httpMetadata: R2HttpMetadata = { contentType: object.httpMetadata?.contentType ?? TEXT_TYPE };
+    await env.THUMBNAILS.put(fileKey(toId, sha256), await new Response(object.body).arrayBuffer(), { httpMetadata });
   };
   const workers = Array.from({ length: Math.min(COPY_CONCURRENCY, queue.length) }, async () => {
     for (let sha256 = queue.shift(); sha256 !== undefined; sha256 = queue.shift()) await copyOne(sha256);

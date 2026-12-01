@@ -37,6 +37,7 @@ on:
       - 'src/workspace/**'
       - 'src/data/data-extensions.ts'
       - 'src/module-messages.ts'
+      - 'src/host/font-file-check.ts'
       - '.github/workflows/deploy-api.yml'
   workflow_dispatch:
 

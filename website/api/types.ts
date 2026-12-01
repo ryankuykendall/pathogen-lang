@@ -15,8 +15,14 @@ export interface KVNamespace {
   }): Promise<{ keys: { name: string }[]; list_complete: boolean; cursor?: string }>;
 }
 
+/** What an object was stored with (its Content-Type), as R2 gives it back. */
+export interface R2HttpMetadata {
+  contentType?: string;
+}
+
 export interface R2Object {
   body: ReadableStream;
+  httpMetadata?: R2HttpMetadata;
 }
 
 export interface R2Bucket {
@@ -24,19 +30,19 @@ export interface R2Bucket {
   put(
     key: string,
     value: ReadableStream | ArrayBuffer | Blob | string,
-    options?: { httpMetadata?: { contentType?: string } },
+    options?: { httpMetadata?: R2HttpMetadata },
   ): Promise<void>;
   // R2 accepts up to 1000 keys per delete call; batching matters because a
   // Worker request has a subrequest budget (see deleteSnapshotsForWorkspace).
   delete(keys: string | string[]): Promise<void>;
   // Optional in this type only so older test doubles needn't implement them;
   // the real binding always has both.
-  head?(key: string): Promise<{ size: number } | null>;
+  head?(key: string): Promise<{ size: number; httpMetadata?: R2HttpMetadata } | null>;
   list?(options?: {
     prefix?: string;
     cursor?: string;
     limit?: number;
-  }): Promise<{ objects: { key: string }[]; truncated: boolean; cursor?: string }>;
+  }): Promise<{ objects: { key: string; size?: number }[]; truncated: boolean; cursor?: string }>;
 }
 
 export interface D1PreparedStatement {

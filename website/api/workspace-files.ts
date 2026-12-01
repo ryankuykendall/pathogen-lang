@@ -16,6 +16,7 @@ export {
   ALLOWED_KINDS,
   checkManifest,
   contentHashOf,
+  entryForBytes,
   entryForText,
   fileKind,
   isJustMain,
