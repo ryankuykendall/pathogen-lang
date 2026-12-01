@@ -594,6 +594,7 @@ describe("a save's shape follows what the server holds", () => {
 describe('filesBody: the files a snapshot sends', () => {
   const drawn = (texts: Record<string, string>) => ({
     texts: new Map(Object.entries(texts)),
+    fonts: new Map(),
     folders: FOLDERS,
     entryPoints: ENTRY,
     openFile: 'main.pathogen',

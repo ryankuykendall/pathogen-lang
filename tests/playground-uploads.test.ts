@@ -41,6 +41,7 @@ const state = (): WorkspaceState => ({
     'parts/labels.pathogen': LABELS,
     'try-sizes.pathogen': PROGRAM,
   },
+  fonts: {},
   folders: ['empty'],
   entryPoints: ['main.pathogen', 'try-sizes.pathogen'],
 });
@@ -693,7 +694,7 @@ describe('planUpload: the change an upload makes', () => {
   });
 
   it('a workspace with no programs shows the first one uploaded', () => {
-    const empty: WorkspaceState = { files: {}, folders: [], entryPoints: [] };
+    const empty: WorkspaceState = { files: {}, fonts: {}, folders: [], entryPoints: [] };
     const planned = planUpload(empty, [{ path: 'star.pathogen', text: PROGRAM, whenTaken: 'keep-both' }], '');
     expect(planned.ok && planned.change.show).toBe('star.pathogen');
   });

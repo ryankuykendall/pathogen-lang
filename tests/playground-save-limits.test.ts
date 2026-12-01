@@ -17,6 +17,7 @@ beforeAll(async () => {
 const MB = 1024 * 1024;
 const workspace = (texts: Record<string, string>, openFile: string | null = null): WorkspaceTexts => ({
   texts: new Map(Object.entries(texts)),
+  fonts: new Map(),
   folders: [],
   entryPoints: ['main.pathogen'],
   openFile,

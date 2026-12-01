@@ -28,6 +28,7 @@ beforeAll(async () => {
 
 const STATE: WorkspaceState = {
   files: { 'main.pathogen': 'M 0 0', 'data/gears.json': '[]' },
+  fonts: {},
   folders: [],
   entryPoints: ['main.pathogen'],
 };

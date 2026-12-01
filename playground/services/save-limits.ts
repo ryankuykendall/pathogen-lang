@@ -1,7 +1,7 @@
 // A save the workspace's limits would refuse, found before it's sent (phase
 // 3a step 7c; docs/workspace-files.md "Limits"; notes 74 and 75): a file
-// past its kind's limit (1 MB a .pathogen file, 5 MB a data file), or the
-// workspace past 50 MB in all. The playground doesn't send it: the save
+// past its kind's limit (1 MB a .pathogen file, 5 MB a data file, 20 MB a
+// font file), or the workspace past 50 MB in all, font files counted. The playground doesn't send it: the save
 // status reads "Not saved", and the error panel says why under the file's
 // name, with any other errors. Nothing is lost, and it saves when it fits
 // again. The limits are the server's own (WORKSPACE_LIMITS).
@@ -25,7 +25,7 @@ interface LimitsLib {
   megabytes?: (bytes: number) => string;
 }
 
-const KIND_NAMES: Record<string, string> = { pathogen: 'a .pathogen file', data: 'a data file' };
+const KIND_NAMES: Record<string, string> = { pathogen: 'a .pathogen file', data: 'a data file', font: 'a font file' };
 
 /**
  * Why `workspace` can't be saved as it stands, or null. The first file past
@@ -43,15 +43,18 @@ export function saveRefusal(workspace: WorkspaceTexts): SaveRefusal | null {
   const kindOf = lib?.workspaceFileKind;
   const mb = lib?.megabytes;
   if (!limits || typeof kindOf !== 'function' || typeof mb !== 'function') return null;
-  const paths = [...workspace.texts.keys()].sort();
+  // A font file's size is known (it isn't text), so it counts as it is.
+  const paths = [...workspace.texts.keys(), ...workspace.fonts.keys()].sort();
+  const textOrSize = (path: string): string | number => workspace.texts.get(path) ?? workspace.fonts.get(path)!.size;
   let most = 0;
   for (const path of paths) {
-    const text = workspace.texts.get(path)!;
-    most += text.length * 3;
+    const held = textOrSize(path);
+    const atMost = typeof held === 'number' ? held : held.length * 3;
+    most += atMost;
     const kind = kindOf(path);
     const limit = kind === null ? undefined : limits.fileBytes[kind];
-    if (kind === null || limit === undefined || text.length * 3 <= limit) continue;
-    const bytes = utf8Length(text);
+    if (kind === null || limit === undefined || atMost <= limit) continue;
+    const bytes = typeof held === 'number' ? held : utf8Length(held);
     if (bytes > limit) {
       return {
         file: path,
@@ -64,7 +67,8 @@ export function saveRefusal(workspace: WorkspaceTexts): SaveRefusal | null {
   let total = 0;
   let largest = { path: paths[0], bytes: -1 };
   for (const path of paths) {
-    const bytes = utf8Length(workspace.texts.get(path)!);
+    const held = textOrSize(path);
+    const bytes = typeof held === 'number' ? held : utf8Length(held);
     total += bytes;
     if (bytes > largest.bytes) largest = { path, bytes };
   }

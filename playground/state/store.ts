@@ -154,6 +154,7 @@ export const store = createStore({
   // The workspace's files: see types/store.d.ts. Empty until a workspace
   // loads; a page without one (a scratch link) is just its `code`.
   workspaceFiles: {},
+  workspaceFonts: {},
   workspaceFolders: [] as string[],
   workspaceEntryPoints: [] as string[],
   // Null with every tab closed (step 4d): the editor's zero-state.

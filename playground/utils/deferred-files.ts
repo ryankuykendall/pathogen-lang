@@ -32,17 +32,21 @@ const AT_ONCE = 4;
  * Each deferred file's text, read by its hash with `read`, a few at a time;
  * the same text at two paths is read once. A file that couldn't be read is
  * marked `unreadable`, and `failed` says why, by path; the others are read
- * anyway. Files with their text pass through as they are.
+ * anyway. Files with their text pass through as they are, and so do the
+ * deferred ones `leave` names: a font file (font files, note 108), which
+ * isn't text, and whose bytes are read by their hash where they're used.
  */
 export async function readDeferredFiles<F>(
   files: Record<string, F | DeferredFile>,
   read: (sha256: string) => Promise<string>,
-): Promise<{ files: Record<string, F | ReadFile>; failed: Map<string, string> }> {
+  leave: (path: string) => boolean = () => false,
+): Promise<{ files: Record<string, F | ReadFile | DeferredFile>; failed: Map<string, string> }> {
+  const toRead = (path: string, file: F | DeferredFile): file is DeferredFile => isDeferred(file) && !leave(path);
   const hashes = [
     ...new Set(
-      Object.values(files)
-        .filter(isDeferred)
-        .map((f) => f.sha256),
+      Object.entries(files)
+        .filter(([path, file]) => toRead(path, file))
+        .map(([, f]) => (f as DeferredFile).sha256),
     ),
   ];
   const texts = new Map<string, string>();
@@ -58,10 +62,10 @@ export async function readDeferredFiles<F>(
     }
   };
   await Promise.all(Array.from({ length: Math.min(AT_ONCE, queue.length) }, reader));
-  const out: Record<string, F | ReadFile> = {};
+  const out: Record<string, F | ReadFile | DeferredFile> = {};
   const failed = new Map<string, string>();
   for (const [path, file] of Object.entries(files)) {
-    if (!isDeferred(file)) {
+    if (!toRead(path, file)) {
       out[path] = file;
       continue;
     }
@@ -101,7 +105,10 @@ export async function readApprovalFiles<F>(
     ),
   );
   const [lost] = [...failed].sort(([a], [b]) => (a < b ? -1 : 1));
-  return lost ? { failed: `${lost[0]} couldn’t be read (${lost[1]}).` } : { files };
+  // Every deferred file was read (none is left: a visitor's font files come withheld, not deferred).
+  return lost
+    ? { failed: `${lost[0]} couldn’t be read (${lost[1]}).` }
+    : { files: files as Record<string, F | ReadFile> };
 }
 
 /**

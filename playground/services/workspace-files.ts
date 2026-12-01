@@ -11,10 +11,26 @@ import { MAIN_FILE, PROJECT_FILE } from '../utils/workspace-names.js';
 
 export { MAIN_FILE };
 
+/**
+ * A font file the workspace holds (font files, note 108): never text. Saves
+ * name it by its hash, and its bytes are read by that hash when a program
+ * uses it or a copy needs them.
+ */
+export interface FontEntry {
+  sha256: string;
+  size: number;
+}
+
 /** The workspace at one moment: every file's text, the open file's from the editor. */
 export interface WorkspaceTexts {
-  /** Workspace path (no leading slash) → text. */
+  /** Workspace path (no leading slash) → text: .pathogen and data files. */
   texts: Map<string, string>;
+  /**
+   * Font files, by path: held by hash, never as text. Every save, snapshot
+   * and count takes them with the texts; a body built from the texts alone
+   * would delete them.
+   */
+  fonts: Map<string, FontEntry>;
   folders: string[];
   /** The programs, the main first (pathogen.json's entryPoints). */
   entryPoints: string[];
@@ -60,9 +76,16 @@ export function isDataFile(path: string): boolean {
   return window.PathogenLang?.workspaceFileKind?.(path) === 'data';
 }
 
+/** Whether a workspace path is a font file (`.ttf`, `.otf`, `.woff`, `.woff2`), by its extension. */
+export function isFontFile(path: string): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.PathogenLang?.workspaceFileKind?.(path) === 'font';
+}
+
 /**
  * A file as a load answers it: its text, or, for a data file past the load's
- * budget (phase 3a step 5, note 80), `deferred`, to read by its hash.
+ * budget (phase 3a step 5, note 80) and for every font file, `deferred`, to
+ * read by its hash.
  */
 export interface AnsweredFile {
   text?: string;
@@ -71,19 +94,28 @@ export interface AnsweredFile {
   deferred?: boolean;
 }
 
+/** A font file as a load answers it: by hash and size (the API never sends a font as text). */
+function answeredFont(path: string, file: AnsweredFile): FontEntry | null {
+  if (!isFontFile(path) || typeof file.sha256 !== 'string' || typeof file.size !== 'number') return null;
+  return { sha256: file.sha256, size: file.size };
+}
+
 /**
  * The load's answer with each deferred file's text, read by its hash with
  * `read` (GET /workspace/:id/file/:sha256), a few at a time
  * (utils/deferred-files.ts). The same text at two paths is read once. A file
  * that can't be read fails the load, naming it: a workspace opened without it
- * would drop it at the next save.
+ * would drop it at the next save. A font file is never read here: it isn't
+ * text, and the workspace holds it by its hash (workspaceFromAnswer).
  */
 export async function withDeferredTexts(
   answer: WorkspaceAnswer,
   read: (sha256: string) => Promise<string>,
 ): Promise<WorkspaceAnswer> {
-  if (!answer.files || !Object.values(answer.files).some(isDeferred)) return answer;
-  const { files, failed } = await readDeferredFiles(answer.files, read);
+  if (!answer.files || !Object.entries(answer.files).some(([path, file]) => isDeferred(file) && !isFontFile(path))) {
+    return answer;
+  }
+  const { files, failed } = await readDeferredFiles(answer.files, read, isFontFile);
   const [lost] = [...failed].sort(([a], [b]) => (a < b ? -1 : 1));
   // A new error, without the request's status: a 404 here is a lost file, not a missing workspace.
   if (lost) throw new Error(`Couldn't read ${lost[0]} (${lost[1]}). Reload the page to try again.`);
@@ -93,14 +125,18 @@ export async function withDeferredTexts(
 /** The store's workspace fields for a loaded workspace, and the file the editor opens (none for an empty one). */
 export function workspaceFromAnswer(answer: WorkspaceAnswer): {
   workspaceFiles: Record<string, string>;
+  workspaceFonts: Record<string, FontEntry>;
   workspaceFolders: string[];
   workspaceEntryPoints: string[];
   openFile: string | null;
 } {
   const workspaceFiles: Record<string, string> = {};
+  const workspaceFonts: Record<string, FontEntry> = {};
   if (answer.files) {
     for (const [path, file] of Object.entries(answer.files)) {
-      if (typeof file.text === 'string') workspaceFiles[path] = file.text;
+      const font = answeredFont(path, file);
+      if (font !== null) workspaceFonts[path] = font;
+      else if (typeof file.text === 'string') workspaceFiles[path] = file.text;
     }
   } else {
     workspaceFiles[MAIN_FILE] = answer.code ?? '';
@@ -108,6 +144,7 @@ export function workspaceFromAnswer(answer: WorkspaceAnswer): {
   const workspaceEntryPoints = answer.files ? (answer.entryPoints ?? []) : [MAIN_FILE];
   return {
     workspaceFiles,
+    workspaceFonts,
     workspaceFolders: answer.folders ?? [],
     workspaceEntryPoints,
     openFile: fileToOpen(workspaceFiles, workspaceEntryPoints),
@@ -115,17 +152,38 @@ export function workspaceFromAnswer(answer: WorkspaceAnswer): {
 }
 
 /**
- * Files a load answered without their text, after withDeferredTexts: a kind
- * this playground can't hold as text (a font, in a later phase). A save sends
- * every file the workspace keeps, so it mustn't save a workspace holding any.
- * None can exist yet: the server takes .pathogen and data files, and a data
- * file's text is read by its hash.
+ * Files a load answered that this playground can't hold, after
+ * withDeferredTexts: neither a text nor a font file by its hash (a kind a
+ * newer server knows). A save sends every file the workspace keeps, so it
+ * mustn't save a workspace holding any.
  */
 export function filesWithoutText(answer: WorkspaceAnswer): string[] {
   return Object.entries(answer.files ?? {})
-    .filter(([, file]) => typeof file.text !== 'string')
+    .filter(([path, file]) => typeof file.text !== 'string' && answeredFont(path, file) === null)
     .map(([path]) => path)
     .sort();
+}
+
+/**
+ * Whether a workspace is just main.pathogen, as every workspace was before
+ * phase 2: such a workspace saves as `code`. A font file, a folder or another
+ * program makes it more (a save as `code` would drop them, and the server
+ * answers 409 on every one).
+ */
+export function isJustMainWorkspace(workspace: {
+  texts: ReadonlyMap<string, string>;
+  fonts: ReadonlyMap<string, FontEntry>;
+  folders: readonly string[];
+  entryPoints: readonly string[];
+}): boolean {
+  return (
+    workspace.texts.size === 1 &&
+    workspace.texts.has(MAIN_FILE) &&
+    workspace.fonts.size === 0 &&
+    workspace.folders.length === 0 &&
+    workspace.entryPoints.length === 1 &&
+    workspace.entryPoints[0] === MAIN_FILE
+  );
 }
 
 /**
@@ -154,16 +212,20 @@ export function isWorkspaceFile(path: string | null): path is string {
 
 /**
  * `workspace` with `text` as its open file's: the one way to lay the editor's
- * text over a workspace, so pathogen.json in the editor never becomes a file.
+ * text over a workspace, so pathogen.json in the editor never becomes a file,
+ * and neither does an open font file's (it has no text).
  */
 export function withOpenFileText(workspace: WorkspaceTexts, text: string): WorkspaceTexts {
-  if (isWorkspaceFile(workspace.openFile)) workspace.texts.set(workspace.openFile, text);
+  if (isWorkspaceFile(workspace.openFile) && !workspace.fonts.has(workspace.openFile)) {
+    workspace.texts.set(workspace.openFile, text);
+  }
   return workspace;
 }
 
 /** The workspace from the store's fields: the open file's text is the editor's. */
 export function workspaceTexts(state: {
   workspaceFiles: Record<string, string>;
+  workspaceFonts: Record<string, FontEntry>;
   workspaceFolders: string[];
   workspaceEntryPoints: string[];
   openFile: string | null;
@@ -172,11 +234,14 @@ export function workspaceTexts(state: {
   // No workspace loaded (a scratch link, a new workspace): just its code, as
   // its one program. (Such a workspace always has its file open: its last
   // tab can't close.) A saved workspace with no files left reads as not
-  // loaded too, which comes to the same: no file open, so no program.
-  const loaded = Object.keys(state.workspaceFiles).length > 0;
+  // loaded too, which comes to the same: no file open, so no program. One
+  // holding only font files is loaded: its open file is never a program.
+  const fonts = new Map(Object.entries(state.workspaceFonts));
+  const loaded = Object.keys(state.workspaceFiles).length > 0 || fonts.size > 0;
   return withOpenFileText(
     {
       texts: new Map(Object.entries(state.workspaceFiles)),
+      fonts,
       folders: state.workspaceFolders,
       entryPoints: loaded ? state.workspaceEntryPoints : isWorkspaceFile(state.openFile) ? [state.openFile] : [],
       openFile: state.openFile,
@@ -217,6 +282,7 @@ export function shownProgramText(): string {
 export function workspaceNow(): WorkspaceTexts {
   return workspaceTexts({
     workspaceFiles: store.get('workspaceFiles') as Record<string, string>,
+    workspaceFonts: store.get('workspaceFonts') as Record<string, FontEntry>,
     workspaceFolders: store.get('workspaceFolders') as string[],
     workspaceEntryPoints: store.get('workspaceEntryPoints') as string[],
     openFile: openFileNow(),

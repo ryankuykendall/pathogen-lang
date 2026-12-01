@@ -23,7 +23,9 @@
 import { emptyBoilerplate } from '../utils/examples.js';
 import { utf8Length } from '../utils/format-bytes.js';
 import { PROJECT_FILE } from '../utils/workspace-names.js';
-import { isDataFile } from './workspace-files.js';
+import { isDataFile, isFontFile } from './workspace-files.js';
+
+import type { FontEntry } from './workspace-files.js';
 
 type Lib = Window['PathogenLang'];
 
@@ -35,8 +37,14 @@ function lib(): Lib {
 
 /** The workspace's files as the edits see them. Workspace paths have no leading slash. */
 export interface WorkspaceState {
-  /** Every .pathogen file's text, by path. pathogen.json isn't one: it's written from entryPoints. */
+  /** Every .pathogen and data file's text, by path. pathogen.json isn't one: it's written from entryPoints. */
   files: Record<string, string>;
+  /**
+   * The font files, by path, each by its hash and size (note 108). They count,
+   * clash and make folders as every file does, and move, go and come back with
+   * the edits; they're never text.
+   */
+  fonts: Record<string, FontEntry>;
   /** The folders with nothing in them, as the server keeps them; the others come from the file paths. */
   folders: string[];
   /** The programs, the main first (pathogen.json's entryPoints). */
@@ -61,10 +69,13 @@ export interface ImportChange {
   of?: number;
 }
 
+/** What an added or removed file holds: its text, or, for a font file, its hash and size. */
+export type FileContent = { text: string; font?: undefined } | { font: FontEntry; text?: undefined };
+
 export type Step =
-  | { kind: 'add'; path: string; text: string }
-  /** `text` is the file's text when the change was planned: what undoing puts back. */
-  | { kind: 'remove'; path: string; text: string }
+  | ({ kind: 'add'; path: string } & FileContent)
+  /** `text` (or `font`) is the file's when the change was planned: what undoing puts back. */
+  | ({ kind: 'remove'; path: string } & FileContent)
   | { kind: 'move'; from: string; to: string }
   | { kind: 'imports'; path: string; changes: ImportChange[] }
   | { kind: 'folders'; before: string[]; after: string[] }
@@ -121,6 +132,12 @@ const where = (folder: string): string => (folder ? `${folder}/` : 'The top of t
 const isUnder = (path: string, folder: string): boolean => path === folder || path.startsWith(`${folder}/`);
 const shown = (path: string, isFolder: boolean): string => (isFolder ? `${path}/` : path);
 
+/** Every file's path: the texts' and the font files'. */
+export const allPaths = (state: WorkspaceState): string[] => [...Object.keys(state.files), ...Object.keys(state.fonts)];
+
+/** Whether the workspace holds a file (a text or a font file) at `path`. */
+export const holdsFile = (state: WorkspaceState, path: string): boolean => path in state.files || path in state.fonts;
+
 /** Every folder: the ones the files sit in and the empty ones. */
 function allFolders(state: WorkspaceState): Set<string> {
   const out = new Set<string>();
@@ -128,7 +145,8 @@ function allFolders(state: WorkspaceState): Set<string> {
     const parts = folder.split('/');
     for (let i = 1; i <= parts.length; i++) out.add(parts.slice(0, i).join('/'));
   };
-  for (const path of Object.keys(state.files)) if (path.includes('/')) addWithParents(parentOf(path));
+  // A folder holding only a font file holds a file: it isn't empty.
+  for (const path of allPaths(state)) if (path.includes('/')) addWithParents(parentOf(path));
   for (const folder of state.folders) addWithParents(folder);
   return out;
 }
@@ -141,7 +159,7 @@ export function isFolder(state: WorkspaceState, path: string): boolean {
 /** The file or folder in `folder` whose name matches `name` without regard to letter case. */
 function takenIn(state: WorkspaceState, folder: string, name: string, except?: string): string | null {
   const key = join(folder, name).toLowerCase();
-  for (const path of Object.keys(state.files)) if (path !== except && path.toLowerCase() === key) return baseOf(path);
+  for (const path of allPaths(state)) if (path !== except && path.toLowerCase() === key) return baseOf(path);
   for (const f of allFolders(state)) if (f !== except && f.toLowerCase() === key) return `${baseOf(f)}/`;
   return null;
 }
@@ -150,10 +168,11 @@ function takenIn(state: WorkspaceState, folder: string, name: string, except?: s
 const isData = (path: string): boolean => isDataFile(path);
 
 /**
- * The extension a file keeps through Rename…: a data file's own (`.json`),
- * else `.pathogen` (docs/workspace-files.md "Rename…").
+ * The extension a file keeps through Rename…: a data file's or a font file's
+ * own (`.json`, `.ttf`), else `.pathogen` (docs/workspace-files.md "Rename…").
  */
-export const extensionFor = (path: string): string => (isData(path) ? path.slice(path.lastIndexOf('.')) : EXTENSION);
+export const extensionFor = (path: string): string =>
+  isData(path) || isFontFile(path) ? path.slice(path.lastIndexOf('.')) : EXTENSION;
 
 /** A typed file name without the extension the field adds (`.pathogen` unless another is given). */
 const stripExtension = (typed: string, extension = EXTENSION): string =>
@@ -173,7 +192,8 @@ function typedNameProblem(typed: string): string | null {
  * whatever its text (phase 3a: typing in `gears.json` once added it to the
  * program list, and every save after was refused).
  */
-const isProgram = (path: string, text: string): boolean => !isData(path) && !lib().isModuleSource(text);
+const isProgram = (path: string, text: string): boolean =>
+  !isData(path) && !isFontFile(path) && !lib().isModuleSource(text);
 
 const nameList = (paths: string[]): string =>
   paths.length > 1 ? `${paths.slice(0, -1).join(', ')} and ${paths[paths.length - 1]}` : (paths[0] ?? '');
@@ -270,24 +290,34 @@ const sameList = (a: readonly string[], b: readonly string[]): boolean =>
  */
 export function applyChange(state: WorkspaceState, change: Change): WorkspaceState {
   const files: Record<string, string> = { ...state.files };
+  const fonts: Record<string, FontEntry> = { ...state.fonts };
+  const holds = (path: string): boolean => path in files || path in fonts;
   let folders = state.folders;
   let entryPoints = state.entryPoints;
   for (const step of change.steps) {
     switch (step.kind) {
       case 'add':
-        if (step.path in files) throw new StaleChangeError(`${step.path} is already in the workspace.`);
-        files[step.path] = step.text;
+        if (holds(step.path)) throw new StaleChangeError(`${step.path} is already in the workspace.`);
+        if (step.font !== undefined) fonts[step.path] = step.font;
+        else files[step.path] = step.text;
         break;
       case 'remove':
-        if (!(step.path in files)) throw new StaleChangeError(`${step.path} isn't in the workspace any more.`);
+        if (!(step.path in (step.font !== undefined ? fonts : files))) {
+          throw new StaleChangeError(`${step.path} isn't in the workspace any more.`);
+        }
         delete files[step.path];
+        delete fonts[step.path];
         break;
       case 'move': {
-        if (!(step.from in files)) throw new StaleChangeError(`${step.from} isn't in the workspace any more.`);
-        if (step.to in files) throw new StaleChangeError(`${step.to} is already in the workspace.`);
-        const text = files[step.from];
-        delete files[step.from];
-        files[step.to] = text;
+        if (!holds(step.from)) throw new StaleChangeError(`${step.from} isn't in the workspace any more.`);
+        if (holds(step.to)) throw new StaleChangeError(`${step.to} is already in the workspace.`);
+        if (step.from in fonts) {
+          fonts[step.to] = fonts[step.from];
+          delete fonts[step.from];
+        } else {
+          files[step.to] = files[step.from];
+          delete files[step.from];
+        }
         break;
       }
       case 'imports':
@@ -304,7 +334,7 @@ export function applyChange(state: WorkspaceState, change: Change): WorkspaceSta
         break;
     }
   }
-  return { files, folders, entryPoints };
+  return { files, fonts, folders, entryPoints };
 }
 
 // ---------- planning ----------
@@ -317,17 +347,22 @@ export function applyChange(state: WorkspaceState, change: Change): WorkspaceSta
  */
 function normalForm(
   files: Record<string, string>,
+  fonts: Record<string, FontEntry>,
   folders: string[],
   entryPoints: string[],
 ): { ok: true; folders: string[]; entryPoints: string[] } | { ok: false; message: string } {
   const encoder = new TextEncoder();
   const manifest = {
-    files: Object.fromEntries(
-      Object.entries(files).map(([path, text]) => [
-        path,
-        { sha256: '0'.repeat(64), size: encoder.encode(text).length },
-      ]),
-    ),
+    files: {
+      ...Object.fromEntries(
+        Object.entries(files).map(([path, text]) => [
+          path,
+          { sha256: '0'.repeat(64), size: encoder.encode(text).length },
+        ]),
+      ),
+      // Font files as the server holds them: their sizes count toward the limits too.
+      ...Object.fromEntries(Object.entries(fonts).map(([path, font]) => [path, { ...font }])),
+    },
     folders,
     entryPoints,
   };
@@ -345,10 +380,16 @@ function invertSteps(steps: readonly Step[], before: WorkspaceState): Step[] {
     let inverse: Step;
     switch (step.kind) {
       case 'add':
-        inverse = { kind: 'remove', path: step.path, text: step.text };
+        inverse =
+          step.font !== undefined
+            ? { kind: 'remove', path: step.path, font: step.font }
+            : { kind: 'remove', path: step.path, text: step.text };
         break;
       case 'remove':
-        inverse = { kind: 'add', path: step.path, text: state.files[step.path] };
+        inverse =
+          step.path in state.fonts
+            ? { kind: 'add', path: step.path, font: state.fonts[step.path] }
+            : { kind: 'add', path: step.path, text: state.files[step.path] };
         break;
       case 'move':
         inverse = { kind: 'move', from: step.to, to: step.from };
@@ -396,8 +437,8 @@ function finish(
   rawEntryPoints: string[],
   extra: Omit<Change, 'steps' | 'importsUpdated'> & { importsUpdated?: string[] },
 ): Planned {
-  const files = applyChange(state, { steps: fileSteps, importsUpdated: [] }).files;
-  const normal = normalForm(files, rawFolders, rawEntryPoints);
+  const { files, fonts } = applyChange(state, { steps: fileSteps, importsUpdated: [] });
+  const normal = normalForm(files, fonts, rawFolders, rawEntryPoints);
   if (!normal.ok) return { ok: false, message: normal.message };
   const steps = [...fileSteps];
   if (!sameList(normal.folders, state.folders)) {
@@ -428,7 +469,7 @@ const nothing = (): Planned => ({
  */
 function checkFileCount(state: WorkspaceState, adding: number): string | null {
   const limit = lib().WORKSPACE_LIMITS.files;
-  const count = Object.keys(state.files).length;
+  const count = allPaths(state).length;
   return count + adding > limit ? `A workspace can hold at most ${limit} files, and this one has ${count}.` : null;
 }
 
@@ -590,7 +631,8 @@ function planMoves(
     steps.push({ kind: 'imports', path, changes });
     importsUpdated.push(after(path));
   }
-  for (const path of Object.keys(state.files)) {
+  // Font files move as every file does (their @font lines: note 108's 3b).
+  for (const path of allPaths(state)) {
     const to = after(path);
     if (to !== path) steps.push({ kind: 'move', from: path, to });
   }
@@ -672,7 +714,7 @@ export function renamedPath(path: string, typed: string, folder: boolean): strin
 export function planRename(state: WorkspaceState, path: string, typed: string): Planned {
   if (path === PROJECT_FILE) return refuse("pathogen.json can't be renamed: the playground writes it.");
   const folder = isFolder(state, path);
-  if (!folder && !(path in state.files)) return refuse(`${path} isn't in the workspace.`);
+  if (!folder && !holdsFile(state, path)) return refuse(`${path} isn't in the workspace.`);
   const trimmed = typed.trim();
   if (trimmed.includes('/')) {
     return refuse("A name can't hold a slash. To move it to another folder, use Move to….");
@@ -699,7 +741,7 @@ export function planRename(state: WorkspaceState, path: string, typed: string): 
 export function planMove(state: WorkspaceState, path: string, toFolder: string): Planned {
   if (path === PROJECT_FILE) return refuse("pathogen.json can't be moved: the playground writes it.");
   const folder = isFolder(state, path);
-  if (!folder && !(path in state.files)) return refuse(`${path} isn't in the workspace.`);
+  if (!folder && !holdsFile(state, path)) return refuse(`${path} isn't in the workspace.`);
   if (toFolder !== '' && !isFolder(state, toFolder)) return refuse(`${toFolder}/ isn't a folder in the workspace.`);
   if (folder && isUnder(toFolder, path)) return refuse(`${path}/ can't move into itself.`);
   const to = join(toFolder, baseOf(path));
@@ -716,10 +758,15 @@ export function planMove(state: WorkspaceState, path: string, toFolder: string):
 
 /** Duplicate: a copy beside the file, numbered as Keep both does. A copy of a program goes at the end of the list. */
 export function planDuplicate(state: WorkspaceState, path: string): Planned {
-  if (!(path in state.files)) return refuse(`${path} isn't a file in the workspace.`);
+  if (!holdsFile(state, path)) return refuse(`${path} isn't a file in the workspace.`);
   const full = checkFileCount(state, 1);
   if (full) return refuse(full);
   const copy = join(parentOf(path), keepBothName(state, parentOf(path), baseOf(path)));
+  // A font file's copy is the same bytes under its own name (and family): the server keeps them once.
+  const font = state.fonts[path];
+  if (font !== undefined) {
+    return finish(state, [{ kind: 'add', path: copy, font }], state.folders, state.entryPoints, {});
+  }
   const text = state.files[path];
   const entryPoints = isProgram(copy, text) ? [...state.entryPoints, copy] : state.entryPoints;
   return finish(state, [{ kind: 'add', path: copy, text }], state.folders, entryPoints, {});
@@ -809,17 +856,17 @@ export function planUpload(
     working = { ...working, files: { ...working.files, [path]: entry.text } };
   }
   const limit = lib().WORKSPACE_LIMITS.files;
-  const count = Object.keys(state.files).length;
+  const count = allPaths(state).length;
   if (count + added.length > limit) {
     return refuse(
       `A workspace can hold at most ${limit} files: this one has ${count}, and the upload would make ${count + added.length}.`,
     );
   }
   // 50 MB in all, replaced files counted as replaced (docs/workspace-files.md "Uploading files").
-  const after = workspaceBytesPast(working.files);
+  const after = workspaceBytesPast(working);
   if (after !== null) {
     const mb = lib().megabytes;
-    const before = Object.values(state.files).reduce((n, text) => n + utf8Length(text), 0);
+    const before = Object.values(state.files).reduce((n, text) => n + utf8Length(text), fontBytes(state));
     return refuse(
       `A workspace can hold at most ${mb(lib().WORKSPACE_LIMITS.workspaceBytes)}: its files are ${mb(before)}, and the upload would make them ${mb(after)}.`,
     );
@@ -831,16 +878,20 @@ export function planUpload(
   });
 }
 
+/** The font files' bytes. */
+const fontBytes = (state: WorkspaceState): number => Object.values(state.fonts).reduce((n, font) => n + font.size, 0);
+
 /**
- * The files' UTF-8 bytes when they're past the 50 MB a workspace holds, else
- * null. UTF-8 takes 1 to 3 bytes a UTF-16 unit, so texts whose lengths times 3
- * fit aren't counted (as save-limits counts).
+ * The files' bytes, font files counted, when they're past the 50 MB a
+ * workspace holds, else null. UTF-8 takes 1 to 3 bytes a UTF-16 unit, so texts
+ * whose lengths times 3 fit aren't counted (as save-limits counts).
  */
-function workspaceBytesPast(files: Record<string, string>): number | null {
+function workspaceBytesPast(state: WorkspaceState): number | null {
   const limit = lib().WORKSPACE_LIMITS.workspaceBytes;
-  const texts = Object.values(files);
-  if (texts.reduce((n, text) => n + text.length * 3, 0) <= limit) return null;
-  const bytes = texts.reduce((n, text) => n + utf8Length(text), 0);
+  const texts = Object.values(state.files);
+  const fonts = fontBytes(state);
+  if (texts.reduce((n, text) => n + text.length * 3, fonts) <= limit) return null;
+  const bytes = texts.reduce((n, text) => n + utf8Length(text), fonts);
   return bytes > limit ? bytes : null;
 }
 
@@ -852,7 +903,7 @@ export function uploadedPaths(change: Change): string[] {
 /** What Delete… asks about: the files that go, and the files left that import them. */
 export function deleteSummary(state: WorkspaceState, path: string): { files: string[]; importers: string[] } {
   const folder = isFolder(state, path);
-  const gone = Object.keys(state.files).filter((p) => (folder ? isUnder(p, path) : p === path));
+  const gone = allPaths(state).filter((p) => (folder ? isUnder(p, path) : p === path));
   const goneSet = new Set(gone.map((p) => `/${p}`));
   // Only .pathogen files import: a data file (up to 5 MB) is never parsed as Pathogen here.
   const importers = Object.keys(state.files).filter(
@@ -871,9 +922,13 @@ export function deleteSummary(state: WorkspaceState, path: string): { files: str
 export function planDelete(state: WorkspaceState, path: string): Planned {
   if (path === PROJECT_FILE) return refuse("pathogen.json can't be deleted: the playground writes it.");
   const folder = isFolder(state, path);
-  if (!folder && !(path in state.files)) return refuse(`${path} isn't in the workspace.`);
+  if (!folder && !holdsFile(state, path)) return refuse(`${path} isn't in the workspace.`);
   const { files: gone } = deleteSummary(state, path);
-  const steps: Step[] = gone.map((p) => ({ kind: 'remove', path: p, text: state.files[p] }));
+  const steps: Step[] = gone.map((p) =>
+    p in state.fonts
+      ? { kind: 'remove', path: p, font: state.fonts[p] }
+      : { kind: 'remove', path: p, text: state.files[p] },
+  );
   // Every folder but a deleted one and the ones in it. So the folder the deleted
   // file or folder was in stays, empty if it was the last (the normal form keeps
   // only the empty ones).
@@ -893,6 +948,7 @@ export function planDelete(state: WorkspaceState, path: string): Planned {
 
 /** Set as main: the program goes to the front of the list; the others keep their order. */
 export function planSetMain(state: WorkspaceState, path: string): Planned {
+  if (path in state.fonts) return refuse("A font file can't be the main.");
   if (!(path in state.files)) return refuse(`${path} isn't a file in the workspace.`);
   if (isData(path)) return refuse("A data file can't be the main.");
   if (!isProgram(path, state.files[path])) return refuse("A module can't be the main.");
@@ -916,7 +972,7 @@ export function entryPointsAfterEdit(
   text: string,
 ): { entryPoints: string[]; show?: string } | null {
   if (state.entryPoints[0] === path) return null;
-  if (isData(path)) return null;
+  if (isData(path) || isFontFile(path)) return null;
   const listed = state.entryPoints.includes(path);
   const library = !isProgram(path, text);
   if (library && listed) return { entryPoints: state.entryPoints.filter((p) => p !== path) };

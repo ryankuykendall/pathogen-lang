@@ -642,6 +642,7 @@ layer('hex').apply { circle(60, 100, 40) }`,
         .then(([, edits]) => {
           const state = {
             files: { 'main.pathogen': 'M 0 0', 'data/gears.json': '[]' },
+            fonts: {},
             folders: [],
             entryPoints: ['main.pathogen'],
           };

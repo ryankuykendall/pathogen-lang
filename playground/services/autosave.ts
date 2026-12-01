@@ -2,12 +2,12 @@
 // Cost-conscious: debounce + minimum interval + content hashing
 
 import { workspaceApi } from './api.js';
-import { isWorkspaceFile, MAIN_FILE, withOpenFileText, workspaceNow } from './workspace-files.js';
+import { isJustMainWorkspace, isWorkspaceFile, MAIN_FILE, withOpenFileText, workspaceNow } from './workspace-files.js';
 import { store } from '../state/store.js';
 import { utf8Length } from '../utils/format-bytes.js';
 import { saveRefusal } from './save-limits.js';
 
-import type { WorkspaceTexts } from './workspace-files.js';
+import type { FontEntry, WorkspaceTexts } from './workspace-files.js';
 
 // Autosave configuration
 const DEBOUNCE_MS = 5000; // 5 seconds after last change
@@ -92,12 +92,17 @@ async function workspaceHash(workspace: WorkspaceTexts): Promise<{ hash: string;
   }
   const files: Record<string, { sha256: string; size: number }> = {};
   for (const [path, text] of workspace.texts) files[path] = await lib.workspaceFileEntry(text);
+  // Font files by the entry the server holds: the same hash rule over every file.
+  for (const [path, font] of workspace.fonts) files[path] = { sha256: font.sha256, size: font.size };
   const hash = await lib.workspaceContentHash({
     files,
     folders: workspace.folders,
     entryPoints: workspace.entryPoints,
   });
-  return { hash, shas: new Map(Object.entries(files).map(([path, entry]) => [path, entry.sha256])) };
+  return {
+    hash,
+    shas: new Map([...workspace.texts.keys()].map((path) => [path, files[path].sha256])),
+  };
 }
 
 /**
@@ -116,21 +121,22 @@ function publishingFrom(result: Record<string, unknown>): {
 }
 
 /** A workspace that is just main.pathogen, as every workspace was before phase 2: it saves as `code`. */
-function isJustMain(workspace: WorkspaceTexts): boolean {
-  return (
-    workspace.texts.size === 1 &&
-    workspace.texts.has(MAIN_FILE) &&
-    workspace.folders.length === 0 &&
-    workspace.entryPoints.length === 1 &&
-    workspace.entryPoints[0] === MAIN_FILE
-  );
-}
+const isJustMain = (workspace: WorkspaceTexts): boolean => isJustMainWorkspace(workspace);
 
 /** A workspace's files and shape: what filesBody reads (a WorkspaceTexts, or what a snapshot kept). */
 export interface FilesOf {
   texts: ReadonlyMap<string, string>;
+  /** Font files: always by hash. */
+  fonts: ReadonlyMap<string, FontEntry>;
   folders: readonly string[];
   entryPoints: readonly string[];
+}
+
+/** A body's entries for the font files: by hash, always (the API never takes a font as text). */
+function fontsByHash(workspace: FilesOf): Record<string, { sha256: string }> {
+  const out: Record<string, { sha256: string }> = {};
+  for (const [path, font] of workspace.fonts) out[path] = { sha256: font.sha256 };
+  return out;
 }
 
 /** A save's or a snapshot's `files` body (website/api/workspace-store.ts FilesBody). */
@@ -473,7 +479,11 @@ class AutosaveManager {
         saved !== undefined && (shas.has(path) ? shas.get(path) === saved : this._savedTexts.get(path) === text);
       files[path] = unchanged ? { sha256: saved } : { text };
     }
-    return { files, folders: [...workspace.folders], entryPoints: [...workspace.entryPoints] };
+    return {
+      files: { ...files, ...fontsByHash(workspace) },
+      folders: [...workspace.folders],
+      entryPoints: [...workspace.entryPoints],
+    };
   }
 
   /**
@@ -562,9 +572,14 @@ class AutosaveManager {
    */
   filesBody(workspace: FilesOf, workspaceId: string | null): FilesBodyOut {
     if (this.holds(workspaceId)) return this._filesBody(workspace);
-    const files: Record<string, { text: string }> = {};
+    const files: Record<string, { text: string } | { sha256: string }> = {};
     for (const [path, text] of workspace.texts) files[path] = { text };
-    return { files, folders: [...workspace.folders], entryPoints: [...workspace.entryPoints] };
+    // A font file has no text to send: it goes by hash, which the workspace's own files hold.
+    return {
+      files: { ...files, ...fontsByHash(workspace) },
+      folders: [...workspace.folders],
+      entryPoints: [...workspace.entryPoints],
+    };
   }
 
   /** The server now holds exactly `workspace`: its texts, hashes (when known) and shape. */

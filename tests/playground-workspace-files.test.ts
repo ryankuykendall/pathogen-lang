@@ -49,6 +49,7 @@ describe('the store from a load', () => {
     });
     expect(fromFiles).toEqual({
       workspaceFiles: { 'main.pathogen': MAIN, 'parts/gears.pathogen': GEARS },
+      workspaceFonts: {},
       workspaceFolders: ['examples'],
       workspaceEntryPoints: ['main.pathogen'],
       openFile: 'main.pathogen',
@@ -61,6 +62,7 @@ describe('the store from a load', () => {
   it('a workspace with no files opens no file: never a main.pathogen it doesn’t hold (step 4d)', () => {
     expect(workspaceFromAnswer({ files: {}, folders: ['parts'], entryPoints: [] })).toEqual({
       workspaceFiles: {},
+      workspaceFonts: {},
       workspaceFolders: ['parts'],
       workspaceEntryPoints: [],
       openFile: null,
@@ -70,6 +72,7 @@ describe('the store from a load', () => {
   it("reads a server's answer from before phase 2 (one `code`) as just main.pathogen", () => {
     expect(workspaceFromAnswer({ code: 'M 1 1' })).toEqual({
       workspaceFiles: { 'main.pathogen': 'M 1 1' },
+      workspaceFonts: {},
       workspaceFolders: [],
       workspaceEntryPoints: ['main.pathogen'],
       openFile: 'main.pathogen',
@@ -79,6 +82,7 @@ describe('the store from a load', () => {
   it("overlays the editor's text on the open file, and shows the chosen program or else the main", () => {
     const workspace = workspaceTexts({
       workspaceFiles: { 'main.pathogen': 'old', 'b.pathogen': 'B' },
+      workspaceFonts: {},
       workspaceFolders: [],
       workspaceEntryPoints: ['main.pathogen', 'b.pathogen'],
       openFile: 'main.pathogen',
@@ -90,6 +94,7 @@ describe('the store from a load', () => {
     // With no workspace loaded (a scratch link), the code is its one program.
     const scratch = workspaceTexts({
       workspaceFiles: {},
+      workspaceFonts: {},
       workspaceFolders: [],
       workspaceEntryPoints: [],
       openFile: 'main.pathogen',
@@ -156,6 +161,7 @@ describe("the compile's imports", () => {
 describe("the language services' graph", () => {
   const base = {
     workspaceFiles: { 'main.pathogen': MAIN, 'parts/gears.pathogen': GEARS },
+    workspaceFonts: {},
     workspaceFolders: [],
     workspaceEntryPoints: ['main.pathogen'],
     openFile: 'main.pathogen',
@@ -526,6 +532,7 @@ describe('a data file is never the program shown or the file opened first (phase
   it('with no main, the preview takes a .pathogen file, even with the data file open', () => {
     const workspace = workspaceTexts({
       workspaceFiles: texts,
+      workspaceFonts: {},
       workspaceFolders: [],
       workspaceEntryPoints: [],
       openFile: 'data/dots.json',

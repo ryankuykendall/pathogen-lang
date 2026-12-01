@@ -259,6 +259,7 @@ class LandingView extends HTMLElement {
             const precheck = await precheckWorkspace(
               {
                 texts: new Map(Object.entries(files.workspaceFiles)),
+                fonts: new Map(Object.entries(files.workspaceFonts)),
                 folders: files.workspaceFolders,
                 entryPoints: files.workspaceEntryPoints,
                 openFile: files.openFile,

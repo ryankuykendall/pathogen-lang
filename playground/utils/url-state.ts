@@ -8,6 +8,7 @@ import { getCurrentRoute, navigateTo, routeUrl } from './router.js';
 function shownCode(state: Record<string, unknown>): string {
   const workspace = workspaceTexts({
     workspaceFiles: (state.workspaceFiles as Record<string, string> | undefined) ?? {},
+    workspaceFonts: (state.workspaceFonts as Record<string, { sha256: string; size: number }> | undefined) ?? {},
     workspaceFolders: (state.workspaceFolders as string[] | undefined) ?? [],
     workspaceEntryPoints: (state.workspaceEntryPoints as string[] | undefined) ?? [],
     openFile: (state.openFile as string | undefined) ?? 'main.pathogen',

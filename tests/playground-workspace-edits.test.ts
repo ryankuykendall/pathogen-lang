@@ -61,6 +61,7 @@ const gearsWorkspace = (): WorkspaceState => ({
     'parts/kit.pathogen': KIT,
     'parts/labels.pathogen': LABELS,
   },
+  fonts: {},
   folders: [],
   entryPoints: ['main.pathogen', 'demos/gears.pathogen', 'try-sizes.pathogen'],
 });
@@ -140,7 +141,7 @@ describe('New program, New module', () => {
   it('refuses a 21st file', () => {
     const files: Record<string, string> = {};
     for (let i = 0; i < 20; i++) files[`f${i}.pathogen`] = 'module;\n';
-    const state: WorkspaceState = { files, folders: [], entryPoints: [] };
+    const state: WorkspaceState = { files, fonts: {}, folders: [], entryPoints: [] };
     expect(refusal(planNewFile(state, '', 'one-more', 'library'))).toBe(
       'A workspace can hold at most 20 files, and this one has 20.',
     );
@@ -153,7 +154,7 @@ describe('New program, New module', () => {
   });
 
   it('in a workspace with no programs, the new program is the main and the preview shows it', () => {
-    const state: WorkspaceState = { files: { 'parts/gears.pathogen': GEARS }, folders: [], entryPoints: [] };
+    const state: WorkspaceState = { files: { 'parts/gears.pathogen': GEARS }, fonts: {}, folders: [], entryPoints: [] };
     const { after, change } = made(state, planNewFile(state, '', 'poster', 'program'));
     expect(after.entryPoints).toEqual(['poster.pathogen']);
     expect(change.show).toBe('poster.pathogen');
@@ -330,7 +331,7 @@ describe('what a rename or a move says it will do', () => {
     expect(moveHint(change(planMove(withSpare, 'demos', 'spare')), 'demos', 'spare', true)).toBe(
       'Moving it to spare/ updates the imports in spare/demos/gears.pathogen.',
     );
-    const lone = { files: { 'a.pathogen': 'M 0 0;\n' }, folders: ['b'], entryPoints: ['a.pathogen'] };
+    const lone = { files: { 'a.pathogen': 'M 0 0;\n' }, fonts: {}, folders: ['b'], entryPoints: ['a.pathogen'] };
     expect(moveHint(change(planMove(lone, 'a.pathogen', 'b')), 'a.pathogen', 'b', false)).toBe(
       'Moving it to b/ changes no imports.',
     );
@@ -347,6 +348,7 @@ describe('what a rename or a move says it will do', () => {
     );
     const lone = {
       files: { 'a.pathogen': 'M 0 0;\n', 'b/c.pathogen': 'M 0 0;\n' },
+      fonts: {},
       folders: ['b'],
       entryPoints: ['a.pathogen'],
     };
@@ -446,6 +448,7 @@ describe('Delete…', () => {
   it('deleting the last program leaves no main, and pathogen.json is {}', () => {
     const state: WorkspaceState = {
       files: { 'try-sizes.pathogen': TRY, 'parts/kit.pathogen': KIT },
+      fonts: {},
       folders: [],
       entryPoints: ['try-sizes.pathogen'],
     };
@@ -497,7 +500,7 @@ describe('Set as main, and module; in the program list', () => {
   });
 
   it('a library losing module; in a workspace with no programs becomes the main and is shown', () => {
-    const state: WorkspaceState = { files: { 'parts/kit.pathogen': KIT }, folders: [], entryPoints: [] };
+    const state: WorkspaceState = { files: { 'parts/kit.pathogen': KIT }, fonts: {}, folders: [], entryPoints: [] };
     expect(entryPointsAfterEdit(state, 'parts/kit.pathogen', 'circle(0, 0, 4);\n')).toEqual({
       entryPoints: ['parts/kit.pathogen'],
       show: 'parts/kit.pathogen',
@@ -521,6 +524,7 @@ describe('imports the edits keep track of', () => {
   ].join('\n');
   const spellingsWorkspace = (): WorkspaceState => ({
     files: { ...gearsWorkspace().files, 'demos/spellings.pathogen': SPELLINGS },
+    fonts: {},
     folders: [],
     entryPoints: [...gearsWorkspace().entryPoints, 'demos/spellings.pathogen'],
   });
@@ -599,7 +603,7 @@ describe('more folders, names and limits', () => {
   });
 
   it('deleting a file deep in folders keeps every folder it was in', () => {
-    const state: WorkspaceState = { files: { 'a/b/c.pathogen': 'module;\n' }, folders: [], entryPoints: [] };
+    const state: WorkspaceState = { files: { 'a/b/c.pathogen': 'module;\n' }, fonts: {}, folders: [], entryPoints: [] };
     const { after } = made(state, planDelete(state, 'a/b/c.pathogen'));
     expect(after.folders).toEqual(['a/b']);
   });
@@ -651,13 +655,13 @@ describe('more folders, names and limits', () => {
   });
 
   it("a copy of a program in a workspace with no programs is shown; a 21st file isn't made", () => {
-    const state: WorkspaceState = { files: { 'poster.pathogen': 'module;\n' }, folders: [], entryPoints: [] };
+    const state: WorkspaceState = { files: { 'poster.pathogen': 'module;\n' }, fonts: {}, folders: [], entryPoints: [] };
     const turned = { ...state, files: { 'poster.pathogen': emptyBoilerplate } };
     const { change } = made(turned, planDuplicate(turned, 'poster.pathogen'));
     expect(change.show).toBe('poster-2.pathogen');
     const files: Record<string, string> = {};
     for (let i = 0; i < 20; i++) files[`f${i}.pathogen`] = 'module;\n';
-    expect(refusal(planDuplicate({ files, folders: [], entryPoints: [] }, 'f0.pathogen'))).toBe(
+    expect(refusal(planDuplicate({ files, fonts: {}, folders: [], entryPoints: [] }, 'f0.pathogen'))).toBe(
       'A workspace can hold at most 20 files, and this one has 20.',
     );
   });

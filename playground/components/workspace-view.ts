@@ -36,6 +36,7 @@ import { getUserId } from '../services/user-id.js';
 import { closeFile, lastTabStays, openFile, tabItems } from '../services/open-files.js';
 import {
   filesWithoutText,
+  isJustMainWorkspace,
   holdsWorkspace,
   isDataFile,
   isWorkspaceFile,
@@ -762,6 +763,7 @@ export class WorkspaceView extends HTMLElement {
       // So do its files: a scratch link or a new workspace is just its `code`
       // (services/workspace-files.ts), and a loaded workspace sets its own.
       workspaceFiles: {},
+      workspaceFonts: {},
       workspaceFolders: [],
       workspaceEntryPoints: [],
       openFile: MAIN_FILE,
@@ -901,9 +903,9 @@ export class WorkspaceView extends HTMLElement {
       // Update URL with slug if not already present
       this.updateUrlWithSlug(workspace.id, workspace.slug);
 
-      // A file this playground can't hold as text (none can exist yet, see
-      // filesWithoutText) would be left out of every save, so the workspace
-      // isn't saved at all, and says why.
+      // A file this playground can't hold (neither a text nor a font file by
+      // its hash, see filesWithoutText) would be left out of every save, so
+      // the workspace isn't saved at all, and says why.
       const withoutText = filesWithoutText(workspace);
       if (withoutText.length > 0) {
         this.showMessage(
@@ -914,19 +916,20 @@ export class WorkspaceView extends HTMLElement {
 
       // Initialize autosave if user owns this workspace
       if (workspace.userId === userId && withoutText.length === 0) {
-        // What the server holds: each file's hash and text, so a save sends
-        // unchanged files by hash, and whether it's just main.pathogen.
+        // What the server holds: each text's hash and text, so a save sends
+        // unchanged files by hash, and whether it's just main.pathogen (a
+        // font file makes it more). Font files always go by hash, from the
+        // workspace's own fonts.
         const shas: Record<string, string> = {};
         for (const [path, file] of Object.entries((workspace.files ?? {}) as Record<string, { sha256?: string }>)) {
-          if (typeof file.sha256 === 'string') shas[path] = file.sha256;
+          if (typeof file.sha256 === 'string' && path in files.workspaceFiles) shas[path] = file.sha256;
         }
-        const paths = Object.keys(files.workspaceFiles);
-        const justMain =
-          paths.length === 1 &&
-          paths[0] === MAIN_FILE &&
-          files.workspaceFolders.length === 0 &&
-          files.workspaceEntryPoints.length === 1 &&
-          files.workspaceEntryPoints[0] === MAIN_FILE;
+        const justMain = isJustMainWorkspace({
+          texts: new Map(Object.entries(files.workspaceFiles)),
+          fonts: new Map(Object.entries(files.workspaceFonts)),
+          folders: files.workspaceFolders,
+          entryPoints: files.workspaceEntryPoints,
+        });
         autosave.init(workspace.id, workspace.contentHash, workspace.rev ?? 0, {
           shas,
           texts: files.workspaceFiles,
@@ -1084,7 +1087,7 @@ export class WorkspaceView extends HTMLElement {
     // their event returns, whether the change was made (file-tree _dispatchMove), and
     // put the row's folding and the keyboard back if it wasn't.
     this._treeUnsubscribe = store.subscribe(
-      ['workspaceFiles', 'workspaceFolders', 'workspaceEntryPoints', 'openFile', 'filesOpen'],
+      ['workspaceFiles', 'workspaceFonts', 'workspaceFolders', 'workspaceEntryPoints', 'openFile', 'filesOpen'],
       () => {
         this._refreshTree();
         this._refreshZeroState();
@@ -2386,10 +2389,11 @@ export class WorkspaceView extends HTMLElement {
   /**
    * A hash of the workspace's content, for the thumbnail's "changed since"
    * check. A workspace that is just main.pathogen hashes its text as before,
-   * so the hashes thumbnails were stored with still match.
+   * so the hashes thumbnails were stored with still match. A font file counts
+   * by its hash: replacing one changes the drawing.
    */
   _contentHash(workspace: WorkspaceTexts): string {
-    if (workspace.texts.size === 1 && workspace.texts.has(MAIN_FILE)) {
+    if (workspace.texts.size === 1 && workspace.texts.has(MAIN_FILE) && workspace.fonts.size === 0) {
       return this._simpleHash(workspace.texts.get(MAIN_FILE) ?? '');
     }
     // Each file's hash is kept by its text, so a keystroke rehashes only the
@@ -2402,6 +2406,9 @@ export class WorkspaceView extends HTMLElement {
         this._fileHashes.set(path, kept);
       }
       parts.push(`${path}:${kept.hash}`);
+    }
+    for (const [path, font] of [...workspace.fonts].sort(([a], [b]) => (a < b ? -1 : 1))) {
+      parts.push(`${path}:font:${font.sha256}`);
     }
     return this._simpleHash(parts.join('\n'));
   }
@@ -2483,6 +2490,7 @@ export class WorkspaceView extends HTMLElement {
     // its drawing keeps (2e, step 3). A copy now, so nothing later reaches it.
     const drawnFiles: RenderedFiles = {
       texts: new Map(workspace.texts),
+      fonts: new Map(workspace.fonts),
       folders: [...workspace.folders],
       entryPoints: [...workspace.entryPoints],
       program: shown,

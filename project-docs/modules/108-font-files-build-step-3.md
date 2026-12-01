@@ -44,3 +44,25 @@ The server accepts a manifest that leaves a font out (that's a delete), so any p
 | 3b | Adding a font: the API client (`storeFont`, `fileBytes`), a font's bytes cache, the bytes path with `checkFontFile` for uploads and a project's import, `createWorkspace` naming fonts by hash. Still refused at the door (`canHold`) |
 | 3c | The carriers above |
 | 3d | The round trip on the dev stack, each copy compared by hash (as `verify/verify-3b-step8.ts`) |
+
+**Renumbered after 3a** (the `@font` rewriting needed a commit of its own: a "find it again" form like the imports', so an Undo lands after typing):
+
+| | What |
+|---|---|
+| 3a | The store, loads, autosave and the edits carry fonts (done, below) |
+| 3b | Rename and Move to… rewrite the `@font` paths and `font-family` names (trap 5), with the hint's wording from the docs ("Updates the @font lines and font-family names in 2 files") |
+| 3c | Adding a font (was 3b) |
+| 3d | The carriers (was 3c) |
+| 3e | The round trip on the dev stack (was 3d) |
+
+## Done
+
+| | Commit | What |
+|---|---|---|
+| 3a | (this commit) | `FontEntry`, `isFontFile`; `WorkspaceTexts.fonts` and `WorkspaceState.fonts` required, so the type check lists every place that builds one; store `workspaceFonts`; `RenderedFiles.fonts`. Loads: `withDeferredTexts` never reads a font (`readDeferredFiles`'s `leave`), `workspaceFromAnswer` puts fonts by hash and size, `filesWithoutText` counts only what's neither. `isJustMainWorkspace` (fonts make it more: trap 2), used by the load and autosave. Autosave: fonts by hash in every body (normal, teardown, a snapshot's); the hash counts them by their entries (trap 8). Save limits: font sizes toward 50 MB, 20 MB each, "a font file". Edits: add, remove and move carry a font (`FileContent`); counts, clashes and implied folders see fonts (trap 3's helper: `allPaths`, `holdsFile`); Duplicate copies a font's entry; Set as main refuses; the server-rules check gets the fonts' sizes. The store change lands with `workspaceFonts`. The thumbnail's "changed since" hash counts fonts. Tests: tests/playground-workspace-fonts.test.ts (24); fixtures given `fonts` in five test files |
+
+## Left for later steps (found in 3a)
+
+- **Step 4/5, the font view:** a font file's tab. `workspace-apply.ts` picks the tab that shows after a delete and reads `next.files[shownFile]` as its text; an open font has none. `open-file` of a font path (workspace-view ~1056) checks `texts`. The tree lists texts only, so a folder holding only fonts doesn't show until step 5's tree.
+- **3d, the carriers:** the snapshots page, the review screen and the admin thumbnails page call `readDeferredFiles` without `leave`, so they still read a font as text there. (Make public's read goes through `withDeferredTexts`, which leaves it.) Download and Copy Debug Info list texts only.
+- **3c:** `planUpload`'s entries are texts; a font's entry and its clash (fonts against fonts, any letter case) come with adding.

@@ -71,6 +71,7 @@ export function workspaceState(): WorkspaceState {
   const workspace = workspaceNow();
   return {
     files: Object.fromEntries(workspace.texts),
+    fonts: Object.fromEntries(workspace.fonts),
     folders: [...workspace.folders],
     entryPoints: [...workspace.entryPoints],
   };
@@ -139,12 +140,15 @@ export function applyToWorkspace(change: Change, editor?: ChangeEditor): ApplyRe
     throw err;
   }
   const { next, moves, rewrites, follow } = walked;
-  // Deleted: gone, and not moved somewhere.
-  const removed = Object.keys(before.files).filter((p) => !(follow(p) in next.files));
+  // Deleted: gone, and not moved somewhere. Font files too: their tabs close.
+  const removed = [...Object.keys(before.files), ...Object.keys(before.fonts)].filter(
+    (p) => !(follow(p) in next.files) && !(follow(p) in next.fonts),
+  );
   const gone = new Set(removed);
   const isGone = (p: string): boolean => gone.has(p);
   const updates: Record<string, unknown> = {
     workspaceFiles: next.files,
+    workspaceFonts: next.fonts,
     workspaceFolders: next.folders,
     workspaceEntryPoints: next.entryPoints,
   };
@@ -171,6 +175,7 @@ export function applyToWorkspace(change: Change, editor?: ChangeEditor): ApplyRe
     editor?.editFile(follow(rewrite.path, rewrite.at), rewrite.edits, rewrite.before, rewrite.after);
   }
   // Files replaced whole (a remove and an add of one path: an upload's Replace, or its Undo) start afresh.
+  // (A font file has no text in the editor: `next.files` holds texts only.)
   const removedSteps = new Set(change.steps.flatMap((step) => (step.kind === 'remove' ? [step.path] : [])));
   const replaced = change.steps.flatMap((step) =>
     step.kind === 'add' && removedSteps.has(step.path) && step.path in next.files ? [step.path] : [],

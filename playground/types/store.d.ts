@@ -29,6 +29,8 @@ export interface Preferences {
 export interface RenderedFiles {
   /** Path → text. pathogen.json is never among them. */
   texts: ReadonlyMap<string, string>;
+  /** Font files, by hash (note 108): a snapshot keeps them with the texts. */
+  fonts: ReadonlyMap<string, { sha256: string; size: number }>;
   folders: readonly string[];
   entryPoints: readonly string[];
   /** The path of the program that drew. */
@@ -87,6 +89,12 @@ export interface StoreState {
   // switch writes the outgoing file's text here, services/open-files.ts).
   // Read them together through services/workspace-files.ts `workspaceNow()`.
   workspaceFiles: Record<string, string>;
+  /**
+   * The workspace's font files by path, each by hash and size (font files,
+   * note 108): never text, so never in `workspaceFiles`. Every save and copy
+   * takes them with the texts (services/workspace-files.ts WorkspaceTexts.fonts).
+   */
+  workspaceFonts: Record<string, { sha256: string; size: number }>;
   workspaceFolders: string[];
   workspaceEntryPoints: string[];
   /**
