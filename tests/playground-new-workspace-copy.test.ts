@@ -137,6 +137,63 @@ describe('copies and forks (2e step 4)', () => {
     expect(navSpy).toHaveBeenCalledWith('/workspace/:slugId', { params: { slugId: 'gears-copy--f1' } });
   });
 
+  // Font files (note 108; docs "Snapshots, copies and publishing"; mockup v1 3b).
+  it('Open as new workspace leaves font files out, and says which once the copy opens', async () => {
+    const POSTER = '@font "./fonts/Raleway-Bold.ttf" 700;\nM 0 0\n';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({
+          name: 'Poster',
+          description: '',
+          files: {
+            'main.pathogen': { sha256: 'a', size: POSTER.length, text: POSTER },
+            'fonts/Raleway-Bold.ttf': { size: 138_748, withheld: true },
+            'fonts/Raleway-Regular.ttf': { size: 130_000, withheld: true },
+          },
+          folders: [],
+          entryPoints: ['main.pathogen'],
+        }),
+      })),
+    );
+    createSpy.mockResolvedValue({ id: 'f2', slug: 'poster-copy' });
+    const toasts: unknown[] = [];
+    const onToast = (e: Event): void => {
+      toasts.push((e as Event & { detail: unknown }).detail);
+    };
+    document.addEventListener('show-toast', onToast);
+    try {
+      const root = await mount({ fromHandle: 'ada', fromSlug: 'poster' });
+      await submit(root);
+      const body = createSpy.mock.calls[0][0] as Record<string, unknown>;
+      expect(body.files).toEqual({ 'main.pathogen': { text: POSTER } });
+      expect(body).not.toHaveProperty('fontsLeftOut');
+      expect(navSpy).toHaveBeenCalledWith('/workspace/:slugId', { params: { slugId: 'poster-copy--f2' } });
+      expect(toasts).toEqual([
+        {
+          type: 'success',
+          title: 'Opened as your own workspace',
+          message: 'Font files stay with their owner, so these weren’t copied:',
+          items: ['fonts/Raleway-Bold.ttf', 'fonts/Raleway-Regular.ttf'],
+        },
+      ]);
+    } finally {
+      document.removeEventListener('show-toast', onToast);
+    }
+  });
+
+  it('the copy’s message for one font file is the mockup’s', async () => {
+    const { fontsLeftOutToast } = await import('../playground/components/views/new-workspace-view.ts');
+    expect(fontsLeftOutToast(['fonts/Raleway-Bold.ttf'])).toEqual({
+      type: 'success',
+      title: 'Opened as your own workspace',
+      message: 'Font files stay with their owner, so this one wasn’t copied:',
+      items: ['fonts/Raleway-Bold.ttf'],
+    });
+    expect(fontsLeftOutToast([])).toBeNull();
+  });
+
   it('a fork link set after the form mounted (the view and the query together, as the router does) loads and stays', async () => {
     let release: () => void = () => undefined;
     vi.stubGlobal(

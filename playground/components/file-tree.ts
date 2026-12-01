@@ -236,11 +236,13 @@ function menuHtml(head: string | null, entries: MenuEntry[]): string {
 }
 
 // A data file is only ever renamed here (New data file… names it in its dialog), so its label never shows.
+// Nor does a font file's: it can only be added (docs/workspace-files.md "Font files").
 const FIELD_LABELS: Record<FieldKind, string> = {
   program: 'New program name',
   library: 'New module name',
   folder: 'New folder name',
   data: 'New data file name',
+  font: 'New font file name',
 };
 
 /** A file's name with its extension quiet: `kit` and `.pathogen`. */

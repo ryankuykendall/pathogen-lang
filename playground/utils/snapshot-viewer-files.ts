@@ -43,6 +43,25 @@ export function isDataPath(path: string, engine: SnapshotFilesEngine | null): bo
   }
 }
 
+/** Whether a file is a font file, by the engine's rule (note 108). */
+export function isFontPath(path: string, engine: SnapshotFilesEngine | null): boolean {
+  try {
+    return engine?.workspaceFileKind?.(path) === 'font';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * What a font file's place says on a public page's View source (note 103's
+ * approved wording, mockup v1 3a): its contents stay with the owner.
+ */
+export const FONT_KEPT_NOTE =
+  'Font files stay with the workspace’s owner: many fonts’ licenses allow using them, but not handing them out. Open as new workspace leaves this file out, and its programs stop at their @font line until you add your own copy at the same path.';
+
+/** What it says where it isn't kept back (your snapshots page, the review screen): there's no text to show. */
+export const FONT_NOTE = 'A font file: it has no text to show here.';
+
 /**
  * A file's kind as the viewer draws it: a data file by its extension, never
  * parsed as Pathogen (it can be 5 MB of JSON); else a module or a program, the
@@ -73,12 +92,17 @@ function projectFile(entryPoints: readonly string[], engine: SnapshotFilesEngine
 export function snapshotViewerFiles(files: SnapshotFiles, engine: SnapshotFilesEngine | null): SnapshotViewerFiles {
   // A file the server couldn't read (2e step 5d; note 59, requirement 9) keeps its
   // place and says so in the viewer; the others show as saved. Its kind can't be
-  // known, so it's drawn with the viewer's warning, not a kind's icon.
-  const pathogen: SourceFile[] = Object.entries(files.files).map(([path, file]) =>
-    typeof file.text === 'string'
-      ? { path, text: file.text, kind: sourceFileKind(path, file.text, engine) }
-      : { path, text: '', kind: 'program', unreadable: true },
-  );
+  // known, so it's drawn with the viewer's warning, not a kind's icon. A font file
+  // has no text (note 108): its name and size show, never "couldn't be read". A
+  // public page's comes `withheld`, kept back with its owner.
+  const pathogen: SourceFile[] = Object.entries(files.files).map(([path, file]): SourceFile => {
+    if (typeof file.text === 'string') return { path, text: file.text, kind: sourceFileKind(path, file.text, engine) };
+    if (file.withheld === true) return { path, text: '', kind: 'font', size: file.size, note: FONT_KEPT_NOTE };
+    if (file.unreadable !== true && isFontPath(path, engine)) {
+      return { path, text: '', kind: 'font', size: file.size, note: FONT_NOTE };
+    }
+    return { path, text: '', kind: 'program', unreadable: true };
+  });
   // A snapshot from before phase 2 may answer with its one text alone.
   if (pathogen.length === 0 && files.code !== undefined) {
     pathogen.push({ path: MAIN_FILE, text: files.code, kind: 'program' });

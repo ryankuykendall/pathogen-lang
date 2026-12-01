@@ -112,6 +112,33 @@ describe('the files shown', () => {
     const source = { ...SOURCE, files: { ...SOURCE.files, 'data/gears.json': { text: '[1]' } } };
     expect(arrivedFiles(source, engine, null).files.find((f) => f.path === 'data/gears.json')?.kind).toBe('data');
   });
+
+  it('a font file (note 108, mockup v1 3a): its "Aa" before, then its name and size with the note that it stays with its owner', () => {
+    const engine = { ...ENGINE, workspaceFileKind };
+    const served = { ...SERVED, names: [...SERVED.names, 'fonts/Raleway-Bold.ttf'] };
+    expect(
+      waitingFiles(served, MAIN, engine, 'loading').files.find((f) => f.path === 'fonts/Raleway-Bold.ttf'),
+    ).toEqual({
+      path: 'fonts/Raleway-Bold.ttf',
+      text: '',
+      kind: 'font',
+      pending: 'loading',
+    });
+    const source = {
+      ...SOURCE,
+      files: { ...SOURCE.files, 'fonts/Raleway-Bold.ttf': { size: 138_748, withheld: true } },
+    };
+    const viewer = arrivedFiles(source, engine, null);
+    expect(viewer.files.find((f) => f.path === 'fonts/Raleway-Bold.ttf')).toEqual({
+      path: 'fonts/Raleway-Bold.ttf',
+      text: '',
+      kind: 'font',
+      size: 138_748,
+      // Note 103's approved words.
+      note: 'Font files stay with the workspace’s owner: many fonts’ licenses allow using them, but not handing them out. Open as new workspace leaves this file out, and its programs stop at their @font line until you add your own copy at the same path.',
+    });
+    expect(viewer.open).toBe('main.pathogen');
+  });
 });
 
 describe('mountSourceFiles', () => {

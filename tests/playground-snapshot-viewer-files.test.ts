@@ -177,6 +177,23 @@ describe('the code panel’s files', () => {
     ]);
     expect(drawing).toEqual({ path: 'main.pathogen', text: MAIN });
   });
+
+  it('a font file (note 108): never read, never "couldn’t be read"; its name and size with a short note, and never the one opened', () => {
+    const answer = filesOf(SEVERAL);
+    answer.files['fonts/Raleway-Bold.ttf'] = { sha256: 'f'.repeat(64), size: 138_748, deferred: true };
+    // A font whose blob the server lost stays a file that couldn't be read.
+    answer.files['fonts/Lost.ttf'] = { sha256: 'l'.repeat(64), size: 9, unreadable: true };
+    const { viewer } = snapshotViewerFiles({ ...answer, program: null }, { ...ENGINE, workspaceFileKind });
+    expect(viewer.files.find((f) => f.path === 'fonts/Raleway-Bold.ttf')).toEqual({
+      path: 'fonts/Raleway-Bold.ttf',
+      text: '',
+      kind: 'font',
+      size: 138_748,
+      note: 'A font file: it has no text to show here.',
+    });
+    expect(viewer.files.find((f) => f.path === 'fonts/Lost.ttf')?.unreadable).toBe(true);
+    expect(viewer.open).toBe('main.pathogen');
+  });
 });
 
 describe('the page', () => {

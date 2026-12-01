@@ -314,6 +314,53 @@ describe('a file that couldn’t be read (2e step 5d; note 59, requirement 9)', 
   });
 });
 
+// Font files (note 108, 3e; mockup v1 3a): never text. Its row has the "Aa", and its place
+// shows its name and size over its note; nothing to copy.
+describe('a font file', () => {
+  const NOTE = 'A note about this font file.';
+  const WITH_FONT: SourceFile[] = [
+    ...SEVERAL.filter((f) => f.path !== 'pathogen.json'),
+    { path: 'fonts/Raleway-Bold.ttf', text: '', kind: 'font', size: 138_748, note: NOTE },
+    SEVERAL.find((f) => f.path === 'pathogen.json')!,
+  ];
+
+  it('is listed with the font icon, never as a file that couldn’t be read', () => {
+    const el = mount(WITH_FONT);
+    const row = $(el, '.row[data-path="fonts/Raleway-Bold.ttf"]')!;
+    expect([row.classList.contains('font'), row.classList.contains('unreadable'), row.title]).toEqual([
+      true,
+      false,
+      'fonts/Raleway-Bold.ttf',
+    ]);
+    // The "Aa" (file-icons.ts FILE_ICONS.font): its A's strokes.
+    expect(row.querySelector('.icon path')!.getAttribute('d')).toBe('M3 19 8.5 5 14 19M5 14h7');
+  });
+
+  it('shown, its name and size sit over its note where code would be, and its copy icon is off', async () => {
+    const { formatBytes } = await import('../playground/utils/format-bytes.js');
+    const el = mount(WITH_FONT);
+    $(el, '.row[data-path="fonts/Raleway-Bold.ttf"]')!.click();
+    const code = $(el, '.code')!;
+    expect([code.classList.contains('font'), code.classList.contains('lost')]).toEqual([true, false]);
+    expect(text($(el, '.fontinfo'))).toBe(`Raleway-Bold.ttf · ${formatBytes(138_748)} ${NOTE}`);
+    const copy = $(el, '.path .cp') as HTMLButtonElement;
+    expect([copy.disabled, copy.title]).toEqual([true, 'Nothing to copy: a font file has no text']);
+    // Back on a program, the code shows again.
+    $(el, '.row[data-path="main.pathogen"]')!.click();
+    expect([$(el, '.code')!.classList.contains('font'), text($(el, '.fontinfo'))]).toEqual([false, '']);
+  });
+
+  it('with no file asked for, a program opens first, never the font', () => {
+    const el = document.createElement('source-files') as SourceFiles;
+    el.files = [
+      { path: 'a.ttf', text: '', kind: 'font', size: 10 },
+      { path: 'b.pathogen', text: MAIN, kind: 'program' },
+    ];
+    document.body.appendChild(el);
+    expect(el.open).toBe('b.pathogen');
+  });
+});
+
 describe('texts still to come, or that didn’t (2e step 6; mockup v12 P2, P4)', () => {
   // The public page: the main's text came with the page; the others load when View source opens.
   const waiting = (pending: 'loading' | 'failed'): SourceFile[] =>

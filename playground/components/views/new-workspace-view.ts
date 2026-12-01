@@ -22,6 +22,7 @@ import { captureDrop, linesHeading } from '../../services/uploads.js';
 import { createWorkspace } from '../../services/workspace-create.js';
 import { readApprovalFiles } from '../../utils/deferred-files.js';
 import type { ImportPlan, ImportRefusal, PickRefusal, ProjectPick } from '../../services/project-import.js';
+import type { ToastDetail } from '../shared/app-toast.js';
 import { FILE_ICONS, fileIcon, MAIN_BADGE_TITLE } from '../../utils/file-icons.js';
 import { materialIcon } from '../../utils/material-icons.js';
 import { isTouch } from '../../utils/narrow.js';
@@ -60,30 +61,58 @@ interface SourceWorkspace {
 declare const __PATHOGEN_API_BASE__: string;
 
 /** An approved workspace's files, as Open as new workspace sends them: each as text. */
-interface ForkFiles {
+export interface ForkFiles {
   files: Record<string, { text: string }>;
   folders: string[];
   entryPoints: string[];
+  /**
+   * The font files left out (note 108; docs "Snapshots, copies and publishing"): a public
+   * page doesn't hand them out. The copy's message names them.
+   */
+  fontsLeftOut: string[];
 }
 
 /**
  * The files of a source.json answer (the Pages worker's /u/:handle/:slug/source.json,
- * the approved version), each reduced to its text; null when it doesn't carry them.
+ * the approved version), each reduced to its text, the font files (`withheld`, their
+ * size only) left out; null when it doesn't carry them.
  */
-function forkFilesOf(data: Record<string, unknown>): ForkFiles | null {
+export function forkFilesOf(data: Record<string, unknown>): ForkFiles | null {
   const { files, folders, entryPoints } = data;
   if (typeof files !== 'object' || files === null || Array.isArray(files)) return null;
   const allText = (list: unknown): list is string[] =>
     Array.isArray(list) && list.every((item) => typeof item === 'string');
   if (!allText(folders) || !allText(entryPoints)) return null;
   const texts: Record<string, { text: string }> = {};
+  const fontsLeftOut: string[] = [];
   for (const [path, file] of Object.entries(files as Record<string, unknown>)) {
-    const text = (file as { text?: unknown } | null)?.text;
-    if (typeof text !== 'string') return null;
-    texts[path] = { text };
+    const entry = file as { text?: unknown; withheld?: unknown } | null;
+    if (entry?.withheld === true) {
+      fontsLeftOut.push(path);
+      continue;
+    }
+    if (typeof entry?.text !== 'string') return null;
+    texts[path] = { text: entry.text };
   }
   if (Object.keys(texts).length === 0) return null;
-  return { files: texts, folders, entryPoints };
+  return { files: texts, folders, entryPoints, fontsLeftOut: fontsLeftOut.sort() };
+}
+
+/**
+ * The copy's message when it left font files out (mockup v1 3b; note 103, question 5):
+ * shown once the new workspace opens. Null when it left none out.
+ */
+export function fontsLeftOutToast(paths: readonly string[]): ToastDetail | null {
+  if (paths.length === 0) return null;
+  return {
+    type: 'success',
+    title: 'Opened as your own workspace',
+    message:
+      paths.length === 1
+        ? 'Font files stay with their owner, so this one wasn’t copied:'
+        : 'Font files stay with their owner, so these weren’t copied:',
+    items: [...paths],
+  };
 }
 
 interface ImportState {
@@ -588,6 +617,8 @@ class NewWorkspaceView extends HTMLElement {
       const name = this.formData.name.trim();
       const description = this.formData.description.trim();
       let workspace: { slug?: string; id: string };
+      // Open as new workspace's message, once the copy opens, when it left font files out.
+      let leftOutToast: ToastDetail | null = null;
       if (this._copyFromId) {
         // Copy Workspace and Duplicate, the owner's: the server copies every saved
         // file, the folders, the main and the canvas settings (2e step 4). Leaving
@@ -599,13 +630,15 @@ class NewWorkspaceView extends HTMLElement {
         // Open as new workspace: the approved files, each as text; past what a
         // create can send, the largest data files follow it (phase 3a).
         if (!this._forkFiles) throw new Error('The workspace to copy could not be loaded.');
+        const { fontsLeftOut, ...fork } = this._forkFiles;
         workspace = await createWorkspace({
           name,
           description,
-          ...this._forkFiles,
+          ...fork,
           isPublic: false,
           preferences: this._newPreferences(),
         });
+        leftOutToast = fontsLeftOutToast(fontsLeftOut);
       } else if (project?.kind === 'plan') {
         // A project folder or a .zip (2g): its files, empty folders and program list, as the page listed them.
         // Its font files (note 108) are stored after the create and named by hash.
@@ -648,6 +681,8 @@ class NewWorkspaceView extends HTMLElement {
       // Navigate to the new workspace (with slug--id format)
       const slugId = buildWorkspaceSlugId(workspace.slug ?? null, workspace.id);
       navigateTo('/workspace/:slugId', { params: { slugId } });
+      // The toast is the page's own (app-shell's), so it stays as the workspace opens.
+      if (leftOutToast) document.dispatchEvent(new CustomEvent('show-toast', { detail: leftOutToast }));
     } catch (err: unknown) {
       console.error('Failed to create workspace:', err);
       this.errors.submit = (err as Error).message || 'Failed to create workspace';

@@ -27,6 +27,8 @@ export const FILE_ICONS = {
   data: BRACES,
   /** A CSV or TSV file: a sheet, its header row across the top, three columns under it (phase 3b mockups v1, 1a; note 90). */
   table: icon('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 9v12M15 9v12"/>'),
+  /** A font file: "Aa" (font files, mockups v1; note 103). */
+  font: icon('<path d="M3 19 8.5 5 14 19M5 14h7"/><circle cx="18" cy="16.5" r="2.5"/><path d="M20.5 14v5"/>'),
   lock: icon('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
   /** A file that couldn't be read (2e step 5d; mockup project-docs/modules/mockups-2e-5d-unreadable-file/). */
   warning:

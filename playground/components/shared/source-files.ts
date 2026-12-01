@@ -34,6 +34,7 @@ import type { CsvEngine } from '../../utils/cm-csv-language.js';
 import { jsonLanguage, viewerLanguage } from '../../utils/cm-json-language.js';
 import { FILE_ICONS, fileIcon, MAIN_BADGE_TITLE } from '../../utils/file-icons.js';
 import { treeRows } from '../../utils/file-tree-rows.js';
+import { formatBytes } from '../../utils/format-bytes.js';
 import { PROJECT_FILE } from '../../utils/workspace-names.js';
 
 import type { CopyState } from '../../utils/copy-feedback.js';
@@ -47,8 +48,14 @@ export interface SourceFile {
    * A program or a module, as the tree draws them; pathogen.json is the project file;
    * `data`, a data file (phase 3a): the braces, and its JSON highlighted.
    * `file`: not known yet, its text still to come (a plain icon; 2e step 6).
+   * `font`, a font file (note 108): never text. Its place shows its name, its size and
+   * `note` (mockup v1 3a). Its text is ''.
    */
-  kind: 'program' | 'library' | 'project' | 'data' | 'file';
+  kind: 'program' | 'library' | 'project' | 'data' | 'file' | 'font';
+  /** A font file's size in bytes. */
+  size?: number;
+  /** What a font file's place says under its name and size: why there's no text, and what that means here. */
+  note?: string;
   /**
    * Its bytes couldn't be read (2e step 5d; note 59, requirement 9): it keeps its
    * place, with a warning, and says so where its code would be. Its text is ''.
@@ -135,8 +142,16 @@ export const SETTLE_MS = 150;
  */
 export function shownPathOf(files: readonly SourceFile[], open: string | null): string | null {
   if (open !== null && files.some((f) => f.path === open)) return open;
-  const readable = files.filter((f) => f.unreadable !== true && f.pending === undefined);
+  // A font file has no text to show: opened only when asked for, or when nothing else can be.
+  const readable = files.filter((f) => f.unreadable !== true && f.pending === undefined && f.kind !== 'font');
   return (readable.find((f) => f.kind === 'program') ?? readable[0] ?? files[0])?.path ?? null;
+}
+
+/** What a font file's place says where its code would be: its name and size, over its note. */
+export function fontInfoHtml(file: Pick<SourceFile, 'path' | 'size' | 'note'>): string {
+  const name = file.path.slice(file.path.lastIndexOf('/') + 1);
+  const size = file.size !== undefined ? ` · ${formatBytes(file.size)}` : '';
+  return `<strong>${esc(name)}${esc(size)}</strong> <span>${esc(file.note ?? '')}</span>`;
 }
 
 const esc = (s: string): string =>
@@ -157,9 +172,13 @@ function pathHtml(path: string): string {
     : `<span class="dir">${esc(path.slice(0, slash + 1))}</span>${esc(path.slice(slash + 1))}`;
 }
 
-/** A file's kind, held to the five the viewer draws (it lands in a class name and picks an icon). */
+/** A file's kind, held to the six the viewer draws (it lands in a class name and picks an icon). */
 const kindOf = (file: SourceFile | undefined): SourceFile['kind'] =>
-  file?.kind === 'library' || file?.kind === 'project' || file?.kind === 'data' || file?.kind === 'file'
+  file?.kind === 'library' ||
+  file?.kind === 'project' ||
+  file?.kind === 'data' ||
+  file?.kind === 'file' ||
+  file?.kind === 'font'
     ? file.kind
     : 'program';
 
@@ -275,6 +294,12 @@ const styles = `
   .unread strong { color: var(--text-primary, #1c1722); font-weight: 600; }
   .code.lost .unread { display: grid; }
   .code.lost .fallback, .code.lost .cm { display: none; }
+  /* A font file: its name and size over its note, in the same place (mockup v1 3a) */
+  .fontinfo { display: none; gap: 6px; align-content: start; padding: 18px 20px; font-family: var(--font-sans, system-ui, sans-serif);
+    font-size: 13px; line-height: 1.45; color: var(--text-secondary, #5a4f6a); }
+  .fontinfo strong { color: var(--text-primary, #1c1722); font-weight: 600; }
+  .code.font .fontinfo { display: grid; }
+  .code.font .fallback, .code.font .cm { display: none; }
 
   /* A text still to come, or one that didn't (2e step 6; mockup v12 P2, P4) */
   .spin { width: 10px; height: 10px; flex: none; border-radius: 50%; border: 1.5px solid var(--border-strong, rgba(0, 0, 0, 0.18));
@@ -539,7 +564,10 @@ export class SourceFiles extends HTMLElement {
   private _rows(): TreeRow[] {
     const treeFiles: TreeFile[] = this._files
       .filter((f) => f.kind !== 'project')
-      .map((f) => ({ path: f.path, kind: f.kind === 'library' || f.kind === 'data' ? f.kind : 'program' }));
+      .map((f) => ({
+        path: f.path,
+        kind: f.kind === 'library' || f.kind === 'data' || f.kind === 'font' ? f.kind : 'program',
+      }));
     for (const path of this._removedPaths()) treeFiles.push({ path, kind: 'program' });
     const rows = treeRows(treeFiles, this._folders, { collapsed: new Set(), main: this._main });
     return this._files.some((f) => f.path === PROJECT_FILE) ? rows : rows.filter((r) => r.type !== 'project');
@@ -639,16 +667,24 @@ export class SourceFiles extends HTMLElement {
     return pendingOf(this._fileAt(this._shownPath()));
   }
 
+  /** Whether the file shown is a font file (note 108): no text, its name and size instead. */
+  private _shownFont(): boolean {
+    return this._fileAt(this._shownPath())?.kind === 'font';
+  }
+
   private _copyHtml(): string {
     const path = this._shownPath();
-    // Nothing to copy from a file that couldn't be read, or whose text hasn't come: the icon is off and says why.
+    // Nothing to copy from a file that couldn't be read, whose text hasn't come, or that has none
+    // (a font file): the icon is off and says why.
     const pending = this._shownPending();
-    if (this._shownLost() || pending) {
+    if (this._shownLost() || pending || this._shownFont()) {
       const why = this._shownLost()
         ? "Nothing to copy: this file couldn't be read"
-        : pending === 'loading'
-          ? "Nothing to copy yet: this file's text is loading"
-          : "Nothing to copy: this file's text didn't load";
+        : this._shownFont()
+          ? 'Nothing to copy: a font file has no text'
+          : pending === 'loading'
+            ? "Nothing to copy yet: this file's text is loading"
+            : "Nothing to copy: this file's text didn't load";
       return `<button class="cp" type="button" disabled aria-label="${esc(why)}" title="${esc(why)}">${copyIconFor('')}</button>`;
     }
     const what = this._copyLabel ?? path ?? '';
@@ -657,10 +693,17 @@ export class SourceFiles extends HTMLElement {
     return `<button class="cp ${this._copied}" type="button" aria-label="${esc(label)}" title="${esc(label)}">${copyIconFor(this._copied)}</button>${copyTipHtml(this._copied, named)}`;
   }
 
-  /** The code box's state classes: a file that couldn't be read, or whose text hasn't come. */
+  /** The code box's state classes: a file that couldn't be read, whose text hasn't come, or a font file. */
   private _codeClass(): string {
     const pending = this._shownPending();
-    return `${this._shownLost() ? ' lost' : ''}${pending === 'loading' ? ' waiting' : pending === 'failed' ? ' failed' : ''}`;
+    const font = this._shownFont() && !this._shownLost() ? ' font' : '';
+    return `${this._shownLost() ? ' lost' : ''}${pending === 'loading' ? ' waiting' : pending === 'failed' ? ' failed' : ''}${font}`;
+  }
+
+  /** The shown font file's place: its name and size over its note (none when no font is shown). */
+  private _fontHtml(): string {
+    const file = this._fileAt(this._shownPath());
+    return file?.kind === 'font' ? fontInfoHtml(file) : '';
   }
 
   /** "Loading parts/gears.pathogen…": the shown file's name, for the code box's message. */
@@ -669,7 +712,7 @@ export class SourceFiles extends HTMLElement {
   }
 
   private _codeHtml(): string {
-    return `<div class="code${this._codeClass()}"><pre class="fallback"><code>${esc(this.shownText)}</code></pre><div class="cm"></div><div class="unread"><strong>${esc(UNREADABLE_TITLE)}</strong> <span>${esc(UNREADABLE_DETAIL)}</span></div><div class="waitmsg loading">${this._waitHtml()}</div><div class="waitmsg failed"><div><b>${esc(FAILED_TITLE)}</b><br>${esc(FAILED_DETAIL)}<br><button class="retry" type="button">Try again</button></div></div></div>`;
+    return `<div class="code${this._codeClass()}"><pre class="fallback"><code>${esc(this.shownText)}</code></pre><div class="cm"></div><div class="unread"><strong>${esc(UNREADABLE_TITLE)}</strong> <span>${esc(UNREADABLE_DETAIL)}</span></div><div class="fontinfo">${this._fontHtml()}</div><div class="waitmsg loading">${this._waitHtml()}</div><div class="waitmsg failed"><div><b>${esc(FAILED_TITLE)}</b><br>${esc(FAILED_DETAIL)}<br><button class="retry" type="button">Try again</button></div></div></div>`;
   }
 
   private _headerHtml(): string {
@@ -783,6 +826,8 @@ export class SourceFiles extends HTMLElement {
     if (code) code.className = `code${this._codeClass()}${code.classList.contains('loaded') ? ' loaded' : ''}`;
     const wait = root.querySelector('.waitmsg.loading');
     if (wait) wait.innerHTML = this._waitHtml();
+    const font = root.querySelector('.fontinfo');
+    if (font) font.innerHTML = this._fontHtml();
     this._wireHeader();
     this._showInEditor();
   }

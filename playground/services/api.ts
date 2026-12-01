@@ -336,13 +336,22 @@ export interface SnapshotFiles {
   /**
    * Each file with its text, or marked `unreadable` when its bytes couldn't be read
    * (2e step 5d), or `deferred`: a data file past the 2 MB of data an answer carries,
-   * read by its hash (phase 3a; utils/deferred-files.ts).
+   * read by its hash (phase 3a; utils/deferred-files.ts), and every font file (note
+   * 108). On a public page's source, a font file is `withheld`: its size only.
    */
   files: Record<
     string,
-    | { sha256: string; size: number; text: string; unreadable?: undefined; deferred?: undefined }
-    | { sha256: string; size: number; text?: undefined; unreadable: true; deferred?: undefined }
-    | { sha256: string; size: number; text?: undefined; unreadable?: undefined; deferred: true }
+    | { sha256: string; size: number; text: string; unreadable?: undefined; deferred?: undefined; withheld?: undefined }
+    | { sha256: string; size: number; text?: undefined; unreadable: true; deferred?: undefined; withheld?: undefined }
+    | { sha256: string; size: number; text?: undefined; unreadable?: undefined; deferred: true; withheld?: undefined }
+    | {
+        sha256?: undefined;
+        size: number;
+        text?: undefined;
+        unreadable?: undefined;
+        deferred?: undefined;
+        withheld: true;
+      }
   >;
   folders: string[];
   entryPoints: string[];

@@ -286,6 +286,18 @@ const SETS: MockupSet[] = [
   </section>`,
   },
   {
+    dir: 'verify/fonts/step3e',
+    stamp: '2026-12-01-07:15:00',
+    slug: 'font-files-3e-built-vs-mockups',
+    title: 'Font files 3e: View source and the copy, as built, beside their mockups',
+    lede: 'Font files, build step 3e (note 108). Screenshots from <code>shoot-3e.ts</code> on the dev stack, with nothing drawn by hand: the real <code>&lt;source-files&gt;</code> on the storybook page, given what the served mappings make of a source answer, and the real toast, made by the served <code>fontsLeftOutToast</code>. Each beside the mockup it was checked against (v1, <code>mockups-fonts-v1/</code>). The size reads 139 KB where the mockup said 135 KB: the mockup’s script divided by 1,024; the build uses the app’s own size format, as Copy Debug Info and the upload messages do.',
+    figures: [
+      { base: '3a-view-source-font', caption: '3a · View source on a public page: a font kept back', note: 'The font’s row with its “Aa”; where its contents would be, its name and size over note 103’s approved words. The copy icon is off (“Nothing to copy: a font file has no text”). A program opens first; the font shows when chosen.', mockup: { dir: 'mockups-fonts-v1', base: '3a-view-source-font' } },
+      { base: 'owner-font', caption: 'Your snapshots page and the review screen: a font that isn’t kept back', note: 'No mockup drew it. The same place, with a new line for your approval: “A font file: it has no text to show here.” The owner and the reviewer can read the font by its hash, so View source’s note about the owner doesn’t apply.' },
+      { base: '3b-copy-without-fonts', caption: '3b · Open as new workspace: the copy, without its font', note: 'The real toast, as mocked. Its plural for your approval: “Font files stay with their owner, so these weren’t copied:”. Until step 4 the copy shows today’s notice (the playground can’t load font files yet) and draws in a fallback face; with step 4 it stops at its <code>@font</code> line, as the mockup shows.', mockup: { dir: 'mockups-fonts-v1', base: '3b-copy-without-fonts' } },
+    ],
+  },
+  {
     dir: 'mockups-fonts-v2',
     stamp: '2026-11-30-15:30:00',
     slug: 'font-files-mockups-v2-pickers',
