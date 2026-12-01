@@ -86,7 +86,9 @@ export function graphKey(workspace: WorkspaceTexts, planImports: (source: string
     .filter(([path]) => path !== workspace.openFile)
     .sort(([a], [b]) => (a < b ? -1 : 1))
     .map(([path, text]) => [path, versionOf(path, text)]);
-  return JSON.stringify([workspace.openFile, planImports(open), others, workspace.folders]);
+  // The font files too: completion inside `@font "…"` lists them (note 110).
+  const fonts = [...workspace.fonts.keys()].sort();
+  return JSON.stringify([workspace.openFile, planImports(open), others, workspace.folders, fonts]);
 }
 
 /** The graph from `entry`, a file of the workspace (the open file, or a program shown). */
@@ -95,11 +97,14 @@ async function build(workspace: WorkspaceTexts, entry: string, l: Lib, label: st
   const source = workspace.texts.get(entry) ?? '';
   const { graph, errors, unread } = await l.resolveModules(source, { host, entry: `/${entry}` });
   // Modules and data files: the engine offers data files to a name alone
-  // (`import gears from "…"`) and modules to braces and `* as`.
-  const projectFiles = [...workspace.texts]
-    .filter(([path, text]) => path !== entry && (isDataFile(path) || l.isModuleSource(text)))
-    .map(([path]) => `/${path}`)
-    .sort();
+  // (`import gears from "…"`) and modules to braces and `* as`; and font files
+  // inside `@font "…"` (note 110).
+  const projectFiles = [
+    ...[...workspace.texts]
+      .filter(([path, text]) => path !== entry && (isDataFile(path) || l.isModuleSource(text)))
+      .map(([path]) => `/${path}`),
+    ...[...workspace.fonts.keys()].map((path) => `/${path}`),
+  ].sort();
   return { modules: graph, loadErrors: errors, unread: unread ?? [], projectFiles };
 }
 
@@ -135,11 +140,11 @@ export async function refreshOpenFileModules(
 ): Promise<OpenFileModules | null> {
   const l = lib();
   if (!l) return null;
-  // pathogen.json and a data file in the editor have no imports, and with no
-  // file open there's no file to ask about: keep the last graph rather than
-  // build one (a data file is never read as Pathogen).
+  // pathogen.json, a data file or a font file in the editor have no imports,
+  // and with no file open there's no file to ask about: keep the last graph
+  // rather than build one (neither is ever read as Pathogen).
   const open = workspace.openFile;
-  if (!isWorkspaceFile(open) || isDataFile(open)) return current?.value ?? null;
+  if (!isWorkspaceFile(open) || isDataFile(open) || workspace.fonts.has(open)) return current?.value ?? null;
   const key = graphKey(workspace, l.planImports);
   if (current?.key === key) return current.value;
   if (building?.key === key) return building.done;

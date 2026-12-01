@@ -17,7 +17,7 @@
 //   3. Reference the wire-up from PLAYGROUND_WIRINGS so the parity test sees it.
 //   4. Include the returned extensions in buildLanguageExtensions()'s result.
 
-import { importPathBeforeCursor, makeSharedCompletionSource } from './cm-completion-bridge.js';
+import { makeSharedCompletionSource, pathBeforeCursor } from './cm-completion-bridge.js';
 import { otherFileDefinition } from './definition-target.js';
 import { hoverTooltipExtension } from './cm-hover-tooltip.js';
 import { errorHighlightExtension } from './cm-error-highlight.js';
@@ -133,10 +133,11 @@ function wireCompletionTriggers(cm: CmModulesForLanguageServices): unknown {
       return;
     }
     // Opening an import's quotes, or a `/` in its path, lists the
-    // workspace's libraries (the bridge's importPathBeforeCursor).
+    // workspace's libraries; an `@font` line's, its font files (the bridge's
+    // pathBeforeCursor).
     if (IMPORT_PATH_TRIGGER_CHARS.has(charBefore)) {
       const line = update.state.doc.lineAt(head);
-      if (importPathBeforeCursor(update.state.doc.sliceString(line.from, head)) !== null) {
+      if (pathBeforeCursor(update.state.doc.sliceString(line.from, head)) !== null) {
         cm.autocomplete.startCompletion(update.view);
       }
     }

@@ -517,6 +517,82 @@ describe('import-path completion (the editor bridge)', () => {
     });
   });
 
+  describe('with font files (font files, step 5d; mockup v1 1b)', () => {
+    const FONT_MAIN = '@font "./fonts/Raleway-Bold.ttf" 700;\nM 0 0\n';
+
+    beforeEach(async () => {
+      store.update({
+        workspaceFiles: { 'main.pathogen': FONT_MAIN, 'parts/gears.pathogen': GEARS },
+        workspaceFonts: {
+          'fonts/Raleway-Bold.ttf': { sha256: 'a'.repeat(64), size: 138_748 },
+          'fonts/Inconsolata-Regular.ttf': { sha256: 'b'.repeat(64), size: 97_864 },
+        },
+        openFile: 'main.pathogen',
+        code: FONT_MAIN,
+      });
+      await refreshOpenFileModules();
+    });
+
+    it('inside an @font line’s quotes: the font files, each with its size, the typed path replaced', async () => {
+      const { sharedCompletionSource } = await import('../playground/utils/cm-completion-bridge.js');
+      const source = '@font "./fo';
+      const result = sharedCompletionSource(contextFor(source))!;
+      expect(result.from).toBe(source.indexOf('./fo'));
+      const byLabel = (a: string[], b: string[]): number => a[0].localeCompare(b[0]);
+      expect(result.options.map((o) => [o.label, String(o.detail)]).sort(byLabel)).toEqual([
+        ['./fonts/Inconsolata-Regular.ttf', 'font file · 98 KB'],
+        ['./fonts/Raleway-Bold.ttf', 'font file · 139 KB'],
+      ]);
+      // Right after the opening quote too; never a module or a data file there.
+      const labels = sharedCompletionSource(contextFor('@font "'))!.options.map((o) => o.label);
+      expect(labels.sort((a, b) => a.localeCompare(b))).toEqual([
+        './fonts/Inconsolata-Regular.ttf',
+        './fonts/Raleway-Bold.ttf',
+      ]);
+    });
+
+    it('a font added since the graph was built is offered: the graph’s key holds the fonts', async () => {
+      const { sharedCompletionSource } = await import('../playground/utils/cm-completion-bridge.js');
+      store.update({
+        workspaceFonts: {
+          ...(store.get('workspaceFonts') as object),
+          'fonts/Baumans-Regular.ttf': { sha256: 'c'.repeat(64), size: 46_000 },
+        },
+      });
+      await refreshOpenFileModules();
+      expect(sharedCompletionSource(contextFor('@font "./'))!.options.map((o) => o.label)).toContain(
+        './fonts/Baumans-Regular.ttf',
+      );
+    });
+
+    it('from a file in a folder, its path from there, and its size still found', async () => {
+      const { sharedCompletionSource } = await import('../playground/utils/cm-completion-bridge.js');
+      const kit = 'module;\n';
+      store.update({
+        workspaceFiles: { ...(store.get('workspaceFiles') as object), 'parts/kit.pathogen': kit },
+        openFile: 'parts/kit.pathogen',
+        code: kit,
+      });
+      await refreshOpenFileModules();
+      const result = sharedCompletionSource(contextFor(`${kit}@font "../`))!;
+      expect(result.options.map((o) => [o.label, String(o.detail)]).sort((a, b) => a[0].localeCompare(b[0]))).toEqual([
+        ['../fonts/Inconsolata-Regular.ttf', 'font file · 98 KB'],
+        ['../fonts/Raleway-Bold.ttf', 'font file · 139 KB'],
+      ]);
+    });
+
+    it('a family name typed there gets nothing (it isn’t a path); after the closing quote, no paths', async () => {
+      const { sharedCompletionSource } = await import('../playground/utils/cm-completion-bridge.js');
+      expect(sharedCompletionSource(contextFor('@font "Ral'))).toBeNull();
+      const { fontPathBeforeCursor, workspacePathOf } = await import('../playground/utils/cm-completion-bridge.js');
+      expect(fontPathBeforeCursor('@font "./fonts/')).toBe('./fonts/');
+      expect(fontPathBeforeCursor('@font "./fonts/Raleway-Bold.ttf" 700;')).toBeNull();
+      expect(workspacePathOf('parts/kit.pathogen', '../fonts/a.ttf')).toBe('fonts/a.ttf');
+      expect(workspacePathOf('parts/kit.pathogen', '/fonts/a.ttf')).toBe('fonts/a.ttf');
+      expect(workspacePathOf('main.pathogen', './fonts/a.ttf')).toBe('fonts/a.ttf');
+    });
+  });
+
   it('knows when the cursor is inside an import path, and only then', async () => {
     const { importPathBeforeCursor } = await import('../playground/utils/cm-completion-bridge.js');
     expect(importPathBeforeCursor('import { gear } from "./parts/')).toBe('./parts/');

@@ -857,8 +857,9 @@ export function svgPathCompletions(context: CompletionContext): CompletionResult
   }
 
   // Inside an import's path (`from "./pa`) the shared engine completes the
-  // workspace's libraries; keywords there would only bury them.
-  if (context.matchBefore(/\bfrom\s*["'][^"'\n]*$/)) {
+  // workspace's libraries, and inside an `@font` line's quotes its font files
+  // (or nothing, for a family name); keywords there would only bury them.
+  if (context.matchBefore(/\bfrom\s*["'][^"'\n]*$/) || context.matchBefore(/@font\s*["'][^"'\n]*$/)) {
     return null;
   }
 

@@ -5,6 +5,8 @@
 // with the shared completion engine that's also used by the VS Code extension.
 
 import { languageServiceOptions } from '../services/workspace-modules.js';
+import { store } from '../state/store.js';
+import { formatBytes } from './format-bytes.js';
 
 /** CodeMirror CompletionContext — the object passed to completion source functions. */
 interface CompletionContext {
@@ -131,6 +133,45 @@ export function importPathBeforeCursor(lineBefore: string): string | null {
   return match ? match[1] : null;
 }
 
+/**
+ * The path typed so far inside an `@font` line's quotes (`@font "./fo|`), else
+ * null. There the engine completes the workspace's font files (font files,
+ * note 110; mockup v1 1b), each item carrying the range of the typed path, as
+ * an import's path does. A family name typed there (`@font "Ral|`) isn't a
+ * path: the engine offers nothing for it.
+ */
+export function fontPathBeforeCursor(lineBefore: string): string | null {
+  const match = /@font\s*["']([^"'\n]*)$/.exec(lineBefore);
+  return match ? match[1] : null;
+}
+
+/** A path inside quotes: an import's or an `@font` line's. */
+export function pathBeforeCursor(lineBefore: string): string | null {
+  return importPathBeforeCursor(lineBefore) ?? fontPathBeforeCursor(lineBefore);
+}
+
+/**
+ * The workspace path a completed path names: `/fonts/a.ttf` from the top, or
+ * `../fonts/a.ttf` from the open file's folder.
+ */
+export function workspacePathOf(openFile: string, written: string): string {
+  if (written.startsWith('/')) return written.replace(/^\/+/, '');
+  const parts = openFile.split('/').slice(0, -1);
+  for (const part of written.split('/')) {
+    if (part === '..') parts.pop();
+    else if (part !== '.' && part !== '') parts.push(part);
+  }
+  return parts.join('/');
+}
+
+/** A font file's detail, `font file · 139 KB`: its size from the workspace (mockup v1 1b). */
+function withFontSize(item: { label: string; detail?: string }, openFile: string | null): string | undefined {
+  if (item.detail !== 'font file' || openFile === null) return item.detail;
+  const fonts = store.get('workspaceFonts') as Record<string, { size: number }> | undefined;
+  const font = fonts?.[workspacePathOf(openFile, item.label)];
+  return font ? `font file · ${formatBytes(font.size)}` : item.detail;
+}
+
 /** A language-services position as an offset into `source`. */
 function offsetOf(source: string, position: { line: number; character: number }): number {
   let offset = 0;
@@ -180,10 +221,11 @@ export function makeSharedCompletionSource(snippetFn?: CmSnippetFn) {
     // We reject zero-length non-explicit matches so that punctuation keystrokes
     // (e.g. `;`) don't trigger the completion popup for no reason.
     const word = context.matchBefore(hyphenAware ? /[-\w]*/ : /[@&$#\w.]*/);
-    // Inside an import's quotes a path is being typed: `/` and `"` are part
-    // of it, so an empty word there still completes (the workspace's libraries).
+    // Inside an import's quotes, or an `@font` line's, a path is being typed:
+    // `/` and `"` are part of it, so an empty word there still completes (the
+    // workspace's libraries and data files, or its font files).
     const lineStart = source.lastIndexOf('\n', context.pos - 1) + 1;
-    const inImportPath = importPathBeforeCursor(source.slice(lineStart, context.pos)) !== null;
+    const inImportPath = pathBeforeCursor(source.slice(lineStart, context.pos)) !== null;
     if (!inImportPath && (!word || (word.from === word.to && !context.explicit))) return null;
 
     const doc = new StringTextDocument(source);
@@ -225,7 +267,7 @@ export function makeSharedCompletionSource(snippetFn?: CmSnippetFn) {
       options: items.map((item) => ({
         label: item.label,
         type: mapCompletionKind(item.kind),
-        detail: item.detail,
+        detail: withFontSize(item, store.get('openFile') as string | null),
         boost: parseBoost(item.sortText),
         // Snippets insert their template with tab-stop fields (native
         // snippet() when available) instead of the bare label. Plain text
