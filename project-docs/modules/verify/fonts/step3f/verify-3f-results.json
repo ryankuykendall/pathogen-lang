@@ -1,0 +1,138 @@
+{
+  "ran": "2026-12-01T15:42:58.774Z",
+  "failures": 0,
+  "results": [
+    {
+      "check": "each font is stored by itself, under the hash its bytes have",
+      "ok": true
+    },
+    {
+      "check": "a save names the fonts by hash",
+      "ok": true
+    },
+    {
+      "check": "the original holds its two texts and two fonts",
+      "ok": true
+    },
+    {
+      "check": "the playground loads the workspace with its fonts, and autosave arms",
+      "ok": true
+    },
+    {
+      "check": "the store holds each font by its hash, apart from the texts",
+      "ok": true
+    },
+    {
+      "check": "an edit saves, and the save still names both fonts by hash",
+      "ok": true
+    },
+    {
+      "check": "the original is back as it was",
+      "ok": true
+    },
+    {
+      "check": "the WOFF2 check passes in the browser (100468 bytes): {\"woff2\":[28.5,3.1,3,2.7,2.7],\"ttf\":[0,0,0,0,0],\"ok\":true}",
+      "ok": true
+    },
+    {
+      "check": "Download workspace saves the .zip",
+      "ok": true
+    },
+    {
+      "check": "the .zip holds every file, each font byte for byte, the empty folder and pathogen.json",
+      "ok": true
+    },
+    {
+      "check": "the CLI compiles the unzipped folder, loading both fonts from it",
+      "ok": true
+    },
+    {
+      "check": "Copy Debug Info lists each font file with its size, never its contents",
+      "ok": true
+    },
+    {
+      "check": "Copy Workspace: the same files, the fonts too",
+      "ok": true
+    },
+    {
+      "check": "a snapshot is saved",
+      "ok": true
+    },
+    {
+      "check": "the snapshot keeps each font by its hash",
+      "ok": true
+    },
+    {
+      "check": "light: the snapshot's page shows the font by name and size, with its short note, never \"couldn't be read\"",
+      "ok": true
+    },
+    {
+      "check": "dark: the snapshot's page shows the font by name and size, with its short note, never \"couldn't be read\"",
+      "ok": true
+    },
+    {
+      "check": "Start new workspace from the snapshot: the same files, the fonts too",
+      "ok": true
+    },
+    {
+      "check": "the .zip import leaves the fonts out with today’s message (the door shut until step 5)",
+      "ok": true
+    },
+    {
+      "check": "the .zip imported: its texts, whole",
+      "ok": true
+    },
+    {
+      "check": "the review card draws, and Approve is on: a font isn’t a file nobody has seen",
+      "ok": true
+    },
+    {
+      "check": "no page errors on the review screen",
+      "ok": true
+    },
+    {
+      "check": "the admin backfill script regenerates the drawing in Node, leaving the fonts unread",
+      "ok": true
+    },
+    {
+      "check": "the API’s approval source sends each font by its size only, withheld",
+      "ok": true
+    },
+    {
+      "check": "source.json lists each font by its size only: withheld, and its hash nowhere",
+      "ok": true
+    },
+    {
+      "check": "asking the public route for a font’s hash answers as for a hash it doesn’t name",
+      "ok": true
+    },
+    {
+      "check": "light: View source, signed out: the font by name and size, with the note that it stays with its owner",
+      "ok": true
+    },
+    {
+      "check": "light: no page errors on the public page, signed out",
+      "ok": true
+    },
+    {
+      "check": "dark: View source, signed out: the font by name and size, with the note that it stays with its owner",
+      "ok": true
+    },
+    {
+      "check": "dark: no page errors on the public page, signed out",
+      "ok": true
+    },
+    {
+      "check": "Open as new workspace: the texts, not the fonts",
+      "ok": true
+    },
+    {
+      "check": "its message names the fonts left out",
+      "ok": true
+    },
+    {
+      "check": "no page errors in the workspace pages",
+      "ok": true
+    }
+  ]
+}

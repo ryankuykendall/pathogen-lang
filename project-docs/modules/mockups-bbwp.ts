@@ -298,6 +298,19 @@ const SETS: MockupSet[] = [
     ],
   },
   {
+    dir: 'verify/fonts/step3f',
+    stamp: '2026-12-01-07:45:00',
+    slug: 'font-files-3f-round-trip',
+    title: 'Font files 3f: a workspace with font files, through every carrier',
+    lede: 'Font files, build step 3f (note 108). Screenshots from <code>verify-3f.ts</code> on the dev stack, signed in. The workspace holds <code>fonts/Raleway-Bold.ttf</code> and <code>fonts/Raleway-Regular.woff</code> (WOFF2 data), stored by themselves and saved by their hashes. Every copy matched the original file by file, by sha256: Copy Workspace, a snapshot and the workspace started from it, the downloaded <code>.zip</code> (the CLI compiles it, loading both fonts). Until step 4 the playground still draws text from a font file in a fallback face, with today’s notice.',
+    figures: [
+      { base: 'snapshot-page', caption: 'A snapshot’s page', note: 'Both fonts listed with the “Aa”; the font shown by name and size, with the short note (for your approval), its copy icon off.' },
+      { base: 'review-card', caption: 'The review screen, as the admin', note: 'The card draws, and Approve is on: a font isn’t a file nobody has seen.', lightOnly: true },
+      { base: 'view-source', caption: 'The public page’s View source, signed out', note: 'source.json lists each font by its size only, its hash nowhere; asking for its hash gets the same 404 as any hash the approval doesn’t name. The font shows with the note that it stays with its owner (note 103).' },
+      { base: 'open-as-new', caption: 'Open as new workspace', note: 'The copy holds the texts, not the fonts, and its message names both (the plural is new, for your approval). The program still draws until step 4, which stops it at its <code>@font</code> line.', lightOnly: true },
+    ],
+  },
+  {
     dir: 'mockups-fonts-v2',
     stamp: '2026-11-30-15:30:00',
     slug: 'font-files-mockups-v2-pickers',
