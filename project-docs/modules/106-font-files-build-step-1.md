@@ -9,7 +9,7 @@
 | 1a `92950545` | `checkFontFile`: the loader's checks on a font file's bytes, in a module of its own (`src/host/font-file-check.ts`) that imports nothing, for the API's step 2. Its answer ends the sentence each tool starts: `@font file "./fonts/a.ttf" is damaged or incomplete: …` in the loader, `Raleway-Bold.ttf is damaged or incomplete: …` for an upload. Without a WOFF2 decoder (a server), a `.woff2` file is checked by its header. `sha256Hex` and `entryForBytes` for a font file's hash. `FontHost.missingFileHint`, and note 103's wording `WORKSPACE_FONT_FILE_HINT` |
 | 1b `36f39768` | The `font-name` warning (decision 4), in every tool; `--strict=font-name`. Also a fix: a style property's value position inside a re-parsed expression (a fn's return value) stayed relative, so an error there read "Line 1" |
 | 1c `f1e5b7bf` | Completion of font paths inside `@font "…"`, in the shared engine and the language server (`listProjectFontFiles`) |
-| 1d | `fontEditsForMoves` / `applyFontEdits` (`src/host/move-fonts.ts`): the `@font` paths and `font-family` names a rename or a move changes (note 103, answer 2), each edit tagged `font-path` or `font-family` for the rename message |
+| 1d `ad84d414` | `fontEditsForMoves` / `applyFontEdits` (`src/host/move-fonts.ts`): the `@font` paths and `font-family` names a rename or a move changes (note 103, answer 2), each edit tagged `font-path` or `font-family` for the rename message |
 
 ## Decisions made in the step
 
@@ -28,7 +28,7 @@
 
 ## The code review
 
-No regression, no bug that blocks; "approve with warnings". Done in the commit after 1d:
+No regression, no bug that blocks; "approve with warnings". Done in `57c06aa8`, the commit after 1d:
 
 | # | Finding | Done |
 |---|---|---|
@@ -41,6 +41,8 @@ No regression, no bug that blocks; "approve with warnings". Done in the commit a
 | 7 | No test of `--strict=font-name` for a style in an imported file | Added: the warning carries the file, and the strict error is placed in it |
 | 8 | Completion: no test just after a closing quote, or for a commented `@font` line | Added. The language server now walks the project three times per listing (modules, data, fonts): fine at today's sizes, one walk later if needed |
 | nit | scope-analysis.ts still named `adjustLocs` | Updated |
+
+The semantics audit again, for these fixes, against `ad84d414` (`verify/fonts/semantics-audit-step1-review.md`): 1,458 programs unchanged, none changed; the same 4 too large and 50 the older parser rejects.
 
 ## Found along the way
 
