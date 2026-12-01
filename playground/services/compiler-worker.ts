@@ -358,6 +358,8 @@ export class CompilerWorkerClient {
       return await this.post(w, type, source, compilationId, isStale, options, fontBuffers, false);
     } catch (err) {
       if (!(err as { missingFontIds?: string[] }).missingFontIds?.length) throw err;
+      // A newer compile started meanwhile: no 20 MB sent again for a result thrown away.
+      if (isStale?.(compilationId)) throw new Error('Stale result');
       // The worker let a font go (or never got it): the request again, every font with its bytes.
       const again = this.initWorker();
       if (!again) return fallbackSync(type, source, options, fontBuffers);
@@ -392,24 +394,33 @@ export class CompilerWorkerClient {
       });
 
       const message: Record<string, unknown> = { id, type, source, options };
-      if (fontBuffers && fontBuffers.length > 0) {
-        const transfer: ArrayBuffer[] = [];
-        message.fontBuffers = fontBuffers.map((fb) => {
-          const fontId = fontIdOf(fb);
-          if (!allBytes && this.delivered.has(fontId)) {
-            return { family: fb.family, weight: fb.weight, style: fb.style, id: fontId };
-          }
-          this.delivered.add(fontId);
-          // A copy is transferred: the page keeps its bytes (the font-loader
-          // cache, a workspace's fonts) for the preview, the PNG and the next
-          // worker. Transferring the original would detach it.
-          const buffer = fb.buffer.slice(0);
-          transfer.push(buffer);
-          return { ...fb, id: fontId, buffer };
-        });
-        w.postMessage(message, transfer);
-      } else {
-        w.postMessage(message);
+      const sent: string[] = [];
+      try {
+        if (fontBuffers && fontBuffers.length > 0) {
+          const transfer: ArrayBuffer[] = [];
+          message.fontBuffers = fontBuffers.map((fb) => {
+            const fontId = fontIdOf(fb);
+            if (!allBytes && this.delivered.has(fontId)) {
+              return { family: fb.family, weight: fb.weight, style: fb.style, id: fontId };
+            }
+            sent.push(fontId);
+            // A copy is transferred: the page keeps its bytes (the font-loader
+            // cache, a workspace's fonts) for the preview, the PNG and the next
+            // worker. Transferring the original would detach it.
+            const buffer = fb.buffer.slice(0);
+            transfer.push(buffer);
+            return { ...fb, id: fontId, buffer };
+          });
+          w.postMessage(message, transfer);
+        } else {
+          w.postMessage(message);
+        }
+        // Sent: the worker reads its messages in order, so the next request may name these by id.
+        for (const fontId of sent) this.delivered.add(fontId);
+      } catch (err) {
+        // Not sent (a copy or the message failed): nothing is out, and nothing was delivered.
+        this.pendingRequests.delete(id);
+        reject(err instanceof Error ? err : new Error(String(err)));
       }
     });
   }

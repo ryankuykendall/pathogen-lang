@@ -45,7 +45,7 @@
 // public/ — the harness serves the built modules.
 
 import { Command } from 'commander';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { createServer, type Server } from 'http';
 import { readFile } from 'fs/promises';
 import { existsSync } from 'fs';
@@ -73,6 +73,8 @@ const isFont = (path: string): boolean => fileKind(path) === 'font';
  * token never enters the page.
  */
 interface PageWorkspace {
+  /** The harness's font route, secret to this run. */
+  fontRoute: string;
   workspaceId: string;
   files: [string, string][];
   fonts: [string, { sha256: string; size: number }][];
@@ -107,7 +109,7 @@ const HARNESS_HTML = `<!DOCTYPE html>
   window.__compileApproval = async (code, workspace) => {
     // A font file by its hash, through the harness (which reads it with the token).
     const readFont = async (sha256) => {
-      const res = await fetch('/font/' + encodeURIComponent(workspace.workspaceId) + '/' + sha256);
+      const res = await fetch(workspace.fontRoute + '/' + encodeURIComponent(workspace.workspaceId) + '/' + sha256);
       if (!res.ok) throw new Error((await res.text()) || 'HTTP ' + res.status);
       return new Uint8Array(await res.arrayBuffer());
     };
@@ -139,9 +141,17 @@ interface QueueEntry {
   featuredAt: string | null;
 }
 
+/**
+ * The harness's font route: a path secret to this run, so nothing else on the
+ * machine can guess it (the page is given it with each compile).
+ */
+const FONT_ROUTE = `/font/${randomUUID()}`;
+
 async function startHarnessServer(
   /** A workspace's font file by its hash, read through the API with the token. */
   readFont: (workspaceId: string, sha256: string) => Promise<Uint8Array>,
+  /** The workspaces this sweep compiles: the only ones whose fonts the route serves. */
+  swept: ReadonlySet<string>,
 ): Promise<{ server: Server; port: number }> {
   const server = createServer(async (req, res) => {
     // Whole handler guarded: a malformed percent-encoding in the URL would
@@ -153,9 +163,13 @@ async function startHarnessServer(
         res.end(HARNESS_HTML);
         return;
       }
-      // GET /font/:workspaceId/:sha256: the bytes, checked against their hash.
-      const font = /^\/font\/([^/]+)\/([0-9a-f]{64})$/.exec(urlPath);
-      if (font) {
+      // GET <FONT_ROUTE>/:workspaceId/:sha256: a swept workspace's font, checked against its hash.
+      if (urlPath.startsWith(`${FONT_ROUTE}/`)) {
+        const font = /^\/([^/]+)\/([0-9a-f]{64})$/.exec(urlPath.slice(FONT_ROUTE.length));
+        if (!font || !swept.has(font[1])) {
+          res.writeHead(404).end();
+          return;
+        }
         try {
           const bytes = await readFont(font[1], font[2]);
           if (createHash('sha256').update(bytes).digest('hex') !== font[2]) throw new Error('it came back damaged');
@@ -163,7 +177,8 @@ async function startHarnessServer(
           res.end(bytes);
         } catch (err) {
           res.writeHead(502, { 'Content-Type': 'text/plain' });
-          res.end((err as Error).message);
+          // The page sees why, never the token.
+          res.end((err as Error).message.replace(/token=[^&\s]+/g, 'token=***'));
         }
         return;
       }
@@ -274,7 +289,7 @@ program
     try {
       let page: Page | null = null;
       if (!opts.dryRun) {
-        const started = await startHarnessServer(readFont);
+        const started = await startHarnessServer(readFont, new Set(targets.map((e) => e.workspaceId)));
         server = started.server;
         browser = await puppeteer.launch({ headless: true });
         page = await browser.newPage();
@@ -317,6 +332,7 @@ program
           }
 
           const workspace: PageWorkspace = {
+            fontRoute: FONT_ROUTE,
             workspaceId: entry.workspaceId,
             files: [...input.workspace.files],
             fonts: [...(input.workspace.fonts ?? [])],

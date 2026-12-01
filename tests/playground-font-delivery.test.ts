@@ -50,6 +50,12 @@ class EngineWorker {
   /** While set, a request is taken but never answered (a compile still running). */
   static holdAnswers = false;
 
+  /** Set, the next postMessage throws, as a failed copy or clone would. */
+  static throwNext: Error | null = null;
+
+  /** Called when a request names a font by id alone. */
+  static onIdOnly: (() => void) | null = null;
+
   onmessage: ((event: { data: unknown }) => void) | null = null;
 
   onerror: ((event: unknown) => void) | null = null;
@@ -64,8 +70,14 @@ class EngineWorker {
   }
 
   postMessage(message: { fontBuffers?: PostedFont[] }, transfer: ArrayBuffer[] = []): void {
+    if (EngineWorker.throwNext) {
+      const err = EngineWorker.throwNext;
+      EngineWorker.throwNext = null;
+      throw err;
+    }
     const request = structuredClone(message, { transfer });
     this.posted.push({ fontBuffers: request.fontBuffers, transfer });
+    if (request.fontBuffers?.some((f) => f.buffer === undefined)) EngineWorker.onIdOnly?.();
     if (EngineWorker.holdAnswers) return;
     engine
       .answerCompileRequest(request as unknown as Parameters<typeof engine.answerCompileRequest>[0])
@@ -99,6 +111,8 @@ let client: Awaited<ReturnType<typeof loadClient>>;
 beforeEach(async () => {
   EngineWorker.instances = [];
   EngineWorker.holdAnswers = false;
+  EngineWorker.throwNext = null;
+  EngineWorker.onIdOnly = null;
   vi.stubGlobal('Worker', EngineWorker);
   vi.stubGlobal(
     'fetch',
@@ -162,6 +176,49 @@ describe('each font to the worker once', () => {
     const posted = EngineWorker.instances[0].posted;
     expect(posted.map((p) => p.fontBuffers![0].buffer !== undefined)).toEqual([true, false, true]);
     expect(glyphLength(second)).toBe(glyphLength(first));
+  });
+
+  it('a compile superseded while its font is asked for again: no bytes sent for it (code review)', async () => {
+    const compiler = new client.CompilerWorkerClient({ label: 'test' });
+    await compiler.compile(SOURCE, 1, undefined, { workspace: workspace() });
+    releaseHeldFonts();
+    // A newer compile starts as this one's font is found let go.
+    let superseded = false;
+    EngineWorker.onIdOnly = () => {
+      superseded = true;
+    };
+    const stale = await compiler
+      .compile(SOURCE, 2, () => superseded, { workspace: workspace() })
+      .catch((e: Error) => e.message);
+    expect(stale).toBe('Stale result');
+    expect(EngineWorker.instances[0].posted.map((p) => p.fontBuffers![0].buffer !== undefined)).toEqual([true, false]);
+  });
+
+  it('a request that couldn’t be posted leaves nothing out and nothing delivered (code review)', async () => {
+    const compiler = new client.CompilerWorkerClient({ label: 'test' });
+    EngineWorker.throwNext = new Error('DataCloneError: out of memory');
+    const failed = await compiler
+      .compile(SOURCE, 1, undefined, { workspace: workspace() })
+      .catch((e: Error) => e.message);
+    expect(failed).toBe('DataCloneError: out of memory');
+    // Nothing is out: a cancel has nothing to stop, and the worker lives.
+    expect([
+      compiler.pendingCount,
+      compiler.cancelInFlight('superseded'),
+      EngineWorker.instances[0].terminated,
+    ]).toEqual([0, false, false]);
+    // Nothing was delivered: the next request sends the bytes.
+    await compiler.compile(SOURCE, 2, undefined, { workspace: workspace() });
+    expect(EngineWorker.instances[0].posted[0].fontBuffers![0].buffer?.byteLength).toBe(INTER.byteLength);
+  });
+
+  it('a worker that crashed (onerror): the next one is sent the bytes again', async () => {
+    const compiler = new client.CompilerWorkerClient({ label: 'test' });
+    await compiler.compile(SOURCE, 1, undefined, { workspace: workspace() });
+    EngineWorker.instances[0].onerror?.({ message: 'boom' });
+    await compiler.compile(SOURCE, 2, undefined, { workspace: workspace() });
+    expect(EngineWorker.instances).toHaveLength(2);
+    expect(EngineWorker.instances[1].posted[0].fontBuffers![0].buffer?.byteLength).toBe(INTER.byteLength);
   });
 });
 
@@ -259,9 +316,16 @@ describe('the preview’s faces', () => {
     expect(faces()).toEqual([]);
   });
 
-  it('a face the browser can’t read is dropped: its text shows in another font', async () => {
+  it('a face the browser can’t read is dropped, and not made again while it stays loaded (code review)', async () => {
     const { pane: p, faces } = await pane();
-    p._updateIframeFonts([entry('Broken'), entry('Roboto')]);
+    const broken = entry('Broken');
+    p._updateIframeFonts([broken, entry('Roboto')]);
     await vi.waitFor(() => expect(faces().map((f) => f.family)).toEqual(['Roboto']));
+    p._updateIframeFonts([broken, entry('Roboto')]);
+    expect(FakeFontFace.made.filter((f) => f.family === 'Broken')).toHaveLength(1);
+    // Gone from the program, then back: tried once more.
+    p._updateIframeFonts([]);
+    p._updateIframeFonts([broken]);
+    expect(FakeFontFace.made.filter((f) => f.family === 'Broken')).toHaveLength(2);
   });
 });

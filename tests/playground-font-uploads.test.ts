@@ -202,6 +202,22 @@ describe('an upload with font files (the door open)', () => {
     expect(await fontFiles.fontFileBytes('ws-2', rightSha, read)).toBe(right);
     expect(read).toHaveBeenCalledTimes(1);
   });
+
+  it('without the library loaded, the check still holds: the browser’s hash (code review, step 4)', async () => {
+    const global = window as unknown as { PathogenLang?: unknown };
+    const lib = global.PathogenLang;
+    delete global.PathogenLang;
+    try {
+      const damaged = vi.fn(async () => minimalSfnt('also not these'));
+      await expect(fontFiles.fontFileBytes('ws-3', 'd'.repeat(64), damaged)).rejects.toThrow(
+        'it came back damaged; try again',
+      );
+      const right = minimalSfnt('right without the library');
+      expect(await fontFiles.fontFileBytes('ws-3', await sha(right), async () => right)).toBe(right);
+    } finally {
+      global.PathogenLang = lib;
+    }
+  });
 });
 
 describe('a new workspace with font files', () => {

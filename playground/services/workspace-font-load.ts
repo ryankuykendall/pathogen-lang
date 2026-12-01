@@ -54,6 +54,29 @@ const EMPTY: FontFileLoad = { binaries: [], notices: [] };
 /** Loads kept by what they depend on; most recently used last. */
 const kept = new Map<string, FontBinaryEntry[]>();
 const KEPT_LOADS = 12;
+/**
+ * And at most this many bytes of fonts among them, each counted once: a kept
+ * load holds its fonts, so fontFileBytes's 100 MB cap (font-files.ts) would
+ * free nothing while one did.
+ */
+const KEPT_BYTES = 100 * 1024 * 1024;
+
+function keptBytes(): number {
+  const buffers = new Set<ArrayBuffer>();
+  for (const binaries of kept.values()) for (const b of binaries) buffers.add(b.buffer);
+  let total = 0;
+  for (const buffer of buffers) total += buffer.byteLength;
+  return total;
+}
+
+/** Keep a load, letting the longest unused go past the caps (never the one just kept). */
+function keep(key: string, binaries: FontBinaryEntry[]): void {
+  kept.set(key, binaries);
+  for (const old of kept.keys()) {
+    if (old === key || (kept.size <= KEPT_LOADS && keptBytes() <= KEPT_BYTES)) break;
+    kept.delete(old);
+  }
+}
 
 /** The WOFF2 decoder's answers, kept by the bytes they decoded (the same array a hash reads each time). */
 const decoded = new WeakMap<Uint8Array, Uint8Array>();
@@ -120,7 +143,8 @@ export async function loadWorkspaceFontFiles(
       .filter((d) => d.kind === 'file')
       .map((d) => [d.source, d.weight ?? 400]),
   ]);
-  // No font file named: nothing to read (the usual compile).
+  // No font file named: nothing to read (the usual compile). A file that doesn't parse
+  // yet (mid-typing) names none either; the compile reports its syntax error.
   if (lines.every(([, directives]) => (directives as unknown[]).length === 0)) return EMPTY;
   const key = JSON.stringify([
     lines,
@@ -166,10 +190,7 @@ export async function loadWorkspaceFontFiles(
   const errors = result.messages.filter((m) => m.severity === 'error');
   const notices = result.messages.filter((m) => m.severity !== 'error').map(placed);
   if (errors.length > 0) return { binaries, error: errors.map(placed).join('\n'), notices };
-  if (notices.length === 0) {
-    if (kept.size >= KEPT_LOADS) kept.delete(kept.keys().next().value!);
-    kept.set(key, binaries);
-  }
+  if (notices.length === 0) keep(key, binaries);
   return { binaries, notices };
 }
 

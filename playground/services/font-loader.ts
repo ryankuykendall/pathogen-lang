@@ -1135,7 +1135,9 @@ const base64Cache = new WeakMap<ArrayBuffer, string>();
  * calls it for each face it adds.
  */
 export function warmBase64(buffer: ArrayBuffer): void {
-  if (base64Cache.has(buffer) || typeof FileReader === 'undefined' || typeof Blob === 'undefined') return;
+  // An empty (or detached) buffer would be kept as an empty font.
+  if (buffer.byteLength === 0 || base64Cache.has(buffer)) return;
+  if (typeof FileReader === 'undefined' || typeof Blob === 'undefined') return;
   const reader = new FileReader();
   reader.onload = () => {
     const url = typeof reader.result === 'string' ? reader.result : '';

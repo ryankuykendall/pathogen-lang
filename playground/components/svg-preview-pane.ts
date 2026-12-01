@@ -207,6 +207,9 @@ export class SvgPreviewPane extends HTMLElement {
   /** The faces in the iframe's fonts, by face id (faceIdOf), and the document they belong to. */
   private _faces = new Map<string, FontFace>();
 
+  /** Faces the browser couldn't read, not tried again while they stay loaded. */
+  private _failedFaces = new Set<string>();
+
   private _facesDoc: Document | null = null;
 
   // In the workspace (option 1, project-docs/preview-raster-perf/option-1-build-plan.md), the
@@ -778,6 +781,7 @@ export class SvgPreviewPane extends HTMLElement {
     // A new iframe document starts with no face of ours.
     if (this._facesDoc !== doc) {
       this._faces = new Map();
+      this._failedFaces = new Set();
       this._facesDoc = doc;
     }
     const wanted = new Map(binaries.map((b) => [faceIdOf(b), b]));
@@ -786,9 +790,11 @@ export class SvgPreviewPane extends HTMLElement {
       doc.fonts.delete(face);
       this._faces.delete(id);
     }
+    for (const id of this._failedFaces) if (!wanted.has(id)) this._failedFaces.delete(id);
     perfSpan('iframe-fonts', () => {
       for (const [id, binary] of wanted) {
-        if (this._faces.has(id)) continue;
+        // A face the browser couldn't read isn't tried again while it stays loaded.
+        if (this._faces.has(id) || this._failedFaces.has(id)) continue;
         try {
           const face = new win.FontFace(binary.family, binary.buffer, {
             weight: String(binary.weight),
@@ -801,10 +807,13 @@ export class SvgPreviewPane extends HTMLElement {
           warmBase64(binary.buffer);
           face.load().catch(() => {
             doc.fonts.delete(face);
-            if (this._faces.get(id) === face) this._faces.delete(id);
+            if (this._faces.get(id) !== face) return;
+            this._faces.delete(id);
+            if (this._facesDoc === doc) this._failedFaces.add(id);
           });
         } catch {
           // Data the browser can't read: the text shows in another font.
+          this._failedFaces.add(id);
         }
       }
     });

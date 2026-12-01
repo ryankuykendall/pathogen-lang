@@ -90,6 +90,30 @@ describe('a workspace font file in the compile', () => {
     expect(reads).toEqual([interSha]);
   });
 
+  it('a font replaced at the same path is read again and used; one renamed away is not found (code review)', async () => {
+    const { input } = workspace({ 'main.pathogen': MAIN });
+    await compileIn(input);
+    // The file at fonts/Inter-Regular.ttf now holds Raleway Bold's bytes.
+    const raleway = new Uint8Array(readFileSync(join(__dirname, '..', 'fonts', 'Raleway', 'Raleway-Bold.ttf')));
+    const ralewaySha = (await engine.workspaceFileEntryForBytes(raleway)).sha256;
+    const reads: string[] = [];
+    const replaced = (await compileIn({
+      ...input,
+      fonts: new Map([['fonts/Inter-Regular.ttf', { sha256: ralewaySha, size: raleway.byteLength }]]),
+      readFont: async (sha256) => {
+        reads.push(sha256);
+        return raleway;
+      },
+    })) as { fontBinaries: { buffer: ArrayBuffer }[] };
+    expect(reads).toEqual([ralewaySha]);
+    expect(replaced.fontBinaries.map((b) => b.buffer.byteLength)).toEqual([raleway.byteLength]);
+    // Renamed to fonts/Inter.ttf: the line's path names nothing now.
+    const renamed = { ...input, fonts: new Map([['fonts/Inter.ttf', { sha256: interSha, size: INTER.byteLength }]]) };
+    expect(await failure(renamed)).toBe(
+      `Line 1, col 1: @font file "./fonts/Inter-Regular.ttf" was not found (looked for fonts/Inter-Regular.ttf). ${HINT}`,
+    );
+  });
+
   // A file named as a Google family is: Roboto.ttf gives the family Roboto.
   const asRoboto = (source: string): WorkspaceCompileInput => {
     const { input } = workspace({ 'main.pathogen': source });

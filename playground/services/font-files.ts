@@ -50,12 +50,17 @@ export async function fontFileBytes(
     return have;
   }
   const bytes = await read(workspaceId, sha256);
-  const lib = (window as { PathogenLang?: Window['PathogenLang'] }).PathogenLang;
-  if (lib && (await lib.workspaceFileEntryForBytes(bytes)).sha256 !== sha256) {
-    throw new Error('it came back damaged; try again');
-  }
+  if ((await sha256Of(bytes)) !== sha256) throw new Error('it came back damaged; try again');
   keepFontBytes(sha256, bytes);
   return bytes;
+}
+
+/** The engine's hash of a file's bytes; the browser's when the engine isn't loaded, so the check never lapses. */
+async function sha256Of(bytes: Uint8Array): Promise<string> {
+  const lib = (window as { PathogenLang?: Partial<Window['PathogenLang']> }).PathogenLang;
+  if (lib?.workspaceFileEntryForBytes) return (await lib.workspaceFileEntryForBytes(bytes)).sha256;
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>));
+  return Array.from(digest, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 /**
