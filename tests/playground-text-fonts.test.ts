@@ -28,6 +28,7 @@ import {
   showTextFontsOnPage,
   splitFamilies,
   textFontCss,
+  withRealFontNames,
 } from '../playground/utils/text-fonts.js';
 
 import type { FontBinaryEntry } from '../playground/services/font-loader.js';
@@ -179,8 +180,13 @@ describe('embedding the faces into a copy', () => {
   });
 
   it('shows nothing on a page without FontFace, and never throws', () => {
-    const release = showTextFontsOnPage(svgFrom('<text font-family="Raleway">x</text>'), ALL);
-    expect(() => release()).not.toThrow();
+    const svg = svgFrom('<text font-family="Raleway">x</text>');
+    const shown = showTextFontsOnPage(svg, ALL);
+    expect(() => {
+      shown.show(svg);
+      shown.release();
+    }).not.toThrow();
+    expect(svg.querySelector('text')!.getAttribute('font-family')).toBe('Raleway');
   });
 });
 
@@ -211,16 +217,52 @@ describe('showTextFontsOnPage: a dialog shows the faces while it is open', () =>
 
   it('adds the faces the text uses, slices with their unicode-range, and takes exactly those off again', () => {
     withPageFonts((pageFonts) => {
-      const release = showTextFontsOnPage(svgFrom('<text font-family="Noto Sans JP">の</text>'), ALL);
+      const shown = showTextFontsOnPage(svgFrom('<text font-family="Noto Sans JP">の</text>'), ALL);
       const added = [...pageFonts].filter((f): f is FakeFontFace => f instanceof FakeFontFace);
       expect(added.map((f) => [f.family, f.source, f.descriptors])).toEqual([
         ['Noto Sans JP', notoPrimary.buffer, { weight: '400', style: 'normal' }],
         ['Noto Sans JP', notoKana.buffer, { weight: '400', style: 'normal', unicodeRange: 'U+3040-309F' }],
       ]);
-      release();
+      shown.release();
       expect([...pageFonts]).toEqual(['the page’s own face']);
-      release();
+      shown.release();
       expect([...pageFonts]).toEqual(['the page’s own face']);
+    });
+  });
+
+  // Font files, note 110, trap 4: a file called Inconsolata.ttf would set the page's own
+  // Inconsolata (the editor's font) in it while the dialog is open (shown on the dev stack).
+  it('a workspace font file’s face goes on the page under a name of its own; the copy shown names it, a file the real one', () => {
+    withPageFonts((pageFonts) => {
+      const fileBold = font('Inconsolata', 700, { fromFile: true });
+      const fileRegular = font('Inconsolata', 400, { fromFile: true });
+      const svg = svgFrom(
+        '<g font-family="Inconsolata, monospace"><text>Gear</text></g>' +
+          '<text style="fill: red; font-family: inconsolata">Works</text><text font-family="Inter">2026</text>',
+      );
+      const before = new XMLSerializer().serializeToString(svg);
+      const shown = showTextFontsOnPage(svg, [fileBold, fileRegular, inter]);
+      const added = [...pageFonts].filter((f): f is FakeFontFace => f instanceof FakeFontFace);
+      const page = added[0].family;
+      expect(page).toMatch(/^pathogen-file-\d+$/);
+      // One page name for the file's family, every weight; a Google family keeps its name.
+      expect(added.map((f) => [f.family, f.descriptors.weight])).toEqual([
+        [page, '700'],
+        [page, '400'],
+        ['Inter', '400'],
+      ]);
+      // The copy shown names the page name; asked twice, the same.
+      shown.show(svg);
+      shown.show(svg);
+      expect(svg.querySelector('g')!.getAttribute('font-family')).toBe(`${page}, monospace`);
+      expect(svg.querySelectorAll('text')[1].getAttribute('style')).toBe(`fill: red; font-family: ${page}`);
+      expect(svg.querySelectorAll('text')[2].getAttribute('font-family')).toBe('Inter');
+      // A copy for a file: the real names, and nothing of the page's.
+      const copy = svg.cloneNode(true) as Element;
+      withRealFontNames(copy);
+      expect(new XMLSerializer().serializeToString(copy)).toBe(before);
+      expect(fontsForText(copy, [fileBold, fileRegular, inter])).toEqual([fileBold, fileRegular, inter]);
+      shown.release();
     });
   });
 });

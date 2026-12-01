@@ -107,19 +107,45 @@ export function embedTextFontsInString(svgString: string, fonts: readonly FontBi
   return new XMLSerializer().serializeToString(svg);
 }
 
+/** The faces a dialog put on the page for its drawing's text (showTextFontsOnPage). */
+export interface ShownTextFonts {
+  /** Take them off the page again. */
+  release: () => void;
+  /**
+   * Point a copy shown on the page at them: text set in a workspace font
+   * file names that face's page name. The real names stay on the copy, for
+   * withRealFontNames.
+   */
+  show: (svg: Element) => void;
+}
+
+let pageNames = 0;
+
 /**
  * A dialog that shows the drawing on the page itself (the export dialog, the
  * thumbnail's crop) shows its text in the faces the file will have: they're
- * added to the page's fonts, and the returned function takes them out again.
- * A family the page also uses (Inter, say) is the same font from Google.
+ * added to the page's fonts until `release`. A family the page also uses
+ * from Google (Inconsolata, say) is the same font. A workspace font file's
+ * face goes on the page under a name of its own (`pathogen-file-3`), never
+ * its file's name: a file called Inconsolata.ttf would otherwise set the
+ * page's own text in it, the editor's included (font files, note 110, trap
+ * 4). The copy shown names it through `show`.
  */
-export function showTextFontsOnPage(svg: Element, fonts: readonly FontBinaryEntry[]): () => void {
+export function showTextFontsOnPage(svg: Element, fonts: readonly FontBinaryEntry[]): ShownTextFonts {
   const set = typeof document !== 'undefined' ? document.fonts : undefined;
-  if (!set || typeof FontFace === 'undefined') return () => {};
+  if (!set || typeof FontFace === 'undefined') return { release: () => undefined, show: () => undefined };
   const added: FontFace[] = [];
+  /** A file's family, lower-cased → its page name. */
+  const names = new Map<string, string>();
   for (const font of fontsForText(svg, fonts)) {
+    let family = font.family;
+    if (font.fromFile) {
+      const key = family.toLowerCase();
+      family = names.get(key) ?? `pathogen-file-${++pageNames}`;
+      names.set(key, family);
+    }
     try {
-      const face = new FontFace(font.family, font.buffer, {
+      const face = new FontFace(family, font.buffer, {
         weight: String(font.weight),
         style: font.style,
         ...(font.unicodeRanges?.length ? { unicodeRange: unicodeRangeValue(font.unicodeRanges) } : {}),
@@ -132,9 +158,74 @@ export function showTextFontsOnPage(svg: Element, fonts: readonly FontBinaryEntr
       // As above: the dialog shows another font, never an error.
     }
   }
-  return () => {
-    for (const face of added) set.delete(face);
+  return {
+    release: () => {
+      for (const face of added) set.delete(face);
+    },
+    show: (shown) => {
+      if (names.size > 0) usePageNames(shown, names);
+    },
   };
+}
+
+const REAL_FAMILY = 'data-real-font-family';
+const REAL_STYLE = 'data-real-style';
+
+/** Each font-family in `svg` that names a renamed family names its page name instead; the real value kept beside it. */
+function usePageNames(svg: Element, names: ReadonlyMap<string, string>): void {
+  for (const el of [svg, ...Array.from(svg.querySelectorAll('*'))]) {
+    const attr = el.getAttribute(REAL_FAMILY) ?? el.getAttribute('font-family');
+    const renamed = attr === null ? null : renameFamilies(attr, names);
+    if (attr !== null && renamed !== null) {
+      el.setAttribute(REAL_FAMILY, attr);
+      el.setAttribute('font-family', renamed);
+    }
+    const style = el.getAttribute(REAL_STYLE) ?? el.getAttribute('style');
+    if (style === null) continue;
+    let changed = false;
+    const parts = style.split(';').map((part) => {
+      const colon = part.indexOf(':');
+      if (colon <= 0 || part.slice(0, colon).trim().toLowerCase() !== 'font-family') return part;
+      const value = renameFamilies(part.slice(colon + 1).trim(), names);
+      if (value === null) return part;
+      changed = true;
+      return `${part.slice(0, colon + 1)} ${value}`;
+    });
+    if (changed) {
+      el.setAttribute(REAL_STYLE, style);
+      el.setAttribute('style', parts.join(';'));
+    }
+  }
+}
+
+/** A font-family value with each renamed family's page name, or null when it names none (or is computed by CSS). */
+function renameFamilies(value: string, names: ReadonlyMap<string, string>): string | null {
+  if (/var\(/i.test(value)) return null;
+  const families = splitFamilies(value);
+  if (!families.some((family) => names.has(family.toLowerCase()))) return null;
+  return families
+    .map((family) => names.get(family.toLowerCase()) ?? (/^[A-Za-z_-][\w-]*$/.test(family) ? family : `"${family}"`))
+    .join(', ');
+}
+
+/**
+ * A copy of a shown drawing, for a file (the export's SVG, PNG and PDF):
+ * every font-family the dialog pointed at a page name gets its real value
+ * back, so a file names the font as the program did.
+ */
+export function withRealFontNames(svg: Element): void {
+  for (const el of [svg, ...Array.from(svg.querySelectorAll(`[${REAL_FAMILY}], [${REAL_STYLE}]`))]) {
+    const family = el.getAttribute(REAL_FAMILY);
+    if (family !== null) {
+      el.setAttribute('font-family', family);
+      el.removeAttribute(REAL_FAMILY);
+    }
+    const style = el.getAttribute(REAL_STYLE);
+    if (style !== null) {
+      el.setAttribute('style', style);
+      el.removeAttribute(REAL_STYLE);
+    }
+  }
 }
 
 /**

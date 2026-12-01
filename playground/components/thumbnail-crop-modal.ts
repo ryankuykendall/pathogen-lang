@@ -6,7 +6,7 @@ import thumbnailService from '../services/thumbnail-service.js';
 import { store } from '../state/store.js';
 import { createSvgSnapshot } from '../utils/svg-snapshot.js';
 import { embedTextFonts, readTextFonts, showTextFontsOnPage } from '../utils/text-fonts.js';
-import type { TextFontSource } from '../utils/text-fonts.js';
+import type { ShownTextFonts, TextFontSource } from '../utils/text-fonts.js';
 import type { PanZoomController } from '../../dist/pan-zoom';
 
 const ACCENT = '#c0518e';
@@ -293,7 +293,7 @@ class ThumbnailCropModal extends HTMLElement {
   // function that takes them off the page again when the dialog closes.
   private _textFontSource: TextFontSource = [];
 
-  private _releaseTextFonts: (() => void) | null = null;
+  private _shownTextFonts: ShownTextFonts | null = null;
 
   // Crop state (SVG coordinates)
   private _cropX = 0;
@@ -361,8 +361,8 @@ class ThumbnailCropModal extends HTMLElement {
 
   disconnectedCallback(): void {
     this._removeDocumentListeners();
-    this._releaseTextFonts?.();
-    this._releaseTextFonts = null;
+    this._shownTextFonts?.release();
+    this._shownTextFonts = null;
   }
 
   // --- Public API ---
@@ -378,8 +378,8 @@ class ThumbnailCropModal extends HTMLElement {
     this._context = options?.context ?? 'owner';
     this._target = options?.target ?? 'live';
     this._textFontSource = options?.fonts ?? [];
-    this._releaseTextFonts?.();
-    this._releaseTextFonts = showTextFontsOnPage(svgElement, readTextFonts(this._textFontSource));
+    this._shownTextFonts?.release();
+    this._shownTextFonts = showTextFontsOnPage(svgElement, readTextFonts(this._textFontSource));
     this._canvasWidth = storeState.width || 200;
     this._canvasHeight = storeState.height || 200;
     this._saving = false;
@@ -427,8 +427,8 @@ class ThumbnailCropModal extends HTMLElement {
     this._workspaceId = null;
     this._context = 'owner';
     this._target = 'live';
-    this._releaseTextFonts?.();
-    this._releaseTextFonts = null;
+    this._shownTextFonts?.release();
+    this._shownTextFonts = null;
     this._removeDocumentListeners();
     this._panZoom?.destroy();
     this._panZoom = null;
@@ -465,6 +465,9 @@ class ThumbnailCropModal extends HTMLElement {
     const svg = createSvgSnapshot(this._svgElement!, {
       background: this._storeState!.background || '#f5f5f5',
     }) as SVGSVGElement;
+    // A workspace font file's face is on the page under its own name (note 110,
+    // trap 4). Only this copy, shown here, names it so: the thumbnail is drawn from the preview.
+    this._shownTextFonts?.show(svg);
 
     // Add crop overlay on top
     const cropGroup = document.createElementNS(ns, 'g');

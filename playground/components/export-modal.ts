@@ -32,8 +32,8 @@ import {
   createBrandText,
 } from '../utils/export-chrome.js';
 import { fetchChromeFontRules, injectFontRules } from '../utils/export-fonts.js';
-import { embedTextFonts, readTextFonts, showTextFontsOnPage } from '../utils/text-fonts.js';
-import type { TextFontSource } from '../utils/text-fonts.js';
+import { embedTextFonts, readTextFonts, showTextFontsOnPage, withRealFontNames } from '../utils/text-fonts.js';
+import type { ShownTextFonts, TextFontSource } from '../utils/text-fonts.js';
 import type { FontBinaryEntry } from '../services/font-loader.js';
 import {
   bandHasInk,
@@ -333,7 +333,7 @@ class ExportModal extends HTMLElement {
 
   private _textFonts: readonly FontBinaryEntry[] = [];
 
-  private _releaseTextFonts: (() => void) | null = null;
+  private _shownTextFonts: ShownTextFonts | null = null;
 
   private _showingTextFonts = false;
 
@@ -388,8 +388,8 @@ class ExportModal extends HTMLElement {
   disconnectedCallback(): void {
     this._removeDocumentListeners();
     this._showingTextFonts = false;
-    this._releaseTextFonts?.();
-    this._releaseTextFonts = null;
+    this._shownTextFonts?.release();
+    this._shownTextFonts = null;
   }
 
   // --- Scaled dimension helpers ---
@@ -496,8 +496,8 @@ class ExportModal extends HTMLElement {
     this.classList.remove('open');
     this._removeDocumentListeners();
     this._showingTextFonts = false;
-    this._releaseTextFonts?.();
-    this._releaseTextFonts = null;
+    this._shownTextFonts?.release();
+    this._shownTextFonts = null;
     // Listener hygiene: the controller binds wheel/pointer handlers on the
     // preview area; rebuilt on next open().
     this._panZoom?.destroy();
@@ -562,11 +562,14 @@ class ExportModal extends HTMLElement {
     // clone. The page's faces change only with them (a FontFace loads
     // asynchronously, so swapping the same ones on a settings rebuild would flash).
     const fonts = readTextFonts(this._textFontSource);
-    if (fonts !== this._textFonts || (this._showingTextFonts && !this._releaseTextFonts)) {
-      this._releaseTextFonts?.();
-      this._releaseTextFonts = this._showingTextFonts ? showTextFontsOnPage(svg, fonts) : null;
+    if (fonts !== this._textFonts || (this._showingTextFonts && !this._shownTextFonts)) {
+      this._shownTextFonts?.release();
+      this._shownTextFonts = this._showingTextFonts ? showTextFontsOnPage(svg, fonts) : null;
     }
     this._textFonts = fonts;
+    // Each clone shown names a workspace font file's face by its page name
+    // (note 110, trap 4); _prepareExportClone gives the files the real names.
+    this._shownTextFonts?.show(svg);
 
     if (this._exportSettings.includeLegend) {
       this._appendLegendPositioned(svg);
@@ -1118,6 +1121,8 @@ class ExportModal extends HTMLElement {
     }
     if (clone.getAttribute('style') === '') clone.removeAttribute('style');
     clone.querySelectorAll('[data-interactive="true"]').forEach((el) => el.remove());
+    // The text names its fonts as the program did, not by the faces' page names.
+    withRealFontNames(clone);
     return clone;
   }
 
