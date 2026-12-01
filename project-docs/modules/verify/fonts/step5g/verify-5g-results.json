@@ -1,0 +1,361 @@
+{
+  "ran": "2026-12-01T20:00:48.645Z",
+  "failures": 0,
+  "results": [
+    {
+      "check": "light: typing @font \"./fonts/ lists the font file with its size (mockup 1b)",
+      "ok": true,
+      "detail": [
+        [
+          "./fonts/Raleway-Bold.ttf",
+          "font file · 139 KB"
+        ]
+      ]
+    },
+    {
+      "check": "light: the typing undone",
+      "ok": true
+    },
+    {
+      "check": "light: the upload adds the good font to fonts/ and leaves each other out with why (mockup 2a's words)",
+      "ok": true,
+      "detail": {
+        "toast": {
+          "title": "Added Inconsolata-Regular.ttf to fonts/.",
+          "message": "Not added:",
+          "items": [
+            "Menlo.ttc is a font collection (.ttc), which isn't supported. Use a single .ttf or .otf file.",
+            "NotoSansSC-Regular.otf: 23.4 MB, more than the 20 MB a font file can be in a workspace.",
+            "Raleway-Heavy.ttf is damaged or incomplete: its tables run past the end of the file.",
+            "notes.ttf is not a font file: expected TrueType (.ttf), OpenType (.otf), WOFF or WOFF2 data."
+          ]
+        },
+        "accept": ".pathogen,.json,.geojson,.topojson,.fold,.csv,.tsv,.ttf,.otf,.woff,.woff2"
+      }
+    },
+    {
+      "check": "light: the workspace holds the uploaded font by its hash",
+      "ok": true,
+      "detail": {
+        "fonts/Raleway-Bold.ttf": {
+          "sha256": "6cd34aa42be80b5ae85cc8c816f241d46a6d77a3a3277a6a20962b134b567cea",
+          "size": 138748
+        },
+        "fonts/Inconsolata-Regular.ttf": {
+          "sha256": "346eff8b8292ef2b8026cf1dbea3fc0c79eba444270d38d73da895ddcba74e15",
+          "size": 80456
+        }
+      }
+    },
+    {
+      "check": "light: the uploaded font's view shows its details (258 ms)",
+      "ok": true,
+      "detail": [
+        [
+          "Family",
+          "Inconsolata"
+        ],
+        [
+          "Style",
+          "Regular, weight 400"
+        ],
+        [
+          "Characters",
+          "290: Latin"
+        ],
+        [
+          "Version",
+          "1.016"
+        ],
+        [
+          "License",
+          "scripts.sil.org/OFL"
+        ]
+      ]
+    },
+    {
+      "check": "light: Rename…'s hint (mockup 2b, approved): Updates the @font lines and font-family names in 2 files · Enter to rename, Esc to cancel",
+      "ok": true,
+      "detail": "Updates the @font lines and font-family names in 2 files · Enter to rename, Esc to cancel"
+    },
+    {
+      "check": "light: the toast (note 108's words), and both files' @font lines and font-family names rewritten",
+      "ok": true,
+      "detail": {
+        "toast": {
+          "title": "Renamed fonts/Raleway-Bold.ttf to Raleway-Heavy.ttf, and updated the @font lines and font-family names in main.pathogen and parts/badge.pathogen."
+        },
+        "main": "// A badge, set in the workspace's own font.\n@font \"./fonts/Raleway-Heavy.ttf\" 700;\n\ndefine ViewBox(0, 0, 240, 90);\ndefine TextLayer('title') #{ font-family: Raleway-Heavy; font-weight: 700; font-size: 34; fill: #1f2a44; text-anchor: middle; }\n\nrect(10, 10, 220, 70);\nlayer('title').apply {\n  text(120, 57)`Gear Works`\n}\n",
+        "badge": "module;\n@font \"../fonts/Raleway-Heavy.ttf\" 700;\n\nexport const title = #{ font-family: Raleway-Heavy; font-weight: 700; };\n"
+      }
+    },
+    {
+      "check": "light: Undo after the @font line was retyped is refused, in note 108's words",
+      "ok": true,
+      "detail": {
+        "title": "Nothing was undone",
+        "message": "main.pathogen no longer loads \"./fonts/Raleway-Heavy.ttf\" where it did, so its @font lines were left as they are."
+      }
+    },
+    {
+      "check": "light: Move to…'s hint over parts/: \"Moving it to parts/ updates the @font lines in parts/badge.pathogen.\"",
+      "ok": true,
+      "detail": "Moving it to parts/ updates the @font lines in parts/badge.pathogen."
+    },
+    {
+      "check": "light: the drag label over parts/: \"Move to parts/ · updates the @font lines in 1 file\"",
+      "ok": true,
+      "detail": "Move to parts/ · updates the @font lines in 1 file"
+    },
+    {
+      "check": "light: the 19.5 MiB WOFF2 uploads, read in the worker: no long task over 100 ms",
+      "ok": true,
+      "detail": {
+        "uploadMs": 462,
+        "longTasksMs": [
+          50
+        ],
+        "toast": "Added Raleway-Big.woff2 to fonts/."
+      }
+    },
+    {
+      "check": "light: its view opens with its details (262 ms)",
+      "ok": true,
+      "detail": "WOFF2 font · 20 MB · can’t be edited"
+    },
+    {
+      "check": "light: the @font picker shows its weight at once (124 ms)",
+      "ok": true,
+      "detail": " · weight 700"
+    },
+    {
+      "check": "light: no page errors in the workspace",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "check": "dark: typing @font \"./fonts/ lists the font file with its size (mockup 1b)",
+      "ok": true,
+      "detail": [
+        [
+          "./fonts/Raleway-Bold.ttf",
+          "font file · 139 KB"
+        ]
+      ]
+    },
+    {
+      "check": "dark: the typing undone",
+      "ok": true
+    },
+    {
+      "check": "dark: the upload adds the good font to fonts/ and leaves each other out with why (mockup 2a's words)",
+      "ok": true,
+      "detail": {
+        "toast": {
+          "title": "Added Inconsolata-Regular.ttf to fonts/.",
+          "message": "Not added:",
+          "items": [
+            "Menlo.ttc is a font collection (.ttc), which isn't supported. Use a single .ttf or .otf file.",
+            "NotoSansSC-Regular.otf: 23.4 MB, more than the 20 MB a font file can be in a workspace.",
+            "Raleway-Heavy.ttf is damaged or incomplete: its tables run past the end of the file.",
+            "notes.ttf is not a font file: expected TrueType (.ttf), OpenType (.otf), WOFF or WOFF2 data."
+          ]
+        },
+        "accept": ".pathogen,.json,.geojson,.topojson,.fold,.csv,.tsv,.ttf,.otf,.woff,.woff2"
+      }
+    },
+    {
+      "check": "dark: the workspace holds the uploaded font by its hash",
+      "ok": true,
+      "detail": {
+        "fonts/Raleway-Bold.ttf": {
+          "sha256": "6cd34aa42be80b5ae85cc8c816f241d46a6d77a3a3277a6a20962b134b567cea",
+          "size": 138748
+        },
+        "fonts/Inconsolata-Regular.ttf": {
+          "sha256": "346eff8b8292ef2b8026cf1dbea3fc0c79eba444270d38d73da895ddcba74e15",
+          "size": 80456
+        }
+      }
+    },
+    {
+      "check": "dark: the uploaded font's view shows its details (257 ms)",
+      "ok": true,
+      "detail": [
+        [
+          "Family",
+          "Inconsolata"
+        ],
+        [
+          "Style",
+          "Regular, weight 400"
+        ],
+        [
+          "Characters",
+          "290: Latin"
+        ],
+        [
+          "Version",
+          "1.016"
+        ],
+        [
+          "License",
+          "scripts.sil.org/OFL"
+        ]
+      ]
+    },
+    {
+      "check": "dark: Rename…'s hint (mockup 2b, approved): Updates the @font lines and font-family names in 2 files · Enter to rename, Esc to cancel",
+      "ok": true,
+      "detail": "Updates the @font lines and font-family names in 2 files · Enter to rename, Esc to cancel"
+    },
+    {
+      "check": "dark: the toast (note 108's words), and both files' @font lines and font-family names rewritten",
+      "ok": true,
+      "detail": {
+        "toast": {
+          "title": "Renamed fonts/Raleway-Bold.ttf to Raleway-Heavy.ttf, and updated the @font lines and font-family names in main.pathogen and parts/badge.pathogen."
+        },
+        "main": "// A badge, set in the workspace's own font.\n@font \"./fonts/Raleway-Heavy.ttf\" 700;\n\ndefine ViewBox(0, 0, 240, 90);\ndefine TextLayer('title') #{ font-family: Raleway-Heavy; font-weight: 700; font-size: 34; fill: #1f2a44; text-anchor: middle; }\n\nrect(10, 10, 220, 70);\nlayer('title').apply {\n  text(120, 57)`Gear Works`\n}\n",
+        "badge": "module;\n@font \"../fonts/Raleway-Heavy.ttf\" 700;\n\nexport const title = #{ font-family: Raleway-Heavy; font-weight: 700; };\n"
+      }
+    },
+    {
+      "check": "dark: Undo after the @font line was retyped is refused, in note 108's words",
+      "ok": true,
+      "detail": {
+        "title": "Nothing was undone",
+        "message": "main.pathogen no longer loads \"./fonts/Raleway-Heavy.ttf\" where it did, so its @font lines were left as they are."
+      }
+    },
+    {
+      "check": "dark: Move to…'s hint over parts/: \"Moving it to parts/ updates the @font lines in parts/badge.pathogen.\"",
+      "ok": true,
+      "detail": "Moving it to parts/ updates the @font lines in parts/badge.pathogen."
+    },
+    {
+      "check": "dark: the drag label over parts/: \"Move to parts/ · updates the @font lines in 1 file\"",
+      "ok": true,
+      "detail": "Move to parts/ · updates the @font lines in 1 file"
+    },
+    {
+      "check": "dark: the 19.5 MiB WOFF2 uploads, read in the worker: no long task over 100 ms",
+      "ok": true,
+      "detail": {
+        "uploadMs": 450,
+        "longTasksMs": [],
+        "toast": "Added Raleway-Big.woff2 to fonts/."
+      }
+    },
+    {
+      "check": "dark: its view opens with its details (262 ms)",
+      "ok": true,
+      "detail": "WOFF2 font · 20 MB · can’t be edited"
+    },
+    {
+      "check": "dark: the @font picker shows its weight at once (120 ms)",
+      "ok": true,
+      "detail": " · weight 700"
+    },
+    {
+      "check": "dark: no page errors in the workspace",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "check": "the import card lists the font after the data file, with the \"Aa\"",
+      "ok": true,
+      "detail": [
+        "program main.pathogen main",
+        "module parts/badge.pathogen module",
+        "data data/sizes.json data",
+        "font fonts/Raleway-Bold.ttf font",
+        "json pathogen.json new"
+      ]
+    },
+    {
+      "check": "Create Workspace: the new workspace holds the font by its hash",
+      "ok": true,
+      "detail": {
+        "data/sizes.json": {
+          "sha256": "c74d9e7adc74995d5004b1b329c222deb764f8c68ff2d5b7f50969a944a0a0f7",
+          "size": 10,
+          "text": "[4, 6, 8]\n"
+        },
+        "fonts/Raleway-Bold.ttf": {
+          "sha256": "6cd34aa42be80b5ae85cc8c816f241d46a6d77a3a3277a6a20962b134b567cea",
+          "size": 138748,
+          "deferred": true
+        },
+        "main.pathogen": {
+          "sha256": "76556679f4a612164c4b4b20952e6edc0ff487ebaf9a48d9b9e6a2a032025dda",
+          "size": 319,
+          "text": "// A badge, set in the workspace's own font.\n@font \"./fonts/Raleway-Bold.ttf\" 700;\n\ndefine ViewBox(0, 0, 240, 90);\ndefine TextLayer('title') #{ font-family: Raleway-Bold; font-weight: 700; font-size: 34; fill: #1f2a44; text-anchor: middle; }\n\nrect(10, 10, 220, 70);\nlayer('title').apply {\n  text(120, 57)`Gear Works`\n}\n"
+        },
+        "parts/badge.pathogen": {
+          "sha256": "e8d771fa67d21db230c3e9b970a4446911770f216996a9cffa6b19fea4d70a15",
+          "size": 120,
+          "text": "module;\n@font \"../fonts/Raleway-Bold.ttf\" 700;\n\nexport const title = #{ font-family: Raleway-Bold; font-weight: 700; };\n"
+        }
+      }
+    },
+    {
+      "check": "no page errors on the New Workspace page",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "check": "trap 4: with the export dialog open, the editor keeps its own Inconsolata; the dialog sets the text in the file (its page name); an export names Inconsolata",
+      "ok": true,
+      "detail": {
+        "before": 1,
+        "mono": 1,
+        "shown": [
+          "pathogen-file-1"
+        ],
+        "exported": [
+          "Inconsolata"
+        ],
+        "shownRatio": 3.0151518654451928
+      }
+    },
+    {
+      "check": "trap 4: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "measures": {
+    "uploadToastOrder": [
+      "Menlo.ttc is a font collection (.ttc), which isn't supported. Use a single .ttf or .otf file.",
+      "NotoSansSC-Regular.otf: 23.4 MB, more than the 20 MB a font file can be in a workspace.",
+      "Raleway-Heavy.ttf is damaged or incomplete: its tables run past the end of the file.",
+      "notes.ttf is not a font file: expected TrueType (.ttf), OpenType (.otf), WOFF or WOFF2 data."
+    ],
+    "light.uploadedViewMs": 258,
+    "light.bigUpload": {
+      "uploadMs": 462,
+      "longTasksMs": [
+        50
+      ],
+      "toast": "Added Raleway-Big.woff2 to fonts/."
+    },
+    "dark.uploadedViewMs": 257,
+    "dark.bigUpload": {
+      "uploadMs": 450,
+      "longTasksMs": [],
+      "toast": "Added Raleway-Big.woff2 to fonts/."
+    },
+    "trap4": {
+      "before": 1,
+      "mono": 1,
+      "shown": [
+        "pathogen-file-1"
+      ],
+      "exported": [
+        "Inconsolata"
+      ],
+      "shownRatio": 3.0151518654451928
+    }
+  }
+}

@@ -171,7 +171,9 @@ export const workspaceApi = {
   async storeFont(id: string, bytes: Uint8Array): Promise<{ sha256: string; size: number }> {
     return apiRequest(`/workspace/${id}/font`, {
       method: 'PUT',
-      body: bytes as Uint8Array<ArrayBuffer>,
+      // A Blob, not the array: fetch copies an array body on the page, 0.17 s
+      // for a 20 MB font (a long task; font files, note 110, 5g).
+      body: new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/octet-stream' }),
       headers: { 'Content-Type': 'application/octet-stream' },
     }) as Promise<{ sha256: string; size: number }>;
   },

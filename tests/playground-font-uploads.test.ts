@@ -192,6 +192,25 @@ describe('an upload with font files', () => {
     );
   });
 
+  it('a font is sent as a Blob: fetch copies an array body on the page (a 0.17 s long task for 20 MB, step 5g)', async () => {
+    const { workspaceApi } = await import('../playground/services/api.js');
+    const fetchSpy = vi.fn(async () => new Response(JSON.stringify({ sha256: 'x', size: 3 }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchSpy);
+    try {
+      await workspaceApi.storeFont('ws-1', new Uint8Array([1, 2, 3]));
+      const [url, init] = fetchSpy.mock.calls[0] as unknown as [string, RequestInit];
+      expect([url, init.method, init.body instanceof Blob, (init.body as Blob).size]).toEqual([
+        'http://api.test/workspace/ws-1/font',
+        'PUT',
+        true,
+        3,
+      ]);
+      expect(new Uint8Array(await (init.body as Blob).arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('bytes read by hash that don’t have that hash are refused, and never kept', async () => {
     const sha256 = 'c'.repeat(64);
     const damaged = vi.fn(async () => minimalSfnt('not these'));
