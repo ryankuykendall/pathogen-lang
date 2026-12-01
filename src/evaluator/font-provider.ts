@@ -526,6 +526,18 @@ function englishName(font: import('opentype.js').Font, ...keys: string[]): strin
   return null;
 }
 
+/**
+ * The family names a font gives itself (name records 16 and 1, in English):
+ * `Raleway` for Raleway-Bold.ttf, which a style might write by mistake for
+ * the file's own name (font-name-check.ts).
+ */
+export function getFontOwnFamilies(fontData: FontData): string[] {
+  const font = getParsedFont(fontData);
+  return [englishName(font, 'preferredFamily'), englishName(font, 'fontFamily')].filter(
+    (name): name is string => !!name,
+  );
+}
+
 /** Height of a glyph's ink above the baseline, in font units (0 when absent). */
 function glyphTop(font: import('opentype.js').Font, char: string): number {
   if (font.charToGlyphIndex(char) <= 0) return 0;

@@ -280,6 +280,14 @@ export function fontClashError(
  */
 export const WORKSPACE_FONT_FILE_HINT = 'Add the font file with Upload files…, or drag it onto the tree.';
 
+/**
+ * The `font-name` warning (docs/path-blocks.md "Naming a font file by the
+ * font's own name"): a style names a font file by the font's own name.
+ */
+export function fontNameWarning(written: string, path: string, stem: string): string {
+  return `font-family: ${written} names the font inside ${path}, which styles call ${stem}. Write font-family: ${stem} to use the file.`;
+}
+
 // --- Loading files (src/host/load-modules.ts; docs/modules.md "Errors") ---
 
 /** A path as a file label in messages: the project path without its leading `/`. */

@@ -118,45 +118,58 @@ function parseExpressionAt(exprStr: string, sourceOffset: number, source: string
   if (!expr) return null;
   // Calculate the line/column offset from the source position
   const targetLoc = offsetToLoc(sourceOffset, source);
-  adjustLocations(expr, targetLoc.line - 1, targetLoc.column - 1, sourceOffset);
+  adjustParsedLocations(expr, targetLoc.line - 1, targetLoc.column - 1, WRAP_OFFSET, sourceOffset);
   return expr;
 }
 
 // Wrapper offset: `let _ = ` is 8 characters
 const WRAP_OFFSET = 8;
 
-function adjustLocations(
+/**
+ * Move the positions of an expression parsed on its own, wrapped as
+ * `let _ = <expr>` (`wrapOffset` characters before it), to where it starts in
+ * the document (`sourceOffset`; `lineOffset`/`colOffset` from its line and
+ * column). Every position moves: each node's `loc`, and a style property's
+ * value place and ends, and an unfinished style block's place, which its
+ * messages and edits use. Shared with lezer-expression.ts.
+ */
+export function adjustParsedLocations(
   node: any,
   lineOffset: number,
   colOffset: number,
+  wrapOffset: number,
   sourceOffset: number,
   seen: Set<object> = new Set(),
 ): void {
   if (!node || typeof node !== 'object') return;
   // AST nodes may share a single loc object (e.g. MethodCallExpression and its
   // object Identifier) — adjust each loc exactly once or lines drift.
-  if (node.loc && !seen.has(node.loc)) {
-    seen.add(node.loc);
-    // The wrapped text is `let _ = ` + the expression, and the expression
-    // starts at sourceOffset in the document, so every node's offset moves
-    // by the same amount whatever line it is on. Columns only shift on the
-    // first line, where the wrapper sits.
-    node.loc.offset = node.loc.offset - WRAP_OFFSET + sourceOffset;
-    if (node.loc.line === 1) {
-      node.loc.line += lineOffset;
-      node.loc.column = node.loc.column - WRAP_OFFSET + colOffset;
-    } else {
-      node.loc.line += lineOffset;
-    }
+  // The wrapped text is `let _ = ` + the expression, and the expression
+  // starts at sourceOffset in the document, so every node's offset moves
+  // by the same amount whatever line it is on. Columns only shift on the
+  // first line, where the wrapper sits.
+  const shift = (place: { line: number; column: number; offset?: number }): void => {
+    if (seen.has(place)) return;
+    seen.add(place);
+    if (place.offset !== undefined) place.offset = place.offset - wrapOffset + sourceOffset;
+    if (place.line === 1) place.column = place.column - wrapOffset + colOffset;
+    place.line += lineOffset;
+  };
+  if (node.loc) shift(node.loc);
+  if (node.type === 'StyleProperty') {
+    if (node.valueLoc) shift(node.valueLoc);
+    if (typeof node.nameEnd === 'number') node.nameEnd = node.nameEnd - wrapOffset + sourceOffset;
+    if (typeof node.valueEnd === 'number') node.valueEnd = node.valueEnd - wrapOffset + sourceOffset;
   }
+  if (node.type === 'StyleBlockLiteral' && node.incomplete) shift(node.incomplete);
   // Recurse into all object properties that could contain AST nodes
   for (const key of Object.keys(node)) {
     if (key === 'loc' || key === 'type') continue;
     const val = node[key];
     if (Array.isArray(val)) {
-      for (const item of val) adjustLocations(item, lineOffset, colOffset, sourceOffset, seen);
+      for (const item of val) adjustParsedLocations(item, lineOffset, colOffset, wrapOffset, sourceOffset, seen);
     } else if (val && typeof val === 'object' && val.type) {
-      adjustLocations(val, lineOffset, colOffset, sourceOffset, seen);
+      adjustParsedLocations(val, lineOffset, colOffset, wrapOffset, sourceOffset, seen);
     }
   }
 }

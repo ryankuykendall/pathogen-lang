@@ -48,7 +48,8 @@ export type WarningCode =
   | 'ignored-move'
   | 'font-weight'
   | 'font-load'
-  | 'imported-id';
+  | 'imported-id'
+  | 'font-name';
 
 export interface CompileWarning {
   code: WarningCode;

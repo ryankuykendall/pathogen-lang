@@ -1289,6 +1289,45 @@ g[0].draw()
     });
   });
 
+  describe('font-name: a style names a font file by the font’s own name (docs/path-blocks.md)', () => {
+    const message =
+      'font-family: Raleway names the font inside ./fonts/Raleway-Bold.ttf, which styles call Raleway-Bold. Write font-family: Raleway-Bold to use the file.';
+    const withProject = (run: (main: string) => void) => {
+      const project = join(TMP_DIR, 'font-name');
+      mkdirSync(join(project, 'fonts'), { recursive: true });
+      copyFileSync(
+        join(__dirname, '..', 'fonts', 'Raleway', 'Raleway-Bold.ttf'),
+        join(project, 'fonts', 'Raleway-Bold.ttf'),
+      );
+      const main = join(project, 'main.pathogen');
+      writeFileSync(
+        main,
+        '@font "./fonts/Raleway-Bold.ttf" 700;\nlet s = #{ font-family: Raleway; font-weight: 700; };\nM 0 0',
+      );
+      try {
+        run(main);
+      } finally {
+        rmSync(project, { recursive: true, force: true });
+      }
+    };
+
+    it('is a warning at the style, and the compile goes on', () => {
+      withProject((main) => {
+        expect(runCli([main])).toEqual({ stdout: 'M 0 0\n', stderr: `${main}:2:25: warning: ${message}\n`, status: 0 });
+      });
+    });
+
+    it('--strict=font-name makes it an error, as strict mode prints the compiler’s warnings', () => {
+      withProject((main) => {
+        expect(runCli(['--strict=font-name', main])).toEqual({
+          stdout: '',
+          stderr: `Error: Line 2, col 25: ${message} (strict: font-name)\n`,
+          status: 1,
+        });
+      });
+    });
+  });
+
   describe('with downloads off (tests run with PATHOGEN_OFFLINE=1)', () => {
     const program = '@font "Zzyzx Nonesuch";\nM 0 0';
     const warning = (reason: string) =>

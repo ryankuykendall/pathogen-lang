@@ -1,3 +1,4 @@
+import { createFontNameContext, fontNameWarnings, noteFontDirectives, styleWeight } from './font-name-check';
 import { statementForExpression } from '../parser/expression-statement';
 import { parseExpression as expressionParserFn } from '../parser/lezer-expression';
 const expressionParser = { parse: (input: string) => { const v = expressionParserFn(input); return { status: v !== null, value: v }; } };
@@ -1410,6 +1411,8 @@ function warn(
   code: WarningCode,
   message: string,
   loc?: { line?: number; column?: number } | null,
+  /** The file a warning made after the run is in (absent: the running file). */
+  inFile?: { file?: string },
 ): void {
   if (!evalState) return;
   const line = loc?.line;
@@ -1419,9 +1422,11 @@ function warn(
   // warning passes through here, so this is the only place strictness lives.
   const strict = evalState.strictWarnings;
   if (strict === true || strict?.has(code)) {
+    // Made after the run, in an imported file: the error is placed in that file.
+    if (inFile?.file) throw new ModuleTraceError(inFile.file, line, column, `${message} (strict: ${code})`);
     throw new Error(formatError(`${message} (strict: ${code})`, line, column));
   }
-  const file = runningFileTag();
+  const file = inFile ?? runningFileTag();
   evalState.warnings.push({
     code,
     message,
@@ -2333,6 +2338,8 @@ function evaluateStyleBlockLiteral(expr: StyleBlockLiteral, scope: Scope): Style
     throw new Error(formatError(expr.incomplete.message, expr.incomplete.line, expr.incomplete.column));
   }
   const properties: Record<string, string> = {};
+  // The block's font-family and where it's written, for the font-name check.
+  let familyAt: { value: string; loc: { line?: number; column?: number } | undefined } | null = null;
   for (const prop of expr.properties) {
     // Trust tracking: compiler-emitted strings (Color → hex, CSSVar → var(...),
     // gradient/pattern/marker → url(#id)) are validated at construction time;
@@ -2551,7 +2558,11 @@ function evaluateStyleBlockLiteral(expr: StyleBlockLiteral, scope: Scope): Style
     if (scope.evalState?.moduleDefs && resolvedValue.includes('url(#')) {
       resolvedValue = idRefsAcrossFiles(scope.evalState, resolvedValue, prop.valueLoc ?? prop.loc, fromSource);
     }
+    if (prop.name === 'font-family') familyAt = { value: resolvedValue, loc: prop.valueLoc ?? prop.loc };
     storeStyleProperty(properties, prop.name, resolvedValue);
+  }
+  if (familyAt && scope.evalState?.fontNames) {
+    noteFontFamily(scope.evalState.fontNames, familyAt.value, familyAt.loc, properties['font-weight']);
   }
   return { type: 'StyleBlockValue', properties };
 }
@@ -2593,6 +2604,22 @@ function idRefsAcrossFiles(
     if (!moduleDefs.rawRefs.has(key)) moduleDefs.rawRefs.set(key, { id: match[1], line: loc?.line, column: loc?.column });
   }
   return value;
+}
+
+/**
+ * Note a style's font-family for the font-name check, once per place it's
+ * written: a style in a loop or a fn runs many times, but warns once.
+ */
+function noteFontFamily(
+  fontNames: NonNullable<EvaluationState['fontNames']>,
+  value: string,
+  loc: { line?: number; column?: number } | undefined,
+  weight: string | undefined,
+): void {
+  const file = runningFileTag();
+  const key = `${file.file ?? ''}:${loc?.line}:${loc?.column}`;
+  if (fontNames.refs.has(key)) return;
+  fontNames.refs.set(key, { value, weight: styleWeight(weight), line: loc?.line, column: loc?.column, ...file });
 }
 
 /**
@@ -3186,6 +3213,8 @@ function sharedProgramState(parent: EvaluationState | undefined) {
     dataOnlyKey: parent?.dataOnlyKey,
     // A def made in a block is still a def of the file whose code made it.
     moduleDefs: parent?.moduleDefs,
+    // A style written in a block is still checked for font-name.
+    fontNames: parent?.fontNames,
   } satisfies Partial<EvaluationState> & Record<Exclude<keyof EvaluationState, BlockLocalField>, unknown>;
 }
 
@@ -12629,6 +12658,7 @@ function loadModules(graph: ModuleGraph, main: EvaluationState, fixed: FixedValu
     state.dataKeys = graph.dataKeys;
     state.dataOnlyKey = main.dataOnlyKey;
     state.moduleDefs = main.moduleDefs;
+    state.fontNames = main.fontNames;
     const scope = createScope();
     scope.evalState = state;
     scope.module = identity;
@@ -12640,6 +12670,7 @@ function loadModules(graph: ModuleGraph, main: EvaluationState, fixed: FixedValu
     runningFile = identity;
     try {
       program = parse(file.source);
+      if (main.fontNames) noteFontDirectives(main.fontNames.context, program);
       const flow = evaluateStatementsToAccum(program.body, scope, accum);
       if (flow) throw loopFlowBoundaryError(flow);
       fixFile(scope, identity, fixed);
@@ -12657,6 +12688,26 @@ function loadModules(graph: ModuleGraph, main: EvaluationState, fixed: FixedValu
     records.set(path, { ...identity, exports, declared });
     for (const w of state.warnings) main.warnings.push(w.file ? w : { ...w, file: identity.label });
     for (const entry of state.logs) main.logs.push(entry.file ? entry : { ...entry, file: identity.label });
+  }
+}
+
+/**
+ * The font-name check (font-name-check.ts) starts with the compiled file's
+ * `@font` lines; an imported file's are added as it loads (loadModules).
+ * Without loaded fonts there's no font file to name, so nothing is noted.
+ */
+function startFontNames(evalState: EvaluationState, program: Program): void {
+  if (!evalState.fontRegistry || evalState.fontRegistry.fonts.size === 0) return;
+  evalState.fontNames = { context: createFontNameContext(), refs: new Map() };
+  noteFontDirectives(evalState.fontNames.context, program);
+}
+
+/** The font-name warnings, at the end of the run: each where its style is written. */
+function warnFontNames(evalState: EvaluationState): void {
+  const fontNames = evalState.fontNames;
+  if (!fontNames || fontNames.refs.size === 0) return;
+  for (const { message, ref } of fontNameWarnings(fontNames.context, fontNames.refs.values(), evalState.fontRegistry)) {
+    warn(evalState, 'font-name', message, ref, ref.file ? { file: ref.file } : {});
   }
 }
 
@@ -12689,6 +12740,7 @@ export function evaluate(
       strictWarnings: resolveStrict(options?.strict),
     });
     annotateState = evalState;
+    startFontNames(evalState, program);
     const scope = programRootScope(evalState, options?.modules);
 
     const accum = createPathStore();
@@ -12699,6 +12751,7 @@ export function evaluate(
     const topFlow = evaluateStatementsToAccum(program.body, scope, accum);
     if (topFlow) throw loopFlowBoundaryError(topFlow);
     runSubscriptionDispatch(scope, evalState);
+    warnFontNames(evalState);
 
     return buildCompileResult(accum, evalState);
   } catch (caught) {
@@ -12779,6 +12832,7 @@ export function evaluateWithContext(
     });
     const { pathContext, logs, calledStdlibFunctions } = evalState;
     annotateState = evalState;
+    startFontNames(evalState, program);
     const scope = programRootScope(evalState, options.modules);
 
     // Note: log() is handled specially in evaluateFunctionCall, not registered here
@@ -12791,6 +12845,7 @@ export function evaluateWithContext(
     const topFlow = evaluateStatementsToAccum(program.body, scope, accum);
     if (topFlow) throw loopFlowBoundaryError(topFlow);
     runSubscriptionDispatch(scope, evalState);
+    warnFontNames(evalState);
 
     const compileResult = buildCompileResult(accum, evalState);
 

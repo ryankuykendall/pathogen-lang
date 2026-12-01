@@ -331,4 +331,29 @@ describe('source locations', () => {
       expect(() => compile('M 0 0\nL calc(missing + 1) 0')).toThrow(/Line 2/);
     });
   });
+
+  // A returned value is parsed on its own and moved into place; a style
+  // property's value position and ends moved with its name's only from
+  // font files' step 1b (lezer-expression / ast-builder adjustParsedLocations).
+  describe('a style value inside a return is positioned in the document', () => {
+    const source =
+      'fn titled() {\n  log(1);\n  return #{ font-family: Raleway; stroke: url(http://x); };\n}\nlet a = titled();';
+
+    it('its value place and ends are the document’s', () => {
+      const fn = parse(source).body[0] as unknown as {
+        body: { type: string; value?: { properties: Record<string, unknown>[] } }[];
+      };
+      const ret = fn.body.find((s) => s.type === 'ReturnStatement')!;
+      const [family] = ret.value!.properties;
+      const start = source.indexOf('Raleway');
+      expect(family.valueLoc).toEqual({ line: 3, column: 26, offset: start });
+      expect(family.valueEnd).toBe(start + 'Raleway'.length);
+      expect(family.nameEnd).toBe(source.indexOf('font-family') + 'font-family'.length);
+      expect(source.slice(family.valueLoc ? start : 0, family.valueEnd as number)).toBe('Raleway');
+    });
+
+    it('an error in it is placed on its own line', () => {
+      expect(() => compile(source)).toThrow(/^Line 3, col 43: /);
+    });
+  });
 });

@@ -58,6 +58,20 @@ describe('fonts for diagnostics', () => {
     ]);
   });
 
+  it('a style that names the font file by the font’s own name is a font-name warning at the style', async () => {
+    const source = '@font "./fonts/Baumans-Regular.ttf";\nlet s = #{ font-family: Baumans; font-size: 48; };';
+    const fonts = await new DiagnosticFonts(() => undefined).forDocument(programUri, source);
+    const diags = getDiagnostics(new StringTextDocument(source), fonts ? { fonts } : {});
+    expect(diags.map((d) => [d.severity, d.range.start.line, d.range.start.character, d.message])).toEqual([
+      [
+        DiagnosticSeverity.Warning,
+        1,
+        source.split('\n')[1].indexOf('Baumans'),
+        'font-family: Baumans names the font inside ./fonts/Baumans-Regular.ttf, which styles call Baumans-Regular. Write font-family: Baumans-Regular to use the file.',
+      ],
+    ]);
+  });
+
   it.skipIf(!caseInsensitiveFs)(
     'a document path spelled in another letter case than on disk still loads its project fonts',
     async () => {

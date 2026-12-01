@@ -8,6 +8,7 @@
 
 import type { OKLCH } from '../color';
 import type { PathContext, Point, TransformState } from './context';
+import type { FontFamilyRef, FontNameContext } from './font-name-check';
 import type { ColumnTypeName } from '../data/column-types';
 import type { SourceLocation, Statement } from '../parser/ast';
 
@@ -837,6 +838,7 @@ export const WARNING_CODES = [
   'font-weight', // font loader: the requested weight wasn't available, the nearest was used
   'font-load', // font loader: a family was skipped because downloads are off
   'imported-id', // a raw url(#…) in the compiled file that only matches an imported file's id
+  'font-name', // a style names a font file by the font's own name instead of the file's (font-name-check.ts)
 ] as const;
 
 export type WarningCode = (typeof WARNING_CODES)[number];
@@ -1348,6 +1350,12 @@ export interface EvaluationState {
   dataOnlyKey?: ReadonlyMap<string, string | null>;
   /** Ids across files (docs/modules.md "Ids from other files"). Shared like `modules`; absent without files. */
   moduleDefs?: ModuleDefs;
+  /**
+   * The `font-name` check (font-name-check.ts): every file's `@font` lines,
+   * and each `font-family` a style wrote, by where. Shared like `moduleDefs`;
+   * absent when the compile loaded no fonts.
+   */
+  fontNames?: { context: FontNameContext; refs: Map<string, FontFamilyRef> };
   /**
    * A module's own drawing (docs/modules.md "Exporting"): a module can't draw
    * while it loads, so layers, `apply`, text, `define ViewBox`, subscriptions
