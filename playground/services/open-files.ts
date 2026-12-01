@@ -15,8 +15,8 @@ import { store } from '../state/store.js';
 import { PROJECT_FILE, projectFileText } from './workspace-edits.js';
 import { holdsWorkspace, isWorkspaceFile, openFileNow } from './workspace-files.js';
 
-/** What a tab's icon shows: `json` is pathogen.json (read-only), `data` a data file. */
-export type TabKind = 'program' | 'library' | 'json' | 'data';
+/** What a tab's icon shows: `json` is pathogen.json (read-only), `data` a data file, `font` a font file. */
+export type TabKind = 'program' | 'library' | 'json' | 'data' | 'font';
 
 /** One tab: its file, its icon, and its label. */
 export interface TabItem {
@@ -38,6 +38,12 @@ export interface FileEditor {
   showFile: (path: string, text: string) => void;
   /** Show no file (the zero-state), keeping the file it showed, undo history and all. */
   showNone: () => void;
+  /**
+   * Show a font file: the font view in the editor's place (font files, note
+   * 110). The editor holds no file meanwhile: a font has no text, no editor
+   * state and no undo history.
+   */
+  showFont: (path: string) => void;
 }
 
 const PATHOGEN_EXT = '.pathogen';
@@ -111,15 +117,31 @@ export function tabItems(
   openFiles: readonly string[],
   textOf: (path: string) => string | undefined,
   isLibrary: (path: string, text: string) => boolean,
+  isFont: (path: string) => boolean = () => false,
 ): TabItem[] {
   return tabLabels(openFiles).map(({ path, name, hint }) => {
     const text = textOf(path) ?? '';
     let kind: TabKind;
     if (path === PROJECT_FILE) kind = 'json';
+    else if (isFont(path)) kind = 'font';
     else if (!path.endsWith(PATHOGEN_EXT)) kind = 'data';
     else kind = isLibrary(path, text) ? 'library' : 'program';
     return { path, kind, name, hint };
   });
+}
+
+/** Whether `path` is one of the workspace's font files (in the store). */
+const isWorkspaceFont = (path: string | null): boolean =>
+  path !== null && Object.hasOwn(store.get('workspaceFonts') as Record<string, unknown>, path);
+
+/**
+ * The store's texts with the outgoing file's live text written back: never at
+ * a font's path or pathogen.json's (neither is text the editor holds).
+ */
+function withOutgoingText(files: Record<string, string>, current: string | null): Record<string, string> {
+  return isWorkspaceFile(current) && !isWorkspaceFont(current)
+    ? { ...files, [current]: store.get('code') as string }
+    : files;
 }
 
 /**
@@ -135,11 +157,21 @@ function show(editor: FileEditor, path: string, openFiles: readonly string[]): b
   let text: string;
   if (path === PROJECT_FILE) text = projectFileText(store.get('workspaceEntryPoints') as string[]);
   else if (Object.hasOwn(files, path)) text = files[path];
-  else return false;
+  else if (isWorkspaceFont(path)) {
+    // A font file: its view in the editor's place, and no text (`code` is '').
+    editor.showFont(path);
+    store.update({
+      workspaceFiles: withOutgoingText(files, current),
+      openFile: path,
+      openFiles: withTabOpened(openFiles, path),
+      code: '',
+    });
+    return true;
+  } else return false;
   editor.showFile(path, text);
   store.update({
     // The outgoing file's live text, so the store keeps every file's latest.
-    workspaceFiles: isWorkspaceFile(current) ? { ...files, [current]: store.get('code') as string } : files,
+    workspaceFiles: withOutgoingText(files, current),
     openFile: path,
     openFiles: withTabOpened(openFiles, path),
     code: text,
@@ -166,7 +198,7 @@ function showNone(editor: FileEditor, openFiles: readonly string[]): void {
   const current = openFileNow();
   editor.showNone();
   store.update({
-    workspaceFiles: isWorkspaceFile(current) ? { ...files, [current]: store.get('code') as string } : files,
+    workspaceFiles: withOutgoingText(files, current),
     openFile: null,
     openFiles: [...openFiles],
     code: '',

@@ -35,7 +35,9 @@ import type { CapturedDrop, FontFileRead, LeftOut, PickedFile, Renamed } from '.
 import type { ClashChoice } from './clash-prompt.js';
 import { decodeWoff2, formatFontSubstitutions } from '../services/font-loader.js';
 import type { FontBinaryEntry } from '../services/font-loader.js';
-import { storeFontFiles, workspaceFontInput } from '../services/font-files.js';
+import { fontFileBytes, storeFontFiles, workspaceFontInput } from '../services/font-files.js';
+import { fontDetailsFor } from '../services/font-details.js';
+import type { FontFileViewModel } from './font-file-view.js';
 import type { TextFontSource } from '../utils/text-fonts.js';
 import thumbnailService from '../services/thumbnail-service.js';
 import { SnapshotController } from '../services/snapshot-controller.js';
@@ -67,7 +69,7 @@ import {
   programsOf,
   treeErrorDots,
 } from '../services/program-list.js';
-import type { WorkspaceAnswer, WorkspaceTexts } from '../services/workspace-files.js';
+import type { FontEntry, WorkspaceAnswer, WorkspaceTexts } from '../services/workspace-files.js';
 import {
   currentOpenFileModules,
   filesUsed,
@@ -162,6 +164,13 @@ export class WorkspaceView extends HTMLElement {
   // debounce for the open file's icon while typing, and each file's last
   // `module;` reading by its text (isModuleSource parses the whole file).
   private _tabsUnsubscribe: (() => void) | null = null;
+
+  private _fontViewUnsubscribe: (() => void) | null = null;
+
+  /** The font view's file (path and hash), and what it shows: bytes and details are added as they come. */
+  private _fontViewKey: string | null = null;
+
+  private _fontViewModel: FontFileViewModel | null = null;
 
   // The file tree's store subscription (2d, step 4a). The debounce below
   // redraws the tree with the tabs, so its icon follows `module;` too.
@@ -575,6 +584,8 @@ export class WorkspaceView extends HTMLElement {
     resetFiles: (path: string | null, text: string) => void;
     showFile: (path: string, text: string) => void;
     showNone: () => void;
+    showFont: (path: string) => void;
+    fontView: FontFileViewModel | null;
     zeroState: { main: string | null; noFiles: boolean; onlyLibraries: boolean; filesHidden: boolean };
     forgetFiles: (paths: string[]) => void;
     refreshShown: (text: string) => void;
@@ -1066,7 +1077,8 @@ export class WorkspaceView extends HTMLElement {
       if (openFileNow() !== path) this.openFileInEditor(path);
       if (openFileNow() !== path) {
         // A link to a file renamed or deleted since it was shown says so, rather than doing nothing.
-        if (holdsWorkspace() && !workspaceNow().texts.has(path)) {
+        const now = workspaceNow();
+        if (holdsWorkspace() && !now.texts.has(path) && !now.fonts.has(path)) {
           this._toastError('Couldn’t open it', `${path} isn’t in the workspace now.`);
         }
         return;
@@ -1094,7 +1106,13 @@ export class WorkspaceView extends HTMLElement {
     };
     this.docsPanel.addEventListener('open', () => markDocs(true));
     this.docsPanel.addEventListener('close', () => markDocs(false));
-    this._tabsUnsubscribe = store.subscribe(['openFiles', 'openFile', 'workspaceFiles'], () => this._refreshTabs());
+    this._tabsUnsubscribe = store.subscribe(['openFiles', 'openFile', 'workspaceFiles', 'workspaceFonts'], () =>
+      this._refreshTabs(),
+    );
+    // A font file open: its view, kept current (a rename, a replace), its bytes and details as they come.
+    this._fontViewUnsubscribe = store.subscribe(['openFile', 'workspaceFonts', 'workspaceId'], () =>
+      this._refreshFontView(),
+    );
     this._refreshTabs();
     // Synchronous, unlike the inspector's: the tree's Rename… and Move to… check, as
     // their event returns, whether the change was made (file-tree _dispatchMove), and
@@ -1575,6 +1593,8 @@ export class WorkspaceView extends HTMLElement {
   cleanupEventListeners(): void {
     this._tabsUnsubscribe?.();
     this._tabsUnsubscribe = null;
+    this._fontViewUnsubscribe?.();
+    this._fontViewUnsubscribe = null;
     this._treeUnsubscribe?.();
     this._treeUnsubscribe = null;
     this._programsUnsubscribe?.();
@@ -1701,10 +1721,11 @@ export class WorkspaceView extends HTMLElement {
     if (openFileNow() !== before) this._afterFileShown();
   }
 
-  /** The editor now shows another file: give it the last compile's marks. (None to give with no file open.) */
+  /** The editor now shows another file: give it the last compile's marks. (None to give with no file open, or a font's.) */
   private _afterFileShown(): void {
     const outcome = this._lastOutcome;
-    if (!outcome || openFileNow() === null) return;
+    const open = openFileNow();
+    if (!outcome || open === null || workspaceNow().fonts.has(open)) return;
     if (outcome.ok) {
       this._markWarnings(outcome.warnings);
       return;
@@ -1753,11 +1774,12 @@ export class WorkspaceView extends HTMLElement {
   private _refreshTabs(): void {
     const tabs = this.editorTabs;
     if (!tabs) return;
-    const texts = workspaceNow().texts;
+    const { texts, fonts } = workspaceNow();
     tabs.items = tabItems(
       store.get('openFiles') as string[],
       (path) => texts.get(path),
       (path, text) => this._isLibrary(path, text),
+      (path) => fonts.has(path),
     );
     tabs.active = openFileNow();
     tabs.lastTabStays = lastTabStays();
@@ -1772,11 +1794,14 @@ export class WorkspaceView extends HTMLElement {
     const files = store.get('workspaceFiles') as Record<string, string>;
     const entryPoints = store.get('workspaceEntryPoints') as string[];
     const paths = Object.keys(files);
+    const hasFonts = Object.keys(store.get('workspaceFonts') as Record<string, unknown>).length > 0;
     return {
       main: mainOf(files, entryPoints),
-      noFiles: paths.length === 0,
-      // With data files too, "no main yet" is the line that's true.
-      onlyLibraries: paths.length > 0 && paths.every((p) => !isDataFile(p) && this._isLibrary(p, files[p])),
+      // A workspace of font files only isn't empty: "no program yet" is the line that's true.
+      noFiles: paths.length === 0 && !hasFonts,
+      // With data or font files too, "no main yet" is the line that's true.
+      onlyLibraries:
+        !hasFonts && paths.length > 0 && paths.every((p) => !isDataFile(p) && this._isLibrary(p, files[p])),
       filesHidden: !(store.get('filesOpen') as boolean),
     };
   }
@@ -1784,6 +1809,47 @@ export class WorkspaceView extends HTMLElement {
   private _refreshZeroState(): void {
     if (openFileNow() !== null) return;
     this.editorPane.zeroState = this._zeroStateView();
+  }
+
+  /**
+   * The font view, while a font file is open (font files, note 110): the file
+   * at once, then its bytes (the sample) and its details (read in the font
+   * worker) as they come. A rename or a replace shows the new file; an answer
+   * that comes after the file changed is dropped.
+   */
+  private _refreshFontView(): void {
+    const open = openFileNow();
+    const font = open === null ? undefined : (store.get('workspaceFonts') as Record<string, FontEntry>)[open];
+    if (open === null || !font) {
+      this._fontViewKey = null;
+      this._fontViewModel = null;
+      return;
+    }
+    const key = `${open}\n${font.sha256}`;
+    if (key === this._fontViewKey) return;
+    this._fontViewKey = key;
+    const set = (patch: Partial<FontFileViewModel>): void => {
+      if (this._fontViewKey !== key || !this._fontViewModel) return;
+      this._fontViewModel = { ...this._fontViewModel, ...patch };
+      this.editorPane.fontView = this._fontViewModel;
+    };
+    this._fontViewModel = {
+      path: open,
+      size: font.size,
+      sha256: font.sha256,
+      details: null,
+      readError: null,
+      bytes: null,
+    };
+    this.editorPane.fontView = this._fontViewModel;
+    const id = store.get('workspaceId') as string | null;
+    if (id === null) return;
+    fontFileBytes(id, font.sha256)
+      .then(async (bytes) => {
+        set({ bytes });
+        set({ details: await fontDetailsFor(font.sha256, async () => bytes) });
+      })
+      .catch((err: unknown) => set({ readError: err instanceof Error ? err.message : String(err) }));
   }
 
   /**
@@ -1799,11 +1865,18 @@ export class WorkspaceView extends HTMLElement {
     tree.classList.toggle('open', open);
     if (!open) return;
     const workspace = workspaceNow();
-    // A data file has its own kind: the braces, and no Set as main.
-    tree.files = [...workspace.texts].map(([path, text]) => ({
-      path,
-      kind: isDataFile(path) ? 'data' : this._isProgram(path, text) ? 'program' : 'library',
-    }));
+    // A data file has its own kind: the braces, and no Set as main; a font file the "Aa".
+    tree.files = [
+      ...[...workspace.texts].map(([path, text]) => ({
+        path,
+        kind: isDataFile(path)
+          ? ('data' as const)
+          : this._isProgram(path, text)
+            ? ('program' as const)
+            : ('library' as const),
+      })),
+      ...[...workspace.fonts.keys()].map((path) => ({ path, kind: 'font' as const })),
+    ];
     tree.folders = workspace.folders;
     tree.main = workspace.entryPoints[0] ?? null;
     tree.active = workspace.openFile;

@@ -1468,7 +1468,7 @@ export class FileTree extends HTMLElement {
     const chip = this.shadowRoot!.querySelector<HTMLElement>('.drag-chip')!;
     const icon = row.querySelector('.icon')?.innerHTML ?? '';
     const folder = this._isFolder(path);
-    const kinds = ['library', 'data'] as const;
+    const kinds = ['library', 'data', 'font'] as const;
     chip.dataset.kind = folder ? 'folder' : (kinds.find((k) => row.classList.contains(k)) ?? 'program');
     chip.innerHTML = `<span class="icon">${icon}</span><span class="name">${esc(baseOf(path))}${folder ? '/' : ''}</span>`;
     // Shown under the pointer for the moment the browser takes its picture, then hidden.

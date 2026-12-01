@@ -57,6 +57,12 @@ editor-zero-state {
   overflow: auto;
 }
 
+/* A font file open (font files, note 110): its view takes the editor's place. */
+font-file-view {
+  flex: 1;
+  min-height: 0;
+}
+
 /* pathogen.json's line above the editor (2d, step 4a; mockup v6, screen J).
    Typing in the file lights it up, and the tip says the same at the cursor. */
 .read-only-note {

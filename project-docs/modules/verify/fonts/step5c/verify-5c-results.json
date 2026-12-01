@@ -1,0 +1,61 @@
+{
+  "ran": "2026-12-01T18:48:11.110Z",
+  "failures": 0,
+  "results": [
+    {
+      "check": "the workspace holds main.pathogen and two fonts",
+      "ok": true
+    },
+    {
+      "check": "light: the tree lists both fonts, each with the \"Aa\"",
+      "ok": true
+    },
+    {
+      "check": "light: its view: mockup 1a's kind, lines to copy and details, the sample set in the font",
+      "ok": true
+    },
+    {
+      "check": "light: opening it starts no compile and leaves the program shown; no text at its path; its tab the \"Aa\" with its extension; copy icon gone, Format Document off",
+      "ok": true
+    },
+    {
+      "check": "light: back to main.pathogen: the editor with its text",
+      "ok": true
+    },
+    {
+      "check": "the gate: opening a 20 MB font’s view, no long task over 100 ms",
+      "ok": true
+    },
+    {
+      "check": "light: no page errors",
+      "ok": true
+    },
+    {
+      "check": "dark: the tree lists both fonts, each with the \"Aa\"",
+      "ok": true
+    },
+    {
+      "check": "dark: its view: mockup 1a's kind, lines to copy and details, the sample set in the font",
+      "ok": true
+    },
+    {
+      "check": "dark: opening it starts no compile and leaves the program shown; no text at its path; its tab the \"Aa\" with its extension; copy icon gone, Format Document off",
+      "ok": true
+    },
+    {
+      "check": "dark: back to main.pathogen: the editor with its text",
+      "ok": true
+    },
+    {
+      "check": "dark: no page errors",
+      "ok": true
+    }
+  ],
+  "measures": {
+    "bigFontView": {
+      "openMs": 421,
+      "longTasksMs": [],
+      "kindLine": "TrueType font · 20 MB · can’t be edited"
+    }
+  }
+}

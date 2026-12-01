@@ -16,7 +16,7 @@
 
 import { workspaceApi } from '../services/api.js';
 import { getUserId } from '../services/user-id.js';
-import { holdsWorkspace, isDataFile, openFileNow, workspaceNow } from '../services/workspace-files.js';
+import { holdsWorkspace, isDataFile, isFontFile, openFileNow, workspaceNow } from '../services/workspace-files.js';
 import { fontFileBytes } from '../services/font-files.js';
 import { fontBytesFor, saveBlob, workspaceZip } from '../services/workspace-download.js';
 import { hasFeature, UserFeature } from '../services/auth.js';
@@ -424,7 +424,7 @@ class AppBreadcrumb extends HTMLElement {
     let formatItem: string;
     if (open === null) {
       formatItem = `<button data-action="format-document" disabled title="No file open">${formatIcon}<span>Format Document</span></button>`;
-    } else if (isDataFile(open)) {
+    } else if (isDataFile(open) || isFontFile(open)) {
       formatItem = `<button data-action="format-document" disabled>${formatIcon}<span>Format Document<small>It formats Pathogen code</small></span></button>`;
     } else {
       formatItem = `<button data-action="format-document" title="Format the current document (Ctrl/Cmd+Shift+F)">${formatIcon}<span>Format Document<small>The file in the editor</small></span></button>`;

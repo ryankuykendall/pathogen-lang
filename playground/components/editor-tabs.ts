@@ -186,12 +186,12 @@ export class EditorTabs extends HTMLElement {
     this._markDocs();
   }
 
-  /** The copy icon: named for the file in the editor, gone with none open. */
+  /** The copy icon: named for the file in the editor, gone with none open, or a font file (no text to copy). */
   private _markCopy(): void {
     const cell = this.shadowRoot?.querySelector<HTMLElement>('.copy-cell');
     const button = cell?.querySelector<HTMLElement>('.copy');
     if (!cell || !button) return;
-    cell.hidden = this._active === null;
+    cell.hidden = this._active === null || this._items.some((i) => i.path === this._active && i.kind === 'font');
     const label = this._active === null ? 'Copy' : `Copy ${this._active}`;
     button.setAttribute('aria-label', label);
     button.setAttribute('title', label);

@@ -200,6 +200,11 @@ export function applyToWorkspace(change: Change, editor?: ChangeEditor): ApplyRe
     if (shownFile === null) {
       editor?.showNone();
       updates.code = '';
+    } else if (shownFile in next.fonts) {
+      // The tab beside it is a font file: its view, and no text.
+      editor?.showFont(shownFile);
+      kept = withTabOpened(kept, shownFile);
+      updates.code = '';
     } else {
       const text = shownFile === PROJECT_FILE ? projectFileText(next.entryPoints) : next.files[shownFile];
       editor?.showFile(shownFile, text);
@@ -209,6 +214,7 @@ export function applyToWorkspace(change: Change, editor?: ChangeEditor): ApplyRe
   } else if (
     shownFile !== null &&
     shownFile !== PROJECT_FILE &&
+    shownFile in next.files &&
     next.files[shownFile] !== (store.get('code') as string)
   ) {
     // The open file's own imports were rewritten (the editor has them already).

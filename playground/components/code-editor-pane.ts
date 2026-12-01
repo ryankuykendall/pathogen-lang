@@ -32,6 +32,8 @@ import { themeManager } from '../utils/theme.js';
 import styles from './code-editor-pane.css';
 import './editor-zero-state.js';
 import type { EditorZeroState } from './editor-zero-state.js';
+import './font-file-view.js';
+import type { FontFileView, FontFileViewModel } from './font-file-view.js';
 
 // CodeMirror module types (dynamically imported from ESM CDN)
 interface CmCompartment {
@@ -307,16 +309,59 @@ export class CodeEditorPane extends HTMLElement {
     return this.shadowRoot?.querySelector('editor-zero-state') ?? null;
   }
 
-  /** The zero-state in place of the editor, or the editor back. */
+  /** The zero-state or a font file's view in place of the editor, or the editor back. */
   private _syncZeroState(): void {
-    const none = this._activePath === null;
+    const font = this._fontPath !== null;
+    const none = this._activePath === null && !font;
     const zero = this._zeroState;
     if (zero) {
       zero.hidden = !none;
       if (none) zero.view = this._zeroView;
     }
+    const fontView = this._fontViewEl;
+    if (fontView) fontView.hidden = !font;
     const container = this.shadowRoot?.querySelector<HTMLElement>('#editor-container');
-    if (container) container.hidden = none;
+    if (container) container.hidden = none || font;
+  }
+
+  /** The font file shown (font files, note 110), or null: the editor holds no file meanwhile. */
+  private _fontPath: string | null = null;
+
+  get fontPath(): string | null {
+    return this._fontPath;
+  }
+
+  private get _fontViewEl(): FontFileView | null {
+    return this.shadowRoot?.querySelector('font-file-view') ?? null;
+  }
+
+  /** What the font view shows: workspace-view keeps it current while a font is open. */
+  set fontView(view: FontFileViewModel | null) {
+    const el = this._fontViewEl;
+    if (el) el.view = view;
+  }
+
+  /**
+   * Show a font file (font files, note 110): its view in the editor's place.
+   * The file shown until now is kept, undo history and all, and the editor
+   * holds the inert empty state the zero-state has: a font has no text, no
+   * editor state and no undo history. Nothing fires `code-change`.
+   */
+  showFont(path: string): void {
+    if (this._fontPath === path) return;
+    if (this._activePath !== null) {
+      this._keepShown();
+      this._activePath = null;
+      this._initialCode = '';
+      if (this._editor && this._cmModules) {
+        this._editor.contentDOM.blur();
+        this._editor.setState(this._noneState());
+        this._clearMarks();
+      }
+    }
+    this._fontPath = path;
+    this._syncReadOnly();
+    this._syncZeroState();
   }
 
   /**
@@ -334,6 +379,7 @@ export class CodeEditorPane extends HTMLElement {
    */
   resetFiles(path: string | null, text: string): void {
     this._kept.clear();
+    this._fontPath = null;
     this._activePath = path;
     this._initialCode = path === null ? '' : text;
     this._syncReadOnly();
@@ -362,7 +408,12 @@ export class CodeEditorPane extends HTMLElement {
    * warning marks are cleared; the caller places the new file's.
    */
   showFile(path: string, text: string): void {
-    if (path === this._activePath) return;
+    // From a font's view: the editor comes back.
+    this._fontPath = null;
+    if (path === this._activePath) {
+      this._syncZeroState();
+      return;
+    }
     if (!this._editor || !this._cmModules) {
       this._activePath = path;
       this._initialCode = text;
@@ -410,6 +461,12 @@ export class CodeEditorPane extends HTMLElement {
    * caller updates the store.
    */
   showNone(): void {
+    if (this._fontPath !== null) {
+      // From a font's view: the editor already holds nothing.
+      this._fontPath = null;
+      this._syncZeroState();
+      return;
+    }
     if (this._activePath === null) return;
     this._keepShown();
     this._activePath = null;
@@ -469,6 +526,7 @@ export class CodeEditorPane extends HTMLElement {
   renameFiles(moves: readonly { from: string; to: string }[]): void {
     for (const { from, to } of moves) {
       if (this._activePath === from) this._activePath = to;
+      if (this._fontPath === from) this._fontPath = to;
       const kept = this._kept.get(from);
       if (kept) {
         this._kept.delete(from);
@@ -1093,6 +1151,7 @@ export class CodeEditorPane extends HTMLElement {
       <div class="read-only-note" role="note" hidden>${FILE_ICONS.lock}<span>${READ_ONLY_NOTE}</span></div>
       <div id="editor-container"></div>
       <editor-zero-state hidden></editor-zero-state>
+      <font-file-view hidden></font-file-view>
       <div class="read-only-tip" role="status" hidden></div>
       <div class="data-status" role="status" aria-live="polite"></div>
     `;
