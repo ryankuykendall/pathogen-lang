@@ -1,0 +1,23 @@
+{
+  "ran": "2026-12-01T20:24:17.190Z",
+  "failures": 0,
+  "results": [
+    {
+      "check": "a weight typed by hand while the popup is open stays; the size the popup changes is written",
+      "ok": true,
+      "detail": {
+        "line": "define TextLayer('title') #{ font-family: sans-serif; font-weight: 800; font-size: 41; }",
+        "open1": true
+      }
+    },
+    {
+      "check": "a block with a mistake: nothing is written, and the popup says why",
+      "ok": true,
+      "detail": {
+        "before": "define TextLayer('title') #{ font-family: sans-serif; font-size: 34 }",
+        "after": "define TextLayer('title') #{ font-family: sans-serif; font-size: 34 }",
+        "notice": "This style block has a mistake, so the picker can’t change it. Fix the line its error names first."
+      }
+    }
+  ]
+}

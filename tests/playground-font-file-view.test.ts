@@ -165,6 +165,14 @@ describe('the sample’s face', () => {
     expect(fonts.size).toBe(0);
   });
 
+  it('cleared while still on the page (its pane hides it), it takes its face off the page (the code review, step 5)', () => {
+    fake();
+    const { el } = shown(model({ bytes: new Uint8Array([0, 1, 0, 0]) }));
+    expect(fonts.size).toBe(1);
+    (el as HTMLElement & { view: FontFileViewModel | null }).view = null;
+    expect([fonts.size, el.isConnected]).toEqual([0, true]);
+  });
+
   it('a face the browser can’t use: the sample shows in another font, the details stay', async () => {
     fake();
     FakeFontFace.fail = true;

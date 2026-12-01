@@ -78,6 +78,18 @@ describe('a sample’s font list', () => {
     expect(sampleFontsOf([ok, { path: 'fonts/B.ttf', url: 'https://elsewhere.test/B.ttf' }, { path: 3 }])).toEqual([
       ok,
     ]);
+    // Nothing that climbs out, no odd paths, font files only (the code review, step 5).
+    expect(
+      sampleFontsOf([
+        { path: 'fonts/A.ttf', url: '/blog/../api/workspace' },
+        { path: 'fonts/A.ttf', url: '/blog/samples//fonts/A.ttf' },
+        { path: '../A.ttf', url: '/blog/samples/post9/A.ttf' },
+        { path: '/fonts/A.ttf', url: '/blog/samples/post9/fonts/A.ttf' },
+        { path: 'fonts/./A.ttf', url: '/blog/samples/post9/fonts/A.ttf' },
+        { path: 'fonts/A.pathogen', url: '/blog/samples/post9/fonts/A.ttf' },
+        { path: 'fonts/A b.ttf', url: '/blog/samples/post9/fonts/A.ttf' },
+      ]),
+    ).toEqual([]);
     expect(sampleFontsOf('nope')).toEqual([]);
     expect(sampleFontsOfAttribute(JSON.stringify([ok]))).toEqual([ok]);
     expect(sampleFontsOfAttribute('{not json')).toEqual([]);

@@ -209,6 +209,20 @@ describe('the editor pane and the tabs', () => {
     expect(hidden()).toEqual({ editor: false, zero: true, font: true });
     pane.showFont('fonts/Raleway-Bold.ttf');
     expect(hidden()).toEqual({ editor: true, zero: true, font: false });
+    // Its model, then leaving the font: the view lets go of it (its face and bytes; the code review, step 5).
+    const viewEl = root.querySelector('font-file-view') as HTMLElement & { view: unknown };
+    (pane as unknown as { fontView: unknown }).fontView = {
+      path: 'fonts/Raleway-Bold.ttf',
+      size: FONT.size,
+      sha256: FONT.sha256,
+      details: null,
+      readError: null,
+      bytes: new Uint8Array(4),
+    };
+    expect(viewEl.view).not.toBeNull();
+    pane.showFile('main.pathogen', MAIN);
+    expect(viewEl.view).toBeNull();
+    pane.showFont('fonts/Raleway-Bold.ttf');
     pane.renameFiles([{ from: 'fonts/Raleway-Bold.ttf', to: 'fonts/Raleway-Heavy.ttf' }]);
     expect(pane.fontPath).toBe('fonts/Raleway-Heavy.ttf');
     pane.showFile('main.pathogen', MAIN);

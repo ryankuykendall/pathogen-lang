@@ -19,17 +19,29 @@ export interface SampleFont {
   url: string;
 }
 
-/** A sample's font list, each entry checked: only the blog's own addresses. [] for none, or for a list that isn't one. */
+/** Folders and a name of the characters a workspace's names use, none of them `.` or `..`. */
+const PLAIN_PATH = /^(?!.*(?:^|\/)\.{1,2}(?:\/|$))[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/;
+const FONT_FILE = /\.(?:ttf|otf|woff2?)$/i;
+
+/**
+ * A sample's font list, each entry checked: a font file's plain path inside
+ * the new workspace, and the blog's own address for it, nothing that climbs
+ * out with `..` (the code review, step 5). [] for none, or for a list that isn't one.
+ */
 export function sampleFontsOf(value: unknown): SampleFont[] {
   if (!Array.isArray(value)) return [];
-  return value.filter(
-    (font): font is SampleFont =>
-      typeof font === 'object' &&
-      font !== null &&
-      typeof (font as SampleFont).path === 'string' &&
-      typeof (font as SampleFont).url === 'string' &&
-      (font as SampleFont).url.startsWith('/blog/'),
-  );
+  return value.filter((font): font is SampleFont => {
+    if (typeof font !== 'object' || font === null) return false;
+    const { path, url } = font as Partial<SampleFont>;
+    return (
+      typeof path === 'string' &&
+      typeof url === 'string' &&
+      PLAIN_PATH.test(path) &&
+      FONT_FILE.test(path) &&
+      url.startsWith('/blog/') &&
+      PLAIN_PATH.test(url.slice('/blog/'.length))
+    );
+  });
 }
 
 /** `data-fonts` as the blog build writes it (JSON), checked. */

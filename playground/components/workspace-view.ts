@@ -1114,6 +1114,7 @@ export class WorkspaceView extends HTMLElement {
       this._refreshFontView(),
     );
     this._refreshTabs();
+    this._refreshFontView();
     // Synchronous, unlike the inspector's: the tree's Rename… and Move to… check, as
     // their event returns, whether the change was made (file-tree _dispatchMove), and
     // put the row's folding and the keyboard back if it wasn't.
@@ -1825,7 +1826,10 @@ export class WorkspaceView extends HTMLElement {
       this._fontViewModel = null;
       return;
     }
-    const key = `${open}\n${font.sha256}`;
+    // The workspace's id is in the key: a font tab restored before the id is known
+    // reads its bytes once the id comes (the code review, step 5).
+    const id = store.get('workspaceId') as string | null;
+    const key = `${id}\n${open}\n${font.sha256}`;
     if (key === this._fontViewKey) return;
     this._fontViewKey = key;
     const set = (patch: Partial<FontFileViewModel>): void => {
@@ -1842,7 +1846,6 @@ export class WorkspaceView extends HTMLElement {
       bytes: null,
     };
     this.editorPane.fontView = this._fontViewModel;
-    const id = store.get('workspaceId') as string | null;
     if (id === null) return;
     fontFileBytes(id, font.sha256)
       .then(async (bytes) => {

@@ -1142,17 +1142,42 @@ export function textLayerEditorExtension(
       if (!block) return;
       const source = this.view.state.doc.toString();
       const read = readStyleBlock(source, block);
+      // A block the compiler can't read: nothing is written, and the popup says why.
+      this._showNotice(read !== null && !read.complete);
       if (!read?.complete) return;
       const wanted = [...this._touched].map((name) => [name, this.props.get(name) ?? ''] as const);
       const changes: TextEdit[] = styleBlockEdits(source, block.blockFrom, block.blockTo, read.declarations, wanted);
       if (fontLine && !this._fontLines().has(fontLine.path)) {
         changes.unshift(fontLineInsertion(syntaxTree(this.view.state), source, fontLine.line));
       }
+      // The program holds these values now: a later change writes only its own, so a
+      // value typed by hand meanwhile stays (the code review, step 5).
+      this._touched.clear();
       if (changes.length === 0) return;
       const tr = this.view.state.update({ changes });
       this.view.dispatch(tr);
       // The next change finds the block again from here.
       this.block.buttonPos = tr.changes.mapPos(block.buttonPos);
+    }
+
+    /** Say, under the fields, that this block can't be changed until its mistake is fixed. */
+    _showNotice(shown: boolean): void {
+      const el = this.el;
+      if (!el) return;
+      let notice = el.querySelector<HTMLElement>('.cm-textlayer-notice');
+      if (!shown) {
+        if (notice) notice.hidden = true;
+        return;
+      }
+      if (!notice) {
+        notice = document.createElement('p');
+        notice.className = 'cm-textlayer-notice';
+        notice.setAttribute('role', 'status');
+        notice.textContent =
+          'This style block has a mistake, so the picker can’t change it. Fix the line its error names first.';
+        el.appendChild(notice);
+      }
+      notice.hidden = false;
     }
 
     _attachListeners(): void {
@@ -1839,6 +1864,14 @@ export function textLayerEditorExtension(
     },
     '.cm-textlayer-font-note': {
       whiteSpace: 'pre',
+    },
+    '.cm-textlayer-notice': {
+      margin: '0',
+      padding: '8px 12px 10px',
+      fontSize: '12px',
+      lineHeight: '1.4',
+      color: 'var(--error-text, #dc2626)',
+      borderTop: '1px solid var(--border-color, #e2e8f0)',
     },
     '.cm-textlayer-color-wrapper': {
       display: 'flex',

@@ -320,7 +320,11 @@ export class CodeEditorPane extends HTMLElement {
       if (none) zero.view = this._zeroView;
     }
     const fontView = this._fontViewEl;
-    if (fontView) fontView.hidden = !font;
+    if (fontView) {
+      fontView.hidden = !font;
+      // Hidden, it lets go of the font: its face off the page, its bytes (up to 20 MB) free (the code review, step 5).
+      if (!font) fontView.view = null;
+    }
     const container = this.shadowRoot?.querySelector<HTMLElement>('#editor-container');
     if (container) container.hidden = none || font;
   }
