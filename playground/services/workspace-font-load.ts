@@ -173,6 +173,45 @@ export async function loadWorkspaceFontFiles(
   return { binaries, notices };
 }
 
+/** A stored copy of a workspace (a snapshot): its texts, its font files, the program that drew its image. */
+export interface StoredFiles {
+  texts: ReadonlyMap<string, string>;
+  fonts: ReadonlyMap<string, FontEntry>;
+  /** The program that drew it; null when not known (its first program is taken). */
+  program: string | null;
+  /** How messages name it. */
+  label: string;
+}
+
+/**
+ * The font files a stored drawing's programs load, for a drawing with no
+ * compile behind it (a snapshot exported from the snapshots page; note 109).
+ * Every program's font file lines are loaded, the one that drew it as the
+ * entry: a font a program doesn't use is simply not named by the drawing's
+ * text. A font that can't be loaded is left out, so its text draws in
+ * another font, as the stored SVG shows it.
+ */
+export async function loadStoredFontFiles(
+  stored: StoredFiles,
+  readFont: (sha256: string) => Promise<Uint8Array>,
+  decodeWoff2?: (bytes: Uint8Array) => Promise<Uint8Array>,
+): Promise<FontBinaryEntry[]> {
+  if (stored.fonts.size === 0) return [];
+  const programs = [...stored.texts.keys()].filter((path) => path.toLowerCase().endsWith('.pathogen'));
+  const entry = stored.program !== null && stored.texts.has(stored.program) ? stored.program : programs[0];
+  if (entry === undefined) return [];
+  const files: CompileFontFile[] = [
+    { source: stored.texts.get(entry)!, label: null },
+    ...programs.filter((path) => path !== entry).map((path) => ({ source: stored.texts.get(path)!, label: path })),
+  ];
+  const load = await loadWorkspaceFontFiles(
+    files,
+    { fonts: stored.fonts, readFont, texts: stored.texts, entry, label: stored.label },
+    decodeWoff2,
+  );
+  return load.binaries;
+}
+
 /** Forget every kept load (tests). */
 export function forgetKeptFontLoads(): void {
   kept.clear();

@@ -274,6 +274,31 @@ describe('fetchTextFonts: the faces a stored SVG names, fetched by name', () => 
     expect(await fetchTextFonts(svgFrom('<text>x</text><text font-family="serif">y</text>'))).toEqual([]);
     expect(resolveFontBinaries).not.toHaveBeenCalled();
   });
+
+  it('a family the snapshot’s own font file gives at that weight isn’t asked of Google (note 109)', async () => {
+    vi.mocked(resolveFontBinaries).mockResolvedValue({ binaries: [ralewayBold], failures: [], substitutions: [] });
+    vi.mocked(hasSubsetSlices).mockReturnValue(false);
+    const roboto = font('Roboto', 400, { fromFile: true, id: 'file:fr' });
+    const svg = svgFrom(
+      '<text font-family="roboto">From the file</text>' +
+        '<text font-family="Roboto" font-weight="700">Another weight</text>' +
+        '<text font-family="Raleway" font-weight="700">Google</text>',
+    );
+    expect(await fetchTextFonts(svg, [roboto])).toEqual([ralewayBold]);
+    expect(resolveFontBinaries).toHaveBeenCalledWith([
+      { family: 'Roboto', weight: 700 },
+      { family: 'Raleway', weight: 700 },
+    ]);
+  });
+});
+
+describe('a workspace font in the copies', () => {
+  it('is embedded under its own format: an OpenType file says so', () => {
+    const display = font('Display-Bold', 700, { fromFile: true, id: 'file:fd', kind: 'otf' });
+    const css = textFontCss(svgFrom('<text font-family="Display-Bold" font-weight="700">Gear</text>'), [display]);
+    expect(css).toContain('src: url("data:font/otf;base64,');
+    expect(css).toContain('format("opentype")');
+  });
 });
 
 describe('the capture paths carry the fonts in their copies only', () => {

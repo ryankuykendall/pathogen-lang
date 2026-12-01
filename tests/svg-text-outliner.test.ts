@@ -4,9 +4,11 @@ import { createRequire } from 'node:module';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { describe, it, expect, beforeAll } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { outlineSvgText, type OutlineOptions } from '../playground/utils/svg-text-outliner';
+import { drawingFontLoader, outlineSvgText } from '../playground/utils/svg-text-outliner';
+
+import type { OutlineOptions } from '../playground/utils/svg-text-outliner';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -214,6 +216,30 @@ describe('outlineSvgText — fallbacks', () => {
     expect(result.outlinedCount).toBe(0);
     expect(svg.querySelector('text')).not.toBeNull();
     expect(result.warnings.some((w) => w.includes('left as live text'))).toBe(true);
+  });
+
+  it('drawingFontLoader: a workspace font is outlined from its own file, never fetched (note 109)', async () => {
+    const fetchSpy = vi.fn(async () => {
+      throw new Error('no network in this test');
+    });
+    vi.stubGlobal('fetch', fetchSpy);
+    try {
+      const file = { family: 'Inter-Regular', weight: 400, style: 'normal' as const, buffer: interBuffer };
+      const { svg, result } = await outline(
+        `<text x="10" y="50" font-family="Inter-Regular" font-size="14">From the file</text>`,
+        { loadFont: drawingFontLoader([{ ...file, fromFile: true, id: 'file:fi' }]) },
+      );
+      expect([result.outlinedCount, result.warnings, svg.querySelector('text')]).toEqual([1, [], null]);
+      expect(fetchSpy).not.toHaveBeenCalled();
+      // A Google font the drawing holds (maybe only a slice of it) is fetched whole, as before.
+      const google = await outline(`<text x="10" y="50" font-family="Inter-Regular" font-size="14">Google</text>`, {
+        loadFont: drawingFontLoader([file]),
+      });
+      expect(google.result.outlinedCount).toBe(0);
+      expect(fetchSpy).toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('uses a same-family regular weight when the requested weight is unavailable', async () => {

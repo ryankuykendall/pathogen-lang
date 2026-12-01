@@ -460,6 +460,13 @@ export const snapshotApi = {
     return response.text();
   },
 
+  /** A font file of the snapshot's by its hash, as bytes (its Export, note 109). */
+  async fileBytes(id: string, sha256: string): Promise<Uint8Array> {
+    const response = await snapshotFetch(`${API_BASE}/snapshot/${id}/file/${sha256}`, { method: 'GET' });
+    if (!response.ok) throw await snapshotError(response, 'Could not read the file');
+    return new Uint8Array(await response.arrayBuffer());
+  },
+
   /** Fetch one stored file with the session cookie. */
   async file(id: string, kind: SnapshotFileKind): Promise<Blob> {
     const response = await snapshotFetch(`${API_BASE}/snapshot/${id}/${kind}`, { method: 'GET' });

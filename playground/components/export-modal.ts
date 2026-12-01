@@ -21,7 +21,7 @@ import {
 } from '../utils/pdf-cover-sheet.js';
 import type { CoverManifestEntry, CoverPageSize } from '../utils/pdf-cover-sheet.js';
 import { normalizeSvgPaintColors, resolveCssColorToHex } from '../utils/svg-pdf-colors.js';
-import { outlineSvgText } from '../utils/svg-text-outliner.js';
+import { drawingFontLoader, outlineSvgText } from '../utils/svg-text-outliner.js';
 import { CODE_PRINT_COLORS, CODE_PRINT_DEFAULT } from '../utils/code-print-palette.js';
 import { layoutCodeLines } from '../utils/legend-code-tokens.js';
 import type { CodeToken } from '../utils/legend-code-tokens.js';
@@ -1330,8 +1330,11 @@ class ExportModal extends HTMLElement {
       );
     }
 
-    // Outline every piece of text so the PDF carries zero font dependencies.
-    const outline = await outlineSvgText(clone);
+    // Outline every piece of text so the PDF carries zero font dependencies:
+    // a workspace font from its own file, the rest from Google (note 109).
+    const outline = await outlineSvgText(clone, {
+      loadFont: drawingFontLoader(readTextFonts(this._textFontSource)),
+    });
     notices.push(...outline.warnings);
 
     // The zero-font-dependency guarantee is the whole point of the PDF export:

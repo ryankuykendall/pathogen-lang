@@ -143,8 +143,16 @@ export function showTextFontsOnPage(svg: Element, fonts: readonly FontBinaryEntr
  * from the snapshots page). Each family and weight the text asks for, with
  * the slices that cover its characters. A family Google doesn't serve is left
  * out, so its text draws in another font, as the SVG itself shows it.
+ *
+ * `fromFiles`: the stored drawing's own font files (loadStoredFontFiles). A
+ * family one gives at a weight is never asked of Google at that weight, as a
+ * compile never asks (note 109).
  */
-export async function fetchTextFonts(svg: Element): Promise<FontBinaryEntry[]> {
+export async function fetchTextFonts(
+  svg: Element,
+  fromFiles: readonly FontBinaryEntry[] = [],
+): Promise<FontBinaryEntry[]> {
+  const given = new Set(fromFiles.map((font) => `${font.family.toLowerCase()}:${font.weight}`));
   const wanted = new Map<string, { family: string; weight: number; chars: Set<string> }>();
   for (const el of drawingText(svg)) {
     const families = familiesOf(el, svg);
@@ -153,6 +161,7 @@ export async function fetchTextFonts(svg: Element): Promise<FontBinaryEntry[]> {
     for (const family of families) {
       if (GENERIC_FAMILIES.has(family.toLowerCase())) continue;
       const key = `${family.toLowerCase()}:${weight}`;
+      if (given.has(key)) continue;
       let ref = wanted.get(key);
       if (!ref) wanted.set(key, (ref = { family, weight, chars: new Set() }));
       for (const ch of el.textContent ?? '') ref.chars.add(ch);

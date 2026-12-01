@@ -232,6 +232,55 @@ describe('a workspace font file in the compile', () => {
   });
 });
 
+describe('a snapshot’s own font files (its Export on the snapshots page)', () => {
+  const stored = (texts: Record<string, string>, fonts: Record<string, string>, program: string | null) => ({
+    texts: new Map(Object.entries(texts)),
+    fonts: new Map(Object.entries(fonts).map(([path, sha256]) => [path, { sha256, size: 1 }])),
+    program,
+    label: 'Poster',
+  });
+
+  it('loads what its programs name, a module’s path from its own folder; nothing for a font no line names', async () => {
+    const { loadStoredFontFiles } = await import('../playground/services/workspace-font-load.js');
+    const reads: string[] = [];
+    const fonts = await loadStoredFontFiles(
+      stored(
+        {
+          'main.pathogen': '@font "./fonts/Inter-Regular.ttf";\nM 0 0\n',
+          'parts/kit.pathogen': 'module;\n@font "./Kit.ttf" 700;\nexport const k = 1;\n',
+        },
+        { 'fonts/Inter-Regular.ttf': interSha, 'parts/Kit.ttf': interSha, 'fonts/Unused.ttf': interSha },
+        'main.pathogen',
+      ),
+      async (sha256) => {
+        reads.push(sha256);
+        return INTER;
+      },
+    );
+    expect(fonts.map((f) => [f.family, f.weight, f.fromFile])).toEqual([
+      ['Inter-Regular', 400, true],
+      ['Kit', 700, true],
+    ]);
+    expect(reads).toHaveLength(2);
+  });
+
+  it('a font that can’t be read is left out, and the others stay; no fonts, nothing read', async () => {
+    const { loadStoredFontFiles } = await import('../playground/services/workspace-font-load.js');
+    const source = '@font "./a/Inter-Regular.ttf";\n@font "./b/Gone.ttf";\nM 0 0\n';
+    const fonts = await loadStoredFontFiles(
+      stored({ 'main.pathogen': source }, { 'a/Inter-Regular.ttf': interSha, 'b/Gone.ttf': 'f'.repeat(64) }, null),
+      async (sha256) => {
+        if (sha256 !== interSha) throw new Error('HTTP 404');
+        return INTER;
+      },
+    );
+    expect(fonts.map((f) => f.family)).toEqual(['Inter-Regular']);
+    const read = vi.fn();
+    expect(await loadStoredFontFiles(stored({ 'main.pathogen': source }, {}, 'main.pathogen'), read)).toEqual([]);
+    expect(read).not.toHaveBeenCalled();
+  });
+});
+
 describe('a scratch program (no workspace held)', () => {
   it('skips its font file lines with today’s notice, reading nothing', async () => {
     const { compile } = await import('../playground/services/compiler-worker.js');

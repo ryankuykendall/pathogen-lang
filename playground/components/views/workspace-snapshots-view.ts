@@ -33,9 +33,17 @@ import { parseSnapshotSvg } from '../../utils/sanitize-svg-dom.js';
 import { snapshotViewerFiles } from '../../utils/snapshot-viewer-files.js';
 import type { SnapshotFilesEngine, SnapshotViewerFiles } from '../../utils/snapshot-viewer-files.js';
 import { fetchTextFonts } from '../../utils/text-fonts.js';
+import { decodeWoff2 } from '../../services/font-loader.js';
 import type { FontBinaryEntry } from '../../services/font-loader.js';
+import { fontFileBytes } from '../../services/font-files.js';
+import { loadStoredFontFiles } from '../../services/workspace-font-load.js';
+import type { StoredFiles } from '../../services/workspace-font-load.js';
+import type { FontEntry } from '../../services/workspace-files.js';
 
 const CARD_FETCH_CONCURRENCY = 4;
+
+/** A snapshot's files as the viewer shows them, and as its Export reads its font files. */
+type LoadedSnapshotFiles = SnapshotViewerFiles & { stored: StoredFiles };
 
 /** How long Export waits for a snapshot's text fonts before it opens without them. */
 const EXPORT_FONT_WAIT_MS = 4000;
@@ -148,7 +156,7 @@ export class WorkspaceSnapshotsView extends HTMLElement {
   private _svgText = new Map<string, string>();
 
   /** Each snapshot's files as the code panel shows them, read and sorted into kinds once. */
-  private _files = new Map<string, SnapshotViewerFiles>();
+  private _files = new Map<string, LoadedSnapshotFiles>();
 
   private _svgUrl: string | null = null;
 
@@ -360,7 +368,7 @@ export class WorkspaceSnapshotsView extends HTMLElement {
    * answers for every snapshot (2e, step 3): /code answers 409 for one with
    * several files, which would leave the page with neither code nor image.
    */
-  private async _loadFiles(id: string): Promise<SnapshotViewerFiles> {
+  private async _loadFiles(id: string): Promise<LoadedSnapshotFiles> {
     const cached = this._files.get(id);
     if (cached) return cached;
     const lib = engine();
@@ -374,7 +382,20 @@ export class WorkspaceSnapshotsView extends HTMLElement {
       (path) => lib?.workspaceFileKind?.(path) === 'font',
     );
     // Each file read keeps its hash and size; one that failed is `unreadable`, as the type has it.
-    const files = snapshotViewerFiles({ ...answer, files: read as SnapshotFiles['files'] }, lib);
+    const viewer = snapshotViewerFiles({ ...answer, files: read as SnapshotFiles['files'] }, lib);
+    // What its Export reads its own font files from (note 109): the texts, and each font's hash.
+    const texts = new Map<string, string>();
+    const fonts = new Map<string, FontEntry>();
+    for (const [path, file] of Object.entries(read as SnapshotFiles['files'])) {
+      if (typeof file.text === 'string') texts.set(path, file.text);
+      else if (file.sha256 !== undefined && lib?.workspaceFileKind?.(path) === 'font') {
+        fonts.set(path, { sha256: file.sha256, size: file.size });
+      }
+    }
+    const files: LoadedSnapshotFiles = {
+      ...viewer,
+      stored: { texts, fonts, program: answer.program, label: this._workspaceName || 'this snapshot' },
+    };
     // Read before the engine loaded, every file passes for a program; a file that couldn't
     // be read may read next time: read them again then.
     if (lib && failed.size === 0) this._files.set(id, files);
@@ -447,13 +468,21 @@ export class WorkspaceSnapshotsView extends HTMLElement {
     const width = snap.width ?? (Number(svg.getAttribute('width')) || 200);
     const height = snap.height ?? (Number(svg.getAttribute('height')) || 200);
     // The snapshot's SVG names its text's fonts without carrying them: they're
-    // fetched as a compile would, for the PNG and the dialog's preview. Without
-    // them (a fetch that fails, or takes longer than EXPORT_FONT_WAIT_MS), both
-    // show another font, as the snapshot's SVG does.
-    const fonts = await Promise.race([
-      fetchTextFonts(svg).catch((): FontBinaryEntry[] => []),
+    // loaded as a compile would, for the PNG and the dialog's preview. Its own
+    // font files first, read by their hashes like its SVG (note 109); then the
+    // Google families no file gives. Without them (a font that can't be read, a
+    // fetch that fails or takes longer than EXPORT_FONT_WAIT_MS), both show
+    // another font, as the snapshot's SVG does.
+    const fromFiles = await loadStoredFontFiles(
+      files.stored,
+      async (sha256) => fontFileBytes(snap.id, sha256, snapshotApi.fileBytes),
+      decodeWoff2,
+    ).catch((): FontBinaryEntry[] => []);
+    const fromGoogle = await Promise.race([
+      fetchTextFonts(svg, fromFiles).catch((): FontBinaryEntry[] => []),
       new Promise<FontBinaryEntry[]>((resolve) => setTimeout(() => resolve([]), EXPORT_FONT_WAIT_MS)),
     ]);
+    const fonts = [...fromFiles, ...fromGoogle];
     if (!stillHere()) return;
     const modal = this.shadowRoot!.querySelector('export-modal') as HTMLElement & {
       open: (svgElement: SVGSVGElement, state: Record<string, unknown>, fonts?: readonly FontBinaryEntry[]) => void;

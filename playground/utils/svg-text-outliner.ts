@@ -12,6 +12,7 @@
  */
 
 import { fetchFontBinary } from '../services/font-loader.js';
+import type { FontBinaryEntry } from '../services/font-loader.js';
 
 interface OtPath {
   toPathData(decimalPlaces?: number): string;
@@ -76,6 +77,22 @@ async function loadVendorOpentype(): Promise<OpentypeModule> {
 async function defaultLoadFont(family: string, weight: number): Promise<ArrayBuffer | null> {
   const outcome = await fetchFontBinary(family, weight);
   return outcome.ok ? outcome.buffer : null;
+}
+
+/**
+ * A font loader that reads the fonts the drawing loaded first (note 109): a
+ * workspace's font file is outlined from its own bytes, never from a Google
+ * family of its name. Any other family is fetched from Google whole, as
+ * before (the drawing may hold only some slices of it).
+ */
+export function drawingFontLoader(
+  fonts: readonly FontBinaryEntry[],
+): (family: string, weight: number) => Promise<ArrayBuffer | null> {
+  return async (family, weight) => {
+    const name = family.toLowerCase();
+    const file = fonts.find((f) => f.fromFile && f.weight === weight && f.family.toLowerCase() === name);
+    return file ? file.buffer : defaultLoadFont(family, weight);
+  };
 }
 
 function parseStyleProps(styleAttr: string | null): Map<string, string> {
