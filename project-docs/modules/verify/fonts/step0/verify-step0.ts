@@ -201,6 +201,19 @@ async function runSample(page: Page, sample: string): Promise<Record<string, unk
     };
     const facesNone = (window as unknown as { __facesBeforeOpen?: number }).__facesBeforeOpen ?? null;
 
+    // 3b. A setting that rebuilds the dialog's preview (the grid) keeps the
+    // same faces on the page: nothing is swapped, so nothing flashes.
+    const facesBeforeRebuild = [...document.fonts];
+    const rebuilding = modal as unknown as { _exportOverrides: Record<string, unknown>; _rebuildPreview: () => void };
+    rebuilding._exportOverrides.gridEnabled = true;
+    rebuilding._rebuildPreview();
+    const facesAfterRebuild = [...document.fonts];
+    const rebuildKeptFaces =
+      facesBeforeRebuild.length === facesAfterRebuild.length &&
+      facesBeforeRebuild.every((face, i) => face === facesAfterRebuild[i]);
+    rebuilding._exportOverrides.gridEnabled = false;
+    rebuilding._rebuildPreview();
+
     // 4. The snapshots page's Export: the stored SVG (no fonts in it), its
     // fonts fetched by name (fetchTextFonts), then the same dialog's PNG.
     const facesBefore = document.fonts.size;
@@ -226,9 +239,25 @@ async function runSample(page: Page, sample: string): Promise<Record<string, unk
     const crop = find(document, 'thumbnail-crop-modal') as Element & {
       open: (s: SVGSVGElement, st: unknown, o: unknown) => void;
       close: () => void;
+      _updatePreviews: () => void;
     };
-    crop.open(svg, state, { fonts });
+    crop.open(svg, state, { fonts: () => pane.renderedFontBinaries ?? [] });
     const facesWhileCropOpen = document.fonts.size;
+    // Its size previews are redrawn as the crop moves, each with the faces embedded.
+    const longTasks: number[] = [];
+    const observer = new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) longTasks.push(Math.round(entry.duration));
+    });
+    observer.observe({ type: 'longtask', buffered: false });
+    const cropPreviewMs: number[] = [];
+    for (let i = 0; i < 5; i++) {
+      const t = performance.now();
+      crop._updatePreviews();
+      cropPreviewMs.push(Math.round(performance.now() - t));
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    await new Promise((r) => setTimeout(r, 300));
+    observer.disconnect();
     crop.close();
     const facesAfterCropClose = document.fonts.size;
 
@@ -254,6 +283,9 @@ async function runSample(page: Page, sample: string): Promise<Record<string, unk
         cropDialogOpen: facesWhileCropOpen,
         afterCropClose: facesAfterCropClose,
       },
+      rebuildKeptFaces,
+      cropPreviewMs,
+      cropPreviewLongTasksMs: longTasks,
       snapshotPageFetchedFaces: fetched.length,
       snapshotPageFetchMs: Math.round(fetchMs),
       snapshotPagePng: await toDataUrl(snapshotPagePng),

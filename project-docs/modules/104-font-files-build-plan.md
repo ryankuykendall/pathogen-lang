@@ -93,3 +93,11 @@ On your approval: step 0.
 - **4:** "Approved." The plan, and the pickers' docs line, committed with this note.
 
 So the build starts at step 0.
+
+## Added after step 0 (note 105)
+
+Step 0 added three things the plan didn't name, so later steps must carry them:
+
+- **Step 4, Done when, also:** Export from a saved snapshot (the snapshots page) sets a workspace font's text in its font, from the snapshot's own font file, and never asks Google Fonts for a workspace font's name. Today `fetchTextFonts` looks every family up on Google by name.
+- **Gates, also:** with a 20 MB workspace font, no long task over 100 ms in `buildRenderSnapshots` (synchronous by design: the thumbnail's capture on the way out of a workspace builds the embedded CSS for two copies) or in the crop dialog's size previews (redrawn as the crop moves). Measured with Google fonts in note 105: 8 to 11 ms and 1 to 5 ms.
+- **Step 8's CHANGELOG** covers step 0 under Fixed: PNG export, thumbnails and cards set a text layer's text in its font; the export and crop dialogs show it; Export on the snapshots page fetches the Google families its text names.

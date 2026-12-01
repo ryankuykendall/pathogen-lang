@@ -558,10 +558,15 @@ class ExportModal extends HTMLElement {
       gridColor: state.gridColor,
       background: state.background,
     }) as SVGSVGElement;
-    // The fonts that drawing was set in, read with it: the PNG is drawn from this clone.
-    this._textFonts = readTextFonts(this._textFontSource);
-    this._releaseTextFonts?.();
-    this._releaseTextFonts = this._showingTextFonts ? showTextFontsOnPage(svg, this._textFonts) : null;
+    // The fonts that drawing was set in, read with it: the PNG is drawn from this
+    // clone. The page's faces change only with them (a FontFace loads
+    // asynchronously, so swapping the same ones on a settings rebuild would flash).
+    const fonts = readTextFonts(this._textFontSource);
+    if (fonts !== this._textFonts || (this._showingTextFonts && !this._releaseTextFonts)) {
+      this._releaseTextFonts?.();
+      this._releaseTextFonts = this._showingTextFonts ? showTextFontsOnPage(svg, fonts) : null;
+    }
+    this._textFonts = fonts;
 
     if (this._exportSettings.includeLegend) {
       this._appendLegendPositioned(svg);

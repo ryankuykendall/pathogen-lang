@@ -38,8 +38,17 @@ Median of three, PNG at 2×, on the dev playground. "Whole family" loads every s
 | Thumbnail, whole family | 9 ms | 11 ms |
 | The thumbnail's SVG, whole family | 1 KB | 327 KB (only the slices its characters need) |
 | The snapshots page's font fetch | — | 36 ms the first time, 1 ms after |
+| The crop dialog's size previews, each redraw (the page's part) | — | 1 to 3 ms; whole family 2 to 5 ms; no long task |
 
-The 20 MB font's half of this gate comes with step 4, when a workspace can hold one.
+The 20 MB font's half of this gate comes with step 4, when a workspace can hold one; note 104 now names the thumbnail's capture and the crop previews in that gate too.
+
+## Beyond the plan
+
+Step 0 made three calls of its own. Each is easy to take back before the push:
+
+1. **The export and crop dialogs show the text's fonts while open,** so their preview matches the PNG (docs/exporting.md says the dialog shows the file). They add the faces to the page's fonts, and take them off on close.
+2. **The crop dialog's size previews carry the fonts,** as the thumbnail they preview does.
+3. **Export on the snapshots page fetches the Google families a snapshot's text names,** waiting up to 4 seconds. Without it, a PNG exported there would show another font, unlike the same export from the workspace. Workspace fonts there come with step 4 (note 104, "Added after step 0").
 
 ## Checks
 
@@ -61,6 +70,9 @@ The 20 MB font's half of this gate comes with step 4, when a workspace can hold 
 | M1, M3 | `text-transform` changes the characters drawn (a slice could be missed); text inside a `<symbol>` drawn by `<use>` inherits its family from the `<use>`, not where the matcher looks | Recorded, not handled: both are rare, and the text then shows in another font, as before this step |
 | — | While a dialog is open, a program's own Inter (or Inconsolata, Baumans) is added beside the page's | Recorded: the same typeface from Google, for as long as the dialog is open |
 | — | A test that SVG export stays without the text's fonts | Not added: `_downloadSvg` didn't change, and the embedding is in `_downloadPng` only. The unit tests check that a snapshot's SVG stays without them |
+| A | (the advisor) The export dialog took its faces off the page and added them again on every rebuild (a grid toggle), and a FontFace loads asynchronously, so its text could flash | Fixed in the commit after step 0: the faces change only when the fonts do. `verify-step0.ts` checks a rebuild keeps the same faces (`rebuildKeptFaces`) |
+| A | (the advisor) The crop dialog's size previews embed the fonts on every redraw | Measured above; the 20 MB gate is in note 104 |
+| A | (the advisor) Snapshots-page Export would ask Google for a workspace font's name | Step 4's Done when (note 104) |
 
 ## Found along the way
 
