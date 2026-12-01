@@ -5,7 +5,15 @@
 // template workspace, an old tab): it's stored as just main.pathogen, and a
 // workspace that is just main.pathogen still loads with `code` too.
 
-import { copyFiles, putText, putTexts, readTexts, readTextsLeniently, storedSize } from './file-store.js';
+import {
+  copyFiles,
+  isFontType,
+  putText,
+  putTexts,
+  readTexts,
+  readTextsLeniently,
+  storedInfo,
+} from './file-store.js';
 import {
   checkManifest,
   contentHashOf,
@@ -317,6 +325,9 @@ export async function filesFromBody(
   const byHash: { path: string; sha256: string }[] = [];
   for (const [path, sent] of Object.entries(body.files)) {
     if (isRecord(sent) && typeof sent.text === 'string') {
+      if (fileKind(path) === 'font') {
+        return fail(`"${path}" is a font file: add it as its bytes (PUT /workspace/:id/font), then name it by its sha256.`);
+      }
       const entry = await entryForText(sent.text);
       texts.set(entry.sha256, sent.text);
       textSizes.set(entry.sha256, entry.size);
@@ -328,16 +339,29 @@ export async function filesFromBody(
     }
   }
   // A file sent by hash takes its size from what's stored, never from the
-  // client, so the size limits hold. Only a hash the current manifest doesn't
-  // name costs a call (a head).
+  // client, so the size limits hold. A font path must name a font (stored
+  // through PUT /workspace/:id/font, with a font's type), and any other path
+  // a text (font files, note 104 decision 7). Only a hash the current
+  // manifest doesn't name under a path of the same sort costs a call (a head).
+  const currentFiles = Object.entries(current?.manifest.files ?? {});
+  const storedFonts = new Set(currentFiles.filter(([p]) => fileKind(p) === 'font').map(([, e]) => e.sha256));
+  const storedTexts = new Set(currentFiles.filter(([p]) => fileKind(p) !== 'font').map(([, e]) => e.sha256));
   for (const { path, sha256 } of byHash) {
+    const wantsFont = fileKind(path) === 'font';
     let size: number | null;
-    if (textSizes.has(sha256)) size = textSizes.get(sha256)!;
-    else if (stored.has(sha256)) size = stored.get(sha256)!;
-    else if (/^[0-9a-f]{64}$/.test(sha256)) size = await storedSize(env, workspaceId, sha256);
-    else size = 0; // checkManifest names the malformed hash
+    let isFont: boolean;
+    if (textSizes.has(sha256)) [size, isFont] = [textSizes.get(sha256)!, false];
+    else if ((wantsFont ? storedFonts : storedTexts).has(sha256)) [size, isFont] = [stored.get(sha256)!, wantsFont];
+    else if (/^[0-9a-f]{64}$/.test(sha256)) {
+      const info = await storedInfo(env, workspaceId, sha256);
+      [size, isFont] = [info?.size ?? null, isFontType(info?.contentType)];
+    } else [size, isFont] = [0, wantsFont]; // checkManifest names the malformed hash
     if (size === null) {
       return fail(`"${path}" names a file this workspace doesn't have (sha256 ${sha256}). Send its text instead.`);
+    }
+    if (wantsFont && !isFont) return fail(`"${path}" names a file that isn't a font.`);
+    if (!wantsFont && isFont) {
+      return fail(`"${path}" names a font file, which only a .ttf, .otf, .woff or .woff2 path can hold.`);
     }
     files[path] = { sha256, size };
   }

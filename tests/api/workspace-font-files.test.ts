@@ -134,6 +134,70 @@ describe('PUT /workspace/:id/font: a font file stored by itself', () => {
   });
 });
 
+describe('a save names a font file by its hash (step 2b)', () => {
+  async function withFont(env: Env & { THUMBNAILS: MemoryR2 }) {
+    const id = await create(env);
+    const sha256 = (await putFont(env, id, TTF)).data.sha256 as string;
+    return { id, sha256 };
+  }
+  const save = async (env: Env, id: string, files: Record<string, unknown>) =>
+    call(env, 'PUT', `/workspace/${id}`, { files, entryPoints: ['main.pathogen'] });
+
+  it('saved under a font path, and read back by its hash as a font', async () => {
+    const env = makeEnv();
+    const { id, sha256 } = await withFont(env);
+    const saved = await save(env, id, { 'main.pathogen': { text: MAIN }, 'fonts/Inter-Regular.ttf': { sha256 } });
+    expect(saved.status, JSON.stringify(saved.data)).toBe(200);
+    const res = await handleApiRequest(
+      new Request(`https://api.pathogen.studio/workspace/${id}/file/${sha256}`, { headers: { 'X-User-Id': 'u1' } }),
+      env,
+      `/workspace/${id}/file/${sha256}`,
+    );
+    expect([res.status, res.headers.get('Content-Type')]).toEqual([200, 'font/ttf']);
+    expect(new Uint8Array(await res.arrayBuffer())).toEqual(TTF);
+  });
+
+  it('a save that keeps the font where it is costs no call', async () => {
+    const env = makeEnv();
+    const { id, sha256 } = await withFont(env);
+    await save(env, id, { 'main.pathogen': { text: MAIN }, 'fonts/Inter-Regular.ttf': { sha256 } });
+    env.THUMBNAILS.resetCalls();
+    const again = await save(env, id, {
+      'main.pathogen': { text: `${MAIN}M 1 1\n` },
+      'fonts/Inter-Regular.ttf': { sha256 },
+    });
+    expect(again.status).toBe(200);
+    expect(env.THUMBNAILS.calls.head).toBe(0);
+  });
+
+  it('a font path sent as text, or naming a text, is refused; a text path naming a font too', async () => {
+    const env = makeEnv();
+    const { id, sha256 } = await withFont(env);
+    const mainSha = await sha256Hex(MAIN);
+    const asText = await save(env, id, { 'main.pathogen': { text: MAIN }, 'fonts/a.ttf': { text: 'hello' } });
+    const namesText = await save(env, id, { 'main.pathogen': { text: MAIN }, 'fonts/a.ttf': { sha256: mainSha } });
+    const dataNamesFont = await save(env, id, { 'main.pathogen': { text: MAIN }, 'data/a.json': { sha256 } });
+    expect([asText, namesText, dataNamesFont].map((r) => [r.status, r.data.error])).toEqual([
+      [400, '"fonts/a.ttf" is a font file: add it as its bytes (PUT /workspace/:id/font), then name it by its sha256.'],
+      [400, '"fonts/a.ttf" names a file that isn\'t a font.'],
+      [400, '"data/a.json" names a font file, which only a .ttf, .otf, .woff or .woff2 path can hold.'],
+    ]);
+  });
+
+  it('renaming a saved data file to a font name, the same bytes, is refused', async () => {
+    const env = makeEnv();
+    const id = await create(env);
+    const gears = '[1, 2]';
+    const first = await save(env, id, { 'main.pathogen': { text: MAIN }, 'data/gears.json': { text: gears } });
+    expect(first.status).toBe(200);
+    const renamed = await save(env, id, {
+      'main.pathogen': { text: MAIN },
+      'fonts/gears.ttf': { sha256: await sha256Hex(gears) },
+    });
+    expect([renamed.status, renamed.data.error]).toEqual([400, '"fonts/gears.ttf" names a file that isn\'t a font.']);
+  });
+});
+
 describe('copies keep each blob’s type', () => {
   it('a font stays a font, a text a text', async () => {
     const env = makeEnv();

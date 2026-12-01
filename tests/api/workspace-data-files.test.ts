@@ -103,7 +103,7 @@ describe('a workspace holds data files', () => {
     });
     expect([refused.status, refused.data.error]).toEqual([
       400,
-      '"notes.txt": a workspace holds .pathogen files and data files (.json, .geojson, .topojson, .fold, .csv and .tsv).',
+      '"notes.txt": a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .csv and .tsv) and font files (.ttf, .otf, .woff and .woff2).',
     ]);
   });
 

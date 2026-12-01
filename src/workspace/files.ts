@@ -29,11 +29,15 @@ const KIND_BY_EXTENSION: Record<string, FileKind> = {
   '.woff2': 'font',
 };
 
-/** The kinds a workspace may hold (docs/workspace-files.md "Data files"). Fonts come later. */
-export const ALLOWED_KINDS: readonly FileKind[] = ['pathogen', 'data'];
+/**
+ * The kinds a workspace may hold (docs/workspace-files.md "Data files", "Font
+ * files"). The playground adds a font only from font files' step 5: until
+ * then its own rule (canHold, playground/services/uploads.ts) refuses one.
+ */
+export const ALLOWED_KINDS: readonly FileKind[] = ['pathogen', 'data', 'font'];
 
 /** Why a file of another kind can't be in a workspace (an upload says the same: playground/services/uploads.ts). */
-export const KINDS_HELD = `a workspace holds .pathogen files and data files (${DATA_EXTENSIONS.slice(0, -1).join(', ')} and ${DATA_EXTENSIONS[DATA_EXTENSIONS.length - 1]}).`;
+export const KINDS_HELD = `a workspace holds .pathogen files, data files (${DATA_EXTENSIONS.slice(0, -1).join(', ')} and ${DATA_EXTENSIONS[DATA_EXTENSIONS.length - 1]}) and font files (.ttf, .otf, .woff and .woff2).`;
 
 export const LIMITS = {
   /**

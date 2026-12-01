@@ -19,6 +19,8 @@ The API Worker, bundled the same way before and after (esbuild, unminified, `api
 
 - 413: `A font file can be at most 20 MB.`
 - 400: `The file is not a font file: …` and the other `checkFontFile` answers, after "The file".
-- A font path sent as text: `fonts/Raleway-Bold.ttf: a font file is added as its bytes, not as text.`
-- A font path naming a blob that isn't a font: `fonts/Raleway-Bold.ttf names a file that isn't a font.`
+- A font path sent as text: `"fonts/a.ttf" is a font file: add it as its bytes (PUT /workspace/:id/font), then name it by its sha256.` (for a client, not a person: the playground sends fonts as bytes)
+- A font path naming a blob that isn't a font: `"fonts/a.ttf" names a file that isn't a font.`
+- A `.pathogen` or data path naming a font: `"data/a.json" names a font file, which only a .ttf, .otf, .woff or .woff2 path can hold.`
+- What a workspace holds (the docs' words, `KINDS_HELD`): `a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .csv and .tsv) and font files (.ttf, .otf, .woff and .woff2).`
 - A visitor asking for a font's bytes: `A workspace's font files stay with its owner.` (403)

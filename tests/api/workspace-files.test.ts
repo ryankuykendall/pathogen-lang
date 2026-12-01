@@ -66,8 +66,9 @@ describe('names', () => {
 
 describe('paths', () => {
   // Phase 3a (docs/workspace-files.md "Data files"): .pathogen files and the
-  // data files a program can import. CSV and TSV join in 3b; text is on hold.
-  it('files are .pathogen files and data files', () => {
+  // data files a program can import. CSV and TSV join in 3b; font files
+  // ("Font files") with their own phase; text is on hold.
+  it('files are .pathogen files, data files and font files', () => {
     for (const path of [
       'parts/gears.pathogen',
       'data/gears.json',
@@ -77,15 +78,19 @@ describe('paths', () => {
       'D.JSON',
       'data/cities.csv',
       'stations.TSV',
+      'fonts/Raleway-Bold.ttf',
+      'fonts/Inter.OTF',
+      'a.woff',
+      'b.woff2',
     ]) {
       expect(pathProblem(path, 'file'), path).toBeNull();
     }
     const holds =
-      'a workspace holds .pathogen files and data files (.json, .geojson, .topojson, .fold, .csv and .tsv).';
+      'a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .csv and .tsv) and font files (.ttf, .otf, .woff and .woff2).';
     expect(pathProblem('data/sizes.xlsx', 'file')).toBe(`"data/sizes.xlsx": ${holds}`);
     expect(pathProblem('notes.txt', 'file')).toBe(`"notes.txt": ${holds}`);
     expect(pathProblem('README', 'file')).toBe(`"README": ${holds}`);
-    expect(pathProblem('fonts/a.ttf', 'file')).toBe(`"fonts/a.ttf": ${holds}`);
+    expect(pathProblem('Menlo.ttc', 'file')).toBe(`"Menlo.ttc": ${holds}`);
   });
 
   it('pathogen.json stays reserved, though it is JSON', () => {
