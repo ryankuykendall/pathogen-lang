@@ -1,0 +1,74 @@
+{
+  "ran": "2026-12-01T19:23:12.227Z",
+  "failures": 0,
+  "results": [
+    {
+      "check": "the workspace holds main.pathogen, parts/kit.pathogen and two fonts",
+      "ok": true
+    },
+    {
+      "check": "light: the @font picker on a path line: the list whole, the file chosen; each file's path and own weight; \"By family name\" without the generic families",
+      "ok": true
+    },
+    {
+      "check": "light: choosing Inconsolata writes its path and weight; one Undo puts the line back",
+      "ok": true
+    },
+    {
+      "check": "light: the text layer picker: each file by the name styles use, \"weight 700\" for the one loaded, \"adds its @font line\" for the other; the generic families kept",
+      "ok": true
+    },
+    {
+      "check": "light: choosing Inconsolata-Regular writes font-family and font-weight and adds its @font line after the one there, nothing else",
+      "ok": true
+    },
+    {
+      "check": "light: a size changed after it lands in the block; Undo takes the size back, a second Undo both the pick's edits",
+      "ok": true
+    },
+    {
+      "check": "light: from parts/kit.pathogen, each file written ../fonts/…; choosing one writes that path",
+      "ok": true
+    },
+    {
+      "check": "light: nothing asked of Google Fonts with a path or a font file's name",
+      "ok": true
+    },
+    {
+      "check": "light: no page errors",
+      "ok": true
+    },
+    {
+      "check": "dark: the @font picker on a path line: the list whole, the file chosen; each file's path and own weight; \"By family name\" without the generic families",
+      "ok": true
+    },
+    {
+      "check": "dark: choosing Inconsolata writes its path and weight; one Undo puts the line back",
+      "ok": true
+    },
+    {
+      "check": "dark: the text layer picker: each file by the name styles use, \"weight 700\" for the one loaded, \"adds its @font line\" for the other; the generic families kept",
+      "ok": true
+    },
+    {
+      "check": "dark: choosing Inconsolata-Regular writes font-family and font-weight and adds its @font line after the one there, nothing else",
+      "ok": true
+    },
+    {
+      "check": "dark: a size changed after it lands in the block; Undo takes the size back, a second Undo both the pick's edits",
+      "ok": true
+    },
+    {
+      "check": "dark: from parts/kit.pathogen, each file written ../fonts/…; choosing one writes that path",
+      "ok": true
+    },
+    {
+      "check": "dark: nothing asked of Google Fonts with a path or a font file's name",
+      "ok": true
+    },
+    {
+      "check": "dark: no page errors",
+      "ok": true
+    }
+  ]
+}

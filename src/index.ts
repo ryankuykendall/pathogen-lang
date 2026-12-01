@@ -129,6 +129,8 @@ export {
   projectPathStem,
   resolveProjectPath,
 } from './host/paths';
+// How a file writes the path to another (`./`, `../`), as completion offers it: the playground's font pickers.
+export { relativeImportPath } from './language-services/module-exports';
 export { CONVENTIONAL_MAIN, parseProjectFile, PROJECT_FILE_NAME, projectMain } from './host/project';
 export type { ParsedProjectFile, ProjectEntry, ProjectFile, ProjectMain } from './host/project';
 // Moving files: the import edits that keep every import reaching the same file.

@@ -10,6 +10,7 @@ import {
 } from '../utils/cm-language-services.js';
 import { checkDataFile, dataCheckWait, dataMistakeMarks } from '../services/data-check.js';
 import type { DataCheckOutcome } from '../services/data-check.js';
+import { pickerFonts } from '../services/picker-fonts.js';
 import { PROJECT_FILE } from '../services/workspace-edits.js';
 import { isDataFile } from '../services/workspace-files.js';
 import { changedLinesExtension, editedLines, spanChange } from '../utils/cm-changed-lines.js';
@@ -962,7 +963,8 @@ export class CodeEditorPane extends HTMLElement {
       view.EditorView.lineWrapping,
       ...colorPickerExtension(view, language),
       ...styleRefRecolorExtension(view),
-      ...textLayerEditorExtension(view, language),
+      // The "Aa" pickers list the workspace's font files first (font files, note 110).
+      ...textLayerEditorExtension(view, language, pickerFonts),
     ];
   }
 

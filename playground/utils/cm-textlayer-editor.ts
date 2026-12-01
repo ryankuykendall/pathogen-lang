@@ -6,10 +6,94 @@ import type { Tree } from '@lezer/common';
 
 import { createColorChip } from './cm-color-picker.js';
 import { parseColor } from './color.js';
-import { fetchGoogleFonts, getAvailableWeights, loadGoogleFont } from './google-fonts.js';
+import { FILE_ICONS } from './file-icons.js';
+import { fontLineInsertion, fontLinesByPath, fontSourcePath } from './font-picker-choices.js';
+import { fetchGoogleFonts, getAvailableWeights, isKnownGoogleFont, loadGoogleFont } from './google-fonts.js';
 import { styleBlockEdits } from './style-block-edits.js';
 
-import type { StyleDeclaration } from './style-block-edits.js';
+import type { PickerFonts, WorkspaceFontChoice } from './font-picker-choices.js';
+import type { StyleDeclaration, TextEdit } from './style-block-edits.js';
+
+/** A Google family's own face, for its name in the list: never a workspace file's name or a path (note 110, trap 5). */
+function loadListedFont(family: string): void {
+  if (isKnownGoogleFont(family)) loadGoogleFont(family);
+}
+
+/** No workspace: the pickers list families only (a scratch page, the storybook). */
+const NO_WORKSPACE_FONTS: PickerFonts = {
+  engine: () => null,
+  choices: () => [],
+  openFile: () => null,
+  knownWeight: () => undefined,
+  weight: async () => null,
+};
+
+/** A heading in a font list (mockups v2): "In this workspace", "By family name". */
+function fontListHeading(text: string): HTMLElement {
+  const heading = document.createElement('div');
+  heading.className = 'cm-textlayer-font-heading';
+  heading.textContent = text;
+  return heading;
+}
+
+/**
+ * A workspace font file's row (mockups v2 4a, 4b): the "Aa", its name in the
+ * page's own font (opening the list reads no font file), and a line under
+ * it: its path, then a note (` · weight 700`, ` · adds its @font line`). A
+ * long path is shortened; the note always shows whole.
+ */
+function fontFileRow(name: string, written: string, note: string, path: string): HTMLElement {
+  const row = document.createElement('div');
+  row.className = 'cm-textlayer-font-item cm-textlayer-font-file';
+  row.dataset.path = path;
+  row.title = written;
+  const icon = document.createElement('span');
+  icon.className = 'cm-textlayer-font-icon';
+  icon.innerHTML = FILE_ICONS.font;
+  const text = document.createElement('span');
+  text.className = 'cm-textlayer-font-text';
+  const label = document.createElement('span');
+  label.className = 'cm-textlayer-font-name';
+  label.textContent = name;
+  const under = document.createElement('span');
+  under.className = 'cm-textlayer-font-detail';
+  const where = document.createElement('span');
+  where.className = 'cm-textlayer-font-path';
+  where.textContent = written;
+  const said = document.createElement('span');
+  said.className = 'cm-textlayer-font-note';
+  said.textContent = note;
+  under.append(where, said);
+  text.append(label, under);
+  row.append(icon, text);
+  return row;
+}
+
+/** A row's note, set again once its font's weight is read. */
+function setFontFileNote(list: HTMLElement | null, path: string, note: string): void {
+  const said = list?.querySelector<HTMLElement>(
+    `.cm-textlayer-font-file[data-path="${CSS.escape(path)}"] .cm-textlayer-font-note`,
+  );
+  if (said) said.textContent = note;
+}
+
+/**
+ * Read the weights not read yet, one font at a time (a workspace can hold
+ * 20 fonts of 20 MB), while the popup is open; `shown` after each.
+ */
+async function readWeights(
+  fonts: PickerFonts,
+  choices: readonly WorkspaceFontChoice[],
+  open: () => boolean,
+  shown: (choice: WorkspaceFontChoice) => void,
+): Promise<void> {
+  for (const choice of choices) {
+    if (!open()) return;
+    if (fonts.knownWeight(choice.sha256) !== undefined) continue;
+    await fonts.weight(choice.sha256);
+    if (open()) shown(choice);
+  }
+}
 
 /** Strip surrounding `'...'` or `"..."` from a CSS font-family value. */
 function unquoteFontFamily(raw: string): string {
@@ -297,7 +381,16 @@ function closeActivePopup(): void {
 
 type CMLanguageModule = any;
 
-export function textLayerEditorExtension(cmViewModule: CMViewModule, cmLanguageModule: CMLanguageModule): any[] {
+/**
+ * The "Aa" chips and their pickers. `fonts` is the workspace's font files
+ * (services/picker-fonts.ts), listed first in both pickers; without it the
+ * pickers list families only.
+ */
+export function textLayerEditorExtension(
+  cmViewModule: CMViewModule,
+  cmLanguageModule: CMLanguageModule,
+  fonts: PickerFonts = NO_WORKSPACE_FONTS,
+): any[] {
   const { EditorView, ViewPlugin, Decoration, WidgetType } = cmViewModule;
   const syntaxTree = cmLanguageModule.syntaxTree as (state: any) => Tree;
 
@@ -454,6 +547,14 @@ export function textLayerEditorExtension(cmViewModule: CMViewModule, cmLanguageM
      * in a field, like `font-style: normal`, is never added by opening it).
      */
     private _touched = new Set<string>();
+
+    /** The workspace's font files, from the file being edited (mockup v2 4b). */
+    private _choices: WorkspaceFontChoice[] = fonts.choices();
+
+    /** Counts picks: a font file's pick waits for its weight, and a later pick wins. */
+    private _picks = 0;
+
+    private _readingWeights = false;
 
     /**
      * Looks up the current target in the AST each time a change is applied
@@ -662,8 +763,37 @@ export function textLayerEditorExtension(cmViewModule: CMViewModule, cmLanguageM
 
     async _loadFonts(): Promise<void> {
       this._fonts = await fetchGoogleFonts();
-      // Pre-load the current font
-      loadGoogleFont(unquoteFontFamily(this.props.get('font-family') || ''));
+      // Pre-load the current font (a Google family only: a workspace file's name never goes to Google).
+      loadListedFont(unquoteFontFamily(this.props.get('font-family') || ''));
+      // A list opened before the families arrived gets them now.
+      if (this.fontListEl && this.fontListEl.style.display !== 'none') {
+        this._populateFontList(this._fontInput?.value ?? '');
+      }
+    }
+
+    /** The file's `@font` lines that load a workspace font, read from the program as it is now. */
+    _fontLines(): Map<string, string | null> {
+      const engine = fonts.engine();
+      const openFile = fonts.openFile();
+      if (!engine || openFile === null) return new Map();
+      const docText = this.view.state.doc.toString();
+      const directives = findFontTargets(syntaxTree(this.view.state), docText).filter(
+        (t): t is FontDirectiveTarget => t.kind === 'fontdirective',
+      );
+      return fontLinesByPath(directives, docText, openFile, engine);
+    }
+
+    /** The weight a workspace font is used at: its `@font` line's (400 without one), else its own, once read. */
+    _fileWeight(choice: WorkspaceFontChoice, lines: Map<string, string | null>): string | null {
+      if (lines.has(choice.path)) return lines.get(choice.path) ?? '400';
+      const own = fonts.knownWeight(choice.sha256);
+      return typeof own === 'number' ? String(own) : null;
+    }
+
+    /** A workspace font's note after its path (mockup v2 4b). */
+    _fileNote(choice: WorkspaceFontChoice, lines: Map<string, string | null>): string {
+      if (!lines.has(choice.path)) return ' · adds its @font line';
+      return ` · weight ${this._fileWeight(choice, lines)}`;
     }
 
     _populateFontList(filter: string): void {
@@ -671,16 +801,35 @@ export function textLayerEditorExtension(cmViewModule: CMViewModule, cmLanguageM
       if (!dropdown) return;
       dropdown.innerHTML = '';
 
-      const fonts = this._fonts || [];
       const lowerFilter = filter.toLowerCase();
-      const matches = fonts.filter((f: FontEntry) => f.family.toLowerCase().includes(lowerFilter)).slice(0, 40);
+      const current = unquoteFontFamily(this.props.get('font-family') || '');
+      const lines = this._fontLines();
+      const files = this._choices.filter(
+        (c) => c.family.toLowerCase().includes(lowerFilter) || c.written.toLowerCase().includes(lowerFilter),
+      );
+      dropdown.classList.toggle('has-files', this._choices.length > 0);
+      let chosen = -1;
+      if (files.length > 0) dropdown.appendChild(fontListHeading('In this workspace'));
+      for (const choice of files) {
+        const row = fontFileRow(choice.family, choice.written, this._fileNote(choice, lines), choice.path);
+        if (choice.family === current) chosen = dropdown.querySelectorAll('.cm-textlayer-font-item').length;
+        row.addEventListener('mousedown', (e: MouseEvent) => {
+          e.preventDefault();
+          dropdown.style.display = 'none';
+          this._pickFile(choice).catch(() => undefined);
+        });
+        dropdown.appendChild(row);
+      }
 
+      const families = this._fonts || [];
+      const matches = families.filter((f: FontEntry) => f.family.toLowerCase().includes(lowerFilter)).slice(0, 40);
+      if (this._choices.length > 0 && matches.length > 0) dropdown.appendChild(fontListHeading('By family name'));
       for (const font of matches) {
         const item = document.createElement('div');
         item.className = 'cm-textlayer-font-item';
         item.textContent = font.family;
         if (!font.isSystem) {
-          loadGoogleFont(font.family);
+          loadListedFont(font.family);
           item.style.fontFamily = `"${font.family}", ${font.category}`;
         } else {
           item.style.fontFamily = font.family;
@@ -691,12 +840,13 @@ export function textLayerEditorExtension(cmViewModule: CMViewModule, cmLanguageM
 
         item.addEventListener('mousedown', (e: MouseEvent) => {
           e.preventDefault();
+          this._picks++;
           this._fontInput!.value = font.family;
           // Quote the value before writing it back so names containing
           // spaces round-trip safely and generic keywords stay usable.
           this.props.set('font-family', quoteFontFamily(font.family));
           this._touched.add('font-family');
-          loadGoogleFont(font.family);
+          loadListedFont(font.family);
           this._updateWeightSelect();
           this._updatePreview();
           this._applyChanges();
@@ -705,11 +855,58 @@ export function textLayerEditorExtension(cmViewModule: CMViewModule, cmLanguageM
 
         dropdown.appendChild(item);
       }
+
+      // The family the layer uses now is the chosen row (mockup v2 4b).
+      if (chosen >= 0) {
+        this._fontListIndex = chosen;
+        this._highlightFontItem();
+      }
+      if (!this._readingWeights) {
+        this._readingWeights = true;
+        readWeights(
+          fonts,
+          this._choices,
+          () => this.el !== null,
+          (choice) => setFontFileNote(this.fontListEl, choice.path, this._fileNote(choice, this._fontLines())),
+        ).catch(() => undefined);
+      }
+    }
+
+    /**
+     * A workspace font chosen (docs/workspace-files.md "Font files"): the
+     * name styles use and the weight it loads at, and its `@font` line added
+     * after the imports when the file has none, in one change (one Undo).
+     * Its weight is read first when no line gives it.
+     */
+    async _pickFile(choice: WorkspaceFontChoice): Promise<void> {
+      const pick = ++this._picks;
+      this._fontInput!.value = choice.family;
+      let weight = this._fileWeight(choice, this._fontLines());
+      if (weight === null) {
+        const own = await fonts.weight(choice.sha256);
+        if (pick !== this._picks || this.el === null) return;
+        // A line may have been added meanwhile; its weight counts.
+        weight = this._fileWeight(choice, this._fontLines()) ?? (own === null ? null : String(own));
+      }
+      this.props.set('font-family', quoteFontFamily(choice.family));
+      // A font whose weight can't be read loads at 400 from a line without one.
+      this.props.set('font-weight', weight ?? '400');
+      this._touched.add('font-family').add('font-weight');
+      this._updateWeightSelect();
+      this._updatePreview();
+      const line = `@font "${choice.written}"${weight === null ? '' : ` ${weight}`};`;
+      this._applyChanges({ path: choice.path, line });
     }
 
     _getWeightOptions(): SelectOption[] {
       const family = unquoteFontFamily(this.props.get('font-family') || '');
-      const weights = getAvailableWeights(family);
+      // A workspace font has one weight: the one it loads at (and the one written, if another).
+      const file = this._choices.find((c) => c.family === family);
+      const written = this.props.get('font-weight') ?? '';
+      const fileWeights = file
+        ? [this._fileWeight(file, this._fontLines()), written].filter((w): w is string => !!w && /^\d+$/.test(w))
+        : [];
+      const weights = file ? [...new Set(fileWeights.map(Number))].sort((a, b) => a - b) : getAvailableWeights(family);
       const labels: Record<number, string> = {
         100: '100 (Thin)',
         200: '200 (ExtraLight)',
@@ -936,16 +1133,21 @@ export function textLayerEditorExtension(cmViewModule: CMViewModule, cmLanguageM
      * Write each property changed here into its own declaration, nothing
      * else: found again in the program as it is now, still between `#{` and
      * `}` (readStyleBlock), and read to its end (a block with a declaration
-     * the compiler can't read is left alone; its error says why).
+     * the compiler can't read is left alone; its error says why). With
+     * `fontLine`, a workspace font's `@font` line is added in the same change
+     * when the file has none for it.
      */
-    _applyChanges(): void {
+    _applyChanges(fontLine?: { path: string; line: string }): void {
       const block = this._lookup(this.view, this.block.buttonPos);
       if (!block) return;
       const source = this.view.state.doc.toString();
       const read = readStyleBlock(source, block);
       if (!read?.complete) return;
       const wanted = [...this._touched].map((name) => [name, this.props.get(name) ?? ''] as const);
-      const changes = styleBlockEdits(source, block.blockFrom, block.blockTo, read.declarations, wanted);
+      const changes: TextEdit[] = styleBlockEdits(source, block.blockFrom, block.blockTo, read.declarations, wanted);
+      if (fontLine && !this._fontLines().has(fontLine.path)) {
+        changes.unshift(fontLineInsertion(syntaxTree(this.view.state), source, fontLine.line));
+      }
       if (changes.length === 0) return;
       const tr = this.view.state.update({ changes });
       this.view.dispatch(tr);
@@ -1018,6 +1220,17 @@ export function textLayerEditorExtension(cmViewModule: CMViewModule, cmLanguageM
     private _lookup: (view: any) => FontDirectiveTarget | null;
     private _fontListIndex: number = -1;
 
+    /** The workspace's font files, from the file being edited (mockup v2 4a). */
+    private _choices: WorkspaceFontChoice[] = fonts.choices();
+
+    /** The workspace font the line loads, when it names one. */
+    private _file: WorkspaceFontChoice | null = null;
+
+    /** Counts picks: a font file's pick waits for its weight, and a later pick wins. */
+    private _picks = 0;
+
+    private _readingWeights = false;
+
     constructor(
       view: any,
       target: FontDirectiveTarget,
@@ -1033,6 +1246,11 @@ export function textLayerEditorExtension(cmViewModule: CMViewModule, cmLanguageM
         target.weightFrom != null && target.weightTo != null
           ? docText.slice(target.weightFrom, target.weightTo)
           : '';
+      // A path opens on the workspace's files with its own chosen (trap 5: never sent anywhere).
+      const engine = fonts.engine();
+      const openFile = fonts.openFile();
+      const path = engine && openFile !== null ? fontSourcePath(this._family, openFile, engine) : null;
+      this._file = this._choices.find((c) => c.path === path) ?? null;
       this._onClickOutside = this._onClickOutside.bind(this);
       this._onKeyDown = this._onKeyDown.bind(this);
       this._onScroll = this._onScroll.bind(this);
@@ -1070,7 +1288,8 @@ export function textLayerEditorExtension(cmViewModule: CMViewModule, cmLanguageM
       const famInput = document.createElement('input');
       famInput.type = 'text';
       famInput.className = 'cm-textlayer-font-input';
-      famInput.value = this._family;
+      // A path isn't a search: the list opens whole, the file chosen (mockup v2 4a).
+      famInput.value = this._isPath() ? '' : this._family;
       famInput.placeholder = 'Search fonts...';
       const dropdown = document.createElement('div');
       dropdown.className = 'cm-textlayer-font-dropdown';
@@ -1134,44 +1353,111 @@ export function textLayerEditorExtension(cmViewModule: CMViewModule, cmLanguageM
 
     async _loadFonts(): Promise<void> {
       this._fonts = await fetchGoogleFonts();
-      if (this._family) loadGoogleFont(this._family);
+      // A Google family only: a path never goes to Google (trap 5).
+      if (this._family) loadListedFont(this._family);
       // Fonts load async; re-fill the weight options now that
       // getAvailableWeights has the real per-family data, otherwise the
       // dropdown is stuck with an empty list from the pre-load moment.
       this._refillWeightOptions();
+      // A list opened before the families arrived gets them now.
+      if (this.fontListEl && this.fontListEl.style.display !== 'none') {
+        this._populateFontList(this._fontInput?.value ?? '');
+      }
+    }
+
+    /** Is the line's source a path (`./`, `../`, `/`)? */
+    _isPath(): boolean {
+      const engine = fonts.engine();
+      if (engine) return engine.classifyFontSource(this._family).kind === 'file';
+      return /^(\.\.?\/|\/)/.test(this._family);
+    }
+
+    /** A workspace font's note after its path (mockup v2 4a): its own weight, once read. */
+    _fileNote(choice: WorkspaceFontChoice): string {
+      const weight = fonts.knownWeight(choice.sha256);
+      return typeof weight === 'number' ? ` · weight ${weight}` : '';
     }
 
     _populateFontList(filter: string): void {
       const dropdown = this.fontListEl;
       if (!dropdown) return;
       dropdown.innerHTML = '';
-      const fonts = this._fonts || [];
       const lowerFilter = filter.toLowerCase();
-      const matches = fonts
-        .filter((f: FontEntry) => f.family.toLowerCase().includes(lowerFilter))
-        .slice(0, 40);
+      const files = this._choices.filter(
+        (c) => c.fileName.toLowerCase().includes(lowerFilter) || c.written.toLowerCase().includes(lowerFilter),
+      );
+      dropdown.classList.toggle('has-files', this._choices.length > 0);
+      let chosen = -1;
+      if (files.length > 0) dropdown.appendChild(fontListHeading('In this workspace'));
+      for (const choice of files) {
+        const row = fontFileRow(choice.fileName, choice.written, this._fileNote(choice), choice.path);
+        if (choice === this._file) chosen = dropdown.querySelectorAll('.cm-textlayer-font-item').length;
+        row.addEventListener('mousedown', (e: MouseEvent) => {
+          e.preventDefault();
+          dropdown.style.display = 'none';
+          this._pickFile(choice).catch(() => undefined);
+        });
+        dropdown.appendChild(row);
+      }
+
+      // A generic family (`serif`, `monospace`…) is an error after @font (decision 11): not offered.
+      const families = (this._fonts || []).filter((f: FontEntry) => !f.isSystem);
+      const matches = families.filter((f: FontEntry) => f.family.toLowerCase().includes(lowerFilter)).slice(0, 40);
+      if (this._choices.length > 0 && matches.length > 0) dropdown.appendChild(fontListHeading('By family name'));
       for (const font of matches) {
         const item = document.createElement('div');
         item.className = 'cm-textlayer-font-item';
         item.textContent = font.family;
-        if (!font.isSystem) {
-          loadGoogleFont(font.family);
-          item.style.fontFamily = `"${font.family}", ${font.category}`;
-        } else {
-          item.style.fontFamily = font.family;
-          item.classList.add('cm-textlayer-font-system');
-        }
+        loadListedFont(font.family);
+        item.style.fontFamily = `"${font.family}", ${font.category}`;
         item.addEventListener('mousedown', (e: MouseEvent) => {
           e.preventDefault();
+          this._picks++;
+          this._file = null;
           this._fontInput!.value = font.family;
           this._family = font.family;
-          loadGoogleFont(font.family);
+          loadListedFont(font.family);
           this._refillWeightOptions();
           this._applyChanges();
           dropdown.style.display = 'none';
         });
         dropdown.appendChild(item);
       }
+
+      if (chosen >= 0) {
+        this._fontListIndex = chosen;
+        this._highlightFontItem();
+      }
+      if (!this._readingWeights) {
+        this._readingWeights = true;
+        readWeights(
+          fonts,
+          this._choices,
+          () => this.el !== null,
+          (choice) => {
+            setFontFileNote(this.fontListEl, choice.path, this._fileNote(choice));
+            if (choice === this._file) this._refillWeightOptions();
+          },
+        ).catch(() => undefined);
+      }
+    }
+
+    /**
+     * A workspace font chosen (docs/workspace-files.md "Font files"): its
+     * path from the file the line is in, and the weight the font file gives
+     * itself, read first if it hasn't been, written in one change.
+     */
+    async _pickFile(choice: WorkspaceFontChoice): Promise<void> {
+      const pick = ++this._picks;
+      this._fontInput!.value = '';
+      const weight = await fonts.weight(choice.sha256);
+      if (pick !== this._picks || this.el === null) return;
+      this._file = choice;
+      this._family = choice.written;
+      // A font whose weight can't be read keeps the line's weight.
+      if (weight !== null) this._weight = String(weight);
+      this._refillWeightOptions();
+      this._applyChanges();
     }
 
     _highlightFontItem(): void {
@@ -1188,7 +1474,15 @@ export function textLayerEditorExtension(cmViewModule: CMViewModule, cmLanguageM
 
     _refillWeightOptions(): void {
       if (!this._weightSelect) return;
-      const weights = getAvailableWeights(this._family);
+      // A workspace font has one weight, its own (and the one written, below);
+      // any other path isn't a family whose weights are known.
+      let weights: number[];
+      if (this._file) {
+        const own = fonts.knownWeight(this._file.sha256);
+        weights = typeof own === 'number' ? [own] : [];
+      } else {
+        weights = this._isPath() ? [] : getAvailableWeights(this._family);
+      }
       const labels: Record<number, string> = {
         100: '100 (Thin)',
         200: '200 (ExtraLight)',
@@ -1494,6 +1788,57 @@ export function textLayerEditorExtension(cmViewModule: CMViewModule, cmLanguageM
     '.cm-textlayer-font-system': {
       fontStyle: 'italic',
       opacity: '0.7',
+    },
+    // The workspace's font files above the families (mockups v2 4a, 4b): a
+    // path and its line need more room than a name, so the list is wider,
+    // grown leftward from the field's right edge to stay inside the editor.
+    '.cm-textlayer-font-dropdown.has-files': {
+      width: '300px',
+      left: 'auto',
+      right: '0',
+      maxHeight: '300px',
+    },
+    '.cm-textlayer-font-heading': {
+      font: '600 11px var(--font-sans, system-ui, sans-serif)',
+      color: 'var(--text-secondary, #64748b)',
+      padding: '8px 10px 4px',
+      letterSpacing: '.02em',
+    },
+    '.cm-textlayer-font-item.cm-textlayer-font-file': {
+      display: 'grid',
+      gridTemplateColumns: '16px minmax(0, 1fr)',
+      columnGap: '8px',
+      alignItems: 'center',
+      whiteSpace: 'normal',
+    },
+    '.cm-textlayer-font-icon': {
+      width: '16px',
+      height: '16px',
+      color: 'var(--text-secondary, #64748b)',
+    },
+    '.cm-textlayer-font-icon svg': {
+      display: 'block',
+      width: '16px',
+      height: '16px',
+    },
+    '.cm-textlayer-font-text': {
+      display: 'grid',
+      minWidth: '0',
+    },
+    '.cm-textlayer-font-name, .cm-textlayer-font-path': {
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+    },
+    // The path shortens first; its note (`· weight 700`, `· adds its @font line`) shows whole.
+    '.cm-textlayer-font-detail': {
+      display: 'grid',
+      gridTemplateColumns: 'minmax(0, max-content) max-content',
+      font: '11px var(--font-sans, system-ui, sans-serif)',
+      color: 'var(--text-secondary, #64748b)',
+    },
+    '.cm-textlayer-font-note': {
+      whiteSpace: 'pre',
     },
     '.cm-textlayer-color-wrapper': {
       display: 'flex',
