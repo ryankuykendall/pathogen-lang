@@ -84,3 +84,7 @@ Step 0 made three calls of its own. Each is easy to take back before the push:
 1. **The CLI's `--png`:** embed the fonts the CLI loaded, so it matches the playground's PNG?
    - (a) **Recommended:** yes, in step 6 (VS Code and the CLI), with a three-surface check of the PNG in step 7. The CLI has the fonts, and the docs line for `--png` gains "with the fonts your text uses".
    - (b) Leave it: `--png` is a debugging tool. Add it to the backlog beside "Fonts in SVG outputs".
+
+## Your answer, 2026-11-30
+
+"1. a": the CLI's `--png` embeds the fonts it loaded, in step 6, with the PNG in step 7's three-surface check (note 104, "Added after step 1"). The docs line for `--png` changes then, with its content review and your approval.

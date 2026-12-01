@@ -54,3 +54,9 @@ The semantics audit again, for these fixes, against `ad84d414` (`verify/fonts/se
    - (a) **Recommended:** load the family by name, `@font "Inconsolata";`, as the browser already does: the CLI then downloads it, and the warning goes. A blog sample change, so it goes through the blog's own checks (`compile:samples`, its BBWP).
    - (b) Keep the file and write `font-family: Inconsolata-Regular`: right for the CLI, but the blog's mini-workspace can't load the file, so its text would show in another font.
    - (c) Leave it: the warning is right, and the drawing doesn't change.
+
+## Your answer, 2026-11-30
+
+"106 Q1: a": the sample loads the family by name. Done in the commit after this note: line 2 of `website/blog/samples/post22/architecture.pathogen` is `@font "Inconsolata"`, with the blog's checks (compile:samples, validate:samples, its BBWP).
+
+A correction to the question's wording, and to "Found along the way" above: the blog page doesn't compile its samples. It shows each one's SVG, compiled by `compile:samples` with the CLI. What runs a sample in the browser is **Open in Playground**, which carries the code alone into a scratch program; note 104's step 4 item now says so.

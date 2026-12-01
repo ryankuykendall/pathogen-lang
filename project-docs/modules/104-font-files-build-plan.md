@@ -104,5 +104,6 @@ Step 0 added three things the plan didn't name, so later steps must carry them:
 
 ## Added after step 1 (note 106)
 
-- **Step 4, Done when, also:** the blog's and the docs' examples that load a font file by path (post22, post27's glyph samples, post30) behave as today in their mini-workspaces, which can't hold a font file: a missing font file is an error in a workspace, not there.
+- **Step 4, Done when, also:** the blog's examples that load a font file by path (post27's glyph samples, post30) behave as today when opened with **Open in Playground**, which carries the code alone into a scratch program that can't hold a font file: a missing font file is an error in a workspace, not there. (The blog page itself shows each sample's pre-compiled SVG and compiles nothing.)
 - **Step 8's CHANGELOG** also names the fix to positions inside a fn's return value (an error in a style value there read "Line 1").
+- **Step 6 also** (note 105, your answer 1a): the CLI's `--png` embeds the fonts the CLI loaded (`fontFaceCss`), so its PNG matches the playground's; docs/cli.md's `--png` line says so (content review, your approval). **Step 7** checks the PNG on all three surfaces.

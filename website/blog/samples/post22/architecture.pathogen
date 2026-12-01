@@ -1,5 +1,5 @@
 define ViewBox(0, 0, 560, 320);
-@font "../../../../fonts/Inconsolata/Inconsolata-Regular.ttf"
+@font "Inconsolata";
 
 let bgColor = Color('#f8f9fa');
 let boxBg = Color('#ffffff');
@@ -29,7 +29,11 @@ let centerBox = PathLayer('center-box') #{
   stroke: none;
 };
 centerBox.apply {
-  roundRect(140, 30, 280, 120, 8);
+  roundRect(140,
+      30,
+      280,
+      120,
+      8);
 }
 
 let centerLabels = TextLayer('center-labels') #{
@@ -104,7 +108,11 @@ let vscodeBorder = PathLayer('vscode-border') #{
   stroke-width: 2;
 };
 vscodeBorder.apply {
-  roundRect(30, 220, 155, 70, 6);
+  roundRect(30,
+      220,
+      155,
+      70,
+      6);
 }
 
 let playgroundBorder = PathLayer('playground-border') #{
@@ -113,7 +121,11 @@ let playgroundBorder = PathLayer('playground-border') #{
   stroke-width: 2;
 };
 playgroundBorder.apply {
-  roundRect(202, 220, 155, 70, 6);
+  roundRect(202,
+      220,
+      155,
+      70,
+      6);
 }
 
 let cliBorder = PathLayer('cli-border') #{
@@ -122,7 +134,11 @@ let cliBorder = PathLayer('cli-border') #{
   stroke-width: 2;
 };
 cliBorder.apply {
-  roundRect(374, 220, 155, 70, 6);
+  roundRect(374,
+      220,
+      155,
+      70,
+      6);
 }
 
 // Consumer labels
