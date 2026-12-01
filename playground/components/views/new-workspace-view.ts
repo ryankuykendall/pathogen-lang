@@ -21,6 +21,8 @@ import {
 import { captureDrop, linesHeading } from '../../services/uploads.js';
 import { createWorkspace } from '../../services/workspace-create.js';
 import { readApprovalFiles } from '../../utils/deferred-files.js';
+import { readSampleFonts, sampleFontsLeftOutToast, sampleFontsOf } from '../../utils/sample-fonts.js';
+import type { SampleFont } from '../../utils/sample-fonts.js';
 import type { ImportPlan, ImportRefusal, PickRefusal, ProjectPick } from '../../services/project-import.js';
 import type { ToastDetail } from '../shared/app-toast.js';
 import { FILE_ICONS, fileIcon, MAIN_BADGE_TITLE } from '../../utils/file-icons.js';
@@ -119,6 +121,8 @@ interface ImportState {
   code?: string;
   title?: string;
   desc?: string;
+  /** A blog sample's font files (Open in Playground; note 110, 5h). */
+  fonts?: unknown;
 }
 
 /** A project picked to make the workspace from (2g): being read, what comes in, or why nothing does. */
@@ -185,6 +189,10 @@ class NewWorkspaceView extends HTMLElement {
   private _loadSeq = 0;
 
   private _stateCode: string | null = null;
+
+  /** The font files a blog sample brings with its code (note 110, 5h): fetched and checked on Create. */
+  private _stateFonts: SampleFont[] = [];
+
   private _importKey: string | null = null;
   private _beforeUnloadHandler: (() => void) | null = null;
 
@@ -309,6 +317,7 @@ class NewWorkspaceView extends HTMLElement {
           if (!this._importKey) {
             this._dropLoad();
             this._stateCode = null;
+            this._stateFonts = [];
             this.loadPreferences();
             this._applyImportKey(newQuery.import);
             this.render();
@@ -316,11 +325,13 @@ class NewWorkspaceView extends HTMLElement {
         } else if (newQuery.state) {
           this._dropLoad();
           this._stateCode = null;
+          this._stateFonts = [];
           this.loadPreferences();
           this._applyStateParam(newQuery.state);
           this.render();
         } else if (!newCopyFromId) {
           this._stateCode = null;
+          this._stateFonts = [];
           this.loadPreferences();
           this.resetForm();
         }
@@ -364,6 +375,7 @@ class NewWorkspaceView extends HTMLElement {
       if (state.code) this._stateCode = state.code;
       if (state.title) this.formData.name = state.title;
       if (state.desc) this.formData.description = state.desc;
+      this._stateFonts = state.code ? sampleFontsOf(state.fonts) : [];
 
       // Clean up localStorage if user closes the tab
       if (!this._beforeUnloadHandler) {
@@ -517,6 +529,7 @@ class NewWorkspaceView extends HTMLElement {
     this._sourceWorkspace = null;
     this._forkFiles = null;
     this._stateCode = null;
+    this._stateFonts = [];
     this._projectSeq++;
     this._project = null;
     this._projectName = null;
@@ -665,15 +678,35 @@ class NewWorkspaceView extends HTMLElement {
         } else {
           code = emptyBoilerplate;
         }
-        workspace = (await workspaceApi.create({
-          name,
-          description,
-          code,
-          // Always start private. Publishing happens via the overflow
-          // menu (Make public) after the workspace exists.
-          isPublic: false,
-          preferences: this._newPreferences(),
-        })) as typeof workspace;
+        // A blog sample's font files (Open in Playground; note 110, 5h): fetched from
+        // the blog, checked as an upload is, in the font worker; the ones that can go in
+        // are stored after the create and named by hash, as a project's are.
+        const sample =
+          this._stateCode && this._stateFonts.length > 0
+            ? await readSampleFonts(this._stateFonts, async (bytes) => fontWorker.fontDetails(bytes))
+            : null;
+        if (sample && Object.keys(sample.fonts).length > 0) {
+          workspace = await createWorkspace({
+            name,
+            description,
+            files: { [MAIN]: { text: code } },
+            fonts: sample.fonts,
+            entryPoints: [MAIN],
+            isPublic: false,
+            preferences: this._newPreferences(),
+          });
+        } else {
+          workspace = (await workspaceApi.create({
+            name,
+            description,
+            code,
+            // Always start private. Publishing happens via the overflow
+            // menu (Make public) after the workspace exists.
+            isPublic: false,
+            preferences: this._newPreferences(),
+          })) as typeof workspace;
+        }
+        leftOutToast = sampleFontsLeftOutToast(sample?.leftOut ?? []);
       }
 
       // Clean up import data before navigating away

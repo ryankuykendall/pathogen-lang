@@ -1,0 +1,186 @@
+{
+  "ran": "2026-12-01T20:12:41.170Z",
+  "failures": 0,
+  "results": [
+    {
+      "check": "the blog serves samples/post27/fonts/Baumans-Regular.ttf as the font's bytes (font/ttf)",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "type": "font/ttf",
+        "size": 49024
+      }
+    },
+    {
+      "check": "the blog serves samples/post30/fonts/Baumans-Regular.ttf as the font's bytes (font/ttf)",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "type": "font/ttf",
+        "size": 49024
+      }
+    },
+    {
+      "check": "post27/07-glyph-spine: the blog page's sample carries its font",
+      "ok": true,
+      "detail": "[{\"path\":\"fonts/Baumans-Regular.ttf\",\"url\":\"/blog/samples/post27/fonts/Baumans-Regular.ttf\"}]"
+    },
+    {
+      "check": "post27/07-glyph-spine: Create Workspace makes it with fonts/Baumans-Regular.ttf, named by its hash",
+      "ok": true,
+      "detail": {
+        "fonts/Baumans-Regular.ttf": {
+          "sha256": "aa87618b004321cd4dd403f446c80c3d21e36eb061944661ac007a11bca90e3f",
+          "size": 49024,
+          "deferred": true
+        },
+        "main.pathogen": {
+          "sha256": "3519d203fe8e6b96997496b446bbaf8b72a88ef298150232396aa73d42c0310a",
+          "size": 1977,
+          "text": "@font \"./fonts/Baumans-Regular.ttf\";\ndefine ViewBox(0, 0, 520, 400);\n// Any PathBlock can be a rail — including a letter. fromGlyph returns one\n// PathBlock per character (hence the [0]); contours[0] isolates one clean\n// closed loop from it. Densely-placed stops let the offset trace the glyph.\n\n// ─── Core tokens ──────────────────────────────────────────────\nlet bg_color = Color(CSSVar('--bg', #d0d7f0));\nlet fg = Color('#0d1638');\nlet fg_muted = Color('#0d1638').alpha(0.6);\nlet blue = Color(CSSVar('--stroke-color', #457b9d));\nlet font = 'Helvetica, Arial, sans-serif';\n\ndefine PathLayer('bg') #{\n  fill: bg_color;\n  stroke: none;\n}\ndefine PathLayer('flourish') #{\n  stroke: blue;\n  stroke-width: 3;\n  fill: none;\n  stroke-linecap: round;\n}\ndefine PathLayer('glyph') #{\n  fill: fg;\n}\ndefine TextLayer('eyebrow') #{\n  font-family: font;\n  font-size: 8;\n  font-weight: 700;\n  letter-spacing: 3;\n  fill: fg_muted;\n}\n\nlayer('bg').apply {\n  rect(0, 0, 520, 400);\n}\n\nlet styles = #{\n  font-family: Baumans-Regular;\n  font-size: 300;\n};\nlet S = PathBlock.fromGlyph('S', styles)[0];\nlet spine = S.contours[0];\n\n// 30 dense stops: enough for the curve to follow the S's reversing bends,\n// while the width breathes between 6 and 18.\nlet flourish = spine.variableOffset() {|go, pb|\n  for (i in 0..29) {\n    go.stop(calc((i + 0.5) / 30), calc(12 + 6 * sin(calc(i * 0.6))), CurveContinuity.G2);\n  }\n};\n\n// The offset is origin-normalized to its first knot — recover that knot's\n// position from the spine (point at t0, out along the normal by the first width).\nlet n0 = spine.normal(calc(0.5 / 30));\nlet gx = 200;\nlet gy = 330;\n\nlayer('eyebrow').apply {\n  text(60, 48)`A GLYPH CONTOUR IS A SPINE`;\n}\nlayer('glyph').apply {\n  S.drawTo(gx, gy);\n}\nlayer('flourish').apply {\n  flourish.drawTo(calc(gx + n0.point.x + cos(n0.angle) * 12), calc(gy + n0.point.y + sin(n0.angle) * 12));\n}\n"
+        }
+      }
+    },
+    {
+      "check": "post27/07-glyph-spine: the workspace draws the sample with no error, the font from the file (Google not asked for Baumans)",
+      "ok": true,
+      "detail": {
+        "drawn": {
+          "error": null,
+          "paths": 5
+        },
+        "google": []
+      }
+    },
+    {
+      "check": "post27/07-glyph-spine: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "check": "post27/08-glyph-aura: the blog page's sample carries its font",
+      "ok": true,
+      "detail": "[{\"path\":\"fonts/Baumans-Regular.ttf\",\"url\":\"/blog/samples/post27/fonts/Baumans-Regular.ttf\"}]"
+    },
+    {
+      "check": "post27/08-glyph-aura: Create Workspace makes it with fonts/Baumans-Regular.ttf, named by its hash",
+      "ok": true,
+      "detail": {
+        "fonts/Baumans-Regular.ttf": {
+          "sha256": "aa87618b004321cd4dd403f446c80c3d21e36eb061944661ac007a11bca90e3f",
+          "size": 49024,
+          "deferred": true
+        },
+        "main.pathogen": {
+          "sha256": "4b77cb71dc61e140321ff948372e3b03a00cd0693947fcb80516b617cb4b935b",
+          "size": 2463,
+          "text": "@font \"./fonts/Baumans-Regular.ttf\";\ndefine ViewBox(0, 0, 520, 440);\n// The finale technique on one letter: three concentric compound-offset bands\n// (red inner, amber middle, blue outer) tightly wrapping the glyph contour,\n// with the crisp letter on top.\n\n// ─── Core tokens ──────────────────────────────────────────────\nlet bg_color = Color(CSSVar('--bg', #d0d7f0));\nlet fg = Color('#0d1638');\nlet red = Color(CSSVar('--band-inner', #e63946));\nlet amber = Color(CSSVar('--band-middle', #e0a725));\nlet blue = Color(CSSVar('--band-outer', #457b9d));\n\ndefine PathLayer('bg') #{\n  fill: bg_color;\n  stroke: none;\n}\ndefine PathLayer('bandOuter') #{\n  fill: blue;\n  fill-opacity: 0.30;\n  stroke: blue;\n  stroke-width: 0.5;\n}\ndefine PathLayer('bandMiddle') #{\n  fill: amber;\n  fill-opacity: 0.38;\n  stroke: amber;\n  stroke-width: 0.5;\n}\ndefine PathLayer('bandInner') #{\n  fill: red;\n  fill-opacity: 0.32;\n  stroke: red;\n  stroke-width: 0.5;\n}\ndefine PathLayer('glyph') #{\n  fill: fg;\n}\n\nlayer('bg').apply {\n  rect(0, 0, 520, 440);\n}\n\nlet styles = #{\n  font-family: Baumans-Regular;\n  font-size: 300;\n};\nlet S = PathBlock.fromGlyph('S', styles)[0];\nlet spine = S.contours[0];\n\n// A band is the region between two same-side offsets (near → far), traced with\n// 28 dense stops so it hugs the letter. The width breathes gently.\nfn makeBand(sp, near, far) {\n  return sp.compoundVariableOffset() {|go, pb|\n    go.startCap(Cap.round());\n    for (i in 0..27) {\n      go.stop(calc((i + 0.5) / 28),\n          calc(far + 2.5 * sin(calc(i * 0.8))),\n          CurveContinuity.G2,\n          near,\n          CurveContinuity.G2);\n    }\n    go.endCap(Cap.round());\n  };\n}\n// Origin recovery: the band is normalized to its first knot (profile 1 = far side).\nfn aX(sp, far) {\n  let n = sp.normal(calc(0.5 / 28));\n  return calc(n.point.x + cos(n.angle) * far);\n}\nfn aY(sp, far) {\n  let n = sp.normal(calc(0.5 / 28));\n  return calc(n.point.y + sin(n.angle) * far);\n}\n\nlet gx = 190;\nlet gy = 350;\n\nlayer('bandOuter').apply {\n  makeBand(spine, 26, 34).drawTo(calc(gx + aX(spine, 34)), calc(gy + aY(spine, 34)));\n}\nlayer('bandMiddle').apply {\n  makeBand(spine, 15, 23).drawTo(calc(gx + aX(spine, 23)), calc(gy + aY(spine, 23)));\n}\nlayer('bandInner').apply {\n  makeBand(spine, 4, 12).drawTo(calc(gx + aX(spine, 12)), calc(gy + aY(spine, 12)));\n}\nlayer('glyph').apply {\n  S.drawTo(gx, gy);\n}\n"
+        }
+      }
+    },
+    {
+      "check": "post27/08-glyph-aura: the workspace draws the sample with no error, the font from the file (Google not asked for Baumans)",
+      "ok": true,
+      "detail": {
+        "drawn": {
+          "error": null,
+          "paths": 7
+        },
+        "google": []
+      }
+    },
+    {
+      "check": "post27/08-glyph-aura: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "check": "post27/09-finale-wordmark: the blog page's sample carries its font",
+      "ok": true,
+      "detail": "[{\"path\":\"fonts/Baumans-Regular.ttf\",\"url\":\"/blog/samples/post27/fonts/Baumans-Regular.ttf\"}]"
+    },
+    {
+      "check": "post27/09-finale-wordmark: Create Workspace makes it with fonts/Baumans-Regular.ttf, named by its hash",
+      "ok": true,
+      "detail": {
+        "fonts/Baumans-Regular.ttf": {
+          "sha256": "aa87618b004321cd4dd403f446c80c3d21e36eb061944661ac007a11bca90e3f",
+          "size": 49024,
+          "deferred": true
+        },
+        "main.pathogen": {
+          "sha256": "5debd07c59114cb1fb5dff46d9b3c39f9b773a22744965360963555ad13b85bc",
+          "size": 2713,
+          "text": "@font \"./fonts/Baumans-Regular.ttf\";\ndefine ViewBox(0, 0, 620, 280);\n// The finale: every letter of \"Pathogen\" wrapped in three concentric\n// compound-offset bands (red inner, amber middle, blue outer), laid out with\n// advance widths, crisp glyphs on top.\n\n// ─── Core tokens ──────────────────────────────────────────────\nlet bg_color = Color(CSSVar('--bg', #d0d7f0));\nlet fg = Color('#0d1638');\nlet red = Color(CSSVar('--band-inner', #e63946));\nlet amber = Color(CSSVar('--band-middle', #e0a725));\nlet blue = Color(CSSVar('--band-outer', #457b9d));\n\ndefine PathLayer('bg') #{\n  fill: bg_color;\n  stroke: none;\n}\ndefine PathLayer('bandOuter') #{\n  fill: blue;\n  fill-opacity: 0.30;\n  stroke: blue;\n  stroke-width: 0.4;\n}\ndefine PathLayer('bandMiddle') #{\n  fill: amber;\n  fill-opacity: 0.38;\n  stroke: amber;\n  stroke-width: 0.4;\n}\ndefine PathLayer('bandInner') #{\n  fill: red;\n  fill-opacity: 0.32;\n  stroke: red;\n  stroke-width: 0.4;\n}\ndefine PathLayer('glyphs') #{\n  fill: fg;\n}\n\nlayer('bg').apply {\n  rect(0, 0, 620, 280);\n}\n\nlet styles = #{\n  font-family: Baumans-Regular;\n  font-size: 120;\n};\nlet glyphs = PathBlock.fromGlyph('Pathogen', styles);\nlet startX = 62;\nlet baselineY = 170;\n\n// Dense same-side band (near → far), breathing gently, hugging the contour.\nfn makeBand(sp, near, far) {\n  return sp.compoundVariableOffset() {|go, pb|\n    go.startCap(Cap.round());\n    for (i in 0..23) {\n      go.stop(calc((i + 0.5) / 24),\n          calc(far + 1.5 * sin(calc(i * 0.9))),\n          CurveContinuity.G2,\n          near,\n          CurveContinuity.G2);\n    }\n    go.endCap(Cap.round());\n  };\n}\nfn aX(sp, far) {\n  let n = sp.normal(calc(0.5 / 24));\n  return calc(n.point.x + cos(n.angle) * far);\n}\nfn aY(sp, far) {\n  let n = sp.normal(calc(0.5 / 24));\n  return calc(n.point.y + sin(n.angle) * far);\n}\n\nlayer('bandOuter').apply {\n  let cx = startX;\n  for (g in glyphs) {\n    let sp = g.contours[0];\n    makeBand(sp, 15, 20).drawTo(calc(cx + aX(sp, 20)), calc(baselineY + aY(sp, 20)));\n    cx = calc(cx + g.advanceWidth);\n  }\n}\nlayer('bandMiddle').apply {\n  let cx = startX;\n  for (g in glyphs) {\n    let sp = g.contours[0];\n    makeBand(sp, 9, 13).drawTo(calc(cx + aX(sp, 13)), calc(baselineY + aY(sp, 13)));\n    cx = calc(cx + g.advanceWidth);\n  }\n}\nlayer('bandInner').apply {\n  let cx = startX;\n  for (g in glyphs) {\n    let sp = g.contours[0];\n    makeBand(sp, 3, 7).drawTo(calc(cx + aX(sp, 7)), calc(baselineY + aY(sp, 7)));\n    cx = calc(cx + g.advanceWidth);\n  }\n}\nlayer('glyphs').apply {\n  let cx = startX;\n  for (g in glyphs) {\n    g.drawTo(cx, baselineY);\n    cx = calc(cx + g.advanceWidth);\n  }\n}\n"
+        }
+      }
+    },
+    {
+      "check": "post27/09-finale-wordmark: the workspace draws the sample with no error, the font from the file (Google not asked for Baumans)",
+      "ok": true,
+      "detail": {
+        "drawn": {
+          "error": null,
+          "paths": 7
+        },
+        "google": []
+      }
+    },
+    {
+      "check": "post27/09-finale-wordmark: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "check": "post30/meridian-bloom: the blog page's sample carries its font",
+      "ok": true,
+      "detail": "[{\"path\":\"fonts/Baumans-Regular.ttf\",\"url\":\"/blog/samples/post30/fonts/Baumans-Regular.ttf\"}]"
+    },
+    {
+      "check": "post30/meridian-bloom: Create Workspace makes it with fonts/Baumans-Regular.ttf, named by its hash",
+      "ok": true,
+      "detail": {
+        "fonts/Baumans-Regular.ttf": {
+          "sha256": "aa87618b004321cd4dd403f446c80c3d21e36eb061944661ac007a11bca90e3f",
+          "size": 49024,
+          "deferred": true
+        },
+        "main.pathogen": {
+          "sha256": "5ea0a20df85c33287ebe1a508c620601c0fd640a343d67bab0c245199702c0f2",
+          "size": 1363,
+          "text": "@font \"./fonts/Baumans-Regular.ttf\";\ndefine ViewBox(0, 0, 900, 1200);\n\ndefine default PathLayer('background') #{\n  fill: #14101c;\n  stroke: none;\n}\n\nlayer('background').apply {\n  rect(0, 0, 900, 1200);\n}\n\n// Six rings of petals, each ring rotated half a step from the last\nlet petals = PathLayer('petals') #{\n  stroke: oklch(0.75 0.12 300);\n  stroke-width: 2;\n  fill: none;\n};\n\npetals.apply {\n  for (ring in 1..6) {\n    let count = calc(ring * 6);\n    let radius = calc(ring * 62);\n    for (i in 0..calc(count - 1)) {\n      let a = calc((i + ring * 0.5) / count * 2pi);\n      let px = calc(450 + radius * cos(a));\n      let py = calc(540 + radius * sin(a));\n      circle(px, py, calc(26 - ring * 3));\n    }\n  }\n}\n\nlet core = PathLayer('core') #{\n  fill: oklch(0.78 0.15 60);\n  stroke: none;\n};\n\ncore.apply {\n  circle(450, 540, 34);\n}\n\nlet bloom = GroupLayer('bloom') #{};\nbloom.append(petals, core);\n\n// Title drawn as glyph outlines in Baumans\ndefine PathLayer('title') #{\n  fill: #f6e9da;\n  stroke: none;\n}\n\nlet glyphs = PathBlock.fromGlyph('MERIDIAN BLOOM', #{\n  font-family: Baumans-Regular;\n  font-size: 44;\n});\n\nlet totalWidth = 0;\nfor (g in glyphs) {\n  totalWidth = calc(totalWidth + g.advanceWidth);\n}\n\nlayer('title').apply {\n  let cx = calc((900 - totalWidth) / 2);\n  for (g in glyphs) {\n    g.drawTo(cx, 1060);\n    cx = calc(cx + g.advanceWidth);\n  }\n}\n"
+        }
+      }
+    },
+    {
+      "check": "post30/meridian-bloom: the workspace draws the sample with no error, the font from the file (Google not asked for Baumans)",
+      "ok": true,
+      "detail": {
+        "drawn": {
+          "error": null,
+          "paths": 6
+        },
+        "google": []
+      }
+    },
+    {
+      "check": "post30/meridian-bloom: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "check": "a font the blog doesn’t serve: the workspace is made without it, the toast says why, the program stops at its @font line",
+      "ok": true,
+      "detail": {
+        "toast": {
+          "title": "Opened as your own workspace",
+          "message": "Not added:",
+          "items": [
+            "Baumans-Regular.ttf couldn’t be fetched, so it wasn’t added (HTTP 404). Programs that load it stop at their @font line."
+          ]
+        },
+        "stopped": "main.pathogen line 1, col 1: @font file \"./fonts/Baumans-Regular.ttf\" was not found (looked for fonts/Baumans-Regular.ttf). Add the font file with Upload files…, or drag it onto the tree."
+      }
+    }
+  ]
+}

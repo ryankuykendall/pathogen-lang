@@ -1,4 +1,4 @@
-@font "../../../../fonts/Baumans/Baumans-Regular.ttf";
+@font "./fonts/Baumans-Regular.ttf";
 define ViewBox(0, 0, 620, 280);
 // The finale: every letter of "Pathogen" wrapped in three concentric
 // compound-offset bands (red inner, amber middle, blue outer), laid out with

@@ -15,6 +15,7 @@
 // The theme manager: on a static blog page, nothing else starts it.
 import '../../utils/theme.js';
 import { GRID_COLOR, GRID_SIZE, GRID_SIZES } from '../../utils/canvas-defaults.js';
+import { sampleFontsOfAttribute } from '../../utils/sample-fonts.js';
 import '../shared/pathogen-color-input.js';
 // Statically, so <source-files> is defined before render() puts one in the panel: a
 // property set on an element not yet upgraded would hide the class's setter.
@@ -23,6 +24,7 @@ import './mini-preview.js';
 
 import type { SourceFile, SourceFileMarks, SourceFiles } from '../shared/source-files.js';
 import type { MiniGrid } from './mini-preview.js';
+import type { SampleFont } from '../../utils/sample-fonts.js';
 
 // Background and Grid in the control bar (2d, step 9c; mockup v7 screen W, approved
 // 2026-11-09). The background is the canvas behind the drawing, not a variable of the
@@ -66,6 +68,8 @@ interface ImportState {
   h: number;
   title: string;
   desc: string;
+  /** The font files the sample loads (font files, note 110, 5h): the blog build's `data-fonts`. */
+  fonts?: SampleFont[];
 }
 
 /**
@@ -689,12 +693,14 @@ export class MiniWorkspace extends HTMLElement {
       .filter((l) => l.trim().startsWith('//'))
       .map((l) => l.replace(/^\/\/\s*/, '').trim())
       .filter((l) => l && !l.startsWith('viewBox'));
+    const fonts = sampleFontsOfAttribute(this.getAttribute('data-fonts'));
     return {
       code: this._sourceCode,
       w: this._width,
       h: this._height,
       title: commentLines[0] || '',
       desc: this.getAttribute('caption') || '',
+      ...(fonts.length > 0 ? { fonts } : {}),
     };
   }
 

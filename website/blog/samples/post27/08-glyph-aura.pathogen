@@ -1,4 +1,4 @@
-@font "../../../../fonts/Baumans/Baumans-Regular.ttf";
+@font "./fonts/Baumans-Regular.ttf";
 define ViewBox(0, 0, 520, 440);
 // The finale technique on one letter: three concentric compound-offset bands
 // (red inner, amber middle, blue outer) tightly wrapping the glyph contour,

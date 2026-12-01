@@ -1,4 +1,4 @@
-@font "../../../../fonts/Baumans/Baumans-Regular.ttf";
+@font "./fonts/Baumans-Regular.ttf";
 define ViewBox(0, 0, 520, 400);
 // Any PathBlock can be a rail — including a letter. fromGlyph returns one
 // PathBlock per character (hence the [0]); contours[0] isolates one clean

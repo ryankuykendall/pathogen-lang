@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { Command } from 'commander';
 import hljs from 'highlight.js/lib/core';
 import { highlightPathogen } from '../src/highlight';
+import { sampleFonts } from './lib/sample-fonts';
 import { pathogenCodeCssDark } from './pathogen-code-css';
 
 import { siteHeaderHtml } from '../playground/utils/site-header-template.js';
@@ -164,9 +165,22 @@ async function processMiniWorkspaceTags(html: string, blogDir: string): Promise<
       // No SVG file available
     }
 
+    // The font files the sample loads from its folder (font files, note 110, 5h):
+    // Open in Playground brings them into the new workspace.
+    const fonts = await sampleFonts(sourceCode, srcPath, async (blogPath) =>
+      fs.access(join(blogDir, blogPath)).then(
+        () => true,
+        () => false,
+      ),
+    );
+
     // Build replacement HTML — raw source in <code> (HTML-escaped), no base64 or pre-highlighting.
     // The web component extracts source via textContent; CodeMirror highlights at runtime.
-    const attrs = [hasCodeOpen ? 'code-open' : '', caption ? `caption="${caption}"` : '']
+    const attrs = [
+      hasCodeOpen ? 'code-open' : '',
+      caption ? `caption="${caption}"` : '',
+      fonts.length > 0 ? `data-fonts="${escapeHtml(JSON.stringify(fonts)).replace(/"/g, '&quot;')}"` : '',
+    ]
       .filter(Boolean)
       .join(' ');
 

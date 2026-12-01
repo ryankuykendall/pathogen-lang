@@ -1024,8 +1024,8 @@ layer('ribbon').apply {
 <h2>Any path — including type</h2>
 <p>Because the spine is <em>just a PathBlock</em>, anything that produces one can be a rail — including a font glyph. <a href="/docs#path-blocks-pathblockfromglyphtext-styles"><code>PathBlock.fromGlyph</code></a> returns an array with one PathBlock per character (hence the <code>[0]</code> to take the first letter), and <code>contours[0]</code> isolates one clean closed loop from that glyph&#39;s outline. Now that loop is a spine like any other.</p>
 <p>One practical note: a letterform is a <em>long</em> rail with reversing curves, and the offset curve only knows about your stops. A handful of stops produces a loose gesture that ignores the letter; <strong>densely placed stops</strong> (a <code>for</code> loop works nicely) let the offset genuinely trace it.</p>
-<p><mini-workspace code-open caption="Thirty stops along the outer contour of an 'S' — the offset hugs the letter, breathing between 6 and 18 units wide.">
-  <code>@font "../../../../fonts/Baumans/Baumans-Regular.ttf";
+<p><mini-workspace code-open caption="Thirty stops along the outer contour of an 'S' — the offset hugs the letter, breathing between 6 and 18 units wide." data-fonts="[{&quot;path&quot;:&quot;fonts/Baumans-Regular.ttf&quot;,&quot;url&quot;:&quot;/blog/samples/post27/fonts/Baumans-Regular.ttf&quot;}]">
+  <code>@font "./fonts/Baumans-Regular.ttf";
 define ViewBox(0, 0, 520, 400);
 // Any PathBlock can be a rail — including a letter. fromGlyph returns one
 // PathBlock per character (hence the [0]); contours[0] isolates one clean
@@ -1097,8 +1097,8 @@ layer('flourish').apply {
   <img src="/blog/samples/post27/07-glyph-spine.svg" alt="Thirty stops along the outer contour of an 'S' — the offset hugs the letter, breathing between 6 and 18 units wide." loading="lazy">
 </mini-workspace></p>
 <p>Push it further: three concentric compound ribbons, each a different distance out, wrap the letter in a colored aura. Render the crisp glyph on top and you have an ornament.</p>
-<p><mini-workspace code-open caption="Three concentric compound-offset bands — red inner, amber middle, blue outer — wrapping the letter, with the crisp glyph on top.">
-  <code>@font "../../../../fonts/Baumans/Baumans-Regular.ttf";
+<p><mini-workspace code-open caption="Three concentric compound-offset bands — red inner, amber middle, blue outer — wrapping the letter, with the crisp glyph on top." data-fonts="[{&quot;path&quot;:&quot;fonts/Baumans-Regular.ttf&quot;,&quot;url&quot;:&quot;/blog/samples/post27/fonts/Baumans-Regular.ttf&quot;}]">
+  <code>@font "./fonts/Baumans-Regular.ttf";
 define ViewBox(0, 0, 520, 440);
 // The finale technique on one letter: three concentric compound-offset bands
 // (red inner, amber middle, blue outer) tightly wrapping the glyph contour,
@@ -1196,8 +1196,8 @@ layer('glyph').apply {
 </blockquote>
 <h2>The finale: a living wordmark</h2>
 <p>Put it all together. Lay out the letters of <em>Pathogen</em> with <a href="/docs#path-blocks-path-blocks">advance-width spacing</a>, give each glyph its own three-band red/yellow/blue aura, and set the crisp letters on top. Every ribbon in this image is a <code>compoundVariableOffset</code>.</p>
-<p><mini-workspace code-open caption="Every letter of the wordmark wrapped in three concentric compound-offset bands — the whole post in one image.">
-  <code>@font "../../../../fonts/Baumans/Baumans-Regular.ttf";
+<p><mini-workspace code-open caption="Every letter of the wordmark wrapped in three concentric compound-offset bands — the whole post in one image." data-fonts="[{&quot;path&quot;:&quot;fonts/Baumans-Regular.ttf&quot;,&quot;url&quot;:&quot;/blog/samples/post27/fonts/Baumans-Regular.ttf&quot;}]">
+  <code>@font "./fonts/Baumans-Regular.ttf";
 define ViewBox(0, 0, 620, 280);
 // The finale: every letter of "Pathogen" wrapped in three concentric
 // compound-offset bands (red inner, amber middle, blue outer), laid out with
