@@ -1,0 +1,46 @@
+# Font files, build step 3: the playground's store and carriers
+
+2026-11-30. Note 104's step 3. Local, not pushed. The playground still refuses fonts at the door (decision 2) until step 5, so nothing here is reachable from the UI yet: each piece is tested by unit tests, and at the end on the dev stack with workspaces made through the API (a font stored with `PUT /workspace/:id/font`, then saved by its hash), as 3b's step 8 carried its files.
+
+## What the map found
+
+- **Every reader of a deferred file decodes it as text.** `isDeferred` (`utils/deferred-files.ts:22`) checks only `deferred`; `fetchReader` and `workspaceApi.fileText` return `response.text()`. A workspace holding a font would load through `withDeferredTexts` with the font as garbled text; `filesWithoutText` would then pass, autosave would arm, and the next save would send that "text", which the API refuses. The same misread is in Make public (`landing-view.ts:254`), the snapshots page, the review screen and the admin thumbnails page. So a font is never a deferred text: the readers skip fonts by kind.
+- **The store and every edit are texts only:** `workspaceFiles: Record<string, string>`, `WorkspaceState.files`, `RenderedFiles.texts`, the rename/move/delete/upload planners, autosave's hash, body, saved hashes and save limits.
+
+## The design
+
+- **Fonts are held apart, by hash:** `workspaceFonts: Record<path, { sha256, size }>` beside the texts, in the store and in `WorkspaceState` (`fonts`). Their bytes are fetched by hash when a program uses one (step 4) or a carrier needs them (a download), through `GET /workspace/:id/file/:sha256`, which the browser keeps (`immutable`), and a session cache by hash.
+- **Autosave names fonts by hash, always:** `{ sha256 }` in every body; the workspace's hash counts them (it must match the server's); its saved hashes keep them; the save limits count their sizes (20 files, 50 MB).
+- **Edits carry fonts:** delete, move and rename take the fonts map along; a font's rename or move uses step 1's `fontEditsForMoves`, and a program's move its own `@font` paths.
+- **Adding a font** (reachable from step 5): read its bytes, check them with `checkFontFile` and the playground's WOFF2 decoder, so a file the CLI refuses is never added (`Raleway-Bold.ttf is damaged or incomplete: …`); store it with `PUT /workspace/:id/font`; name it by hash. A project's import does the same for its font files; `createWorkspace` stores them, then names them in its one update. A scratch program holds no files, so no fonts.
+- **Carriers:**
+  - Download workspace: the font's bytes, fetched by hash, into the `.zip`.
+  - A snapshot: the font by hash, as the workspace saves it.
+  - The snapshot viewer, View source and the review viewer: a font file is shown by name and size (View source's note, mockup v1 3a), never as "couldn't be read".
+  - Copy Debug Info: each font file by name and size.
+  - The review screen: a font is neither unreadable nor a reason to keep Approve off; compiling with it is step 4 (decision 10).
+  - Open as new workspace: the copy leaves font files out and says which (mockup v1 3b); its programs stop at their `@font` line until you add your own copy.
+
+## Traps (the advisor's, before 3a)
+
+The server accepts a manifest that leaves a font out (that's a delete), so any playground code that builds a body or manifest from the texts alone deletes fonts silently.
+
+1. **3a is one commit:** the readers' skip, the fonts map, and autosave's body, hash, saved hashes and limits change together. First test: load a workspace with a font, edit a text, the saved body still names the font by hash.
+2. **`justMain` counts fonts:** main.pathogen plus a font isn't just-main; otherwise autosave sends one `code` string and the server answers 409 on every save. Check every `isJustMain`/`justMain`.
+3. **A coverage-matrix test**, a row per place that builds files: autosave; snapshot capture; `createWorkspace`; every planner (rename and move of a file and a folder, delete of a file and a folder, upload with a clash, New file with a clash, Duplicate); undo and redo; Download; Copy Debug Info. One helper combines texts and fonts for the 20-file and 50 MB counts, name clashes, and the folders paths imply (a folder holding only a font isn't empty).
+4. **`RenderedFiles` carries fonts:** a snapshot is built from what the preview drew; texts only would drop its fonts, and a workspace started from it would have none.
+5. **Undo of a font's rename or move:** compute the reverse with `fontEditsForMoves` on the current text (stale offsets are refused); test rename, type elsewhere, undo. Pass `fontPaths` every time.
+6. **Upload wordings the docs fix:** `.ttc` gets the CLI's collection message (docs line 260), not what a workspace holds; `KIND_NAMES` gains font ("…20 MB a font file can be…"); `${name} ${problem}` (docs line 165).
+7. **The WOFF2 check decodes the whole font:** measure a 20 MB WOFF2 on the page; over 100 ms, check in a worker.
+8. **The playground's workspace hash with a font equals `workspaceContentHash`** of the same manifest: a unit test.
+9. **3c's UI** (View source's note, Open as new workspace's message) against mockups v1 3a and 3b, both themes, a gallery page; note 103's wordings.
+10. **3d:** a real font (Raleway, about 140 KB); what wrangler's proxy takes for a large body recorded separately.
+
+## The commits
+
+| | What |
+|---|---|
+| 3a | The store and edits: the fonts map; loads put fonts there, never through the text readers (the readers skip fonts by kind); `filesWithoutText` doesn't count them; autosave's body, hash, saved hashes and limits; delete, move and rename carry fonts |
+| 3b | Adding a font: the API client (`storeFont`, `fileBytes`), a font's bytes cache, the bytes path with `checkFontFile` for uploads and a project's import, `createWorkspace` naming fonts by hash. Still refused at the door (`canHold`) |
+| 3c | The carriers above |
+| 3d | The round trip on the dev stack, each copy compared by hash (as `verify/verify-3b-step8.ts`) |
