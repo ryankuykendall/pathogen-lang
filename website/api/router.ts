@@ -1330,11 +1330,12 @@ export const apiHandlers: Record<string, (request: Request, env: Env, ...args: s
       const approval = await readApproval(env, id);
       if (!approval) return errorResponse('No approval record', 404);
       const { manifest } = await readStoredFiles(approval, approval.codeHash);
+      // A font file stays with its owner (font files, decision 9): its hash is
+      // not found here, as one the approval doesn't name, so the answer tells
+      // a visitor nothing about which fonts a workspace holds.
       const naming = Object.entries(manifest.files).filter(([, f]) => f.sha256 === sha256);
-      if (naming.length === 0) return errorResponse('File not found', 404);
-      // A font file stays with its owner (font files, decision 9).
-      if (naming.every(([path]) => fileKind(path) === 'font')) {
-        return errorResponse("A workspace's font files stay with its owner.", 403);
+      if (naming.length === 0 || naming.some(([path]) => fileKind(path) === 'font')) {
+        return errorResponse('File not found', 404);
       }
       const object = await env.THUMBNAILS.get(fileKey(id, sha256));
       if (!object) return errorResponse('File not found', 404);
@@ -2317,12 +2318,6 @@ export const apiHandlers: Record<string, (request: Request, env: Env, ...args: s
     }
   },
 
-  // POST /admin/reconcile-indexes — admin-only. Rebuilds the
-  // public:workspaces and featured:workspaces indexes from the canonical
-  // approval records. Used to recover from drift — e.g. when a sequence
-  // of flag/unflag/unpublish actions over the workspace's lifetime left
-  // the index out of sync with the approval record's "currently public"
-  // state. Safe to call any time; idempotent.
   // GET /admin/workspace-ids?cursor= — a page of workspace ids (up to 1,000),
   // for a count over every workspace (scripts/count-unnamed-files.ts). Admin only.
   async adminWorkspaceIds(request: Request, env: Env): Promise<Response> {
@@ -2347,6 +2342,12 @@ export const apiHandlers: Record<string, (request: Request, env: Env, ...args: s
     }
   },
 
+  // POST /admin/reconcile-indexes — admin-only. Rebuilds the
+  // public:workspaces and featured:workspaces indexes from the canonical
+  // approval records. Used to recover from drift — e.g. when a sequence
+  // of flag/unflag/unpublish actions over the workspace's lifetime left
+  // the index out of sync with the approval record's "currently public"
+  // state. Safe to call any time; idempotent.
   async adminReconcileIndexes(request: Request, env: Env): Promise<Response> {
     if (!(await isAdminRequest(request, env))) return errorResponse('Unauthorized', 401);
     try {

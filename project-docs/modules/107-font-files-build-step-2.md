@@ -39,4 +39,20 @@ The 20 MB gate: a font file of exactly 20 MB is stored, and one byte more is ref
 - A font path naming a blob that isn't a font: `"fonts/a.ttf" names a file that isn't a font.`
 - A `.pathogen` or data path naming a font: `"data/a.json" names a font file, which only a .ttf, .otf, .woff or .woff2 path can hold.`
 - What a workspace holds (the docs' words, `KINDS_HELD`): `a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .csv and .tsv) and font files (.ttf, .otf, .woff and .woff2).`
-- A visitor asking for a font's bytes: `A workspace's font files stay with its owner.` (403)
+- A visitor asking for a font's bytes: `File not found` (404), as for a hash the approval doesn't name. (2c sent a 403 with "A workspace's font files stay with its owner."; the code review showed it told a visitor which fonts a workspace holds, so it's a plain 404 now.)
+
+## The code review
+
+No way for a visitor to get a font's bytes or hash; approve after the first fix. Done in the commit after 2d:
+
+| # | Finding | Done |
+|---|---|---|
+| 1 | A copy read six blobs at once: six 20 MB fonts is most of a Worker's 128 MB | Fixed: a blob over 5 MB (by the manifest's size) is copied by itself, the rest six at a time. Tested: three 6 MB fonts are never held together |
+| 2 | Storing a font copied its 20 MB buffer once more | Fixed: the bytes' own buffer is stored |
+| 3 | The 403 for a font's hash confirmed which fonts a public workspace holds, to someone with a candidate file | Fixed: a 404 like any hash the approval doesn't name; the test checks the two answers are the same |
+| 4 | The new admin handlers sat under the reconcile route's comment | Moved |
+| 5 | The count's call budget; `list` missing gave a silent wrong count | Documented in unnamed-files.ts; a bucket without `list` now fails the count |
+| 6 | The script sends the admin token in the URL | Kept: it's how every admin route takes the token today (`isAdminRequest`); recorded |
+| — | A font whose blob is lost shows `deferred`, not `unreadable`, since fonts are never read for a view | Recorded: the font view (step 5) says when a font can't be read |
+| — | A font path can never name a blob stored with no type | Intended: fonts come only through the font route, which always sets one |
+| — | The workspace's 50 MB total counts fonts | Checked: `checkManifest` sums every file |

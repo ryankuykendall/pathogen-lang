@@ -284,11 +284,12 @@ describe('a font file stays with its owner on a public page (decision 9; step 2c
     expect(files['fonts/Inter-Regular.ttf']).toEqual({ size: TTF.byteLength, withheld: true });
     expect(JSON.stringify(source.data)).not.toContain(sha256);
 
+    // Refused as a hash the approval doesn't name is: the answer is the same,
+    // so it tells a visitor nothing about which fonts the workspace holds.
     const read = await send(h, 'GET', `/approval-source/${id}/file/${sha256}`, 'signed-out');
-    expect([read.status, ((await read.json()) as { error: string }).error]).toEqual([
-      403,
-      "A workspace's font files stay with its owner.",
-    ]);
+    const unnamed = await send(h, 'GET', `/approval-source/${id}/file/${'0'.repeat(64)}`, 'signed-out');
+    expect([read.status, await read.text()]).toEqual([unnamed.status, await unnamed.text()]);
+    expect(read.status).toBe(404);
     // The owner and an admin still read it by its hash.
     expect((await send(h, 'GET', `/workspace/${id}/file/${sha256}`, 'owner')).status).toBe(200);
 
@@ -299,6 +300,41 @@ describe('a font file stays with its owner on a public page (decision 9; step 2c
     );
     // The playground's reader takes it too (tests/playground-detail-source-files.test.ts).
     expect(page?.files['fonts/Inter-Regular.ttf']).toEqual({ size: TTF.byteLength, withheld: true });
+  });
+});
+
+describe('copies hold one large blob at a time', () => {
+  it('blobs over 5 MB (fonts) are copied one by one; the rest still six at a time', async () => {
+    const env = makeEnv();
+    const big = await Promise.all(
+      [1, 2, 3].map(async (i) => {
+        const bytes = minimalSfnt(`${i}${'x'.repeat(6 * MB)}`);
+        const sha256 = await sha256Hex(bytes);
+        await env.THUMBNAILS.put(fileKey('from', sha256), bytes.slice().buffer, {
+          httpMetadata: { contentType: 'font/ttf' },
+        });
+        return [sha256, bytes.byteLength] as const;
+      }),
+    );
+    const small = await Promise.all([1, 2, 3, 4].map(async (i) => (await putText(env, 'from', `M ${i} 0\n`)).sha256));
+    // Held from its read until its write: how many big ones at once.
+    const bigKeys = new Set(big.map(([sha]) => fileKey('from', sha)));
+    let holding = 0;
+    let most = 0;
+    const bucket = env.THUMBNAILS;
+    const get = bucket.get.bind(bucket);
+    const put = bucket.put.bind(bucket);
+    bucket.get = async (key) => {
+      if (bigKeys.has(key)) most = Math.max(most, ++holding);
+      return get(key);
+    };
+    bucket.put = async (key, value, options) => {
+      await put(key, value, options);
+      if (bigKeys.has(key.replace('files/to/', 'files/from/'))) holding--;
+    };
+    await copyFiles(env, 'from', 'to', [...big.map(([sha]) => sha), ...small], new Map(big));
+    expect(most).toBe(1);
+    expect(bucket.keys('files/to/')).toHaveLength(7);
   });
 });
 

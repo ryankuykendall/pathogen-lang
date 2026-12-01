@@ -273,11 +273,14 @@ export async function copyStoredFiles(
   const textHashes = inlinedHashes(manifest);
   const texts = await readTexts(env, fromId, textHashes);
   await putTexts(env, toId, texts.values());
+  // Sizes from the manifest, so a large blob (a font) is copied by itself.
+  const sizes = new Map(Object.values(manifest.files).map((f) => [f.sha256, f.size]));
   await copyFiles(
     env,
     fromId,
     toId,
     hashes.filter((sha256) => !texts.has(sha256)),
+    sizes,
   );
   return { ok: true, value: texts };
 }

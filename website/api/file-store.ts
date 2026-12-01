@@ -58,15 +58,20 @@ export async function putFont(
   kind: Exclude<FontFileKind, 'collection'>,
 ): Promise<FileEntry> {
   const entry = await entryForBytes(bytes);
-  await env.THUMBNAILS.put(fileKey(workspaceId, entry.sha256), bytes.slice().buffer, {
+  // The bytes' own buffer when they are all of it (the font route's are), so
+  // a 20 MB font isn't held twice.
+  const whole = bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength;
+  const body = whole ? (bytes.buffer as ArrayBuffer) : bytes.slice().buffer;
+  await env.THUMBNAILS.put(fileKey(workspaceId, entry.sha256), body, {
     httpMetadata: { contentType: FONT_TYPES[kind] },
   });
   return entry;
 }
 
 /**
- * A blob's stored size and type; null when it isn't there. One head call
- * (a get, read through, where a bucket has no head).
+ * A blob's stored size and type; null when it isn't there. One head call.
+ * (A bucket without head, an old test double, reads the whole blob instead;
+ * the real binding always has head.)
  */
 export async function storedInfo(
   env: Env,
@@ -151,24 +156,40 @@ export async function hasFile(env: Env, workspaceId: string, sha256: string): Pr
   return (await storedSize(env, workspaceId, sha256)) !== null;
 }
 
-/** At most this many blobs are held in memory at once while copying. */
+/** At most this many small blobs are held in memory at once while copying. */
 const COPY_CONCURRENCY = 6;
+
+/**
+ * A blob larger than this (a font file, up to 20 MB) is copied by itself, so
+ * a copy never holds several at once: six 20 MB fonts would be most of a
+ * Worker's 128 MB. Data files are at most 5 MB.
+ */
+const COPY_ALONE_BYTES = 5 * 1024 * 1024;
 
 /**
  * Copy blobs from one workspace's prefix to another's: a fork, a duplicate,
  * a restored snapshot. Two calls per blob, so the caller keeps the count
- * inside the request's budget. Six at a time (a Worker's connection limit),
- * so a large workspace isn't all in memory at once. Each copy keeps the type
- * its blob was stored with: a font stays a font.
+ * inside the request's budget. Blobs over COPY_ALONE_BYTES (by the sizes the
+ * manifest gives) one at a time, the rest six at a time (a Worker's
+ * connection limit), so a large workspace isn't all in memory at once. Each
+ * copy keeps the type its blob was stored with: a font stays a font.
  */
-export async function copyFiles(env: Env, fromId: string, toId: string, hashes: Iterable<string>): Promise<void> {
-  const queue = [...new Set(hashes)];
+export async function copyFiles(
+  env: Env,
+  fromId: string,
+  toId: string,
+  hashes: Iterable<string>,
+  sizes: ReadonlyMap<string, number> = new Map(),
+): Promise<void> {
+  const unique = [...new Set(hashes)];
   const copyOne = async (sha256: string): Promise<void> => {
     const object = await env.THUMBNAILS.get(fileKey(fromId, sha256));
     if (!object) throw new Error(`File ${sha256} of workspace ${fromId} is missing from storage`);
     const httpMetadata: R2HttpMetadata = { contentType: object.httpMetadata?.contentType ?? TEXT_TYPE };
     await env.THUMBNAILS.put(fileKey(toId, sha256), await new Response(object.body).arrayBuffer(), { httpMetadata });
   };
+  for (const sha256 of unique.filter((s) => (sizes.get(s) ?? 0) > COPY_ALONE_BYTES)) await copyOne(sha256);
+  const queue = unique.filter((s) => (sizes.get(s) ?? 0) <= COPY_ALONE_BYTES);
   const workers = Array.from({ length: Math.min(COPY_CONCURRENCY, queue.length) }, async () => {
     for (let sha256 = queue.shift(); sha256 !== undefined; sha256 = queue.shift()) await copyOne(sha256);
   });

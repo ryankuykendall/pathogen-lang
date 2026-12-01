@@ -9,6 +9,13 @@
 // list call per 1,000), and the names in everything that can name them: the
 // workspace, its approval, its review-queue entries and its snapshots (one
 // read each). A blob any of them names is in use.
+//
+// The calls, against the 1,000 a request may make: about four, plus one list
+// per 1,000 of the workspace's snapshot objects (an image, a card and a
+// manifest each) and one read per snapshot. A workspace with a few hundred
+// snapshots would come near it; its count then fails (a 500), and the script
+// lists it as not counted. The two review queues are read whole for each
+// workspace: fine for a count run now and then.
 
 import { filesPrefix } from './file-store.js';
 import { queueEntriesOf, readApproval } from './moderation.js';
@@ -35,7 +42,8 @@ function namesOf(record: StoredFileFields | null | undefined, into: Set<string>)
 
 /** Every key under a prefix, with its size: one list call per 1,000. */
 async function listWithSizes(env: Env, prefix: string): Promise<{ key: string; size: number }[]> {
-  if (!env.THUMBNAILS.list) return [];
+  // Without list, a count would be silently wrong (none stored, or none named).
+  if (!env.THUMBNAILS.list) throw new Error('This storage binding has no list, so its files can’t be counted.');
   const out: { key: string; size: number }[] = [];
   let cursor: string | undefined;
   do {
