@@ -366,9 +366,12 @@ export class WorkspaceSnapshotsView extends HTMLElement {
     const lib = engine();
     const answer = await snapshotApi.files(id);
     // A data file past the 2 MB of data the answer carries, read by its hash (phase 3a);
-    // one that can't be read says so in its place, and the others show.
-    const { files: read, failed } = await readDeferredFiles(answer.files, async (sha256) =>
-      snapshotApi.fileText(id, sha256),
+    // one that can't be read says so in its place, and the others show. A font file
+    // isn't text: it's never read here (note 108).
+    const { files: read, failed } = await readDeferredFiles(
+      answer.files,
+      async (sha256) => snapshotApi.fileText(id, sha256),
+      (path) => lib?.workspaceFileKind?.(path) === 'font',
     );
     // Each file read keeps its hash and size; one that failed is `unreadable`, as the type has it.
     const files = snapshotViewerFiles({ ...answer, files: read as SnapshotFiles['files'] }, lib);

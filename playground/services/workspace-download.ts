@@ -3,12 +3,14 @@
 // after the workspace (fitted to the name rules, as an upload's names are)
 // holds its pathogen.json, written by the workspace's one writer, and every
 // file and folder, empty folders included. The texts are what the editor
-// holds, edits not saved yet included: the caller passes workspaceNow().
+// holds, edits not saved yet included: the caller passes workspaceNow(). A
+// font file goes in as its bytes, read by its hash first (fontBytesFor).
 
 import { fittedName } from './uploads.js';
 import { projectFileText } from './workspace-edits.js';
 import { writeZip } from './zip.js';
 
+import type { FontEntry } from './workspace-files.js';
 import type { ZipInput } from './zip.js';
 
 /** What a download takes from the workspace. */
@@ -17,6 +19,8 @@ export interface WorkspaceForDownload {
   name: string;
   /** Workspace path → text. */
   texts: ReadonlyMap<string, string>;
+  /** Workspace path → a font file's bytes (note 108). */
+  fonts: ReadonlyMap<string, Uint8Array>;
   /** The folders with nothing in them; the others come from the file paths. */
   folders: readonly string[];
   /** The programs, the main first. */
@@ -47,7 +51,7 @@ export function workspaceZip(
     const upTo = includeLast ? segments.length : segments.length - 1;
     for (let i = 1; i <= upTo; i++) folders.add(segments.slice(0, i).join('/'));
   };
-  for (const path of workspace.texts.keys()) addFolders(path, false);
+  for (const path of [...workspace.texts.keys(), ...workspace.fonts.keys()]) addFolders(path, false);
   for (const folder of workspace.folders) addFolders(folder, true);
   const rest: { key: string; entry: ZipInput }[] = [
     ...[...folders].map((folder) => ({ key: `${folder}/`, entry: { path: `${top}/${folder}/` } })),
@@ -55,6 +59,7 @@ export function workspaceZip(
       key: path,
       entry: { path: `${top}/${path}`, bytes: encoder.encode(text) },
     })),
+    ...[...workspace.fonts].map(([path, bytes]) => ({ key: path, entry: { path: `${top}/${path}`, bytes } })),
   ].sort((a, b) => byPath(a.key, b.key));
   const entries: ZipInput[] = [
     { path: `${top}/` },
@@ -62,6 +67,26 @@ export function workspaceZip(
     ...rest.map((r) => r.entry),
   ];
   return { fileName: `${top}.zip`, bytes: writeZip(entries, when) };
+}
+
+/**
+ * Each font file's bytes, read by its hash (`read`: kept ones first, then the
+ * workspace's file route), for a download. One that can't be read stops the
+ * download, naming it: a .zip without it wouldn't be the project.
+ */
+export async function fontBytesFor(
+  fonts: ReadonlyMap<string, FontEntry>,
+  read: (sha256: string) => Promise<Uint8Array>,
+): Promise<Map<string, Uint8Array>> {
+  const out = new Map<string, Uint8Array>();
+  for (const [path, font] of [...fonts].sort(([a], [b]) => byPath(a, b))) {
+    try {
+      out.set(path, await read(font.sha256));
+    } catch (err) {
+      throw new Error(`${path} couldn’t be read (${err instanceof Error ? err.message : String(err)}).`);
+    }
+  }
+  return out;
 }
 
 /** Hand a file to the browser's downloads, as Export does without a save picker. */

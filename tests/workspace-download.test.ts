@@ -16,7 +16,7 @@ import { isModuleSource } from '../src';
 import { findProjectRoot, loadProjectFileSync, readProjectMain } from '../src/node';
 import { readProject } from '../packages/vscode-pathogen/src/preview-programs';
 import { pickFromZip, planImport } from '../playground/services/project-import.js';
-import { downloadFolderName, workspaceZip } from '../playground/services/workspace-download.js';
+import { downloadFolderName, fontBytesFor, workspaceZip } from '../playground/services/workspace-download.js';
 import { readZip } from '../playground/services/zip.js';
 
 import type { Texts } from '../packages/vscode-pathogen/src/preview-programs';
@@ -52,6 +52,7 @@ const workspace = (): WorkspaceForDownload => ({
     ['sketch.pathogen', gears('sketch.pathogen')],
     ['parts/gears.pathogen', gears('parts/gears.pathogen')],
   ]),
+  fonts: new Map(),
   folders: ['drafts'],
   entryPoints: ['main.pathogen', 'demos/train.pathogen', 'try-sizes.pathogen', 'sketch.pathogen'],
 });
@@ -93,7 +94,13 @@ describe('the .zip', () => {
 
   it('a workspace with no programs writes pathogen.json as {}', async () => {
     const entries = await readZip(
-      workspaceZip({ name: 'Parts', texts: new Map([['gears.pathogen', 'module;\n']]), folders: [], entryPoints: [] }).bytes,
+      workspaceZip({
+        name: 'Parts',
+        texts: new Map([['gears.pathogen', 'module;\n']]),
+        fonts: new Map(),
+        folders: [],
+        entryPoints: [],
+      }).bytes,
     );
     expect(text(await entries.find((e) => e.path === 'Parts/pathogen.json')!.read())).toBe('{}\n');
   });
@@ -115,6 +122,75 @@ describe('a download comes back in through the import as the same workspace', ()
     expect(plan.name).toBe('Gear-studies');
     expect(plan.leftOut).toEqual([]);
     expect(plan.renamed).toEqual([]);
+  });
+});
+
+// Font files (note 108, 3d): a download carries each font's bytes, read by its hash.
+describe('a workspace with a font file', () => {
+  const RALEWAY = new Uint8Array(readFileSync(join(ROOT, 'fonts', 'Raleway', 'Raleway-Bold.ttf')));
+  const POSTER = '@font "./fonts/Raleway-Bold.ttf" 700;\nM 0 0 h 10\n';
+  const poster = (): WorkspaceForDownload => ({
+    name: 'Poster',
+    texts: new Map([['main.pathogen', POSTER]]),
+    fonts: new Map([['fonts/Raleway-Bold.ttf', RALEWAY]]),
+    folders: [],
+    entryPoints: ['main.pathogen'],
+  });
+
+  it('the .zip holds the font as its bytes, in its folder', async () => {
+    const entries = await readZip(workspaceZip(poster()).bytes);
+    expect(entries.map((e) => (e.folder ? `${e.path}/` : e.path))).toEqual([
+      'Poster/',
+      'Poster/pathogen.json',
+      'Poster/fonts/',
+      'Poster/fonts/Raleway-Bold.ttf',
+      'Poster/main.pathogen',
+    ]);
+    const font = new Uint8Array(await entries.find((e) => e.path === 'Poster/fonts/Raleway-Bold.ttf')!.read());
+    expect(font).toEqual(RALEWAY);
+  });
+
+  it('each font is read by its hash first; one that can’t be read stops the download, naming it', async () => {
+    const sha = (await lib.workspaceFileEntryForBytes(RALEWAY)).sha256;
+    const fonts = new Map([['fonts/Raleway-Bold.ttf', { sha256: sha, size: RALEWAY.byteLength }]]);
+    const read = await fontBytesFor(fonts, async (hash) => (hash === sha ? RALEWAY : new Uint8Array()));
+    expect([...read]).toEqual([['fonts/Raleway-Bold.ttf', RALEWAY]]);
+    await expect(
+      fontBytesFor(fonts, async () => {
+        throw new Error('File not found');
+      }),
+    ).rejects.toThrow('fonts/Raleway-Bold.ttf couldn’t be read (File not found).');
+  });
+
+  it('comes back in through the import with the same font (the door open)', async () => {
+    const { fileName, bytes } = workspaceZip(poster());
+    const pick = await pickFromZip(new File([bytes], fileName));
+    if ('ok' in pick) throw new Error(pick.message);
+    const plan = await planImport(pick, { fonts: true });
+    if (!plan.ok) throw new Error(plan.message);
+    expect(plan.fontFiles).toEqual(['fonts/Raleway-Bold.ttf']);
+    expect(plan.fonts['fonts/Raleway-Bold.ttf'].bytes).toEqual(RALEWAY);
+    expect(plan.files['main.pathogen'].text).toBe(POSTER);
+  });
+
+  // A missing font file is an error in the CLI, so compiling at all says the font came along.
+  it.skipIf(!hasUnzip)('unzipped, the CLI compiles it, loading the font file; without the font it can’t', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'pathogen-download-font-'));
+    try {
+      const compileIn = (name: string, project: WorkspaceForDownload) => {
+        const { fileName, bytes } = workspaceZip({ ...project, name });
+        writeFileSync(join(dir, fileName), bytes);
+        execFileSync('unzip', ['-q', fileName], { cwd: dir });
+        return spawnSync('npx', ['tsx', CLI, join(dir, name), '--offline'], { encoding: 'utf8' });
+      };
+      const withFont = compileIn('Poster', poster());
+      expect([withFont.status, withFont.stderr]).toEqual([0, '']);
+      const without = compileIn('Bare', { ...poster(), fonts: new Map() });
+      expect(without.status).toBe(1);
+      expect(without.stderr).toContain('@font file "./fonts/Raleway-Bold.ttf" was not found');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

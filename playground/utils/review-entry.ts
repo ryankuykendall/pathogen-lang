@@ -21,18 +21,32 @@ export type ReviewFile =
   | { sha256: string; size: number; text?: undefined; unreadable: true; deferred?: undefined }
   | { sha256: string; size: number; text?: undefined; unreadable?: undefined; deferred: true };
 
+/** Whether a path is a font file, by the engine's rule (font files, note 108). */
+export type IsFontFile = (path: string) => boolean;
+
+/**
+ * The page's rule, from the library it loads. A node script has none, and
+ * passes the engine's own (src/workspace/files.ts fileKind).
+ */
+const pageIsFont: IsFontFile = (path) =>
+  (
+    globalThis as { PathogenLang?: { workspaceFileKind?: (p: string) => string | null } }
+  ).PathogenLang?.workspaceFileKind?.(path) === 'font';
+
 /**
  * The answer with its deferred files read by `read` (for an admin, GET
  * /workspace/:id/file/:sha256, which serves any file the workspace ever
  * named). One that couldn't be read is marked unreadable, as a lost file is:
- * the screens say so, and Approve stays off.
+ * the screens say so, and Approve stays off. A font file isn't text: it's
+ * left as it came, by its hash (note 108).
  */
 export async function withFilesRead<T extends { files?: Record<string, ReviewFile> }>(
   answer: T,
   read: (sha256: string) => Promise<string>,
+  isFont: IsFontFile = pageIsFont,
 ): Promise<T> {
   if (!answer.files) return answer;
-  const { files } = await readDeferredFiles(answer.files, read);
+  const { files } = await readDeferredFiles(answer.files, read, isFont);
   // Each file read keeps its hash and size, as ReviewFile has them.
   return { ...answer, files: files as Record<string, ReviewFile> };
 }
@@ -152,11 +166,12 @@ export function reviewMain(source: Pick<ReviewSource, 'files' | 'entryPoints'>):
 
 /**
  * The files that couldn't be read, in path order. A deferred file not read yet
- * counts: nobody has seen it, so it mustn't be approved.
+ * counts: nobody has seen it, so it mustn't be approved. A font file doesn't:
+ * it isn't text, and the reviewer sees it by name and size (note 108).
  */
-export function unreadableFiles(source: Pick<ReviewSource, 'files'>): string[] {
+export function unreadableFiles(source: Pick<ReviewSource, 'files'>, isFont: IsFontFile = pageIsFont): string[] {
   return Object.entries(source.files)
-    .filter(([, file]) => typeof file.text !== 'string')
+    .filter(([path, file]) => typeof file.text !== 'string' && !(isFont(path) && file.unreadable !== true))
     .map(([path]) => path)
     .sort();
 }
@@ -164,15 +179,17 @@ export function unreadableFiles(source: Pick<ReviewSource, 'files'>): string[] {
 /**
  * What compiles the entry's drawing: the main's text and the workspace it imports
  * from, as the preview compiles it. Null with no main, or with any file whose text
- * isn't here (unread, or deferred and not read: never compiled as empty).
+ * isn't here (unread, or deferred and not read: never compiled as empty). Font
+ * files aren't among its texts (the compile reads fonts by hash: step 4).
  */
 export function reviewCompileInput(
   source: Pick<ReviewSource, 'files' | 'folders' | 'entryPoints' | 'name'>,
+  isFont: IsFontFile = pageIsFont,
 ): { main: string; text: string; workspace: WorkspaceCompileInput } | null {
   const main = reviewMain(source);
-  if (main === null || unreadableFiles(source).length > 0) return null;
+  if (main === null || unreadableFiles(source, isFont).length > 0) return null;
   const files = new Map<string, string>();
-  for (const [path, file] of Object.entries(source.files)) files.set(path, file.text ?? '');
+  for (const [path, file] of Object.entries(source.files)) if (!isFont(path)) files.set(path, file.text ?? '');
   return {
     main,
     text: files.get(main) ?? '',

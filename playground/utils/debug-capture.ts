@@ -75,6 +75,8 @@ export interface CaptureInput {
   main: string | null;
   /** Every file of the workspace (a scratch link: its one). */
   files: readonly CaptureFile[];
+  /** The font files, each by name and size: never text, so never included (note 108). */
+  fonts: readonly { path: string; size: number }[];
   /** The files the shown program's imports reach (workspace paths, itself left out); null when not known. */
   reach: readonly string[] | null;
   status: string;
@@ -222,7 +224,7 @@ function filesSection(input: CaptureInput): string {
     if (kept < all.length) out += `…${plural(all.length - kept, 'more line')}\n`;
   }
   const rest = input.files.filter((f) => !order.includes(f.path));
-  if (rest.length > 0) {
+  if (rest.length > 0 || input.fonts.length > 0) {
     out += '\nOther files, not included:\n';
     for (const f of rest) {
       out +=
@@ -230,6 +232,8 @@ function filesSection(input: CaptureInput): string {
           ? `- ${f.path}: data file, ${formatBytes(utf8Length(f.text))}\n`
           : `- ${f.path}: ${f.kind}, ${plural(linesOf(f.text).length, 'line')}\n`;
     }
+    // A font file with its size (docs/workspace-files.md "Copy Debug Info").
+    for (const f of input.fonts) out += `- ${f.path}: font file, ${formatBytes(f.size)}\n`;
   }
   return out;
 }
@@ -406,6 +410,9 @@ export function buildDebugCapture(context: CaptureContext = {}): string {
     openFile: workspace.openFile,
     main: workspace.entryPoints.find((p) => workspace.texts.has(p)) ?? null,
     files,
+    fonts: [...workspace.fonts]
+      .map(([path, font]) => ({ path, size: font.size }))
+      .sort((a, b) => (a.path < b.path ? -1 : 1)),
     reach: context.reach ?? null,
     status: state.compilationStatus || 'idle',
     readings: context.readings ?? (error ? readMessage(error, shown) : []),

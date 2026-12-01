@@ -112,6 +112,7 @@ describe('the capture of a workspace (step 8)', () => {
         { path: 'parts/gears.pathogen', text: GEARS, kind: 'module' },
         { path: 'parts/labels.pathogen', text: 'module;\nexport const a = 1;\n', kind: 'module' },
       ],
+      fonts: [],
       reach: ['parts/gears.pathogen'],
       status: 'error',
       readings: [FAILURE],
@@ -183,6 +184,21 @@ describe('the capture of a workspace (step 8)', () => {
     expect(files).toContain('```pathogen\nmodule;\n\nexport fn gear');
     expect(files).toContain('Other files, not included:\n- try-sizes.pathogen: program, 2 lines');
     expect(files).not.toContain('circle(10, 10, 5)');
+  });
+
+  it('a font file is listed with its size, never its contents (note 108; docs "Copy Debug Info")', () => {
+    const fonts = [{ path: 'fonts/Raleway-Bold.ttf', size: 138_748 }];
+    const files = section(buildCapture(input({ fonts })), 'Files');
+    expect(files).toContain(
+      'Other files, not included:\n- try-sizes.pathogen: program, 2 lines\n- parts/labels.pathogen: module, 3 lines\n' +
+        `- fonts/Raleway-Bold.ttf: font file, ${formatBytes(138_748)}\n`,
+    );
+    // With every text in the reach, the list still names the font.
+    const all = ['main.pathogen', 'try-sizes.pathogen', 'parts/gears.pathogen', 'parts/labels.pathogen'];
+    const only = section(buildCapture(input({ fonts, reach: all })), 'Files');
+    expect(only).toContain(
+      `Other files, not included:\n- fonts/Raleway-Bold.ttf: font file, ${formatBytes(138_748)}\n`,
+    );
   });
 
   it('each file stops after 200 lines, and the report after about 1,500, saying how many lines were left out', () => {

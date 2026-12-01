@@ -271,3 +271,36 @@ describe('a re-review’s changes', () => {
     });
   });
 });
+
+// Font files (note 108, 3d): an admin's answer sends a font by its hash, deferred. It's
+// never read as text, isn't "unreadable" (Approve stays on), and isn't compiled as text.
+describe('a font file in an entry', () => {
+  const isFont = (path: string): boolean => /\.(ttf|otf|woff2?)$/i.test(path);
+  const font = { sha256: 'f'.repeat(64), size: 138_748, deferred: true as const };
+  const withFont = {
+    ...SOURCE,
+    files: {
+      ...SOURCE.files,
+      'fonts/Raleway-Bold.ttf': font,
+      'data/big.json': { sha256: 'd'.repeat(64), size: 3, deferred: true as const },
+    },
+  };
+
+  it('is left as it came while a data file is read; it doesn’t keep Approve off, and isn’t a text to compile', async () => {
+    const read = async (sha256: string): Promise<string> => (sha256 === 'd'.repeat(64) ? '[1]' : 'garbled');
+    const answer = await withFilesRead(withFont, read, isFont);
+    expect(answer.files['fonts/Raleway-Bold.ttf']).toEqual(font);
+    expect(answer.files['data/big.json']).toEqual({ sha256: 'd'.repeat(64), size: 3, text: '[1]' });
+    expect(unreadableFiles(answer, isFont)).toEqual([]);
+    const input = reviewCompileInput(answer, isFont);
+    expect([...(input?.workspace.files.keys() ?? [])].sort()).toEqual([
+      'data/big.json',
+      'main.pathogen',
+      'parts/gears.pathogen',
+    ]);
+  });
+
+  it('without the font rule (a script that passed none), it would count as unread: the rule is what lets it through', () => {
+    expect(unreadableFiles(withFont, () => false)).toEqual(['data/big.json', 'fonts/Raleway-Bold.ttf']);
+  });
+});

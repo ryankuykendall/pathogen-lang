@@ -58,8 +58,12 @@ import {
   unreadableFiles,
   withFilesRead,
 } from '../playground/utils/review-entry.js';
+import { fileKind } from '../src/workspace/files';
 
 import type { FilesAnswer } from '../playground/utils/review-entry.js';
+
+/** A font file, by the engine's rule: never read as text (note 108). */
+const isFont = (path: string): boolean => fileKind(path) === 'font';
 
 /** A workspace compile as it crosses into the page: the files' Map as entries. */
 interface PageWorkspace {
@@ -249,11 +253,12 @@ program
           const approval = await withFilesRead(
             await fetchJson<FilesAnswer>(authed(`/admin/approval/${encodeURIComponent(entry.workspaceId)}`)),
             fetchReader((sha256) => authed(`/workspace/${encodeURIComponent(entry.workspaceId)}/file/${sha256}`)),
+            isFont,
           );
           const source = sourceFromAnswer(entry.workspaceId, entry.name, approval);
-          const lost = unreadableFiles(source);
+          const lost = unreadableFiles(source, isFont);
           if (lost.length > 0) throw new Error(`${lost.join(', ')} couldn't be read`);
-          const input = reviewCompileInput(source);
+          const input = reviewCompileInput(source, isFont);
           if (!input?.text.trim()) throw new Error('approval record has no code');
           const texts = [...input.workspace.files.values()];
 

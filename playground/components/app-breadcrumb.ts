@@ -17,7 +17,8 @@
 import { workspaceApi } from '../services/api.js';
 import { getUserId } from '../services/user-id.js';
 import { holdsWorkspace, isDataFile, openFileNow, workspaceNow } from '../services/workspace-files.js';
-import { saveBlob, workspaceZip } from '../services/workspace-download.js';
+import { fontFileBytes } from '../services/font-files.js';
+import { fontBytesFor, saveBlob, workspaceZip } from '../services/workspace-download.js';
 import { hasFeature, UserFeature } from '../services/auth.js';
 import type { CurrentUser } from '../services/auth.js';
 import { autosave } from '../services/autosave.js';
@@ -701,7 +702,8 @@ class AppBreadcrumb extends HTMLElement {
         break;
       }
       case 'download-workspace':
-        this.downloadWorkspace();
+        // Its errors are shown where it happens (showOverflowFeedback).
+        this.downloadWorkspace().catch((err: unknown) => console.error('Download workspace failed:', err));
         break;
       case 'copy-svg':
         this.dispatchEvent(new CustomEvent('copy-svg', { bubbles: true, composed: true }));
@@ -819,13 +821,23 @@ class AppBreadcrumb extends HTMLElement {
    * every file as the editor holds it, edits not saved yet included, in a .zip
    * named after the workspace.
    */
-  downloadWorkspace(): void {
+  async downloadWorkspace(): Promise<void> {
     if (!holdsWorkspace()) return;
+    const workspace = workspaceNow();
+    const workspaceId = store.get('workspaceId') as string;
+    // Font files go in as their bytes, read by hash (kept ones aren't read again; note 108).
+    let fonts: Map<string, Uint8Array>;
     try {
-      const workspace = workspaceNow();
+      fonts = await fontBytesFor(workspace.fonts, async (sha256) => fontFileBytes(workspaceId, sha256));
+    } catch (err: unknown) {
+      this.showOverflowFeedback(`Couldn’t make the .zip: ${err instanceof Error ? err.message : String(err)}`, true);
+      return;
+    }
+    try {
       const { fileName, bytes } = workspaceZip({
         name: (store.get('workspaceName') as string | null) ?? '',
         texts: workspace.texts,
+        fonts,
         folders: workspace.folders,
         entryPoints: workspace.entryPoints,
       });
