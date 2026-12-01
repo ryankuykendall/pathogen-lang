@@ -32,6 +32,9 @@ import {
   createBrandText,
 } from '../utils/export-chrome.js';
 import { fetchChromeFontRules, injectFontRules } from '../utils/export-fonts.js';
+import { embedTextFonts, readTextFonts, showTextFontsOnPage } from '../utils/text-fonts.js';
+import type { TextFontSource } from '../utils/text-fonts.js';
+import type { FontBinaryEntry } from '../services/font-loader.js';
 import {
   bandHasInk,
   bandHasNonOpaque,
@@ -323,6 +326,17 @@ class ExportModal extends HTMLElement {
 
   private _svgElement: SVGSVGElement | null = null;
 
+  // Where the drawing's text fonts come from (open()'s `fonts`), the ones read
+  // with the preview's last clone, for the PNG, and the function that takes
+  // them off the page again. Faces go on the page only while the dialog is open.
+  private _textFontSource: TextFontSource = [];
+
+  private _textFonts: readonly FontBinaryEntry[] = [];
+
+  private _releaseTextFonts: (() => void) | null = null;
+
+  private _showingTextFonts = false;
+
   // Measured legend heights
   private _legendBoxHeight = 0;
 
@@ -373,6 +387,9 @@ class ExportModal extends HTMLElement {
 
   disconnectedCallback(): void {
     this._removeDocumentListeners();
+    this._showingTextFonts = false;
+    this._releaseTextFonts?.();
+    this._releaseTextFonts = null;
   }
 
   // --- Scaled dimension helpers ---
@@ -395,9 +412,17 @@ class ExportModal extends HTMLElement {
 
   // --- Public API ---
 
-  open(svgElement: SVGSVGElement, storeState: WorkspaceState): void {
+  /**
+   * `fonts`: the faces the drawing's text was set in, or a getter for them
+   * when `svgElement` is the live preview (read again at each rebuild). The
+   * PNG carries the ones its text uses, and the dialog's preview shows them;
+   * the SVG only names them (docs/exporting.md, "SVG export").
+   */
+  open(svgElement: SVGSVGElement, storeState: WorkspaceState, fonts: TextFontSource = []): void {
     // Store SVG reference for rebuilds
     this._svgElement = svgElement;
+    this._textFontSource = fonts;
+    this._showingTextFonts = true;
 
     // Snapshot workspace state for override merging. The grid defaults OFF
     // for exports regardless of the workspace setting (an explicit false
@@ -470,6 +495,9 @@ class ExportModal extends HTMLElement {
   close(): void {
     this.classList.remove('open');
     this._removeDocumentListeners();
+    this._showingTextFonts = false;
+    this._releaseTextFonts?.();
+    this._releaseTextFonts = null;
     // Listener hygiene: the controller binds wheel/pointer handlers on the
     // preview area; rebuilt on next open().
     this._panZoom?.destroy();
@@ -530,6 +558,10 @@ class ExportModal extends HTMLElement {
       gridColor: state.gridColor,
       background: state.background,
     }) as SVGSVGElement;
+    // The fonts that drawing was set in, read with it: the PNG is drawn from this clone.
+    this._textFonts = readTextFonts(this._textFontSource);
+    this._releaseTextFonts?.();
+    this._releaseTextFonts = this._showingTextFonts ? showTextFontsOnPage(svg, this._textFonts) : null;
 
     if (this._exportSettings.includeLegend) {
       this._appendLegendPositioned(svg);
@@ -1207,6 +1239,7 @@ class ExportModal extends HTMLElement {
     this._setExportStatus('');
     const dims = this._pngDims();
     const clone = this._prepareExportClone();
+    const textFonts = this._textFonts;
     this._optimizeArtworkPaths(clone, null);
 
     // Transparent export: drop the workspace background rect entirely so
@@ -1217,8 +1250,10 @@ class ExportModal extends HTMLElement {
 
     // Fonts must be embedded BEFORE rasterizing — the SVG renders inside an
     // isolated <img> document where external fetches never happen; data-URI
-    // @font-face is the only way the legend/watermark text gets real fonts.
+    // @font-face is the only way the legend/watermark text gets real fonts,
+    // and the artwork's text the faces the preview set it in.
     await this._embedFonts(clone);
+    embedTextFonts(clone, textFonts);
 
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     clone.setAttribute('width', String(this._canvasWidth));

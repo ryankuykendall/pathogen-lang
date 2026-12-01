@@ -1,0 +1,65 @@
+{
+  "two-fonts": {
+    "fontsInPreview": 2,
+    "previewFontCssKB": 98,
+    "thumbSvgKB": 99,
+    "cardSvgKB": 99,
+    "storedSnapshotSvgHasFontFace": false,
+    "exportMs": [
+      21,
+      17,
+      16
+    ],
+    "exportMedianMs": 17,
+    "thumbMs": [
+      32,
+      8,
+      7
+    ],
+    "thumbMedianMs": 8,
+    "pageFaces": {
+      "beforeExportDialog": 25,
+      "exportDialogOpen": 27,
+      "afterClose": 25,
+      "snapshotPageDialogOpen": 32,
+      "cropDialogOpen": 27,
+      "afterCropClose": 25
+    },
+    "snapshotPageFetchedFaces": 7,
+    "snapshotPageFetchMs": 36,
+    "reviewSvgHasFontFace": false,
+    "reviewCopyFaces": 7
+  },
+  "whole-family": {
+    "fontsInPreview": 125,
+    "previewFontCssKB": 8152,
+    "thumbSvgKB": 327,
+    "cardSvgKB": 327,
+    "storedSnapshotSvgHasFontFace": false,
+    "exportMs": [
+      20,
+      17,
+      17
+    ],
+    "exportMedianMs": 17,
+    "thumbMs": [
+      28,
+      13,
+      10
+    ],
+    "thumbMedianMs": 13,
+    "pageFaces": {
+      "beforeExportDialog": 25,
+      "exportDialogOpen": 32,
+      "afterClose": 25,
+      "snapshotPageDialogOpen": 32,
+      "cropDialogOpen": 32,
+      "afterCropClose": 25
+    },
+    "snapshotPageFetchedFaces": 7,
+    "snapshotPageFetchMs": 1,
+    "reviewSvgHasFontFace": false,
+    "reviewCopyFaces": 7
+  },
+  "pageErrors": []
+}

@@ -57,6 +57,7 @@ import '../thumbnail-crop-modal.js';
 
 import type { MiniWorkspace, MiniWorkspaceFiles } from '../blog/mini-workspace.js';
 import type { WorkspaceCompileInput } from '../../services/compiler-worker.js';
+import type { FontBinaryEntry } from '../../services/font-loader.js';
 import type { FilesAnswer, ListedEntry, ReviewSource } from '../../utils/review-entry.js';
 import type { SnapshotFilesEngine } from '../../utils/snapshot-viewer-files.js';
 
@@ -1119,6 +1120,9 @@ class AdminModerationView extends HTMLElement {
     this.render();
     try {
       const { result, svgString: previewSvg, dims, generateSvg } = await this._fetchAndCompileApproval(workspaceId);
+      // The faces the text was set in: the hero and the card carry them (they're
+      // drawn through an <img>); the stored drawing names them only.
+      const fonts = (result.fontBinaries as FontBinaryEntry[] | undefined) ?? [];
 
       // 3. Preview → R2 (detail-page hero source). Best-effort: a gradient-heavy
       // workspace can bake GPU-rendered raster data into the SVG and exceed the
@@ -1145,7 +1149,7 @@ class AdminModerationView extends HTMLElement {
           previewSvg,
           Number(dims.width) || 0,
           Number(dims.height) || 0,
-          { forApproval: true },
+          { forApproval: true, fonts },
         );
       } catch (e) {
         console.warn('[regenerate] hero render failed (card unaffected):', e);
@@ -1160,7 +1164,7 @@ class AdminModerationView extends HTMLElement {
         null as unknown as SVGElement,
         {},
         undefined,
-        { svgString: squareSvg, kind: 'approval' },
+        { svgString: squareSvg, kind: 'approval', fonts },
       )) as { cardAt?: string } | null;
       const thumbOk = Boolean(card?.cardAt);
 
@@ -1206,7 +1210,7 @@ class AdminModerationView extends HTMLElement {
     this._busy.add(workspaceId);
     this.render();
     try {
-      const { svgString, dims } = await this._fetchAndCompileApproval(workspaceId);
+      const { result, svgString, dims } = await this._fetchAndCompileApproval(workspaceId);
 
       const doc = new DOMParser().parseFromString(svgString, 'image/svg+xml');
       if (doc.querySelector('parsererror')) throw new Error('Compiled SVG failed to parse');
@@ -1245,7 +1249,13 @@ class AdminModerationView extends HTMLElement {
       this._ensureCropModal().open(
         svgEl,
         { width: norm.width, height: norm.height, background: '#ffffff' },
-        { workspaceId, context: 'admin', title: name, target: 'approval' },
+        {
+          workspaceId,
+          context: 'admin',
+          title: name,
+          target: 'approval',
+          fonts: (result.fontBinaries as FontBinaryEntry[] | undefined) ?? [],
+        },
       );
     } catch (err) {
       this._toast(`Set thumbnail failed: ${(err as Error).message}`, 'error');

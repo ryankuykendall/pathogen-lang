@@ -32,8 +32,13 @@ import { buildWorkspaceSlugId, navigateTo, parseWorkspaceSlugId } from '../../ut
 import { parseSnapshotSvg } from '../../utils/sanitize-svg-dom.js';
 import { snapshotViewerFiles } from '../../utils/snapshot-viewer-files.js';
 import type { SnapshotFilesEngine, SnapshotViewerFiles } from '../../utils/snapshot-viewer-files.js';
+import { fetchTextFonts } from '../../utils/text-fonts.js';
+import type { FontBinaryEntry } from '../../services/font-loader.js';
 
 const CARD_FETCH_CONCURRENCY = 4;
+
+/** How long Export waits for a snapshot's text fonts before it opens without them. */
+const EXPORT_FONT_WAIT_MS = 4000;
 
 interface ApiErrorLike {
   kind?: 'network' | 'http';
@@ -415,7 +420,7 @@ export class WorkspaceSnapshotsView extends HTMLElement {
           break;
         }
         case 'export':
-          await this._openExport(snap);
+          await this._openExport(snap, stillHere);
           break;
         case 'rename': {
           const name = window.prompt('Rename snapshot', snap.name);
@@ -433,30 +438,43 @@ export class WorkspaceSnapshotsView extends HTMLElement {
     }
   }
 
-  private async _openExport(snap: SnapshotRecord): Promise<void> {
+  private async _openExport(snap: SnapshotRecord, stillHere: () => boolean): Promise<void> {
     const [svgText, files] = await Promise.all([this._loadSvg(snap.id), this._loadFiles(snap.id)]);
     const svg = parseSnapshotSvg(svgText);
     const width = snap.width ?? (Number(svg.getAttribute('width')) || 200);
     const height = snap.height ?? (Number(svg.getAttribute('height')) || 200);
+    // The snapshot's SVG names its text's fonts without carrying them: they're
+    // fetched as a compile would, for the PNG and the dialog's preview. Without
+    // them (a fetch that fails, or takes longer than EXPORT_FONT_WAIT_MS), both
+    // show another font, as the snapshot's SVG does.
+    const fonts = await Promise.race([
+      fetchTextFonts(svg).catch((): FontBinaryEntry[] => []),
+      new Promise<FontBinaryEntry[]>((resolve) => setTimeout(() => resolve([]), EXPORT_FONT_WAIT_MS)),
+    ]);
+    if (!stillHere()) return;
     const modal = this.shadowRoot!.querySelector('export-modal') as HTMLElement & {
-      open: (svgElement: SVGSVGElement, state: Record<string, unknown>) => void;
+      open: (svgElement: SVGSVGElement, state: Record<string, unknown>, fonts?: readonly FontBinaryEntry[]) => void;
     };
     // The snapshot is the source of truth: its own size, background and code
     // (the legend lists the program that drew it, the file the code panel
     // opens on — docs/snapshots.md). It holds no grid, so the grid option has
     // nothing to add.
-    modal.open(svg, {
-      width,
-      height,
-      background: snap.background ?? '#ffffff',
-      toFixed: null,
-      gridEnabled: false,
-      gridColor: '#cccccc',
-      gridSize: 10,
-      workspaceName: snap.name,
-      workspaceDescription: snap.note,
-      code: files.drawing.text,
-    });
+    modal.open(
+      svg,
+      {
+        width,
+        height,
+        background: snap.background ?? '#ffffff',
+        toFixed: null,
+        gridEnabled: false,
+        gridColor: '#cccccc',
+        gridSize: 10,
+        workspaceName: snap.name,
+        workspaceDescription: snap.note,
+        code: files.drawing.text,
+      },
+      fonts,
+    );
   }
 
   private async _delete(snap: SnapshotRecord, stillHere: () => boolean): Promise<void> {

@@ -200,6 +200,10 @@ export class SvgPreviewPane extends HTMLElement {
 
   private _pendingLayerCall: { layers: LayerInput[]; defsData: DefsData } | null = null;
 
+  // The fonts the drawing on show was set in: what a copy of it needs to draw
+  // its text the same way through an <img> (utils/text-fonts.ts).
+  private _renderedFontBinaries: readonly FontBinaryEntry[] = [];
+
   // In the workspace (option 1, project-docs/preview-raster-perf/option-1-build-plan.md), the
   // pane is the gap the other panes leave, and its iframe is held at the whole workspace's
   // width, still on screen, so opening or closing a pane never resizes the drawing. The
@@ -712,6 +716,15 @@ export class SvgPreviewPane extends HTMLElement {
     return this._iframeDoc?.getElementById('preview') as SVGSVGElement;
   }
 
+  /**
+   * The fonts the drawing in `preview` was set in. Read it in the same breath
+   * as the element (a capture is synchronous), so a drawing and its fonts
+   * always come from one render.
+   */
+  get renderedFontBinaries(): readonly FontBinaryEntry[] {
+    return this._renderedFontBinaries;
+  }
+
   get previewPath(): SVGPathElement {
     return this._iframeDoc?.getElementById('preview-path') as SVGPathElement;
   }
@@ -904,6 +917,7 @@ export class SvgPreviewPane extends HTMLElement {
       // already fetched for `PathBlock.fromGlyph()` are reused here to make
       // `<text font-family="…">` resolve correctly inside the sandbox.
       this._updateIframeFonts(defsData.fontBinaries ?? []);
+      this._renderedFontBinaries = defsData.fontBinaries ?? [];
 
       const SVG_NS = 'http://www.w3.org/2000/svg';
       const layerBuildOptions = {
@@ -1060,6 +1074,7 @@ export class SvgPreviewPane extends HTMLElement {
     if (this.previewPath) this.previewPath.setAttribute('d', '');
     const layersGroup = this._iframeDoc?.getElementById('preview-layers');
     if (layersGroup) layersGroup.innerHTML = '';
+    this._renderedFontBinaries = [];
     store.set('pathData', '');
     if (this.panZoom) this.panZoom.zoomToFit();
     else store.update({ zoomLevel: 1, panX: 0, panY: 0 });

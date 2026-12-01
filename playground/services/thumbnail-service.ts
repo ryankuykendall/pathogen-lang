@@ -5,6 +5,9 @@ import { thumbnailApi } from './api.js';
 import type { ThumbnailKind } from './api.js';
 import { createSvgSnapshot } from '../utils/svg-snapshot.js';
 import { aspectFit, rasterizeSvgString } from '../utils/svg-raster.js';
+import { embedTextFonts, embedTextFontsInString, readTextFonts } from '../utils/text-fonts.js';
+import type { TextFontSource } from '../utils/text-fonts.js';
+import type { FontBinaryEntry } from './font-loader.js';
 
 const SIZES = [1024, 512, 256];
 const MAX_RASTER_SIZE = 4096; // Supersample ceiling (pixels) — balances quality vs memory
@@ -156,11 +159,16 @@ async function processOnMainThread(bitmap: ImageBitmap): Promise<Record<number, 
  * emptied IN PLACE by `svg-preview-pane.clear()` when the next workspace
  * initializes, so any read of the element after an await sees the next
  * workspace's (or empty) content.
+ *
+ * `fonts` are the faces the drawing was set in (the preview pane's
+ * renderedFontBinaries, read with the element): both copies carry the ones
+ * their text uses, since an <img> sees no font the page has.
  */
 export function buildRenderSnapshots(
   svgElement: SVGElement,
   storeState: Record<string, unknown>,
   cropRegion?: { x: number; y: number; size: number },
+  fonts: readonly FontBinaryEntry[] = [],
 ): { thumbSvgString: string; heroSvgString: string; canvasWidth: number; canvasHeight: number } {
   const canvasWidth = (storeState.width as number) || 200;
   const canvasHeight = (storeState.height as number) || 200;
@@ -196,6 +204,8 @@ export function buildRenderSnapshots(
     height: heroH,
     viewBox: `0 0 ${canvasWidth} ${canvasHeight}`,
   });
+  embedTextFonts(thumbClone, fonts);
+  embedTextFonts(heroClone, fonts);
 
   const serializer = new XMLSerializer();
   return {
@@ -213,19 +223,24 @@ export function buildRenderSnapshots(
  * the detail page falls back to the SQUARE 1024 thumbnail — which
  * distorts/clips non-square artwork. This rasterizes the full viewBox at
  * aspect-fit HERO_MAX_DIM, preserving the source ratio. Best-effort; callers
- * ignore failure.
+ * ignore failure. `fonts`: the compile's faces, for a string that doesn't
+ * carry them yet (the review screen's); the caller's string is not changed.
  */
 async function uploadHeroFromSvgString(
   workspaceId: string,
   svgString: string,
   canvasWidth: number,
   canvasHeight: number,
-  { adminToken, forApproval = false }: { adminToken?: string; forApproval?: boolean } = {},
+  {
+    adminToken,
+    forApproval = false,
+    fonts = [],
+  }: { adminToken?: string; forApproval?: boolean; fonts?: readonly FontBinaryEntry[] } = {},
 ): Promise<void> {
   // Aspect-fit to HERO_MAX_DIM (never upscale beyond source units). outW:outH
   // equals the source ratio, so drawImage into it preserves aspect.
   const { width: outW, height: outH } = aspectFit(canvasWidth, canvasHeight, HERO_MAX_DIM);
-  const blob = await rasterizeSvgString(svgString, outW, outH);
+  const blob = await rasterizeSvgString(embedTextFontsInString(svgString, fonts), outW, outH);
   await thumbnailApi.uploadHero(workspaceId, blob, { adminToken, forApproval });
 }
 
@@ -237,7 +252,9 @@ async function uploadHeroFromSvgString(
  * @param storeState - Current store state (for canvas dimensions)
  * @param cropRegion - Optional crop region { x, y, size } in SVG coordinates
  * @param options - Optional { adminToken, svgString } to bypass ownership
- *        check or provide a pre-built SVG string (skips clone/serialize)
+ *        check or provide a pre-built SVG string (skips clone/serialize);
+ *        `fonts`, the faces the drawing was set in, or a getter for them,
+ *        read with the element (after any wait for another generation)
  * @returns Promise resolving to upload result
  */
 async function generateThumbnail(
@@ -246,7 +263,7 @@ async function generateThumbnail(
   storeState: Record<string, unknown>,
   cropRegion?: { x: number; y: number; size: number },
   // kind 'approval' writes the approval's card and its hero (approval-card.ts).
-  options?: { adminToken?: string; svgString?: string; kind?: ThumbnailKind },
+  options?: { adminToken?: string; svgString?: string; kind?: ThumbnailKind; fonts?: TextFontSource },
 ): Promise<unknown> {
   // Wait for any in-progress generation to finish (up to 30s)
   if (_generating) {
@@ -273,12 +290,14 @@ async function generateThumbnail(
     let snapshots: ReturnType<typeof buildRenderSnapshots> | null = null;
     let svgString: string;
 
+    // Read here, with the element below: a getter's fonts are the drawing's now.
+    const fonts = readTextFonts(options?.fonts);
     if (options?.svgString) {
       // Pre-built SVG string provided (admin backfill) — use directly,
       // bypassing DOM clone/serialize which can produce namespace issues.
-      svgString = options.svgString;
+      svgString = embedTextFontsInString(options.svgString, fonts);
     } else {
-      snapshots = buildRenderSnapshots(svgElement, storeState, cropRegion);
+      snapshots = buildRenderSnapshots(svgElement, storeState, cropRegion, fonts);
       svgString = snapshots.thumbSvgString;
     }
     const latestHashAtStart = _latestContentHash;
@@ -446,24 +465,27 @@ function _isDirty(): boolean {
  * @param workspaceId
  * @param getSvgElement - () => SVGElement
  * @param storeState
+ * @param getFonts - () => the faces that drawing was set in, read right after it
  */
 async function generateIfDirty(
   workspaceId: string,
   getSvgElement: () => SVGElement | null,
   storeState: Record<string, unknown>,
+  getFonts: () => readonly FontBinaryEntry[] = () => [],
 ): Promise<unknown> {
   if (!_isDirty()) return;
   if (_generating) return;
 
   const svgElement = getSvgElement();
   if (!svgElement) return;
+  const fonts = getFonts();
 
   try {
     _lastAutoGenTime = Date.now();
     // The idle/beforeunload path writes to the auto layer so it never clobbers
     // a manually-set thumbnail. Manual sets come through generateThumbnail with
     // an explicit kind='manual' (or default).
-    return await generateThumbnail(workspaceId, svgElement, storeState, undefined, { kind: 'auto' });
+    return await generateThumbnail(workspaceId, svgElement, storeState, undefined, { kind: 'auto', fonts });
   } catch (err) {
     console.warn('Auto thumbnail generation failed:', err);
     // Surface to the user instead of failing silently — a thumbnail that never

@@ -38,6 +38,7 @@ import {
   utf8Bytes,
 } from './snapshot-capture.js';
 import type { CapturedSnapshot, StaleNote } from './snapshot-capture.js';
+import type { FontBinaryEntry } from './font-loader.js';
 import type { RenderedFiles } from '../types/store.js';
 
 export interface CaptureSnapshotDetail {
@@ -49,6 +50,8 @@ export interface CaptureSnapshotDetail {
 interface SnapshotHost {
   /** The live preview <svg> (emptied in place on workspace switch). */
   getPreview: () => SVGSVGElement | null;
+  /** The faces that drawing was set in, for the card (read with the preview). */
+  getPreviewFonts: () => readonly FontBinaryEntry[];
   /** Leave fullscreen before navigating away. */
   exitFullscreen: () => void;
   /** Open the normal Export dialog on the live preview. */
@@ -181,6 +184,7 @@ export class SnapshotController {
       width: state.width as number,
       height: state.height as number,
       background: (state.background as string) || '#ffffff',
+      fonts: this.host.getPreviewFonts(),
     });
     if (!capture) return;
 

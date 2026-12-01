@@ -1017,30 +1017,48 @@ export function isFontCached(family: string, weight: number = 400): boolean {
  *
  * See playground/components/svg-preview-pane.ts for the injection point.
  */
-export function fontBinariesToCss(entries: FontBinaryEntry[]): string {
-  return entries
-    .map((e) => {
-      const b64 = arrayBufferToBase64(e.buffer);
-      // Subset slices declare their coverage so the browser composes them
-      // into one logical face instead of letting the last-declared win.
-      const rangeDecl = e.unicodeRanges?.length
-        ? `\n  unicode-range: ${e.unicodeRanges
-            .map(([lo, hi]) =>
-              lo === hi
-                ? `U+${lo.toString(16).toUpperCase()}`
-                : `U+${lo.toString(16).toUpperCase()}-${hi.toString(16).toUpperCase()}`,
-            )
-            .join(', ')};`
-        : '';
-      return `@font-face {
+export function fontBinariesToCss(entries: readonly FontBinaryEntry[]): string {
+  return entries.map(fontBinaryToCss).join('\n');
+}
+
+/**
+ * One entry's `@font-face` rule. The base64 of each buffer is kept while the
+ * buffer lives, so a PNG export, a thumbnail, its hero and a snapshot card
+ * of the same drawing encode a font once (playground/utils/text-fonts.ts).
+ */
+export function fontBinaryToCss(e: FontBinaryEntry): string {
+  // Subset slices declare their coverage so the browser composes them
+  // into one logical face instead of letting the last-declared win.
+  const rangeDecl = e.unicodeRanges?.length ? `\n  unicode-range: ${unicodeRangeValue(e.unicodeRanges)};` : '';
+  return `@font-face {
   font-family: "${escapeFontFamily(e.family)}";
   font-weight: ${e.weight};
   font-style: ${e.style};
   font-display: swap;${rangeDecl}
-  src: url("data:font/ttf;base64,${b64}") format("truetype");
+  src: url("data:font/ttf;base64,${cachedBase64(e.buffer)}") format("truetype");
 }`;
-    })
-    .join('\n');
+}
+
+/** A slice's coverage as a CSS `unicode-range` value, such as `U+0-FF, U+131`. */
+export function unicodeRangeValue(ranges: readonly (readonly [number, number])[]): string {
+  return ranges
+    .map(([lo, hi]) =>
+      lo === hi
+        ? `U+${lo.toString(16).toUpperCase()}`
+        : `U+${lo.toString(16).toUpperCase()}-${hi.toString(16).toUpperCase()}`,
+    )
+    .join(', ');
+}
+
+const base64Cache = new WeakMap<ArrayBuffer, string>();
+
+function cachedBase64(buffer: ArrayBuffer): string {
+  let b64 = base64Cache.get(buffer);
+  if (b64 === undefined) {
+    b64 = arrayBufferToBase64(buffer);
+    base64Cache.set(buffer, b64);
+  }
+  return b64;
 }
 
 /**

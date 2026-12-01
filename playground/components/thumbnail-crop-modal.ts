@@ -5,6 +5,8 @@ import { thumbnailApi } from '../services/api.js';
 import thumbnailService from '../services/thumbnail-service.js';
 import { store } from '../state/store.js';
 import { createSvgSnapshot } from '../utils/svg-snapshot.js';
+import { embedTextFonts, readTextFonts, showTextFontsOnPage } from '../utils/text-fonts.js';
+import type { TextFontSource } from '../utils/text-fonts.js';
 import type { PanZoomController } from '../../dist/pan-zoom';
 
 const ACCENT = '#c0518e';
@@ -274,6 +276,10 @@ interface OpenOptions {
    *  the public pages show, instead of the live thumbnail: the review screen's
    *  Set thumbnail, drawn from the approved files. */
   target?: 'live' | 'approval';
+  /** The faces the drawing's text was set in, or a getter for them when the
+   *  element is the live preview: the thumbnail and the size previews carry
+   *  the ones its text uses, and the crop's preview shows them (utils/text-fonts.ts). */
+  fonts?: TextFontSource;
 }
 
 type ResizeCorner = 'nw' | 'ne' | 'sw' | 'se';
@@ -282,6 +288,12 @@ class ThumbnailCropModal extends HTMLElement {
   // Shared pan/zoom controller (transform-during-gesture → bake-on-idle).
   // Destroyed + reconstructed with the preview SVG.
   private _panZoom: PanZoomController | null = null;
+
+  // Where the drawing's text fonts come from (OpenOptions.fonts), and the
+  // function that takes them off the page again when the dialog closes.
+  private _textFontSource: TextFontSource = [];
+
+  private _releaseTextFonts: (() => void) | null = null;
 
   // Crop state (SVG coordinates)
   private _cropX = 0;
@@ -349,6 +361,8 @@ class ThumbnailCropModal extends HTMLElement {
 
   disconnectedCallback(): void {
     this._removeDocumentListeners();
+    this._releaseTextFonts?.();
+    this._releaseTextFonts = null;
   }
 
   // --- Public API ---
@@ -363,6 +377,9 @@ class ThumbnailCropModal extends HTMLElement {
     this._workspaceId = options?.workspaceId ?? null;
     this._context = options?.context ?? 'owner';
     this._target = options?.target ?? 'live';
+    this._textFontSource = options?.fonts ?? [];
+    this._releaseTextFonts?.();
+    this._releaseTextFonts = showTextFontsOnPage(svgElement, readTextFonts(this._textFontSource));
     this._canvasWidth = storeState.width || 200;
     this._canvasHeight = storeState.height || 200;
     this._saving = false;
@@ -410,6 +427,8 @@ class ThumbnailCropModal extends HTMLElement {
     this._workspaceId = null;
     this._context = 'owner';
     this._target = 'live';
+    this._releaseTextFonts?.();
+    this._releaseTextFonts = null;
     this._removeDocumentListeners();
     this._panZoom?.destroy();
     this._panZoom = null;
@@ -691,6 +710,8 @@ class ThumbnailCropModal extends HTMLElement {
       viewBox: `${this._cropX} ${this._cropY} ${this._cropSize} ${this._cropSize}`,
       background: this._storeState!.background || '#f5f5f5',
     }) as SVGSVGElement;
+    // Drawn through an <img>, as the thumbnail is: it carries the text's fonts.
+    embedTextFonts(tempSvg, readTextFonts(this._textFontSource));
 
     // Serialize to image
     const serializer = new XMLSerializer();
@@ -764,7 +785,7 @@ class ThumbnailCropModal extends HTMLElement {
         this._svgElement!,
         this._storeState!,
         cropRegion,
-        forApproval ? { kind: 'approval' } : undefined,
+        { fonts: this._textFontSource, ...(forApproval ? { kind: 'approval' as const } : {}) },
       )) as { manualThumbnailAt?: string | null; cardAt?: string } | null;
 
       // Keep the store in sync so the next open() of this modal correctly

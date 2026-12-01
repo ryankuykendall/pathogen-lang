@@ -1,0 +1,20 @@
+// Font files, build step 0 (note 104): as two-fonts.pathogen, with a Font
+// call that needs the whole Japanese family, so the playground loads every
+// slice of it. The raster outputs should embed only the slices the text uses.
+@font "Raleway" 700;
+@font "Noto Sans JP" 400;
+
+define ViewBox(0, 0, 400, 220);
+define TextLayer('latin') #{ font-family: Raleway; font-weight: 700; font-size: 46; fill: #1f2a44; }
+define TextLayer('japanese') #{ font-family: "Noto Sans JP"; font-weight: 400; font-size: 44; fill: #8a2c2c; }
+
+let info = Font.info(#{ font-family: "Noto Sans JP"; font-weight: 400; });
+log(info.characterCount);
+
+rect(10, 10, 380, 200);
+layer('latin').apply {
+  text(28, 86)`Gear Works`
+}
+layer('japanese').apply {
+  text(28, 170)`歯車の工房`
+}

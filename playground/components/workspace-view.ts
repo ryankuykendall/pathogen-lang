@@ -26,6 +26,8 @@ import { leftOutLines, linesHeading, MAX_PICKED, pickedFromDrop, sortUpload, tex
 import type { CapturedDrop, LeftOut, PickedFile, Renamed } from '../services/uploads.js';
 import type { ClashChoice } from './clash-prompt.js';
 import { formatFontSubstitutions } from '../services/font-loader.js';
+import type { FontBinaryEntry } from '../services/font-loader.js';
+import type { TextFontSource } from '../utils/text-fonts.js';
 import thumbnailService from '../services/thumbnail-service.js';
 import { SnapshotController } from '../services/snapshot-controller.js';
 import type { CaptureSnapshotDetail } from '../services/snapshot-controller.js';
@@ -290,6 +292,7 @@ export class WorkspaceView extends HTMLElement {
   // document events the Snapshot buttons dispatch.
   private _snapshots = new SnapshotController({
     getPreview: () => this.previewPane?.preview ?? null,
+    getPreviewFonts: () => this.previewPane?.renderedFontBinaries ?? [],
     exitFullscreen: () => (this.previewPane as unknown as { exitFullscreen?: () => void })?.exitFullscreen?.(),
     openExport: () => this._handleOpenExport?.(),
   });
@@ -533,7 +536,12 @@ export class WorkspaceView extends HTMLElement {
     const { main, mainIsLibrary } = this._mainNow();
     if (this._thumbnailWait(main, mainIsLibrary) !== null) return;
     thumbnailService
-      .generateIfDirty(wsId, () => this.previewPane?.preview ?? null, store.getAll())
+      .generateIfDirty(
+        wsId,
+        () => this.previewPane?.preview ?? null,
+        store.getAll(),
+        () => this.previewPane?.renderedFontBinaries ?? [],
+      )
       .then((result: unknown) => {
         if (result) {
           document.dispatchEvent(
@@ -595,6 +603,7 @@ export class WorkspaceView extends HTMLElement {
     setLayersWithTiming: (layers: unknown[], options: unknown) => number;
     setPathDataWithTiming: (path: string) => number;
     preview: SVGSVGElement | null;
+    renderedFontBinaries: readonly FontBinaryEntry[];
     drawingCanvas: () => FitCanvas;
   } {
     return this.shadowRoot!.querySelector('svg-preview-pane') as any;
@@ -640,11 +649,15 @@ export class WorkspaceView extends HTMLElement {
     return this.shadowRoot!.querySelector('error-panel') as ErrorPanel;
   }
 
-  get exportModal(): HTMLElement & { open: (svgElement: SVGElement, state: unknown) => void } {
+  get exportModal(): HTMLElement & {
+    open: (svgElement: SVGElement, state: unknown, fonts?: TextFontSource) => void;
+  } {
     return this.shadowRoot!.querySelector('export-modal') as any;
   }
 
-  get thumbnailCropModal(): HTMLElement & { open: (svgElement: SVGElement, state: unknown) => void } {
+  get thumbnailCropModal(): HTMLElement & {
+    open: (svgElement: SVGElement, state: unknown, opts?: { fonts?: TextFontSource }) => void;
+  } {
     return this.shadowRoot!.querySelector('thumbnail-crop-modal') as any;
   }
 
@@ -1315,7 +1328,8 @@ export class WorkspaceView extends HTMLElement {
       if (store.get('currentView') === 'workspace') {
         const svgElement = this.previewPane.preview;
         if (svgElement) {
-          this.exportModal.open(svgElement, store.getAll());
+          // The live preview: the dialog reads its fonts again whenever it clones it.
+          this.exportModal.open(svgElement, store.getAll(), () => this.previewPane.renderedFontBinaries);
         }
       }
     };
@@ -1359,7 +1373,9 @@ export class WorkspaceView extends HTMLElement {
       if (store.get('currentView') === 'workspace') {
         const svgElement = this.previewPane.preview;
         if (svgElement) {
-          this.thumbnailCropModal.open(svgElement, store.getAll());
+          this.thumbnailCropModal.open(svgElement, store.getAll(), {
+            fonts: () => this.previewPane.renderedFontBinaries,
+          });
         }
       }
     };

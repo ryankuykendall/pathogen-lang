@@ -1,0 +1,41 @@
+{
+  "two-fonts": {
+    "fontsInPreview": 2,
+    "previewFontCssKB": 98,
+    "thumbSvgKB": 1,
+    "cardSvgKB": 1,
+    "storedSnapshotSvgHasFontFace": false,
+    "exportMs": [
+      22,
+      16,
+      17
+    ],
+    "exportMedianMs": 17,
+    "thumbMs": [
+      264,
+      7,
+      6
+    ],
+    "thumbMedianMs": 7
+  },
+  "whole-family": {
+    "fontsInPreview": 125,
+    "previewFontCssKB": 8152,
+    "thumbSvgKB": 1,
+    "cardSvgKB": 1,
+    "storedSnapshotSvgHasFontFace": false,
+    "exportMs": [
+      15,
+      16,
+      18
+    ],
+    "exportMedianMs": 16,
+    "thumbMs": [
+      10,
+      9,
+      7
+    ],
+    "thumbMedianMs": 9
+  },
+  "pageErrors": []
+}

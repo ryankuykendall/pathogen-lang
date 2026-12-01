@@ -11,6 +11,8 @@ import type { FilesBodyOut } from './autosave.js';
 import type { RenderedFiles } from '../types/store.js';
 import { createSvgSnapshot } from '../utils/svg-snapshot.js';
 import { aspectFit, rasterizeSvgString } from '../utils/svg-raster.js';
+import { embedTextFonts } from '../utils/text-fonts.js';
+import type { FontBinaryEntry } from './font-loader.js';
 
 /** Longest edge of the card thumbnail, in pixels. */
 export const SNAPSHOT_CARD_MAX = 512;
@@ -37,6 +39,8 @@ interface CaptureState {
   width: number;
   height: number;
   background: string;
+  /** The faces the preview's drawing was set in (svg-preview-pane renderedFontBinaries). */
+  fonts?: readonly FontBinaryEntry[];
 }
 
 function stripEditorChrome(svg: SVGElement): void {
@@ -63,6 +67,9 @@ export function captureSnapshot(preview: SVGSVGElement | null, state: CaptureSta
     height: card.height,
   });
   stripEditorChrome(cardClone);
+  // The card is drawn through an <img>, so it carries the text's fonts. The
+  // snapshot's SVG names them only, as every SVG Pathogen hands out does.
+  embedTextFonts(cardClone, state.fonts ?? []);
 
   const serializer = new XMLSerializer();
   return {
