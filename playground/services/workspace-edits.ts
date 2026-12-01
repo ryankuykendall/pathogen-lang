@@ -985,14 +985,13 @@ export function planDuplicate(state: WorkspaceState, path: string): Planned {
   return finish(state, [{ kind: 'add', path: copy, text }], state.folders, entryPoints, {});
 }
 
-/** One file of an upload, its clash (if any) answered (step 6a). */
-export interface UploadEntry {
+/** One file of an upload, its clash (if any) answered (step 6a): its text, or a font file's hash and size (note 108). */
+export type UploadEntry = {
   /** Where it goes: a workspace path. */
   path: string;
-  text: string;
   /** For a name already taken (in any letter case): replace that file, or add this one beside it, numbered (Keep both). */
   whenTaken: 'replace' | 'keep-both';
-}
+} & FileContent;
 
 /** The names of files, joined for a message: "a.pathogen", "a.pathogen and b.pathogen", or the count past four. */
 function namesFor(paths: string[]): string {
@@ -1048,25 +1047,41 @@ export function planUpload(
   const added: string[] = [];
   const replaced: string[] = [];
   let entryPoints = state.entryPoints;
+  /** The working workspace with `content` at `path` (a font file's entry, or a text). */
+  const withFile = (state: WorkspaceState, path: string, content: FileContent): WorkspaceState => {
+    const files = { ...state.files };
+    const fonts = { ...state.fonts };
+    delete files[path];
+    delete fonts[path];
+    if (content.font !== undefined) fonts[path] = content.font;
+    else files[path] = content.text;
+    return { ...state, files, fonts };
+  };
+  const contentOf = (entry: UploadEntry): FileContent =>
+    entry.font !== undefined ? { font: entry.font } : { text: entry.text };
   for (const entry of entries) {
     const at = parentOf(entry.path);
-    const existing = Object.keys(working.files).find((p) => p.toLowerCase() === entry.path.toLowerCase());
-    if (existing !== undefined && entry.whenTaken === 'replace' && existing in state.files) {
-      steps.push({ kind: 'remove', path: existing, text: working.files[existing] });
-      steps.push({ kind: 'add', path: existing, text: entry.text });
+    const existing = allPaths(working).find((p) => p.toLowerCase() === entry.path.toLowerCase());
+    if (existing !== undefined && entry.whenTaken === 'replace' && holdsFile(state, existing)) {
+      steps.push(
+        existing in working.fonts
+          ? { kind: 'remove', path: existing, font: working.fonts[existing] }
+          : { kind: 'remove', path: existing, text: working.files[existing] },
+      );
+      steps.push({ kind: 'add', path: existing, ...contentOf(entry) });
       replaced.push(existing);
-      if (entryPoints[0] !== existing) {
+      if (entry.text !== undefined && entryPoints[0] !== existing) {
         const next = entryPointsAfterEdit({ ...working, entryPoints }, existing, entry.text);
         if (next) entryPoints = next.entryPoints;
       }
-      working = { ...working, files: { ...working.files, [existing]: entry.text } };
+      working = withFile(working, existing, contentOf(entry));
       continue;
     }
     const path = existing === undefined ? entry.path : join(at, keepBothName(working, at, baseOf(entry.path)));
-    steps.push({ kind: 'add', path, text: entry.text });
+    steps.push({ kind: 'add', path, ...contentOf(entry) });
     added.push(path);
-    if (isProgram(path, entry.text)) entryPoints = [...entryPoints, path];
-    working = { ...working, files: { ...working.files, [path]: entry.text } };
+    if (entry.text !== undefined && isProgram(path, entry.text)) entryPoints = [...entryPoints, path];
+    working = withFile(working, path, contentOf(entry));
   }
   const limit = lib().WORKSPACE_LIMITS.files;
   const count = allPaths(state).length;

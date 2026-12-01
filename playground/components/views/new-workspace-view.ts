@@ -10,6 +10,7 @@
 
 import { workspaceApi } from '../../services/api.js';
 import { autosave } from '../../services/autosave.js';
+import { decodeWoff2 } from '../../services/font-loader.js';
 import {
   droppedSentence,
   pickFromDrop,
@@ -511,7 +512,8 @@ class NewWorkspaceView extends HTMLElement {
       if ('ok' in picked) {
         next = { kind: 'pick-error', message: picked.message };
       } else {
-        const result = await planImport(picked);
+        // A font file's WOFF2 data is decoded and checked as the CLI checks it (note 108).
+        const result = await planImport(picked, { decode: decodeWoff2 });
         next = result.ok ? { kind: 'plan', plan: result } : { kind: 'refused', refusal: result };
       }
     } catch (err: unknown) {
@@ -606,11 +608,13 @@ class NewWorkspaceView extends HTMLElement {
         });
       } else if (project?.kind === 'plan') {
         // A project folder or a .zip (2g): its files, empty folders and program list, as the page listed them.
-        const { files, folders, entryPoints } = project.plan;
+        // Its font files (note 108) are stored after the create and named by hash.
+        const { files, fonts, folders, entryPoints } = project.plan;
         workspace = await createWorkspace({
           name,
           description,
           files,
+          fonts,
           folders,
           entryPoints,
           isPublic: false,

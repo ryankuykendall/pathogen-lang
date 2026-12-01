@@ -162,7 +162,7 @@ export {
 } from './host/google-fonts';
 export type { HostFetch, HostFetchResponse, WeightSubstitution } from './host/google-fonts';
 // The loader's checks on a font file's bytes, for a font being added to a workspace.
-export { checkFontFile, fontFileKind } from './host/font-file-check';
+export { checkFontFile, FONT_COLLECTION_PROBLEM, fontFileKind } from './host/font-file-check';
 export type { DecodeWoff2, FontFileCheck, FontFileKind } from './host/font-file-check';
 export { fontFaceCss, toBase64 } from './host/font-face-css';
 export type { FontFaceSource } from './host/font-face-css';

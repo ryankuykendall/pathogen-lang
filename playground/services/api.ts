@@ -164,6 +164,32 @@ export const workspaceApi = {
       headers: { 'Content-Type': 'text/plain; charset=utf-8' },
     }) as Promise<{ sha256: string; size: number }>;
   },
+
+  // Store a font file's bytes (font files, note 108), for a save to name by
+  // its hash: a font is never sent as text. The server checks it as the CLI
+  // would load it, and refuses one it couldn't.
+  async storeFont(id: string, bytes: Uint8Array): Promise<{ sha256: string; size: number }> {
+    return apiRequest(`/workspace/${id}/font`, {
+      method: 'PUT',
+      body: bytes as Uint8Array<ArrayBuffer>,
+      headers: { 'Content-Type': 'application/octet-stream' },
+    }) as Promise<{ sha256: string; size: number }>;
+  },
+
+  // One file's bytes by its hash: a font file, read where it's used. The
+  // browser may keep it, since a hash's bytes never change.
+  async fileBytes(id: string, sha256: string): Promise<Uint8Array> {
+    const response = await apiFetch(`/workspace/${id}/file/${sha256}`);
+    if (!response.ok) {
+      const data = (await response.json().catch(() => ({}))) as { error?: string };
+      throw Object.assign(new Error(data.error || 'Could not read the file'), {
+        kind: 'http' as const,
+        status: response.status,
+        data,
+      });
+    }
+    return new Uint8Array(await response.arrayBuffer());
+  },
 };
 
 // Preferences API

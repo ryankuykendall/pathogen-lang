@@ -26,18 +26,20 @@ import { readZip, ZipError } from './zip.js';
 import {
   canHold,
   fittedName,
-  kindReason,
+  HOLDS_FONT_FILES,
+  kindLeftOut,
   MAX_PICKED,
   overLimit,
   pickedFromDrop,
   pickedFromInput,
+  readFontFile,
   textOf,
   tooLargeReason,
   withoutName,
 } from './uploads.js';
 
 import type { ZipEntry } from './zip.js';
-import type { CapturedDrop, DroppedEntry, LeftOut, PickedFile, Renamed } from './uploads.js';
+import type { CapturedDrop, DroppedEntry, FontFileRead, LeftOut, PickedFile, Renamed } from './uploads.js';
 
 type Lib = Window['PathogenLang'];
 
@@ -97,6 +99,13 @@ export interface ImportPlan extends Summary {
   modules: string[];
   /** The data files (phase 3a): listed after the modules. */
   dataFiles: string[];
+  /**
+   * The font files (note 108), listed after the data files, each with its
+   * bytes: a create can't send a font, so createWorkspace stores them after
+   * it and names them by hash.
+   */
+  fonts: Record<string, FontFileRead>;
+  fontFiles: string[];
   /** Where the program list came from: the project's pathogen.json, none, or one whose list held nothing usable. */
   list: 'listed' | 'none' | 'unusable';
   /** With a list: the programs it doesn't name, which join the end. */
@@ -263,10 +272,18 @@ interface Kept {
 
 /**
  * What a new workspace made from `pick` holds, or why nothing is added. Reads
- * the project's pathogen.json and its .pathogen files (no more than the limit
- * allows); nothing else is read.
+ * the project's pathogen.json and the files it can take (no more than the
+ * limit allows); nothing else is read. `fonts` is the door (uploads.ts
+ * HOLDS_FONT_FILES); `decode` the WOFF2 decoder a font file is checked with
+ * (the page passes font-loader.ts decodeWoff2).
  */
-export async function planImport(pick: ProjectPick): Promise<ImportPlan | ImportRefusal> {
+export async function planImport(
+  pick: ProjectPick,
+  {
+    fonts: holdsFonts = HOLDS_FONT_FILES,
+    decode,
+  }: { fonts?: boolean; decode?: (bytes: Uint8Array) => Promise<Uint8Array> } = {},
+): Promise<ImportPlan | ImportRefusal> {
   const l = lib();
   const limits = l.WORKSPACE_LIMITS;
   const isZip = pick.kind === 'zip';
@@ -299,8 +316,8 @@ export async function planImport(pick: ProjectPick): Promise<ImportPlan | Import
       projectFile = file;
       continue;
     }
-    if (!canHold(fileName)) {
-      leftOut.push({ name: path, reason: kindReason(fileName, segments.slice(0, -1).join('/')) });
+    if (!canHold(fileName, holdsFonts)) {
+      leftOut.push(kindLeftOut(path, fileName, segments.slice(0, -1).join('/')));
       continue;
     }
     if (file.problem) {
@@ -395,9 +412,23 @@ export async function planImport(pick: ProjectPick): Promise<ImportPlan | Import
     );
   }
 
-  // 4. Read each file's text: a .pathogen file's or a data file's.
+  // 4. Read each file's text: a .pathogen file's or a data file's. A font file's bytes, checked
+  //    as the CLI checks a font it loads (note 108): a damaged one is left out, in one sentence.
   const texts = new Map<string, string>();
+  const fontReads = new Map<string, FontFileRead>();
+  const isFont = (path: string): boolean => l.workspaceFileKind(path) === 'font';
   for (const candidate of candidates) {
+    if (isFont(candidate.picked)) {
+      let read: FontFileRead | { problem: string };
+      try {
+        read = await readFontFile(new Uint8Array(await candidate.file.read()), decode);
+      } catch (err) {
+        read = { problem: err instanceof ZipError ? err.message : 'couldn’t be read.' };
+      }
+      if ('problem' in read) leftOut.push({ name: candidate.picked, reason: read.problem, sentence: true });
+      else fontReads.set(candidate.picked, read);
+      continue;
+    }
     let read: ReturnType<typeof textOf>;
     try {
       read = textOf(await candidate.file.read(), candidate.picked);
@@ -407,7 +438,7 @@ export async function planImport(pick: ProjectPick): Promise<ImportPlan | Import
     if ('problem' in read) leftOut.push({ name: candidate.picked, reason: read.problem });
     else texts.set(candidate.picked, read.text);
   }
-  if (texts.size === 0) return refuse(NOTHING);
+  if (texts.size === 0 && fontReads.size === 0) return refuse(NOTHING);
 
   // 5. Names made to fit, in order of their paths; the second of two the same gets a number.
   const takenIn = new Map<string, Set<string>>();
@@ -438,10 +469,12 @@ export async function planImport(pick: ProjectPick): Promise<ImportPlan | Import
     return at;
   };
   const items = [
-    ...[...texts.keys()].map((path) => ({ path, folder: false })),
+    ...[...texts.keys(), ...fontReads.keys()].map((path) => ({ path, folder: false })),
     ...emptyFolders.map((path) => ({ path, folder: true })),
   ].sort((a, b) => byPath(a.path, b.path));
   const kept: Kept[] = [];
+  /** The font files kept: as picked, where each goes, and its bytes. */
+  const keptFonts: { picked: string; path: string; read: FontFileRead }[] = [];
   const keptFolders: string[] = [];
   const renamed: Renamed[] = [];
   for (const item of items) {
@@ -464,19 +497,30 @@ export async function planImport(pick: ProjectPick): Promise<ImportPlan | Import
       leftOut.push({ name: item.path, reason: withoutName(problem) });
       continue;
     }
-    kept.push({ picked: item.path, path: to, text: texts.get(item.path)! });
+    const font = fontReads.get(item.path);
+    if (font !== undefined) keptFonts.push({ picked: item.path, path: to, read: font });
+    else kept.push({ picked: item.path, path: to, text: texts.get(item.path)! });
     if (to !== item.path) renamed.push({ from: item.path, to });
   }
-  if (kept.length === 0) return refuse(NOTHING);
+  if (kept.length === 0 && keptFonts.length === 0) return refuse(NOTHING);
 
   // 6. The imports that name a renamed file follow it, and a moved file's own relative imports still reach theirs.
-  const moves = kept.filter((k) => k.path !== k.picked).map((k) => ({ from: `/${k.picked}`, to: `/${k.path}` }));
+  //    So do the @font lines and font-family names for a font file renamed to fit (docs: "so the project still
+  //    draws"), found in the texts as the imports left them. There's no Undo here, so they're made at once.
+  const moves = [...kept, ...keptFonts]
+    .filter((k) => k.path !== k.picked)
+    .map((k) => ({ from: `/${k.picked}`, to: `/${k.path}` }));
   if (moves.length > 0) {
-    const sources = new Map(kept.map((k) => [`/${k.picked}`, k.text]));
     const byPicked = new Map(kept.map((k) => [`/${k.picked}`, k]));
-    for (const { file, edits } of l.importEditsForMoves(sources, moves)) {
+    const sources = (): Map<string, string> => new Map(kept.map((k) => [`/${k.picked}`, k.text]));
+    for (const { file, edits } of l.importEditsForMoves(sources(), moves)) {
       const k = byPicked.get(file)!;
       k.text = l.applyImportEdits(k.text, edits);
+    }
+    const fontPaths = keptFonts.map((k) => `/${k.picked}`);
+    for (const { file, edits } of l.fontEditsForMoves(sources(), moves, fontPaths)) {
+      const k = byPicked.get(file)!;
+      k.text = l.applyFontEdits(k.text, edits);
     }
   }
 
@@ -528,9 +572,9 @@ export async function planImport(pick: ProjectPick): Promise<ImportPlan | Import
     title,
     name,
     what: whatOf(
-      kept.length,
+      kept.length + keptFonts.length,
       folderCount(
-        kept.map((k) => k.path),
+        [...kept, ...keptFonts].map((k) => k.path),
         keptFolders,
       ),
     ),
@@ -539,6 +583,8 @@ export async function planImport(pick: ProjectPick): Promise<ImportPlan | Import
     entryPoints,
     modules,
     dataFiles,
+    fonts: Object.fromEntries(keptFonts.map((k) => [k.path, k.read])),
+    fontFiles: keptFonts.map((k) => k.path).sort(byPath),
     list,
     unlisted: list === 'listed' ? programs.filter((p) => !listed.includes(p)) : [],
     generated: list === 'none' ? l.workspaceProjectFileText(entryPoints) : null,

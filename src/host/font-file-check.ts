@@ -99,6 +99,14 @@ export type FontFileCheck =
 export type DecodeWoff2 = (bytes: Uint8Array) => Promise<Uint8Array>;
 
 /**
+ * Why a font collection isn't loaded: the end of a sentence, as `problem` is.
+ * The playground gives it for a `.ttc` file by its name, before reading it
+ * (docs/workspace-files.md "Uploading files").
+ */
+export const FONT_COLLECTION_PROBLEM =
+  "is a font collection (.ttc), which isn't supported. Use a single .ttf or .otf file.";
+
+/**
  * The loader's checks on a font file: that it's a TrueType, OpenType, WOFF or
  * WOFF2 font, not a collection, and whole. With `decodeWoff2`, a WOFF2 file
  * is decoded and the font inside it checked; without one (a server that only
@@ -109,12 +117,7 @@ export async function checkFontFile(bytes: Uint8Array, decodeWoff2?: DecodeWoff2
   if (kind === null) {
     return { ok: false, problem: 'is not a font file: expected TrueType (.ttf), OpenType (.otf), WOFF or WOFF2 data.' };
   }
-  if (kind === 'collection') {
-    return {
-      ok: false,
-      problem: "is a font collection (.ttc), which isn't supported. Use a single .ttf or .otf file.",
-    };
-  }
+  if (kind === 'collection') return { ok: false, problem: FONT_COLLECTION_PROBLEM };
   if (kind === 'woff2') {
     if (!decodeWoff2) {
       return woff2HeaderLooksComplete(bytes)

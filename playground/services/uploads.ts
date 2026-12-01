@@ -32,7 +32,16 @@ export interface LeftOut {
   /** As it was picked: "cities.csv", "shapes/notes.txt". */
   name: string;
   reason: string;
+  /**
+   * The reason goes on from the name as one sentence, with no colon: a font
+   * file's (`Raleway-Bold.ttf is damaged or incomplete: …`, docs/workspace-
+   * files.md "Font files").
+   */
+  sentence?: boolean;
 }
+
+/** A left-out file's line: `name: reason`, or `name reason` for one sentence. */
+export const leftOutLine = (l: LeftOut): string => (l.sentence ? `${l.name} ${l.reason}` : `${l.name}: ${l.reason}`);
 
 /** A file that can go in. */
 export interface UploadCandidate {
@@ -67,16 +76,19 @@ const PROJECT_FILE = 'pathogen.json';
 const join = (folder: string, name: string): string => (folder ? `${folder}/${name}` : name);
 const parentOf = (path: string): string => (path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '');
 
-/** Every folder of the workspace: the ones its files sit in and the empty ones. */
+/** Every folder of the workspace: the ones its files (font files too) sit in and the empty ones. */
 function foldersOf(state: WorkspaceState): string[] {
   const out = new Set<string>();
   const add = (folder: string): void => {
     for (let f = folder; f !== '' && !out.has(f); f = parentOf(f)) out.add(f);
   };
-  for (const path of Object.keys(state.files)) add(parentOf(path));
+  for (const path of filePaths(state)) add(parentOf(path));
   for (const folder of state.folders) add(folder);
   return [...out];
 }
+
+/** Every file's path, the font files' included. */
+const filePaths = (state: WorkspaceState): string[] => [...Object.keys(state.files), ...Object.keys(state.fonts)];
 
 /** A rule's message without the name it starts with: `"my gear.pathogen" can use only…` → `can use only…`. */
 export const withoutName = (message: string): string => message.replace(/^"[^"]*"\s*/, '');
@@ -146,39 +158,56 @@ export function fontSuggestion(name: string): string {
 }
 
 /**
- * Whether a picked file's kind can go in a workspace: a .pathogen file or a
- * data file (phase 3a; docs/workspace-files.md "Uploading files"). Not a
- * pathogen.json, though it ends in .json: the playground writes the
- * workspace's own, and one in a folder would make that folder a project
- * (kindReason says which).
+ * Whether the playground takes font files in yet (font files, note 104,
+ * decision 2): not until it can show and compile them (step 5). Until then
+ * uploads and a project's import leave fonts out by this one rule, and step
+ * 5's last commit turns it on. Tests pass `fonts: true` to reach what's
+ * behind it.
  */
-export const canHold = (name: string): boolean => {
+export const HOLDS_FONT_FILES = false;
+
+/**
+ * Whether a picked file's kind can go in a workspace: a .pathogen file, a
+ * data file (phase 3a) or, once the playground holds them, a font file
+ * (docs/workspace-files.md "Uploading files"). Not a pathogen.json, though it
+ * ends in .json: the playground writes the workspace's own, and one in a
+ * folder would make that folder a project (kindReason says which).
+ */
+export const canHold = (name: string, fonts = HOLDS_FONT_FILES): boolean => {
   if (name.toLowerCase() === PROJECT_FILE) return false;
   const kind = lib().workspaceFileKind(name);
-  return kind === 'pathogen' || kind === 'data';
+  return kind === 'pathogen' || kind === 'data' || (fonts && kind === 'font');
 };
 
 /**
- * Why a picked file a workspace can't hold is left out (mockup v6 screen U,
- * state 4; screen J, state 5). `folder` is where it would go ('' is the top).
- * The import of a project (project-import.ts) gives the same reasons.
+ * A picked file a workspace can't hold, left out with the reason (mockup v6
+ * screen U, state 4; screen J, state 5). `folder` is where it would go (''
+ * is the top). The import of a project (project-import.ts) gives the same
+ * reasons.
  */
-export function kindReason(name: string, folder: string): string {
+export function kindLeftOut(picked: string, name: string, folder: string): LeftOut {
   if (name.toLowerCase() === PROJECT_FILE) {
-    return folder === ''
-      ? 'the playground writes this file itself. To change the main, use Set as main on a program.'
-      : 'inside a folder, it would make that folder a project of its own.';
+    const reason =
+      folder === ''
+        ? 'the playground writes this file itself. To change the main, use Set as main on a program.'
+        : 'inside a folder, it would make that folder a project of its own.';
+    return { name: picked, reason };
   }
-  const kind = lib().workspaceFileKind(name);
-  if (kind === 'font') {
-    return `the playground can't load font files yet. Use the Google Fonts family instead: ${fontSuggestion(name)}`;
+  // A font collection gets the CLI's own message (docs: `Menlo.ttc is a font collection (.ttc), …`).
+  if (/\.ttc$/i.test(name)) return { name: picked, reason: lib().FONT_COLLECTION_PROBLEM, sentence: true };
+  if (lib().workspaceFileKind(name) === 'font') {
+    const reason = `the playground can't load font files yet. Use the Google Fonts family instead: ${fontSuggestion(name)}`;
+    return { name: picked, reason };
   }
-  // The docs' words, with the engine's list of data extensions: "a workspace holds .pathogen files and
-  // data files (.json, .geojson, .topojson, .fold, .csv and .tsv)."
-  return lib().WORKSPACE_KINDS_HELD;
+  // The docs' words, with the engine's list of data extensions: "a workspace holds .pathogen files, data
+  // files (.json, .geojson, .topojson, .fold, .csv and .tsv) and font files (.ttf, .otf, .woff and .woff2)."
+  return { name: picked, reason: lib().WORKSPACE_KINDS_HELD };
 }
 
-const KIND_NAMES: Record<string, string> = { pathogen: 'a .pathogen file', data: 'a data file' };
+/** kindLeftOut's reason alone. */
+export const kindReason = (name: string, folder: string): string => kindLeftOut(name, name, folder).reason;
+
+const KIND_NAMES: Record<string, string> = { pathogen: 'a .pathogen file', data: 'a data file', font: 'a font file' };
 
 /**
  * Why a file over its kind's limit is left out, as the docs give it:
@@ -215,10 +244,11 @@ export function sortUpload(
   folder: string,
   picked: readonly PickedFile[],
   emptyFolders: readonly string[] = [],
+  { fonts = HOLDS_FONT_FILES }: { fonts?: boolean } = {},
 ): SortedUpload {
   const existingFolders = foldersOf(state);
   const folderSpelling = new Map(existingFolders.map((f) => [f.toLowerCase(), f]));
-  const fileSpelling = new Map(Object.keys(state.files).map((p) => [p.toLowerCase(), p]));
+  const fileSpelling = new Map(filePaths(state).map((p) => [p.toLowerCase(), p]));
   const candidates: UploadCandidate[] = [];
   const folders: UploadFolder[] = [];
   const leftOut: LeftOut[] = [];
@@ -261,8 +291,8 @@ export function sortUpload(
       leftOut.push({ name: file.path, reason });
     };
     const { at, changed, blocked } = placeFolders(segments.slice(0, -1));
-    if (!canHold(name)) {
-      leave(kindReason(name, at));
+    if (!canHold(name, fonts)) {
+      leftOut.push(kindLeftOut(file.path, name, at));
       continue;
     }
     if (blocked !== null) {
@@ -325,6 +355,29 @@ export function sortUpload(
     folders.push({ path: at, renamedFrom: changed ? `${picked}/` : null });
   }
   return { candidates, folders, leftOut };
+}
+
+/** A font file read from its bytes (note 108): what a save names it by, and the bytes to store. */
+export interface FontFileRead {
+  font: { sha256: string; size: number };
+  bytes: Uint8Array;
+}
+
+/**
+ * A font file's bytes checked as the CLI checks a font it loads (the
+ * engine's checkFontFile): its hash and size, or why it can't be added, as
+ * the end of a sentence whose subject is its name (`is damaged or
+ * incomplete: …`). `decode` decodes a WOFF2 file so the font inside is
+ * checked too: the playground's decoder (font-loader.ts decodeWoff2), or a
+ * test's. Without one, a WOFF2 file is checked by its header only.
+ */
+export async function readFontFile(
+  bytes: Uint8Array,
+  decode?: (bytes: Uint8Array) => Promise<Uint8Array>,
+): Promise<FontFileRead | { problem: string }> {
+  const check = await lib().checkFontFile(bytes, decode);
+  if (!check.ok) return { problem: check.problem };
+  return { font: await lib().workspaceFileEntryForBytes(bytes), bytes };
 }
 
 const BOM = 0xfeff;
@@ -456,7 +509,7 @@ export interface Renamed {
  * then how many more.
  */
 export function leftOutLines(leftOut: readonly LeftOut[], renamed: readonly Renamed[] = [], max = 6): string[] {
-  const all = [...renamed.map((r) => `${r.from} → ${r.to}`), ...leftOut.map((l) => `${l.name}: ${l.reason}`)];
+  const all = [...renamed.map((r) => `${r.from} → ${r.to}`), ...leftOut.map(leftOutLine)];
   const lines = all.slice(0, max);
   if (all.length > max) lines.push(`…and ${all.length - max} more.`);
   return lines;

@@ -537,7 +537,7 @@ function isWoff2(buffer: ArrayBuffer): boolean {
 
 let _decompressWoff2: ((bytes: Uint8Array | ArrayBuffer) => Promise<Uint8Array>) | null = null;
 
-async function decompressWoff2(buffer: ArrayBuffer): Promise<ArrayBuffer> {
+async function woff2Decoder(): Promise<(bytes: Uint8Array | ArrayBuffer) => Promise<Uint8Array>> {
   if (!_decompressWoff2) {
     // Lazy-load the WOFF2 decoder (~290KB, Emscripten WebAssembly inlined).
     // Path is relative to the transpiled output at public/pathogen/services/.
@@ -547,8 +547,21 @@ async function decompressWoff2(buffer: ArrayBuffer): Promise<ArrayBuffer> {
     const mod = await import(/* @vite-ignore */ vendorPath);
     _decompressWoff2 = (mod as { default: (bytes: Uint8Array | ArrayBuffer) => Promise<Uint8Array> }).default;
   }
-  const ttf = await _decompressWoff2(new Uint8Array(buffer));
+  return _decompressWoff2;
+}
+
+async function decompressWoff2(buffer: ArrayBuffer): Promise<ArrayBuffer> {
+  const ttf = await (await woff2Decoder())(new Uint8Array(buffer));
   return ttf.buffer.slice(ttf.byteOffset, ttf.byteOffset + ttf.byteLength);
+}
+
+/**
+ * The font inside a WOFF2 file: the decoder the engine's checkFontFile takes,
+ * so a font file added to a workspace is checked as the CLI checks it (font
+ * files, note 108).
+ */
+export async function decodeWoff2(bytes: Uint8Array): Promise<Uint8Array> {
+  return (await woff2Decoder())(bytes);
 }
 
 /**

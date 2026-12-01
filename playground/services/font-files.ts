@@ -1,0 +1,65 @@
+// A workspace's font files on the page (font files, note 108): never text.
+// A font comes in as bytes (an upload, a project's import), is checked as
+// the CLI checks a font it loads (uploads.ts readFontFile), stored on the
+// server by itself, and named by its hash in every save. Its bytes are kept
+// here by that hash for the session, so a program using a font just added,
+// or a download, doesn't read it back; anything else reads it once (GET
+// /workspace/:id/file/:sha256, which the browser also keeps).
+
+import { workspaceApi } from './api.js';
+
+import type { FontFileRead } from './uploads.js';
+
+/** At most this many bytes of fonts are kept: past it, the longest unused go. */
+const KEPT_BYTES = 100 * 1024 * 1024;
+const kept = new Map<string, Uint8Array>();
+let keptBytes = 0;
+
+/** Keep a font's bytes by their hash, for this session. */
+export function keepFontBytes(sha256: string, bytes: Uint8Array): void {
+  const before = kept.get(sha256);
+  if (before !== undefined) {
+    // Most recently used last.
+    kept.delete(sha256);
+    kept.set(sha256, before);
+    return;
+  }
+  kept.set(sha256, bytes);
+  keptBytes += bytes.byteLength;
+  for (const [hash, old] of kept) {
+    if (keptBytes <= KEPT_BYTES || hash === sha256) break;
+    kept.delete(hash);
+    keptBytes -= old.byteLength;
+  }
+}
+
+/** A font file's bytes: kept ones, or read from the workspace by hash (and kept). */
+export async function fontFileBytes(workspaceId: string, sha256: string): Promise<Uint8Array> {
+  const have = kept.get(sha256);
+  if (have !== undefined) {
+    keepFontBytes(sha256, have);
+    return have;
+  }
+  const bytes = await workspaceApi.fileBytes(workspaceId, sha256);
+  keepFontBytes(sha256, bytes);
+  return bytes;
+}
+
+/**
+ * Store font files on the server ahead of the save that names them (PUT
+ * /workspace/:id/font), and keep their bytes. Each hash the server answers
+ * must be the one the page worked out, which the change was planned with.
+ */
+export async function storeFontFiles(
+  workspaceId: string,
+  fonts: readonly FontFileRead[],
+  store: (id: string, bytes: Uint8Array) => Promise<{ sha256: string }> = workspaceApi.storeFont,
+): Promise<void> {
+  for (const { font, bytes } of fonts) {
+    const stored = await store(workspaceId, bytes);
+    if (stored.sha256 !== font.sha256) {
+      throw new Error('The server stored a font file with another hash than its bytes have, so nothing was added.');
+    }
+    keepFontBytes(font.sha256, bytes);
+  }
+}

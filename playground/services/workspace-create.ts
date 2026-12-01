@@ -8,16 +8,24 @@
 //
 // A failure after the create deletes the workspace, so nothing half-made is
 // left: the page says why, and nothing was added.
+//
+// Font files (note 108) never go in a create: each is stored on its own after
+// it (PUT /workspace/:id/font), and the same one save names it by its hash.
 
 import { utf8Length } from '../utils/format-bytes.js';
 
 import { workspaceApi } from './api.js';
+import { storeFontFiles } from './font-files.js';
 
-/** What a new workspace starts with: the body of POST /workspace. */
+import type { FontFileRead } from './uploads.js';
+
+/** What a new workspace starts with: the body of POST /workspace, and its font files. */
 export interface NewWorkspace {
   name: string;
   description: string;
   files: Record<string, { text: string }>;
+  /** Font files by path, with their bytes: stored after the create, never in its body. */
+  fonts?: Record<string, FontFileRead>;
   folders?: string[];
   entryPoints?: string[];
   isPublic: boolean;
@@ -35,6 +43,7 @@ export interface CreatedWorkspace {
 export interface CreateCalls {
   create: (workspace: Record<string, unknown>) => Promise<unknown>;
   storeFile: (id: string, text: string) => Promise<{ sha256: string }>;
+  storeFont: (id: string, bytes: Uint8Array) => Promise<{ sha256: string }>;
   update: (id: string, data: Record<string, unknown>) => Promise<unknown>;
   delete: (id: string) => Promise<unknown>;
 }
@@ -83,16 +92,18 @@ export async function createWorkspace(
   const lib = (typeof window === 'undefined' ? undefined : window.PathogenLang) as LimitsLib | undefined;
   const limit = lib?.WORKSPACE_LIMITS?.saveBodyBytes;
   const kindOf = lib?.workspaceFileKind;
+  const { fonts = {}, ...body } = workspace;
   // A library too old to say: sent as it is, and the server's limit answers.
   const after =
     limit === undefined || typeof kindOf !== 'function'
       ? []
-      : filesForAfter(workspace, limit - SLACK, (path) => kindOf(path) === 'data');
-  if (after.length === 0) return (await calls.create({ ...workspace })) as CreatedWorkspace;
+      : filesForAfter(body, limit - SLACK, (path) => kindOf(path) === 'data');
+  const fontPaths = Object.keys(fonts);
+  if (after.length === 0 && fontPaths.length === 0) return (await calls.create({ ...body })) as CreatedWorkspace;
 
   const later = new Set(after);
-  const first = Object.fromEntries(Object.entries(workspace.files).filter(([path]) => !later.has(path)));
-  const created = (await calls.create({ ...workspace, files: first })) as CreatedWorkspace;
+  const first = Object.fromEntries(Object.entries(body.files).filter(([path]) => !later.has(path)));
+  const created = (await calls.create({ ...body, files: first })) as CreatedWorkspace;
   try {
     const named: Record<string, { text: string } | { sha256: string }> = {};
     for (const [path, file] of Object.entries(first)) {
@@ -100,12 +111,14 @@ export async function createWorkspace(
       named[path] = sha256 ? { sha256 } : file;
     }
     for (const path of after) {
-      named[path] = { sha256: (await calls.storeFile(created.id, workspace.files[path].text)).sha256 };
+      named[path] = { sha256: (await calls.storeFile(created.id, body.files[path].text)).sha256 };
     }
+    await storeFontFiles(created.id, Object.values(fonts), calls.storeFont);
+    for (const path of fontPaths) named[path] = { sha256: fonts[path].font.sha256 };
     await calls.update(created.id, {
       files: named,
-      folders: workspace.folders ?? [],
-      entryPoints: workspace.entryPoints ?? [],
+      folders: body.folders ?? [],
+      entryPoints: body.entryPoints ?? [],
     });
   } catch (err) {
     // Nothing half-made: the workspace goes, and the page says why.

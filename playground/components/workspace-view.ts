@@ -22,11 +22,20 @@ import { autosave, SaveStatus } from '../services/autosave.js';
 import compilerWorker, { editorCompiler, programsCompiler } from '../services/compiler-worker.js';
 import { dataCheckWait } from '../services/data-check.js';
 import { ProgramDrawings } from '../services/program-drawings.js';
-import { leftOutLines, linesHeading, MAX_PICKED, pickedFromDrop, sortUpload, textOf } from '../services/uploads.js';
-import type { CapturedDrop, LeftOut, PickedFile, Renamed } from '../services/uploads.js';
+import {
+  leftOutLines,
+  linesHeading,
+  MAX_PICKED,
+  pickedFromDrop,
+  readFontFile,
+  sortUpload,
+  textOf,
+} from '../services/uploads.js';
+import type { CapturedDrop, FontFileRead, LeftOut, PickedFile, Renamed } from '../services/uploads.js';
 import type { ClashChoice } from './clash-prompt.js';
-import { formatFontSubstitutions } from '../services/font-loader.js';
+import { decodeWoff2, formatFontSubstitutions } from '../services/font-loader.js';
 import type { FontBinaryEntry } from '../services/font-loader.js';
+import { storeFontFiles } from '../services/font-files.js';
 import type { TextFontSource } from '../utils/text-fonts.js';
 import thumbnailService from '../services/thumbnail-service.js';
 import { SnapshotController } from '../services/snapshot-controller.js';
@@ -39,6 +48,7 @@ import {
   isJustMainWorkspace,
   holdsWorkspace,
   isDataFile,
+  isFontFile,
   isWorkspaceFile,
   MAIN_FILE,
   mainOf,
@@ -76,6 +86,7 @@ import type { ProgramChipElement as ProgramChip } from '../../dist/pan-zoom';
 import { MAIN_BADGE_TITLE } from '../utils/file-icons.js';
 import { applyToWorkspace, workspaceState } from '../services/workspace-apply.js';
 import {
+  allPaths,
   dataFileNameParts,
   deleteSummary,
   isFolder,
@@ -95,7 +106,7 @@ import {
   renameHint,
   uploadedPaths,
 } from '../services/workspace-edits.js';
-import type { Change, Planned, UploadEntry } from '../services/workspace-edits.js';
+import type { Change, FileContent, Planned, UploadEntry } from '../services/workspace-edits.js';
 import './shared/confirm-dialog.js';
 import type { ConfirmDialog } from './shared/confirm-dialog.js';
 import './shared/new-data-file-dialog.js';
@@ -2075,7 +2086,7 @@ export class WorkspaceView extends HTMLElement {
     }
     // More files than the limit, whatever the answers about taken names: refused before reading any.
     const limit = window.PathogenLang.WORKSPACE_LIMITS.files;
-    const count = Object.keys(workspaceState().files).length;
+    const count = allPaths(workspaceState()).length;
     const adding = sorted.candidates.filter((c) => c.clashesWith === null).length;
     if (count + adding > limit) {
       this._toastError(
@@ -2085,8 +2096,28 @@ export class WorkspaceView extends HTMLElement {
       );
       return;
     }
-    const ready: { path: string; text: string; clashesWith: string | null; renamedFrom: string | null }[] = [];
+    const ready: {
+      path: string;
+      content: FileContent;
+      /** A font file's bytes, stored once the upload is planned (note 108). */
+      font: FontFileRead | null;
+      clashesWith: string | null;
+      renamedFrom: string | null;
+    }[] = [];
     for (const candidate of sorted.candidates) {
+      const placed = { path: candidate.path, clashesWith: candidate.clashesWith, renamedFrom: candidate.renamedFrom };
+      // A font file: its bytes, checked as the CLI checks a font it loads; never text.
+      if (isFontFile(candidate.path)) {
+        let read: FontFileRead | { problem: string };
+        try {
+          read = await readFontFile(new Uint8Array(await candidate.file.read()), decodeWoff2);
+        } catch {
+          read = { problem: "couldn't be read." };
+        }
+        if ('problem' in read) leftOut.push({ name: candidate.file.path, reason: read.problem, sentence: true });
+        else ready.push({ ...placed, content: { font: read.font }, font: read });
+        continue;
+      }
       let read: ReturnType<typeof textOf>;
       try {
         read = textOf(await candidate.file.read(), candidate.path);
@@ -2094,14 +2125,7 @@ export class WorkspaceView extends HTMLElement {
         read = { problem: "couldn't be read." };
       }
       if ('problem' in read) leftOut.push({ name: candidate.file.path, reason: read.problem });
-      else {
-        ready.push({
-          path: candidate.path,
-          text: read.text,
-          clashesWith: candidate.clashesWith,
-          renamedFrom: candidate.renamedFrom,
-        });
-      }
+      else ready.push({ ...placed, content: { text: read.text }, font: null });
     }
     if (stale()) return;
     // Each taken name, in turn, beside its row (or all at once: "Do the same for the others").
@@ -2137,7 +2161,7 @@ export class WorkspaceView extends HTMLElement {
     const going = ready.filter((r) => choices.get(r.path) !== 'skip');
     const entries: UploadEntry[] = going.map((r) => ({
       path: r.path,
-      text: r.text,
+      ...r.content,
       whenTaken: choices.get(r.path) === 'replace' ? 'replace' : 'keep-both',
     }));
     const folders = sorted.folders.map((f) => f.path);
@@ -2151,6 +2175,18 @@ export class WorkspaceView extends HTMLElement {
     if (!planned.ok) {
       this._toastError('Nothing was added', planned.message, leftOutLines(leftOut));
       return;
+    }
+    // Font files are stored by themselves before the save that names them by hash: only once
+    // the upload is planned, so a refused one stores nothing. A store that fails adds nothing.
+    const fonts = going.flatMap((r) => (r.font !== null ? [r.font] : []));
+    if (fonts.length > 0) {
+      try {
+        await storeFontFiles(store.get('workspaceId') as string, fonts);
+      } catch (err) {
+        if (!stale()) this._toastError('Nothing was added', err instanceof Error ? err.message : String(err));
+        return;
+      }
+      if (stale()) return;
     }
     // The names changed to fit the rules (your answer, 2026-11-13), each to where it went (Keep both may have numbered it).
     const arrived = uploadedPaths(planned.change);
