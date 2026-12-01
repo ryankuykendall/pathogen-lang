@@ -9,14 +9,17 @@
  * Raleway is in their registry anyway, and a check of the registry would
  * never fire there. The rule: the family a style uses (the first in its
  * list) is a loaded font file's own name, no `@font` line loads that family
- * by name, and no font file is named after it.
+ * by name (in any file of the compile), and no font file is named after it.
  *
- * Each `font-family` is noted once per place it's written, however often
- * its style runs (a loop, a fn), and the warnings are made at the end of the
- * compile. A font is parsed for its names only when some style could name it.
+ * Each `font-family` is noted once per place it's written and value it has
+ * there, however often its style runs (a loop, a fn), and the warnings are
+ * made at the end of the compile. The loaded font files are parsed for their
+ * names once a style names a family that isn't loaded by name, a font file's
+ * name, a generic family or a CSS keyword. Only a style block's font-family
+ * is looked at.
  */
 import { getFontOwnFamilies } from './font-provider';
-import { classifyFontSource, projectPathStem } from '../host/paths';
+import { classifyFontSource, GENERIC_FONT_FAMILIES, projectPathStem } from '../host/paths';
 import { fontNameWarning } from '../module-messages';
 import { resolveFontDirectives } from '../parser/font-directives';
 
@@ -47,6 +50,8 @@ export interface FontFamilyRef {
   /** The imported file it's in, for the warning (absent for the compiled file). */
   file?: string;
 }
+
+const CSS_KEYWORDS = new Set(['inherit', 'initial', 'unset', 'revert']);
 
 export function createFontNameContext(): FontNameContext {
   return { byName: new Set(), files: [] };
@@ -96,7 +101,9 @@ export function fontNameWarnings(
   for (const ref of refs) {
     const family = firstFamily(ref.value);
     const key = family.toLowerCase();
-    if (!key || context.byName.has(key) || stems.has(key)) continue;
+    // A generic family or a CSS keyword is no font's own name: no font is parsed for it.
+    if (!key || GENERIC_FONT_FAMILIES.has(key) || CSS_KEYWORDS.has(key)) continue;
+    if (context.byName.has(key) || stems.has(key)) continue;
     owners ??= ownNames(context, registry);
     const matches = owners.get(key);
     if (!matches) continue;

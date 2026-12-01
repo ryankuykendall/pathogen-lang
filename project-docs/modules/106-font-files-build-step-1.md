@@ -26,6 +26,22 @@
 - Each commit's tree alone; the full suite; `npm run build`; lint on the changed lines.
 - **The semantics audit** (`verify/fonts/semantics-audit-step1b.md`, against 1a): 1,457 programs unchanged, 50 the older parser rejects, 4 too large to finish (boolean-operation matrices that load font files by their file names), and **one change, the warning itself**: `website/blog/samples/post22/architecture.pathogen` loads `../../../../fonts/Inconsolata/Inconsolata-Regular.ttf` and styles its text `font-family: Inconsolata, monospace`, so the CLI's text never used the file. The drawing is otherwise the same. The sample is unchanged (question 1).
 
+## The code review
+
+No regression, no bug that blocks; "approve with warnings". Done in the commit after 1d:
+
+| # | Finding | Done |
+|---|---|---|
+| 1 | A rename's `font-family` edits reached every program, so one that loads a Google family of the same name by name (`@font "Raleway"` beside a renamed `fonts/Raleway.ttf`) would have its styles rewritten | Fixed: names change only in programs joined by imports to one whose `@font` line loads the renamed file, and not when one of them also loads that name by name. Tested both ways |
+| 2 | A style noted once per place kept only its first value, so a name it builds (`${f}`) was checked for one value | Fixed: noted per place and value. Tested |
+| 3 | `adjustParsedLocations` could move a node's number fields twice if a node were reached twice | Hardened: each node is moved once |
+| 4 | No test for a style inside an array or a call | Added, with the rename edits on them |
+| 5 | A path an `export const` holds was missed | Fixed and tested |
+| 6 | The font files were parsed for their names on a generic family too (`sans-serif`, `inherit`) | Fixed: generic families and CSS keywords skip it. The 1b commit message overstates how rarely fonts are parsed; the code comment now says when |
+| 7 | No test of `--strict=font-name` for a style in an imported file | Added: the warning carries the file, and the strict error is placed in it |
+| 8 | Completion: no test just after a closing quote, or for a commented `@font` line | Added. The language server now walks the project three times per listing (modules, data, fonts): fine at today's sizes, one walk later if needed |
+| nit | scope-analysis.ts still named `adjustLocs` | Updated |
+
 ## Found along the way
 
 - **The blog's samples that load font files by path** (post22, post27's three glyph samples, post30) run in the browser's mini-workspaces, which can't hold a font file. Today the playground skips such a line with a notice. Step 4 makes a missing workspace font an error; that's for a workspace, so step 4 must keep today's behaviour for the blog's and the docs' examples, or the samples must change. Added to step 4's checks.

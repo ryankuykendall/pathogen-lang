@@ -2608,7 +2608,8 @@ function idRefsAcrossFiles(
 
 /**
  * Note a style's font-family for the font-name check, once per place it's
- * written: a style in a loop or a fn runs many times, but warns once.
+ * written and value it has there: a style in a loop or a fn runs many times,
+ * but warns once, and a name it builds (`${family}`) is checked for each.
  */
 function noteFontFamily(
   fontNames: NonNullable<EvaluationState['fontNames']>,
@@ -2617,7 +2618,7 @@ function noteFontFamily(
   weight: string | undefined,
 ): void {
   const file = runningFileTag();
-  const key = `${file.file ?? ''}:${loc?.line}:${loc?.column}`;
+  const key = `${file.file ?? ''}:${loc?.line}:${loc?.column}:${value}`;
   if (fontNames.refs.has(key)) return;
   fontNames.refs.set(key, { value, weight: styleWeight(weight), line: loc?.line, column: loc?.column, ...file });
 }

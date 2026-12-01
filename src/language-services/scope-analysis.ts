@@ -733,8 +733,9 @@ function collectStyleBlockReferences(expr: StyleBlockLiteral, scope: Scope, col:
  * References inside a style-value template's `${...}` interpolations. These
  * are full Pathogen expressions — parse each with the standard expression
  * parser (locations adjusted to the document; NOTE: consume only line/column
- * from the adjusted locs — adjustLocs' `.offset` math is unreliable on
- * multi-line documents) and reuse walkExpr, keeping resolved + builtin refs.
+ * from the adjusted locs — an older note found the `.offset` math, now
+ * adjustParsedLocations in ast-builder.ts, unreliable on multi-line documents)
+ * and reuse walkExpr, keeping resolved + builtin refs.
  */
 function collectTemplateInterpRefs(templateText: string, templateDocFrom: number, scope: Scope, col: Collector): void {
   TEMPLATE_INTERP_RE.lastIndex = 0;

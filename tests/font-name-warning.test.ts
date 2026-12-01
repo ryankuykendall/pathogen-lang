@@ -16,7 +16,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { addFont, compile, createFontRegistry } from '../src';
+import { addFont, compile, createFontRegistry, createMemoryProjectHost, resolveModules } from '../src';
 
 import type { FontRegistry } from '../src/evaluator/types';
 
@@ -81,6 +81,31 @@ describe('font-name: a style names a font file by the font’s own name', () => 
   it('warns once for a style written once, however often it runs', () => {
     const source = `${FILE}\nfn titled() {\n  return #{ font-family: Raleway; };\n}\nlet a = titled();\nlet b = titled();\nlet c = titled();`;
     expect(warningsOf(source)).toEqual([{ code: 'font-name', message: MESSAGE, ...at(source, 'Raleway;') }]);
+  });
+
+  it('a name a style builds is checked for each value it has', () => {
+    const source = `${FILE}\nfn styled(f) {\n  return #{ font-family: \${f}; };\n}\nlet a = styled("Inter");\nlet b = styled("Raleway");`;
+    expect(warningsOf(source).map((w) => [w.message, w.line])).toEqual([[MESSAGE, 3]]);
+  });
+
+  it('a style in an imported file warns in that file, and --strict places the error there', async () => {
+    const files = {
+      'parts/style.pathogen': 'module;\nexport const title = #{ font-family: Raleway; };\n',
+    };
+    const main = `import { title } from "./parts/style.pathogen";\n${FILE}\nlet s = title;`;
+    const { graph, errors } = await resolveModules(main, {
+      host: createMemoryProjectHost(files, { label: 'Gear Works' }),
+      entry: '/main.pathogen',
+    });
+    expect(errors).toEqual([]);
+    const fonts = registry(['Raleway-Bold', 700]);
+    const warnings = compile(main, { fonts, modules: graph }).warnings.filter((w) => w.code === 'font-name');
+    expect(warnings).toEqual([
+      { code: 'font-name', message: MESSAGE, line: 2, column: 38, file: 'parts/style.pathogen' },
+    ]);
+    expect(() => compile(main, { fonts, modules: graph, strict: ['font-name'] })).toThrow(
+      /parts\/style\.pathogen.*\(strict: font-name\)/s,
+    );
   });
 
   it('with several such files, names the one whose weight is nearest the style’s', () => {

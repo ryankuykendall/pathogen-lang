@@ -82,6 +82,11 @@ describe('completion inside @font "…"', () => {
     ]);
   });
 
+  it('just after the closing quote is outside the path: no files', async () => {
+    expect((await completeAt('@font "./fonts/Raleway-Bold.ttf"| 700;')).filter((i) => i.kind === 'file')).toEqual([]);
+    expect((await completeAt('// @font "./|')).filter((i) => i.kind === 'file')).toEqual([]);
+  });
+
   it('a family name being typed is not a path: no files', async () => {
     expect((await completeAt('@font "Ral|";')).filter((i) => i.kind === 'file')).toEqual([]);
   });

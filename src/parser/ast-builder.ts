@@ -141,7 +141,9 @@ export function adjustParsedLocations(
   sourceOffset: number,
   seen: Set<object> = new Set(),
 ): void {
-  if (!node || typeof node !== 'object') return;
+  if (!node || typeof node !== 'object' || seen.has(node)) return;
+  // A node reached twice is moved once: its plain-number ends too.
+  seen.add(node);
   // AST nodes may share a single loc object (e.g. MethodCallExpression and its
   // object Identifier) — adjust each loc exactly once or lines drift.
   // The wrapped text is `let _ = ` + the expression, and the expression

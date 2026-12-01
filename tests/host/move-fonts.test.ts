@@ -112,12 +112,67 @@ describe('fontEditsForMoves', () => {
     expect(edits[0].edits.map((e) => [e.kind, e.text])).toEqual([['font-path', './a/Y.ttf']]);
   });
 
-  it('a style inside a fn’s return is found at its place in the file', () => {
+  it('a style inside a fn’s return, an array or a call is found at its place in the file', () => {
     const files = {
-      '/main.pathogen': 'fn titled() {\n  return #{ font-family: Raleway-Bold; };\n}\nlet a = titled();\n',
+      '/main.pathogen':
+        '@font "./fonts/Raleway-Bold.ttf" 700;\nfn titled() {\n  return #{ font-family: Raleway-Bold; };\n}\n' +
+        'let list = [#{ font-family: Raleway-Bold; }, 2];\nlog(#{ font-family: Raleway-Bold; });\n',
     };
     expect(after(files, fontEditsForMoves(files, RENAME, FONTS))['/main.pathogen']).toBe(
-      'fn titled() {\n  return #{ font-family: Raleway-Heavy; };\n}\nlet a = titled();\n',
+      '@font "./fonts/Raleway-Heavy.ttf" 700;\nfn titled() {\n  return #{ font-family: Raleway-Heavy; };\n}\n' +
+        'let list = [#{ font-family: Raleway-Heavy; }, 2];\nlog(#{ font-family: Raleway-Heavy; });\n',
+    );
+  });
+
+  it('names change only in programs that compile with the font file: joined by imports to one that loads it', () => {
+    const files = {
+      '/main.pathogen':
+        'import { titleStyle } from "./parts/style.pathogen";\nlet s = #{ font-family: Raleway-Bold; };\n',
+      '/parts/style.pathogen':
+        'module;\n@font "../fonts/Raleway-Bold.ttf" 700;\nexport const titleStyle = #{ font-family: Raleway-Bold; };\n',
+      '/other.pathogen': 'let s = #{ font-family: Raleway-Bold; };\n',
+    };
+    const edits = fontEditsForMoves(files, RENAME, FONTS);
+    expect(edits.map(({ file, edits: list }) => [file, list.map((e) => e.kind)])).toEqual([
+      ['/main.pathogen', ['font-family']],
+      ['/parts/style.pathogen', ['font-path', 'font-family']],
+    ]);
+  });
+
+  it('an unrelated program with a family of the same name, loaded by name, is left alone', () => {
+    const files = {
+      '/main.pathogen': '@font "./fonts/Raleway.ttf" 700;\nlet s = #{ font-family: Raleway; };\n',
+      '/google.pathogen': '@font "Raleway" 700;\nlet s = #{ font-family: Raleway; };\n',
+    };
+    const edits = fontEditsForMoves(
+      files,
+      [{ from: '/fonts/Raleway.ttf', to: '/fonts/Raleway-Bold.ttf' }],
+      ['/fonts/Raleway.ttf'],
+    );
+    expect(after(files, edits)).toEqual({
+      '/main.pathogen': '@font "./fonts/Raleway-Bold.ttf" 700;\nlet s = #{ font-family: Raleway-Bold; };\n',
+      '/google.pathogen': '@font "Raleway" 700;\nlet s = #{ font-family: Raleway; };\n',
+    });
+  });
+
+  it('a program that also loads the old name by name keeps its styles: they may mean that font', () => {
+    const files = {
+      '/main.pathogen': '@font "./fonts/Raleway.ttf" 700;\n@font "Raleway" 400;\nlet s = #{ font-family: Raleway; };\n',
+    };
+    const edits = fontEditsForMoves(
+      files,
+      [{ from: '/fonts/Raleway.ttf', to: '/fonts/Raleway-Bold.ttf' }],
+      ['/fonts/Raleway.ttf'],
+    );
+    expect(edits[0].edits.map((e) => e.kind)).toEqual(['font-path']);
+  });
+
+  it('updates the path an exported const holds', () => {
+    const files = {
+      '/parts/fonts.pathogen': 'module;\nexport const bold = "../fonts/Raleway-Bold.ttf";\n@font bold 700;\n',
+    };
+    expect(after(files, fontEditsForMoves(files, RENAME, FONTS))['/parts/fonts.pathogen']).toBe(
+      'module;\nexport const bold = "../fonts/Raleway-Heavy.ttf";\n@font bold 700;\n',
     );
   });
 

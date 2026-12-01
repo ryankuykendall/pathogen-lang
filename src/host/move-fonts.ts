@@ -19,6 +19,7 @@
  * tagged, so a message can say which kinds of line changed. Paths are project
  * paths (`/fonts/Raleway-Bold.ttf`).
  */
+import { planImports } from './load-modules';
 import { pathAfterMoves, relativePath } from './move-imports';
 import { classifyFontSource, projectPathStem, resolveProjectPath } from './paths';
 import { parseLezer } from '../parser';
@@ -63,20 +64,19 @@ export function fontEditsForMoves(
   moves: readonly PathMove[],
   fontPaths: readonly string[] = [],
 ): FileFontEdits[] {
-  const renamed = familyRenames(moves, fontPaths);
-  const entries = files instanceof Map ? [...files.entries()] : Object.entries(files);
+  const entries = (files instanceof Map ? [...files.entries()] : Object.entries(files)).filter(([file]) =>
+    file.endsWith('.pathogen'),
+  );
+  const programs = new Map<string, ParsedProgram>();
+  for (const [file, source] of entries) programs.set(file, readProgram(file, source));
+  const renamesOf = familyRenamesByFile(programs, moves, fontPaths);
   const out: FileFontEdits[] = [];
   for (const [file, source] of entries) {
-    if (!file.endsWith('.pathogen') || (!source.includes('@font') && renamed.size === 0)) continue;
+    const program = programs.get(file)!;
     const fileAfter = pathAfterMoves(file, moves);
-    const { tree, ast } = parseLezer(source);
     const edits: FontTextEdit[] = [];
-    for (const path of fontPathStrings(tree.topNode, source)) {
-      const written = source.slice(path.from + 1, path.to - 1);
-      if (classifyFontSource(written).kind !== 'file') continue;
-      const resolved = resolveProjectPath(written, file);
-      if (!resolved.ok) continue;
-      const target = pathAfterMoves(resolved.path, moves);
+    for (const { node: path, written, resolved } of program.fontFiles) {
+      const target = pathAfterMoves(resolved, moves);
       // Still reaching the same file from where this file will be: keep its spelling.
       const reached = resolveProjectPath(written, fileAfter);
       if (reached.ok && reached.path === target) continue;
@@ -90,9 +90,95 @@ export function fontEditsForMoves(
         ...at(source, path.from + 1),
       });
     }
-    if (renamed.size > 0) edits.push(...familyEdits(ast, source, renamed));
+    const renamed = renamesOf.get(file);
+    if (renamed) edits.push(...familyEdits(program.ast, source, renamed));
     edits.sort((a, b) => a.from - b.from);
     if (edits.length > 0) out.push({ file, edits });
+  }
+  return out;
+}
+
+/** What a program says about fonts and the files it imports. */
+interface ParsedProgram {
+  ast: unknown;
+  /** Its `@font` file paths (the strings that hold them), each resolved to a project path. */
+  fontFiles: { node: SyntaxNode; written: string; resolved: string }[];
+  /** The families its `@font` lines load by name, lower-cased. */
+  byName: Set<string>;
+  /** The project paths it imports. */
+  imports: string[];
+}
+
+function readProgram(file: string, source: string): ParsedProgram {
+  const { tree, ast } = parseLezer(source);
+  const fontFiles: ParsedProgram['fontFiles'] = [];
+  const byName = new Set<string>();
+  for (const node of fontPathStrings(tree.topNode, source)) {
+    const written = source.slice(node.from + 1, node.to - 1);
+    const kind = classifyFontSource(written);
+    if (kind.kind === 'family') byName.add(kind.family.toLowerCase());
+    if (kind.kind !== 'file') continue;
+    const resolved = resolveProjectPath(written, file);
+    if (resolved.ok) fontFiles.push({ node, written, resolved: resolved.path });
+  }
+  const imports: string[] = [];
+  for (const planned of planImports(source)) {
+    const resolved = resolveProjectPath(planned.written, file);
+    if (resolved.ok) imports.push(resolved.path);
+  }
+  return { ast, fontFiles, byName, imports };
+}
+
+/**
+ * For each program, the families a move renames that it may use: a font
+ * file's name changes for the programs that compile with that file, which
+ * are those joined by imports to one whose `@font` line loads it. Not when
+ * one of them also loads that family by name, or another font file has the
+ * same name: a style that says it may mean that font.
+ */
+function familyRenamesByFile(
+  programs: ReadonlyMap<string, ParsedProgram>,
+  moves: readonly PathMove[],
+  fontPaths: readonly string[],
+): Map<string, Map<string, string>> {
+  const out = new Map<string, Map<string, string>>();
+  // Imports join programs both ways: a module's fonts reach the programs that import it, and theirs reach it.
+  const joined = new Map<string, Set<string>>();
+  const join = (a: string, b: string): void => {
+    if (!joined.has(a)) joined.set(a, new Set());
+    joined.get(a)!.add(b);
+  };
+  for (const [file, program] of programs) {
+    for (const target of program.imports) {
+      if (!programs.has(target)) continue;
+      join(file, target);
+      join(target, file);
+    }
+  }
+  for (const move of moves) {
+    if (fileKind(move.from) !== 'font') continue;
+    const before = projectPathStem(move.from);
+    const after = projectPathStem(move.to);
+    const key = before.toLowerCase();
+    if (before === after) continue;
+    if (fontPaths.some((path) => path !== move.from && projectPathStem(path).toLowerCase() === key)) continue;
+    const reached = new Set<string>();
+    const queue = [...programs].filter(([, p]) => p.fontFiles.some((f) => f.resolved === move.from)).map(([f]) => f);
+    for (const file of queue) reached.add(file);
+    // An array's iterator also reaches the files pushed while it runs.
+    for (const file of queue) {
+      for (const next of joined.get(file) ?? []) {
+        if (!reached.has(next)) {
+          reached.add(next);
+          queue.push(next);
+        }
+      }
+    }
+    if ([...reached].some((file) => programs.get(file)!.byName.has(key))) continue;
+    for (const file of reached) {
+      if (!out.has(file)) out.set(file, new Map());
+      out.get(file)!.set(key, after);
+    }
   }
   return out;
 }
@@ -119,33 +205,15 @@ export function applyFontEdits(source: string, edits: readonly FontTextEdit[]): 
 }
 
 /**
- * Old family name (lower-cased) → new, for each font file a move renames.
- * A folder's move, or one that keeps the name, renames no family. A name
- * that another font file, staying or moving elsewhere, also has is left out.
- */
-function familyRenames(moves: readonly PathMove[], fontPaths: readonly string[]): Map<string, string> {
-  const renamed = new Map<string, string>();
-  for (const move of moves) {
-    if (fileKind(move.from) !== 'font') continue;
-    const before = projectPathStem(move.from);
-    const after = projectPathStem(move.to);
-    if (before === after) continue;
-    const shared = fontPaths.some(
-      (path) => path !== move.from && projectPathStem(path).toLowerCase() === before.toLowerCase(),
-    );
-    if (!shared) renamed.set(before.toLowerCase(), after);
-  }
-  return renamed;
-}
-
-/**
  * The strings that hold an `@font` line's source: the line's own string, or
  * the string of the top-level `const`/`let` it names. Each once.
  */
 function fontPathStrings(top: SyntaxNode, source: string): SyntaxNode[] {
   const declared = new Map<string, SyntaxNode>();
-  for (let node = top.firstChild; node; node = node.nextSibling) {
-    if (node.name !== 'LetDeclaration') continue;
+  for (let child = top.firstChild; child; child = child.nextSibling) {
+    // `export const bold = "…";` holds its declaration one level down.
+    const node = child.name === 'ExportDeclaration' ? child.getChild('LetDeclaration') : child;
+    if (node?.name !== 'LetDeclaration') continue;
     const name = node.getChild('VariableName');
     // The expression after `=`: only a string alone holds a path to move.
     let value = name?.nextSibling ?? null;
