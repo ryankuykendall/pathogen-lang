@@ -2366,11 +2366,20 @@ function evaluateStyleBlockLiteral(expr: StyleBlockLiteral, scope: Scope): Style
     try {
       const parseResult = expressionParser.parse(prop.value);
       if (parseResult.status && parseResult.value) {
-        // Bare color literal (#hex) — trusted (parser shape is restrictive).
+        // Bare color literal (#hex, `oklch(0.7 0.15 240)`) — trusted (parser
+        // shape is restrictive). Unless it holds a name a variable fills in
+        // (`oklch(0.5 0.1 alpha)`): that went into the SVG as written, which
+        // no browser reads (note 112). Filled in, it's checked below like any
+        // value; evaluating the literal with its name fails, and the catch
+        // keeps the filled-in text.
         if (parseResult.value.type === 'ColorLiteral') {
-          resolvedValue = parseResult.value.raw;
-          storeStyleProperty(properties, prop.name, resolvedValue);
-          continue;
+          const withNames = tryResolveCSSFunctionArgs(parseResult.value.raw, scope, emittedVars);
+          if (withNames === null) {
+            resolvedValue = parseResult.value.raw;
+            storeStyleProperty(properties, prop.name, resolvedValue);
+            continue;
+          }
+          resolvedValue = withNames;
         }
         // For the dash-pattern properties ONLY, a bare percent literal
         // (50%, -50%) keeps its authored text: dash() resolves % against

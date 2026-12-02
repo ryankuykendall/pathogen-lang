@@ -1,4 +1,4 @@
-import { matchFunctionNotation, splitTopLevel } from '../css-value-utils';
+import { matchFunctionNotation, splitTopLevel, splitTopLevelCommas } from '../css-value-utils';
 import { isImportedValueError } from '../module-messages';
 import { isLexicalScopeMiss } from './lexical-scope';
 
@@ -66,15 +66,20 @@ export function tryResolveCSSFunctionArgs(
     return anyResolved ? out.join(' ') : null;
   }
 
+  // Arguments are split on top-level spaces, then each piece on its top-level
+  // commas, so a name before a comma resolves too: `color-mix(in oklch, v,
+  // red)` used to keep `v,` whole, which never parsed, and the bare name went
+  // into the SVG (note 112). The commas and the spaces stay where they were.
   const tokens = splitTopLevel(match.args);
 
   let anyResolved = false;
-  const resolved = tokens.map((token) => {
+  const resolvePart = (part: string): string => {
+    if (part.trim() === '') return part;
     try {
-      if (CSS_NUMERIC_LITERAL_RE.test(token.trim())) return token;
+      if (CSS_NUMERIC_LITERAL_RE.test(part.trim())) return part;
 
-      const expr = hooks.parseExpression(token);
-      if (!expr) return token;
+      const expr = hooks.parseExpression(part);
+      if (!expr) return part;
 
       // Preserve raw hex color literals
       if (expr.type === 'ColorLiteral') {
@@ -92,16 +97,17 @@ export function tryResolveCSSFunctionArgs(
       }
 
       // Don't substitute other types — they're CSS values
-      return token;
+      return part;
     } catch (e) {
       // A name a named fn's caller has (phase 0a step 3) used to resolve
       // here; keeping the raw token would change the output silently. A
       // change to an imported file's value, or the use of its layer, has its
       // own message.
       if (isLexicalScopeMiss(e) || isImportedValueError(e)) throw e;
-      return token;
+      return part;
     }
-  });
+  };
+  const resolved = tokens.map((token) => splitTopLevelCommas(token).map(resolvePart).join(','));
 
   if (!anyResolved) return null;
   return `${match.name}(${resolved.join(' ')})`;

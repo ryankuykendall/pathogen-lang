@@ -1637,6 +1637,54 @@ describe('Multi-Layer Support', () => {
         );
       });
 
+      describe('a variable anywhere in a CSS function’s arguments (note 112)', () => {
+        const PRELUDE = "let v = CSSVar('--c', #000);\nlet c = Color(#ff0000);\nlet alpha = 0.4;\n";
+        const fillOf = (value: string): string => {
+          const result = compile(
+            `${PRELUDE}define PathLayer('p') #{ fill: ${value}; }\nlayer('p').apply { M 0 0 L 10 10 }`,
+          );
+          return result.layers.find((l) => l.name === 'p')!.styles.fill;
+        };
+
+        it('resolves before a comma too, with or without spaces, and keeps the commas where they were', () => {
+          const rows: [string, string][] = [
+            ['color-mix(in oklch, v, red)', 'color-mix(in oklch, var(--c, #000000), red)'],
+            ['color-mix(in oklch, c, white)', 'color-mix(in oklch, #ff0000, white)'],
+            ['color-mix(in oklch,v,red)', 'color-mix(in oklch,var(--c, #000000),red)'],
+            ['color-mix(in oklch, red 30%, c)', 'color-mix(in oklch, red 30%, #ff0000)'],
+          ];
+          expect(rows.map(([value]) => [value, fillOf(value)])).toEqual(rows);
+        });
+
+        it('resolves inside a color written as a literal, which went into the SVG with its name', () => {
+          expect(fillOf('oklch(0.5 0.1 alpha)')).toBe('oklch(0.5 0.1 0.4)');
+          expect(fillOf('rgba(255, alpha, 0, 1)')).toBe('rgba(255, 0.4, 0, 1)');
+        });
+
+        it('leaves every value without a name as it was written', () => {
+          const values = [
+            'oklch(0.7 0.15 240)',
+            'rgb(255 0 0 / 50%)',
+            'rgba(20, 21, 31, 0.4)',
+            '#ff0000',
+            'color-mix(in oklch, red, blue)',
+          ];
+          expect(values.map(fillOf)).toEqual(values);
+        });
+
+        it('still refuses a hand-typed var() beside the compiler’s own', () => {
+          expect(() => fillOf('color-mix(in oklch, v, var(--host))')).toThrow('contains a raw var()');
+        });
+
+        it('a quoted name with a comma split by spaces is refused as before, not a stack overflow', () => {
+          expect(() =>
+            compile(
+              "define TextLayer('t') #{ font-family: 'Raleway, Bold', serif; }\nlayer('t').apply { text(1, 2)`Hi` }",
+            ),
+          ).toThrow('contains a disallowed token');
+        });
+      });
+
       it('keeps the bare-identifier CSSVar path working (compiler-emitted var passes)', () => {
         // The emitted var() is allow-listed by exact string, so the legitimate
         // substitution path must still succeed after the smuggling fix.

@@ -31,6 +31,36 @@ export function splitTopLevel(value: string): string[] {
   return out;
 }
 
+/**
+ * Split a CSS value on its top-level commas: those outside parentheses and
+ * quotes. `in oklch, var(--c, #000), red` → `['in oklch', ' var(--c, #000)',
+ * ' red']`. Parts keep their own spaces, so joining them with `,` gives the
+ * value back; a trailing comma gives a last empty part.
+ */
+export function splitTopLevelCommas(value: string): string[] {
+  const out: string[] = [];
+  let depth = 0;
+  let quote = '';
+  let start = 0;
+  for (let i = 0; i < value.length; i++) {
+    const c = value[i];
+    if (quote) {
+      if (c === quote) quote = '';
+    } else if (c === '"' || c === "'") {
+      quote = c;
+    } else if (c === '(') {
+      depth++;
+    } else if (c === ')') {
+      depth = Math.max(0, depth - 1);
+    } else if (c === ',' && depth === 0) {
+      out.push(value.slice(start, i));
+      start = i + 1;
+    }
+  }
+  out.push(value.slice(start));
+  return out;
+}
+
 // A leading function name: CSS idents plus a possible leading `-` and the
 // method names used in `Color.oklch(...)`-style tokens. Name validation (e.g.
 // an allow-list) is the caller's responsibility.

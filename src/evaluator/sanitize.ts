@@ -25,7 +25,7 @@
  * with line/column context.
  */
 
-import { matchFunctionNotation, splitTopLevel } from '../css-value-utils';
+import { matchFunctionNotation, splitTopLevel, splitTopLevelCommas } from '../css-value-utils';
 import { familyNameInStyle, familyQuotesReason, needsFamilyQuotes } from '../font-family-names';
 
 // ── Identifier grammar ────────────────────────────────────────────────────
@@ -720,10 +720,19 @@ function isAllowedToken(
   }
 
   // Comma-separated list (e.g. font-family fallbacks). Parts are still direct
-  // values of the property, so the top-level flag carries through.
+  // values of the property, so the top-level flag carries through. Split on
+  // top-level commas only, so a `var(--c, #000)` the compiler put before a
+  // comma (`color-mix(in oklch, var(--c, #000), red)`) stays whole (note 112).
   if (trimmed.includes(',')) {
-    const parts = trimmed.split(',').map((p) => p.trim()).filter((p) => p.length > 0);
-    return parts.every((p) => isAllowedToken(p, propertyName, options, topLevel));
+    const parts = splitTopLevelCommas(trimmed)
+      .map((p) => p.trim())
+      .filter((p) => p.length > 0);
+    // Only when the commas split it: a quote left open (`'Raleway,` from a
+    // space-split `'Raleway, Bold'`) hides them, and the same token again
+    // would recurse forever.
+    if (parts.length !== 1 || parts[0] !== trimmed) {
+      return parts.every((p) => isAllowedToken(p, propertyName, options, topLevel));
+    }
   }
 
   // Slash-separated list (e.g. `1px/1.5` line-height shorthand) — same rule.
