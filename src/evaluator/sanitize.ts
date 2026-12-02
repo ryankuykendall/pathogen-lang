@@ -572,13 +572,22 @@ function rejectForbiddenTokens(value: string, propertyName: string, options: Val
   // an array, so an attacker-controlled var() alongside a legitimate
   // substitution cannot ride the flag.
   if (/\bvar\s*\(/i.test(value)) {
-    if (!options.allowVar) {
-      throw new Error(
-        `Style value for "${propertyName}" contains a raw var(): use the Pathogen CSSVar() constructor instead.`,
-      );
+    const rawVar = new Error(
+      `Style value for "${propertyName}" contains a raw var(): use the Pathogen CSSVar() constructor instead.`,
+    );
+    if (!options.allowVar) throw rawVar;
+    // With the compiler's own var() strings listed, no other var() may be
+    // anywhere in the value. The token check in isAllowedToken holds each
+    // var() token to that list too, but a value taken whole as one quoted
+    // string (font-family, content) never reaches it: `'a'
+    // drop-shadow(2px 2px 4px v) var(--host) 'b'` let a hand-typed var()
+    // ride beside the emitted one (font files, step 6d, note 111).
+    if (Array.isArray(options.allowVar)) {
+      let rest = value;
+      for (const emitted of options.allowVar) rest = rest.split(emitted).join('');
+      if (/\bvar\s*\(/i.test(rest)) throw rawVar;
     }
-    // Accepted shapes are constrained per-token in isAllowedToken; the
-    // emitted strings come from validated CSSVarValue objects (varNames
+    // The emitted strings come from validated CSSVarValue objects (varNames
     // checked by validateCSSIdent at CSSVar() construction, fallbacks by
     // validateCSSValue). We don't re-parse var() content here — that's the
     // "roll-our-own CSS parser" trap the module header warns against.

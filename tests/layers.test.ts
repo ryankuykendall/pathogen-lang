@@ -1598,6 +1598,31 @@ describe('Multi-Layer Support', () => {
         ).toThrow(/var\(\)|disallowed/);
       });
 
+      it('rejects a hand-typed var() beside a legit CSSVar in a value taken whole as one quoted string (font files, step 6d)', () => {
+        // font-family and content take a value that starts and ends with a
+        // quote whole, so the per-token check never sees the var() inside it.
+        for (const property of ['font-family', 'content']) {
+          expect(() =>
+            compile(`
+              let v = CSSVar('--c', #000);
+              define TextLayer('t') #{ ${property}: 'a' drop-shadow(2px 2px 4px v) var(--host) 'b'; }
+              layer('t').apply { text(10, 40)\`Hi\` }
+            `),
+          ).toThrow(
+            `Style value for "${property}" contains a raw var(): use the Pathogen CSSVar() constructor instead.`,
+          );
+        }
+        // The compiler's own var() in the same shape still passes.
+        const result = compile(`
+          let v = CSSVar('--c', #000);
+          define TextLayer('t') #{ font-family: 'a' drop-shadow(2px 2px 4px v) 'b'; }
+          layer('t').apply { text(10, 40)\`Hi\` }
+        `);
+        expect(result.layers.find((l) => l.name === 't')!.styles['font-family']).toBe(
+          "'a' drop-shadow(2px 2px 4px var(--c, #000000)) 'b'",
+        );
+      });
+
       it('keeps the bare-identifier CSSVar path working (compiler-emitted var passes)', () => {
         // The emitted var() is allow-listed by exact string, so the legitimate
         // substitution path must still succeed after the smuggling fix.
