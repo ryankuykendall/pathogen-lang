@@ -1676,7 +1676,31 @@ describe('Multi-Layer Support', () => {
         });
 
         it('checks a color filled in like any value: what isn’t allowed is still refused', () => {
-          expect(() => fillOf('rgb(alpha 0 0 ; x)')).toThrow(/disallowed|Style value/);
+          expect(() => fillOf('rgb(alpha 0 0 <x)')).toThrow('contains forbidden angle bracket');
+        });
+
+        it('checks a color literal with nothing to fill in too: escapes, comments and the rest are refused, as anywhere', () => {
+          const refused: [string, string][] = [
+            ['rgb(0 0 0 \\75\\72\\6c)', 'CSS escape sequence'],
+            ['rgb(0 0 0 /* x */)', 'CSS comment'],
+            ['rgb(0 0 0 <x)', 'angle bracket'],
+            ['rgb(@import x)', '@import'],
+            // eslint-disable-next-line no-script-url -- the value under test, never run
+            ['rgb(javascript:x)', 'javascript:'],
+            ['rgb(0 0 0 ; stroke: red)', 'disallowed token'],
+          ];
+          for (const [value, why] of refused) expect(() => fillOf(value), value).toThrow(why);
+          // Colors as people write them are stored as written, never converted.
+          const kept = [
+            'oklch(0.5 0.1 120 / 50%)',
+            'rgb(255 0 0)',
+            'hsl(120deg 50% 50%)',
+            'oklch(70% 0.1 120)',
+            'rgb(none 0 0)',
+            'rgba(0,0,0,.5)',
+            '#ff0000',
+          ];
+          expect(kept.map(fillOf)).toEqual(kept);
         });
 
         it('keeps functions with commas and no spaces, quoted lists, and nested colors as they were', () => {

@@ -54,4 +54,31 @@ No safety issue: a color literal's body can't hold `)`, so no nested function fi
 
 The stored programs again: 0 changed, compared with the first version of the fix.
 
+## A color literal with nothing to fill in (the advisor's probe)
+
+A function color literal with no name to fill in was still stored as written, trusted, and never checked. Its grammar keeps out only `)`, so forms that need no parentheses got through (tmp/fonts/probe-colorliteral-trusted.ts). Each reached the SVG as written:
+- `fill: rgb(0 0 0 \75\72\6c);`, an escape;
+- `rgb(0 0 0 /* x */)`, a comment;
+- `rgb(@import x)`;
+- `rgb(javascript:x)`;
+- `rgb(0 0 0 ; stroke: red)`;
+- `rgb(0 0 0 <x)`, as `&lt;x`.
+
+docs/security.md's contract says none of these reach a style value. This is older than this phase, and probably harmless: the value is one attribute, and an invalid color. It's the same kind as 6d.
+
+**Fixed:**
+- A function color literal is now checked like any value, and still stored exactly as written, never converted. A hex literal keeps its short path: its grammar holds only hex digits.
+- The resolver's later pass skips a color literal, so a relative color's channels and `none` stay as they are.
+
+**Checked:**
+- **Tests** (tests/layers.test.ts):
+  - each of the six forms refused;
+  - colors as people write them kept: `oklch(0.5 0.1 120 / 50%)`, `rgb(255 0 0)`, `hsl(120deg 50% 50%)`, `oklch(70% 0.1 120)`, `rgb(none 0 0)`, `rgba(0,0,0,.5)` and `#ff0000`;
+  - the filled-in test now uses `<x`, which reaches the checker (the old `; x` stopped at the style splitter).
+- **Stored programs:** 0 changed (audit-112.ts).
+- `validate:samples`: no errors.
+- **The full suite:** 10,679.
+
+For step 8's CHANGELOG, under Fixed.
+
 **Found, not fixed (older than this):** `font-family: Arial, "Times New Roman", serif;` (CSS's own form, a quoted name with spaces in a list) is refused. The space split isn't quote-aware, so `"Times` arrives alone. The same was true before note 112. The form the docs use, one Pathogen string (`font-family: "Times New Roman, serif";`), works.

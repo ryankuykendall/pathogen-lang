@@ -2366,28 +2366,34 @@ function evaluateStyleBlockLiteral(expr: StyleBlockLiteral, scope: Scope): Style
     // The value when it's a Pathogen string (in quotes, a variable's, a
     // template's): a font file's name in it may need CSS quotes (below).
     let stringValue: string | null = null;
+    // A function color literal's text, checked as any value but never
+    // converted or resolved again (below).
+    let colorText: string | null = null;
     try {
       const parseResult = expressionParser.parse(prop.value);
       if (parseResult.status && parseResult.value) {
-        // Bare color literal (#hex, `oklch(0.7 0.15 240)`) — trusted (parser
-        // shape is restrictive). Unless it holds a name a variable fills in
-        // (`oklch(0.5 0.1 alpha)`): that went into the SVG as written, which
-        // no browser reads (note 112). Filled in, it isn't evaluated as a
-        // color; it's checked below like any value. A relative color
+        // A color literal. A hex one (#ff0000) is stored as written: its
+        // grammar holds only hex digits. A function one (`oklch(0.7 0.15
+        // 240)`) is checked below like any value and stored as written,
+        // never converted: its parentheses can hold any text but `)`, and
+        // escapes, comments or `@import` in one used to reach the SVG
+        // unchecked (note 112, the advisor's probe). A name a variable fills
+        // in (`oklch(0.5 0.1 alpha)`) is filled in first: it went into the
+        // SVG as written, which no browser reads. A relative color
         // (`oklch(from red l c h)`) names its channels with words a program
         // may use for variables, and `none` is a color keyword: those stay.
-        let filledColor: string | null = null;
         if (parseResult.value.type === 'ColorLiteral') {
           const raw = parseResult.value.raw;
-          const relative = /^\s*[a-z]+\(\s*from\b/i.test(raw);
-          filledColor = relative ? null : tryResolveCSSFunctionArgs(raw, scope, emittedVars, COLOR_KEYWORDS);
-          if (filledColor === null) {
+          if (raw.startsWith('#')) {
             resolvedValue = raw;
             storeStyleProperty(properties, prop.name, resolvedValue);
             continue;
           }
-          resolvedValue = filledColor;
-          fromSource = false;
+          const relative = /^\s*[a-z]+\(\s*from\b/i.test(raw);
+          const filled = relative ? null : tryResolveCSSFunctionArgs(raw, scope, emittedVars, COLOR_KEYWORDS);
+          if (filled !== null) fromSource = false;
+          colorText = filled ?? raw;
+          resolvedValue = colorText;
         }
         // For the dash-pattern properties ONLY, a bare percent literal
         // (50%, -50%) keeps its authored text: dash() resolves % against
@@ -2411,7 +2417,7 @@ function evaluateStyleBlockLiteral(expr: StyleBlockLiteral, scope: Scope): Style
           // CSS strings working, so the throw has to happen outside the try.
           angleUnitError = describeMissingAngleUnit('style.rotate', 'rotate:', parseResult.value);
         }
-        if (filledColor === null) {
+        if (colorText === null) {
           const evaluated = evaluateExpression(parseResult.value, scope);
           fromSource = parseResult.value.type === 'StringLiteral';
           if (typeof evaluated === 'number') {
@@ -2529,7 +2535,9 @@ function evaluateStyleBlockLiteral(expr: StyleBlockLiteral, scope: Scope): Style
     // drop-shadow, numeric variables in brightness). Also runs on spliced
     // values and whole-value template results so remaining idents substitute
     // identically in every interpolation form.
-    if (resolvedValue === prop.value || didSplice || wasWholeValueTemplate) {
+    // Not a color literal's text: its names were filled in above, or kept
+    // (a relative color's channels, `none`) on purpose.
+    if (colorText === null && (resolvedValue === prop.value || didSplice || wasWholeValueTemplate)) {
       let cssResolved: string | null;
       try {
         cssResolved = tryResolveCSSFunctionArgs(resolvedValue, scope, emittedVars);
