@@ -30,6 +30,31 @@ The entry goes into CHANGELOG.md only with your approval.
   - a font picker opened before the families arrived stayed empty of them. Confirmed in production: 61d7d21a's `_loadFonts` didn't refill an open list.
 - The suite: 10,693 tests at a034370e.
 
+## Your answers, 2026-12-02
+
+"Let's just accept the thumbnails as they are currently rendered. I approve your message changes as well as your pushing. Let's make the optional change you describe in #6 as well."
+
+1. **The capture gate:** accepted as it is, (a) without the trim (note 109's answer; (b) on the backlog).
+2. **The message changes, approved:**
+   - the upload message, now the `@font` check's words;
+   - note 114's two docs edits, as content-reviewed.
+3. **The push:** approved, option 1, two pushes, API first.
+4. **#6, done:** the snapshots page's Export decodes a WOFF2 font in the font worker.
+
+**Read as approved with the push:** the CHANGELOG entry, after its content review. You approved the push without asking to read it first. The entry goes in with the review's fixes, and the report links it, so it can be amended after.
+
+**Built:**
+- `src/host/font-details.ts`: an upload, or the font view, refused because the font reader can't read a table now gives `FONT_TABLES_UNREADABLE`. That's the `@font` check's words, as in `Bad.ttf can't be used: one of its font tables can't be read. The file may be damaged, or use a table version Pathogen doesn't read.` Before, it gave the reader's own: `Bad.ttf is damaged: this.font._push is not a function`.
+- `workspace-snapshots-view.ts`: Export passes `fontWorker.decodeWoff2`, as the editor's compiles do (note 109's gate). The page's decoder is no longer imported there.
+
+**Checked:**
+- **Tests:**
+  - the details read for a zeroed maxp and a zeroed GDEF;
+  - an upload's sentence for both.
+- **On the dev stack** (`verify/fonts/step8/verify-8-last-changes.ts`, 6 of 6):
+  - the upload's toast lists `Bad.ttf can't be used: …` beside the font it added;
+  - a snapshot with a WOFF2 font: its Export sets the text in the file's font, and the snapshots page never loads `/vendor/woff2-decompress.js`. It loads only the worker's `woff2-decompress.iife.js`, so the check can see a page decode when there is one.
+
 ## The push
 
 Note 104 says "API first", as 3a's and 3b's pushes were (notes 84 and 100).

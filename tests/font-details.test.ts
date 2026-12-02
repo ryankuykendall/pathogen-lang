@@ -64,6 +64,15 @@ describe('fontFileDetails', () => {
     });
   });
 
+  it('a font whose tables the reader refuses gives the @font check’s words, not the reader’s (note 114)', async () => {
+    for (const tag of ['maxp', 'GDEF']) {
+      expect(await fontFileDetails(withTableZeroed(RALEWAY_BOLD, tag)), tag).toEqual({
+        ok: false,
+        problem: FONT_TABLES_UNREADABLE,
+      });
+    }
+  });
+
   it('a monospace font: its own details', async () => {
     const answer = await fontFileDetails(INCONSOLATA);
     expect(answer.ok && [answer.details.family, answer.details.style, answer.details.weight]).toEqual([

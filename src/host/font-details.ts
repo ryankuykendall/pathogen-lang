@@ -5,6 +5,7 @@
  * Runs in the compile worker, so a 20 MB font is never parsed on the page.
  */
 import { checkFontFile } from './font-file-check';
+import { FONT_TABLES_UNREADABLE } from './font-tables';
 import {
   addFontData,
   createFontRegistry,
@@ -60,8 +61,11 @@ export async function fontFileDetails(bytes: Uint8Array, decodeWoff2?: DecodeWof
   try {
     identity = getFontIdentity(data, 16);
     codePoints = getFontCoverage(registry, 'font', 400)?.codePoints ?? [];
-  } catch (err) {
-    return { ok: false, problem: `is damaged: ${err instanceof Error ? err.message : String(err)}` };
+  } catch {
+    // The `@font` check's words (font-tables.ts), not the reader's own: some
+    // are its script errors, which read as ours (`this.font._push is not a
+    // function`). Approved for uploads with note 114's answers.
+    return { ok: false, problem: FONT_TABLES_UNREADABLE };
   }
   const counts = new Map<string, number>();
   for (const cp of codePoints) {

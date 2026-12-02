@@ -11,7 +11,7 @@ import { join } from 'node:path';
 
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { minimalSfnt } from './host/font-bytes.js';
+import { minimalSfnt, withTableZeroed } from './host/font-bytes.js';
 
 import type { ImportPlan, ImportRefusal, ProjectPick } from '../playground/services/project-import.js';
 import type { FontFileRead, PickedFile } from '../playground/services/uploads.js';
@@ -102,6 +102,20 @@ describe('the messages the docs give', () => {
       sentence: true,
     });
     expect(line).toBe('Raleway-Bold.ttf is damaged or incomplete: its tables run past the end of the file.');
+  });
+
+  it('a font whose tables the reader refuses: the @font check’s words, never the reader’s (note 114)', async () => {
+    for (const tag of ['maxp', 'GDEF']) {
+      const read = await uploads.readFontFile(withTableZeroed(RALEWAY_TTF, tag), look);
+      const line = uploads.leftOutLine({
+        name: 'Bad.ttf',
+        reason: (read as { problem: string }).problem,
+        sentence: true,
+      });
+      expect(line, tag).toBe(
+        "Bad.ttf can't be used: one of its font tables can't be read. The file may be damaged, or use a table version Pathogen doesn't read.",
+      );
+    }
   });
 });
 

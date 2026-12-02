@@ -1,0 +1,47 @@
+{
+  "ranAt": "2026-12-02T23:05:16.670Z",
+  "results": [
+    {
+      "check": "upload: a font the reader refuses is left out in the @font check's words, never the reader's",
+      "ok": true,
+      "detail": {
+        "title": "Added Inconsolata-Regular.ttf to fonts/.",
+        "items": [
+          "Bad.ttf can't be used: one of its font tables can't be read. The file may be damaged, or use a table version Pathogen doesn't read."
+        ]
+      }
+    },
+    {
+      "check": "upload: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "check": "snapshot: saved, with the WOFF2 font",
+      "ok": true
+    },
+    {
+      "check": "snapshot Export: the text is set in the snapshot's own WOFF2 font",
+      "ok": true,
+      "detail": [
+        "Raleway-Thin:100"
+      ]
+    },
+    {
+      "check": "snapshot Export: the page never loaded its own WOFF2 decoder (the font worker decoded it)",
+      "ok": true,
+      "detail": {
+        "pageDecoder": [],
+        "vendor": [
+          "http://localhost:3000/vendor/hdr-color-input.js",
+          "http://localhost:3000/vendor/woff2-decompress.iife.js"
+        ]
+      }
+    },
+    {
+      "check": "snapshot page: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ]
+}

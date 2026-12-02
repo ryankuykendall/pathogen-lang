@@ -112,3 +112,8 @@ Typing and the first load pass with a 20 MB font. A raster copy doesn't: the PNG
 - **(c)** Draw a large face's text as outlines in the copies (over, say, 2 MB), with the PDF export's outliner. No new dependency, and the gate passes, but the outliner lays the text out itself, as in the PDF, so its spacing can differ slightly from the preview's.
 
 *Recommended: (a)* now, with (b) on the backlog for when workspaces with CJK-size fonts are common. Until you answer, the build follows (a) without its 100 ms cut, and verify-4f.ts reports the gate as open.
+
+**Your answer, 2026-12-02** (after note 114's write-up): "Let's just accept the thumbnails as they are currently rendered." So it's (a) without the 100 ms cut: the build as it is.
+- **The gate:** no long task while typing. A raster copy with a 20 MB font takes about 0.3–0.4 s on the page; it was 0.44 s for the thumbnail at the run of 2026-12-02.
+- **verify-4f** keeps reporting its two capture checks, so a change in that cost still shows.
+- **(b)** is on the backlog ("A picture of a drawing with a 20 MB font").

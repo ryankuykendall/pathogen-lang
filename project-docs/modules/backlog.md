@@ -278,6 +278,12 @@ Existing issues outside the modules work, found while mapping phase 2 (`38-phase
 - **Needs:** a performance trace of the typing gate to name the task. Then cut the copies it shows: build the text once a keystroke, or not at all for a data file, whose text the store and the compile could read from the editor when they need it.
 - **From:** the user's question on 2026-11-30 ("Does CodeMirror allow us to virtualize the rendering of large files…?", note 98, "Large files in the editor"), then "let's add these to the backlog".
 
+### A picture of a drawing with a 20 MB font
+- **What:** only if workspaces with very large fonts (a Chinese, Japanese or Korean font) become common: cut each raster copy's font down to the characters its text uses, with HarfBuzz's subsetter, in the font worker.
+- **Today:** the PNG export, the thumbnail, a snapshot's card and the crop dialog's previews draw the SVG as an image, which sees only fonts inside it, so each copy carries the whole font. With a 19.5 MiB font, a copy takes about 0.3–0.4 s on the page; at 4f's run of 2026-12-02 the thumbnail took 0.44 s, with tasks up to 0.26 s. The crop dialog repeats it on each change. Typing and the preview are unaffected; a normal font costs a few ms. verify-4f's two capture checks record it.
+- **Needs:** a WebAssembly vendor file (`hb-subset-wasm`, about 775 KB unpacked on npm; the download not measured), a font worker request, a size above which copies are cut, tests, and a pixel comparison of copies against the preview. About a day.
+- **From:** note 109, Q2. Your answer, 2026-12-02: "Let's just accept the thumbnails as they are currently rendered." Option (b), kept here.
+
 ## Storage
 
 After the first release. Both come from note 50 and were moved here on 2026-11-21 (note 65).

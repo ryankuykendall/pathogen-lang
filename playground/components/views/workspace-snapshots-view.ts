@@ -34,7 +34,6 @@ import { snapshotViewerFiles } from '../../utils/snapshot-viewer-files.js';
 import type { SnapshotFilesEngine, SnapshotViewerFiles } from '../../utils/snapshot-viewer-files.js';
 import { fetchTextFonts } from '../../utils/text-fonts.js';
 import { fontWorker } from '../../services/compiler-worker.js';
-import { decodeWoff2 } from '../../services/font-loader.js';
 import type { FontBinaryEntry } from '../../services/font-loader.js';
 import { fontFileBytes } from '../../services/font-files.js';
 import { loadStoredFontFiles } from '../../services/workspace-font-load.js';
@@ -477,7 +476,8 @@ export class WorkspaceSnapshotsView extends HTMLElement {
     const fromFiles = await loadStoredFontFiles(
       files.stored,
       async (sha256) => fontFileBytes(snap.id, sha256, snapshotApi.fileBytes),
-      decodeWoff2,
+      // In the font worker, as the editor's compiles do, never on the page (note 109's gate).
+      async (bytes) => fontWorker.decodeWoff2(bytes),
       async (bytes) => fontWorker.checkFontTables(bytes),
     ).catch((): FontBinaryEntry[] => []);
     const fromGoogle = await Promise.race([
