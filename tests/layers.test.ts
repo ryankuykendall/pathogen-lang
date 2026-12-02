@@ -1612,14 +1612,28 @@ describe('Multi-Layer Support', () => {
             `Style value for "${property}" contains a raw var(): use the Pathogen CSSVar() constructor instead.`,
           );
         }
-        // The compiler's own var() in the same shape still passes.
+        // In any letter case.
+        expect(() =>
+          compile(`
+            let v = CSSVar('--c', #000);
+            define TextLayer('t') #{ font-family: 'a' drop-shadow(2px 2px 4px v) VAR(--host) 'b'; }
+            layer('t').apply { text(10, 40)\`Hi\` }
+          `),
+        ).toThrow('contains a raw var()');
+        // The compiler's own var() in the same shape still passes, and so do two of them.
         const result = compile(`
           let v = CSSVar('--c', #000);
+          let w = CSSVar('--d', #fff);
           define TextLayer('t') #{ font-family: 'a' drop-shadow(2px 2px 4px v) 'b'; }
+          define TextLayer('u') #{ font-family: 'a' drop-shadow(2px 2px 4px v) drop-shadow(1px 1px 2px w) 'b'; }
           layer('t').apply { text(10, 40)\`Hi\` }
+          layer('u').apply { text(10, 40)\`Hi\` }
         `);
         expect(result.layers.find((l) => l.name === 't')!.styles['font-family']).toBe(
           "'a' drop-shadow(2px 2px 4px var(--c, #000000)) 'b'",
+        );
+        expect(result.layers.find((l) => l.name === 'u')!.styles['font-family']).toBe(
+          "'a' drop-shadow(2px 2px 4px var(--c, #000000)) drop-shadow(1px 1px 2px var(--d, #ffffff)) 'b'",
         );
       });
 

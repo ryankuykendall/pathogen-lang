@@ -149,4 +149,18 @@ Screenshot: `vscode-webview-dotted.png`.
 4. A bare `font-family: Inter.var;` gets the fix: `Write font-family: 'Inter.var';`.
 5. The program in `'Inter.var'` has no problems.
 
-**Not run:** the hand check of an installed `.vsix` in VS Code, which stays with the release (backlog.md "Release"), as for 3b. To try it now: `npm run build:vscode:install`, then open a folder with a font file named `Inter.var.ttf` and a program that loads it.
+**Not run (6e):** the hand check of an installed `.vsix` in VS Code, which stays with the release (backlog.md "Release"), as for 3b. To try it now: `npm run build:vscode:install`, then open a folder with a font file named `Inter.var.ttf` and a program that loads it.
+
+## Code review (step 6)
+
+A code-reviewer agent over 810d658e^..a178132a: no critical findings. Two warnings, worth fixing before the push:
+
+| # | Finding | Done |
+|---|---|---|
+| 1 | `--png` read the families from `font-family` attributes and `style` only, so a family a class rule sets was missed. The page's names had their spaces collapsed, but the fonts' names didn't | **Fixed:** each text element's computed style (`getComputedStyle(el).fontFamily` on `text`, `tspan`, `textPath`), which also counts inherited families. One `familyKey` rule on both sides. The compiler's SVG sets families as attributes today, so this is for safety. The `--png` tests still pass |
+| 2 | The table-check memo let out the oldest answer, not the least recently used. With more than 64 fonts, an editor could read a busy 20 MB font's tables again and again | **Fixed:** a hit moves the answer to the back. Test: a font used again stays known past 64 others. With the old rule it would have been read again |
+| 3 | 6d's removal of the compiler's own `var()` strings joined the text either side of each | **Taken:** a space replaces each, so removing one can never join text into a `var(`. Tests added: `VAR(` in capitals refused, and two compiler `var()`s in one value passing |
+| 4 | The language server stats every font at once | Fine as is: a stat opens no file, and Node runs them a few at a time |
+| 5 | The graph key holds sizes, so a font replaced at the same size keeps its key | Fine as is: only the completion detail reads the size |
+
+The full suite passes, 10,670.

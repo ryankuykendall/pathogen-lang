@@ -334,7 +334,8 @@ async function loadFile(
 /**
  * A font file's tables are read once per id: an editor loads again whenever
  * an `@font` line changes, and a 20 MB font takes the reader about 0.2 s.
- * The answers kept are bounded, oldest out first.
+ * The answers kept are bounded, the least recently used out first, so a
+ * project with more fonts than that never reads its busiest one again.
  */
 const TABLE_ANSWERS_KEPT = 64;
 const tableAnswers = new Map<string, string | null>();
@@ -345,7 +346,12 @@ async function tablesProblem(
   check: NonNullable<FontHost['checkFontTables']>,
 ): Promise<string | null> {
   const known = tableAnswers.get(id);
-  if (known !== undefined) return known;
+  if (known !== undefined) {
+    // Used again: to the back of the line.
+    tableAnswers.delete(id);
+    tableAnswers.set(id, known);
+    return known;
+  }
   const problem = await check(bytes);
   if (tableAnswers.size >= TABLE_ANSWERS_KEPT) tableAnswers.delete(tableAnswers.keys().next().value!);
   tableAnswers.set(id, problem);

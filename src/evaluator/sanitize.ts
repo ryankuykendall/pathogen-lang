@@ -584,7 +584,8 @@ function rejectForbiddenTokens(value: string, propertyName: string, options: Val
     // ride beside the emitted one (font files, step 6d, note 111).
     if (Array.isArray(options.allowVar)) {
       let rest = value;
-      for (const emitted of options.allowVar) rest = rest.split(emitted).join('');
+      // A space, not '', so taking one out can never join the text on either side.
+      for (const emitted of options.allowVar) rest = rest.split(emitted).join(' ');
       if (/\bvar\s*\(/i.test(rest)) throw rawVar;
     }
     // The emitted strings come from validated CSSVarValue objects (varNames

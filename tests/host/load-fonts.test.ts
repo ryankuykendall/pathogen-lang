@@ -216,6 +216,29 @@ describe('resolveFonts — file paths', () => {
     expect(asked).toEqual([bad.length, ttf.length]);
   });
 
+  it('a font used again stays known past 64 others: the answers kept are the most recently used', async () => {
+    const files: Record<string, Uint8Array> = {};
+    for (let i = 0; i <= 64; i++) files[`/fonts/lru-${i}.ttf`] = ttf;
+    const asked: string[] = [];
+    const host = {
+      ...fakeHost({ files }),
+      checkFontTables: async (bytes: Uint8Array) => {
+        asked.push(String(bytes.length));
+        return null;
+      },
+    };
+    const load = async (i: number) => resolveFonts(`@font "./fonts/lru-${i}.ttf";`, { host, entry: ENTRY });
+    await load(0);
+    // 64 other fonts, the first used again after each: with oldest-out, the 64th would push it out.
+    for (let i = 1; i <= 64; i++) {
+      await load(i);
+      await load(0);
+    }
+    expect(asked).toHaveLength(65);
+    await load(0);
+    expect(asked).toHaveLength(65);
+  });
+
   it('the Node host reads the tables: both damaged fonts found at 5g, and a sound one', async () => {
     const host = createNodeFontHost({ root: '/', programDir: '/', offlineReason: 'test', cacheDir: null });
     const answers = await Promise.all(

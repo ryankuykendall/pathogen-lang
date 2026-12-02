@@ -1010,10 +1010,17 @@ function outputLogs(logs: LogEntry[], options: CliOptions): void {
 }
 
 /**
- * In the page: every family the SVG's elements name, lower-cased and without
- * quotes, read through the DOM (attributes come back unescaped) the way
- * splitFamilies (playground/utils/text-fonts.ts) splits a list: a quoted name
- * may hold a comma.
+ * A family name as the page and the fonts are matched: lower-cased, its
+ * spaces collapsed. The same rule on both sides (NAMED_FAMILIES below).
+ */
+const familyKey = (name: string): string => name.trim().replace(/\s+/g, ' ').toLowerCase();
+
+/**
+ * In the page: every family the SVG's text asks for, as familyKey writes it.
+ * Read from each text element's computed style, so a family it inherits, sets
+ * in a `style` attribute or gets from a class rule counts as one written on
+ * it, and split the way splitFamilies (playground/utils/text-fonts.ts) splits
+ * a list: a quoted name may hold a comma.
  */
 const NAMED_FAMILIES = `(() => {
   const names = new Set();
@@ -1029,11 +1036,8 @@ const NAMED_FAMILIES = `(() => {
     }
     push();
   };
-  for (const el of document.querySelectorAll('svg, svg *')) {
-    const attr = el.getAttribute('font-family');
-    if (attr) split(attr);
-    const style = el.style && el.style.getPropertyValue('font-family');
-    if (style) split(style);
+  for (const el of document.querySelectorAll('svg text, svg tspan, svg textPath')) {
+    split(getComputedStyle(el).fontFamily);
   }
   return [...names];
 })()`;
@@ -1083,7 +1087,7 @@ async function renderPng(
     });
     if (fonts.length > 0) {
       const named = new Set(await page.evaluate<string[]>(NAMED_FAMILIES));
-      const faces = fonts.filter((font) => named.has(font.family.toLowerCase()));
+      const faces = fonts.filter((font) => named.has(familyKey(font.family)));
       if (faces.length > 0) {
         await page.addStyleTag({ content: fontFaceCss(faces) });
         await page.evaluate(
