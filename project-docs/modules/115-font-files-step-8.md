@@ -55,6 +55,19 @@ The entry goes into CHANGELOG.md only with your approval.
   - the upload's toast lists `Bad.ttf can't be used: …` beside the font it added;
   - a snapshot with a WOFF2 font: its Export sets the text in the file's font, and the snapshots page never loads `/vendor/woff2-decompress.js`. It loads only the worker's `woff2-decompress.iife.js`, so the check can see a page decode when there is one.
 
+**The CHANGELOG, in:**
+- **The two placeholders** are filled with your answers:
+  - an upload's unreadable font, in the `@font` check's words;
+  - the pictures with a 20 MB font, accepted as they are.
+- **The content review** (`reviews/changelog-fonts-review.md`): five findings, four of them must-fixes, all taken:
+  - the lead cut to the model's length, without the claim that the PNGs "matched";
+  - the font view's real size and apostrophe;
+  - three internal words replaced;
+  - the `@font` picker's two live bugs moved to Fixed.
+
+  Every message it quotes was checked against the code.
+- **CHANGELOG.md:** the entry, dated 2026-12-02, sits above 3b's. The suite stands at 10,695 tests.
+
 ## The push
 
 Note 104 says "API first", as 3a's and 3b's pushes were (notes 84 and 100).

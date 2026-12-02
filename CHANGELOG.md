@@ -5,6 +5,263 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-12-02 (font files in a workspace)
+
+A playground workspace holds font files: `.ttf`, `.otf`, `.woff` and `.woff2`, up to 20 MB each. A program or a module loads one with `@font "./fonts/Raleway-Bold.ttf" 700;`, as the CLI and VS Code already load one from a project folder, through the same loader, with the same checks and messages. A style names the font by the file's name, `font-family: Raleway-Bold`, and a new `font-name` warning catches a style that names the font's own name (`Raleway`) instead. The text is set in the font in the preview, in PNG and PDF exports, in thumbnails and in cards; an SVG still names the font without carrying it. Font files travel with every copy of a workspace except a public page's: there, they stay with their owner. One project with two font files and a module with its own `@font` line drew the same paths in the CLI, the built VS Code extension's preview and the playground, and its warning and errors read the same in each (step 7's check, below). The playground and the API are live on pathogen.studio. The CLI, VS Code and library parts aren't released yet: until they are, they reach only people who build from this repository, and the published docs describe five things an installed CLI or extension doesn't have: completion inside `@font "…"`, the `font-name` warning, `--png`'s fonts, the message for a font with an unreadable table, and quoted font-file names. **New built-in names: none.** The new warning code is `font-name`.
+
+### Added
+
+#### Core
+
+- **The `font-name` warning** (docs/path-blocks.md "Naming a font file by the font's own name"). After `@font "./fonts/Raleway-Bold.ttf" 700;`, a style that says `font-family: Raleway` doesn't use the file. It can show Raleway from Google Fonts instead, so the preview looks right while the file goes unused. Now it's a warning at the style's line, in every tool:
+
+  ```text
+  font-family: Raleway names the font inside ./fonts/Raleway-Bold.ttf, which styles call Raleway-Bold. Write font-family: Raleway-Bold to use the file.
+  ```
+
+  - **No warning when the name is meant:** an `@font` line also loads that family by name (`@font "Raleway";`), or the file's name comes first and `Raleway` is a fallback (`font-family: Raleway-Bold, Raleway`).
+  - **Once per place:** a style warns once for each place it's written, however often it runs, and in the file it's written in.
+  - **`--strict=font-name` makes it an error.**
+  - **A known limit:** the warning knows a font by the names the font gives itself. Raleway-ExtraLight.ttf, cut by Google from the variable font, calls itself "Raleway Thin", so `font-family: Raleway` with that file doesn't warn.
+- **A font file named with a dot or a leading digit is named in quotes** (docs/workspace-files.md "Font files"):
+  - `Inter.var.woff2` is `font-family: 'Inter.var'`, and `3D-Font.ttf` is `font-family: '3D-Font'`. CSS reads such a name only in quotes, so the compiler puts them back in the SVG: `font-family="'3D-Font'"`.
+  - Only a name that starts with a letter or digit and holds nothing but letters, digits, `.`, `-` and `_` gets them.
+  - `PathBlock.fromGlyph` and `Font.info` find the file by the quoted name.
+  - Written bare, such a name is an error that says how to write it (Changed, below).
+- **For library callers:**
+  - `checkFontFile` and `FONT_COLLECTION_PROBLEM` (a font file's checks, its messages; `fontFileKind` moved beside them, same name); `fontFileDetails`; `answerFontRequest`;
+  - `fontEditsForMoves`, `applyFontEdits` and `fontRefsIn` (the `@font` paths and `font-family` names a rename or a move changes); `familyNameInStyle` and `needsFamilyQuotes`; `formatBytes`; `relativeImportPath`; `styleDeclarationsIn`; `workspaceFileEntryForBytes`, `WORKSPACE_FONT_EXTENSIONS` and `WORKSPACE_FONT_FILE_HINT`;
+  - the types `DecodeWoff2`, `FontFileCheck`, `FontDetailsAnswer`, `FontFileDetails`, `FontRequest`, `FontResponse`, `FileFontEdits`, `FontRef`, `FontTextEdit` and `StyleDeclarationSpan`;
+  - `FontHost.missingFileHint` and `FontHost.checkFontTables`; `resolveFontsInFiles`'s `families: false` (font files only); `FontBuffer.id`, with `buffer` optional, and `missingFontIds` (the worker keeps fonts by id); `LanguageServiceOptions.projectFileSizes`;
+  - `pathogen-lang/node`: `listProjectFontFiles`.
+
+#### CLI
+
+- **`--png` sets text in the fonts the program loads** (docs/cli.md "Output as PNG"), font files and family names alike, as the playground's PNG export does.
+  - Before, headless Chrome set a text layer's text in whatever font it found installed under that name, so a project's own font file came out in Times.
+  - `--render-gpu`'s PNG takes the same path.
+  - The SVG from `--output-svg-file` still only names its fonts.
+
+#### Language services (VS Code and the playground)
+
+- **Completion inside `@font "…"`** lists the project's font files, each with its size: `./fonts/Raleway-Bold.ttf`, `font file · 139 KB`.
+  - The path is written from the file being edited, as an import's is.
+  - It offers paths only, once what's typed is empty or starts with `./`, `../` or `/`. `@font "Ral` is a family name, completed as before.
+  - In the playground, the list opens on its own after `"`, `'` or `/` inside the quotes.
+- **Underlines:**
+  - the `font-name` warning at the style, with its fix;
+  - a bare `font-family: Inter.var;`, with `Write font-family: 'Inter.var';`.
+
+#### VS Code
+
+- **The language server reads each font file's size** when it lists the project, for completion's detail. The preview sets `'Inter.var'` text in its file, and its glyphs draw exactly as the CLI's.
+
+#### Playground
+
+- **Font files in a workspace** (docs/workspace-files.md "Font files"), with the "Aa" icon in the tree and the tabs. A font's tab keeps its extension.
+  - **Loaded by the CLI's own loader:** `@font "./fonts/Raleway-Bold.ttf" 700;` in a program or a module reads the workspace's file, with the CLI's checks, its rule for two files loading one family, and its messages. A missing file adds where to add it:
+
+    ```text
+    @font file "./fonts/Raleway-Bold.ttf" was not found (looked for fonts/Raleway-Bold.ttf). Add the font file with Upload files…, or drag it onto the tree.
+    ```
+
+  - **A font whose tables the font reader can't read stops at its `@font` line, in the CLI's words.** The font worker checks it, not the page. Only a font written straight to the API can be such a font: every way in through the page reads a font whole first.
+  - **A font file is read the first time a program uses it,** by its hash, then the browser keeps it. Opening a workspace doesn't wait for its fonts.
+  - **Deleting a font file** leaves an error at each `@font` line that loaded it.
+- **Adding a font file:**
+  - **Ways in:** Upload files… (its picker now offers font files), Upload folder…, a drop on the tree, or a project folder or `.zip` made into a workspace. That page lists each font file after the data files.
+  - **Each font is read in a worker and checked as the CLI checks a font it loads,** so a file the CLI would refuse is left out, and the message says why:
+
+    ```text
+    Raleway-Heavy.ttf is damaged or incomplete: its tables run past the end of the file.
+    Menlo.ttc is a font collection (.ttc), which isn't supported. Use a single .ttf or .otf file.
+    notes.ttf is not a font file: expected TrueType (.ttf), OpenType (.otf), WOFF or WOFF2 data.
+    NotoSansSC-Regular.otf: 23.4 MB, more than the 20 MB a font file can be in a workspace.
+    ```
+
+  - **A font that passes those checks but whose tables the font reader can't read is left out too,** in the words `@font` uses for it: `Bad.ttf can't be used: one of its font tables can't be read. The file may be damaged, or use a table version Pathogen doesn't read.`
+  - **A 19.5 MiB font uploads in about 0.45 s,** without stalling the page.
+- **Opening a font file shows the font view,** read-only, where the editor would be:
+  - its kind and size: `TrueType font · 139 KB · can’t be edited`;
+  - a line of sample text set in the font;
+  - **Load it**, the `@font` line with the weight the file gives itself, and **Use it in a style**, `font-family: Raleway-Bold; font-weight: 700;`, each with a copy button;
+  - the file-name rule;
+  - the font's own details, read in a worker: Family, Style (`Bold, weight 700`), Characters (`936: Latin, Cyrillic, Greek`), Version and License.
+
+  The **Load it** line is written from the workspace's top (`./fonts/…`). A 19.5 MiB font's view opens in about 0.4 s, without a stall.
+- **The font pickers,** opened by the **Aa** beside an `@font` line or a text layer, list the workspace's font files first, under "In this workspace", then "By family name".
+  - **Beside `@font`,** a file shows as `./fonts/Raleway-Bold.ttf · weight 700`. Choosing it writes its path from the file the line is in, and the weight the font gives itself.
+  - **Beside a text layer,** choosing a file writes `font-family` and `font-weight` to match. When no line loads the file, it also adds `@font "./fonts/Inconsolata-Regular.ttf" 400;` after the imports, in the same change, so one Undo takes both back. Until then, its row says `· adds its @font line`.
+  - **No request to Google Fonts carries a workspace path or a font file's name.**
+- **Renaming or moving a font file updates the `@font` lines that name it.**
+  - **A rename also updates the `font-family` names that say the old name,** where a style writes it out (`font-family: Raleway-Bold;`), adding quotes when the new name needs them. A name built another way (`${family}`) is yours to change.
+  - **Moving a program or a module updates its own `@font` paths,** as it does its imports.
+  - **Rename… and Move to… say what will change** (`Updates the @font lines and font-family names in 2 files`), and so does the message after: `Renamed fonts/Raleway-Bold.ttf to Raleway-Heavy.ttf, and updated the @font lines and font-family names in main.pathogen and parts/badge.pathogen.`
+  - **Its Undo puts them back.** It refuses, and says why, when a line has been retyped since: `main.pathogen no longer loads "./fonts/Raleway-Heavy.ttf" where it did, so its @font lines were left as they are.`
+  - **A project made into a workspace does the same** when a font file's name is changed to fit the name rules, so the project still draws.
+- **The text is set in the font everywhere but an SVG:**
+  - the preview;
+  - PNG export;
+  - PDF export, which outlines the text from the font file itself, every character included;
+  - the workspace's thumbnail, a snapshot's card, and the cards on Explore and your Workspaces page, including the ones the review screen's Regenerate preview and Set thumbnail make;
+  - Export on the snapshots page, from the snapshot's own font file.
+
+  An SVG (SVG export, Copy SVG, a snapshot's SVG, the public page's drawing) names the font without carrying it, as it does a Google family (docs/workspace-files.md "An SVG doesn't carry the font").
+- **Everything that carries a workspace carries its font files:**
+  - Download workspace, whose `.zip` holds each font byte for byte and compiles in the CLI, and a `.zip` imported back;
+  - Copy Workspace;
+  - a snapshot, and Start new workspace from it;
+  - the review screen, where a font doesn't hold Approve off.
+
+  Copy Debug Info lists each font by name and size: `- fonts/Raleway-Bold.ttf: font file, 139 KB`.
+- **On a public page, font files stay with their owner.**
+  - **View source** lists each one by name and size, with the note `Font files stay with the workspace’s owner: many fonts’ licenses allow using them, but not handing them out. …`.
+  - **Open as new workspace** leaves them out, with a message: `Font files stay with their owner, so this one wasn’t copied:` (or `these weren’t copied:`), then the files. The copy's programs stop at their `@font` line until you add your own copy at the same path.
+  - **The API enforces this** (below).
+- **Open in Playground brings a blog sample's font file along.**
+  - **The samples:** four draw glyphs from Baumans, post27's 07, 08 and 09 (the-swelling-line) and post30's (unified-export). Each now loads `./fonts/Baumans-Regular.ttf`, with a copy of the font beside it and its license. Open in Playground → Create makes a workspace holding the font, and the sample draws.
+  - **Before,** all four stopped at `PathBlock.fromGlyph` in the playground.
+  - **A font the blog can't serve** gives a message: `Baumans-Regular.ttf couldn’t be fetched, so it wasn’t added (HTTP 404). Programs that load it stop at their @font line.`
+
+#### API
+
+- **Workspaces hold font files** (`.ttf`, `.otf`, `.woff` and `.woff2`): 20 MB each, within the workspace's 50 MB and 20 files.
+  - **Stored by itself:** `PUT /workspace/:id/font` takes the font's bytes, read under the 20 MB cap. It checks them with the loader's checks (a `.woff2` file by its header, since the server has no decoder), hashes them as sent and keeps the font's type (`font/ttf`, `font/otf`, `font/woff`, `font/woff2`). A save then names the font by its hash.
+  - **Refusals:** `A font file can be at most 20 MB.` (413) and `The file is not a font file: …` (400).
+- **A save checks font paths.** A font path sent as text is refused, and so is one whose stored file isn't a font. A `.pathogen` or data path that names a font gets `"data/a.json" names a font file, which only a .ttf, .otf, .woff or .woff2 path can hold.`
+- **A font is never sent as text.** Every load, copy, snapshot view and approval source names it by its hash.
+- **Visitors never get a font's bytes.** A public workspace's `source.json` lists a font with its size only. The public file route answers a font's hash with `File not found` (404), as it answers any hash the approval doesn't name, so it doesn't confirm which fonts a workspace holds.
+- **A copy reads a file over 5 MB by itself,** so copying a workspace of 20 MB fonts stays within a Worker's memory.
+- **An admin route counts the stored bytes that nothing names,** workspace by workspace, and `scripts/count-unnamed-files.ts` sums it (`--confirm` for production). The sweep that would delete those bytes stays on the backlog.
+
+#### Documentation
+
+- **docs/workspace-files.md** gains "Font files": adding one, the checks, the file-name rule and its quotes, what an SVG carries, the font view, completion, the pickers, renames, the 20 MB limit and public pages. Its tree, Uploading files, Renaming, Copy Debug Info, Snapshots, Downloading, A workspace from a project and Limits sections gain lines for font files.
+- **docs/path-blocks.md** `@font`: a file path reads a workspace's font file in the playground, and completion lists font files in every editor. New: "Naming a font file by the font's own name" (the `font-name` warning), and quotes for a dotted name.
+- **docs/projects.md, security.md, exporting.md, publishing.md, fonts.md, debug.md and cli.md:**
+  - projects.md: a workspace holds font files, and the `@font` errors gain "A table in the font can't be read";
+  - security.md: the playground reads only the workspace's own files, and "Quoted strings" says what the check takes;
+  - exporting.md and publishing.md: a font file in exports and on the public page;
+  - fonts.md: a workspace's font file is read whole;
+  - debug.md: `font-name` among the warning codes;
+  - cli.md, "Output as PNG": text in the fonts the program loads.
+
+#### Development
+
+- **New tests:**
+  - the engine: `host/font-file-check`, `font-name-warning`, `font-path-completion`, `host/move-fonts`, `font-family-file-names`, `font-details`, `compile-request-held-fonts` and `format-bytes-parity`;
+  - the playground: `playground-text-fonts`, `playground-workspace-fonts`, `playground-font-uploads`, `playground-workspace-font-compile`, `playground-font-delivery`, `playground-font-worker`, `playground-font-file-view`, `playground-font-open`, `playground-font-pickers`, `playground-style-block-edits`, `playground-font-import-card` and `playground-sample-fonts`;
+  - the blog: `blog-sample-fonts`;
+  - the API: `api/workspace-font-files` and `api/unnamed-files`;
+  - and additions to 31 existing test files and two helpers (`api/memory-r2`, `host/font-bytes`).
+- **Checks on the dev stack,** each in `project-docs/modules/verify/fonts/` with its results:
+  - **`step0/verify-step0.ts`:** each raster output before and after the fix, as pictures;
+  - **`step3f/verify-3f.ts` (33/33):** a TrueType and a WOFF2 font through everything that carries a workspace, each copy compared by hash, and the `.zip` compiled by the CLI;
+  - **`step4f/verify-4f.ts` (27/29):** a workspace font in every output and every approval path. Baumans is stored as `fonts/Roboto.ttf`, so a fallback to Google's Roboto would show. The two failures are the slow pictures of a drawing with a 20 MB font, accepted as they are (Gates, below);
+  - **step 5's checks:**
+    - `step5a/verify-5a-worker.ts` (4/4);
+    - `step5c/verify-5c.ts` (13/13), `step5e/verify-5e.ts` (17/17) and `step5g/verify-5g.ts` (35/35, with font uploads turned on), in both themes, beside the mockups on gallery pages;
+    - `step5h/verify-5h.ts` (19/19): the four blog samples through Open in Playground;
+    - the review's checks in `step5-review/`: the font view (6/6), the text layer picker (2/2) and quoted file names (6/6);
+  - **`step6/verify-6-vscode.mjs` (11/11):** the built `.vsix`'s font session, its webview page under its CSP, and its language server over stdio;
+  - **`step7/verify-7-surfaces.ts` (24/24):**
+    - the surfaces: one project through the built CLI, the built extension's preview host, webview page and language server (not a running VS Code), and the dev playground, then Download workspace and the CLI;
+    - the same paths within 1e-9, and the same words for the `font-name` warning and a missing file's error;
+    - a damaged font at its line in the CLI and the playground;
+    - the PNGs: the playground's text band differs from the CLI's on 0.7% of its ink, where the CLI's SVG with no fonts differs on 71%;
+  - **`step8/verify-8-last-changes.ts` (6/6):** an upload's unreadable font in the `@font` check's words, and a snapshot's WOFF2 font decoded in the font worker for Export.
+- **Gates** (a 19.5 MiB test font):
+  - **typing** in a program that loads it, TrueType or WOFF2: no long task at all, in a burst or at one key every 350 ms;
+  - **opening its font view:** 0.42 s, no long task. **Uploading it:** 0.45 s, no long task;
+  - **the first load:** no long task beyond the app's own boot (about 100 ms with no font at all). The first drawing comes 0.8 to 1.1 s after opening, and about 0.1 s later since the playground checks a font's tables (note 114);
+  - **the API:** a font of exactly 20 MB is stored, and one byte more is refused before it's checked. The Worker's bundle grew 11.2 KB (194,121 to 205,284 bytes), without the Google Fonts catalog;
+  - **PNG export and thumbnails with their fonts embedded:** 17 ms and 8 ms, against 17 ms and 7 ms before;
+  - **a picture of a drawing with a 20 MB font, accepted as it is:** the thumbnail's capture, PNG export, a snapshot's card and the crop dialog's previews each take about 0.3–0.4 s on the page per copy (the thumbnail 0.44 s, its tasks up to 0.26 s). An `<img>` sees only fonts inside the SVG, so the whole font goes in. A normal font costs a few ms, and typing is unaffected. Cutting each copy's font down to the characters it uses (HarfBuzz's subsetter) is on the backlog.
+- **`deploy-api.yml`** also redeploys the API when `src/host/font-file-check.ts` or `src/font-family-names.ts` change, since the API bundles both.
+- **The WOFF2 decoder's IIFE build,** `/vendor/woff2-decompress.iife.js` (build-vendor.ts), for the font worker. `scripts/backfill-approval-svgs.ts` reads a workspace's fonts through its harness, its token kept on the Node side.
+- **Tested:**
+  - the full suite (10,695 tests);
+  - each commit's tree on its own;
+  - the semantics audit at step 1: 1,458 programs, 0 changed after its review. The first run's one change was the new warning on post22's sample, fixed in ee7582ef;
+  - the 232 stored programs of a read-only production export (2026-11-30), compiled before and after note 112's two fixes and note 114's: 0 changed. None holds a `var()` in a `font-family` or `content` value, and none has a `font-family` string that now gains quotes;
+  - `validate:samples`: no errors;
+  - a code review of each step, and of notes 112 and 114.
+- **Not run:** the hand check of an installed `.vsix` in VS Code, which stays with the release, as for 3b.
+- **Notes:**
+  - notes 101 to 115 hold the order of file types after 3b (no raster images), the design round, the docs and mockups (v1 and v2) and their answers, the build plan, each step's record, the CSS-function and color-literal fixes, step 7, the two fixes after it, and step 8;
+  - note 100 records 3b's pushes;
+  - the content reviews are in `reviews/` (`fonts-docs-review.md`, `110-q2-docs-review.md`, `111-step6-docs-review.md` and `114-docs-review.md`);
+  - `backlog.md` gains "Fonts in SVG outputs", "Hover on a font's path", "Publishing a workspace with a restricted font", and the untraced pauses of about 60 ms while typing in a large data file.
+
+### Changed
+
+#### Core
+
+- **A bare `font-family` name with a dot or a leading digit** used to be refused with `contains a disallowed token`. Now the message says how to write it:
+  - `Style value for "font-family": Inter.var has a dot in it, so it goes in quotes. Write font-family: 'Inter.var';`
+  - in a list: `… 3D-Font starts with a digit, so it goes in quotes. Write font-family: '3D-Font', sans-serif;`
+
+  A plain number (`font-family: 12.5`) passes as before.
+- **A `font-family` string that reads as a number** (`"1942"`, `"12.5"`, `"12px"`) now goes into the SVG in quotes, `font-family="'1942'"`, as a font file named `1942.ttf` needs. It went in bare before. None of the 232 stored programs has one.
+
+#### Playground
+
+- **`@font` with a file path loads the workspace's font file.**
+  - **Before,** it was skipped with a warning that suggested a Google Fonts family, and the text showed in another font.
+  - **Now,** a missing file is an error at its line, as in the CLI.
+  - **Stored programs:** none of the 232 on pathogen.studio had an `@font` file path (counted 2026-11-30).
+- **A program outside a workspace** (a `?state=` link) still can't load a font file. Its message has new words: `@font "./fonts/Raleway-Bold.ttf": a program outside a workspace can't load font files, so this font was skipped. Use the Google Fonts family instead: @font "Raleway" 700;`
+- **The upload and import refusal for another kind of file** lists font files: `profile.txt: a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .csv and .tsv) and font files (.ttf, .otf, .woff and .woff2).`
+- **Each font goes to the compile worker once,** a Google family's included, not with every compile. The preview adds each font's face once, instead of writing them all again on every compile.
+
+#### API
+
+- **The file routes answer with a file's stored type** (`font/ttf`…), instead of always `text/plain`, and a copy keeps each file's type.
+
+### Fixed
+
+#### Core
+
+- **A variable inside a CSS function's arguments went into the SVG as its bare name** when it came before a comma, or sat inside a color written as a literal, and nothing complained. docs/syntax.md promises variables work anywhere inside a CSS function value:
+  - `fill: color-mix(in oklch, v, red);`, `v` a CSSVar, gave `color-mix(in oklch, v, red)`. Now: `color-mix(in oklch, var(--c, #000000), red)`;
+  - `fill: color-mix(in oklch, c, white);`, `c` a Color, now gives `color-mix(in oklch, #ff0000, white)`;
+  - `fill: oklch(0.5 0.1 alpha);` gave `oklch(0.5 0.1 alpha)`. Now: `oklch(0.5 0.1 0.4)`. So does `rgba(255, alpha, 0, 1)`.
+
+  A relative color's channels (`oklch(from red l c h)`) and `none` stay as written, even in a program with variables named `c` or `l`. None of the 232 stored programs changes.
+- **Security: a color written as a literal skipped the style checker.**
+  - **What got through:** `fill: rgb(0 0 0 \75\72\6c);` (an escape), `rgb(0 0 0 /* x */)` (a comment), `rgb(@import x)`, `rgb(javascript:x)`, `rgb(0 0 0 ; stroke: red)` and `rgb(0 0 0 <x)` reached the SVG as written, against docs/security.md's contract.
+  - **The effect:** each was one attribute and an invalid color, and no harm was found.
+  - **Now:** a function color literal is checked like any style value, and still kept exactly as written. Colors as people write them (`oklch(0.5 0.1 120 / 50%)`, `rgb(none 0 0)`, `rgba(0,0,0,.5)`) are unchanged.
+- **Security: a hand-typed `var()` could ride a quoted style value.**
+  - **What got through:** `font-family: 'a' drop-shadow(2px 2px 4px v) var(--host) 'b';` (or `content:`) compiled with the hand-typed `var(--host)` in the SVG, beside the compiler's own `var()` for `v`. docs/security.md says such a `var()` is refused.
+  - **The effect:** Chrome drops such a font-family value whole, so none was found.
+  - **Now:** it's refused: `Style value for "font-family" contains a raw var(): use the Pathogen CSSVar() constructor instead.`
+- **A quoted name with spaces in a `font-family` list was refused:** `font-family: Arial, "Times New Roman", serif;`, and `'Noto Sans JP', Raleway, sans-serif`. The style checker split the value on spaces, so `"Times` came alone. Now the list is kept as CSS writes it, and reaches the SVG with its quotes escaped: `font-family="Arial, &quot;Times New Roman&quot;, serif"`. The one-string form (`font-family: "Times New Roman, serif";`) worked before and still does.
+- **An error in a style value inside a function's return value read "Line 1".** It names the value's own line now.
+- **A font file whose tables the font reader can't read stopped the CLI and VS Code with the reader's words alone, with no file or line,** such as `Error: Unsupported GDEF table version.` or `Error: this.font._push is not a function`.
+  - **Now** it's an error at its `@font` line in the CLI, VS Code's preview and VS Code's Problems panel: `main.pathogen:1:1: error: @font file "./fonts/Bad.ttf" can't be used: one of its font tables can't be read. The file may be damaged, or use a table version Pathogen doesn't read.`
+  - **The cost:** a font's tables are read once per session, about 0.1 s for a 10.5 MB font.
+
+#### Playground
+
+- **PNG export, thumbnails and cards set a text layer's text in a fallback serif,** even in a Google Fonts family: an `<img>` sees only the fonts inside the SVG it draws.
+  - **Now each embeds the faces its text uses,** only the slices its characters need: PNG export, the workspace's thumbnail and its hero (automatic and Set thumbnail), a snapshot's card, and the review screen's Regenerate preview and Set thumbnail.
+  - **The dialogs:** the export dialog's preview and the thumbnail crop dialog's size previews show the same fonts while open.
+  - **The snapshots page's Export** fetches the Google families its text names, waiting up to 4 seconds.
+  - **An SVG still names the font without carrying it.**
+- **Since 2026-11-08, the text layer's "Aa" picker wrote nothing.**
+  - **Why:** every change in it (family, weight, size, colors) was dropped. It looked for the block after `${`, and the style opener has been `#{` since then.
+  - **Before that,** a write rewrote the whole block with every default the picker showed, and cut a value at its first `}`: `fill: ${ink};` became `${ink`.
+  - **Now** only what changed is written, each in its own declaration. A block with a mistake is left alone, with a note under the picker's fields: `This style block has a mistake, so the picker can’t change it. Fix the line its error names first.`
+- **A font picker opened before the list of families arrived** stayed empty of families until you typed in it. It fills when they arrive.
+- **The `@font` picker offered generic families** (`serif`, `monospace`…), which are errors after `@font`, and beside a path it took the path for a family name, asked Google Fonts for it, and overwrote the path on a pick. Now it offers none, and the **Aa** beside a path opens on the workspace's files with that one chosen.
+
+#### Documentation
+
+- **docs/exporting.md** said an SVG export is "self-contained" and that the dialog's preview is "exactly what downloads". Both were false for a text layer's text, which an SVG names without carrying. Both lines are rewritten.
+- **docs/security.md** quoted the preview frame's policy without `font-src data:`. It has it now.
+- **The blog's post22 "Architecture" sample** loaded Inconsolata's font file but named the family `Inconsolata` in its style, so its text never used the file. The new `font-name` warning found it. It loads the family by name now: `@font "Inconsolata";`.
+
 ## [Unreleased] - 2026-11-30 (data imports: CSV and TSV files)
 
 Phase 3b of the modules work: a program or a module imports a CSV or TSV file by a name, `import cities from "./data/cities.csv";`, and the name holds its rows, each keyed by the header, its numbers already numbers. Hints after the path read a European spreadsheet's semicolons and decimal commas, skip a title, or declare each column's type. It works in the CLI, in VS Code and in the playground. One program that touches each rule of the docs drew the same drawing, path by path, in all three, and a mistake in its CSV file reads the same in each (step 9's check, below). The playground and the API are live on pathogen.studio. The CLI, VS Code and library parts aren't released yet: until they are, they reach only people who build from this repository, and the published docs describe CSV imports that an installed CLI or extension doesn't have. **New built-in names: `String`, `Number`, `Integer` and `Boolean`,** the column types (no program among 1,741, the repository's and the production workspaces', declares any of them).
