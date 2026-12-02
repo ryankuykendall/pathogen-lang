@@ -57,7 +57,7 @@ One script, verify/fonts/step7/verify-7-surfaces.ts, in the manner of phase 3b's
 
 ## Result
 
-verify/fonts/step7/verify-7-surfaces.ts, **21 of 21** (`verify-7-surfaces-results.json`, screenshots beside it). It ran first on b3b413c8, and again on **eabf6dc9**, after the advisor's color-literal probe found and fixed one more contract gap (note 112). The `.vsix` and dev bundle were rebuilt each time; the CLI is the built `dist/cli.js`, offline.
+verify/fonts/step7/verify-7-surfaces.ts, **21 of 21** (`verify-7-surfaces-results.json`, screenshots beside it). It ran first on b3b413c8, and again on **eabf6dc9**, after the advisor's color-literal probe found and fixed one more contract gap (note 112). The `.vsix` and dev bundle were rebuilt each time; the CLI is the built `dist/cli.js`, offline. **Later, on 5f648394, 24 of 24** (note 114): the damaged font below is two checks now, the `mono` layer's font-family is a list in CSS form, and a check reads the CLI's attribute.
 
 **The drawing:**
 - The CLI, VS Code's webview and the playground's preview draw the same paths, within 1e-9. That covers glyphs from `'Inter.var'` and the module's glyphs from Baumans, loaded by the module's own `@font`.

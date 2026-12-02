@@ -1,5 +1,5 @@
 {
-  "ran": "2026-12-02T21:21:27.643Z",
+  "ran": "2026-12-02T22:05:20.686Z",
   "failures": 0,
   "results": [
     {
@@ -16,6 +16,10 @@
     },
     {
       "check": "CLI: writes the SVG and its PNG",
+      "ok": true
+    },
+    {
+      "check": "CLI: the font-family list in CSS form reaches the SVG as written, its quotes escaped (note 114)",
       "ok": true
     },
     {
@@ -71,6 +75,14 @@
       "ok": true
     },
     {
+      "check": "CLI: a damaged font file, at its line (1): its tables can’t be read",
+      "ok": true
+    },
+    {
+      "check": "playground: a damaged font stored through the API, in the error panel at its line, in the CLI's words",
+      "ok": true
+    },
+    {
       "check": "playground: no page errors",
       "ok": true
     },
@@ -98,12 +110,13 @@
       "fallback": 123.78472137451172
     },
     "playgroundWidths": {
-      "mono": 130.007080078125,
-      "display": 127.04350280761719,
-      "fallback": 123.78722381591797
+      "mono": 129.98255920410156,
+      "display": 127.02618408203125,
+      "fallback": 123.764404296875
     },
     "playgroundMissing": "main.pathogen\nLine 3: @font file \"./fonts/Missing.ttf\" was not found (looked for fonts/Missing.ttf). Add the font file with Upload files…, or drag it onto the tree.\nCopy Debug Info",
-    "playgroundDamaged": "main.pathogen\nthis.font._push is not a function\nCopy Debug Info",
+    "cliDamaged": "/Users/ryan/claude-code-projects/svg-path-extended/tmp/fonts/step7/damaged/main.pathogen:1:1: error: @font file \"./fonts/Bad.ttf\" can't be used: one of its font tables can't be read. The file may be damaged, or use a table version Pathogen doesn't read.",
+    "playgroundDamaged": "main.pathogen\nLine 1: @font file \"./fonts/Bad.ttf\" can't be used: one of its font tables can't be read. The file may be damaged, or use a table version Pathogen doesn't read.\nCopy Debug Info",
     "pngInk": {
       "sizes": {
         "cli": [

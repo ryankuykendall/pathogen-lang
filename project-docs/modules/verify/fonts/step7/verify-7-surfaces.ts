@@ -77,8 +77,9 @@ const MAIN = [
   '// The module draws in its own font file.',
   'label(200, 70);',
   '',
-  '// A text layer in each font file.',
-  "define TextLayer('mono') #{ font-family: 'Inter.var'; font-size: 26; fill: #333; }",
+  '// A text layer in each font file; the first in a list in CSS form, a quoted name with spaces in it (note 114).',
+  // A failed load would fall to Times New Roman, which is what the fallback probe draws in.
+  "define TextLayer('mono') #{ font-family: 'Inter.var', \"Times New Roman\", serif; font-size: 26; fill: #333; }",
   "define TextLayer('display') #{ font-family: Baumans-Regular; font-size: 26; fill: #333; }",
   "layer('mono').apply { text(20, 160)`Gear Works` }",
   "layer('display').apply { text(20, 210)`Gear Works` }",
@@ -185,6 +186,12 @@ check(
 );
 const svgRun = cliOn(PROJECT, `--output-svg-file=${join(SHOTS, 'cli.svg')}`, `--png=${join(SHOTS, 'cli.png')}`);
 check('CLI: writes the SVG and its PNG', svgRun.status === 0, String(svgRun.stderr).slice(0, 600));
+const cliSvgText = existsSync(join(SHOTS, 'cli.svg')) ? readFileSync(join(SHOTS, 'cli.svg'), 'utf8') : '';
+check(
+  'CLI: the font-family list in CSS form reaches the SVG as written, its quotes escaped (note 114)',
+  cliSvgText.includes(`font-family="'Inter.var', &quot;Times New Roman&quot;, serif"`),
+  /font-family="[^"]*"/.exec(cliSvgText)?.[0] ?? '(none)',
+);
 const brokenRun = cliOn(BROKEN);
 const missingLine =
   String(brokenRun.stderr)
@@ -631,7 +638,8 @@ try {
   );
   await page.screenshot({ path: `${SHOTS}/playground-missing.png` });
 
-  // Not a gate: a damaged font put in a workspace through the API, past the playground's door (note 111).
+  // A damaged font put in a workspace through the API, past the playground's door (note 111):
+  // a MEASURE at first; a check since the font worker reads its tables (note 114).
   const bad = INCONSOLATA.slice();
   {
     const view = new DataView(bad.buffer);
@@ -644,13 +652,36 @@ try {
   }
   const BAD_MAIN =
     '@font "./fonts/Bad.ttf";\ndefine ViewBox(0, 0, 200, 80);\nlet g = PathBlock.fromGlyph("A", #{ font-family: Bad; font-size: 40; });\nM 10 60\ng[0].draw()\n';
+  // The CLI on the same files: its words for the font.
+  const DAMAGED = join(WORK, 'damaged');
+  rmSync(DAMAGED, { recursive: true, force: true });
+  mkdirSync(join(DAMAGED, 'fonts'), { recursive: true });
+  writeFileSync(join(DAMAGED, 'main.pathogen'), BAD_MAIN);
+  writeFileSync(join(DAMAGED, 'fonts', 'Bad.ttf'), bad);
+  const damagedRun = cliOn(DAMAGED);
+  const damagedLine =
+    String(damagedRun.stderr)
+      .split('\n')
+      .find((l) => l.includes('Bad.ttf')) ?? '';
+  measures.cliDamaged = damagedLine;
+  const DAMAGED_MESSAGE = /error: (.*)$/.exec(damagedLine)?.[1] ?? '(none)';
+  check(
+    'CLI: a damaged font file, at its line (1): its tables can’t be read',
+    damagedRun.status !== 0 &&
+      damagedLine.includes('main.pathogen:1:1: error: @font file "./fonts/Bad.ttf" can\'t be used'),
+    damagedRun.stderr,
+  );
   const badSlug = await createFrom(`Fonts damaged ${tag}`, { 'main.pathogen': BAD_MAIN }, { 'fonts/Bad.ttf': bad });
   await page.goto(`${PAGES_URL}/workspace/${badSlug}`, { waitUntil: 'domcontentloaded' });
   measures.playgroundDamaged =
     (await until<string>(page, `const t = (() => { ${PANEL_TEXT} })(); return t !== '' ? t : null;`, 60_000)) ??
     '(no error panel)';
-  console.log(
-    `MEASURE a damaged font stored through the API, in the playground: ${String(measures.playgroundDamaged)}`,
+  check(
+    "playground: a damaged font stored through the API, in the error panel at its line, in the CLI's words",
+    String(measures.playgroundDamaged).includes(DAMAGED_MESSAGE) &&
+      /line 1/i.test(String(measures.playgroundDamaged)) &&
+      !String(measures.playgroundDamaged).includes('_push'),
+    measures.playgroundDamaged,
   );
   await page.screenshot({ path: `${SHOTS}/playground-damaged.png` });
   check('playground: no page errors', pageErrors.length === 0, pageErrors);
