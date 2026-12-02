@@ -242,6 +242,24 @@ describe('outlineSvgText — fallbacks', () => {
     }
   });
 
+  it('drawingFontLoader: a font file named with a dot, in quotes as the compiler writes it, is outlined from its file (note 110, Question 2)', async () => {
+    const fetchSpy = vi.fn(async () => {
+      throw new Error('no network in this test');
+    });
+    vi.stubGlobal('fetch', fetchSpy);
+    try {
+      const file = { family: 'Inter.var', weight: 400, style: 'normal' as const, buffer: interBuffer };
+      const { svg, result } = await outline(
+        `<text x="10" y="50" font-family="'Inter.var'" font-size="14">From the file</text>`,
+        { loadFont: drawingFontLoader([{ ...file, fromFile: true, id: 'file:fi' }]) },
+      );
+      expect([result.outlinedCount, result.warnings, svg.querySelector('text')]).toEqual([1, [], null]);
+      expect(fetchSpy).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('uses a same-family regular weight when the requested weight is unavailable', async () => {
     const loadFont = async (family: string, weight: number): Promise<ArrayBuffer | null> =>
       family === 'Inter' && weight === 400 ? interBuffer : null;

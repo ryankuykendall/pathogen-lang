@@ -115,7 +115,7 @@ After the fixes, on the current build: verify-5c 13 of 13, verify-5e 17 of 17, v
 What the probe found first (tmp/fonts/probe-quoted-family.ts): the allow-list already took a quoted name (`'Raleway.Bold', sans-serif` compiled). A name written alone in quotes is a Pathogen string, whose quotes are gone before the checker sees it, so the checker met bare `Raleway.Bold`. So the change is in the evaluator, not the allow-list:
 
 - **One rule, one home:** src/font-family-names.ts. `needsFamilyQuotes`: a name made of the workspace's file-name characters (`[A-Za-z0-9][A-Za-z0-9._-]*`) that isn't a CSS identifier. `familyNameInStyle`: such a name in single quotes, any other as it is.
-- **The compiler** (`evaluateStyleBlockLiteral`): a `font-family` that evaluated to a string (in quotes, a variable's, a template's) and is such a name gets single quotes back: `font-family: '3D-Font';` gives `font-family="'3D-Font'"`. Only those characters can be inside the quotes. Every value that compiled before gives the same text, but one: a string of digits alone (`"1942"`), which compiled bare (CSS doesn't read that) and now gets quotes, as a font file `1942.ttf` needs.
+- **The compiler** (`evaluateStyleBlockLiteral`): a `font-family` that evaluated to a string (in quotes, a variable's, a template's) and is such a name gets single quotes back: `font-family: '3D-Font';` gives `font-family="'3D-Font'"`. Only those characters can be inside the quotes. Every value that compiled before gives the same text, but one kind: a string that reads as a number (`"1942"`, `"12.5"`, `"12px"`), which compiled bare (CSS doesn't read a number as a family) and now gets quotes, as a font file `1942.ttf` needs (the code reviewer's count; eafcd0a7's message says digits only).
 - **Written bare,** such a name is an error that says how to write it (wording below), not "contains a disallowed token". A pure number (`font-family: 12.5`) passes as before.
 - **Writers:**
   - the font view's "Use it in a style" line (`font-family: 'Inter.var'; font-weight: 700;`);
@@ -136,7 +136,7 @@ Checks:
 - **CLI:** `'Raleway.Bold'` and `'3D-Font'` compile, and `PathBlock.fromGlyph` finds both files. Its `--png` sets the text in a fallback font, as it does for any font file: that's step 6's `--png` item, not this change (a plain-named control shows the same).
 - **Dev stack** (verify/fonts/step5-review/verify-review-q2.ts, 6 of 6):
   - the preview sets `'Inter.var'` in its font, as wide as the same bytes under a plain name and not as a fallback;
-  - the export dialog shows it in the file's page name, and an export names `'Inter.var'`;
+  - the export dialog shows it in the file's page name, and an export names `'Inter.var'`. A PDF export outlines the text from the file: the outliner takes the quotes off before it matches a family to a font file's bytes (tests/svg-text-outliner.test.ts, a case added after the commit);
   - the font view's style line;
   - the text layer picker writes `font-family: '3D-Font'` and its `@font` line, and the program compiles.
 - **VS Code:** the same compiler; its preview's `@font-face` names the family in escaped double quotes (font-face-css.ts). Checked end to end in step 7.
