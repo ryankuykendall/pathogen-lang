@@ -1,0 +1,61 @@
+{
+  "ran": "2026-12-02T19:27:59.359Z",
+  "failures": 0,
+  "results": [
+    {
+      "name": "A1 a damaged font is an error at its @font line, for the preview",
+      "ok": true,
+      "detail": "[\"Line 2, col 1: @font file \\\"./fonts/Bad.ttf\\\" can't be used: one of its font tables can't be read. The file may be damaged, or use a table version Pathogen doesn't read.\"]"
+    },
+    {
+      "name": "A2 a font file named with a dot loads under its name",
+      "ok": true,
+      "detail": "{\"errors\":[],\"families\":[\"Inter.var\",\"Baumans-Regular\"]}"
+    },
+    {
+      "name": "B1 text in 'Inter.var' is set in its font: as wide as the same bytes under a plain name, not as a fallback",
+      "ok": true,
+      "detail": "{\"family\":\"'Inter.var'\",\"dotted\":195.44444274902344,\"plain\":195.44444274902344,\"fallback\":190.43055725097656}"
+    },
+    {
+      "name": "B2 the face is named for the file, in quotes",
+      "ok": true,
+      "detail": "@font-face {\n  font-family: \"Inter.var\";\n  font-weight: 400;\n  font-style: normal;\n  font-display: swap;\n  src: url(\"data:font/ttf;base64,AAEAAAAQAQAABAAAT1MvMjNF0ZkAAAGwAAAAYFZETVjywt0RAAAQuAAAC7pjbW"
+    },
+    {
+      "name": "B3 glyphs from 'Inter.var' draw as the CLI draws them",
+      "ok": true,
+      "detail": "1 preview paths, 1 CLI layers"
+    },
+    {
+      "name": "B4 no CSP violations and no page errors",
+      "ok": true,
+      "detail": "{\"csp\":[],\"pageErrors\":[]}"
+    },
+    {
+      "name": "C1 completion inside @font \"…\" lists the font files, each with its size, as the playground does",
+      "ok": true,
+      "detail": "{\"got\":[[\"./fonts/Bad.ttf\",\"font file · 49 KB\"],[\"./fonts/Baumans-Regular.ttf\",\"font file · 49 KB\"],[\"./fonts/Inter.var.ttf\",\"font file · 49 KB\"]],\"want\":[[\"./fonts/Bad.ttf\",\"font file · 49 KB\"],[\"./fonts/Baumans-Regular.ttf\",\"font file · 49 KB\"],[\"./fonts/Inter.var.ttf\",\"font file · 49 KB\"]]}"
+    },
+    {
+      "name": "C2 the font-name warning’s fix writes the file’s name in quotes",
+      "ok": true,
+      "detail": "[[2,1,24,\"font-family: Baumans names the font inside ./fonts/Inter.var.ttf, which styles call Inter.var. Write font-family: 'Inter.var' to use the file.\"]]"
+    },
+    {
+      "name": "C3 a damaged font is an error at its @font line",
+      "ok": true,
+      "detail": "[[1,1,0,\"@font file \\\"./fonts/Bad.ttf\\\" can't be used: one of its font tables can't be read. The file may be damaged, or use a table version Pathogen doesn't read.\"]]"
+    },
+    {
+      "name": "C4 a bare dotted name is an error that says how to write it",
+      "ok": true,
+      "detail": "[[1,1,24,\"Style value for \\\"font-family\\\": Inter.var has a dot in it, so it goes in quotes. Write font-family: 'Inter.var';\"]]"
+    },
+    {
+      "name": "C5 the program in 'Inter.var' has no problems",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

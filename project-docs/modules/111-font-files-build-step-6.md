@@ -54,7 +54,8 @@ The advisor, on the plan:
 | 6a | 810d658e | **A damaged font at its `@font` line.** See the section below. Its message was reworded after the docs review (see 6b). |
 | 6d | (below) | **docs/security.md's "Quoted strings"**, your answer (b), and a fix the docs review found. See the section below. |
 | 6b | 5b904f51 | **The CLI's `--png` sets text in its fonts.** See the section below. (6d is f6965027.) |
-| 6c | (below) | **A font's size in completion, in VS Code and the playground alike.** See the section below. |
+| 6c | 819dc71c | **A font's size in completion, in VS Code and the playground alike.** See the section below. |
+| 6e | (below) | **The `.vsix` rebuilt, and checked against the built code.** See the section below. |
 
 ### 6a: a damaged font at its `@font` line
 
@@ -124,3 +125,28 @@ Now, with the compiler's own `var()` strings listed, any other `var()` anywhere 
 - the parity test.
 
 The full suite passes, 10,669. `npm run build:vscode` compiles the language server against the new types and packages the `.vsix`.
+
+### 6e: the built extension
+
+`npm run build:vscode`, then verify/fonts/step6/verify-6-vscode.mjs, **11 of 11**, against what the `.vsix` ships. Offline throughout.
+
+**A. The extension host's font session** (out/font-session.js, with the library from the bundled server/node_modules):
+1. A damaged font is an error at its `@font` line for the preview: `Line 2, col 1: @font file "./fonts/Bad.ttf" can't be used: …`.
+2. `Inter.var.ttf` loads under its name.
+
+**B. The real webview page under its CSP:**
+1. `'Inter.var'` text is set in its font: as wide as the same bytes under a plain name, and not as a fallback.
+2. Its face is named `"Inter.var"`.
+3. Glyphs from `'Inter.var'` draw exactly as the CLI draws them.
+4. No CSP violations or page errors.
+
+Screenshot: `vscode-webview-dotted.png`.
+
+**C. The bundled language server over stdio:**
+1. Completion inside `@font "./"` lists the three font files, each `font file · 49 KB`, as the playground does.
+2. The `font-name` warning's fix reads `Write font-family: 'Inter.var' to use the file.`
+3. The damaged font is one error at its `@font` line.
+4. A bare `font-family: Inter.var;` gets the fix: `Write font-family: 'Inter.var';`.
+5. The program in `'Inter.var'` has no problems.
+
+**Not run:** the hand check of an installed `.vsix` in VS Code, which stays with the release (backlog.md "Release"), as for 3b. To try it now: `npm run build:vscode:install`, then open a folder with a font file named `Inter.var.ttf` and a program that loads it.
