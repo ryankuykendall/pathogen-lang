@@ -1,5 +1,5 @@
 {
-  "ran": "2026-12-02T21:07:13.506Z",
+  "ran": "2026-12-02T21:21:27.643Z",
   "failures": 0,
   "results": [
     {
@@ -98,9 +98,9 @@
       "fallback": 123.78472137451172
     },
     "playgroundWidths": {
-      "mono": 129.98255920410156,
-      "display": 127.02618408203125,
-      "fallback": 123.764404296875
+      "mono": 130.007080078125,
+      "display": 127.04350280761719,
+      "fallback": 123.78722381591797
     },
     "playgroundMissing": "main.pathogen\nLine 3: @font file \"./fonts/Missing.ttf\" was not found (looked for fonts/Missing.ttf). Add the font file with Upload files…, or drag it onto the tree.\nCopy Debug Info",
     "playgroundDamaged": "main.pathogen\nthis.font._push is not a function\nCopy Debug Info",
