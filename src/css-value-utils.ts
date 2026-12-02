@@ -9,14 +9,26 @@
  * Split a CSS value on top-level whitespace (whitespace at paren depth 0).
  * `rgb(1 2 3) blue` → `['rgb(1 2 3)', 'blue']`. Consecutive whitespace is
  * collapsed; leading/trailing whitespace produces no empty tokens.
+ *
+ * With `quotes`, a quoted span is part of its token, its spaces and
+ * parentheses with it: `Arial, "Times New Roman", serif` → `['Arial,',
+ * '"Times New Roman",', 'serif']`. Only the style checker's string-valued
+ * properties split this way (font-family, content).
  */
-export function splitTopLevel(value: string): string[] {
+export function splitTopLevel(value: string, { quotes = false }: { quotes?: boolean } = {}): string[] {
   const out: string[] = [];
   let depth = 0;
+  let quote = '';
   let buf = '';
   for (let i = 0; i < value.length; i++) {
     const c = value[i];
-    if (c === '(') depth++;
+    if (quote) {
+      if (c === quote) quote = '';
+      buf += c;
+      continue;
+    }
+    if (quotes && (c === '"' || c === "'")) quote = c;
+    else if (c === '(') depth++;
     else if (c === ')') depth = Math.max(0, depth - 1);
     if (depth === 0 && /\s/.test(c)) {
       if (buf.length > 0) {

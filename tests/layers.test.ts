@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { compile, compileWithContext } from '../src';
+import { buildSvgTree, compile, compileWithContext, toSvgString } from '../src';
 import { compilePath } from './helpers';
 
 describe('Multi-Layer Support', () => {
@@ -1735,12 +1735,81 @@ describe('Multi-Layer Support', () => {
           expect(() => fillOf('color-mix(in oklch, v, var(--host))')).toThrow('contains a raw var()');
         });
 
-        it('a quoted name with a comma split by spaces is refused as before, not a stack overflow', () => {
+        it('a quoted name with a comma split by spaces is refused, not a stack overflow', () => {
+          // A property that isn't string-valued splits on spaces through quotes,
+          // which leaves `'Raleway,` with its quote open (font-family keeps it
+          // whole since note 114; the list tests below).
           expect(() =>
-            compile(
-              "define TextLayer('t') #{ font-family: 'Raleway, Bold', serif; }\nlayer('t').apply { text(1, 2)`Hi` }",
-            ),
+            compile("define PathLayer('p') #{ stroke: 'Raleway, Bold' red; }\nlayer('p').apply { M 0 0 L 10 10 }"),
           ).toThrow('contains a disallowed token');
+        });
+
+        it('every color function the grammar takes passes on every color property, kept as written', () => {
+          const colors = [
+            'rgb(255 0 0)',
+            'rgba(255, 0, 0, .5)',
+            'hsl(120deg 50% 50%)',
+            'hsla(120, 50%, 50%, 0.5)',
+            'hwb(120 10% 20%)',
+            'lab(50% 40 59.5)',
+            'lch(50% 30 120deg / .5)',
+            'oklab(0.6 0.1 -0.1)',
+            'oklch(0.7 0.15 240 / 50%)',
+            'oklch(from red l c h)',
+            'rgb(none 0 0)',
+          ];
+          const props = ['fill', 'stroke', 'color', 'stop-color', 'flood-color', 'lighting-color'];
+          const rows = props.flatMap((prop) => colors.map((color) => [prop, color]));
+          const kept = rows.map(([prop, color]) => {
+            const result = compile(`define PathLayer('p') #{ ${prop}: ${color}; }\nlayer('p').apply { M 0 0 L 10 10 }`);
+            return [prop, result.layers.find((l) => l.name === 'p')!.styles[prop]];
+          });
+          expect(kept).toEqual(rows);
+        });
+      });
+
+      describe('a quoted name in a font-family list (note 114)', () => {
+        const familyOf = (value: string): string =>
+          compile(
+            `define TextLayer('t') #{ font-family: ${value}; }\nlayer('t').apply { text(1, 2)\`Hi\` }`,
+          ).layers.find((l) => l.name === 't')!.styles['font-family'];
+
+        it('takes CSS’s own list form, a quoted name with spaces among the others, as written', () => {
+          const values = [
+            'Arial, "Times New Roman", serif',
+            '"Times New Roman", serif',
+            "'Noto Sans JP', Raleway, sans-serif",
+            "'Raleway, Bold', serif",
+            'Arial, "Times (New) Roman", serif',
+            "Arial, 'Inter.var', serif",
+          ];
+          expect(values.map(familyOf)).toEqual(values);
+        });
+
+        it('goes into the SVG with its quotes escaped, as any value', () => {
+          const svg = toSvgString(
+            buildSvgTree(
+              compile(
+                `define TextLayer('t') #{ font-family: Arial, "Times New Roman", serif; }\nlayer('t').apply { text(1, 2)\`Hi\` }`,
+              ),
+            ),
+          );
+          expect(svg).toContain('font-family="Arial, &quot;Times New Roman&quot;, serif"');
+        });
+
+        it('refuses the forbidden forms inside a quoted name, as in a whole-value string', () => {
+          const refused: [string, string][] = [
+            ['Arial, "x <b>", serif', 'angle bracket'],
+            ['Arial, "x /* y */", serif', 'CSS comment'],
+            ['Arial, "url(x)", serif', 'url()'],
+            ['Arial, "var(--x)", serif', 'raw var()'],
+            ['Arial, "\\41 rial", serif', 'CSS escape sequence'],
+          ];
+          for (const [value, why] of refused) expect(() => familyOf(value), value).toThrow(why);
+        });
+
+        it('refuses text glued to a quoted name, which no CSS reads', () => {
+          expect(() => familyOf('Arial, "a"b, serif')).toThrow('contains a disallowed token');
         });
       });
 

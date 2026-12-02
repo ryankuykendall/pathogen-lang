@@ -515,7 +515,7 @@ export function validateCSSValue(
   // its quotes (`font-family: 3D-Font, serif`): say how to write it, rather
   // than call it a disallowed token (docs/workspace-files.md "Font files").
   if (propertyName === 'font-family') {
-    const parts = value.split(',').map((part) => part.trim());
+    const parts = splitTopLevelCommas(value).map((part) => part.trim());
     const bare = parts.find((part) => needsFamilyQuotes(part) && !NUMERIC_TOKEN_RE.test(part));
     if (bare !== undefined) {
       const fixed = parts.map((part) => (NUMERIC_TOKEN_RE.test(part) ? part : familyNameInStyle(part))).join(', ');
@@ -527,8 +527,11 @@ export function validateCSSValue(
 
   // Multi-token values (e.g. "1px solid red", "1px 2px 3px") — split and
   // validate each token. Functional notation is treated as one token via
-  // a balanced-paren split.
-  const tokens = splitTopLevel(value);
+  // a balanced-paren split. A string-valued property keeps each quoted name
+  // whole, so CSS's own list form `Arial, "Times New Roman", serif` checks
+  // `"Times New Roman"` as one quoted string, as a whole-value string is
+  // checked: the forbidden forms were refused anywhere in the value above.
+  const tokens = splitTopLevel(value, { quotes: STRING_VALUED_PROPERTIES.has(propertyName) });
   for (const token of tokens) {
     if (!isAllowedToken(token, propertyName, options, true)) {
       // A backtick reaching the validator means a template span could not be

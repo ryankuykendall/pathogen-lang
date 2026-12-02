@@ -220,6 +220,18 @@ describe('formatDocument', () => {
       expect(result).toContain('  stroke: #000;');
       expect(result).toContain('  fill: none;');
     });
+
+    it('keeps a font-family list with quoted names as written (note 114: it compiles now)', () => {
+      const once = format(
+        `define TextLayer('t') #{ font-family: Arial, "Times New Roman", serif; font-size: 12; }\n` +
+          `define TextLayer('u') #{ font-family: 'Noto Sans JP', Raleway, sans-serif; }`,
+      );
+      expect(once).toBe(
+        `define TextLayer('t') #{\n  font-family: Arial, "Times New Roman", serif;\n  font-size: 12;\n}\n` +
+          `define TextLayer('u') #{\n  font-family: 'Noto Sans JP', Raleway, sans-serif;\n}`,
+      );
+      expect(format(once)).toBe(once);
+    });
   });
 
   // --- Section 6: Path commands ---
