@@ -10,7 +10,8 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { ttfToWoff } from './font-bytes';
+import { ttfToWoff, withTableZeroed } from './font-bytes';
+import { FONT_TABLES_UNREADABLE, fontTablesProblem } from '../../src/host/font-tables';
 import {
   buildFontRegistry,
   FONT_CACHE_TTL_MS,
@@ -19,6 +20,7 @@ import {
   resolveFontsInFiles,
 } from '../../src/host/load-fonts';
 import { WORKSPACE_FONT_FILE_HINT } from '../../src/module-messages';
+import { createNodeFontHost } from '../../src/node';
 
 import type { HostFetchResponse } from '../../src/host/google-fonts';
 import type { FontHost, HostReadResult, LocalFontMatch } from '../../src/host/types';
@@ -182,6 +184,44 @@ describe('resolveFonts — file paths', () => {
       ['Inter-Regular', 400, 'file', 'ttf', ttf.length],
     ]);
     expect(host.reads).toEqual(['/fonts/Inter-Regular.ttf']);
+  });
+
+  it('a font whose tables the reader refuses is an error at its @font line, read once per font (step 6a)', async () => {
+    const bad = withTableZeroed(ttf, 'GDEF');
+    const asked: number[] = [];
+    const host = {
+      ...fakeHost({ files: { '/fonts/Bad.ttf': bad, '/fonts/Inter-Regular.ttf': ttf } }),
+      checkFontTables: async (bytes: Uint8Array) => {
+        asked.push(bytes.length);
+        return fontTablesProblem(bytes);
+      },
+    };
+    const source = 'M 0 0\n@font "./fonts/Bad.ttf" 700;\n@font "./fonts/Inter-Regular.ttf";';
+    const first = await resolveFonts(source, { host, entry: ENTRY });
+    expect(first.fonts.map((f) => f.family)).toEqual(['Inter-Regular']);
+    expect(first.messages).toEqual([
+      {
+        severity: 'error',
+        message: `@font file "./fonts/Bad.ttf" ${FONT_TABLES_UNREADABLE}`,
+        line: 2,
+        column: 1,
+      },
+    ]);
+    expect(FONT_TABLES_UNREADABLE).toBe("is damaged: its font tables can't be read.");
+    // Loading again (an editor, on each change to an @font line) asks the reader nothing new.
+    const again = await resolveFonts(source, { host, entry: ENTRY });
+    expect(again.messages).toEqual(first.messages);
+    expect(asked).toEqual([bad.length, ttf.length]);
+  });
+
+  it('the Node host reads the tables: both damaged fonts found at 5g, and a sound one', async () => {
+    const host = createNodeFontHost({ root: '/', programDir: '/', offlineReason: 'test', cacheDir: null });
+    const answers = await Promise.all(
+      [withTableZeroed(ttf, 'GDEF'), withTableZeroed(ttf, 'maxp'), ttf].map(async (bytes) =>
+        host.checkFontTables!(bytes),
+      ),
+    );
+    expect(answers).toEqual([FONT_TABLES_UNREADABLE, FONT_TABLES_UNREADABLE, null]);
   });
 
   it('the weight after a path labels the file', async () => {

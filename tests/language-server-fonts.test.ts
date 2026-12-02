@@ -12,7 +12,7 @@ import { pathToFileURL } from 'node:url';
 
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { scriptedGoogle } from './host/font-bytes';
+import { scriptedGoogle, withTableZeroed } from './host/font-bytes';
 import { DiagnosticFonts, resolveWith, RETRY_AFTER_MS } from '../packages/pathogen-language-server/src/fonts';
 import { DiagnosticSeverity, getDiagnostics, resolveFonts, resolveModules, StringTextDocument } from '../src';
 import { createNodeFontHost, createNodeProjectHost } from '../src/node';
@@ -119,6 +119,33 @@ describe('fonts for diagnostics', () => {
         `@font file "./fonts/Missing.ttf" was not found (looked for ${join(project, 'fonts', 'Missing.ttf')}).`,
       ],
     ]);
+  });
+
+  it('a font file the font reader can’t read is an error at its @font line, not at the call that uses it (step 6a)', async () => {
+    const baumans = new Uint8Array(readFileSync(join(project, 'fonts', 'Baumans-Regular.ttf')));
+    writeFileSync(join(project, 'fonts', 'Bad.ttf'), withTableZeroed(baumans, 'maxp'));
+    try {
+      const source = 'M 0 0\n@font "./fonts/Bad.ttf";\nlet g = PathBlock.fromGlyph("A", #{ font-family: Bad; });';
+      const fonts = await new DiagnosticFonts(() => undefined).forDocument(programUri, source);
+      const diags = getDiagnostics(new StringTextDocument(source), fonts ? { fonts } : {});
+      // The call that needed it says to look for the font's message, as for a missing font file.
+      expect(diags.map((d) => [d.severity, d.range.start.line, d.source, d.message])).toEqual([
+        [
+          DiagnosticSeverity.Error,
+          1,
+          'pathogen-fonts',
+          `@font file "./fonts/Bad.ttf" is damaged: its font tables can't be read.`,
+        ],
+        [
+          DiagnosticSeverity.Error,
+          2,
+          'pathogen-evaluator',
+          'PathBlock.fromGlyph() requires font data, but no fonts were loaded. If you wrote an @font directive, font loading may have failed earlier — look for a preceding font-loading message.',
+        ],
+      ]);
+    } finally {
+      rmSync(join(project, 'fonts', 'Bad.ttf'));
+    }
   });
 
   it('a source without @font needs no loading (and no parse)', async () => {

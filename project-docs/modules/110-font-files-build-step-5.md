@@ -145,6 +145,11 @@ Checks:
 - **(a)** Tighten it, after a read-only scan of stored workspaces for such values (a production export needs your go-ahead).
 - **(b)** Leave the check, and say in docs/security.md what it takes.
 
+**Answers (2026-12-02, second round):** "1. approved; 2. b; 3. go ahead with step 6".
+- **The docs** (a579606b) and the bare-name error's wording are approved.
+- **The quoted-string rule:** (b). The check stays, and docs/security.md says what it takes. That's written in step 6 (note 111), with its content review.
+- **Step 6:** started, note 111.
+
 ## Wordings for your approval
 
 | Where | Wording |

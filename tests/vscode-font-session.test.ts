@@ -9,7 +9,7 @@ import { join } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { scriptedGoogle } from './host/font-bytes';
+import { scriptedGoogle, withTableZeroed } from './host/font-bytes';
 import { FontSession, RETRY_AFTER_MS } from '../packages/vscode-pathogen/src/font-session';
 import * as lib from '../src';
 import * as node from '../src/node';
@@ -147,6 +147,20 @@ describe('loading a document’s fonts', () => {
       expect([withImports.errors, withImports.fontIds.length]).toEqual([[], 1]);
     } finally {
       rmSync(broken, { recursive: true, force: true });
+    }
+  });
+
+  it('a font file the font reader can’t read is an error at its @font line, for the preview too (step 6a)', async () => {
+    const bad = join(project, 'fonts', 'Bad.ttf');
+    writeFileSync(bad, withTableZeroed(new Uint8Array(readFileSync(BAUMANS)), 'maxp'));
+    try {
+      const loaded = await session().load('M 0 0\n@font "./fonts/Bad.ttf";', program);
+      expect([loaded.errors, loaded.fontIds]).toEqual([
+        [`Line 2, col 1: @font file "./fonts/Bad.ttf" is damaged: its font tables can't be read.`],
+        [],
+      ]);
+    } finally {
+      rmSync(bad);
     }
   });
 

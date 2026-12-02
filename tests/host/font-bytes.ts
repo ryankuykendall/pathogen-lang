@@ -37,6 +37,26 @@ export function minimalSfnt(marker = 'font'): Uint8Array {
   return bytes;
 }
 
+/**
+ * A copy of a TrueType file with one table's data zeroed: its table directory
+ * still sound, so the loader's own check passes it, but the font reader
+ * refuses it (`GDEF`: "Unsupported GDEF table version."; `maxp`: a script
+ * error of the reader's). Font files, step 6a.
+ */
+export function withTableZeroed(ttf: Uint8Array, tag: string): Uint8Array {
+  const view = new DataView(ttf.buffer, ttf.byteOffset, ttf.byteLength);
+  for (let i = 0; i < view.getUint16(4); i++) {
+    const record = 12 + i * 16;
+    if (new TextDecoder().decode(ttf.subarray(record, record + 4)) === tag) {
+      const bytes = ttf.slice();
+      const offset = view.getUint32(record + 8);
+      bytes.fill(0, offset, offset + view.getUint32(record + 12));
+      return bytes;
+    }
+  }
+  throw new Error(`no ${tag} table`);
+}
+
 /** The marker a minimalSfnt file carries. */
 export function sfntMarker(bytes: Uint8Array): string {
   return new TextDecoder().decode(bytes.subarray(28));

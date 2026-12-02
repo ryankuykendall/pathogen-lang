@@ -144,6 +144,14 @@ export function getFont(
 // ---------------------------------------------------------------------------
 
 /**
+ * Read a font's tables, as its first use does; throws the font reader's own
+ * error when it can't. ensureOpentype() must have been awaited.
+ */
+export function parseFontTables(buffer: ArrayBuffer): void {
+  getOpentype().parse(buffer);
+}
+
+/**
  * Get or lazily parse the opentype.js Font object from a FontData.
  */
 function getParsedFont(fontData: FontData): import('opentype.js').Font {

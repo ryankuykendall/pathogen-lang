@@ -84,4 +84,14 @@ export interface FontHost {
    * files come from. A workspace's is WORKSPACE_FONT_FILE_HINT (module-messages.ts).
    */
   missingFileHint?: string;
+  /**
+   * Read a font file's tables, as its first use in a compile would, after the
+   * loader's own check passed: why the font reader can't (the end of a
+   * sentence, FONT_TABLES_UNREADABLE), or null. A font whose table
+   * directory is sound can still hold a table the reader refuses, which
+   * would otherwise stop the compile mid-way with the reader's words and no
+   * line. The Node host reads them (font-tables.ts); the playground doesn't
+   * need to, since every font it holds was read whole on the way in.
+   */
+  checkFontTables?: (bytes: Uint8Array) => Promise<string | null>;
 }

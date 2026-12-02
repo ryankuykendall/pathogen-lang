@@ -322,7 +322,34 @@ async function loadFile(
   const bytes = check.decodedBytes;
   const kind = check.decodedKind;
   const family = projectPathStem(resolved.path);
-  return { id: fontId(family, weight, bytes), family, weight, style: 'normal', bytes, kind, origin: 'file' };
+  const id = fontId(family, weight, bytes);
+  const tables = host.checkFontTables ? await tablesProblem(id, bytes, host.checkFontTables) : null;
+  if (tables) {
+    messages.push(at(loc, 'error', `@font file "${written}" ${tables}`));
+    return null;
+  }
+  return { id, family, weight, style: 'normal', bytes, kind, origin: 'file' };
+}
+
+/**
+ * A font file's tables are read once per id: an editor loads again whenever
+ * an `@font` line changes, and a 20 MB font takes the reader about 0.2 s.
+ * The answers kept are bounded, oldest out first.
+ */
+const TABLE_ANSWERS_KEPT = 64;
+const tableAnswers = new Map<string, string | null>();
+
+async function tablesProblem(
+  id: string,
+  bytes: Uint8Array,
+  check: NonNullable<FontHost['checkFontTables']>,
+): Promise<string | null> {
+  const known = tableAnswers.get(id);
+  if (known !== undefined) return known;
+  const problem = await check(bytes);
+  if (tableAnswers.size >= TABLE_ANSWERS_KEPT) tableAnswers.delete(tableAnswers.keys().next().value!);
+  tableAnswers.set(id, problem);
+  return problem;
 }
 
 async function loadFamily(

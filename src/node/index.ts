@@ -12,6 +12,7 @@ import { homedir } from 'node:os';
 import { basename, delimiter, dirname, isAbsolute, join, parse, posix, relative, resolve, sep, win32 } from 'node:path';
 
 import { dataFormatOf } from '../data/data-files';
+import { fontTablesProblem } from '../host/font-tables';
 import { sfntLooksComplete } from '../host/google-fonts';
 import {
   isModuleSource,
@@ -80,6 +81,8 @@ export function createNodeFontHost(options: NodeFontHostOptions): FontHost {
       const mod = (await import('woff2-encoder/decompress')) as { default: (b: Uint8Array) => Promise<Uint8Array> };
       return new Uint8Array(await mod.default(bytes));
     },
+    // A damaged table is an error at its @font line, not mid-compile (font-tables.ts).
+    checkFontTables: fontTablesProblem,
   };
   if (options.cacheDir) host.cache = fileCache(options.cacheDir);
   if (options.offlineReason) host.offlineReason = options.offlineReason;

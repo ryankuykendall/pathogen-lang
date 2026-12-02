@@ -15,7 +15,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { WARNING_CODES } from '../src';
 import { extractSVGElements } from './helpers';
-import { ttfToWoff } from './host/font-bytes';
+import { ttfToWoff, withTableZeroed } from './host/font-bytes';
 
 const CLI_PATH = join(__dirname, '..', 'src', 'cli.ts');
 const TMP_DIR = join(__dirname, 'tmp');
@@ -1325,6 +1325,34 @@ g[0].draw()
           status: 1,
         });
       });
+    });
+  });
+
+  describe('a font file the font reader can’t read (font files, step 6a)', () => {
+    it('is an error at its @font line, naming the file, before anything compiles', () => {
+      const project = join(TMP_DIR, 'damaged-font');
+      mkdirSync(join(project, 'fonts'), { recursive: true });
+      const raleway = new Uint8Array(readFileSync(join(__dirname, '..', 'fonts', 'Raleway', 'Raleway-Bold.ttf')));
+      const main = join(project, 'main.pathogen');
+      try {
+        for (const tag of ['GDEF', 'maxp']) {
+          writeFileSync(join(project, 'fonts', 'Bad.ttf'), withTableZeroed(raleway, tag));
+          writeFileSync(
+            main,
+            '@font "./fonts/Bad.ttf" 700;\nlet g = PathBlock.fromGlyph("A", #{ font-family: Bad; font-weight: 700; });\nM 0 0',
+          );
+          expect([tag, runCli([main])]).toEqual([
+            tag,
+            {
+              stdout: '',
+              stderr: `${main}:1:1: error: @font file "./fonts/Bad.ttf" is damaged: its font tables can't be read.\n`,
+              status: 1,
+            },
+          ]);
+        }
+      } finally {
+        rmSync(project, { recursive: true, force: true });
+      }
     });
   });
 
