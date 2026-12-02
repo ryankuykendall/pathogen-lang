@@ -6,7 +6,16 @@
  * project path turned back into a URI. Real folders on disk; `pathogen-lang`
  * resolves to the sources (vitest.config.ts).
  */
-import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  symlinkSync,
+  unlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -112,9 +121,12 @@ describe('DocumentModules', () => {
     ]);
   });
 
-  it("the project's font files too, for completing an @font line's path", async () => {
+  it("the project's font files too, for completing an @font line's path, each with its size (step 6c)", async () => {
     mkdirSync(join(project, 'fonts'), { recursive: true });
-    writeFileSync(join(project, 'fonts', 'Raleway-Bold.ttf'), 'x');
+    copyFileSync(
+      join(__dirname, '..', 'fonts', 'Raleway', 'Raleway-Bold.ttf'),
+      join(project, 'fonts', 'Raleway-Bold.ttf'),
+    );
     try {
       const modules = serverWith();
       const source = '@font "./";\nM 0 0\n';
@@ -122,9 +134,11 @@ describe('DocumentModules', () => {
       await modules.listed(uriOf('main.pathogen'));
       const options = modules.optionsFor(uriOf('main.pathogen'));
       expect(options.projectFiles).toContain('/fonts/Raleway-Bold.ttf');
+      expect(options.projectFileSizes).toEqual({ '/fonts/Raleway-Bold.ttf': 138_748 });
+      // The playground's detail, word for word (mockup v1 1b).
       const items = getCompletions(new StringTextDocument(source), { line: 0, character: 9 }, options);
       expect(items.map((i) => [i.label, i.kind, i.detail])).toEqual([
-        ['./fonts/Raleway-Bold.ttf', 'file', 'font file'],
+        ['./fonts/Raleway-Bold.ttf', 'file', 'font file · 139 KB'],
       ]);
     } finally {
       rmSync(join(project, 'fonts'), { recursive: true, force: true });

@@ -139,6 +139,7 @@ export type { FileImportEdits, ImportPathEdit, PathMove } from './host/move-impo
 // The @font paths and font-family names a move or a rename changes (docs/workspace-files.md "Font files").
 export { applyFontEdits, fontEditsForMoves, fontRefsIn } from './host/move-fonts';
 export { familyNameInStyle, needsFamilyQuotes } from './font-family-names';
+export { formatBytes } from './format-bytes';
 export type { FileFontEdits, FontRef, FontTextEdit } from './host/move-fonts';
 // A project held in memory: the playground's workspace (note 51).
 export { createMemoryProjectHost } from './host/memory-host';

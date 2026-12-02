@@ -34,6 +34,8 @@ export interface OpenFileModules {
   unread: string[];
   /** Every module and data file in the workspace, by project path: what an import path can complete to. */
   projectFiles: string[];
+  /** Each font file's size, by project path: the engine writes its completion detail, `font file · 139 KB`. */
+  projectFileSizes: Record<string, number>;
 }
 
 /**
@@ -86,8 +88,8 @@ export function graphKey(workspace: WorkspaceTexts, planImports: (source: string
     .filter(([path]) => path !== workspace.openFile)
     .sort(([a], [b]) => (a < b ? -1 : 1))
     .map(([path, text]) => [path, versionOf(path, text)]);
-  // The font files too: completion inside `@font "…"` lists them (note 110).
-  const fonts = [...workspace.fonts.keys()].sort();
+  // The font files too: completion inside `@font "…"` lists them with their sizes (note 110).
+  const fonts = [...workspace.fonts].map(([path, font]) => [path, font.size]).sort(([a], [b]) => (a < b ? -1 : 1));
   return JSON.stringify([workspace.openFile, planImports(open), others, workspace.folders, fonts]);
 }
 
@@ -105,7 +107,8 @@ async function build(workspace: WorkspaceTexts, entry: string, l: Lib, label: st
       .map(([path]) => `/${path}`),
     ...[...workspace.fonts.keys()].map((path) => `/${path}`),
   ].sort();
-  return { modules: graph, loadErrors: errors, unread: unread ?? [], projectFiles };
+  const projectFileSizes = Object.fromEntries([...workspace.fonts].map(([path, font]) => [`/${path}`, font.size]));
+  return { modules: graph, loadErrors: errors, unread: unread ?? [], projectFiles, projectFileSizes };
 }
 
 /**
@@ -182,9 +185,15 @@ export function currentOpenFileModules(workspace: WorkspaceTexts = workspaceNow(
  * or another file by the debounce and a build (about 50 ms and up): fine for
  * suggestions. Placing errors uses currentOpenFileModules, which checks.
  */
-export function languageServiceOptions(): { modules?: ModuleGraph; projectFiles?: string[] } {
+export function languageServiceOptions(): {
+  modules?: ModuleGraph;
+  projectFiles?: string[];
+  projectFileSizes?: Record<string, number>;
+} {
   const value = openFileModules();
-  return value ? { modules: value.modules, projectFiles: value.projectFiles } : {};
+  return value
+    ? { modules: value.modules, projectFiles: value.projectFiles, projectFileSizes: value.projectFileSizes }
+    : {};
 }
 
 /**

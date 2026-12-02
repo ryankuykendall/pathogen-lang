@@ -584,12 +584,9 @@ describe('import-path completion (the editor bridge)', () => {
     it('a family name typed there gets nothing (it isn’t a path); after the closing quote, no paths', async () => {
       const { sharedCompletionSource } = await import('../playground/utils/cm-completion-bridge.js');
       expect(sharedCompletionSource(contextFor('@font "Ral'))).toBeNull();
-      const { fontPathBeforeCursor, workspacePathOf } = await import('../playground/utils/cm-completion-bridge.js');
+      const { fontPathBeforeCursor } = await import('../playground/utils/cm-completion-bridge.js');
       expect(fontPathBeforeCursor('@font "./fonts/')).toBe('./fonts/');
       expect(fontPathBeforeCursor('@font "./fonts/Raleway-Bold.ttf" 700;')).toBeNull();
-      expect(workspacePathOf('parts/kit.pathogen', '../fonts/a.ttf')).toBe('fonts/a.ttf');
-      expect(workspacePathOf('parts/kit.pathogen', '/fonts/a.ttf')).toBe('fonts/a.ttf');
-      expect(workspacePathOf('main.pathogen', './fonts/a.ttf')).toBe('fonts/a.ttf');
     });
   });
 

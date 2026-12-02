@@ -5,8 +5,6 @@
 // with the shared completion engine that's also used by the VS Code extension.
 
 import { languageServiceOptions } from '../services/workspace-modules.js';
-import { store } from '../state/store.js';
-import { formatBytes } from './format-bytes.js';
 
 /** CodeMirror CompletionContext — the object passed to completion source functions. */
 interface CompletionContext {
@@ -150,28 +148,6 @@ export function pathBeforeCursor(lineBefore: string): string | null {
   return importPathBeforeCursor(lineBefore) ?? fontPathBeforeCursor(lineBefore);
 }
 
-/**
- * The workspace path a completed path names: `/fonts/a.ttf` from the top, or
- * `../fonts/a.ttf` from the open file's folder.
- */
-export function workspacePathOf(openFile: string, written: string): string {
-  if (written.startsWith('/')) return written.replace(/^\/+/, '');
-  const parts = openFile.split('/').slice(0, -1);
-  for (const part of written.split('/')) {
-    if (part === '..') parts.pop();
-    else if (part !== '.' && part !== '') parts.push(part);
-  }
-  return parts.join('/');
-}
-
-/** A font file's detail, `font file · 139 KB`: its size from the workspace (mockup v1 1b). */
-function withFontSize(item: { label: string; detail?: string }, openFile: string | null): string | undefined {
-  if (item.detail !== 'font file' || openFile === null) return item.detail;
-  const fonts = store.get('workspaceFonts') as Record<string, { size: number }> | undefined;
-  const font = fonts?.[workspacePathOf(openFile, item.label)];
-  return font ? `font file · ${formatBytes(font.size)}` : item.detail;
-}
-
 /** A language-services position as an offset into `source`. */
 function offsetOf(source: string, position: { line: number; character: number }): number {
   let offset = 0;
@@ -267,7 +243,8 @@ export function makeSharedCompletionSource(snippetFn?: CmSnippetFn) {
       options: items.map((item) => ({
         label: item.label,
         type: mapCompletionKind(item.kind),
-        detail: withFontSize(item, store.get('openFile') as string | null),
+        // A font file's size is the engine's to write (projectFileSizes): `font file · 139 KB`, as in VS Code.
+        detail: item.detail,
         boost: parseBoost(item.sortText),
         // Snippets insert their template with tab-stop fields (native
         // snippet() when available) instead of the bare label. Plain text

@@ -10,6 +10,7 @@
  * the project's modules for completing an import's path.
  */
 import { realpathSync } from 'node:fs';
+import { stat } from 'node:fs/promises';
 import * as path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -24,18 +25,38 @@ import {
 import type { LanguageServiceOptions, ModuleLoadError } from 'pathogen-lang';
 import type { EditorModules } from 'pathogen-lang/node';
 
+/** A project, listed: the files a path may name, and a font file's size for its completion detail. */
+export interface ProjectListing {
+  files: readonly string[];
+  /** Bytes, by project path: the font files' (`font file · 139 KB`). */
+  sizes: Readonly<Record<string, number>>;
+}
+
 /**
  * What a path may name in a project: its modules (for braces and `* as`),
  * its data files (for a name alone) and its font files (for `@font`), in one
  * sorted list; the language services offer each place the kind it reads.
+ * Each font file's size is read here too (font files, step 6c), since
+ * completion only reads what was kept. A file gone by then has no size, and
+ * its detail reads `font file`, as before.
  */
-async function listImportable(root: string): Promise<string[]> {
+async function listImportable(root: string): Promise<ProjectListing> {
   const [modules, data, fonts] = await Promise.all([
     listProjectModules(root),
     listProjectDataFiles(root),
     listProjectFontFiles(root),
   ]);
-  return [...modules, ...data, ...fonts].sort();
+  const sized = await Promise.all(
+    fonts.map(async (projectPath) => {
+      try {
+        return [projectPath, (await stat(path.join(root, ...projectPath.split('/').filter(Boolean)))).size] as const;
+      } catch {
+        return null;
+      }
+    }),
+  );
+  const sizes = Object.fromEntries(sized.filter((entry) => entry !== null));
+  return { files: [...modules, ...data, ...fonts].sort(), sizes };
 }
 
 interface Known {
@@ -47,11 +68,11 @@ interface Known {
 export class DocumentModules {
   private readonly byUri = new Map<string, Known>();
 
-  /** The project's modules by project folder, once listed. */
-  private readonly projectFiles = new Map<string, readonly string[]>();
+  /** Each project, listed, by project folder. */
+  private readonly projectFiles = new Map<string, ProjectListing>();
 
   /** Listings in progress, by project folder. */
-  private readonly listing = new Map<string, Promise<readonly string[]>>();
+  private readonly listing = new Map<string, Promise<ProjectListing>>();
 
   /**
    * `openText` is an open buffer's text by absolute path (undefined when the
@@ -60,7 +81,7 @@ export class DocumentModules {
   constructor(
     private readonly openText: (absolutePath: string) => string | undefined,
     private readonly resolve: typeof resolveEditorModules = resolveEditorModules,
-    private readonly list: (root: string) => Promise<string[]> = listImportable,
+    private readonly list: (root: string) => Promise<ProjectListing> = listImportable,
   ) {}
 
   /** The largest data file to read (the `pathogen.maxDataSize` setting); 50 MB until set. */
@@ -102,8 +123,11 @@ export class DocumentModules {
   optionsFor(uri: string): LanguageServiceOptions {
     const known = this.byUri.get(uri);
     if (!known) return {};
-    const files = known.modules.root === null ? undefined : this.projectFiles.get(known.modules.root);
-    return { modules: known.modules.graph, ...(files ? { projectFiles: files } : {}) };
+    const listed = known.modules.root === null ? undefined : this.projectFiles.get(known.modules.root);
+    return {
+      modules: known.modules.graph,
+      ...(listed ? { projectFiles: listed.files, projectFileSizes: listed.sizes } : {}),
+    };
   }
 
   /** What couldn't be loaded at the document's last check, for getDiagnostics. */
@@ -153,21 +177,21 @@ export class DocumentModules {
     this.latest.delete(uri);
   }
 
-  private listProject(root: string): Promise<readonly string[]> {
+  private async listProject(root: string): Promise<ProjectListing> {
     const known = this.projectFiles.get(root);
-    if (known) return Promise.resolve(known);
+    if (known) return known;
     let pending = this.listing.get(root);
     if (!pending) {
       pending = this.list(root).then(
-        (files) => {
+        (listed) => {
           // Only if no change came in meanwhile (filesChanged clears `listing`).
-          if (this.listing.get(root) === pending) this.projectFiles.set(root, files);
+          if (this.listing.get(root) === pending) this.projectFiles.set(root, listed);
           this.listing.delete(root);
-          return files;
+          return listed;
         },
         () => {
           this.listing.delete(root);
-          return [];
+          return { files: [], sizes: {} };
         },
       );
       this.listing.set(root, pending);

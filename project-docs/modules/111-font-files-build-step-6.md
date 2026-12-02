@@ -53,7 +53,8 @@ The advisor, on the plan:
 |---|---|---|
 | 6a | 810d658e | **A damaged font at its `@font` line.** See the section below. Its message was reworded after the docs review (see 6b). |
 | 6d | (below) | **docs/security.md's "Quoted strings"**, your answer (b), and a fix the docs review found. See the section below. |
-| 6b | (below) | **The CLI's `--png` sets text in its fonts.** See the section below. |
+| 6b | 5b904f51 | **The CLI's `--png` sets text in its fonts.** See the section below. (6d is f6965027.) |
+| 6c | (below) | **A font's size in completion, in VS Code and the playground alike.** See the section below. |
 
 ### 6a: a damaged font at its `@font` line
 
@@ -109,3 +110,17 @@ Now, with the compiler's own `var()` strings listed, any other `var()` anywhere 
   - step 5's probe programs: the plain-named control and `'Raleway.Bold'` now come out in Raleway Bold, where both were in Times before;
   - tests/cli.test.ts (new): one font under a plain name and under a dotted one gives byte-identical PNGs, and both differ from a family nothing loads. Before this change the plain one matched the fallback.
 - **Docs:** docs/cli.md "Output as PNG", content-reviewed twice (reviews/111-step6-docs-review.md).
+
+### 6c: a font's size in completion, one formatter for both editors
+
+- **The engine writes the detail.** `LanguageServiceOptions.projectFileSizes` holds sizes in bytes by project path, and a font file's completion detail reads `font file · 139 KB`, from `formatBytes` (src/format-bytes.ts, new, exported). Without a size it reads `font file`, as before.
+- **The language server** reads each font file's size when it lists the project (`listImportable`), since its requests only read what was kept and never wait for the disk. The listing is now `{ files, sizes }`.
+- **The playground** passes its store's sizes (`projectFileSizes` in workspace-modules.ts, and in the graph's key, so a font replaced at the same path shows its new size). The bridge's own formatting (`withFontSize`, `workspacePathOf`) is gone.
+- **One formatter.** The playground's copy in playground/utils/format-bytes.ts still writes sizes on its pages (the font view's kind line). It can't import src, so tests/format-bytes-parity.test.ts holds the two to the same answers over edges and a spread of counts. The 5d rounding (98 KB, not 97.9 KB) is pinned there too.
+
+**Tests:**
+- tests/language-server-modules.test.ts: a real 138,748-byte font, its size listed, and its detail `font file · 139 KB` word for word;
+- the playground's 5d tests in tests/playground-workspace-files.test.ts, unchanged, now passing through the engine's formatter;
+- the parity test.
+
+The full suite passes, 10,669. `npm run build:vscode` compiles the language server against the new types and packages the `.vsix`.

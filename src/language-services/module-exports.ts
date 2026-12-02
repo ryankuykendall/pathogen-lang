@@ -37,6 +37,12 @@ export interface LanguageServiceOptions {
    * path.
    */
   projectFiles?: readonly string[];
+  /**
+   * Sizes in bytes, by project path, of the project files whose completion
+   * shows one: a font file's detail reads `font file · 139 KB`. Read when the
+   * project is listed, so completion never waits for the disk.
+   */
+  projectFileSizes?: Readonly<Record<string, number>>;
 }
 
 /** An imported file, analyzed once per ModuleFile (the server keeps a graph per document). */

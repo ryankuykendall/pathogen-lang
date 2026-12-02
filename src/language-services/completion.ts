@@ -34,6 +34,7 @@ import { inferRhsType } from './type-inference';
 import { findDeclaration, inferDeclType, inferExprElementType } from './type-inference-ast';
 import { dataFormatOf } from '../data/data-files';
 import { FILTER_CONSTRUCTORS } from '../evaluator/constructor-registry';
+import { formatBytes } from '../format-bytes';
 import { fileLabel } from '../module-messages';
 import { fileKind } from '../workspace/files';
 
@@ -455,7 +456,10 @@ function fontPathCompletions(
     .filter((path) => fileKind(path) === 'font')
     .map((path): CompletionItem => {
       const label = fromRoot ? path : relativeImportPath(graph.entry, path);
-      return { label, kind: 'file', detail: 'font file', sortText: sortKey(50, label), range };
+      // Its size when the editor knows it (mockup v1 1b): `font file · 139 KB`.
+      const size = options.projectFileSizes?.[path];
+      const detail = size === undefined ? 'font file' : `font file · ${formatBytes(size)}`;
+      return { label, kind: 'file', detail, sortText: sortKey(50, label), range };
     });
   if (typed === '' && items.length === 0) return null;
   return filterByPrefix(items, typed);
