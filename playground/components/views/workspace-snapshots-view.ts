@@ -33,6 +33,7 @@ import { parseSnapshotSvg } from '../../utils/sanitize-svg-dom.js';
 import { snapshotViewerFiles } from '../../utils/snapshot-viewer-files.js';
 import type { SnapshotFilesEngine, SnapshotViewerFiles } from '../../utils/snapshot-viewer-files.js';
 import { fetchTextFonts } from '../../utils/text-fonts.js';
+import { fontWorker } from '../../services/compiler-worker.js';
 import { decodeWoff2 } from '../../services/font-loader.js';
 import type { FontBinaryEntry } from '../../services/font-loader.js';
 import { fontFileBytes } from '../../services/font-files.js';
@@ -477,6 +478,7 @@ export class WorkspaceSnapshotsView extends HTMLElement {
       files.stored,
       async (sha256) => fontFileBytes(snap.id, sha256, snapshotApi.fileBytes),
       decodeWoff2,
+      async (bytes) => fontWorker.checkFontTables(bytes),
     ).catch((): FontBinaryEntry[] => []);
     const fromGoogle = await Promise.race([
       fetchTextFonts(svg, fromFiles).catch((): FontBinaryEntry[] => []),

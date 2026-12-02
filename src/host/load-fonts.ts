@@ -352,7 +352,14 @@ async function tablesProblem(
     tableAnswers.set(id, known);
     return known;
   }
-  const problem = await check(bytes);
+  let problem: string | null;
+  try {
+    problem = await check(bytes);
+  } catch {
+    // The check itself failed (the playground's font worker stopped): the
+    // font loads as it would with no check, and the next load asks again.
+    return null;
+  }
   if (tableAnswers.size >= TABLE_ANSWERS_KEPT) tableAnswers.delete(tableAnswers.keys().next().value!);
   tableAnswers.set(id, problem);
   return problem;

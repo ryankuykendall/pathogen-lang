@@ -216,6 +216,41 @@ describe('resolveFonts — file paths', () => {
     expect(asked).toEqual([bad.length, ttf.length]);
   });
 
+  it('a check that fails (the playground’s font worker stopped) loads the font, and is asked again next time (note 114)', async () => {
+    let calls = 0;
+    const host = {
+      ...fakeHost({ files: { '/fonts/Shaky.ttf': ttf } }),
+      checkFontTables: async (bytes: Uint8Array) => {
+        calls++;
+        if (calls === 1) throw new Error('Worker error');
+        return fontTablesProblem(bytes);
+      },
+    };
+    const source = '@font "./fonts/Shaky.ttf" 500;';
+    const first = await resolveFonts(source, { host, entry: ENTRY });
+    expect([first.fonts.map((f) => f.family), first.messages]).toEqual([['Shaky'], []]);
+    const second = await resolveFonts(source, { host, entry: ENTRY });
+    expect([second.fonts.map((f) => f.family), second.messages, calls]).toEqual([['Shaky'], [], 2]);
+  });
+
+  it('a check that fails, then finds the tables unreadable: the second load is the error (the code review)', async () => {
+    const bad = withTableZeroed(ttf, 'GDEF');
+    let calls = 0;
+    const host = {
+      ...fakeHost({ files: { '/fonts/Flaky.ttf': bad } }),
+      checkFontTables: async (bytes: Uint8Array) => {
+        calls++;
+        if (calls === 1) throw new Error('Worker error');
+        return fontTablesProblem(bytes);
+      },
+    };
+    const source = '@font "./fonts/Flaky.ttf" 300;';
+    expect((await resolveFonts(source, { host, entry: ENTRY })).messages).toEqual([]);
+    expect((await resolveFonts(source, { host, entry: ENTRY })).messages).toEqual([
+      { severity: 'error', message: `@font file "./fonts/Flaky.ttf" ${FONT_TABLES_UNREADABLE}`, line: 1, column: 1 },
+    ]);
+  });
+
   it('a font used again stays known past 64 others: the answers kept are the most recently used', async () => {
     const files: Record<string, Uint8Array> = {};
     for (let i = 0; i <= 64; i++) files[`/fonts/lru-${i}.ttf`] = ttf;

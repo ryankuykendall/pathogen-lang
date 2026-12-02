@@ -9,8 +9,10 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { decompress } from 'woff2-encoder';
 
+import { withTableZeroed } from './host/font-bytes';
 import { answerFontRequest, importScriptsDecoder } from '../src/font-request';
 import { fontFileDetails } from '../src/host/font-details';
+import { FONT_TABLES_UNREADABLE } from '../src/host/font-tables';
 
 const ROOT = join(__dirname, '..');
 const RALEWAY_BOLD = new Uint8Array(readFileSync(join(ROOT, 'fonts', 'Raleway', 'Raleway-Bold.ttf')));
@@ -81,6 +83,19 @@ describe('the worker’s font requests', () => {
     const decoded = await answerFontRequest({ id: 2, type: 'decodeWoff2', bytes: copy }, decoderFor);
     expect(decoded.success && decoded.type === 'decodeWoff2' && [...decoded.bytes.slice(0, 4)]).toEqual([0, 1, 0, 0]);
     expect(copy).toEqual(RALEWAY_WOFF2);
+  });
+
+  it('checkFontTables answers null for a font the reader reads, the CLI’s words for one it refuses (note 114)', async () => {
+    const none = () => undefined;
+    const answers = await Promise.all(
+      [RALEWAY_BOLD, withTableZeroed(RALEWAY_BOLD, 'maxp')].map(async (bytes, id) =>
+        answerFontRequest({ id, type: 'checkFontTables', bytes }, none),
+      ),
+    );
+    expect(answers).toEqual([
+      { id: 0, type: 'checkFontTables', success: true, problem: null },
+      { id: 1, type: 'checkFontTables', success: true, problem: FONT_TABLES_UNREADABLE },
+    ]);
   });
 
   it('a decode with no decoder fails with why; a WOFF2 file’s details without one say the tool can’t read it', async () => {

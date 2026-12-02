@@ -18,6 +18,7 @@ import { join } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { releaseHeldFonts } from '../src/compile-request';
+import { answerFontRequest, isFontRequest } from '../src/font-request';
 
 import type { WorkspaceCompileInput } from '../playground/services/compiler-worker.js';
 import type { FontBinaryEntry } from '../playground/services/font-loader.js';
@@ -69,7 +70,18 @@ class EngineWorker {
     releaseHeldFonts();
   }
 
-  postMessage(message: { fontBuffers?: PostedFont[] }, transfer: ArrayBuffer[] = []): void {
+  postMessage(message: { type?: unknown; fontBuffers?: PostedFont[] }, transfer: ArrayBuffer[] = []): void {
+    // The page's font worker, which checks each font's tables before a compile
+    // (note 114), isn't one of the compile workers these tests count: it
+    // answers, and leaves the list.
+    if (isFontRequest(message)) {
+      EngineWorker.instances = EngineWorker.instances.filter((w) => w !== this);
+      const request = structuredClone(message, { transfer });
+      answerFontRequest(request, () => undefined)
+        .then((response) => this.onmessage?.({ data: structuredClone(response) }))
+        .catch((err: unknown) => this.onerror?.(err));
+      return;
+    }
     if (EngineWorker.throwNext) {
       const err = EngineWorker.throwNext;
       EngineWorker.throwNext = null;

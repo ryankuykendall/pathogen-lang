@@ -113,11 +113,16 @@ function placed(message: { message: string; line?: number; column?: number; file
   return `${at} ${message.line}${message.column !== undefined ? `, col ${message.column}` : ''}: ${message.message}`;
 }
 
+/** Whether the font reader reads a font's tables: null, or the end of its `@font` error (note 114). */
+export type CheckFontTables = (bytes: Uint8Array) => Promise<string | null>;
+
 /**
  * Load the font files the compile's files name. `texts` and `folders` are the
  * workspace's, for a path that names a text or a folder; `label` names the
  * workspace in a message. Returns nothing to load when no file names a font
  * file, and nothing at all without the library's loader (an older bundle).
+ * `checkFontTables` reads each font's tables (in the font worker), so a font
+ * the reader refuses is an error at its `@font` line, as in the CLI.
  */
 export async function loadWorkspaceFontFiles(
   files: readonly CompileFontFile[],
@@ -128,6 +133,7 @@ export async function loadWorkspaceFontFiles(
     label: string;
   },
   decodeWoff2?: (bytes: Uint8Array) => Promise<Uint8Array>,
+  checkFontTables?: CheckFontTables,
 ): Promise<FontFileLoad> {
   const lib = (window as { PathogenLang?: Partial<Lib> }).PathogenLang;
   if (!lib?.resolveFontsInFiles) return EMPTY;
@@ -163,10 +169,25 @@ export async function loadWorkspaceFontFiles(
   const isFolder = (path: string): boolean =>
     (workspace.folders ?? []).includes(path) ||
     [...fontPaths.keys(), ...workspace.texts.keys()].some((p) => p.startsWith(`${path}/`));
+  // A check that fails (the font worker stopped) loads the font unchecked; that
+  // load isn't kept, so the next compile asks again (the loader keeps no
+  // answer for it either).
+  let checkFailed = false;
+  const check: CheckFontTables | undefined = checkFontTables
+    ? async (bytes) => {
+        try {
+          return await checkFontTables(bytes);
+        } catch (err) {
+          checkFailed = true;
+          throw err;
+        }
+      }
+    : undefined;
   const host = {
     projectLabel: workspace.label,
     ...(workspace.missingFontHint ? { missingFileHint: workspace.missingFontHint } : {}),
     ...(decodeWoff2 ? { decodeWoff2: keptDecoder(decodeWoff2) } : {}),
+    ...(check ? { checkFontTables: check } : {}),
     async readFile(projectPath: string): Promise<HostReadResult> {
       const path = projectPath.replace(/^\/+/, '');
       const font = fontPaths.get(path);
@@ -190,7 +211,7 @@ export async function loadWorkspaceFontFiles(
   const errors = result.messages.filter((m) => m.severity === 'error');
   const notices = result.messages.filter((m) => m.severity !== 'error').map(placed);
   if (errors.length > 0) return { binaries, error: errors.map(placed).join('\n'), notices };
-  if (notices.length === 0) keep(key, binaries);
+  if (notices.length === 0 && !checkFailed) keep(key, binaries);
   return { binaries, notices };
 }
 
@@ -210,12 +231,14 @@ export interface StoredFiles {
  * Every program's font file lines are loaded, the one that drew it as the
  * entry: a font a program doesn't use is simply not named by the drawing's
  * text. A font that can't be loaded is left out, so its text draws in
- * another font, as the stored SVG shows it.
+ * another font, as the stored SVG shows it: a font whose tables the reader
+ * refuses too, when `checkFontTables` is given.
  */
 export async function loadStoredFontFiles(
   stored: StoredFiles,
   readFont: (sha256: string) => Promise<Uint8Array>,
   decodeWoff2?: (bytes: Uint8Array) => Promise<Uint8Array>,
+  checkFontTables?: CheckFontTables,
 ): Promise<FontBinaryEntry[]> {
   if (stored.fonts.size === 0) return [];
   const programs = [...stored.texts.keys()].filter((path) => path.toLowerCase().endsWith('.pathogen'));
@@ -229,6 +252,7 @@ export async function loadStoredFontFiles(
     files,
     { fonts: stored.fonts, readFont, texts: stored.texts, entry, label: stored.label },
     decodeWoff2,
+    checkFontTables,
   );
   return load.binaries;
 }

@@ -44,6 +44,7 @@ type RecordedImports = NonNullable<NonNullable<Parameters<Lib['answerCompileRequ
 type DataCheckRequest = Parameters<Lib['answerDataCheck']>[0];
 /** A font request's answer (src/font-request.ts). */
 type FontResponse = Awaited<ReturnType<Lib['answerFontRequest']>>;
+type FontRequestType = FontResponse['type'];
 export type FontDetailsAnswer = Extract<FontResponse, { type: 'fontDetails'; success: true }>['answer'];
 
 /**
@@ -271,7 +272,11 @@ export class CompilerWorkerClient {
         if (pending) {
           this.pendingRequests.delete(response.id);
           // A font request's answer is the response itself (fontRequest unpacks it).
-          if (response.type === 'fontDetails' || response.type === 'decodeWoff2') {
+          if (
+            response.type === 'fontDetails' ||
+            response.type === 'decodeWoff2' ||
+            response.type === 'checkFontTables'
+          ) {
             if (response.success) pending.resolve(response);
             else pending.reject(new Error(response.error));
             return;
@@ -512,6 +517,8 @@ export class CompilerWorkerClient {
             },
             // In the font worker, never on the page (note 109's gate; note 110).
             async (bytes) => fontWorker.decodeWoff2(bytes),
+            // A font the reader refuses is an error at its @font line, as in the CLI (note 114).
+            async (bytes) => fontWorker.checkFontTables(bytes),
           )
         : null;
     // Families a font file provides, at their weights: never looked up on Google.
@@ -604,8 +611,20 @@ export class CompilerWorkerClient {
     return response.bytes;
   }
 
+  /**
+   * Whether the font reader can read a font's tables, asked in the worker
+   * (the loader's checkFontTables, note 114): null, or the end of the `@font`
+   * line's error, as the CLI gives it. A font of 20 MB takes the reader
+   * about 0.2 s, never on the page. The loader keeps each font's answer.
+   */
+  async checkFontTables(bytes: Uint8Array): Promise<string | null> {
+    const response = await this.fontRequest('checkFontTables', bytes);
+    if (response.type !== 'checkFontTables') throw new Error('a font request answered as another');
+    return response.problem;
+  }
+
   private async fontRequest(
-    type: 'fontDetails' | 'decodeWoff2',
+    type: FontRequestType,
     bytes: Uint8Array,
   ): Promise<Extract<FontResponse, { success: true }>> {
     const w = this.initWorker();
