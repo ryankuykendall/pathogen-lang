@@ -1,0 +1,66 @@
+# Font files, step 8: the CHANGELOG and the push
+
+2026-12-02. Note 104's step 8: "the CHANGELOG (for your approval); the push, API first." Done when: your go-ahead.
+
+## What's unpushed
+
+Everything since 61d7d21a, the last push (3b's CHANGELOG, 2026-11-30): 75 commits, from eb6af6b6 (note 100's record of 3b's pushes) to a034370e (note 114). They are notes 100 to 114, the approved docs, and steps 0 to 7 with their reviews and fixes. Not yet committed: note 114's two docs edits, which await your approval.
+
+## The CHANGELOG
+
+The entry covers every commit since the last CHANGELOG change, 61d7d21a, which is also the last push.
+
+The draft is `tmp/fonts/changelog-fonts-draft.md`. **Its content review waits for two answers,** so it's reviewed once:
+- **The upload message:** whether an upload refused for a damaged font uses the approved words, as `@font` does (note 111). The entry describes that message.
+- **The capture gate:** note 109 Q2, HarfBuzz. Answer (a) with its 100 ms trim, or (b), means more code before step 8.
+
+The entry goes into CHANGELOG.md only with your approval.
+
+**The draft** (a drafting agent, from notes 101 to 114 and the source; then checked here):
+- It places all 72 commits to 7468b0f8, and note 114's two fixes, since committed. Review fixes to code never pushed are folded into their Added bullets. Fixed holds only bugs people could hit.
+- **New built-in names: none.** The new warning code is `font-name`.
+- **It quotes wordings never given an explicit yes,** so approving the entry approves them:
+  - note 107's API messages (the note ties them to this entry);
+  - note 108's rename, move, Undo, download and Copy Debug Info wordings;
+  - note 110's font view, picker, import card, Open in Playground and notice wordings.
+
+  The quotes were checked against the source.
+- **Two Fixed items beyond the first list:**
+  - a style value's error inside a fn's return named "Line 1" (36f39768; note 104 asks for it);
+  - a font picker opened before the families arrived stayed empty of them. Confirmed in production: 61d7d21a's `_loadFonts` didn't refill an open list.
+- The suite: 10,693 tests at a034370e.
+
+## The push
+
+Note 104 says "API first", as 3a's and 3b's pushes were (notes 84 and 100).
+
+**What redeploys the API** (deploy-api.yml's watch list):
+- **Step 2's five commits** (0d51582e, 70a139e3, 95721897, d40d0c66, f98e7375): workspaces hold font files. This is what the playground needs from the API.
+- **Step 1's 92950545 and 36f39768:** the font file check and the messages the API shares.
+- **Three later commits:**
+  - 70e49c9b: `FONT_COLLECTION_PROBLEM` named;
+  - bf32b235: `FONT_EXTENSIONS` named;
+  - eafcd0a7: `font-family-names.ts` and its line in the messages.
+
+  The first two only name a value that was already there, and eafcd0a7's watched change is a message's text. None changes what the API does. The API at f98e7375 already holds what the final playground needs.
+
+**Nothing else to apply:** no D1 migration and no wrangler.toml change in the range. Fonts go in the R2 bucket the API already binds.
+
+**Options:**
+1. **Two pushes, API first** (as 3a and 3b):
+   - `git push origin f98e7375:main` sends notes 100 to 107, the approved docs (79372461, c2c017ec), step 0, step 1 and step 2. The API learns font files.
+   - The site deploys at the same commit. That's before ab9887bc, the first commit that can't go out alone (note 109), so the playground there works as today. But **the docs page describes font files in a workspace for the minutes** until the second push, while uploads still refuse them.
+   - Wait for "Deploy pathogen-api" to succeed. It cancels a run in progress on a new push.
+   - `git push origin main` sends the rest and the CHANGELOG. The three later commits redeploy the API, with nothing changed in what it does.
+2. **One push.** The site and the API deploy together, a minute or two apart. Until the API's deploy finishes, a font upload is refused by the old API, and is tried again by hand.
+
+*Recommended: 1*, as in 3b. Either way, push only on your go-ahead.
+
+**After the push:**
+- Read-only checks of production, GET requests only, as in 3b:
+  - the font view's module is served;
+  - the docs page has "Font files";
+  - the homepage and Explore answer 200;
+  - `/me` answers a visitor.
+- Then delete the production export `tmp/kv-sources/prod` (taken 2026-11-30 for note 102's question 2 and used since by the audits).
+- **Not released:** the npm package and the VS Code extension stay on the backlog ("Waiting a while"), as after 3b.
