@@ -163,4 +163,4 @@ A code-reviewer agent over 810d658e^..a178132a: no critical findings. Two warnin
 | 4 | The language server stats every font at once | Fine as is: a stat opens no file, and Node runs them a few at a time |
 | 5 | The graph key holds sizes, so a font replaced at the same size keeps its key | Fine as is: only the completion detail reads the size |
 
-The full suite passes, 10,670.
+The full suite passes, 10,670. After the fixes, the `.vsix` was rebuilt and verify-6-vscode.mjs ran again: 11 of 11.
