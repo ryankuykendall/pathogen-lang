@@ -102,3 +102,23 @@ Note 104 says "API first", as 3a's and 3b's pushes were (notes 84 and 100).
   - `/me` answers a visitor.
 - Then delete the production export `tmp/kv-sources/prod` (taken 2026-11-30 for note 102's question 2 and used since by the audits).
 - **Not released:** the npm package and the VS Code extension stay on the backlog ("Waiting a while"), as after 3b.
+
+## Pushed, 2026-12-02
+
+1. `git push origin f98e7375:main` (61d7d21a..f98e7375): notes 100 to 107, the approved docs, and steps 0 to 2. "Deploy pathogen-api" (run 46993129735) succeeded in 42 s.
+2. `git push origin main` (f98e7375..526dcc6c): steps 3 to 8, notes 108 to 115 and the CHANGELOG. The API deployed again (run 46993288519), which succeeded in 46 s.
+
+About a minute passed between the two pushes.
+
+**Read-only checks of production** after the second push (`tmp/fonts/prod-fonts-probe.ts`, GET requests only):
+- step 5b's `components/font-file-view.js` is served, 343 s after the push;
+- the library holds the table check's words and `checkFontTables`, and the worker answers it;
+- the docs page has "Font files", the security line ("list form works too") and the `font-name` warning;
+- the homepage and Explore answer 200;
+- the API's `/me` answers a visitor `200 {"currentUser":null}`.
+
+Not checked live: uploading a font in a signed-in workspace, which would write to production.
+
+**The production export** `tmp/kv-sources/prod` is deleted.
+
+Font files in a workspace are shipped to pathogen.studio. The npm package and the VS Code extension stay on the backlog ("Waiting a while").
