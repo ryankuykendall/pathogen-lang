@@ -1,4 +1,5 @@
 import { createFontNameContext, fontNameWarnings, noteFontDirectives, styleWeight } from './font-name-check';
+import { needsFamilyQuotes } from '../font-family-names';
 import { statementForExpression } from '../parser/expression-statement';
 import { parseExpression as expressionParserFn } from '../parser/lezer-expression';
 const expressionParser = { parse: (input: string) => { const v = expressionParserFn(input); return { status: v !== null, value: v }; } };
@@ -2359,6 +2360,9 @@ function evaluateStyleBlockLiteral(expr: StyleBlockLiteral, scope: Scope): Style
     // that isn't a variable) rather than a value worked out from a variable or
     // call. Only written text has raw ids (docs/modules.md "Ids from other files").
     let fromSource = true;
+    // The value when it's a Pathogen string (in quotes, a variable's, a
+    // template's): a font file's name in it may need CSS quotes (below).
+    let stringValue: string | null = null;
     try {
       const parseResult = expressionParser.parse(prop.value);
       if (parseResult.status && parseResult.value) {
@@ -2402,6 +2406,7 @@ function evaluateStyleBlockLiteral(expr: StyleBlockLiteral, scope: Scope): Style
           trusted = true;
         } else if (typeof evaluated === 'string') {
           resolvedValue = evaluated;
+          stringValue = evaluated;
           // Untrusted: user-supplied string. Validation runs below.
           // A whole-value template is inline-authored CSS text: run the
           // function-arg resolver on its result (below) so `blur(${s}px)
@@ -2533,6 +2538,19 @@ function evaluateStyleBlockLiteral(expr: StyleBlockLiteral, scope: Scope): Style
       }
       resolvedValue = `url(#${resolvedValue})`;
       trusted = true; // wrapped a validated ident
+    }
+    // A font file's name with a dot in it or a leading digit, written as a
+    // string (`font-family: '3D-Font';`): the string's quotes are Pathogen's,
+    // gone by now, and CSS reads such a name only in quotes, so it gets them
+    // back (docs/workspace-files.md "Font files"). Only a name made of the
+    // characters file names use, so the quotes can't hold anything else.
+    if (
+      prop.name === 'font-family' &&
+      stringValue !== null &&
+      resolvedValue === stringValue &&
+      needsFamilyQuotes(stringValue)
+    ) {
+      resolvedValue = `'${stringValue}'`;
     }
     // Validate the final value against the strict CSS allow-list before
     // storing. Trusted (compiler-emitted) values bypass the validator —

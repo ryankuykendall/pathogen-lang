@@ -10,7 +10,8 @@
  * - Renaming a font file also changes the family styles call it by, its file
  *   name without the extension, so the `font-family` names that say the old
  *   one are updated where a style writes them out (`font-family:
- *   Raleway-Bold;`, in a list or in quotes). A name a program builds some
+ *   Raleway-Bold;`, in a list or in quotes), in quotes when the new name
+ *   needs them (`'Inter.var'`: font-family-names.ts). A name a program builds some
  *   other way (`font-family: ${family};`) is the program's to change. When
  *   another font file has the same name, a style that says it may mean that
  *   one, so names are left alone.
@@ -22,6 +23,7 @@
 import { planImports } from './load-modules';
 import { pathAfterMoves, relativePath } from './move-imports';
 import { classifyFontSource, projectPathStem, resolveProjectPath } from './paths';
+import { familyNameInStyle } from '../font-family-names';
 import { parseLezer } from '../parser';
 import { fileKind } from '../workspace/files';
 
@@ -33,7 +35,11 @@ import type { PathMove } from './move-imports';
 export interface FontTextEdit {
   /** An `@font` path (or the `const` that holds one), or a style's `font-family` name. */
   kind: 'font-path' | 'font-family';
-  /** Offsets of the text replaced: a path between its quotes, a name without them. */
+  /**
+   * Offsets of the text replaced: a path between its quotes; a name as
+   * written, its quotes included, so a rename can add or keep them and its
+   * Undo give back exactly what was there.
+   */
   from: number;
   to: number;
   /** What `from`..`to` holds now. */
@@ -241,7 +247,7 @@ function fontPathStrings(top: SyntaxNode, source: string): SyntaxNode[] {
 /** One place fontEditsForMoves may edit: an `@font` path's text, or a `font-family` name a style writes out. */
 export interface FontRef {
   kind: 'font-path' | 'font-family';
-  /** Offsets of the text: a path between its quotes, a name without them. */
+  /** Offsets of the text: a path between its quotes, a name as written, its quotes included. */
   from: number;
   to: number;
   written: string;
@@ -280,13 +286,30 @@ function familyEdits(
   const edits: FontTextEdit[] = [];
   forEachFamilyProperty(ast, (property) => {
     for (const { from, to, written } of familyNamesIn(property, source)) {
-      const after = renamed.get(written.toLowerCase());
-      if (after !== undefined && after !== written) {
-        edits.push({ kind: 'font-family', from, to, written, text: after, ...at(from) });
-      }
+      const after = renamed.get(unquoted(written).toLowerCase());
+      if (after === undefined) continue;
+      const text = familyAsWritten(written, after);
+      if (text !== written) edits.push({ kind: 'font-family', from, to, written, text, ...at(from) });
     }
   });
   return edits;
+}
+
+/** A family name as written, without its quotes. */
+function unquoted(written: string): string {
+  const quote = written[0];
+  return (quote === '"' || quote === "'") && written.length >= 2 && written.endsWith(quote)
+    ? written.slice(1, -1)
+    : written;
+}
+
+/**
+ * The new name, written as the old one was: in its quotes when it had them,
+ * and in quotes when it didn't but the new name needs them (`Raleway-Bold`
+ * renamed to `Raleway.Bold.ttf` is `'Raleway.Bold'`).
+ */
+function familyAsWritten(written: string, name: string): string {
+  return unquoted(written) === written ? familyNameInStyle(name) : `${written[0]}${name}${written[0]}`;
 }
 
 /** Each `font-family` style property in a program's AST, once. */
@@ -308,7 +331,7 @@ function forEachFamilyProperty(ast: unknown, visitProperty: (property: Record<st
   visit(ast);
 }
 
-/** In one `font-family` value written out, each family name, without its quotes. */
+/** In one `font-family` value written out, each family name, its quotes included. */
 function familyNamesIn(property: Record<string, unknown>, source: string): Omit<FontRef, 'kind'>[] {
   const start = (property.valueLoc as { offset?: number } | undefined)?.offset;
   const end = property.valueEnd as number | undefined;
@@ -322,13 +345,8 @@ function familyNamesIn(property: Record<string, unknown>, source: string): Omit<
     if (i < value.length && value[i] !== ',') continue;
     const raw = value.slice(tokenStart, i);
     const lead = raw.length - raw.trimStart().length;
-    let from = start + tokenStart + lead;
-    let to = start + tokenStart + raw.trimEnd().length;
-    const quote = source[from];
-    if ((quote === '"' || quote === "'") && source[to - 1] === quote && to - from >= 2) {
-      from++;
-      to--;
-    }
+    const from = start + tokenStart + lead;
+    const to = start + tokenStart + raw.trimEnd().length;
     names.push({ from, to, written: source.slice(from, to) });
     tokenStart = i + 1;
   }

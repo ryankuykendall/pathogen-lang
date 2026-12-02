@@ -11,7 +11,9 @@
 #   - the src/ files the API bundles through website/api/workspace-files.ts
 #     and website/api/utils.ts: src/workspace/** (file kinds, limits,
 #     manifests), which imports src/data/data-extensions.ts (the data
-#     extensions a workspace holds) and src/module-messages.ts (megabytes).
+#     extensions a workspace holds) and src/module-messages.ts (megabytes),
+#     which imports src/font-family-names.ts (how a style writes a font
+#     file's name).
 #     Adding a data extension there changes what the API accepts, so it
 #     must redeploy the API (phase 3b, note 91 step 0).
 #
@@ -37,6 +39,7 @@ on:
       - 'src/workspace/**'
       - 'src/data/data-extensions.ts'
       - 'src/module-messages.ts'
+      - 'src/font-family-names.ts'
       - 'src/host/font-file-check.ts'
       - '.github/workflows/deploy-api.yml'
   workflow_dispatch:

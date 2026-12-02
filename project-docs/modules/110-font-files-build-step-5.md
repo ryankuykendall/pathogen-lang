@@ -84,8 +84,8 @@ A code-reviewer agent over 1343035c..73e4d866 (5a–5h, the picker's fix and tra
 |---|---|---|
 | 1 | Leaving a font's tab hid its view but kept its model: its face stayed on the page and its bytes (up to 20 MB) in memory until the next font | **Fixed, second version.** The first (1c850185: the pane cleared the view's model when it hid it) could leave the view blank when the same font came back with nothing changed in the store (the advisor). Now the view keeps its model and takes its face off the page whenever it's hidden, putting it back from the same bytes when shown (`attributeChangedCallback` on `hidden`); a model set while hidden adds no face. The bytes stay with the model, but they are the session's kept bytes (font-files.ts), held anyway. Tests: tests/playground-font-open.test.ts (hidden, the model stays; shown again, the same model), tests/playground-font-file-view.test.ts (the face leaves and comes back). On the dev stack (verify/fonts/step5-review/verify-review-font-view.ts, 6 of 6): back to main the face leaves; the font again, its view and face back; to the Workspaces page and back, then the font, its view; a reload, then the font, its view. Found there: a workspace reopens on its main, not on a font that was open |
 | 2 | A font tab restored before the workspace's id was known could stay on "Reading the font…": the view's key ignored the id | **Fixed:** the id is in the key, and the view is refreshed once on connect. No unit test: it needs the whole workspace page; checked by reading |
-| 3a | The font view's **Load it** line writes `./fonts/…`, from the workspace's top: pasted into a file in a folder it names a path that isn't there | **Question 1 below** (mockup 1a shows `./`) |
-| 3b | A font file named with a dot in its name (`Raleway.Bold.ttf`) or starting with a digit (`3D-Font.ttf`) can't be named by any style: the style checker refuses `font-family: Raleway.Bold` and `3D-Font`, quoted or not ("contains a disallowed token"), on every surface; the workspace's name rules allow both | **Question 2 below** |
+| 3a | The font view's **Load it** line writes `./fonts/…`, from the workspace's top: pasted into a file in a folder it names a path that isn't there | **Question 1 below: answered (a), kept** (mockup 1a shows `./`) |
+| 3b | A font file named with a dot in its name (`Raleway.Bold.ttf`) or starting with a digit (`3D-Font.ttf`) can't be named by any style: the style checker refuses `font-family: Raleway.Bold` and `3D-Font`, quoted or not ("contains a disallowed token"), on every surface; the workspace's name rules allow both | **Question 2 below: answered (a), built** ("Question 2, built") |
 | 4 | The text layer's popup re-wrote every property it had changed on each later change, over a value typed by hand meanwhile | **Fixed:** after each write the popup forgets what it wrote. Checked on the dev stack (verify/fonts/step5-review/verify-review-popup.ts) |
 | 5 | A pick on a block the compiler can't read did nothing, silently | **Fixed:** the popup says so under its fields (wording below). Checked on the dev stack; screenshot `notice-light.png`. Found there: `font-size: 34 fill: red;` (one `;` for two) is one declaration to the compiler, its value `34 fill: red`, so the picker replaces that value whole, as the compiler reads it |
 | 6 | The `@font` popup's chosen file could go stale | Not a bug: the popup changes the line only on a pick from its list; typing only filters |
@@ -106,6 +106,45 @@ After the fixes, on the current build: verify-5c 13 of 13, verify-5e 17 of 17, v
    - **(b)** Refuse such names for font files when they're added or renamed, saying why.
    - **(c)** Leave it, and say so in the font view's rule line.
 
+**Answers (2026-12-02).**
+1. **(a), keep `./`.** In the user's words: changing it from the file-system traversal convention "takes it out of alignment with what we are doing with modules… If the user moves their project back and forth between the web app and VSCode, it could be a source of confusion… we would be introducing some unnecessary magic." The completion and both pickers already write the path from the file being edited; only the font view's copied line is written from the workspace's top.
+2. **(a)**, "seems sensible to support this". Built: below.
+
+### Question 2, built
+
+What the probe found first (tmp/fonts/probe-quoted-family.ts): the allow-list already took a quoted name (`'Raleway.Bold', sans-serif` compiled). A name written alone in quotes is a Pathogen string, whose quotes are gone before the checker sees it, so the checker met bare `Raleway.Bold`. So the change is in the evaluator, not the allow-list:
+
+- **One rule, one home:** src/font-family-names.ts. `needsFamilyQuotes`: a name made of the workspace's file-name characters (`[A-Za-z0-9][A-Za-z0-9._-]*`) that isn't a CSS identifier. `familyNameInStyle`: such a name in single quotes, any other as it is.
+- **The compiler** (`evaluateStyleBlockLiteral`): a `font-family` that evaluated to a string (in quotes, a variable's, a template's) and is such a name gets single quotes back: `font-family: '3D-Font';` gives `font-family="'3D-Font'"`. Only those characters can be inside the quotes. Every value that compiled before gives the same text, but one: a string of digits alone (`"1942"`), which compiled bare (CSS doesn't read that) and now gets quotes, as a font file `1942.ttf` needs.
+- **Written bare,** such a name is an error that says how to write it (wording below), not "contains a disallowed token". A pure number (`font-family: 12.5`) passes as before.
+- **Writers:**
+  - the font view's "Use it in a style" line (`font-family: 'Inter.var'; font-weight: 700;`);
+  - the text layer picker (`quoteFontFamily` quoted names with dots already, but not a leading digit);
+  - the `font-name` warning's fix (`Write font-family: 'Inter.var' to use the file.`);
+  - a rename.
+- **Renames** (move-fonts.ts): a font-family name's place is now the name as written, its quotes included. A rename keeps the quotes a name had and adds them when the new name needs them (`Raleway-Bold` renamed to `Raleway.Bold.ttf` writes `'Raleway.Bold'`), and the playground's Undo gives back exactly what was there. Its stale message says the name without its quotes.
+- **The API's deploy workflow** watches src/font-family-names.ts, since the API bundles module-messages.ts, which imports it.
+
+Docs (content review below, then your approval):
+- docs/workspace-files.md "Font files": the file-name bullet, and the rename bullet;
+- docs/path-blocks.md, the `@font` file path paragraph;
+- docs/security.md, the "Quoted strings" bullet.
+
+Checks:
+- **Tests:** tests/font-family-file-names.test.ts (new: the before-and-after table, strings, variables and templates, the SVG attribute, the bare errors, the character rule, glyph and `Font.info` lookups by the quoted name, the warning's fix, renames both ways). tests/host/move-fonts.test.ts (spans with quotes); tests/playground-workspace-fonts.test.ts (a rename to `Raleway.Bold`, its exact Undo, the refused Undo); tests/playground-font-file-view.test.ts.
+- **Suite:** full suite green; `validate:samples` shows its existing warnings only, no errors.
+- **CLI:** `'Raleway.Bold'` and `'3D-Font'` compile, and `PathBlock.fromGlyph` finds both files. Its `--png` sets the text in a fallback font, as it does for any font file: that's step 6's `--png` item, not this change (a plain-named control shows the same).
+- **Dev stack** (verify/fonts/step5-review/verify-review-q2.ts, 6 of 6):
+  - the preview sets `'Inter.var'` in its font, as wide as the same bytes under a plain name and not as a fallback;
+  - the export dialog shows it in the file's page name, and an export names `'Inter.var'`;
+  - the font view's style line;
+  - the text layer picker writes `font-family: '3D-Font'` and its `@font` line, and the program compiles.
+- **VS Code:** the same compiler; its preview's `@font-face` names the family in escaped double quotes (font-face-css.ts). Checked end to end in step 7.
+
+**A new question from the checks: the "quoted string" rule.** `isQuotedString` (sanitize.ts) takes any value that starts and ends with the same quote as one string, so `font-family: "'a'; fill: red; stroke: 'b'"` passes (the forbidden-token checks still run on it). It isn't a breakout: the value goes into the SVG as its own attribute, with `"` escaped (`&quot;`), and a `;` inside a presentation attribute starts no new property. But docs/security.md's "Quoted strings" reads as one string. Tightening it (no inner quote of the same kind, no backslash, no newline), on `font-family` and `content`, could refuse a program that compiles today.
+- **(a)** Tighten it, after a read-only scan of stored workspaces for such values (a production export needs your go-ahead).
+- **(b)** Leave the check, and say in docs/security.md what it takes.
+
 ## Wordings for your approval
 
 | Where | Wording |
@@ -121,5 +160,6 @@ After the fixes, on the current build: verify-5c 13 of 13, verify-5e 17 of 17, v
 | The pickers' path line (mockup 4b) | A long path is cut short (…) so its note shows whole: `./fonts/Inconsolata-Regula… · adds its @font line` |
 | The import card's font row (no mockup) | `fonts/Raleway-Bold.ttf` with the "Aa" and `font`, after the data files |
 | The text layer picker, on a block the compiler can't read (the code review, finding 5) | `This style block has a mistake, so the picker can’t change it. Fix the line its error names first.` |
+| A font file's name with a dot or a leading digit written without quotes (Question 2); before, `contains a disallowed token` | `Style value for "font-family": Inter.var has a dot in it, so it goes in quotes. Write font-family: 'Inter.var';` and, in a list, `… 3D-Font starts with a digit, so it goes in quotes. Write font-family: '3D-Font', sans-serif;` |
 
 **Found for step 6 (the CLI):** a font the loader's check passes but the font reader can't read stops the CLI with the reader's words alone, no file or line: `Error: Unsupported GDEF table version.`, `Error: this.font._push is not a function` (tmp/fonts/make-5g-bad-font.ts makes two such folders). It should name the `@font` line and the file, as its other font errors do.

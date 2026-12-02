@@ -359,7 +359,7 @@ const alikeIn = (index: FontRefIndex, kind: string, written: string): FontRef[] 
 function fontRefStale(path: string, change: FontRefChange): string {
   return change.kind === 'font-path'
     ? `${path} no longer loads "${change.written}" where it did, so its @font lines were left as they are.`
-    : `${path} no longer names the font ${change.written} where it did, so its font-family names were left as they are.`;
+    : `${path} no longer names the font ${change.written.replace(/^(['"])(.*)\1$/, '$2')} where it did, so its font-family names were left as they are.`;
 }
 
 /**
@@ -530,9 +530,10 @@ function invertSteps(steps: readonly Step[], before: WorkspaceState): Step[] {
         // The same places, by their place among the ones saying the new text:
         // only their text changed, so each keeps its place in the file's list.
         // (A new text is a path or a file's name, which the name rules hold to
-        // letters, digits, -, _, . and /: it can't split a font-family list or
-        // open a string, so the list keeps its shape. If it ever didn't, the
-        // Undo would name other places: refused here instead.)
+        // letters, digits, -, _, . and /, a name in quotes when it needs them:
+        // it can't split a font-family list or leave a string open, so the
+        // list keeps its shape. If it ever didn't, the Undo would name other
+        // places: refused here instead.)
         const pre = fontRefs(state.files[step.path]);
         const post = fontRefs(applyChange(state, { steps: [step], importsUpdated: [] }).files[step.path]);
         if (post.refs.length !== pre.refs.length) {

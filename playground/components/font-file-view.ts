@@ -298,7 +298,10 @@ export class FontFileView extends HTMLElement {
     let facts = '';
     if (details) {
       const load = `@font "./${view.path}" ${details.weight};`;
-      const style = `font-family: ${stem}; font-weight: ${details.weight};`;
+      // `Inter.var` and `3D-Font` go in quotes (the engine's familyNameInStyle; note 110, Question 2).
+      const lib = (window as { PathogenLang?: Partial<Window['PathogenLang']> }).PathogenLang;
+      const styleName = lib?.familyNameInStyle ? lib.familyNameInStyle(stem) : stem;
+      const style = `font-family: ${styleName}; font-weight: ${details.weight};`;
       const copy = (text: string, what: string): string =>
         `<button class="copy" type="button" data-copy="${esc(text)}" title="Copy ${what}" aria-label="Copy ${what}">${FILE_ICONS.copy}</button>`;
       use = `<h3>Load it</h3>

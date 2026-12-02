@@ -26,6 +26,7 @@
  */
 
 import { matchFunctionNotation, splitTopLevel } from '../css-value-utils';
+import { familyNameInStyle, familyQuotesReason, needsFamilyQuotes } from '../font-family-names';
 
 // ── Identifier grammar ────────────────────────────────────────────────────
 
@@ -508,6 +509,20 @@ export function validateCSSValue(
     throw new Error(
       `filter chains are space-separated: blur(2px) brightness(1.2) — remove the commas`,
     );
+  }
+
+  // A font file's name with a dot in it or a leading digit, written without
+  // its quotes (`font-family: 3D-Font, serif`): say how to write it, rather
+  // than call it a disallowed token (docs/workspace-files.md "Font files").
+  if (propertyName === 'font-family') {
+    const parts = value.split(',').map((part) => part.trim());
+    const bare = parts.find((part) => needsFamilyQuotes(part) && !NUMERIC_TOKEN_RE.test(part));
+    if (bare !== undefined) {
+      const fixed = parts.map((part) => (NUMERIC_TOKEN_RE.test(part) ? part : familyNameInStyle(part))).join(', ');
+      throw new Error(
+        `Style value for "font-family": ${bare} ${familyQuotesReason(bare)}, so it goes in quotes. Write font-family: ${fixed};`,
+      );
+    }
   }
 
   // Multi-token values (e.g. "1px solid red", "1px 2px 3px") — split and

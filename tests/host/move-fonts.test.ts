@@ -40,7 +40,8 @@ describe('fontEditsForMoves', () => {
         [
           ['font-path', './fonts/Raleway-Bold.ttf', './fonts/Raleway-Heavy.ttf', 1],
           ['font-family', 'Raleway-Bold', 'Raleway-Heavy', 2],
-          ['font-family', 'Raleway-Bold', 'Raleway-Heavy', 3],
+          // A name in quotes is replaced with its quotes, so a rename can add them and its Undo take them away.
+          ['font-family', '"Raleway-Bold"', '"Raleway-Heavy"', 3],
         ],
       ],
       [
@@ -211,7 +212,7 @@ describe('fontRefsIn', () => {
       ['font-path', './fonts/Raleway-Bold.ttf', './fonts/Raleway-Bold.ttf'],
       ['font-path', 'Inconsolata', 'Inconsolata'],
       ['font-family', 'Raleway-Bold', 'Raleway-Bold'],
-      ['font-family', 'Inter-Regular', 'Inter-Regular'],
+      ['font-family', "'Inter-Regular'", "'Inter-Regular'"],
       ['font-family', 'serif', 'serif'],
     ]);
   });

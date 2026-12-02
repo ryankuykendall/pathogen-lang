@@ -102,14 +102,16 @@ function unquoteFontFamily(raw: string): string {
 }
 
 /**
- * Quote a font family for writing back into CSS if the name contains
- * whitespace or punctuation (e.g. "Comic Sans MS"). Simple identifiers like
- * `Roboto`, `sans-serif`, and `monospace` stay unquoted — quoting a generic
- * keyword silently changes its meaning in CSS.
+ * Quote a font family for writing back into CSS unless the name is one CSS
+ * identifier. Simple identifiers like `Roboto`, `sans-serif`, and `monospace`
+ * stay unquoted — quoting a generic keyword silently changes its meaning in
+ * CSS. A name with whitespace or punctuation ("Comic Sans MS", a font file's
+ * `Inter.var`) or a leading digit (`3D-Font`) is quoted, as the engine's
+ * familyNameInStyle quotes a font file's name (note 110, Question 2).
  */
 function quoteFontFamily(name: string): string {
-  if (/\s|[^a-zA-Z0-9_-]/.test(name)) return `'${name}'`;
-  return name;
+  if (/^-?[A-Za-z_][A-Za-z0-9_-]*$/.test(name)) return name;
+  return `'${name}'`;
 }
 
 /**

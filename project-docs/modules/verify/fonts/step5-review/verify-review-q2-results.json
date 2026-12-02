@@ -1,0 +1,96 @@
+{
+  "ran": "2026-12-02T18:28:24.907Z",
+  "failures": 0,
+  "results": [
+    {
+      "check": "the workspace holds main.pathogen and the three fonts",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "id": "m_2mZMV2k1Gmgi6LTgpWM",
+        "slug": "dotted-fonts-df38ad5c",
+        "userId": "vq2-df38ad5c",
+        "name": "Dotted fonts df38ad5c",
+        "description": "",
+        "isPublic": false,
+        "preferences": {},
+        "createdAt": "2026-12-02T18:28:20.611Z",
+        "updatedAt": "2026-12-02T18:28:20.644Z",
+        "contentHash": "d9c52dc0981af2b0",
+        "rev": 1,
+        "thumbnailAt": null,
+        "manualThumbnailAt": null,
+        "autoThumbnailAt": null,
+        "files": {
+          "fonts/3D-Font.ttf": {
+            "sha256": "346eff8b8292ef2b8026cf1dbea3fc0c79eba444270d38d73da895ddcba74e15",
+            "size": 80456
+          },
+          "fonts/Inter.var.ttf": {
+            "sha256": "6cd34aa42be80b5ae85cc8c816f241d46a6d77a3a3277a6a20962b134b567cea",
+            "size": 138748
+          },
+          "fonts/Plain-Bold.ttf": {
+            "sha256": "6cd34aa42be80b5ae85cc8c816f241d46a6d77a3a3277a6a20962b134b567cea",
+            "size": 138748
+          },
+          "main.pathogen": {
+            "sha256": "c3034e5ec86febf989dcea2aa67cd73d92310de5405831cc9eeeb2209a422572",
+            "size": 511
+          }
+        },
+        "folders": [],
+        "entryPoints": [
+          "main.pathogen"
+        ],
+        "publicationState": "unpublished",
+        "rereviewPending": false
+      }
+    },
+    {
+      "check": "font-family: 'Inter.var' compiles, and the preview sets it in the font: as wide as Plain-Bold (the same bytes), not as a fallback",
+      "ok": true,
+      "detail": {
+        "error": null,
+        "shown": {
+          "dotted": 164.78256225585938,
+          "plain": 164.78256225585938,
+          "fallback": 156.3914031982422,
+          "family": "'Inter.var'"
+        }
+      }
+    },
+    {
+      "check": "the export dialog sets it in the file's face (its page name); an export names 'Inter.var'",
+      "ok": true,
+      "detail": {
+        "shown": "pathogen-file-1",
+        "exported": "'Inter.var'"
+      }
+    },
+    {
+      "check": "Inter.var.ttf's view: the style to copy has its name in quotes",
+      "ok": true,
+      "detail": "font-family: 'Inter.var'; font-weight: 700;"
+    },
+    {
+      "check": "the text layer picker, choosing 3D-Font: writes font-family: '3D-Font' and its @font line; the program compiles",
+      "ok": true,
+      "detail": {
+        "row": 1,
+        "picked": {
+          "lines": [
+            "@font \"./fonts/3D-Font.ttf\" 400;",
+            "define TextLayer('pick') #{ font-family: '3D-Font'; font-size: 20; font-weight: 400; }"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "check": "no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ]
+}

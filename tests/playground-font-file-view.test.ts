@@ -76,6 +76,19 @@ describe('the font view', () => {
     expect(root.querySelector('a')?.getAttribute('href')).toBe('http://scripts.sil.org/OFL');
   });
 
+  it('a file named with a dot or a leading digit: the style to copy has its name in quotes (note 110, Question 2)', async () => {
+    vi.stubGlobal('PathogenLang', await import('../src'));
+    const styles = ['fonts/Inter.var.ttf', 'fonts/3D-Font.ttf', 'fonts/Raleway-Bold.ttf'].map((path) => {
+      const { root } = shown(model({ path }));
+      return root.querySelectorAll('.copyrow code')[1].textContent;
+    });
+    expect(styles).toEqual([
+      "font-family: 'Inter.var'; font-weight: 700;",
+      "font-family: '3D-Font'; font-weight: 700;",
+      'font-family: Raleway-Bold; font-weight: 700;',
+    ]);
+  });
+
   it('a copy button copies its line, and says so for a moment', async () => {
     const writeText = vi.fn(async () => {});
     vi.stubGlobal('navigator', { clipboard: { writeText } });

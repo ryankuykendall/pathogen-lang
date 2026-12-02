@@ -511,6 +511,36 @@ describe('a rename or a move rewrites @font lines and font-family names', () => 
     // made() checked the Undo gives back `"raleway-bold"`, as written, not the file's own spelling.
   });
 
+  it('a rename to a name with a dot writes the quotes it needs, and the Undo takes them away (note 110, Question 2)', () => {
+    const planned = planRename(posterWorkspace(), 'fonts/Raleway-Bold.ttf', 'Raleway.Bold');
+    const after = made(posterWorkspace(), planned);
+    expect(after.files).toEqual({
+      'main.pathogen':
+        '@font "./fonts/Raleway.Bold.ttf" 700;\n' +
+        'import { badge } from "./parts/badge.pathogen";\n' +
+        "define TextLayer('title') #{ font-family: 'Raleway.Bold'; font-weight: 700; }\n" +
+        'let quiet = #{ font-family: "Raleway.Bold", serif; };\n',
+      'parts/badge.pathogen': "module;\nexport const badge = #{ font-family: 'Raleway.Bold'; };\n",
+      'parts/other.pathogen': OTHER,
+    });
+    // made() checked the Undo gives back the names without the quotes the rename added.
+  });
+
+  it('the Undo is refused when a name the rename put in quotes was retyped, and says the name without its quotes', () => {
+    const { change, undo } = planOf(planRename(posterWorkspace(), 'fonts/Raleway-Bold.ttf', 'Raleway.Bold'));
+    const after = applyChange(posterWorkspace(), change);
+    const retyped = {
+      ...after,
+      files: {
+        ...after.files,
+        'parts/badge.pathogen': after.files['parts/badge.pathogen'].replace("'Raleway.Bold'", "'Raleway.Bolder'"),
+      },
+    };
+    expect(() => applyChange(retyped, undo)).toThrow(
+      'parts/badge.pathogen no longer names the font Raleway.Bold where it did, so its font-family names were left as they are.',
+    );
+  });
+
   it('a move keeps the names: only the @font paths change', () => {
     const planned = planMove(posterWorkspace(), 'fonts/Raleway-Bold.ttf', 'parts');
     const after = made(posterWorkspace(), planned);

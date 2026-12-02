@@ -4,6 +4,7 @@
  * evaluator, so the docs, the compiler and the editors can't drift apart;
  * tests/modules-syntax.test.ts pins each one word for word.
  */
+import { familyNameInStyle } from './font-family-names';
 
 /**
  * How an error names the file an import points at: the path as written in the
@@ -285,7 +286,7 @@ export const WORKSPACE_FONT_FILE_HINT = 'Add the font file with Upload files…,
  * font's own name"): a style names a font file by the font's own name.
  */
 export function fontNameWarning(written: string, path: string, stem: string): string {
-  return `font-family: ${written} names the font inside ${path}, which styles call ${stem}. Write font-family: ${stem} to use the file.`;
+  return `font-family: ${written} names the font inside ${path}, which styles call ${stem}. Write font-family: ${familyNameInStyle(stem)} to use the file.`;
 }
 
 // --- Loading files (src/host/load-modules.ts; docs/modules.md "Errors") ---
