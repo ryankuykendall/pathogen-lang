@@ -142,7 +142,7 @@ These are the messages for `@font`. A path in an `import` gets matching messages
 | The file isn't a font | `@font file "./notes.txt" is not a font file: expected TrueType (.ttf), OpenType (.otf), WOFF or WOFF2 data.` |
 | A font collection | `@font file "./fonts/All.ttc" is a font collection (.ttc), which isn't supported. Use a single .ttf or .otf file.` |
 | The file is cut short or damaged | `@font file "./fonts/a.ttf" is damaged or incomplete: its tables run past the end of the file.` |
-| A table in the font can't be read (CLI and VS Code) | `@font file "./fonts/a.ttf" can't be used: one of its font tables can't be read. The file may be damaged, or use a table version Pathogen doesn't read.` |
+| A table in the font can't be read | `@font file "./fonts/a.ttf" can't be used: one of its font tables can't be read. The file may be damaged, or use a table version Pathogen doesn't read.` |
 | A WOFF2 file that won't decode | `@font file "./fonts/a.woff2" is a damaged WOFF2 file: …` followed by the decoder's reason |
 | `@font` inside a function or block | `@font must be at the top level of the program, not inside a function or block.` |
 | A file outside the `--root` folder has a font path (CLI) | `poster.pathogen is outside the project folder /Users/you/my-gears given by --root, so its @font paths can't be followed.` An `import` gets the same message ending `so its import paths can't be followed.` |
