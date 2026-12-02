@@ -135,6 +135,8 @@ Rasterizes the compiled SVG in a headless browser at the program's viewBox size,
 
 `--render-gpu` opens the playground's gradient renderer in that same headless browser. Set `PATHOGEN_GPU=off` in the environment to route it through the Canvas 2D fallback instead of WebGPU — the same switch as `?gpu=off` in the playground — when you want to see what a browser without WebGPU will draw.
 
+Text from a [text layer](#layers-textlayer) is set in the fonts the program's [`@font`](#path-blocks-font-directive) lines load, font files and family names alike, the way the playground's [PNG export](#exporting-png-export) does. A family no `@font` line loads is found the way headless Chrome finds it: a font of that name installed on your computer, then the next name in the style's `font-family` list, then Chrome's default font, usually a serif such as Times. A font in your project's `fonts/` folder or in `PATHOGEN_FONT_DIRS` is used only through an `@font` line. Only the PNG carries the fonts: the SVG from `--output-svg-file` only names them.
+
 ### Output as JSON
 
 ```bash

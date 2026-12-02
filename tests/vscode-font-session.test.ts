@@ -156,7 +156,9 @@ describe('loading a document’s fonts', () => {
     try {
       const loaded = await session().load('M 0 0\n@font "./fonts/Bad.ttf";', program);
       expect([loaded.errors, loaded.fontIds]).toEqual([
-        [`Line 2, col 1: @font file "./fonts/Bad.ttf" is damaged: its font tables can't be read.`],
+        [
+          `Line 2, col 1: @font file "./fonts/Bad.ttf" can't be used: one of its font tables can't be read. The file may be damaged, or use a table version Pathogen doesn't read.`,
+        ],
         [],
       ]);
     } finally {

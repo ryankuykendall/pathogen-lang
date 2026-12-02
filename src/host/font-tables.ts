@@ -13,8 +13,13 @@
  */
 import { ensureOpentype, parseFontTables } from '../evaluator/font-provider';
 
-/** The end of an `@font` error: `@font file "./fonts/Bad.ttf" is damaged: its font tables can't be read.` */
-export const FONT_TABLES_UNREADABLE = "is damaged: its font tables can't be read.";
+/**
+ * The end of an `@font` error: `@font file "./fonts/Bad.ttf" can't be used: …`.
+ * Not "is damaged": a table of a version the reader doesn't know (a newer
+ * GDEF) can be a sound font (the step 6 docs review).
+ */
+export const FONT_TABLES_UNREADABLE =
+  "can't be used: one of its font tables can't be read. The file may be damaged, or use a table version Pathogen doesn't read.";
 
 /** FONT_TABLES_UNREADABLE when the font reader can't read the font's tables, else null. */
 export async function fontTablesProblem(bytes: Uint8Array): Promise<string | null> {

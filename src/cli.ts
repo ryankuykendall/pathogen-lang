@@ -7,6 +7,7 @@ import {
   buildFontRegistry,
   compile,
   ensureOpentype,
+  fontFaceCss,
   formatModuleLoadError,
   generateSvg,
   planFontDirectives,
@@ -38,6 +39,7 @@ import type {
   FontSourceFile,
   LogEntry,
   ModuleGraph,
+  ResolvedFont,
   WarningCode,
 } from '.';
 import type { SvgGeneratorOptions } from './svg-generator';
@@ -925,14 +927,16 @@ async function loadFontsForCli(
   options: CliOptions,
   projectRoot: string | undefined,
   modules: ModuleGraph | undefined,
-): Promise<{ registry?: FontRegistry; warnings: CompileWarning[] }> {
+): Promise<{ registry?: FontRegistry; fonts: ResolvedFont[]; warnings: CompileWarning[] }> {
   // The imported files, in load order; the compiled file comes first below.
   const imported: FontSourceFile[] = [];
   for (const path of modules?.order ?? []) {
     const file = modules?.files.get(path);
     if (file) imported.push({ path, source: file.source, label: path.replace(/^\//, ''), imported: true });
   }
-  if (!source.includes('@font') && !imported.some((file) => file.source.includes('@font'))) return { warnings: [] };
+  if (!source.includes('@font') && !imported.some((file) => file.source.includes('@font'))) {
+    return { fonts: [], warnings: [] };
+  }
   const where = sourceFile ?? '<inline>';
   const { root, entry, outside, fontSearchDir } = projectForCli(sourceFile, options, projectRoot);
   if (outside && sourceFile && planFontDirectives(source)?.directives.some((d) => d.kind === 'file')) {
@@ -975,9 +979,9 @@ async function loadFontsForCli(
     }
   }
   if (failed) process.exit(1);
-  if (fonts.length === 0) return { warnings };
+  if (fonts.length === 0) return { fonts, warnings };
   await ensureOpentype();
-  return { registry: buildFontRegistry(fonts).registry, warnings };
+  return { registry: buildFontRegistry(fonts).registry, fonts, warnings };
 }
 
 function formatLogEntry(entry: LogEntry): string {
@@ -1006,12 +1010,52 @@ function outputLogs(logs: LogEntry[], options: CliOptions): void {
 }
 
 /**
+ * In the page: every family the SVG's elements name, lower-cased and without
+ * quotes, read through the DOM (attributes come back unescaped) the way
+ * splitFamilies (playground/utils/text-fonts.ts) splits a list: a quoted name
+ * may hold a comma.
+ */
+const NAMED_FAMILIES = `(() => {
+  const names = new Set();
+  const split = (value) => {
+    let current = '';
+    let quote = null;
+    const push = () => { const name = current.trim().replace(/\\s+/g, ' ').toLowerCase(); if (name) names.add(name); current = ''; };
+    for (const ch of value) {
+      if (quote) { if (ch === quote) quote = null; else current += ch; }
+      else if (ch === '"' || ch === "'") quote = ch;
+      else if (ch === ',') push();
+      else current += ch;
+    }
+    push();
+  };
+  for (const el of document.querySelectorAll('svg, svg *')) {
+    const attr = el.getAttribute('font-family');
+    if (attr) split(attr);
+    const style = el.style && el.style.getPropertyValue('font-family');
+    if (style) split(style);
+  }
+  return [...names];
+})()`;
+
+/**
  * Rasterize an SVG string to a PNG at the program's viewBox size times
  * `scale`, on a white background, via headless Chrome. Puppeteer is a dev
  * dependency of this repo, not of the published package, so it is loaded
  * lazily with a clear error when absent.
+ *
+ * Text is set in the fonts the program loaded (docs/cli.md "Output as PNG";
+ * font files, step 6b, note 111): the faces of the families the SVG's
+ * elements name go in as `@font-face` data, and each is loaded before the
+ * screenshot, since `document.fonts.ready` can settle before a face is
+ * even asked for. The SVG file itself still only names them.
  */
-async function renderPng(svg: string, pngPath: string, scale: number): Promise<{ width: number; height: number }> {
+async function renderPng(
+  svg: string,
+  pngPath: string,
+  scale: number,
+  fonts: readonly ResolvedFont[] = [],
+): Promise<{ width: number; height: number }> {
   let puppeteer: typeof import('puppeteer'); // eslint-disable-line @typescript-eslint/consistent-type-imports
   try {
     puppeteer = await import('puppeteer');
@@ -1037,6 +1081,16 @@ async function renderPng(svg: string, pngPath: string, scale: number): Promise<{
     await page.setContent(`<html><body style="margin:0;background:#fff">${sized}</body></html>`, {
       waitUntil: 'domcontentloaded',
     });
+    if (fonts.length > 0) {
+      const named = new Set(await page.evaluate<string[]>(NAMED_FAMILIES));
+      const faces = fonts.filter((font) => named.has(font.family.toLowerCase()));
+      if (faces.length > 0) {
+        await page.addStyleTag({ content: fontFaceCss(faces) });
+        await page.evaluate(
+          'Promise.all([...document.fonts].map((face) => face.load().catch(() => null))).then(() => document.fonts.ready).then(() => true)',
+        );
+      }
+    }
     await page.screenshot({ path: pngPath, clip: { x: 0, y: 0, width, height } });
   } finally {
     await browser.close();
@@ -1112,7 +1166,7 @@ async function main() {
     const pngScale = options.scale || 2;
     const writePng = async (svg: string): Promise<void> => {
       if (!options.pngOutput) return;
-      const { width, height } = await renderPng(svg, options.pngOutput, pngScale);
+      const { width, height } = await renderPng(svg, options.pngOutput, pngScale, fontLoad.fonts);
       console.log(`PNG written to: ${options.pngOutput} (${width}×${height})`);
     };
 

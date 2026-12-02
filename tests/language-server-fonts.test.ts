@@ -134,7 +134,7 @@ describe('fonts for diagnostics', () => {
           DiagnosticSeverity.Error,
           1,
           'pathogen-fonts',
-          `@font file "./fonts/Bad.ttf" is damaged: its font tables can't be read.`,
+          `@font file "./fonts/Bad.ttf" can't be used: one of its font tables can't be read. The file may be damaged, or use a table version Pathogen doesn't read.`,
         ],
         [
           DiagnosticSeverity.Error,

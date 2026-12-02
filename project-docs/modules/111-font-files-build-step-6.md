@@ -51,7 +51,9 @@ The advisor, on the plan:
 
 | Step | Commit | What |
 |---|---|---|
-| 6a | (below) | **A damaged font at its `@font` line.** See the section below. |
+| 6a | 810d658e | **A damaged font at its `@font` line.** See the section below. Its message was reworded after the docs review (see 6b). |
+| 6d | (below) | **docs/security.md's "Quoted strings"**, your answer (b), and a fix the docs review found. See the section below. |
+| 6b | (below) | **The CLI's `--png` sets text in its fonts.** See the section below. |
 
 ### 6a: a damaged font at its `@font` line
 
@@ -72,7 +74,9 @@ The advisor, on the plan:
 
 So a font's tables are read twice in a session: once here, once on first use. That's about 0.1 s for a large font, once.
 
-**Docs:** docs/projects.md's table of `@font` errors gains the row "A table inside the font is damaged" (content review below).
+**Docs:** docs/projects.md's table of `@font` errors gains a row. It's committed with 6b, after the content review reworded it.
+
+**The wording, after the review (in 6b's commit).** An unknown GDEF version can be a sound, newer font, so "is damaged" isn't always true. **For your approval:** `@font file "./fonts/Bad.ttf" can't be used: one of its font tables can't be read. The file may be damaged, or use a table version Pathogen doesn't read.` The projects.md row: "A table in the font can't be read (CLI and VS Code)". Approving it also changes the upload's message to match: `Bad.ttf can't be used: one of its font tables can't be read. …`, in place of the reader's words (note 110's proposal).
 
 **Tests:**
 - tests/host/load-fonts.test.ts: the error at its line, the answer kept, and the Node host on both damaged fonts and a sound one;
@@ -82,3 +86,26 @@ So a font's tables are read twice in a session: once here, once on first use. Th
 - tests/host/font-bytes.ts: `withTableZeroed`.
 
 The full suite passes, 10,666.
+
+### 6d: docs/security.md, and a `var()` fix the docs review found
+
+**The docs.** Your answer (b): docs/security.md's "Quoted strings" bullet now says what the check takes. Pathogen's own string quotes are gone before the check, so `font-family: "Inter, sans-serif"` is checked as a list of names. A value whose own text starts and ends with the same quote is accepted whole: the forms the page refuses are refused anywhere in it, and nothing else inside it is checked. It can't reach another property, since each style value is an attribute of its own, with `"` written `&quot;`.
+
+**The fix.** The content review traced, and a probe (tmp/fonts/probe-6d-var.ts) confirmed, a way past the page's rule on `var()`:
+- When a CSSVar's bare name sits inside a CSS function (`drop-shadow(2px 2px 4px v)`), the compiler substitutes its own `var()` and lists it, so the validator lets exactly that one through.
+- A value taken whole as one quoted string never reached the per-token check that holds each `var()` to that list.
+- So `font-family: 'a' drop-shadow(2px 2px 4px v) var(--host) 'b';` (and `content:`) compiled with the hand-typed `var(--host)` in the SVG.
+
+Now, with the compiler's own `var()` strings listed, any other `var()` anywhere in the value is refused, with the usual message (`contains a raw var(): use the Pathogen CSSVar() constructor instead.`). It's in sanitize.ts `rejectForbiddenTokens`. Tests: tests/layers.test.ts, beside the other smuggling tests: both properties refused, and the compiler's own `var()` in the same shape still passing.
+
+**Found, not fixed (not fonts):** `fill: color-mix(in oklch, v, red);` leaves the CSSVar `v` as the bare text `v` in the SVG. The resolver splits a function's arguments on spaces only, so the `v,` token keeps its comma and isn't recognised, and nothing complains. It's for later, as its own fix.
+
+### 6b: the CLI's `--png` sets text in its fonts
+
+- **`loadFontsForCli`** returns the fonts it loaded with the registry.
+- **`renderPng`** reads, in the page, every family the SVG's elements name. It goes through the DOM, since attributes come back unescaped, and splits the list as `splitFamilies` does, quotes off. It adds `fontFaceCss` for the loaded faces of those families, loads each face, then takes the screenshot.
+- **`--render-gpu`'s PNG** goes through the same `renderPng`, so it's covered. The SVG file still only names its fonts, as the docs now say.
+- **Checked:**
+  - step 5's probe programs: the plain-named control and `'Raleway.Bold'` now come out in Raleway Bold, where both were in Times before;
+  - tests/cli.test.ts (new): one font under a plain name and under a dotted one gives byte-identical PNGs, and both differ from a family nothing loads. Before this change the plain one matched the fallback.
+- **Docs:** docs/cli.md "Output as PNG", content-reviewed twice (reviews/111-step6-docs-review.md).

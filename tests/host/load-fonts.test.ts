@@ -207,7 +207,9 @@ describe('resolveFonts — file paths', () => {
         column: 1,
       },
     ]);
-    expect(FONT_TABLES_UNREADABLE).toBe("is damaged: its font tables can't be read.");
+    expect(FONT_TABLES_UNREADABLE).toBe(
+      "can't be used: one of its font tables can't be read. The file may be damaged, or use a table version Pathogen doesn't read.",
+    );
     // Loading again (an editor, on each change to an @font line) asks the reader nothing new.
     const again = await resolveFonts(source, { host, entry: ENTRY });
     expect(again.messages).toEqual(first.messages);

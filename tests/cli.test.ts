@@ -1345,7 +1345,7 @@ g[0].draw()
             tag,
             {
               stdout: '',
-              stderr: `${main}:1:1: error: @font file "./fonts/Bad.ttf" is damaged: its font tables can't be read.\n`,
+              stderr: `${main}:1:1: error: @font file "./fonts/Bad.ttf" can't be used: one of its font tables can't be read. The file may be damaged, or use a table version Pathogen doesn't read.\n`,
               status: 1,
             },
           ]);
@@ -1798,6 +1798,38 @@ describe('--png', () => {
     expect(bytes.readUInt32BE(20)).toBe(30);
     unlinkSync(png);
   });
+
+  it('sets a text layer in the fonts the program loaded (docs/cli.md; font files, step 6b)', () => {
+    // One font under a plain name and under a dotted one, and a family nothing loads:
+    // the first two must come out the same, and not as the browser's own font.
+    const project = join(TMP_DIR, 'png-fonts');
+    mkdirSync(join(project, 'fonts'), { recursive: true });
+    const baumans = join(__dirname, '..', 'fonts', 'Baumans', 'Baumans-Regular.ttf');
+    copyFileSync(baumans, join(project, 'fonts', 'Baumans-Regular.ttf'));
+    copyFileSync(baumans, join(project, 'fonts', 'Inter.var.ttf'));
+    const render = (family: string, name: string): Buffer => {
+      const main = join(project, `${name}.pathogen`);
+      const png = join(project, `${name}.png`);
+      writeFileSync(
+        main,
+        '@font "./fonts/Baumans-Regular.ttf";\n@font "./fonts/Inter.var.ttf";\ndefine ViewBox(0, 0, 120, 40);\n' +
+          `define TextLayer('t') #{ font-family: ${family}; font-size: 24; fill: #000; }\n` +
+          "layer('t').apply {\n  text(4, 30)`Gear Works`\n}\n",
+      );
+      const result = runCli([main, `--png=${png}`, '--scale=1']);
+      expect([name, result.status, result.stderr]).toEqual([name, 0, '']);
+      return readFileSync(png);
+    };
+    try {
+      const plain = render('Baumans-Regular', 'plain');
+      const dotted = render("'Inter.var'", 'dotted');
+      const fallback = render('no-such-family-anywhere', 'fallback');
+      expect(dotted.equals(plain)).toBe(true);
+      expect(plain.equals(fallback)).toBe(false);
+    } finally {
+      rmSync(project, { recursive: true, force: true });
+    }
+  }, 60_000);
 });
 
 describe('warning grouping on stderr', () => {
