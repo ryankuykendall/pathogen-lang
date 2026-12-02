@@ -41,3 +41,17 @@ docs/syntax.md "CSS Function Values" says: "Pathogen variables still work anywhe
   - the quoted name with a comma refused as before.
 - **Stored programs** (tmp/fonts/audit-112.ts): every source in the read-only production export of 2026-11-30, 232 of them, compiled with HEAD's build and with the fix, with `Math.random` seeded alike. **0** change their styles or errors.
 - **No docs change:** the docs already promise it.
+
+## Code review (43b81aa7)
+
+No safety issue: a color literal's body can't hold `)`, so no nested function fits inside one. Two warnings, both taken:
+
+| # | Finding | Done |
+|---|---|---|
+| 1 | **A relative color names its channels with words programs use for variables.** `oklch(from red l c h)` with `let c = Color(#ff0000)` became `oklch(from red l #ff0000 h)` | **Fixed:** a color literal whose first argument is `from` stays as written. `none` (a color keyword) is never filled in either (`COLOR_KEYWORDS`). Tested |
+| 2 | **The fill-in relied on evaluating the literal failing.** A literal that still parses with its name (`none` is a keyword the color reader knows) would overwrite the filled-in text | **Fixed:** a filled-in literal now skips evaluation altogether, in its own branch |
+| — | Suggested tests | **Added:** a relative color with variables named after its channels; `none`; a filled-in color that's still refused (`rgb(alpha 0 0 ; x)`); `cubic-bezier(.1,.2,.3,.4)`, `drop-shadow(… rgba(0, 0, 0, .5)) blur(1px)` and `polygon(…)` as written; a quoted family in a list |
+
+The stored programs again: 0 changed, compared with the first version of the fix.
+
+**Found, not fixed (older than this):** `font-family: Arial, "Times New Roman", serif;` (CSS's own form, a quoted name with spaces in a list) is refused. The space split isn't quote-aware, so `"Times` arrives alone. The same was true before note 112. The form the docs use, one Pathogen string (`font-family: "Times New Roman, serif";`), works.

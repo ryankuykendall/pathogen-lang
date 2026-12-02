@@ -88,6 +88,9 @@ import { sanitizeSVGFragment } from './svg-sanitize';
 
 /** Maximum iterations allowed per for-loop to prevent runaway programs. */
 const MAX_ITERATIONS = 32000;
+
+/** Words of a CSS color's own grammar that a variable of the same name never replaces in a color literal (note 112). */
+const COLOR_KEYWORDS: ReadonlySet<string> = new Set(['none', 'from']);
 import {
   cssSourceExpr,
   darken,
@@ -2369,17 +2372,22 @@ function evaluateStyleBlockLiteral(expr: StyleBlockLiteral, scope: Scope): Style
         // Bare color literal (#hex, `oklch(0.7 0.15 240)`) — trusted (parser
         // shape is restrictive). Unless it holds a name a variable fills in
         // (`oklch(0.5 0.1 alpha)`): that went into the SVG as written, which
-        // no browser reads (note 112). Filled in, it's checked below like any
-        // value; evaluating the literal with its name fails, and the catch
-        // keeps the filled-in text.
+        // no browser reads (note 112). Filled in, it isn't evaluated as a
+        // color; it's checked below like any value. A relative color
+        // (`oklch(from red l c h)`) names its channels with words a program
+        // may use for variables, and `none` is a color keyword: those stay.
+        let filledColor: string | null = null;
         if (parseResult.value.type === 'ColorLiteral') {
-          const withNames = tryResolveCSSFunctionArgs(parseResult.value.raw, scope, emittedVars);
-          if (withNames === null) {
-            resolvedValue = parseResult.value.raw;
+          const raw = parseResult.value.raw;
+          const relative = /^\s*[a-z]+\(\s*from\b/i.test(raw);
+          filledColor = relative ? null : tryResolveCSSFunctionArgs(raw, scope, emittedVars, COLOR_KEYWORDS);
+          if (filledColor === null) {
+            resolvedValue = raw;
             storeStyleProperty(properties, prop.name, resolvedValue);
             continue;
           }
-          resolvedValue = withNames;
+          resolvedValue = filledColor;
+          fromSource = false;
         }
         // For the dash-pattern properties ONLY, a bare percent literal
         // (50%, -50%) keeps its authored text: dash() resolves % against
@@ -2403,50 +2411,52 @@ function evaluateStyleBlockLiteral(expr: StyleBlockLiteral, scope: Scope): Style
           // CSS strings working, so the throw has to happen outside the try.
           angleUnitError = describeMissingAngleUnit('style.rotate', 'rotate:', parseResult.value);
         }
-        const evaluated = evaluateExpression(parseResult.value, scope);
-        fromSource = parseResult.value.type === 'StringLiteral';
-        if (typeof evaluated === 'number') {
-          resolvedValue = formatNum(evaluated);
-          trusted = true;
-        } else if (isAngleValue(evaluated)) {
-          // Angles emit their radians number (rotate: 45deg → rotate="0.785…"
-          // downstream converts to degrees at the transform boundary)
-          resolvedValue = formatNum(evaluated.radians);
-          trusted = true;
-        } else if (typeof evaluated === 'string') {
-          resolvedValue = evaluated;
-          stringValue = evaluated;
-          // Untrusted: user-supplied string. Validation runs below.
-          // A whole-value template is inline-authored CSS text: run the
-          // function-arg resolver on its result (below) so `blur(${s}px)
-          // brightness(level)` behaves identically to the fragment form.
-          wasWholeValueTemplate = parseResult.value.type === 'TemplateLiteral';
-        } else if (isColorValue(evaluated)) {
-          resolvedValue = colorValueToCSS(evaluated);
-          trusted = true;
-        } else if (isCSSVarValue(evaluated)) {
-          resolvedValue = cssVarValueToCSS(evaluated);
-          trusted = true;
-        } else if (isGradientValue(evaluated)) {
-          resolvedValue = `url(#${evaluated.id})`;
-          trusted = true;
-        } else if (isPatternValue(evaluated)) {
-          resolvedValue = `url(#${evaluated.id})`;
-          trusted = true;
-        } else if (isMarkerValue(evaluated)) {
-          resolvedValue = `url(#${evaluated.id})`;
-          trusted = true;
-        } else if (isFilterValue(evaluated)) {
-          resolvedValue = `url(#${evaluated.id})`;
-          trusted = true;
-        } else {
-          // Struct values (ViewBox, Point, Grid, ctx, …) have no CSS form;
-          // silently keeping the raw source text would emit a broken
-          // attribute (e.g. stroke-width="viewbox"). Record the type name
-          // and reject AFTER the try/catch — throwing here would be
-          // swallowed by the catch below, whose keep-raw behavior is
-          // load-bearing for eval failures (rgb(...), context-stroke, …).
-          structValueName = getStructDescriptor(evaluated)?.name ?? null;
+        if (filledColor === null) {
+          const evaluated = evaluateExpression(parseResult.value, scope);
+          fromSource = parseResult.value.type === 'StringLiteral';
+          if (typeof evaluated === 'number') {
+            resolvedValue = formatNum(evaluated);
+            trusted = true;
+          } else if (isAngleValue(evaluated)) {
+            // Angles emit their radians number (rotate: 45deg → rotate="0.785…"
+            // downstream converts to degrees at the transform boundary)
+            resolvedValue = formatNum(evaluated.radians);
+            trusted = true;
+          } else if (typeof evaluated === 'string') {
+            resolvedValue = evaluated;
+            stringValue = evaluated;
+            // Untrusted: user-supplied string. Validation runs below.
+            // A whole-value template is inline-authored CSS text: run the
+            // function-arg resolver on its result (below) so `blur(${s}px)
+            // brightness(level)` behaves identically to the fragment form.
+            wasWholeValueTemplate = parseResult.value.type === 'TemplateLiteral';
+          } else if (isColorValue(evaluated)) {
+            resolvedValue = colorValueToCSS(evaluated);
+            trusted = true;
+          } else if (isCSSVarValue(evaluated)) {
+            resolvedValue = cssVarValueToCSS(evaluated);
+            trusted = true;
+          } else if (isGradientValue(evaluated)) {
+            resolvedValue = `url(#${evaluated.id})`;
+            trusted = true;
+          } else if (isPatternValue(evaluated)) {
+            resolvedValue = `url(#${evaluated.id})`;
+            trusted = true;
+          } else if (isMarkerValue(evaluated)) {
+            resolvedValue = `url(#${evaluated.id})`;
+            trusted = true;
+          } else if (isFilterValue(evaluated)) {
+            resolvedValue = `url(#${evaluated.id})`;
+            trusted = true;
+          } else {
+            // Struct values (ViewBox, Point, Grid, ctx, …) have no CSS form;
+            // silently keeping the raw source text would emit a broken
+            // attribute (e.g. stroke-width="viewbox"). Record the type name
+            // and reject AFTER the try/catch — throwing here would be
+            // swallowed by the catch below, whose keep-raw behavior is
+            // load-bearing for eval failures (rgb(...), context-stroke, …).
+            structValueName = getStructDescriptor(evaluated)?.name ?? null;
+          }
         }
         // For other non-struct types, keep raw string (untrusted)
       }
@@ -2676,27 +2686,38 @@ function cssVarValueToCSS(v: CSSVarValue): string {
  * color args in drop-shadow) via the shared resolver, using this evaluator's
  * expression parse/eval.
  */
-function tryResolveCSSFunctionArgs(raw: string, scope: Scope, emittedVars?: string[]): string | null {
-  return sharedTryResolveCSSFunctionArgs(raw, {
-    parseExpression: (token) => {
-      const parseResult = expressionParser.parse(token);
-      return parseResult.status && parseResult.value ? parseResult.value : null;
+function tryResolveCSSFunctionArgs(
+  raw: string,
+  scope: Scope,
+  emittedVars?: string[],
+  /** CSS words to leave as they are even when a variable has their name (a color's `none`). */
+  keep?: ReadonlySet<string>,
+): string | null {
+  return sharedTryResolveCSSFunctionArgs(
+    raw,
+    {
+      parseExpression: (token) => {
+        const parseResult = expressionParser.parse(token);
+        return parseResult.status && parseResult.value ? parseResult.value : null;
+      },
+      resolveToCSS: (expr) => {
+        // Literal tokens (2px, 1.4) must stay verbatim — substituting would
+        // strip CSS units the Pathogen number parser consumed. (The resolver
+        // also guards on the raw token text, which covers -90deg/-50% shapes
+        // that parse as UnaryExpression rather than NumberLiteral.)
+        if (expr.type === 'NumberLiteral') return null;
+        if (expr.type === 'Identifier' && keep?.has(expr.name.toLowerCase())) return null;
+        const evaluated = evaluateExpression(expr, scope);
+        if (isColorValue(evaluated)) return colorValueToCSS(evaluated);
+        if (isCSSVarValue(evaluated)) return cssVarValueToCSS(evaluated);
+        if (typeof evaluated === 'number') return formatNum(evaluated);
+        // CSS angle slots (hue-rotate) need a unit — emit degrees
+        if (isAngleValue(evaluated)) return `${formatNum(radiansToDegreesSnapped(evaluated.radians))}deg`;
+        return null;
+      },
     },
-    resolveToCSS: (expr) => {
-      // Literal tokens (2px, 1.4) must stay verbatim — substituting would
-      // strip CSS units the Pathogen number parser consumed. (The resolver
-      // also guards on the raw token text, which covers -90deg/-50% shapes
-      // that parse as UnaryExpression rather than NumberLiteral.)
-      if (expr.type === 'NumberLiteral') return null;
-      const evaluated = evaluateExpression(expr, scope);
-      if (isColorValue(evaluated)) return colorValueToCSS(evaluated);
-      if (isCSSVarValue(evaluated)) return cssVarValueToCSS(evaluated);
-      if (typeof evaluated === 'number') return formatNum(evaluated);
-      // CSS angle slots (hue-rotate) need a unit — emit degrees
-      if (isAngleValue(evaluated)) return `${formatNum(radiansToDegreesSnapped(evaluated.radians))}deg`;
-      return null;
-    },
-  }, emittedVars);
+    emittedVars,
+  );
 }
 
 function evaluateExpression(expr: Expression, scope: Scope): Value {

@@ -1661,6 +1661,41 @@ describe('Multi-Layer Support', () => {
           expect(fillOf('rgba(255, alpha, 0, 1)')).toBe('rgba(255, 0.4, 0, 1)');
         });
 
+        it('leaves a relative color’s channel names, and `none`, as written, though variables share them', () => {
+          const withNames = (value: string): string => {
+            const result = compile(
+              `let l = 1;\nlet c = Color(#ff0000);\nlet h = 200;\nlet none = 5;\nlet alpha = 0.4;\n` +
+                `define PathLayer('p') #{ fill: ${value}; }\nlayer('p').apply { M 0 0 L 10 10 }`,
+            );
+            return result.layers.find((l) => l.name === 'p')!.styles.fill;
+          };
+          expect(withNames('oklch(from red l c h)')).toBe('oklch(from red l c h)');
+          expect(withNames('rgb(from red r g b / alpha)')).toBe('rgb(from red r g b / alpha)');
+          // `none` stays a keyword; the other name is filled in.
+          expect(withNames('oklch(none 0.1 alpha)')).toBe('oklch(none 0.1 0.4)');
+        });
+
+        it('checks a color filled in like any value: what isn’t allowed is still refused', () => {
+          expect(() => fillOf('rgb(alpha 0 0 ; x)')).toThrow(/disallowed|Style value/);
+        });
+
+        it('keeps functions with commas and no spaces, quoted lists, and nested colors as they were', () => {
+          const result = compile(
+            `${PRELUDE}define PathLayer('p') #{ transition-timing-function: cubic-bezier(.1,.2,.3,.4); filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, .5)) blur(1px); clip-path: polygon(50% 0, 100% 100%, 0 100%); }\n` +
+              `define TextLayer('t') #{ font-family: Arial, 'Inter-Regular', serif; }\n` +
+              "layer('p').apply { M 0 0 L 10 10 }\nlayer('t').apply { text(1, 2)`Hi` }",
+          );
+          const p = result.layers.find((l) => l.name === 'p')!.styles;
+          expect([p['transition-timing-function'], p.filter, p['clip-path']]).toEqual([
+            'cubic-bezier(.1,.2,.3,.4)',
+            'drop-shadow(2px 2px 4px rgba(0, 0, 0, .5)) blur(1px)',
+            'polygon(50% 0, 100% 100%, 0 100%)',
+          ]);
+          expect(result.layers.find((l) => l.name === 't')!.styles['font-family']).toBe(
+            "Arial, 'Inter-Regular', serif",
+          );
+        });
+
         it('leaves every value without a name as it was written', () => {
           const values = [
             'oklch(0.7 0.15 240)',
