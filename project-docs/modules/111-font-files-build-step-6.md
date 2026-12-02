@@ -164,3 +164,18 @@ A code-reviewer agent over 810d658e^..a178132a: no critical findings. Two warnin
 | 5 | The graph key holds sizes, so a font replaced at the same size keeps its key | Fine as is: only the completion detail reads the size |
 
 The full suite passes, 10,670. After the fixes, the `.vsix` was rebuilt and verify-6-vscode.mjs ran again: 11 of 11.
+
+## Last checks (the advisor)
+
+- **The playground on its served bundle.** 6c moved the completion size into the engine, which the playground reaches through `dist/index.global.js`. After `npm run build:playground:dev`, verify-5g passes 35 of 35. Its first leg types `@font "./fonts/` and finds the size. The 5g artifacts were restored, not overwritten.
+- **Stored programs** (tmp/fonts/scan-6d-prod.ts over the read-only production export of 2026-11-30, 232 sources):
+  - 0 font-family or content values hold a `var()`, so 6d refuses none of them;
+  - 0 font-family strings are a file name that now gains quotes (Question 2).
+  - `npm run validate:samples`: no errors, only the samples' existing warnings.
+- **Did the `var()` hole matter in production?** (tmp/fonts/probe-6d-chrome-var.ts, headless Chrome):
+  - Chrome does honour `var()` in an SVG presentation attribute: `fill="var(--fill)"` takes the page's color, and `font-family="'a', var(--x), 'b'"` computes to `a, Courier, b`.
+  - But the old check let a hand-typed `var()` through only beside a compiler-emitted one, which sits inside a CSS function such as `drop-shadow(…)`. A function makes a font-family value invalid CSS, so Chrome drops the whole value: both shapes compute to its default font.
+  - So on pathogen.studio today it breaks docs/security.md's rule, but no practical effect was found. It can go out with the rest at step 8.
+- **For step 8's CHANGELOG:**
+  - under Fixed: 6d (a hand-typed `var()` beside a compiler-emitted one in a quoted value), 6a (a damaged font at its line), and `--png`'s fonts;
+  - under Changed: the completion size in VS Code.
