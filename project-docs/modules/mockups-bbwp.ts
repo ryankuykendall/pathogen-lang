@@ -388,6 +388,14 @@ const SETS: MockupSet[] = [
       <li><b>The new wordings</b> in 2b, 2c and 3a, and the docs draft’s Errors table. <i>Recommended: as shown.</i></li>
       <li><b>A stroke’s width inside a scaled group:</b> (a) <code>el.style</code> gives the width as drawn, <i>recommended</i>; or (b) as written.</li>
     </ol>
+    <h2>Answered 2026-12-03</h2>
+    <ol>
+      <li>“Agreed”: the SVG view and the icon as shown.</li>
+      <li>Two members, “Agreed on el.styles plus el.computedStyles”: <code>el.styles</code> is the style as drawn, where a gradient reads as <code>none</code>; <code>el.computedStyles</code> is each property as the file works it out, as text. Turning a file’s gradient into a Pathogen gradient is on the backlog.</li>
+      <li>(a): other tools’ attributes are readable and selectable.</li>
+      <li>“Agreed”: the wordings.</li>
+      <li>(a): <code>el.styles</code> gives the width as drawn, and <code>el.computedStyles</code> gives it as written.</li>
+    </ol>
   </section>`,
   },
 ];

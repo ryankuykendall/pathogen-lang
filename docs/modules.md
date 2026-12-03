@@ -377,7 +377,7 @@ In VS Code, the error is shown on the call (or the import) in the file you're ed
 | No `.pathogen` at the end, with braces or `* as` | `import path "./parts/gears" has no .pathogen extension. Write the file's full name: "./parts/gears.pathogen".` |
 | No extension, imported by a name | `import path "./data/gears" has no extension. Write the file's full name, such as "./data/gears.json".` |
 | Braces or `* as` on a data file | `"./data/sizes.json" is a data file: import it by a name, as import sizes from "./data/sizes.json";` ([Data Imports](#data-import-errors)) |
-| A kind of file Pathogen can't import | `import path "./notes.md" isn't a file Pathogen can import. Imports read .pathogen modules, JSON files (.json, .geojson, .topojson, .fold) and CSV files (.csv, .tsv).` |
+| A kind of file Pathogen can't import | `import path "./notes.md" isn't a file Pathogen can import. Imports read .pathogen modules, JSON files (.json, .geojson, .topojson, .fold), CSV files (.csv, .tsv) and SVG files (.svg).` |
 | `with { … }` on a module | `A module takes no hints. Remove with { … } from this import.` With a format's name, the message names it: `Remove with partsFormat from this import.` Hints are for CSV and TSV files ([Hints](#data-import-hints)) |
 | The path leaves the project folder | `import path "../../shared/gears.pathogen" leaves the project folder (/Users/you/my-gears). Move the file into the project folder, or move the project's pathogen.json (or add one) to a folder that contains both files, other than your home folder itself.` |
 | The path uses `\` | `import path ".\parts\gears.pathogen" uses a backslash. Write paths with forward slashes on every system: "./parts/gears.pathogen".` |

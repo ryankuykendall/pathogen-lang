@@ -177,9 +177,27 @@ After the first release (phase 2 ships with 2e). Each entry comes from your answ
 
 ### Placing a whole SVG file as artwork
 - **What:** one call that draws an imported `.svg` file as it looks, colours and all: every shape with its own fill and stroke, in the file's order.
-- **Today (SVG import, note 116):** an import gives shapes as PathBlocks, and each element's paint as a style (`el.style`). Drawing a whole coloured file means a layer per shape, written by hand or in a loop.
+- **Today (SVG import, note 116):** an import gives shapes as PathBlocks, and each element's paint as a style (`el.styles`). Drawing a whole coloured file means a layer per shape, written by hand or in a loop.
 - **Needs:** a value that holds many styled shapes, which Pathogen doesn't have: one PathLayer is one path with one style. "Default import of a drawing" above needs the same value.
 - **From:** note 116, question 1, option (c). Your answer, 2026-12-03: "I like all three of these, but let's do b, and add c to the backlog."
+
+### An SVG file's gradient as a Pathogen gradient
+- **What:** a fill or stroke that's a gradient in an imported `.svg` file comes through as paint: the file's `<linearGradient>` or `<radialGradient>` becomes a Pathogen gradient, and `el.styles` names it.
+- **Today (SVG import, note 117):** `el.styles` reads such a fill as `none`. `el.computedStyles` gives the reference as text (`"url(#fade)"`), and the gradient's element is found by a selector, with its attributes and its stops, so a program can rebuild the gradient by hand.
+- **Looks feasible:** SVG's `<linearGradient x1 y1 x2 y2>` with `<stop offset stop-color>` is nearly the shape of `LinearGradient(id, x1, y1, x2, y2) {|g| g.stop(offset, color) }`.
+- **Open:**
+  - `gradientUnits="userSpaceOnUse"` and `gradientTransform` (Pathogen's gradients use the shape's box);
+  - a gradient that takes its stops from another with `href`;
+  - `spreadMethod`;
+  - a gradient needs an id in the program's output, so who names it;
+  - patterns, which are a larger question.
+- **From:** your answer 2 on note 117, 2026-12-03: "It's also not out of the realm of possibility that we could regenerate the native SVG gradient into a pathogen-lang compatible interface/bridge. But we would put that on the backlog."
+
+### An option for how an SVG shape's stroke width is read
+- **What:** a way to ask for the paint with the stroke's width as written, in one call, such as an option on the style.
+- **Today (SVG import, note 117):** `el.styles` gives the width as drawn (scaled with its group), and `el.computedStyles['stroke-width']` gives it as written, to merge over the style with `<<`.
+- **Waits for:** someone needing more than the two.
+- **From:** your question on note 117's answer 5, 2026-12-03: "is this a place where we might have to provide an opportunity to include transform options where the user can choose between the two to produce the preferred styling?" Answered by the two members ("Agreed on el.styles plus el.computedStyles").
 
 ### The `demo { }` block
 - **What:** a block in a module that runs only when the module itself is compiled, so a library can show itself.

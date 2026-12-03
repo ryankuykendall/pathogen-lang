@@ -58,7 +58,7 @@ Compiling `main.pathogen` draws a 12-tooth gear on the left and an 8-tooth gear 
 | `.csv` | CSV, with commas between cells | an array of rows, each an object keyed by the header, or with `header: false` and no `columns`, an array of its cells ([CSV and TSV](#data-import-csv-and-tsv)) |
 | `.tsv` | CSV, with tabs between cells | the same |
 
-Any other extension is an error that lists these. A file is read by its extension, so to read a table saved as `.txt` or `.dat`, rename it to `.csv` or `.tsv`. A `.pathogen` file is a [module](#modules-importing): import its names with braces or `* as`.
+Any other extension is an error that lists these. A file is read by its extension, so to read a table saved as `.txt` or `.dat`, rename it to `.csv` or `.tsv`. A `.pathogen` file is a [module](#modules-importing): import its names with braces or `* as`. An `.svg` file is imported by a name too, but it isn't data: the name holds the file's shapes ([SVG Import](#svg-import-svg-import)).
 
 ## JSON
 
@@ -385,7 +385,7 @@ Error: data/gears.json line 3, col 3: expected , or ] after an array item
 | `...` inside `with { }` | `with { … } takes hints written out, not ...partsFormat. For a file that needs other hints, export a second format with every hint written out.` |
 | A data file that isn't UTF-8 text | `import file "./data/gears.json" isn't UTF-8 text, so it can't be read. Save it as UTF-8.` A CSV file's message adds `In Excel, save it as "CSV UTF-8".`, and a TSV file's `In Excel, save it as "CSV UTF-8" and import the .csv file.` |
 | No extension | `import path "./data/gears" has no extension. Write the file's full name, such as "./data/gears.json".` |
-| An extension Pathogen doesn't read | `import path "./data/sizes.xlsx" isn't a file Pathogen can import. Imports read .pathogen modules, JSON files (.json, .geojson, .topojson, .fold) and CSV files (.csv, .tsv).` A spreadsheet's (`.xlsx`, `.xls`, `.ods`, `.numbers`) adds `Save the sheet as CSV.`, and a `.txt` or `.dat` file's `If it's a table, rename it to .csv or .tsv.` |
+| An extension Pathogen doesn't read | `import path "./data/sizes.xlsx" isn't a file Pathogen can import. Imports read .pathogen modules, JSON files (.json, .geojson, .topojson, .fold), CSV files (.csv, .tsv) and SVG files (.svg).` A spreadsheet's (`.xlsx`, `.xls`, `.ods`, `.numbers`) adds `Save the sheet as CSV.`, and a `.txt` or `.dat` file's `If it's a table, rename it to .csv or .tsv.` |
 | Braces or `* as` on a data file | `"./data/gears.json" is a data file: import it by a name, as import gears from "./data/gears.json";` |
 | A name without braces on a module | `import gears from "./parts/gears.pathogen" isn't supported: Pathogen has no default export. Import its names: import { … } from "./parts/gears.pathogen"; or import * as gears from "./parts/gears.pathogen";` |
 | Changing imported data | `Cannot change gears — it comes from data/gears.json, and imported values are fixed. Copy it first: [...gears]` |

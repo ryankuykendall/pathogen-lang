@@ -71,6 +71,25 @@ Also in that page: `.svg` in the tree's kinds, the upload refusal's list, Limits
 
    *Recommended: (a).* Inkscape scales groups often, and (b) would draw thin lines on large shapes. A group scaled unevenly (2 by 1) has no single width; it would take the mean, and the docs would say so.
 
+## Answered 2026-12-03
+
+1. **The SVG view and the icon:** "Agreed".
+2. **A gradient in `el.style`: a question back.** "Do we want this to be .style or .computedStyleBlock? Or perhaps some other intermediary structured style object that can be inspected by the user in order to understand the incompatibility of the SVG's gradient definition with pathogen-lang...It's also not out of the realm of possibility that we could regenerate the native SVG gradient into a pathogen-lang compatible interface/bridge. But we would put that on the backlog."
+3. **Other tools' attributes: (a),** readable and selectable. "Let's go with a."
+4. **The wordings:** "Agreed."
+5. **A stroke's width inside a scaled group: (a), with a question.** "A. Hmmm...is this a place where we might have to provide an opportunity to include transform options where the user can choose between the two to produce the preferred styling?"
+
+**Found while answering 2:** every layer already has `.styles`, plural, a style value (`pathogen-api.ts:1237` and after). So the Element's member should be `styles`, not `style`. Proposed for 2 and 5 together, awaiting your answer:
+- **`el.styles`:** the style ready to give a layer, as drawn. A gradient reads as `none`; a stroke's width is scaled with its group.
+- **`el.computedStyles`:** an object of the same properties as the file resolves them, as text, nothing converted: `{ fill: "url(#fade)", stroke: "none", "stroke-width": "1" }`. It shows what `styles` couldn't carry (the gradient's reference, which `querySelector("#fade")` then finds, stops and all) and the width as written.
+- **The backlog:** turning a file's `<linearGradient>` or `<radialGradient>` into a Pathogen gradient.
+
+**Your answer, 2026-12-03:** "Agreed on el.styles plus el.computedStyles; go ahead with 1". So:
+- The docs page is `docs/svg-import.md`, registered in `DOC_FILES`, with a "Paint" section in two parts: "As a style" (`el.styles`) and "What the file says" (`el.computedStyles`). The draft in `svg-import-drafts/` stays as the first review read it, with `el.style`.
+- The lines above are in workspace-files.md, data-import.md, modules.md, security.md, cli.md and path-blocks.md.
+- Two backlog entries: "An SVG file's gradient as a Pathogen gradient", and "An option for how an SVG shape's stroke width is read" (held until someone needs more than the two members).
+- The build plan is note 118, which also lists what the docs page decided beyond your answers.
+
 ## The content review
 
 `reviews/svg-import-docs-review.md`: six findings, three of them must-fixes, all taken.

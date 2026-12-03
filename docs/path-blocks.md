@@ -518,6 +518,7 @@ A ProjectedPath follows the same rule in page coordinates, and the point it was 
 | `.contours`, `union` / `difference` / `intersection` / `xor`, `scale`, `rotate`, `mirror`, `offset` on a block you wrote | yes — the result keeps the block's origin |
 | a `cut()` piece, a `dash()` piece, an `outline()` | no |
 | a [query](#path-queries-path-queries) match's `block` | no |
+| a shape, a group or the whole of an [imported SVG file](#svg-import-shapes) (`toPathBlock()`) | yes — `(0, 0)` is the file's own |
 | a `translateStartPointTo` / `translateCenterPointTo` result | no (a move at the end still counts) |
 
 `.d` does not tell the two kinds apart. Both of these read `m 30 0 l 20 0`, and they report different boxes:

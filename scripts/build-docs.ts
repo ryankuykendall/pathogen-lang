@@ -116,6 +116,7 @@ const DOC_FILES: Record<string, string> = {
   'projects.md': 'projects',
   'modules.md': 'modules',
   'data-import.md': 'dataImport',
+  'svg-import.md': 'svgImport',
   'workspace-files.md': 'workspaceFiles',
   'examples.md': 'examples',
   'security.md': 'security',

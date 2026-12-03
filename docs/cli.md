@@ -89,7 +89,7 @@ A font that can't be loaded stops the compile with an error at its `@font` line.
 
 A program's [data imports](#data-import-data-imports), such as `import gears from "./data/gears.json";` or `import cities from "./data/cities.csv";`, are read from the project folder by the same path rules as modules.
 
-A data file can be up to 50 MB, about half a million short JSON records, or two million short CSV rows. Read into Pathogen values, a file takes more memory than its size on disk, and when Node.js runs out of the memory it's allowed, the compile crashes with an error that names no file. The limit makes an oversized file stop first, with a message that names it, at its import line:
+A data file can be up to 50 MB, about half a million short JSON records, or two million short CSV rows. The same limit covers an imported SVG file ([SVG Import](#svg-import-svg-import)). Read into Pathogen values, a file takes more memory than its size on disk, and when Node.js runs out of the memory it's allowed, the compile crashes with an error that names no file. The limit makes an oversized file stop first, with a message that names it, at its import line:
 
 ```text
 import file "./data/trips.json" is 82 MB, more than the 50 MB a data file can be. To read it anyway, pass --max-data-size=100 (in VS Code, the pathogen.maxDataSize setting).
@@ -103,7 +103,7 @@ pathogen-lang --max-data-size=200 map.pathogen
 
 The value must follow `=` and be a whole number from 1 up. If you raise the limit and then see `JavaScript heap out of memory`, give Node.js more room too: `NODE_OPTIONS=--max-old-space-size=8192 pathogen-lang …`.
 
-The playground has its own, smaller limits: a data file up to 5 MB, and a workspace up to 50 MB and 20 files, data files included ([Limits](#workspace-files-limits)). So a data file over 5 MB is left out when the project comes into a workspace, and a project over 50 MB or 20 files doesn't come in at all.
+The playground has its own, smaller limits: a data file or an SVG file up to 5 MB, and a workspace up to 50 MB and 20 files, data files included ([Limits](#workspace-files-limits)). So a data file or an SVG file over 5 MB is left out when the project comes into a workspace, and a project over 50 MB or 20 files doesn't come in at all.
 
 ## Output Options
 
