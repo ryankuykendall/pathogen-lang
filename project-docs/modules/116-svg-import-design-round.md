@@ -21,15 +21,15 @@ define ViewBox(0, 0, 400, 300);
 
 // One shape, where the file has it.
 let outline = plate.querySelector("#outline").toPathBlock();
-outline.drawTo(0, 0)
+outline.drawTo(0, 0);
 
 // The same shape moved, then used like any PathBlock.
 let moved = outline.translateCenterPointTo(200, 150);
-moved.offset(4).drawTo(0, 0)
+moved.offset(4).drawTo(0, 0);
 
 // Every cut line.
 for (cut in plate.querySelectorAll("path.cut")) {
-  cut.toPathBlock().drawTo(0, 0)
+  cut.toPathBlock().drawTo(0, 0);
 }
 ```
 
@@ -163,6 +163,16 @@ for (cut in plate.querySelectorAll("path.cut")) {
    - **(b) It stays with its owner,** as a font does.
 
    *Recommended: (a).* The page's drawing already shows the shapes, and a copy that can't draw is the worse outcome. The owner chooses what to make public.
+
+## Answered 2026-12-03
+
+1. **(b),** with (c) on the backlog: "I like all three of these, but let's do b, and add c to the backlog." Each element's paint is a style value, `el.style`.
+2. **All three:** "Agreed". `toPathBlock()` on a group and on the document, queries inside an element, and `boundingBox()` on an Element.
+3. **(c):** "I think c". Nothing is said at the import about text, gradients, clip paths and the rest. A program hears of one only when it touches it: `toPathBlock()` on a `<text>` is an error. Not the recommended (b).
+   - **What follows from (c), for the docs draft:** a clipped or masked shape comes out whole, without a message, and the docs say so. What `el.style` gives for a gradient or pattern fill is decided in the draft.
+4. **(c), read-only:** "Yes, please mock up as described in C. I think we would only ever want the SVG markup to be read only." The picture and the ids above the file's text, and the text can't be edited.
+   - **What follows:** an `.svg` file is added to a workspace (an upload, a project), never made or changed in it. "New data file…" doesn't offer one. It's the second kind of file that's read-only in the editor, after a font.
+5. **(a):** "Agreed with this." An `.svg` file travels like a data file on a public page.
 
 ## After your answers
 

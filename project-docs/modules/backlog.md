@@ -175,6 +175,12 @@ After the first release (phase 2 ships with 2e). Each entry comes from your answ
 - **Open:** the use case. Since step 5e only `module;` files can be imported and modules never draw, so this would mean importing an ordinary program, reopening that rule. It also needs a value type for "a drawing" (placement, layers, ViewBox). SVG import (phase 4) is the closest relative.
 - **From:** plan 12 decision 25 ("1b, after a design round"). Delayed by you on 2026-11-05: "I'm not sure I understand the use case for this or believe it is a priority."
 
+### Placing a whole SVG file as artwork
+- **What:** one call that draws an imported `.svg` file as it looks, colours and all: every shape with its own fill and stroke, in the file's order.
+- **Today (SVG import, note 116):** an import gives shapes as PathBlocks, and each element's paint as a style (`el.style`). Drawing a whole coloured file means a layer per shape, written by hand or in a loop.
+- **Needs:** a value that holds many styled shapes, which Pathogen doesn't have: one PathLayer is one path with one style. "Default import of a drawing" above needs the same value.
+- **From:** note 116, question 1, option (c). Your answer, 2026-12-03: "I like all three of these, but let's do b, and add c to the backlog."
+
 ### The `demo { }` block
 - **What:** a block in a module that runs only when the module itself is compiled, so a library can show itself.
 - **Today:** a module's preview is empty, with the notice "This file is a module: a module doesn't draw, so its preview is empty. To see its fns draw, open a program that imports it."

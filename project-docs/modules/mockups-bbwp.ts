@@ -365,6 +365,31 @@ const SETS: MockupSet[] = [
     </ol>
   </section>`,
   },
+  {
+    dir: 'mockups-svg-v1',
+    stamp: '2026-12-03-12:00:00',
+    slug: 'svg-import-mockups-v1',
+    title: 'SVG import: mockups v1',
+    lede: 'Notes 116 and 117, for your review with the drafted docs page (<code>svg-import-drafts/svg-import.md</code>). The dev playground with the SVG parts put into the page. The tree, tabs, editor, error mark, error panel and toast are the real ones; the dev API can’t hold an <code>.svg</code> file yet, so the file, its icon, the SVG view, the completion list, the hover and every message are added after the page loads. The preview draws the stored program, which draws the same plate by hand.',
+    figures: [
+      { base: '1a-svg-view', caption: '1a · Opening an SVG file: the SVG view', note: 'Read-only, in the editor’s place (note 116, answer 4). The file as a picture, drawn as an image, so nothing in it can run; its size and what it holds; the import line to copy; each id and class as a selector to copy; then the file’s text, which can’t be edited. The picture sits on a light checked ground in both themes, since most files are drawn for white paper. The curve icon in the tree and the tab is new.' },
+      { base: '2a-selector-completion', caption: '2a · Completion inside querySelector("#…")', note: 'The file’s ids, each with what it is. After a <code>.</code>, its classes.' },
+      { base: '2b-hover', caption: '2b · Hover on the imported name', note: 'What the file holds, in one line, as a CSV’s hover says its rows and columns.' },
+      { base: '2c-no-match', caption: '2c · A selector that matches nothing', note: 'The compile stops where the missing element is used, and names the nearest id. The editor underlines the selector before that, as you type. (The real underline would run under the whole selector; the mock’s is short.)' },
+      { base: '3a-upload-message', caption: '3a · An upload: one SVG file added, two left out', note: 'The real toast. A file named <code>.svg</code> that isn’t one, and a file over 5 MB.' },
+    ],
+    after: `
+  <section class="questions">
+    <h2>Questions for you (note 117)</h2>
+    <ol>
+      <li><b>The SVG view</b> (1a) and the curve icon, as shown. <i>Recommended.</i></li>
+      <li><b>A fill or stroke that’s a gradient or a pattern,</b> in <code>el.style</code>: (a) it reads as <code>none</code>, <i>recommended</i>; or (b) an error when the style is read.</li>
+      <li><b>Other tools’ own attributes,</b> such as Inkscape’s layer names: (a) readable and selectable, <code>g[inkscape:label="Cuts"]</code>, <i>recommended</i>, since that’s where Inkscape keeps a layer’s name; or (b) dropped with the rest of what isn’t SVG.</li>
+      <li><b>The new wordings</b> in 2b, 2c and 3a, and the docs draft’s Errors table. <i>Recommended: as shown.</i></li>
+      <li><b>A stroke’s width inside a scaled group:</b> (a) <code>el.style</code> gives the width as drawn, <i>recommended</i>; or (b) as written.</li>
+    </ol>
+  </section>`,
+  },
 ];
 
 const STYLE = `
