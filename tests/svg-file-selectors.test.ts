@@ -425,21 +425,16 @@ describe('on real files, a selector finds what a browser finds', () => {
       .map((name) => `${tool}/${name}`),
   );
   const domParser = new new JSDOM('').window.DOMParser();
-  // The two files that declare entities aren't read today (note 119, question 3). They're
-  // named, not skipped when reading fails: any other file that stops reading fails its test.
-  const DECLARES_ENTITIES = new Set([
-    'illustrator/A_rake_and_a_shovel_in_saltire.svg',
-    'illustrator/Leitner_system_alternative.svg',
-  ]);
 
   /** Every element under `el`, itself first, in the file's order. */
   const all = (el: SvgElement): SvgElement[] => [el, ...el.children.flatMap(all)];
 
-  it('covers 13 files', () => {
-    expect(files.filter((file) => !DECLARES_ENTITIES.has(file)).length).toBe(13);
+  it('covers the 15 files', () => {
+    expect(files.length).toBe(15);
   });
 
-  it.each(files.filter((file) => !DECLARES_ENTITIES.has(file)))('%s', (file) => {
+  // No file is skipped when reading fails: one that stops reading fails its test.
+  it.each(files)('%s', (file) => {
     const source = readFileSync(`${root}/${file}`, 'utf8');
     const tree = readSvgXml(source);
     const doc = domParser.parseFromString(source, 'image/svg+xml');

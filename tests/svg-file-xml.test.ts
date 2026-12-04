@@ -207,8 +207,8 @@ describe('what the reader keeps', () => {
 
   it("a quote inside an instruction in the DOCTYPE doesn't hide what follows it", () => {
     // Read as the start of a quoted string, the ' would have run on past the ENTITY to the one in "it's".
-    const err = refused(`<!DOCTYPE svg [ <?x '?> <!ENTITY e "v"> ]><svg ${SVG}><title>it's</title></svg>`);
-    expect(err.text).toMatch(/^this file declares entities in its DOCTYPE/);
+    const err = refused(`<!DOCTYPE svg [ <?x '?> <!ENTITY e "&f;"> ]><svg ${SVG}><title>it's</title></svg>`);
+    expect(err.text).toMatch(/^the entity "e" in this file's DOCTYPE isn't plain text/);
     const { root } = readSvgXml(`<!DOCTYPE svg [ <?x '?> ]><svg ${SVG}><title>it's</title></svg>`);
     expect(root.children[0].text).toBe("it's");
   });
@@ -361,26 +361,95 @@ describe('what the reader refuses, and where', () => {
     expect(refused('  \n<!-- nothing -->\n').text).toBe("isn't an SVG file: it has no elements.");
   });
 
-  it('a DOCTYPE that declares entities, with its line', () => {
+  it('an entity that is plain text is read, as Illustrator declares them', () => {
+    // What Illustrator 14 to 16 writes: short names for namespace addresses, used in the root's tag.
     const source = [
       '<?xml version="1.0"?>',
       '<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [',
       '  <!ENTITY ns_svg "http://www.w3.org/2000/svg">',
+      "  <!ENTITY ns_xlink 'http://www.w3.org/1999/xlink'>",
+      '  <!ENTITY maker "Fish &#38; chips">',
       ']>',
-      '<svg xmlns="&ns_svg;"/>',
+      '<svg xmlns="&ns_svg;" xmlns:xlink="&ns_xlink;" data-a="[&ns_xlink;]"><title>by &ns_svg;!</title></svg>',
     ].join('\n');
+    // `maker` holds an &, so it isn't plain text: the whole file is refused, on the entity's own line.
     expect(refused(source).describe('art/plate.svg')).toBe(
-      "art/plate.svg line 2: this file declares entities in its DOCTYPE, which Pathogen doesn't read. Save it again as plain SVG.",
+      'art/plate.svg line 5: the entity "maker" in this file\'s DOCTYPE isn\'t plain text, which is the only kind Pathogen reads. Save the file again as plain SVG.',
     );
+    const { root } = readSvgXml(source.replace('  <!ENTITY maker "Fish &#38; chips">\n', ''));
+    // The entity gave the root its namespace: it's read as SVG's.
+    expect(root.name).toBe('svg');
+    expect(attrs(root).get('data-a')).toBe('[http://www.w3.org/1999/xlink]');
+    expect(root.children[0].text).toBe('by http://www.w3.org/2000/svg!');
+  });
+
+  it.each([
+    ['<!ENTITY a "&b;">', 'a'],
+    ['<!ENTITY a "x &#60; y">', 'a'],
+    ['<!ENTITY a "<g/>">', 'a'],
+    ['<!ENTITY a "100%">', 'a'],
+    ['<!ENTITY a SYSTEM "file:///etc/passwd">', 'a'],
+    ['<!ENTITY a PUBLIC "-//X//Y" "http://example.com/a">', 'a'],
+    ['<!ENTITY % p "x">', '% p'],
+    ['<!ENTITY % p SYSTEM "http://example.com/p.dtd">', '% p'],
+    ['<!ENTITY a "x" NDATA gif>', 'a'],
+    ['<!ENTITY a "never closed>', 'a'],
+    ['<!ENTITY "x">', ''],
+    ['<!ENTITYa "x">', ''],
+  ])('%s is refused by name', (declaration, name) => {
+    const err = refused(`<!DOCTYPE svg [\n${declaration}\n]>\n<svg ${SVG}/>`);
+    expect(err.text).toBe(
+      `the entity "${name}" in this file's DOCTYPE isn't plain text, which is the only kind Pathogen reads. Save the file again as plain SVG.`,
+    );
+    expect({ line: err.line, column: err.column }).toEqual({ line: 2, column: undefined });
+  });
+
+  it("the first declaration of a name counts, and XML's own five can't be changed", () => {
+    const { root } = readSvgXml(
+      `<!DOCTYPE svg [ <!ENTITY a "one"> <!ENTITY a "two"> <!ENTITY lt "less"> <!ENTITY amp "and"> ]><svg ${SVG} a="&a;" b="&lt;&amp;"/>`,
+    );
+    expect(attrs(root).get('a')).toBe('one');
+    expect(attrs(root).get('b')).toBe('<&');
   });
 
   it('entities that grow as they are expanded are never expanded', () => {
     const lol = Array.from({ length: 9 }, (_, i) => `<!ENTITY lol${i + 1} "${`&lol${i};`.repeat(10)}">`).join('\n');
     const source = `<!DOCTYPE svg [\n<!ENTITY lol0 "lol">\n${lol}\n]>\n<svg ${SVG}><title>&lol9;</title></svg>`;
     const began = performance.now();
-    expect(refused(source).text).toMatch(/^this file declares entities in its DOCTYPE/);
+    // lol0 is plain text; lol1 is ten uses of it, which is where the growing starts.
+    expect(refused(source).text).toMatch(/^the entity "lol1" in this file's DOCTYPE isn't plain text/);
     // Expanded, it would be 3 GB. The limit is loose: a slow machine, not a slow reader.
     expect(performance.now() - began).toBeLessThan(1000);
+  });
+
+  it('a long entity used often is refused once it comes to more than the file', () => {
+    // No entity inside another, so the check above passes. But 50,000 characters, used a
+    // thousand times, is 50 MB from a file of 60,000.
+    const big = 'x'.repeat(50_000);
+    const source = `<!DOCTYPE svg [<!ENTITY big "${big}">]><svg ${SVG}><title>${'&big;'.repeat(1000)}</title></svg>`;
+    const began = performance.now();
+    const err = refused(source);
+    expect(err.text).toBe(
+      "this file's entities come to more text than the file itself, which Pathogen doesn't read. Save the file again as plain SVG.",
+    );
+    expect(performance.now() - began).toBeLessThan(1000);
+    // Used once, it's read.
+    const once = readSvgXml(`<!DOCTYPE svg [<!ENTITY big "${big}">]><svg ${SVG}><title>&big;</title></svg>`);
+    expect(once.root.children[0].text.length).toBe(50_000);
+    // And a value with line breaks, used in a value: counted once, though the value is gone over twice.
+    const twice = readSvgXml(`<!DOCTYPE svg [<!ENTITY big "${big}">]><svg ${SVG} a="&big;\n"/>`);
+    expect(attrs(twice.root).get('a')!.length).toBe(50_001);
+  });
+
+  it('a -- inside a comment', () => {
+    const marked = `<svg ${SVG}><!-- a @@-- b --></svg>`;
+    const at = marked.indexOf('@@');
+    const err = refused(marked.replace('@@', ''));
+    expect(err.text).toBe('a -- inside a comment. XML keeps -- for the end of one: -->.');
+    expect(err.column).toBe(at + 1);
+    expect(refused(`<svg ${SVG}><!-- a ---></svg>`).text).toBe(err.text);
+    // One dash, and a comment with nothing in it, are fine.
+    expect(readSvgXml(`<svg ${SVG}><!-- a - b --><!----><g/></svg>`).elementCount).toBe(2);
   });
 
   it('an entity the file never declared is refused where it is used', () => {
@@ -568,14 +637,22 @@ describe('real files', () => {
       .filter((name) => name.endsWith('.svg'))
       .map((name) => `${tool}/${name}`),
   );
-  // Illustrator up to about version 16 declares entities, which the docs refuse today.
-  // Note 119, question 3, asks whether to read the plain ones instead.
-  const DECLARES_ENTITIES = new Set([
+  // Illustrator up to about version 16 declares entities: plain text, which is read
+  // (note 119, question 3). These two were refused before that answer.
+  const DECLARES_ENTITIES = [
     'illustrator/A_rake_and_a_shovel_in_saltire.svg',
     'illustrator/Leitner_system_alternative.svg',
-  ]);
+  ];
 
-  it.each(files.filter((file) => !DECLARES_ENTITIES.has(file)))('%s reads, and so does every path in it', (file) => {
+  it('the set is the 15 files, and the two that declare entities are among them', () => {
+    expect(files.length).toBe(15);
+    for (const file of DECLARES_ENTITIES) {
+      expect(files).toContain(file);
+      expect(readFileSync(`${root}/${file}`, 'utf8')).toContain('<!ENTITY');
+    }
+  });
+
+  it.each(files)('%s reads, and so does every path in it', (file) => {
     const source = readFileSync(`${root}/${file}`, 'utf8');
     const tree = readSvgXml(source);
     const elements = all(tree.root);
@@ -593,17 +670,6 @@ describe('real files', () => {
     const paths = elements.filter((el) => el.name === 'path' && getAttribute(el, 'd') !== undefined);
     expect(paths.length).toBe([...source.matchAll(/<(?:svg:)?path\b[^>]*?\sd="/g)].length);
     for (const path of paths) expect(() => readPathData(getAttribute(path, 'd')!)).not.toThrow();
-  });
-
-  it.each([...DECLARES_ENTITIES])('%s declares entities, and is refused for it', (file) => {
-    const source = readFileSync(`${root}/${file}`, 'utf8');
-    const err = refused(source);
-    expect(err.text).toBe(
-      "this file declares entities in its DOCTYPE, which Pathogen doesn't read. Save it again as plain SVG.",
-    );
-    // The line is the DOCTYPE's own.
-    expect(err.line).toBe(source.slice(0, source.indexOf('<!DOCTYPE')).split('\n').length);
-    expect(err.column).toBeUndefined();
   });
 
   // 2,250 copies through two readers: 2.5 s alone, several times that beside the whole suite.
@@ -687,7 +753,7 @@ describe('real files', () => {
           );
         } else if (typeof theirs !== 'string') {
           // Only jsdom read it: the one thing the reader refuses that XML allows.
-          expect(reason, where).toMatch(/^this file declares entities in its DOCTYPE/);
+          expect(reason, where).toMatch(/isn't plain text|entities come to more text/);
         }
       }
     }
@@ -698,7 +764,7 @@ describe('real files', () => {
     expect(performance.now() - began).toBeLessThan(60_000);
   });
 
-  it.each(files.filter((file) => !DECLARES_ENTITIES.has(file)))('%s reads as jsdom reads it', (file) => {
+  it.each(files)('%s reads as jsdom reads it', (file) => {
     const source = readFileSync(`${root}/${file}`, 'utf8');
     const theirs = plainOfJsdom(source);
     expect(typeof theirs).toBe('object');

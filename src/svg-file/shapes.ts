@@ -92,11 +92,20 @@ export function rectCommands(shape: RectShape): PathBlockCommand[] {
       .horizontalTo(x)
       .close().commands;
   }
+  // A corner as wide as half the rect (a pill, a circle) leaves a side with no length.
+  // SVG's own path has it as a line from a point to itself; it's left out here, since a
+  // line of no length has no direction, which `offset` and the fillets need.
+  const flat = width > 2 * rx;
+  const tall = height > 2 * ry;
   pen.moveTo(x + rx, y);
-  pen.horizontalTo(x + width - rx).arcTo(rx, ry, x + width, y + ry);
-  pen.verticalTo(y + height - ry).arcTo(rx, ry, x + width - rx, y + height);
-  pen.horizontalTo(x + rx).arcTo(rx, ry, x, y + height - ry);
-  pen.verticalTo(y + ry).arcTo(rx, ry, x + rx, y);
+  if (flat) pen.horizontalTo(x + width - rx);
+  pen.arcTo(rx, ry, x + width, y + ry);
+  if (tall) pen.verticalTo(y + height - ry);
+  pen.arcTo(rx, ry, x + width - rx, y + height);
+  if (flat) pen.horizontalTo(x + rx);
+  pen.arcTo(rx, ry, x, y + height - ry);
+  if (tall) pen.verticalTo(y + ry);
+  pen.arcTo(rx, ry, x + rx, y);
   return pen.close().commands;
 }
 

@@ -248,8 +248,19 @@ export function readSvgXml(source: string): SvgTree {
     return name;
   };
 
-  /** `&lt;` and `&#x41;` as characters. `offset` is where `raw` starts in the file, for a mistake's place. */
-  const decode = (raw: string, offset: number): string => {
+  // The entities the file's DOCTYPE declares: plain text only (`skipDoctype`). Illustrator
+  // declares a handful, as short names for namespace addresses.
+  const entities = new Map<string, string>();
+  // Plain text can't grow by holding other entities, but a long one used often still can:
+  // 400,000 uses of a 2 MB entity fit in 5 MB. So what the file's own entities come to, in
+  // all, is held to the file's length (or 64,000 characters, for a small file).
+  const budget = { used: 0, most: Math.max(64_000, len) };
+
+  /**
+   * `&lt;` and `&#x41;` as characters. `offset` is where `raw` starts in the file, for a
+   * mistake's place. `counted` is false for a second pass over the same text.
+   */
+  const decode = (raw: string, offset: number, counted = true): string => {
     let amp = raw.indexOf('&');
     if (amp === -1) return raw;
     let out = '';
@@ -275,6 +286,18 @@ export function readSvgXml(source: string): SvgTree {
         out += String.fromCodePoint(code);
       } else if (Object.hasOwn(PREDEFINED, name)) {
         out += PREDEFINED[name];
+      } else if (entities.has(name)) {
+        const value = entities.get(name)!;
+        if (counted) {
+          budget.used += value.length;
+          if (budget.used > budget.most) {
+            return fail(
+              offset + amp,
+              "this file's entities come to more text than the file itself, which Pathogen doesn't read. Save the file again as plain SVG.",
+            );
+          }
+        }
+        out += value;
       } else {
         return fail(
           offset + amp,
@@ -327,7 +350,51 @@ export function readSvgXml(source: string): SvgTree {
     element.text += text.includes('\r') ? text.replace(/\r\n?/g, '\n') : text;
   };
 
-  /** Skip a DOCTYPE, and refuse one that declares entities. `pos` is just past `<!DOCTYPE`. */
+  /**
+   * An `<!ENTITY …>` declaration at `pos`. One whose value is plain text is kept;
+   * any other kind is refused, by name:
+   *
+   * - a value that holds `&` or `%`, which is how one entity uses another: the way a
+   *   few lines grow to gigabytes;
+   * - a value that holds `<`: markup, which this reader takes from the file's own
+   *   text and nowhere else;
+   * - `SYSTEM` or `PUBLIC`: text from another file or address;
+   * - `<!ENTITY % …>`: an entity for the DOCTYPE's own use.
+   */
+  const readEntity = (): void => {
+    const at = pos;
+    const refuse = (name: string): never =>
+      failLine(
+        at,
+        `the entity "${name}" in this file's DOCTYPE isn't plain text, which is the only kind Pathogen reads. Save the file again as plain SVG.`,
+      );
+    pos += 8;
+    if (pos >= len || NOT_SPACE.test(source[pos])) return refuse('');
+    skipSpace();
+    if (source[pos] === '%') {
+      pos++;
+      skipSpace();
+      return refuse(`% ${readName()}`);
+    }
+    const name = readName();
+    skipSpace();
+    const quote = source[pos];
+    if (name === '' || (quote !== '"' && quote !== "'")) return refuse(name);
+    const end = source.indexOf(quote, pos + 1);
+    if (end === -1) return refuse(name);
+    const value = source.slice(pos + 1, end);
+    if (/[&%<]/.test(value)) return refuse(name);
+    pos = end + 1;
+    skipSpace();
+    if (source[pos] !== '>') return refuse(name);
+    pos++;
+    // The first declaration of a name is the one that counts, and XML's own five can't be changed.
+    if (!entities.has(name) && !Object.hasOwn(PREDEFINED, name)) {
+      entities.set(name, value.includes('\r') ? value.replace(/\r\n?/g, '\n') : value);
+    }
+  };
+
+  /** Skip a DOCTYPE, reading the entities it declares. `pos` is just past `<!DOCTYPE`. */
   const skipDoctype = (start: number): void => {
     let inSubset = false;
     while (pos < len) {
@@ -346,10 +413,7 @@ export function readSvgXml(source: string): SvgTree {
         if (end === -1) break;
         pos = end + 2;
       } else if (inSubset && source.startsWith('<!ENTITY', pos)) {
-        failLine(
-          start,
-          "this file declares entities in its DOCTYPE, which Pathogen doesn't read. Save it again as plain SVG.",
-        );
+        readEntity();
       } else if (ch === '[' && !inSubset) {
         inSubset = true;
         pos++;
@@ -433,7 +497,7 @@ export function readSvgXml(source: string): SvgTree {
       ATTRIBUTE_WHITESPACE.lastIndex = 0;
       if (ATTRIBUTE_WHITESPACE.test(value)) {
         // Replacing \r\n by one space moves what follows it; a mistake's place is the raw text's.
-        if (value.includes('&')) decode(value, valueAt);
+        if (value.includes('&')) decode(value, valueAt, false);
         ATTRIBUTE_WHITESPACE.lastIndex = 0;
         value = decode(value.replace(ATTRIBUTE_WHITESPACE, ' '), valueAt);
       } else {
@@ -554,6 +618,9 @@ export function readSvgXml(source: string): SvgTree {
     if (source.startsWith('<!--', pos)) {
       const end = source.indexOf('-->', pos + 4);
       if (end === -1) fail(pos, 'the comment that starts here is never closed with -->.');
+      // XML keeps -- for a comment's end: one before that is a mistake (and so is --->).
+      const dashes = source.indexOf('--', pos + 4);
+      if (dashes < end) fail(dashes, 'a -- inside a comment. XML keeps -- for the end of one: -->.');
       pos = end + 3;
     } else if (source.startsWith('<![CDATA[', pos)) {
       const end = source.indexOf(']]>', pos + 9);

@@ -128,6 +128,10 @@ It's a judgement, and the other answer is defensible: if you'd rather not own a 
 2. **Keep our reader, and make it as strict as `saxes`** on all four points (an undeclared prefix, the `<?xml … ?>` line, a name with two colons, `--` in a comment). Then the two readers refuse exactly the same files. The cost: an Inkscape file that has lost its `xmlns:inkscape` line stops reading, with a message that says how to fix it. A browser refuses that file too.
 3. **Switch to `saxes`.** About half a day: the adapter is written; what's left is the table from its messages to ours, our own line counting beside it, moving the tests over, and rewording the docs' Errors row for a close that doesn't match. 23 KB more in each bundle.
 
+## Answered 2026-12-04
+
+"Let's go with 1": keep our reader, and add the `--` check. Done in note 122's commit: `a -- inside a comment. XML keeps -- for the end of one: -->.`
+
 ## Where this is
 
 - `project-docs/modules/verify/svg-import/saxes-eval/read-with-saxes.ts`: the reader on `saxes`.

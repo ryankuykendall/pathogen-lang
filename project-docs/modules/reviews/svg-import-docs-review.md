@@ -42,3 +42,26 @@ Verdict: "not ready to move to docs/. Findings 1 and 2 need your decisions". Bot
 | 13 | Six nits | **Taken** |
 
 After the fixes: `npm run build:docs` builds the page (its headings and anchors), and `tests/docs-examples.test.ts` parses its examples.
+
+## The third review: the changes from the real files
+
+2026-12-04, after your answers on notes 119 and 121 ("all six as recommended"). The content-reviewer agent, read-only, on the changed passages only: lengths with units, a root with no `viewBox`, entities, `<switch>`, `<marker>`, and three corrections.
+
+**Checked and sound:** the unit values (1in = 96, 1cm = 37.795, 1mm = 3.7795, 1pt = 1.3333, 1pc = 16; 210mm = 793.7; 0.75pt = 1); every anchor; no leftover line says only `px` is read or every entity is refused, on this page, workspace-files.md, security.md or cli.md.
+
+| # | Finding | Done |
+|---|---|---|
+| 1 | **Must fix.** The units table invites a wrong reading. In the page's own `plate.svg`, 210mm wide with a `viewBox` 210 wide, one unit is a millimetre on paper; but `r="4mm"` reads as 15.1, as in a browser. "The file's size on paper doesn't scale them" didn't say that | **Taken:** "The file's `width` and `height` don't move or scale its shapes: they say how large the file shows." And under the table: "A unit is CSS's size, not the file's… `r="4mm"` reads as 15.1, not 4. A browser draws it that way too." |
+| 2 | **Must fix.** The `plate.viewBox` row of the table still said only "the file's `viewBox`", against the new paragraph under it | **Taken:** the row says where the box comes from and when it's `null`; the paragraph says "Use `plate.boundingBox()`" |
+| 3 | **Must fix.** The limit on what entities come to was only on the security page, and "no file can grow as it's read" overstated it: a limit of the file's own length still lets it read as twice its size | **Taken:** an Errors row for it; security.md says "can't read as much more than twice its size", and says what plain text is |
+| 4 | Which call fails on `<rect width="100%">`: the shape's, or the whole group's? The six answers don't say | **Taken as written, and a question for you** (note 122): the group's and the document's `toPathBlock()` stop on it too, "so no shape goes missing without a word". A background `<rect width="100%">` is common in files made for the web |
+| 5 | The `<switch>` row: "a reader that knows none of them" is unclear, since "reader" is also Pathogen's | **Taken:** rewritten around what a browser does, with what happens when no child is free of conditions |
+| 6 | Say what such a length depends on, and use one phrase for it | **Taken:** "a length with no fixed size", with `50%` (of the box around it) and `2em` or `1ex` (of the font's size) |
+| 7 | The two length messages name no file or line, so a `<rect>` with no id can't be found | **Taken:** `<rect id="outline"> at art/plate.svg line 4 has width="50%". …`, as the `<use>` row does |
+| 8 | "Pathogen takes it as written": it takes `inkscape\:label` too | **Taken:** "either way" |
+| 9 | "Entity" is never explained | **Taken:** the Errors row says what one is; workspace-files.md links to it |
+| 10 | Animation: "where the file first draws it" is wrong for an animation that starts at once | **Taken:** "where its own attributes put it, as if there were no animation" |
+| 11 | Smaller: "markers (arrowheads)"; `<foreignObject>` on the security page; "a close (`z`)" | **Taken** |
+| 12 | A rounded `<rect>` as wide as its corners (a pill) has two sides of no length | **Taken in the code:** those sides are left out |
+
+After the fixes: `npm run build:docs` builds the pages.

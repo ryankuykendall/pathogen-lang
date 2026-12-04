@@ -13,6 +13,13 @@ wordings (4); a stroke's width as drawn (5a). Answer 2, "Agreed on el.styles plu
 el.computedStyles": the member is `styles`, as a layer's is, and `computedStyles` holds each
 property as the file resolves it, as text. Turning a file's gradient into a Pathogen gradient is on
 the backlog. The second content review (the Paint section as changed) is in the same review file.
+Note 118's answers (2026-12-04): the docs approved; an SVG file is a kind of its own in a workspace.
+Note 119's answers (2026-12-04, "all six as recommended"), from what 27 real files write: a length
+with a fixed size (pt, pc, mm, cm, in) is converted, where it was an error; the same for a root's
+size when the file has no viewBox; an entity that is plain text is read (Illustrator declares
+them); <switch> draws its first child with no condition; <marker> isn't drawn. Note 120: animation
+elements are dropped as the file is read; a plain <rect> is three lines and the close; the line on
+`inkscape\:label` is about a web page. The third content review (these changes) is in the same file.
 -->
 
 # SVG Import
@@ -54,7 +61,7 @@ Compiling `main.pathogen` draws the rounded plate and its two holes where the dr
 - **An SVG file is imported by a name,** without braces: `import plate from "./art/plate.svg";`. It takes no hints.
 - **You find elements as a web page does:** `querySelector` gives the first element a selector matches, and `querySelectorAll` gives them all ([Finding elements](#svg-import-finding-elements)).
 - **`toPathBlock()` turns a shape into a [PathBlock](#path-blocks-pathblocks),** placed where the file has it. From there it's any PathBlock: draw it, move it, offset it, cut it ([Shapes](#svg-import-shapes)).
-- **Only shapes and their paint are read.** Text, images, gradients, filters, masks and clip paths aren't. Nothing in the file is copied into your SVG as markup ([What isn't read](#svg-import-what-isnt-read)).
+- **Only shapes and their paint are read.** Text, images, gradients, filters, masks, clip paths and markers (arrowheads) aren't. Nothing in the file is copied into your SVG as markup ([What isn't read](#svg-import-what-isnt-read)).
 - **What you import is fixed,** as [imported data](#data-import-what-you-import-is-fixed) is.
 - **The rules of every import hold:** imports come first; the path is written in full and follows [Writing paths](#projects-writing-paths); it can't leave the project folder; and the name can't be a [built-in name](#syntax-built-in-names) or one your file already declares.
 - **SVG imports work wherever imports do:** in the CLI and VS Code, and in a saved playground workspace, which holds SVG files beside its programs ([SVG files](#workspace-files-svg-files)).
@@ -69,10 +76,10 @@ The name holds the SVG document:
 | `plate.querySelectorAll(selector)` | every element it matches, in the file's order |
 | `plate.toPathBlock()` | every shape in the file, as one PathBlock |
 | `plate.boundingBox()` | the box around every shape: `{ x, y, width, height }` |
-| `plate.viewBox` | the file's `viewBox`: `{ x, y, width, height }` |
+| `plate.viewBox` | the file's `viewBox`, or one made from its `width` and `height`: `{ x, y, width, height }`; `null` when it has neither |
 | `plate.width`, `plate.height` | the file's size as written, such as `"210mm"`; `null` when it has none |
 
-A file with no `viewBox` takes one from its `width` and `height`, starting at 0, 0.
+A file with no `viewBox` takes one from its `width` and `height`, starting at 0, 0. A size with a unit is converted as a length inside the file is ([Shapes](#svg-import-shapes)): a file `210mm` wide with no `viewBox` has one 793.7 wide, and `plate.width` still reads `"210mm"`. A file with neither a `viewBox` nor a `width` and `height` with a fixed size has no box of its own: `plate.viewBox` is `null`. Use `plate.boundingBox()`, the box around its shapes.
 
 To draw in the file's own coordinates, give your program the same box:
 
@@ -101,7 +108,7 @@ A selector is written as in CSS:
 
 Anything else CSS allows (`:hover`, `:nth-child(2)`, `+`, `~`) is an error that names the part.
 
-An attribute's name can hold a colon, as Inkscape writes its own: `[inkscape:label="Cuts"]`. A browser needs `inkscape\:label` there; Pathogen takes it as written.
+An attribute's name can hold a colon, as Inkscape writes its own: `[inkscape:label="Cuts"]`. In a web page, a browser needs `inkscape\:label` there; Pathogen takes it either way.
 
 **Where each tool keeps its names:**
 
@@ -140,14 +147,28 @@ log(cuts.boundingBox());                        // { x: 10, y: 10, width: 190, h
 | Element | Becomes |
 |---|---|
 | `<path>` | its path data: arcs stay arcs, curves stay curves. The short forms `S` and `T` become `C` and `Q`, the same curves written in full |
-| `<rect>` | four lines, closed; with `rx` or `ry`, four lines and four arcs |
+| `<rect>` | three lines and a close (`z`), which is its fourth side; with `rx` or `ry`, four lines and four arcs, closed |
 | `<circle>`, `<ellipse>` | two arcs, closed |
 | `<line>` | one line |
 | `<polyline>`, `<polygon>` | its points joined by lines; a polygon is closed |
 | `<g>`, and the document | every shape inside, in the file's order, as one PathBlock |
 | `<use>` | the shape it points to, moved as the `<use>` says. One that points to a `<symbol>` with its own `viewBox` is an error |
+| `<switch>` | A set of alternatives, of which a browser draws one: one per language, say. Pathogen draws the first child with no condition on it (no `systemLanguage`, `requiredExtensions` or `requiredFeatures`), which is the one a browser falls back on. A browser may pick another child, for its own language. With no such child, nothing is drawn |
 
-**A shape lands where the file has it.** Every `transform` on the shape and on the groups around it is applied: `translate`, `rotate`, `scale`, `skewX`, `skewY` and `matrix`. The numbers are the file's own, those of its `viewBox`: a file `210mm` wide with `viewBox="0 0 210 120"` gives shapes from 0 to 210. Nothing is converted to millimetres or pixels.
+**A shape lands where the file has it.** Every `transform` on the shape and on the groups around it is applied: `translate`, `rotate`, `scale`, `skewX`, `skewY` and `matrix`. The numbers are the file's own, those of its `viewBox`: a file `210mm` wide with `viewBox="0 0 210 120"` gives shapes from 0 to 210. The file's `width` and `height` don't move or scale its shapes: they say how large the file shows.
+
+**A length inside the file can have a unit, when the unit has a fixed size.** Most are plain numbers, or `px`, which is the same. A length in `pt`, `pc`, `mm`, `cm` or `in` is converted as a browser converts it:
+
+| Written | Read as |
+|---|---|
+| `1in` | 96 |
+| `1cm` | 37.795 (96 ÷ 2.54) |
+| `1mm` | 3.7795 (96 ÷ 25.4) |
+| `1pt` | 1.3333 (96 ÷ 72) |
+| `1pc` | 16 |
+
+- **A unit is CSS's size, not the file's.** In `plate.svg`, whose numbers are millimetres, `r="4mm"` reads as 15.1, not 4. A browser draws it that way too.
+- **A length with no fixed size is an error** that names the element and the attribute: `50%` (of the box around it), `2em` or `1ex` (of the font's size). A group's or the document's `toPathBlock()` stops on it too, so no shape goes missing without a word.
 
 **The PathBlock remembers where the shape sat in the file.** It starts with an invisible move from the file's (0, 0) to the shape's first point, and `drawTo(x, y)` puts the file's (0, 0) at (x, y). So:
 
@@ -236,8 +257,9 @@ layer('mark').apply {
 - **A group's `opacity` is multiplied in.** A shape with `opacity` 0.5 inside a group with `opacity` 0.5 reads as 0.25. Where the group's shapes overlap, they then show through each other, which they don't in the file.
 - **A gradient or a pattern reads as `none`,** since gradients aren't read. `#ring` above is filled only by a gradient, so it draws its stroke and no fill until you give it one: `ring.styles << #{ fill: teal; }`.
 - **`currentColor`** reads as the colour the file gives it: its `color` property, or black.
-- **`px` is the file's own unit:** `stroke-width: 2px` reads as 2, and so do a dash pattern's lengths. With another unit (`0.5mm`), reading `el.styles` is an error that names the element; `el.computedStyles` still gives `"0.5mm"`.
+- **A width or a dash length with a unit is converted,** as a shape's lengths are ([Shapes](#svg-import-shapes)): `stroke-width: 2px` reads as 2, and Inkscape's `stroke-width: 0.75pt` as 1, which is CSS's size for it. With a length that has no fixed size (`2em`, `10%`), reading `el.styles` is an error that names the element. `el.computedStyles` gives each as written: `"0.75pt"`, `"2em"`.
 - **Each value is checked as it's read,** as a style you write is ([Security](#security-whats-allowed-in-style-blocks)). One the checks refuse, such as `fill: var(--brand)`, is an error that names the element.
+- **A `<use>` has its own paint.** `use.styles` is what the `<use>` itself sets or is handed down, which is what the shape it points to is drawn in wherever that shape sets none of its own.
 - **To change one property,** merge yours over it: `mark.styles << #{ stroke-width: 3; }` ([Merge Operator](#layers-merge-operator)).
 
 **A group's `toPathBlock()` is one PathBlock, drawn in one style.** For a drawing in several colours, give each shape a layer of its own:
@@ -305,11 +327,12 @@ With those you can write the gradient yourself as a [Pathogen gradient](#gradien
 | A gradient or a pattern | Not turned into paint: a fill or stroke that uses one reads as `none` in `el.styles`, and the shape keeps its outline. The element itself is found by a selector, with its attributes and stops ([What the file says](#svg-import-what-the-file-says)) |
 | A filter | Not applied. A shape that uses one keeps its outline, and the `<filter>` element is found by a selector |
 | A mask or a clip path | Not applied: a clipped shape comes out whole |
-| Shapes inside `<defs>`, `<clipPath>`, `<mask>`, `<pattern>` or `<symbol>`, and hidden ones (`display: none`, a hidden layer) | Found by a selector, and each has its `toPathBlock()`. A group's or the document's `toPathBlock()` leaves them out, since the file doesn't draw them |
+| A marker: an arrowhead, or a dot on each corner of a line | Not drawn: a line with markers comes out as the line alone. The `<marker>` element is found by a selector |
+| Shapes inside `<defs>`, `<clipPath>`, `<mask>`, `<pattern>`, `<marker>` or `<symbol>`; hidden ones (`display: none`, a hidden layer); and the children of a `<switch>` that it doesn't draw | Found by a selector, and each has its `toPathBlock()`. A group's or the document's `toPathBlock()` leaves them out, since the file doesn't draw them |
 | `<script>`, `<foreignObject>`, event attributes, links out of the file | Dropped as the file is read: no selector finds them |
 | Other tools' own elements, such as `<sodipodi:namedview>` | Dropped. Their attributes on SVG's elements, such as `inkscape:label`, are kept |
-| Animation | Not read. A shape is where the file first draws it |
-| A length with a unit inside the file (`x="1in"`, `width="50%"`) | An error at `toPathBlock()`, naming the attribute. `px` is read as a plain number |
+| Animation (such as `<animate>`, `<set>`, `<animateTransform>` and `<animateMotion>`) | Dropped as the file is read: no selector finds its elements. A shape is where its own attributes put it, as if there were no animation |
+| A length with no fixed size (`width="50%"`, `r="2em"`) | An error at `toPathBlock()`, naming the element and the attribute. A length with a fixed size is read ([Shapes](#svg-import-shapes)) |
 | An `<svg>` inside the `<svg>` | Its shapes aren't read |
 
 A group's or the document's `toPathBlock()` skips what has no outline, without a message.
@@ -338,16 +361,18 @@ A mistake in the SVG file names the file and the place, then the import that rea
 |---|---|
 | A file that isn't well formed | `art/plate.svg line 14, col 9: </g> closes a <path> that's still open.`, then `imported from main.pathogen line 2` |
 | A file that isn't SVG | `art/plate.svg isn't an SVG file: its first element is <html>, not <svg>.` |
-| A DOCTYPE that declares entities | `art/plate.svg line 2: this file declares entities in its DOCTYPE, which Pathogen doesn't read. Save it again as plain SVG.` |
+| An entity that isn't plain text. An entity is a name the file's DOCTYPE gives to some text (`<!ENTITY big "…">`) and then writes as `&big;`. One whose text holds `<`, `&` or `%`, or comes from another file, is refused | `art/plate.svg line 3: the entity "big" in this file's DOCTYPE isn't plain text, which is the only kind Pathogen reads. Save the file again as plain SVG.` |
+| Entities that come to more text than the file itself | `art/plate.svg line 9, col 4: this file's entities come to more text than the file itself, which Pathogen doesn't read. Save the file again as plain SVG.` |
 | A selector Pathogen doesn't read | `querySelector(".hole:first-child"): :first-child isn't supported. Selectors take names, #ids, .classes, [attributes], spaces, > and commas.` |
 | `toPathBlock()` on `null` | `querySelector("#outlne") matched nothing in art/plate.svg, so there's no element to read. Did you mean #outline?` |
 | `toPathBlock()` on text or an image | `<text id="title"> has no outline. In the tool that made art/plate.svg, convert the text to paths.` |
 | Path data with a mistake | `art/plate.svg line 9: the path data of <path id="outline"> stops making sense at character 41 ("L 10"): L needs 2 numbers.` |
-| A length with a unit | `<rect id="outline"> has x="1in". Pathogen reads plain numbers here, in the file's own units.` |
-| `el.styles` on a length with a unit | `<circle id="ring"> has stroke-width: 0.5mm. A style reads plain numbers here, in the file's own units. el.computedStyles has it as written.` |
+| A length with no fixed size | `<rect id="outline"> at art/plate.svg line 4 has width="50%". Pathogen reads a length with a fixed size: a plain number, or one in px, pt, pc, mm, cm or in.` |
+| `el.styles` on such a length | `<circle id="ring"> at art/logo.svg line 9 has stroke-width: 2em. A style reads a length with a fixed size: a plain number, or one in px, pt, pc, mm, cm or in. el.computedStyles has it as written.` |
 | `el.styles` on a value a style can't hold | `<circle id="ring"> has fill: var(--brand), which a style can't hold. el.computedStyles has it as written.` |
 | A file that isn't UTF-8 | `import file "./art/plate.svg" isn't UTF-8 text, so it can't be read. Save it as UTF-8.` |
-| A `<use>` that points nowhere, or at itself | `<use> at art/plate.svg line 12 points to #gear, which the file doesn't have.` |
+| A `<use>` that points nowhere | `<use> at art/plate.svg line 12 points to #gear, which the file doesn't have.` |
+| A `<use>` that points at itself, or at something that points back | `<use> at art/plate.svg line 12 points to #gear, which leads back to this <use>.` |
 | A `<use>` of a `<symbol>` with its own `viewBox` | `<use> at art/plate.svg line 12 points to the symbol #gear, which has its own viewBox. Pathogen doesn't read that yet: in the tool that made the file, expand the symbol.` |
 | Elements nested more than 100 deep | `art/plate.svg line 240: elements are nested more than 100 deep, which Pathogen doesn't read.` |
 | Hints on an SVG file | `An SVG file takes no hints. Remove with { … } from this import.` |

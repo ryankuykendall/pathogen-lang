@@ -109,6 +109,19 @@ And from note 118, asked again in plainer words:
    - **(a) A fourth kind, "SVG file".** It opens in the read-only SVG view from mockups v1, has its own icon, isn't offered by "New data file…", and messages say "an SVG file". This is what the docs you approved describe. *Recommended.*
    - (b) One more data file, beside JSON and CSV. Less to build, but it would open in the text editor and could be edited there, messages would say "a data file", and the docs would need changing.
 
+## Answered 2026-12-04
+
+"all six as recommended":
+
+1. Lengths with a fixed size (`pt`, `pc`, `mm`, `cm`, `in`, `px`) are converted; `%`, `em` and `ex` stay errors.
+2. The same conversion for a root's size when the file has no `viewBox`.
+3. An entity whose value is plain text is read; any other kind is refused.
+4. `<switch>` draws its first child with no condition on it.
+5. `<marker>` isn't drawn.
+6. An SVG file is a kind of its own in a workspace.
+
+The new wordings in this note and note 120, and note 120's nine decisions, were listed for approval beside the questions and weren't answered. They stand as built, and are listed again in note 122.
+
 ## Next
 
-With your answers: the docs' changes for 1 to 5 (and their content review), then step 2, the reader.
+The docs' changes and their content review (note 122), then the rest of step 2.
