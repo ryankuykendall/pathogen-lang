@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="190"
+   height="180.57384"
+   version="1.1"
+   id="svg7"
+   sodipodi:docname="Intervals.svg"
+   inkscape:version="1.3.2 (091e20e, 2023-11-25, custom)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs7" />
+  <sodipodi:namedview
+     id="namedview7"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="2.2627417"
+     inkscape:cx="95.459415"
+     inkscape:cy="90.377085"
+     inkscape:window-width="1280"
+     inkscape:window-height="649"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg7" />
+  <g
+     id="g29">
+    <rect
+       x="0"
+       y="0"
+       width="190"
+       height="180"
+       style="fill:#ffffff"
+       id="rect1" />
+    <polygon
+       points="95,20 20,90 95,160 170,90 "
+       style="fill:none;stroke:#000000;stroke-width:2"
+       id="polygon1" />
+    <circle
+       cx="20"
+       cy="90"
+       r="5"
+       stroke="#000000"
+       stroke-width="2"
+       fill="#ffffff"
+       id="circle2" />
+    <circle
+       cx="170"
+       cy="90"
+       r="5"
+       stroke="#000000"
+       stroke-width="2"
+       fill="#ffffff"
+       id="circle5" />
+    <circle
+       cx="95"
+       cy="20"
+       r="5"
+       stroke="#000000"
+       stroke-width="2"
+       fill="#ffffff"
+       id="circle6" />
+    <circle
+       cx="95"
+       cy="160"
+       r="5"
+       stroke="#000000"
+       stroke-width="2"
+       fill="#ffffff"
+       id="circle7" />
+    <path
+       style="fill:none;fill-rule:evenodd;stroke:#ff0000;stroke-width:2;stroke-dasharray:none"
+       id="path1"
+       transform="matrix(0.99789221,0.06489328,-0.08231521,0.99660634,0,0)"
+       sodipodi:type="arc"
+       sodipodi:cx="58.541107"
+       sodipodi:cy="87.131203"
+       sodipodi:rx="38.32914"
+       sodipodi:ry="22.997545"
+       sodipodi:start="0.82782514"
+       sodipodi:end="5.9085467"
+       sodipodi:arc-type="arc"
+       d="m 84.469968,104.06802 a 38.32914,22.997545 0 0 1 -45.21315,2.938 A 38.32914,22.997545 0 0 1 21.19176,81.964593 38.32914,22.997545 0 0 1 55.706472,64.196635 38.32914,22.997545 0 0 1 94.211735,78.715568"
+       sodipodi:open="true" />
+    <path
+       style="fill:none;fill-rule:evenodd;stroke:#0000ff;stroke-width:2.00001;stroke-dasharray:none"
+       id="path2"
+       transform="matrix(0.08795541,0.99612441,-0.99820961,0.05981282,0,0)"
+       sodipodi:type="arc"
+       sodipodi:cx="96.866646"
+       sodipodi:cy="-65.641899"
+       sodipodi:rx="89.537003"
+       sodipodi:ry="70.502373"
+       sodipodi:start="0.31817807"
+       sodipodi:end="5.9910044"
+       sodipodi:arc-type="arc"
+       d="M 181.90951,-43.586177 A 89.537003,70.502373 0 0 1 82.108025,3.8961105 89.537003,70.502373 0 0 1 7.3372074,-66.558304 89.537003,70.502373 0 0 1 84.408623,-135.45849 89.537003,70.502373 0 0 1 182.60889,-85.9495"
+       sodipodi:open="true" />
+    <text
+       xml:space="preserve"
+       style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:21.3333px;font-family:'Book Antiqua';-inkscape-font-specification:'Book Antiqua, Italic';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#ff0000;stroke:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none"
+       x="32.70369"
+       y="95.19976"
+       id="text3"><tspan
+         sodipodi:role="line"
+         id="tspan10"
+         x="32.70369"
+         y="95.19976"><tspan
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:21.3333px;font-family:'Book Antiqua';-inkscape-font-specification:'Book Antiqua, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal"
+   id="tspan17">(</tspan>a<tspan
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:21.3333px;font-family:'Book Antiqua';-inkscape-font-specification:'Book Antiqua, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal"
+   id="tspan18">, </tspan>b<tspan
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:21.3333px;font-family:'Book Antiqua';-inkscape-font-specification:'Book Antiqua, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal"
+   id="tspan19">)</tspan></tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:21.3333px;font-family:'Book Antiqua';-inkscape-font-specification:'Book Antiqua, Italic';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#0000ff;stroke:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none"
+       x="99.436897"
+       y="98.293358"
+       id="text9"><tspan
+         sodipodi:role="line"
+         id="tspan9"
+         x="99.436897"
+         y="98.293358"><tspan
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:21.3333px;font-family:'Book Antiqua';-inkscape-font-specification:'Book Antiqua, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#0000ff"
+   id="tspan6">[</tspan>a<tspan
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:21.3333px;font-family:'Book Antiqua';-inkscape-font-specification:'Book Antiqua, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#0000ff"
+   id="tspan7">, </tspan>b<tspan
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:21.3333px;font-family:'Book Antiqua';-inkscape-font-specification:'Book Antiqua, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#0000ff"
+   id="tspan8">]</tspan></tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:21.3333px;font-family:'Book Antiqua';-inkscape-font-specification:'Book Antiqua, Italic';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#000000;stroke:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none"
+       x="90.598061"
+       y="146.90695"
+       id="text11"><tspan
+         sodipodi:role="line"
+         id="tspan11"
+         x="90.598061"
+         y="146.90695">a</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:21.3333px;font-family:'Book Antiqua';-inkscape-font-specification:'Book Antiqua, Italic';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#000000;stroke:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none"
+       x="91.481949"
+       y="43.934528"
+       id="text12"><tspan
+         sodipodi:role="line"
+         id="tspan12"
+         x="91.481949"
+         y="43.934528">b</tspan></text>
+    <path
+       style="fill:none;fill-rule:evenodd;stroke:#008000;stroke-width:1.99999;stroke-dasharray:none"
+       id="path12"
+       transform="matrix(0.71157629,-0.70260884,0.68106447,0.73222345,0,0)"
+       sodipodi:type="arc"
+       sodipodi:cx="4.3951077"
+       sodipodi:cy="86.297913"
+       sodipodi:rx="67.408394"
+       sodipodi:ry="40.101582"
+       sodipodi:start="0.10055485"
+       sodipodi:end="5.9085467"
+       sodipodi:arc-type="arc"
+       d="M 71.462996,90.323529 A 67.408394,40.101582 0 0 1 5.6248055,126.39282 67.408394,40.101582 0 0 1 -62.381295,91.776323 67.408394,40.101582 0 0 1 -12.663152,47.501597 67.408394,40.101582 0 0 1 67.128051,71.623291"
+       sodipodi:open="true" />
+    <text
+       xml:space="preserve"
+       style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:21.3333px;font-family:'Book Antiqua';-inkscape-font-specification:'Book Antiqua, Italic';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#008000;stroke:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none"
+       x="65.849327"
+       y="60.72831"
+       id="text16"><tspan
+         sodipodi:role="line"
+         id="tspan16"
+         x="65.849327"
+         y="60.72831"><tspan
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:21.3333px;font-family:'Book Antiqua';-inkscape-font-specification:'Book Antiqua, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal"
+   id="tspan20">(</tspan>a<tspan
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:21.3333px;font-family:'Book Antiqua';-inkscape-font-specification:'Book Antiqua, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal"
+   id="tspan21">, </tspan>b<tspan
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:21.3333px;font-family:'Book Antiqua';-inkscape-font-specification:'Book Antiqua, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal"
+   id="tspan22">]</tspan></tspan></text>
+    <path
+       style="fill:none;fill-rule:evenodd;stroke:#ff6600;stroke-width:1.99999;stroke-dasharray:none"
+       id="path22"
+       transform="matrix(0.46199076,0.88688474,-0.91240484,0.4092889,0,0)"
+       sodipodi:type="arc"
+       sodipodi:cx="133.27397"
+       sodipodi:cy="3.7511168"
+       sodipodi:rx="67.922852"
+       sodipodi:ry="41.336586"
+       sodipodi:start="0.56536045"
+       sodipodi:end="5.9085467"
+       sodipodi:arc-type="arc"
+       d="M 190.62773,25.895961 A 67.922852,41.336586 0 0 1 111.24087,42.852444 67.922852,41.336586 0 0 1 65.659721,-0.18480649 67.922852,41.336586 0 0 1 123.8201,-37.183113 a 67.922852,41.336586 0 0 1 72.66559,25.807675"
+       sodipodi:open="true" />
+    <text
+       xml:space="preserve"
+       style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:21.3333px;font-family:'Book Antiqua';-inkscape-font-specification:'Book Antiqua, Italic';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#ff6600;stroke:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none"
+       x="39.332817"
+       y="160.16521"
+       id="text26"><tspan
+         sodipodi:role="line"
+         id="tspan26"
+         x="39.332817"
+         y="160.16521"><tspan
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:21.3333px;font-family:'Book Antiqua';-inkscape-font-specification:'Book Antiqua, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#ff6600"
+   id="tspan27">[</tspan>a<tspan
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:21.3333px;font-family:'Book Antiqua';-inkscape-font-specification:'Book Antiqua, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#ff6600"
+   id="tspan28">, </tspan>b<tspan
+   style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:21.3333px;font-family:'Book Antiqua';-inkscape-font-specification:'Book Antiqua, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#ff6600"
+   id="tspan29">)</tspan></tspan></text>
+  </g>
+</svg>

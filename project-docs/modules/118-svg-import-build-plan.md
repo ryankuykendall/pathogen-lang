@@ -92,6 +92,15 @@ Each step is its own commits; each commit's tree passes the suite alone, with li
 3. **A kind of its own, `svg`** (decision 2), not one more data file. *Recommended.*
 4. **This plan.**
 
+## Answered 2026-12-03
+
+1. **The docs:** "Approved".
+2. **The real files:** "Gather public files" (b).
+3. **A kind of its own:** "What is the question here?" Asked again in plainer words; it isn't needed before step 5.
+4. **The plan:** "The plan looks fine".
+
+And: "Let's hold off on pushing until we get the full feature completed." So nothing is pushed, 5e864194 and earlier included, until step 9.
+
 ## Next
 
-On your approval: step 0, then step 1, which needs no real files.
+Step 0, then step 1, which needs no real files.

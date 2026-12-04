@@ -343,7 +343,7 @@ export function commandsToRelativeD(commands: PathBlockCommand[], opts: Relative
 // serialization, whose byte-locked defaults are unchanged.
 
 /** Args consumed per command-letter group (SVG grammar). */
-const COMMAND_ARITY: Record<string, number> = {
+export const COMMAND_ARITY: Record<string, number> = {
   M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0,
 };
 
@@ -396,6 +396,19 @@ export function parsePathDataExpanded(
   d: string,
   startPos: { x: number; y: number } = { x: 0, y: 0 },
 ): PathBlockCommand[] {
+  return trackExpandedCommands(expandCommandGroups(tokenizePathData(d)), startPos);
+}
+
+/**
+ * The tracking half of parsePathDataExpanded: single-group raw commands in,
+ * commands with start/end out, `S`/`T` written in full. Shared with the strict
+ * reader an SVG file's path data goes through (src/svg-file/path-data.ts),
+ * which does its own tokenizing.
+ */
+export function trackExpandedCommands(
+  expanded: RawPathCommand[],
+  startPos: { x: number; y: number } = { x: 0, y: 0 },
+): PathBlockCommand[] {
   const scratch = createPathContext({});
   scratch.position = { x: startPos.x, y: startPos.y };
   scratch.start = { x: startPos.x, y: startPos.y };
@@ -406,7 +419,7 @@ export function parsePathDataExpanded(
   let prevCubicCtrl: { x: number; y: number } | null = null;
   let prevQuadCtrl: { x: number; y: number } | null = null;
 
-  for (const raw of expandCommandGroups(tokenizePathData(d))) {
+  for (const raw of expanded) {
     const pos = { x: scratch.position.x, y: scratch.position.y };
     let command = raw.command;
     let args = raw.args;

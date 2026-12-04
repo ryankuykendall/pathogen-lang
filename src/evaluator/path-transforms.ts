@@ -1284,6 +1284,102 @@ export function scaleCommands(commands: TransformCmd[], sx: number, sy: number, 
   return result;
 }
 
+// ---- matrix ----
+
+/**
+ * Apply SVG's `matrix(a b c d e f)` to relative commands, exactly: lines and
+ * curves point by point, and an arc as an arc. The image of an ellipse under
+ * any such matrix is an ellipse, so an arc's new radii and turn come from the
+ * matrix, and its sweep flips when the matrix mirrors. Nothing is turned into
+ * curves. Used by SVG import for a shape's and its groups' transforms
+ * (docs/svg-import.md, "Shapes"); `h` and `v` come out as `l`.
+ *
+ * SVG draws an arc whose radii are too short to reach its end with the radii
+ * grown until they do. That growth depends on the arc's own ends, so it's
+ * applied here, before the matrix: grown afterwards, a skewed arc would be a
+ * different curve from the one the file draws.
+ */
+export function matrixCommands(
+  commands: TransformCmd[],
+  m: readonly [number, number, number, number, number, number],
+): TransformCmd[] {
+  const [ma, mb, mc, md, me, mf] = m;
+  const result = transformPathPoints(commands, (p) => ({
+    x: ma * p.x + mc * p.y + me,
+    y: mb * p.x + md * p.y + mf,
+  }));
+  const det = ma * md - mb * mc;
+
+  for (let i = 0; i < commands.length; i++) {
+    const source = commands[i];
+    if (source.command.toUpperCase() !== 'A') continue;
+    const out = result[i];
+    const dx = out.end.x - out.start.x;
+    const dy = out.end.y - out.start.y;
+    let rx = Math.abs(source.args[0]);
+    let ry = Math.abs(source.args[1]);
+    const theta = (source.args[2] * Math.PI) / 180;
+    const cosT = Math.cos(theta);
+    const sinT = Math.sin(theta);
+
+    // A radius of 0 is a line in SVG; a matrix that flattens the plane leaves a line too.
+    const flattens = Math.abs(det) <= 1e-12 * Math.max(ma * ma + mb * mb, mc * mc + md * md);
+    if (rx === 0 || ry === 0 || flattens) {
+      out.command = 'l';
+      out.args = [dx, dy];
+      continue;
+    }
+
+    // SVG's correction of radii too short for the chord (spec F.6.6), in the arc's own frame.
+    const hx = (source.start.x - source.end.x) / 2;
+    const hy = (source.start.y - source.end.y) / 2;
+    const x1p = cosT * hx + sinT * hy;
+    const y1p = -sinT * hx + cosT * hy;
+    const lambda = (x1p * x1p) / (rx * rx) + (y1p * y1p) / (ry * ry);
+    if (lambda > 1) {
+      const grow = Math.sqrt(lambda);
+      rx *= grow;
+      ry *= grow;
+    }
+
+    // The ellipse as a shape matrix E = R·diag(rx², ry²)·Rᵀ, and its image L·E·Lᵀ.
+    const rx2 = rx * rx;
+    const ry2 = ry * ry;
+    const e11 = rx2 * cosT * cosT + ry2 * sinT * sinT;
+    const e12 = (rx2 - ry2) * cosT * sinT;
+    const e22 = rx2 * sinT * sinT + ry2 * cosT * cosT;
+    const l11 = ma * e11 + mc * e12;
+    const l12 = ma * e12 + mc * e22;
+    const l21 = mb * e11 + md * e12;
+    const l22 = mb * e12 + md * e22;
+    const p11 = l11 * ma + l12 * mc;
+    const p12 = l11 * mb + l12 * md;
+    const p22 = l21 * mb + l22 * md;
+
+    // Its eigenvalues are the new radii squared; the larger one's direction is the new turn.
+    const half = (p11 + p22) / 2;
+    const disc = Math.sqrt(Math.max(0, ((p11 - p22) / 2) ** 2 + p12 * p12));
+    const round = disc <= 1e-12 * half;
+    out.args[0] = Math.sqrt(Math.max(0, half + disc));
+    out.args[1] = Math.sqrt(Math.max(0, half - disc));
+    out.args[2] = round ? 0 : ((Math.atan2(2 * p12, p11 - p22) / 2) * 180) / Math.PI;
+    // Exactly half an ellipse: its centre is the chord's middle, and the radii only just reach.
+    // Rounding can leave them a hair long, which moves the centre by the square root of that
+    // hair. Written a hair short instead, every reader grows them back to exactly half.
+    if (lambda >= 1 - 1e-9) {
+      const phi = (out.args[2] * Math.PI) / 180;
+      const ox = (Math.cos(phi) * dx + Math.sin(phi) * dy) / 2;
+      const oy = (-Math.sin(phi) * dx + Math.cos(phi) * dy) / 2;
+      const reach = Math.sqrt((ox * ox) / (out.args[0] * out.args[0]) + (oy * oy) / (out.args[1] * out.args[1]));
+      out.args[0] *= reach * (1 - 1e-12);
+      out.args[1] *= reach * (1 - 1e-12);
+    }
+    if (det < 0) out.args[4] = out.args[4] ? 0 : 1;
+  }
+
+  return result;
+}
+
 // ---- concatenate ----
 
 /**

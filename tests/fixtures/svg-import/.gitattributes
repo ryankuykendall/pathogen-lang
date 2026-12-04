@@ -1,0 +1,3 @@
+# Real files, kept byte for byte (SOURCES.md). Three have CRLF line endings;
+# git must not rewrite them on any machine.
+*.svg -text

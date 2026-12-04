@@ -254,6 +254,9 @@ After the first release (phase 2 ships with 2e). Each entry comes from your answ
 ### A fn that only writes text fails inside a TextLayer `apply`
 - `layer('captions').apply { caption(10, 20); }`, where `caption` only calls `text(x, y)`, fails with `Line 10: Path commands cannot be used inside a TextLayer apply block` (checked 2026-11-06, `tmp/phase1/probe-textlayer-fn.pathogen`). docs/layers.md "Restrictions" only forbids path commands (`M`, `L`) there. A bare call statement seems to go through path output. Found while building the phase 2 v2 mockups; `parts/labels`' `caption()` there opens the layer itself to work around it.
 
+### The centre of an exact half-circle arc is off by about 1e-6
+- `arcEndpointToCenter` (`src/evaluator/sampling.ts:339`) finds an arc's centre through the square root of a number that is 0 for an exact half-ellipse, and that rounding leaves near 0 instead. The centre moves by the square root of the rounding, about 1e-6 for radii in the hundreds. Sampling, `boundingBox()` and `offset` all read it. SVG's own rule gives the chord's middle exactly when the radii only just reach. Found building SVG import's matrix transform (note 119), which writes such arcs' radii a hair short so the rule applies. A fix here changes existing output in about the sixth decimal, so it needs the semantics audit.
+
 ### Found in the phase 2 audit (playground and API)
 Existing issues outside the modules work, found while mapping phase 2 (`38-phase-2-audit.md`, "Found along the way"):
 - **"Copy URL" always opens the create form.** It reads `route.params.id`, but the workspace route's parameter is `slugId`, so every link is `/workspace/new?state=…` (`playground/utils/url-state.ts:105`, `utils/router.ts:39`). Decide what the link should open, then fix. **Moot since fb8a7798** (2d step 9a): Copy URL left the menu; links copied before still open. Its replacement is "Sharing a workspace" (Editor, above).
