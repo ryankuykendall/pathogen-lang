@@ -388,6 +388,15 @@ export interface ResolveModulesOptions {
    * raised: `--max-data-size`, VS Code's `pathogen.maxDataSize`).
    */
   maxDataBytes?: number;
+  /**
+   * With this, an SVG file isn't read on this thread: its entry holds its
+   * text and the summary this gives for it (none while it isn't known yet),
+   * never a document. For a page whose worker reads the file (the playground:
+   * note 118, decisions 6 and 7): the editors there read the summary, and a
+   * mistake inside the file is the worker's compile's to find. Every check
+   * that needs no reading (the path, the size, UTF-8, no hints) still runs.
+   */
+  svgSummaryOf?: (path: string, text: string) => SvgFileSummary | undefined;
 }
 
 /** A data file can be up to 50 MB on disk unless raised (docs/data-import.md, docs/cli.md "Data files"). */
@@ -550,7 +559,8 @@ export async function resolveModules(
   options: ResolveModulesOptions,
 ): Promise<ResolveModulesResult> {
   const { graph, errors, unread } = await walkImports(entrySource, options, true);
-  // Read, every data file holds its value.
+  // Read, every data file holds its value. (An SVG file left to a worker, `svgSummaryOf`, holds
+  // none: the editors read its summary, and a compile on this thread says it wasn't loaded.)
   return { graph: { ...graph, data: graph.data as Map<string, DataFile> }, errors, unread };
 }
 
@@ -886,7 +896,10 @@ async function walkImports(
     if (text === null) return fail('not-text');
     const importedFrom: ImportSite[] = [{ file: from, line: planned.line, column: planned.column }, ...chain];
     const name = planned.name ?? suggestedDataName(planned.written);
-    if (!readData) {
+    // Not read here: no data file (the walk without data), or an SVG file a worker reads.
+    const svgElsewhere = format === 'svg' && options.svgSummaryOf !== undefined;
+    if (!readData || svgElsewhere) {
+      const svg = svgElsewhere ? options.svgSummaryOf!(path, text) : undefined;
       data.set(key, {
         path,
         key,
@@ -894,6 +907,7 @@ async function walkImports(
         ...(full ? { hints: full } : {}),
         ...(where ? { where } : {}),
         text,
+        ...(svg ? { svg } : {}),
         importedFrom,
         name,
       });
@@ -1143,7 +1157,8 @@ export function graphForMessage(graph: ModuleGraph): ModuleGraphMessage {
   if (!posted.data || posted.data.size === 0) return posted;
   const data = new Map<string, DataFileMessage>();
   for (const [key, file] of posted.data) {
-    const { value: _value, table: _table, ...asText } = file;
+    // An SVG file's summary stays behind too: the reader makes its own from the text.
+    const { value: _value, table: _table, svg: _svg, ...asText } = file;
     data.set(key, asText);
   }
   return { ...posted, data };

@@ -166,6 +166,11 @@ export {
 export type { FileEntry as WorkspaceFileEntry, WorkspaceManifest } from './workspace/files';
 // An SVG file coming into a workspace (docs/workspace-files.md "SVG files"): why it's left out, in the import's words.
 export { svgFileProblem } from './svg-file/value';
+// An SVG file's details, for the playground: answered in its worker, or by the same code where no worker starts.
+export { answerSvgDetails } from './svg-request';
+export type { SvgDetailsRequest, SvgDetailsResponse } from './svg-request';
+export { SVG_VIEW_NAMES } from './svg-file/summary';
+export type { SvgDetailsAnswer, SvgFileDetails, SvgFileSummary, SvgNamedElement } from './svg-file/summary';
 // Sizes as every message says them (rounded up to a tenth): the playground's refused saves too.
 // A CSV or TSV file's advice when it isn't UTF-8: the playground's uploads give the import's words.
 export { megabytes, notUtf8Advice, WORKSPACE_FONT_FILE_HINT } from './module-messages';

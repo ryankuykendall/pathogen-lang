@@ -76,7 +76,11 @@ export function svgFileProblem(text: string): string | null {
     // copies of real files through it). Whatever else it might throw, an upload hears a reason.
     return "can't be read as an SVG file.";
   }
-  if (read.ok) return null;
+  return read.ok ? null : svgReadProblem(read);
+}
+
+/** A read that failed, as the words that follow the file's name: `line 4, col 3: …`, or `isn't an SVG file: …`. */
+export function svgReadProblem(read: Extract<SvgReadResult, { ok: false }>): string {
   if (read.line === undefined) return read.message;
   return `line ${read.line}${read.column === undefined ? '' : `, col ${read.column}`}: ${read.message}`;
 }

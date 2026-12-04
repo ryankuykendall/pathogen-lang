@@ -192,6 +192,102 @@ describe("a file's summary: what the editors read of it", () => {
     // After `("#`: the ids.
     expect(labels(getCompletions(doc, { line: 1, character: 31 }, { modules: handed }))).toEqual(['#cuts', '#outline']);
   });
+
+  describe("a page that leaves SVG files to its worker (the loader's `svgSummaryOf`)", () => {
+    const source = `${I}import sizes from "./data/sizes.json";\nlet el = plate.querySelector("#outlne");\nlog(sizes[0].radius);\n`;
+    const host = memoryHost(FILES);
+
+    it('reads no SVG file: the entry holds its text and the summary handed in, and data files are read as before', async () => {
+      const asked: [string, number][] = [];
+      const summary = summarizeSvg(new SvgDocument(PLATE));
+      const { graph, errors } = await resolveModules(source, {
+        host,
+        entry: '/main.pathogen',
+        svgSummaryOf: (path, text) => {
+          asked.push([path, text.length]);
+          return summary;
+        },
+      });
+      expect(errors).toEqual([]);
+      expect(asked).toEqual([['/art/plate.svg', PLATE.length]]);
+      const plate = graph.data!.get('/art/plate.svg')!;
+      expect(plate.value).toBeUndefined();
+      expect([plate.format, plate.text, plate.svg]).toEqual(['svg', PLATE, summary]);
+      // The JSON file beside it is read here, as it always was.
+      expect(graph.data!.get('/data/sizes.json')!.value).toMatchObject({ type: 'ArrayValue' });
+
+      // The editors work from the summary.
+      const doc = new StringTextDocument(source);
+      expect(getHoverInfo(doc, { line: 0, character: 9 }, { modules: graph })?.contents).toBe(
+        '**plate** — *imported SVG file*\n\nart/plate.svg · viewBox 0 0 210 120 · 3 shapes · ids: cuts, outline',
+      );
+      expect(labels(getCompletions(doc, { line: 2, character: 31 }, { modules: graph }))).toEqual([
+        '#cuts',
+        '#outline',
+      ]);
+      // The graph posts as it is: nothing in it is a document.
+      expect(() => structuredClone(graphForMessage(graph))).not.toThrow();
+    });
+
+    it('a summary not known yet: the import still resolves, hover names the file, and nothing of it is offered', async () => {
+      const { graph, errors } = await resolveModules(source, {
+        host,
+        entry: '/main.pathogen',
+        svgSummaryOf: () => undefined,
+      });
+      expect(errors).toEqual([]);
+      const doc = new StringTextDocument(source);
+      expect(getHoverInfo(doc, { line: 0, character: 9 }, { modules: graph })?.contents).toBe(
+        '**plate** — *imported SVG file*',
+      );
+      expect(labels(getCompletions(doc, { line: 2, character: 31 }, { modules: graph }))).not.toContain('#cuts');
+      // The type still comes from the path: its members complete.
+      expect(
+        labels(getCompletions(new StringTextDocument(`${I}plate.`), { line: 1, character: 6 }, { modules: graph })),
+      ).toContain('querySelector');
+    });
+
+    it("a mistake inside the SVG file isn't found on this thread (the worker's compile finds it); the path's own mistakes are", async () => {
+      const broken = { ...FILES, '/art/plate.svg': `<svg ${SVG}><g></svg>` };
+      const here = await resolveModules(source, {
+        host: memoryHost(broken),
+        entry: '/main.pathogen',
+        svgSummaryOf: () => undefined,
+      });
+      expect(here.errors).toEqual([]);
+      const there = await resolveModules(source, { host: memoryHost(broken), entry: '/main.pathogen' });
+      expect(there.errors.map((e) => e.message)).toEqual(["</svg> closes a <g> that's still open."]);
+
+      const missing = await resolveModules('import plate from "./art/nope.svg";\n', {
+        host,
+        entry: '/main.pathogen',
+        svgSummaryOf: () => undefined,
+      });
+      expect(missing.errors.map((e) => e.message)).toEqual([
+        'import file "./art/nope.svg" was not found (looked for /Users/you/my-plates/art/nope.svg).',
+      ]);
+      const hinted = await resolveModules('import plate from "./art/plate.svg" with { delimiter: ";" };\n', {
+        host,
+        entry: '/main.pathogen',
+        svgSummaryOf: () => undefined,
+      });
+      expect(hinted.errors.map((e) => e.message)).toEqual([
+        'An SVG file takes no hints. Remove with { … } from this import.',
+      ]);
+    });
+
+    it("a program run on that thread says the file wasn't loaded, rather than reading a value that isn't there", async () => {
+      const { graph } = await resolveModules(source, { host, entry: '/main.pathogen', svgSummaryOf: () => undefined });
+      expect(() => compile(source, { modules: graph })).toThrow(
+        'Cannot import "./art/plate.svg": the file was not loaded.',
+      );
+      // The worker's side: the same graph, posted, is read there and compiles.
+      const { graphFromMessage } = await import('../src/host/load-modules');
+      const there = graphFromMessage(structuredClone(graphForMessage(graph)), 'the worker');
+      const result = compile(source, { modules: there });
+      expect(result.logs.map((entry) => entry.parts.map((part) => part.value).join(' '))).toEqual(['4']);
+    });
+  });
 });
 
 describe('hover (docs/svg-import.md "In the editor")', () => {
