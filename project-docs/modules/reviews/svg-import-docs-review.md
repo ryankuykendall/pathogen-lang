@@ -65,3 +65,17 @@ After the fixes: `npm run build:docs` builds the page (its headings and anchors)
 | 12 | A rounded `<rect>` as wide as its corners (a pill) has two sides of no length | **Taken in the code:** those sides are left out |
 
 After the fixes: `npm run build:docs` builds the pages.
+
+## The fourth review: two lines changed to what step 3 built
+
+2026-12-04, with note 123. A change-scoped review (the four personas) of two lines of `docs/svg-import.md`:
+
+| Change | Verdict |
+|---|---|
+| The example comment `// {x: 10, y: 10, width: 190, height: 100}` (was `{ x: 10, … }`) | Fine for all four. Across the docs, a comment showing `log` output has no inner spaces (objects.md, debug.md); `{ x, y, width, height }` in "The document" table describes a value's shape and doesn't conflict |
+| The Errors row for a value a style can't hold now reads `<circle id="ring"> at art/logo.svg line … has fill: var(--brand), …` | Fine for all four: the same form, file and element as the row above it, and the table's opening sentence says each message names the file and the place |
+
+| # | Finding | What was done |
+|---|---|---|
+| 1 | Both rows said `line 9`. In the page's own listing of `art/logo.svg`, `<circle id="ring">` is on line 10 (`#mark` is on line 9). The row above is older text, but it's factually wrong and a reader can count | **Taken:** both rows say `line 10` |
+

@@ -161,6 +161,72 @@ describe('a matrix applied to commands', () => {
     expect(moved[1].args[2]).toBe(0);
   });
 
+  describe('exactly half an ellipse keeps its centre, read the way SVG says to (spec F.6.5)', () => {
+    /** The centre as a browser works it out: no allowance for radii that only just reach. */
+    function centreBySpec(cmd: PathBlockCommand): { x: number; y: number } {
+      let [rx, ry] = cmd.args;
+      const [, , rotation, large, sweep] = cmd.args;
+      const phi = (rotation * Math.PI) / 180;
+      const x1p = (Math.cos(phi) * (cmd.start.x - cmd.end.x) + Math.sin(phi) * (cmd.start.y - cmd.end.y)) / 2;
+      const y1p = (-Math.sin(phi) * (cmd.start.x - cmd.end.x) + Math.cos(phi) * (cmd.start.y - cmd.end.y)) / 2;
+      const lambda = (x1p * x1p) / (rx * rx) + (y1p * y1p) / (ry * ry);
+      if (lambda > 1) {
+        rx *= Math.sqrt(lambda);
+        ry *= Math.sqrt(lambda);
+      }
+      const under = rx * rx * y1p * y1p + ry * ry * x1p * x1p;
+      // Radii grown to reach put the centre at the chord's middle (F.6.6): the term is 0 then,
+      // not whatever rounding leaves of two equal numbers' difference.
+      const over = lambda > 1 ? 0 : Math.max(0, rx * rx * ry * ry - under);
+      const size = Math.sqrt(over / under) * (large === sweep ? -1 : 1);
+      const cxp = (size * rx * y1p) / ry;
+      const cyp = (-size * ry * x1p) / rx;
+      return {
+        x: Math.cos(phi) * cxp - Math.sin(phi) * cyp + (cmd.start.x + cmd.end.x) / 2,
+        y: Math.sin(phi) * cxp + Math.cos(phi) * cyp + (cmd.start.y + cmd.end.y) / 2,
+      };
+    }
+
+    const HALVES: [string, string][] = [
+      ['M 3 7 a 4 4 0 0 1 8 0', 'a circle'],
+      ['M 0 0 A 25 25 0 1 1 50 0', 'a circle, the long way'],
+      ['M 10 10 a 20 8 0 0 0 40 0', 'an ellipse along its long side'],
+      ['M 1 2 a 0.3 0.3 0 0 1 0 0.6', 'a small circle'],
+    ];
+    const TURNS: [string, Matrix][] = [
+      ['a move', translate(12.5, -7.25)],
+      ['a turn of 30°', rotate(30)],
+      ['a turn of 37° about a point', rotate(37, 30, 40)],
+      ['a turn and an even scale', multiply(rotate(-110), scale(2.5))],
+      ['a mirror and a turn', multiply(rotate(71), scale(-1, 1))],
+      ['an uneven scale', scale(2, 0.7)],
+      ['a skew', multiply(rotate(25), skewX(15))],
+    ];
+    for (const [d, arcName] of HALVES) {
+      for (const [matrixName, m] of TURNS) {
+        it(`${arcName} under ${matrixName}`, () => {
+          const source = readPathData(d);
+          const moved = matrixCommands(source, m) as PathBlockCommand[];
+          const middle = { x: (source[1].start.x + source[1].end.x) / 2, y: (source[1].start.y + source[1].end.y) / 2 };
+          const want = applyToPoint(m, middle);
+          const got = centreBySpec(moved[1]);
+          // Radii a hair long would put the centre off by the square root of the hair: about 1e-7 here.
+          expect(Math.hypot(got.x - want.x, got.y - want.y)).toBeLessThan(
+            1e-11 * Math.max(1, Math.abs(m[0]) + Math.abs(m[1])),
+          );
+        });
+      }
+    }
+
+    it("a moved half-circle's radii are the file's own, to the last digit", () => {
+      const moved = matrixCommands(readPathData('M 3 7 a 4 4 0 0 1 8 0 a 4 4 0 0 1 -8 0'), translate(10, 10));
+      expect(moved.slice(1).map((cmd) => cmd.args.slice(0, 3))).toEqual([
+        [4, 4, 0],
+        [4, 4, 0],
+      ]);
+    });
+  });
+
   it('a matrix that flattens the plane leaves a line where an arc was', () => {
     const moved = matrixCommands(readPathData('M 0 0 A 10 10 0 0 1 10 10'), scale(1, 0));
     expect(letters(moved as PathBlockCommand[])).toBe('ml');

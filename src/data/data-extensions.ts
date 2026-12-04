@@ -37,6 +37,35 @@ export function dataExtensionGroups(): { label: string; extensions: string[] }[]
   return groups;
 }
 
+/**
+ * How an imported file that isn't a module is read: a data file's format, or
+ * `svg` (docs/svg-import.md). An SVG file is imported by a name as a data file
+ * is, and travels the same way, but it is not a data file: `DataFormat`,
+ * `DATA_EXTENSIONS` and `dataFormatOf` leave it out on purpose. A workspace
+ * holds it as a kind of its own, and code that asks "is this JSON? then it's a
+ * table" must never be handed one. A place that takes any imported file says
+ * so by taking an `ImportFormat`.
+ */
+export type ImportFormat = DataFormat | 'svg';
+
+/** The extension of an SVG file. */
+export const SVG_EXTENSION = '.svg';
+
+/** Is this path an SVG file's, by its extension (any letter case)? */
+export function isSvgPath(path: string): boolean {
+  return extensionOf(path) === SVG_EXTENSION;
+}
+
+/** How a path is read when imported by a name, or null when it's neither a data file nor an SVG file. */
+export function importFormatOf(path: string): ImportFormat | null {
+  return isSvgPath(path) ? 'svg' : dataFormatOf(path);
+}
+
+/** The files an import by a name reads, as a message lists them: the data groups, then SVG files. */
+export function importableExtensionGroups(): { label: string; extensions: string[] }[] {
+  return [...dataExtensionGroups(), { label: 'SVG', extensions: [SVG_EXTENSION] }];
+}
+
 /** A file name's extension, from its last dot, in lowercase; '' when it has none. */
 export function extensionOf(path: string): string {
   const name = path.slice(path.lastIndexOf('/') + 1);

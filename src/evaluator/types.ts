@@ -10,8 +10,10 @@ import type { OKLCH } from '../color';
 import type { PathContext, Point, TransformState } from './context';
 import type { ColumnTypeName } from '../data/column-types';
 import type { SourceLocation, Statement } from '../parser/ast';
+import type { SvgDocumentValue, SvgElementValue } from '../svg-file/value';
 
 // Re-export imported types that are part of the public API
+export type { SvgDocumentValue, SvgElementValue } from '../svg-file/value';
 export type { OKLCH } from '../color';
 export type { PathContext, Point, TransformState } from './context';
 
@@ -69,7 +71,10 @@ export type Value =
   | ProjectedTextValue
   | ViewBoxStructValue
   | ModuleNamespaceValue
-  | ColumnTypeValue;
+  | ColumnTypeValue
+  // An imported SVG file and the elements its selectors find (docs/svg-import.md).
+  | SvgDocumentValue
+  | SvgElementValue;
 
 // ---------------------------------------------------------------------------
 // Core value interfaces

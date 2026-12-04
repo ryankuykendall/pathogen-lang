@@ -259,6 +259,11 @@ const NOT_FIXED = new Set([
   'StyleBlockValue',
   // String, Number, Integer, Boolean: only a name (src/data/column-types.ts).
   'ColumnTypeValue',
+  // An imported SVG file and its elements (docs/svg-import.md): no property of
+  // either can be written, and what their members give back is marked as the
+  // file's when it's made (svg-values.ts).
+  'SvgDocumentValue',
+  'SvgElementValue',
 ]);
 
 /** The types heldValues looks inside. */

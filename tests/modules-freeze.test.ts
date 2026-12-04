@@ -445,6 +445,9 @@ describe('every method the API declares is classified', () => {
     ProjectedPath:
       'draw drawTo get tangent normal partition reverse boundingBox centerPoint translateStartPointTo translateCenterPointTo offset variableOffset compoundVariableOffset toPathBlock mirror rotate rotateAtVertexIndex scale subPath dash outline startAt chamfer chamferAtVertex fillet filletAtVertex ellipticalFillet ellipticalFilletAtVertex union difference intersection xor cut intersects intersectionPoints query queryAll segment segmentAll point pointAll vertex vertexAll',
     Gradient: 'inherit getPoint getRow getCol',
+    // An imported SVG file and its elements (docs/svg-import.md): every method reads.
+    SvgDocument: 'querySelector querySelectorAll toPathBlock boundingBox',
+    SvgElement: 'getAttribute toPathBlock boundingBox querySelector querySelectorAll',
   };
 
   // Values tied to a drawing: a module can't make one while it loads (tests/modules-drawing.test.ts).

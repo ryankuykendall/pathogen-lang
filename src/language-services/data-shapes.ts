@@ -281,6 +281,10 @@ export function dataOfDeclaration(decl: Declaration, graph: ModuleGraph, depth =
     const resolved = resolveProjectPath(decl.importFrom.path, graph.entry);
     const file = resolved.ok ? dataFileOf(graph, graph.entry, decl.importFrom.statementFrom, resolved.path) : undefined;
     if (!file) return null;
+    // An SVG file isn't data: it has no keys or items to describe (docs/svg-import.md). Described
+    // as data, its document would read as a value of no known kind. Its own hover, completion and
+    // underline are the editors' step of the build; until then it is an import like any other.
+    if (file.format === 'svg') return null;
     return {
       values: [file.value],
       file: fileLabel(file.path),

@@ -63,8 +63,9 @@ export async function dataFileReadings(
     for (const planned of mine) {
       const key = keys?.get(planned.statementFrom);
       const found = key === undefined ? undefined : graph.data.get(key);
-      // No reading: its hints have a mistake, or its format does.
-      if (key === undefined || !found) continue;
+      // No reading: its hints have a mistake, or its format does. An SVG file isn't
+      // a data file and is read one way only, so it has no readings to tell apart.
+      if (key === undefined || !found || found.format === 'svg') continue;
       const known = readings.get(key);
       if (known) {
         known.imports.push({ file, line: planned.line });

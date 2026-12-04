@@ -189,6 +189,15 @@ export function fixedInsideError(
   return `Cannot change an array inside ${name} — ${clause} ${advice}`;
 }
 
+/**
+ * Setting a property of an imported SVG file or of one of its elements
+ * (docs/svg-import.md "Errors"). There is nothing to copy first: a file's
+ * shapes and paint are taken out as PathBlocks and styles, which are yours.
+ */
+export function fixedSvgError(name: string, file: string): string {
+  return `Cannot change ${name} — it comes from ${file}, and imported values are fixed.`;
+}
+
 /** An exported fn giving one of its file's variables a new value after the file has loaded (decision 29). */
 export function fixedVariableError(name: string, file: string): string {
   return `Cannot assign to ${name} — it belongs to ${file}, whose variables are fixed once it has loaded. Return the new value instead, or pass it in as a parameter`;
@@ -366,10 +375,24 @@ export function suggestedMaxDataSize(bytes: number): number {
   return Math.max(50, Math.ceil(bytes / (1024 * 1024) / 50) * 50);
 }
 
-/** A data file over the limit on disk (docs/data-import.md and docs/cli.md "Data files"). */
-export function dataTooLargeError(written: string, bytes: number, limitBytes: number): string {
+/** Braces or `* as` on an SVG file; `name` is the one to import it by (docs/svg-import.md "Errors"). */
+export function svgNeedsNameError(written: string, name: string): string {
+  return `"${written}" is an SVG file: import it by a name, as import ${name} from "${written}";`;
+}
+
+/**
+ * A data file over the limit on disk (docs/data-import.md and docs/cli.md
+ * "Data files"). `what` names the kind of file: an SVG file shares the limit,
+ * and its message says "an SVG file" (docs/svg-import.md "Errors").
+ */
+export function dataTooLargeError(
+  written: string,
+  bytes: number,
+  limitBytes: number,
+  what: 'a data file' | 'an SVG file' = 'a data file',
+): string {
   return (
-    `import file "${written}" is ${megabytes(bytes)}, more than the ${megabytes(limitBytes)} a data file can be. ` +
+    `import file "${written}" is ${megabytes(bytes)}, more than the ${megabytes(limitBytes)} ${what} can be. ` +
     `To read it anyway, pass --max-data-size=${suggestedMaxDataSize(bytes)} (in VS Code, the pathogen.maxDataSize setting).`
   );
 }
@@ -612,6 +635,11 @@ export function csvLeftOutNote(file: string, names: readonly string[], format?: 
 /** `with` on a JSON file; `format` is the format's name when it names one. */
 export function hintsOnJsonError(format?: string): string {
   return `A JSON file takes no hints. Remove with ${format ?? '{ … }'} from this import.`;
+}
+
+/** `with` on an SVG file's import (docs/svg-import.md "Errors"); `format` is the format's name when it names one. */
+export function hintsOnSvgError(format?: string): string {
+  return `An SVG file takes no hints. Remove with ${format ?? '{ … }'} from this import.`;
 }
 
 /** `with` on a module's import; `format` is the format's name when it names one. */

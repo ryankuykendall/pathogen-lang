@@ -137,7 +137,7 @@ import plate from "./art/plate.svg";
 
 let cuts = plate.querySelector("#cuts");
 log(cuts.querySelectorAll("circle").length);   // 2
-log(cuts.boundingBox());                        // { x: 10, y: 10, width: 190, height: 100 }
+log(cuts.boundingBox());                        // {x: 10, y: 10, width: 190, height: 100}
 ```
 
 ## Shapes
@@ -368,8 +368,8 @@ A mistake in the SVG file names the file and the place, then the import that rea
 | `toPathBlock()` on text or an image | `<text id="title"> has no outline. In the tool that made art/plate.svg, convert the text to paths.` |
 | Path data with a mistake | `art/plate.svg line 9: the path data of <path id="outline"> stops making sense at character 41 ("L 10"): L needs 2 numbers.` |
 | A length with no fixed size | `<rect id="outline"> at art/plate.svg line 4 has width="50%". Pathogen reads a length with a fixed size: a plain number, or one in px, pt, pc, mm, cm or in.` |
-| `el.styles` on such a length | `<circle id="ring"> at art/logo.svg line 9 has stroke-width: 2em. A style reads a length with a fixed size: a plain number, or one in px, pt, pc, mm, cm or in. el.computedStyles has it as written.` |
-| `el.styles` on a value a style can't hold | `<circle id="ring"> has fill: var(--brand), which a style can't hold. el.computedStyles has it as written.` |
+| `el.styles` on such a length | `<circle id="ring"> at art/logo.svg line 10 has stroke-width: 2em. A style reads a length with a fixed size: a plain number, or one in px, pt, pc, mm, cm or in. el.computedStyles has it as written.` |
+| `el.styles` on a value a style can't hold | `<circle id="ring"> at art/logo.svg line 10 has fill: var(--brand), which a style can't hold. el.computedStyles has it as written.` |
 | A file that isn't UTF-8 | `import file "./art/plate.svg" isn't UTF-8 text, so it can't be read. Save it as UTF-8.` |
 | A `<use>` that points nowhere | `<use> at art/plate.svg line 12 points to #gear, which the file doesn't have.` |
 | A `<use>` that points at itself, or at something that points back | `<use> at art/plate.svg line 12 points to #gear, which leads back to this <use>.` |

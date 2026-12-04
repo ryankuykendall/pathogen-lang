@@ -1286,6 +1286,26 @@ export function scaleCommands(commands: TransformCmd[], sx: number, sy: number, 
 
 // ---- matrix ----
 
+/** Eight of a double's last bits below 1: see the half-ellipse case in `matrixCommands`. */
+const A_HAIR_SHORT = 1 - 2 ** -50;
+
+/** A number without the last digits rounding left on it: 1 for 0.9999999999999999, 37 for 37.00000000000001. */
+const tidy = (value: number): number => Number(value.toPrecision(13));
+
+/**
+ * How far the chord (dx, dy) reaches across an ellipse of radii rx, ry turned by `turn`
+ * degrees, squared: 1 when the chord is exactly a diameter, less when the radii are long for
+ * it. This is the number SVG's own rule compares with 1 (spec F.6.6), worked out the same way,
+ * so "less than 1" here is "less than 1" to a reader. Its square root isn't: that rounds a
+ * hair under 1 up to 1.
+ */
+function reachSquared(rx: number, ry: number, turn: number, dx: number, dy: number): number {
+  const phi = (turn * Math.PI) / 180;
+  const ox = (Math.cos(phi) * dx + Math.sin(phi) * dy) / 2;
+  const oy = (-Math.sin(phi) * dx + Math.cos(phi) * dy) / 2;
+  return (ox * ox) / (rx * rx) + (oy * oy) / (ry * ry);
+}
+
 /**
  * Apply SVG's `matrix(a b c d e f)` to relative commands, exactly: lines and
  * curves point by point, and an arc as an arc. The image of an ellipse under
@@ -1342,6 +1362,33 @@ export function matrixCommands(
       ry *= grow;
     }
 
+    // A move, a turn, an even scale or a mirror, alone or together, keep an ellipse's shape:
+    // its radii grow by the scale and its turn changes by the matrix's. Worked out that way
+    // the numbers stay the file's own (a circle of radius 4 moved is still radius 4, and
+    // prints as 4), where the general way below leaves the last digits of a square root.
+    const across = ma * ma + mb * mb;
+    const down = mc * mc + md * md;
+    const larger = Math.max(across, down);
+    if (Math.abs(ma * mc + mb * md) <= 1e-12 * larger && Math.abs(across - down) <= 1e-12 * larger) {
+      const grow = tidy(Math.sqrt(across));
+      const turn = (Math.atan2(mb, ma) * 180) / Math.PI;
+      out.args[0] = rx * grow;
+      out.args[1] = ry * grow;
+      // A circle has no turn to speak of. An ellipse's is added to, or under a mirror taken from.
+      out.args[2] = rx === ry ? 0 : tidy(det < 0 ? turn - source.args[2] : turn + source.args[2]);
+      // Half an ellipse, as below: only when rounding the turned ends left the radii long for
+      // the chord. A moved half-circle's ends are exact, so its radii stay as the file has them.
+      if (lambda >= 1 - 1e-9) {
+        const reach = reachSquared(out.args[0], out.args[1], out.args[2], dx, dy);
+        if (reach < 1) {
+          out.args[0] *= Math.sqrt(reach) * A_HAIR_SHORT;
+          out.args[1] *= Math.sqrt(reach) * A_HAIR_SHORT;
+        }
+      }
+      if (det < 0) out.args[4] = out.args[4] ? 0 : 1;
+      continue;
+    }
+
     // The ellipse as a shape matrix E = R·diag(rx², ry²)·Rᵀ, and its image L·E·Lᵀ.
     const rx2 = rx * rx;
     const ry2 = ry * ry;
@@ -1366,13 +1413,12 @@ export function matrixCommands(
     // Exactly half an ellipse: its centre is the chord's middle, and the radii only just reach.
     // Rounding can leave them a hair long, which moves the centre by the square root of that
     // hair. Written a hair short instead, every reader grows them back to exactly half.
+    // The hair is a few of a number's last bits: enough to be short for certain, and too
+    // little to show when the radius is printed (a circle of radius 4 still prints 4).
     if (lambda >= 1 - 1e-9) {
-      const phi = (out.args[2] * Math.PI) / 180;
-      const ox = (Math.cos(phi) * dx + Math.sin(phi) * dy) / 2;
-      const oy = (-Math.sin(phi) * dx + Math.cos(phi) * dy) / 2;
-      const reach = Math.sqrt((ox * ox) / (out.args[0] * out.args[0]) + (oy * oy) / (out.args[1] * out.args[1]));
-      out.args[0] *= reach * (1 - 1e-12);
-      out.args[1] *= reach * (1 - 1e-12);
+      const reach = Math.sqrt(reachSquared(out.args[0], out.args[1], out.args[2], dx, dy));
+      out.args[0] *= reach * A_HAIR_SHORT;
+      out.args[1] *= reach * A_HAIR_SHORT;
     }
     if (det < 0) out.args[4] = out.args[4] ? 0 : 1;
   }

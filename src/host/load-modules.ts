@@ -12,8 +12,8 @@
  */
 import { resolveProjectPath, respell } from './paths';
 import { readCsv } from '../data/csv-reader';
-import { dataExtensionGroups } from '../data/data-extensions';
-import { dataFormatOf, isReadingOf, suggestedDataName } from '../data/data-files';
+import { importableExtensionGroups, importFormatOf } from '../data/data-extensions';
+import { isReadingOf, suggestedDataName } from '../data/data-files';
 import { formatObjectOf, hintsFor, hintsKeyOf, readHints } from '../data/import-hints';
 import { readJson } from '../data/json-reader';
 import {
@@ -28,6 +28,7 @@ import {
   formatNotWrittenOutError,
   hintsOnJsonError,
   hintsOnModuleError,
+  hintsOnSvgError,
   importBackslashError,
   importCaseMismatchError,
   importComputerPathError,
@@ -44,19 +45,22 @@ import {
   megabytes,
   noExportError,
   notAModuleError,
+  svgNeedsNameError,
   unsavedFileImportError,
 } from '../module-messages';
 import { isModuleSource } from '../parser/module-source';
 import { parser as lezerParser } from '../parser/pathogen.generated';
+import { readSvgFile } from '../svg-file/value';
 
 import type { SyntaxNode, Tree } from '@lezer/common';
 
 import type { HostReadResult, ProjectFileHost } from './types';
 import type { CsvReadResult } from '../data/csv-reader';
-import type { DataFormat } from '../data/data-files';
+import type { ImportFormat } from '../data/data-extensions';
 import type { FullHints, Hints, HintsReading } from '../data/import-hints';
 import type { DataValue } from '../data/json-reader';
 import type { ImportForm } from '../module-messages';
+import type { SvgDocumentValue } from '../svg-file/value';
 
 export type { ImportForm };
 
@@ -198,20 +202,22 @@ export function importPathMistake(written: string, form: ImportForm = 'named', n
     return looksLikeFile ? importNotAPathError(written) : importNotAFileError(written);
   }
   const isModulePath = fileName.endsWith('.pathogen');
-  const isDataPath = dataFormatOf(fileName) !== null;
+  // A data file or an SVG file: both are imported by a name alone.
+  const format = importFormatOf(fileName);
   if (form === 'default') {
     if (isModulePath) return defaultImportError(name ?? 'name', written);
-    if (isDataPath) return null;
+    if (format !== null) return null;
     return fileName.includes('.')
-      ? importNotImportableError(written, dataExtensionGroups())
+      ? importNotImportableError(written, importableExtensionGroups())
       : importDataNoExtensionError(written);
   }
   if (isModulePath) return null;
-  if (isDataPath) {
-    return dataNeedsNameError(written, form === 'namespace' && name ? name : suggestedDataName(written));
+  if (format !== null) {
+    const suggested = form === 'namespace' && name ? name : suggestedDataName(written);
+    return format === 'svg' ? svgNeedsNameError(written, suggested) : dataNeedsNameError(written, suggested);
   }
   return fileName.includes('.')
-    ? importNotImportableError(written, dataExtensionGroups())
+    ? importNotImportableError(written, importableExtensionGroups())
     : importNoExtensionError(written);
 }
 
@@ -251,6 +257,12 @@ export interface ModuleLoadError {
    */
   wholeLine?: boolean;
   /**
+   * The message is about the whole file, so it names no place in it, and reads
+   * on from the file's name: `art/plate.svg isn't an SVG file: …`. `line` and
+   * `column` are 1 then, for an editor to place it.
+   */
+  wholeFile?: boolean;
+  /**
    * The imports that led to `file`, nearest first and ending in the compiled
    * file. Empty when the mistake is in the compiled file itself.
    */
@@ -274,8 +286,8 @@ export interface DataFile {
    * and their key (hintsFor), since other hints make a value of its own.
    */
   key: string;
-  /** How it's read: by its extension. */
-  format: DataFormat;
+  /** How it's read: by its extension. An SVG file travels here too (docs/svg-import.md), as `svg`. */
+  format: ImportFormat;
   /** A CSV or TSV file's hints, its defaults filled in: how it was read, so a posted graph reads it the same way. */
   hints?: FullHints;
   /** When the hints come from a format in a module: its name and module, for a mistake's advice. */
@@ -287,9 +299,10 @@ export interface DataFile {
   /**
    * Its value as Pathogen values, read once. Fixed: the compile makes every
    * change to it an error, so one value can serve every compile that reads
-   * the same text (docs/data-import.md "What you import is fixed").
+   * the same text (docs/data-import.md "What you import is fixed"). An SVG
+   * file's is its document, which has nothing a program can change.
    */
-  value: DataValue;
+  value: DataValue | SvgDocumentValue;
   /** The imports by which the compile first reached it, nearest first, ending in the compiled file. */
   importedFrom: ImportSite[];
   /** The name the first import gave it, which messages about changing it use. */
@@ -388,24 +401,51 @@ const DATA_CACHE_HEAP = 512 * 1024 * 1024;
 // A CSV row is a Map per short line: 3b's memory gate (note 93) measured 12.6
 // bytes a character for 2.3 million 23-byte rows with types read from the
 // cells (8.0 with declared columns), so the budget counts 16.
-const VALUE_PER_CHAR: Readonly<Record<DataFormat, number>> = { json: 8, csv: 16, tsv: 16 };
+// An SVG file's tree holds 1.2 times its text for a drawing and 6.5 times at
+// the worst (note 120); the budget counts 8, as for JSON.
+const VALUE_PER_CHAR: Readonly<Record<ImportFormat, number>> = { json: 8, csv: 16, tsv: 16, svg: 8 };
 
 /** A data file read: its value (and a CSV or TSV file's columns), or its one mistake. */
 export type DataReadResult =
-  | { ok: true; value: DataValue; table?: CsvTable }
-  | { ok: false; message: string; line: number; column: number; offset: number; wholeLine?: boolean };
+  | { ok: true; value: DataValue | SvgDocumentValue; table?: CsvTable }
+  | {
+      ok: false;
+      message: string;
+      line: number;
+      column: number;
+      offset: number;
+      wholeLine?: boolean;
+      /** The mistake is the whole file's and names no place (ModuleLoadError.wholeFile). */
+      wholeFile?: boolean;
+    };
 
 /** How to read a data file: its format, and for a CSV or TSV file its hints and the names its advice uses. */
 export interface DataReadHow {
-  format: DataFormat;
+  format: ImportFormat;
   hints?: FullHints;
   fileName?: string;
   where?: { format: string; module: string };
+  /** An SVG file's project path, which its values and messages carry. */
+  path?: string;
 }
 
-/** Read a data file's text as its format says (docs/data-import.md "File types"). */
+/** Read a data file's text as its format says (docs/data-import.md "File types"), or an SVG file's (docs/svg-import.md). */
 export function readDataFile(text: string, how: DataReadHow): DataReadResult {
   if (how.format === 'json') return readJson(text);
+  if (how.format === 'svg') {
+    const read = readSvgFile(text, how.path ?? `/${how.fileName ?? 'file.svg'}`);
+    if (read.ok) return read;
+    // A mistake with a line and no column is the line's; one with neither is the file's.
+    return {
+      ok: false,
+      message: read.message,
+      line: read.line ?? 1,
+      column: read.column ?? 1,
+      offset: 0,
+      ...(read.line !== undefined && read.column === undefined ? { wholeLine: true } : {}),
+      ...(read.line === undefined ? { wholeFile: true } : {}),
+    };
+  }
   const read = readCsv(text, how.hints ?? hintsFor({}, how.format).hints, {
     fileName: how.fileName ?? `data.${how.format}`,
     format: how.format,
@@ -448,11 +488,12 @@ function readDataText(key: string, text: string, how: DataReadHow): DataReadResu
 function dataCacheKey(
   projectLabel: string,
   path: string,
-  format: DataFormat,
+  format: ImportFormat,
   hintsKey: string,
   where?: { format: string; module: string },
 ): string {
-  if (format === 'json') return `${projectLabel}\0${path}`;
+  // A JSON file and an SVG file are each read one way only.
+  if (format === 'json' || format === 'svg') return `${projectLabel}\0${path}`;
   const named = where ? `\0${where.format}\0${where.module}` : '';
   return `${projectLabel}\0${path}\0${format}\0${hintsKey}${named}`;
 }
@@ -605,10 +646,11 @@ async function walkImports(
   };
   // The log lines the imports write (LoadNote), one per import.
   const notes: LoadNote[] = [];
-  const dataFailure = (written: string, why: DataReadFailure, format: DataFormat): string => {
+  const dataFailure = (written: string, why: DataReadFailure, format: ImportFormat): string => {
+    const what = format === 'svg' ? 'an SVG file' : 'a data file';
     if (why === 'not-text') return dataNotTextError(written, format);
-    if ('tooLarge' in why) return dataTooLargeError(written, why.tooLarge, maxDataBytes);
-    if (why.code === 'too-large') return dataTooLargeError(written, why.size, maxDataBytes);
+    if ('tooLarge' in why) return dataTooLargeError(written, why.tooLarge, maxDataBytes, what);
+    if (why.code === 'too-large') return dataTooLargeError(written, why.size, maxDataBytes, what);
     return readFailure(written, why);
   };
 
@@ -737,13 +779,16 @@ async function walkImports(
     chain: ImportSite[],
     siblings: readonly PlannedImport[],
   ): Promise<string | null> => {
-    const format = dataFormatOf(path) ?? 'json';
+    const format = importFormatOf(path) ?? 'json';
     let full: FullHints | undefined;
     let hintsKey = '';
     let where: { format: string; module: string } | undefined;
-    if (format === 'json') {
+    if (format === 'json' || format === 'svg') {
+      // Neither takes hints: there is one way to read each.
       if (planned.hints) {
-        errorAtOffset(hintsOnJsonError(formatNameOf(planned.hints)), from, fromSource, planned.hints.withFrom, chain);
+        const name = formatNameOf(planned.hints);
+        const message = format === 'svg' ? hintsOnSvgError(name) : hintsOnJsonError(name);
+        errorAtOffset(message, from, fromSource, planned.hints.withFrom, chain);
         return null;
       }
     } else {
@@ -852,6 +897,7 @@ async function walkImports(
       ...(full ? { hints: full } : {}),
       fileName: path.slice(path.lastIndexOf('/') + 1),
       ...(where ? { where } : {}),
+      ...(format === 'svg' ? { path } : {}),
     };
     const parsed = readDataText(dataCacheKey(host.projectLabel, path, format, hintsKey, where), text, how);
     if (!parsed.ok) {
@@ -862,6 +908,7 @@ async function walkImports(
         line: parsed.line,
         column: parsed.column,
         ...(parsed.wholeLine ? { wholeLine: true } : {}),
+        ...(parsed.wholeFile ? { wholeFile: true } : {}),
         importedFrom,
       });
       return null;
@@ -1108,7 +1155,7 @@ export function dataTextOf(graph: ModuleGraph, path: string): string | undefined
  * after `columns: ` reads it with the clause's other hints, once a text.
  */
 export function readDataForEditors(path: string, text: string, how: DataReadHow): DataReadResult {
-  const hintsKey = how.hints && how.format !== 'json' ? hintsKeyOf(how.hints, how.format) : '';
+  const hintsKey = how.hints && how.format !== 'json' && how.format !== 'svg' ? hintsKeyOf(how.hints, how.format) : '';
   return readDataText(dataCacheKey('editors', path, how.format, hintsKey), text, how);
 }
 
@@ -1127,13 +1174,14 @@ export function graphFromMessage(message: ModuleGraphMessage, cacheLabel: string
       continue;
     }
     // Read as the sender read it: its format, and a CSV or TSV file's hints.
-    const format = file.format ?? dataFormatOf(file.path) ?? 'json';
-    const hintsKey = file.hints && format !== 'json' ? hintsKeyOf(file.hints, format) : '';
+    const format = file.format ?? importFormatOf(file.path) ?? 'json';
+    const hintsKey = file.hints && format !== 'json' && format !== 'svg' ? hintsKeyOf(file.hints, format) : '';
     const how: DataReadHow = {
       format,
       ...(file.hints ? { hints: file.hints } : {}),
       fileName: file.path.slice(file.path.lastIndexOf('/') + 1),
       ...(file.where ? { where: file.where } : {}),
+      ...(format === 'svg' ? { path: file.path } : {}),
     };
     const read = readDataText(dataCacheKey(cacheLabel, file.path, format, hintsKey, file.where), file.text, how);
     if (read.ok) data.set(key, { ...file, format, value: read.value, ...(read.table ? { table: read.table } : {}) });
@@ -1173,8 +1221,11 @@ export function withOpenDocuments(
  */
 export function formatModuleLoadError(error: ModuleLoadError, typedEntry: string): string {
   if (error.importedFrom.length === 0) return `${typedEntry}:${error.line}:${error.column}: error: ${error.message}`;
-  // A whole line's mistake names no column: `data/cities.csv line 14: …`.
-  const at = { line: error.line, ...(error.wholeLine ? {} : { column: error.column }) };
+  // A whole line's mistake names no column: `data/cities.csv line 14: …`. A whole
+  // file's names no place at all: `art/plate.svg isn't an SVG file: …`.
+  const at = error.wholeFile
+    ? { wholeFile: true as const }
+    : { line: error.line, ...(error.wholeLine ? {} : { column: error.column }) };
   return `Error: ${describeInImportedFile(error.file, at, error.message, error.importedFrom)}`;
 }
 
@@ -1185,14 +1236,16 @@ export function formatModuleLoadError(error: ModuleLoadError, typedEntry: string
  */
 export function describeInImportedFile(
   file: string,
-  at: { line?: number; column?: number },
+  at: { line?: number; column?: number; wholeFile?: boolean },
   message: string,
   importedFrom: readonly ImportSite[],
 ): string {
   const column = at.column === undefined ? '' : `, col ${at.column}`;
   const position = at.line === undefined ? '' : ` line ${at.line}${column}`;
   const trail = importedFrom.map((site) => `  imported from ${fileLabel(site.file)} line ${site.line}`);
-  return [`${fileLabel(file)}${position}: ${message}`, ...trail].join('\n');
+  // A message about the whole file reads on from its name, with no colon between.
+  const head = at.wholeFile ? `${fileLabel(file)} ${message}` : `${fileLabel(file)}${position}: ${message}`;
+  return [head, ...trail].join('\n');
 }
 
 /**

@@ -69,7 +69,7 @@ describe('planImports records the form and the name', () => {
 
 // docs/data-import.md "Errors" and docs/modules.md "Errors", word for word.
 const NOT_IMPORTABLE = (written: string, advice = ''): string =>
-  `import path "${written}" isn't a file Pathogen can import. Imports read .pathogen modules, JSON files (.json, .geojson, .topojson, .fold) and CSV files (.csv, .tsv).${advice}`;
+  `import path "${written}" isn't a file Pathogen can import. Imports read .pathogen modules, JSON files (.json, .geojson, .topojson, .fold), CSV files (.csv, .tsv) and SVG files (.svg).${advice}`;
 
 describe('importPathMistake: the path and the form together', () => {
   it.each([

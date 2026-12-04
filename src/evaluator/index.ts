@@ -17,6 +17,7 @@ import {
   fileLabel,
   fixedInsideError,
   fixedNamespaceError,
+  fixedSvgError,
   fixedValueError,
   fixedVariableError,
   idPrefixClashError,
@@ -69,6 +70,9 @@ import { CHAR_CLASS_PREDICATES, isWhitespaceChar } from './char-class';
 import { BUILTIN_ENUMS } from './builtin-enums';
 import { assignGradientProperty, assignMarkerProperty, assignMeshPointProperty, assignPatternProperty } from './member-assign';
 import { getStructDescriptor } from './struct-properties';
+import { describeSvgValue, missedSelectorMessage, svgMember, svgMethod } from './svg-values';
+import type { SvgMethodResult } from './svg-values';
+import { isSvgDocumentValue, isSvgElementValue } from '../svg-file/value';
 
 export { BUILTIN_ENUMS };
 import { angle, angleMethod, callStdlibPreservingAngles, formatAngleForDisplay, isAngleValue, radiansToDegreesSnapped } from './angle';
@@ -1492,6 +1496,51 @@ function writtenName(expr: Expression | undefined): string | undefined {
  * Undefined in a compile without data, like fixedValues.
  */
 let dataNames: Map<string, string> | undefined;
+
+/**
+ * `querySelector` calls on an imported SVG file that found nothing
+ * (docs/svg-import.md "Errors"). The call gives `null`, which is a plain
+ * value: a program can test for it. But `null` used as an element is nearly
+ * always a selector's mistake, and the message should name the selector:
+ * `querySelector("#outlne") matched nothing in art/plate.svg, so there's no element to read. Did you mean #outline?`
+ *
+ * A `null` can't carry where it came from, so two places are remembered: the
+ * call's own node, for `plate.querySelector("#x").toPathBlock()`, and the
+ * variable a miss was put in, for `let el = plate.querySelector("#x");
+ * el.toPathBlock()`. A variable is the name in the scope that holds it, so a
+ * parameter or a loop variable of the same name is another variable, with no
+ * miss of its own: blaming a selector for a `null` that came from somewhere
+ * else would send the reader the wrong way. A variable forgets its miss when
+ * it's given anything else. All of this only chooses the words of an error
+ * that would be raised anyway.
+ */
+const missedQueries = new WeakMap<object, string>();
+const missedVariables = new WeakMap<Scope, Map<string, string>>();
+
+/** The scope that holds the variable `name`, as seen from `scope`. */
+function holderOf(name: string, scope: Scope): Scope | null {
+  for (let at: Scope | null = scope; at !== null; at = at.parent) if (at.variables.has(name)) return at;
+  return null;
+}
+
+/** After `let name = init` or `name = init`: remember a miss put in the variable, or forget the one it held. */
+function noteMissedQuery(scope: Scope, name: string, init: Expression, value: Value): void {
+  const holder = holderOf(name, scope);
+  if (!holder) return;
+  const missed = value === null ? missedQueries.get(init) : undefined;
+  const held = missedVariables.get(holder);
+  if (missed === undefined) held?.delete(name);
+  else if (held) held.set(name, missed);
+  else missedVariables.set(holder, new Map([[name, missed]]));
+}
+
+/** The message for a `null` that this expression gave, when it's a querySelector's miss. */
+function missedQueryOf(expr: Expression, scope: Scope): string | undefined {
+  if (expr.type === 'MethodCallExpression') return missedQueries.get(expr);
+  if (expr.type !== 'Identifier') return undefined;
+  const holder = holderOf(expr.name, scope);
+  return holder ? missedVariables.get(holder)?.get(expr.name) : undefined;
+}
 
 /** Who a value from a data file belongs to in this compile, when it is one (markData). */
 function dataOwner(value: object): FixedOwner | undefined {
@@ -3627,6 +3676,24 @@ function evaluateMethodCall(expr: MethodCallExpression, scope: Scope, workerExpr
     if (expr.block || workerExpr) throw mError(`${label}() takes no trailing block or << worker`);
     const args = expr.args.map((arg) => evaluateExpression(arg, scope));
     return invokeUserFunction(target, label, args, scope, expr.loc);
+  }
+
+  // An imported SVG file, or an element of one (docs/svg-import.md): its
+  // methods are in svg-values.ts, which words each mistake itself.
+  if (isSvgDocumentValue(obj) || isSvgElementValue(obj)) {
+    if (expr.block || workerExpr) throw mError(`${expr.method}() takes no trailing block or << worker`);
+    const args = expr.args.map((arg) => evaluateExpression(arg, scope));
+    let result: SvgMethodResult;
+    try {
+      result = svgMethod(obj, expr.method, args, fromCommandsKeepingFrame);
+    } catch (e) {
+      throw mError(e instanceof Error ? e.message : String(e));
+    }
+    // A querySelector that found nothing gives null. If the null is then used
+    // as an element, the message can say which selector it came from.
+    if (result.missed !== undefined) missedQueries.set(expr, missedSelectorMessage(obj, result.missed));
+    else missedQueries.delete(expr);
+    return result.value;
   }
 
   const receiver = receiverTypeName(obj);
@@ -7144,6 +7211,9 @@ function evaluateMethodCall(expr: MethodCallExpression, scope: Scope, workerExpr
 
   // Array methods
   if (!isArrayValue(obj)) {
+    // The `null` a querySelector gave back: say which selector matched nothing (docs/svg-import.md "Errors").
+    const missed = obj === null ? missedQueryOf(expr.object, scope) : undefined;
+    if (missed !== undefined) throw mError(missed);
     throw mError(`Cannot call method '${expr.method}' on non-array value`);
   }
 
@@ -7480,6 +7550,8 @@ function formatValueForDisplay(val: Value): string {
   if (isModuleNamespace(val)) return `module ${val.label}`;
   // A column type prints as it's written: `log(Integer)` → Integer.
   if (isColumnTypeValue(val)) return val.name;
+  // An imported SVG file by its name, an element as the file writes its tag (docs/svg-import.md).
+  if (isSvgDocumentValue(val) || isSvgElementValue(val)) return describeSvgValue(val);
   if (isPathBlockValue(val)) {
     // Show the first few commands so a logged block is recognizable.
     const preview = commandsToRelativeD(val.commands.slice(0, 6), { bridgeOriginGap: true });
@@ -7646,6 +7718,21 @@ function evaluateMemberExpression(expr: MemberExpression, scope: Scope): Value {
 
   // `gears.toothDepth`, `gears.Teeth` through a namespace import (docs/modules.md)
   if (isModuleNamespace(obj)) return namespaceMember(obj, expr.property, expr.object, getLine(expr), getCol(expr));
+
+  // `plate.viewBox`, `el.styles`: an imported SVG file and its elements (docs/svg-import.md).
+  // Reading one can fail on what the file holds, so the message gets this line.
+  if (isSvgDocumentValue(obj) || isSvgElementValue(obj)) {
+    try {
+      return svgMember(obj, expr.property);
+    } catch (e) {
+      throw new Error(formatError(e instanceof Error ? e.message : String(e), getLine(expr), getCol(expr)));
+    }
+  }
+  // A property of the `null` a querySelector gave back: say which selector matched nothing.
+  if (obj === null) {
+    const missed = missedQueryOf(expr.object, scope);
+    if (missed !== undefined) throw new Error(formatError(missed, getLine(expr), getCol(expr)));
+  }
 
   // Context .transform is synthesized from _transformState, not a data property
   if (
@@ -8359,6 +8446,8 @@ function evaluateStatementBuiltin(call: FunctionCall, scope: Scope): void {
       } else if (isProjectedTextValue(value)) {
         stringValue = formatValueForDisplay(value);
       } else if (isColumnTypeValue(value)) {
+        stringValue = formatValueForDisplay(value);
+      } else if (isSvgDocumentValue(value) || isSvgElementValue(value)) {
         stringValue = formatValueForDisplay(value);
       } else if (typeof value === 'object' && value !== null && 'type' in value) {
         const typed = value as { type: string; value?: unknown };
@@ -10669,11 +10758,13 @@ function evaluateStatementToAccum(stmt: Statement, scope: Scope, accum: PathStor
         return;
       }
       declareBinding(scope, stmt.name, value, stmt.kind, getLine(stmt));
+      noteMissedQuery(scope, stmt.name, stmt.value, value);
       return;
     }
 
     case 'AssignmentStatement': {
       const value = evaluateExpression(stmt.value, scope);
+      noteMissedQuery(scope, stmt.name, stmt.value, value);
       if (typeof value === 'object' && value !== null && 'type' in value && value.type === 'PathWithResult') {
         const pwr = value;
         updateVariable(scope, stmt.name, pwr.result, getLine(stmt), getCol(stmt));
@@ -11606,6 +11697,13 @@ function evaluateStatementToAccum(stmt: Statement, scope: Scope, accum: PathStor
           throw new Error(formatError(message, getLine(stmt)));
         });
         return;
+      }
+      // An imported SVG file or one of its elements: nothing on either can be set
+      // (docs/svg-import.md "Errors", "Changing what's imported").
+      if (isSvgDocumentValue(obj) || isSvgElementValue(obj)) {
+        const label = isSvgDocumentValue(obj) ? obj.label : obj.owner.label;
+        const name = writtenName(stmt.object) ?? describeSvgValue(obj);
+        throw new Error(formatError(fixedSvgError(name, label), getLine(stmt), getCol(stmt)));
       }
       throw new Error(formatError(`Cannot assign to property '${stmt.property}'`, getLine(stmt)));
     }

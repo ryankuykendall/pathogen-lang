@@ -690,6 +690,55 @@ export interface PathogenBoundingBox {
   readonly height: number;
 }
 
+/**
+ * An imported SVG file: `import plate from "./art/plate.svg";` (docs/svg-import.md).
+ * No built-in name comes with it: the value is what the import binds.
+ * @type SvgDocument
+ */
+export interface PathogenSvgDocument {
+  /** The file's viewBox, or one made from its width and height; null when it has neither */
+  readonly viewBox: PathogenBoundingBox;
+  /** The file's width as written, such as "210mm"; null when it has none */
+  readonly width: string;
+  /** The file's height as written, such as "120mm"; null when it has none */
+  readonly height: string;
+  /** querySelector(selector) — The first element the selector matches, or null: a name, #id, .class, [attribute], with spaces, > and commas */
+  querySelector(selector: string): PathogenSvgElement;
+  /** querySelectorAll(selector) — Every element the selector matches, in the file's order */
+  querySelectorAll(selector: string): PathogenArray<PathogenSvgElement>;
+  /** toPathBlock() — Every shape the file draws, as one PathBlock placed where the file has it */
+  toPathBlock(): PathogenPathBlock;
+  /** boundingBox() — The box around every shape the file draws */
+  boundingBox(): PathogenBoundingBox;
+}
+
+/**
+ * An element of an imported SVG file, found by a selector (docs/svg-import.md "An element").
+ * @type SvgElement
+ */
+export interface PathogenSvgElement {
+  /** The element's name: "path", "rect", "g" */
+  readonly tagName: string;
+  /** The element's id, or null */
+  readonly id: string;
+  /** The element's classes */
+  readonly classes: PathogenArray<string>;
+  /** The element's paint as the file draws it, as a style to give a layer: a gradient reads as none, a stroke is scaled with its groups */
+  readonly styles: Value;
+  /** The same properties as the file writes them, each as text, with nothing converted; null where the file sets none */
+  readonly computedStyles: PathogenObject;
+  /** getAttribute(name) — The attribute as written, or null */
+  getAttribute(name: string): string;
+  /** toPathBlock() — The element's shape, or for a group every shape inside it, placed where the file has it */
+  toPathBlock(): PathogenPathBlock;
+  /** boundingBox() — The box around what the element draws */
+  boundingBox(): PathogenBoundingBox;
+  /** querySelector(selector) — The first element inside this one that the selector matches, or null */
+  querySelector(selector: string): PathogenSvgElement;
+  /** querySelectorAll(selector) — Every element inside this one that the selector matches, in the file's order */
+  querySelectorAll(selector: string): PathogenArray<PathogenSvgElement>;
+}
+
 // =============================================================================
 // Built-in Variables
 // =============================================================================

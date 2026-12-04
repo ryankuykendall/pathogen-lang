@@ -465,6 +465,35 @@ export const TYPE_MEMBERS: Record<string, MemberCompletionSet> = {
 
     ],
   },
+  'SvgDocument': {
+    properties: [
+      { label: 'viewBox', kind: 'property', detail: 'The file\'s viewBox, or one made from its width and height; null when it has neither', boost: 8 },
+      { label: 'width', kind: 'property', detail: 'The file\'s width as written, such as "210mm"; null when it has none', boost: 8 },
+      { label: 'height', kind: 'property', detail: 'The file\'s height as written, such as "120mm"; null when it has none', boost: 8 },
+    ],
+    methods: [
+      { label: 'querySelector', kind: 'function', detail: 'querySelector(selector) — The first element the selector matches, or null: a name, #id, .class, [attribute], with spaces, > and commas', boost: 8, insertText: 'querySelector(\'${1:selector}\')$0', isSnippet: true },
+      { label: 'querySelectorAll', kind: 'function', detail: 'querySelectorAll(selector) — Every element the selector matches, in the file\'s order', boost: 8, insertText: 'querySelectorAll(\'${1:selector}\')$0', isSnippet: true },
+      { label: 'toPathBlock', kind: 'function', detail: 'toPathBlock() — Every shape the file draws, as one PathBlock placed where the file has it', boost: 8, insertText: 'toPathBlock()$0', isSnippet: true },
+      { label: 'boundingBox', kind: 'function', detail: 'boundingBox() — The box around every shape the file draws', boost: 8, insertText: 'boundingBox()$0', isSnippet: true },
+    ],
+  },
+  'SvgElement': {
+    properties: [
+      { label: 'tagName', kind: 'property', detail: 'The element\'s name: "path", "rect", "g"', boost: 8 },
+      { label: 'id', kind: 'property', detail: 'The element\'s id, or null', boost: 8 },
+      { label: 'classes', kind: 'property', detail: 'The element\'s classes', boost: 8 },
+      { label: 'styles', kind: 'property', detail: 'The element\'s paint as the file draws it, as a style to give a layer: a gradient reads as none, a stroke is scaled with its groups', boost: 8 },
+      { label: 'computedStyles', kind: 'property', detail: 'The same properties as the file writes them, each as text, with nothing converted; null where the file sets none', boost: 8 },
+    ],
+    methods: [
+      { label: 'getAttribute', kind: 'function', detail: 'getAttribute(name) — The attribute as written, or null', boost: 8, insertText: 'getAttribute(\'${1:name}\')$0', isSnippet: true },
+      { label: 'toPathBlock', kind: 'function', detail: 'toPathBlock() — The element\'s shape, or for a group every shape inside it, placed where the file has it', boost: 8, insertText: 'toPathBlock()$0', isSnippet: true },
+      { label: 'boundingBox', kind: 'function', detail: 'boundingBox() — The box around what the element draws', boost: 8, insertText: 'boundingBox()$0', isSnippet: true },
+      { label: 'querySelector', kind: 'function', detail: 'querySelector(selector) — The first element inside this one that the selector matches, or null', boost: 8, insertText: 'querySelector(\'${1:selector}\')$0', isSnippet: true },
+      { label: 'querySelectorAll', kind: 'function', detail: 'querySelectorAll(selector) — Every element inside this one that the selector matches, in the file\'s order', boost: 8, insertText: 'querySelectorAll(\'${1:selector}\')$0', isSnippet: true },
+    ],
+  },
   'Grid': {
     properties: [
       { label: 'rows', kind: 'property', detail: 'Row count', boost: 8 },
@@ -1366,6 +1395,19 @@ export const METHOD_SIGNATURE_DATA: Record<string, Record<string, { label: strin
     'tetradic': { label: 'tetradic()', params: [], doc: 'tetradic() — Tetradic color harmony (4 colors)' },
     'splitComplementary': { label: 'splitComplementary(angle?)', params: ['angle?'], doc: 'splitComplementary(angle?) — Split complementary harmony (3 colors; degrees, default 30; angle-suffixed values auto-convert)' },
   },
+  'SvgDocument': {
+    'querySelector': { label: 'querySelector(selector)', params: ['selector'], doc: 'querySelector(selector) — The first element the selector matches, or null: a name, #id, .class, [attribute], with spaces, > and commas' },
+    'querySelectorAll': { label: 'querySelectorAll(selector)', params: ['selector'], doc: 'querySelectorAll(selector) — Every element the selector matches, in the file\'s order' },
+    'toPathBlock': { label: 'toPathBlock()', params: [], doc: 'toPathBlock() — Every shape the file draws, as one PathBlock placed where the file has it' },
+    'boundingBox': { label: 'boundingBox()', params: [], doc: 'boundingBox() — The box around every shape the file draws' },
+  },
+  'SvgElement': {
+    'getAttribute': { label: 'getAttribute(name)', params: ['name'], doc: 'getAttribute(name) — The attribute as written, or null' },
+    'toPathBlock': { label: 'toPathBlock()', params: [], doc: 'toPathBlock() — The element\'s shape, or for a group every shape inside it, placed where the file has it' },
+    'boundingBox': { label: 'boundingBox()', params: [], doc: 'boundingBox() — The box around what the element draws' },
+    'querySelector': { label: 'querySelector(selector)', params: ['selector'], doc: 'querySelector(selector) — The first element inside this one that the selector matches, or null' },
+    'querySelectorAll': { label: 'querySelectorAll(selector)', params: ['selector'], doc: 'querySelectorAll(selector) — Every element inside this one that the selector matches, in the file\'s order' },
+  },
   'Grid': {
     'get': { label: 'get(row, col)', params: ['row', 'col'], doc: 'get(row, col) — Return cell value; throws on out-of-bounds' },
     'set': { label: 'set(row, col, value)', params: ['row', 'col', 'value'], doc: 'set(row, col, value) — Mutate cell; returns the grid' },
@@ -1652,6 +1694,8 @@ export const CONSTRUCTOR_RETURN_TYPES: Record<string, { type: string; hasBinding
 export const TYPE_METHOD_RETURNS: Record<string, Record<string, string>> = {
   'Angle': { toDeg: 'Angle', toRad: 'Angle', toPi: 'Angle', toTurns: 'Angle' },
   'ColorInstance': { lighten: 'ColorInstance', darken: 'ColorInstance', saturate: 'ColorInstance', desaturate: 'ColorInstance', alpha: 'ColorInstance', hueShift: 'ColorInstance', complement: 'ColorInstance', mix: 'ColorInstance', flatten: 'ColorInstance', analogous: 'array', triadic: 'array', tetradic: 'array', splitComplementary: 'array' },
+  'SvgDocument': { querySelector: 'SvgElement', querySelectorAll: 'array', toPathBlock: 'PathBlock', boundingBox: 'BoundingBox' },
+  'SvgElement': { getAttribute: 'string', toPathBlock: 'PathBlock', boundingBox: 'BoundingBox', querySelector: 'SvgElement', querySelectorAll: 'array' },
   'Grid': { set: 'Grid', getPoint: 'Point', getRow: 'array', getCol: 'array', cells: 'array', fill: 'Grid', map: 'Grid' },
   'Point': { translate: 'Point', rotate: 'Point', lerp: 'Point', midpoint: 'Point', polarTranslate: 'Point' },
   'array': { map: 'array', filter: 'array', mapSlice: 'array', slice: 'array', reverse: 'array', sort: 'array', seams: 'array' },
@@ -1685,6 +1729,8 @@ export const TYPE_PROPERTY_TYPES: Record<string, Record<string, string>> = {
   'ViewBox': { originX: 'number', originY: 'number', width: 'number', height: 'number' },
   'DashPiece': { path: 'PathBlock', kind: 'string', t0: 'number', t1: 'number' },
   'BoundingBox': { x: 'number', y: 'number', width: 'number', height: 'number' },
+  'SvgDocument': { viewBox: 'BoundingBox', width: 'string', height: 'string' },
+  'SvgElement': { tagName: 'string', id: 'string', classes: 'array', computedStyles: 'ObjectValue' },
   'Grid': { rows: 'number', cols: 'number', xDim: 'number', yDim: 'number', origin: 'Point', width: 'number', height: 'number' },
   'Point': { x: 'number', y: 'number' },
   'array': { length: 'number' },
@@ -1730,6 +1776,8 @@ export const TYPE_PROPERTY_TYPES: Record<string, Record<string, string>> = {
 export const TYPE_ELEMENT_TYPES: Record<string, Record<string, string>> = {
   'FontInfo': { scripts: 'FontScript', blocks: 'FontBlock', categories: 'FontCategory' },
   'ColorInstance': { analogous: 'ColorInstance', triadic: 'ColorInstance', tetradic: 'ColorInstance', splitComplementary: 'ColorInstance' },
+  'SvgDocument': { querySelectorAll: 'SvgElement' },
+  'SvgElement': { querySelectorAll: 'SvgElement' },
   'array': { seams: 'PathBlock' },
   'Call': { commands: 'Command' },
   'Segment': { commands: 'Command' },

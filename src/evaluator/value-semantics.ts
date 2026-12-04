@@ -2,9 +2,10 @@
 // implementation so `case` matching and `==` / `if` cannot drift apart (the
 // inline copies this replaced had already diverged on `""` and `0deg`).
 
-import type { BooleanValue, ColumnTypeValue, Value } from './types';
-
 import { isAngleValue } from './angle';
+import { isSvgDocumentValue, isSvgElementValue } from '../svg-file/value';
+
+import type { BooleanValue, ColumnTypeValue, SvgDocumentValue, SvgElementValue, Value } from './types';
 
 export function isBooleanValue(value: unknown): value is BooleanValue {
   return typeof value === 'object' && value !== null && 'type' in value && value.type === 'BooleanValue';
@@ -38,11 +39,18 @@ export function toNumber(v: Value): number | undefined {
  * against anything else). `==` turns that into an error; `case` matching
  * treats it as a non-match.
  */
+function isSvgValue(value: Value): value is SvgDocumentValue | SvgElementValue {
+  return isSvgDocumentValue(value) || isSvgElementValue(value);
+}
+
 export function valuesEqual(a: Value, b: Value): boolean | undefined {
   if (a === null || b === null) return a === null && b === null;
   if (isColumnTypeValue(a) || isColumnTypeValue(b)) {
     return isColumnTypeValue(a) && isColumnTypeValue(b) ? a.name === b.name : undefined;
   }
+  // An SVG file's element equals itself, however it was found: each element has one value
+  // (src/svg-file/value.ts). An element or a file against anything else doesn't compare.
+  if (isSvgValue(a) || isSvgValue(b)) return isSvgValue(a) && isSvgValue(b) ? a === b : undefined;
   const as = typeof a === 'string' ? a : isBooleanValue(a) ? (a.value ? 'true' : 'false') : undefined;
   const bs = typeof b === 'string' ? b : isBooleanValue(b) ? (b.value ? 'true' : 'false') : undefined;
   if (as !== undefined && bs !== undefined) return as === bs;
