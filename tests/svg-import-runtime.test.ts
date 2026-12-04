@@ -8,7 +8,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { compile, getCompletions, getDiagnostics, getHoverInfo, StringTextDocument } from '../src';
+import { compile, getDiagnostics, getHoverInfo, StringTextDocument } from '../src';
 import { formatModuleLoadError, graphForMessage, graphFromMessage, resolveModules } from '../src/host/load-modules';
 
 import type { HostReadResult, ProjectFileHost } from '../src/host/types';
@@ -569,31 +569,22 @@ describe('a graph posted to another thread', () => {
   });
 });
 
-describe('the editors, before their own step of the build', () => {
-  // The editors' hover, completion and underline for an SVG file come later
-  // (project-docs/modules/118-svg-import-build-plan.md, step 4). Until then an
-  // SVG import must not be described as data: its document read as a data
-  // value has no kind, and hover said "art/plate.svg · false".
-  it('hover on an SVG import names it and says nothing about a value; nothing is underlined', async () => {
+describe('an SVG import is never described as data', () => {
+  // Its document read as a data value has no kind: hover once said
+  // "art/plate.svg · false". The editors' own tests are tests/svg-import-editors.test.ts.
+  it('hover names it an SVG file, and a program that uses it has nothing underlined', async () => {
     const source = `${I}let el = plate.querySelector("#outline");\nel.toPathBlock().drawTo(0, 0);\n`;
     const { graph, errors } = await resolveModules(source, { host: memoryHost(ONE), entry: '/main.pathogen' });
     const doc = new StringTextDocument(source);
-    const options = { modules: graph };
     for (const position of [
       { line: 0, character: 9 },
       { line: 1, character: 11 },
     ]) {
-      const hover = getHoverInfo(doc, position, options);
-      expect(hover?.contents).toMatch(/^\*\*plate\*\*/);
-      expect(hover?.contents).not.toMatch(/false|true|·/);
+      const hover = getHoverInfo(doc, position, { modules: graph });
+      expect(hover?.contents).toMatch(/^\*\*plate\*\* — \*imported SVG file\*\n\nart\/plate\.svg · /);
+      expect(hover?.contents).not.toMatch(/false|true|imported data/);
     }
     expect(getDiagnostics(doc, { modules: graph, loadErrors: errors })).toEqual([]);
-    // Every position answers without throwing.
-    for (let offset = 0; offset <= source.length; offset++) {
-      const position = doc.positionAt(offset);
-      expect(() => getHoverInfo(doc, position, options), `hover @${offset}`).not.toThrow();
-      expect(() => getCompletions(doc, position, options), `completion @${offset}`).not.toThrow();
-    }
   });
 });
 

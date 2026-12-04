@@ -253,13 +253,23 @@ function propertyOf(reach: DataReach, key: string): DataReach {
 }
 
 /** The methods whose block's first parameter is each item of the array they're called on. */
-const ITEM_FIRST = new Set(['map', 'filter', 'forEach', 'find', 'findIndex', 'some', 'every', 'flatMap', 'sort']);
+export const ITEM_FIRST: ReadonlySet<string> = new Set([
+  'map',
+  'filter',
+  'forEach',
+  'find',
+  'findIndex',
+  'some',
+  'every',
+  'flatMap',
+  'sort',
+]);
 
 /** How a name in an expression is found: its declaration, or null. */
 export type NameLookup = (name: string) => Declaration | null;
 
 /** Names as `scope` sees them: its own declarations, then the scopes around it. */
-function lookupIn(scope: Scope | null): NameLookup {
+export function lookupIn(scope: Scope | null): NameLookup {
   return (name) => {
     for (let at = scope; at; at = at.parent) {
       const decl = at.declarations.get(name);
@@ -282,8 +292,8 @@ export function dataOfDeclaration(decl: Declaration, graph: ModuleGraph, depth =
     const file = resolved.ok ? dataFileOf(graph, graph.entry, decl.importFrom.statementFrom, resolved.path) : undefined;
     if (!file) return null;
     // An SVG file isn't data: it has no keys or items to describe (docs/svg-import.md). Described
-    // as data, its document would read as a value of no known kind. Its own hover, completion and
-    // underline are the editors' step of the build; until then it is an import like any other.
+    // as data, its document would read as a value of no known kind. Its hover, completion and
+    // underline are svg-files.ts's.
     if (file.format === 'svg') return null;
     return {
       values: [file.value],

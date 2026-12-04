@@ -12,6 +12,7 @@ import {
   syntaxTreeOf,
 } from './module-exports';
 import { analyzeScopes } from './scope-analysis';
+import { describeSvgFile, isSvgImport, svgFileOfDeclaration } from './svg-files';
 import { inferBlockParamType, inferLoopVarType, inferType } from './type-inference';
 import { findDeclaration, inferDeclType, inferExprElementType } from './type-inference-ast';
 import { exportList, fileLabel, noExportError } from '../module-messages';
@@ -298,6 +299,12 @@ export function getHoverInfo(
   }
   if (!matched) matched = findDeclaration(getScopeInfo(), word.text, position);
   if (matched) {
+    // An SVG import (docs/svg-import.md "In the editor"): what the file holds.
+    if (isSvgImport(matched)) {
+      const reach = graph ? svgFileOfDeclaration(matched, graph) : null;
+      const header = `**${matched.name}** — *imported SVG file*`;
+      return { contents: reach ? `${header}\n\n${describeSvgFile(reach)}` : header, range: word.range };
+    }
     // A data import (docs/data-import.md "In the editor"): what the file holds.
     if (matched.kind === 'import' && matched.importFrom?.data) {
       const reach = graph ? dataOfDeclaration(matched, graph) : null;

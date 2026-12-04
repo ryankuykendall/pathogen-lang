@@ -1,6 +1,7 @@
 import { chainEndingAt, dataOfExpression, keysOfReach, missingKeyMessage, reachIsObjects } from './data-shapes';
 import { StringTextDocument } from './document';
 import { analyzeScopes } from './scope-analysis';
+import { svgSelectorDiagnostics } from './svg-files';
 import { findDeclaration } from './type-inference-ast';
 import { DiagnosticSeverity } from './types';
 import { evaluate } from '../evaluator';
@@ -320,7 +321,12 @@ function diagnose(document: TextDocument, options: DiagnosticsOptions, runEvalua
       source: 'pathogen-fonts',
     });
   }
-  if (options.modules?.data?.size) diagnostics.push(...dataKeyDiagnostics(tree, source, document, options.modules));
+  if (options.modules?.data?.size) {
+    diagnostics.push(...dataKeyDiagnostics(tree, source, document, options.modules));
+    if (source.includes('querySelector')) {
+      diagnostics.push(...svgSelectorDiagnostics(tree, source, document, options.modules));
+    }
+  }
   if (!runEvaluator) return diagnostics;
   //
   // Without a font registry from the host, any program that uses

@@ -21,7 +21,17 @@ import type { Matrix } from './matrix';
 import type { SvgElement, SvgTree } from './xml';
 import type { PathBlockCommand } from '../evaluator/types';
 
-const SHAPES = new Set(['path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon']);
+/** The elements that are shapes (docs/svg-import.md "Shapes"). */
+export const SHAPE_NAMES: ReadonlySet<string> = new Set([
+  'path',
+  'rect',
+  'circle',
+  'ellipse',
+  'line',
+  'polyline',
+  'polygon',
+]);
+const SHAPES = SHAPE_NAMES;
 
 /** Elements that draw what's inside them. `<svg>` is one only as the file's root. */
 const GROUPS = new Set(['g', 'a', 'switch']);

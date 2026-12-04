@@ -1513,9 +1513,15 @@ let dataNames: Map<string, string> | undefined;
  * else would send the reader the wrong way. A variable forgets its miss when
  * it's given anything else. All of this only chooses the words of an error
  * that would be raised anyway.
+ *
+ * What's remembered is how to make the message, not the message: its "Did
+ * you mean" compares the selector with every id in the file, and most misses
+ * are tested for and never misused. A loop of a thousand misses over a large
+ * file took 40 seconds when each made its message at once.
  */
-const missedQueries = new WeakMap<object, string>();
-const missedVariables = new WeakMap<Scope, Map<string, string>>();
+type MissedQuery = () => string;
+const missedQueries = new WeakMap<object, MissedQuery>();
+const missedVariables = new WeakMap<Scope, Map<string, MissedQuery>>();
 
 /** The scope that holds the variable `name`, as seen from `scope`. */
 function holderOf(name: string, scope: Scope): Scope | null {
@@ -1536,10 +1542,10 @@ function noteMissedQuery(scope: Scope, name: string, init: Expression, value: Va
 
 /** The message for a `null` that this expression gave, when it's a querySelector's miss. */
 function missedQueryOf(expr: Expression, scope: Scope): string | undefined {
-  if (expr.type === 'MethodCallExpression') return missedQueries.get(expr);
+  if (expr.type === 'MethodCallExpression') return missedQueries.get(expr)?.();
   if (expr.type !== 'Identifier') return undefined;
   const holder = holderOf(expr.name, scope);
-  return holder ? missedVariables.get(holder)?.get(expr.name) : undefined;
+  return holder ? missedVariables.get(holder)?.get(expr.name)?.() : undefined;
 }
 
 /** Who a value from a data file belongs to in this compile, when it is one (markData). */
@@ -3691,7 +3697,8 @@ function evaluateMethodCall(expr: MethodCallExpression, scope: Scope, workerExpr
     }
     // A querySelector that found nothing gives null. If the null is then used
     // as an element, the message can say which selector it came from.
-    if (result.missed !== undefined) missedQueries.set(expr, missedSelectorMessage(obj, result.missed));
+    const selector = result.missed;
+    if (selector !== undefined) missedQueries.set(expr, () => missedSelectorMessage(obj, selector));
     else missedQueries.delete(expr);
     return result.value;
   }

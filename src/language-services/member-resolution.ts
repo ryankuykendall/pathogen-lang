@@ -19,6 +19,7 @@ import {
   NAMESPACE_MEMBERS,
   TYPE_MEMBERS,
   TYPE_METHOD_RETURNS,
+  TYPE_PROPERTY_TYPES,
 } from './completion-data.generated';
 import { queryResultType } from './query-noun-types';
 import { escapeRegex, getMethodReturnType, inferBlockParamType, inferLoopVarType, inferType } from './type-inference';
@@ -329,6 +330,11 @@ function getDeepMembers(
       return TYPE_MEMBERS.PathContext ? { typeName: 'PathContext', members: TYPE_MEMBERS.PathContext } : null;
     }
   }
+
+  // A property whose type has members of its own: `plate.viewBox.` (a box), `grid.origin.` (a point).
+  const ownerType = resolver(obj);
+  const propType = ownerType ? TYPE_PROPERTY_TYPES[ownerType]?.[prop] : undefined;
+  if (propType && TYPE_MEMBERS[propType]) return { typeName: propType, members: TYPE_MEMBERS[propType] };
 
   return null;
 }

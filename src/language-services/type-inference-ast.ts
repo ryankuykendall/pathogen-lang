@@ -24,6 +24,7 @@ import { queryResultType } from './query-noun-types';
 import { getMethodReturnType } from './type-inference';
 import { inferUnit } from '../evaluator/units';
 import { CALLBACK_METHODS } from '../callback-methods';
+import { isSvgPath } from '../data/data-extensions';
 import { ANGLE_PRESERVING_ARGS } from '../stdlib/angle-preserving';
 
 import type { Declaration, Scope, ScopeInfo } from './scope-analysis';
@@ -55,6 +56,9 @@ const ARITHMETIC_OPS = new Set(['+', '-', '*', '/', '%']);
  * `seen` breaks reference cycles (let x = x; mutually-defined loops).
  */
 export function inferDeclType(decl: Declaration, seen?: Set<Declaration>): string | null {
+  // `import plate from "./art/plate.svg";`: the file, by its extension (docs/svg-import.md).
+  // Its members, what its queries give and what a loop over them holds follow from the type.
+  if (decl.kind === 'import' && decl.importFrom?.data && isSvgPath(decl.importFrom.path)) return 'SvgDocument';
   const ctx = decl.typeContext;
   if (!ctx) return null;
   const visited = seen ?? new Set<Declaration>();
@@ -348,6 +352,13 @@ export function inferExprElementType(expr: Expression, scope: Scope, seen?: Set<
       if (expr.method === 'queryAll' && expr.args[0]?.type === 'StringLiteral') {
         return queryResultType(expr.args[0].value);
       }
+      // A list filtered, sliced, sorted or reversed holds the same items: the elements a
+      // query found stay elements (`plate.querySelectorAll("circle").filter {|c| … }`). The
+      // receiver is typed with a `seen` of its own: asked for its type and then for its items'
+      // type, a name is visited twice, which isn't a cycle.
+      if (SAME_ITEMS.has(expr.method) && inferExprType(expr.object, scope, new Set(visited)) === 'array') {
+        return inferExprElementType(expr.object, scope, visited);
+      }
       const objType = inferExprType(expr.object, scope, visited);
       return objType ? (TYPE_ELEMENT_TYPES[objType]?.[expr.method] ?? null) : null;
     }
@@ -356,6 +367,9 @@ export function inferExprElementType(expr: Expression, scope: Scope, seen?: Set<
       return null;
   }
 }
+
+/** Array methods whose result holds the items of the array they're called on. */
+const SAME_ITEMS: ReadonlySet<string> = new Set(['filter', 'slice', 'sort', 'reverse']);
 
 /**
  * Namespace receiver check: an identifier naming a generated namespace

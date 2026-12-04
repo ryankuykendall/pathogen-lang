@@ -60,6 +60,7 @@ import type { ImportFormat } from '../data/data-extensions';
 import type { FullHints, Hints, HintsReading } from '../data/import-hints';
 import type { DataValue } from '../data/json-reader';
 import type { ImportForm } from '../module-messages';
+import type { SvgFileSummary } from '../svg-file/summary';
 import type { SvgDocumentValue } from '../svg-file/value';
 
 export type { ImportForm };
@@ -303,6 +304,13 @@ export interface DataFile {
    * file's is its document, which has nothing a program can change.
    */
   value: DataValue | SvgDocumentValue;
+  /**
+   * An SVG file's summary for the editors (src/svg-file/summary.ts), when a
+   * host hands one in: a page whose worker read the file has the summary and
+   * not the document. Absent where the document is here: the editors work it
+   * out from that (`svgSummaryOf`).
+   */
+  svg?: SvgFileSummary;
   /** The imports by which the compile first reached it, nearest first, ending in the compiled file. */
   importedFrom: ImportSite[];
   /** The name the first import gave it, which messages about changing it use. */

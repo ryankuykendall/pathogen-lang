@@ -30,9 +30,10 @@ import {
   syntaxTreeOf,
 } from './module-exports';
 import { analyzeScopes } from './scope-analysis';
+import { svgSelectorCompletions } from './svg-files';
 import { inferRhsType } from './type-inference';
 import { findDeclaration, inferDeclType, inferExprElementType } from './type-inference-ast';
-import { dataFormatOf } from '../data/data-files';
+import { importFormatOf, isSvgPath } from '../data/data-extensions';
 import { FILTER_CONSTRUCTORS } from '../evaluator/constructor-registry';
 import { formatBytes } from '../format-bytes';
 import { fileLabel } from '../module-messages';
@@ -97,6 +98,12 @@ export function getCompletions(
     const context = fontPathCompletionContextAt(syntaxTreeOf(getScopeInfo(), source), source, offset);
     const items = context ? fontPathCompletions(context, options, document, position) : null;
     if (items) return items;
+  }
+
+  // Inside `querySelector("…")` on an SVG file or its elements: the file's ids and classes.
+  if (textBefore.includes('querySelector')) {
+    const names = svgSelectorCompletions(textBefore, position, document, options.modules, getScopeInfo);
+    if (names) return names;
   }
 
   // `gears.` where gears is `* as gears`: the exports of its file.
@@ -416,8 +423,8 @@ function importCompletions(
   if (!options.projectFiles) return [];
   const range = { start: document.positionAt(context.from), end: position };
   const fromRoot = context.typed.startsWith('/');
-  // A name alone reads a data file; braces and `* as`, a module (docs/data-import.md).
-  const fits = (path: string): boolean => (context.data ? dataFormatOf(path) !== null : path.endsWith('.pathogen'));
+  // A name alone reads a data file or an SVG file; braces and `* as`, a module (docs/data-import.md, docs/svg-import.md).
+  const fits = (path: string): boolean => (context.data ? importFormatOf(path) !== null : path.endsWith('.pathogen'));
   const items = options.projectFiles
     .filter((path) => path !== graph.entry && fits(path))
     .map((path): CompletionItem => {
@@ -425,7 +432,7 @@ function importCompletions(
       return {
         label,
         kind: 'file',
-        detail: context.data ? 'data file' : 'module',
+        detail: !context.data ? 'module' : isSvgPath(path) ? 'SVG file' : 'data file',
         sortText: sortKey(50, label),
         range,
       };

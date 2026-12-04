@@ -406,6 +406,15 @@ export function dataNoKeyWarning(file: string, key: string, meant: string | null
 }
 
 /**
+ * A selector that names an id or a class an SVG file doesn't have
+ * (docs/svg-import.md "In the editor"): an editor's warning, since
+ * `querySelector` gives null for it rather than an error.
+ */
+export function svgNoNameWarning(file: string, kind: 'id' | 'class', name: string, meant: string | null): string {
+  return `${file} has no element with the ${kind} ${name}.${meant === null ? '' : ` Did you mean ${meant}?`}`;
+}
+
+/**
  * A CSV row's column no row has (docs/data-import.md "In the editor"): with
  * the nearest column, or for a header of one column, the delimiter advice
  * (csvDelimiterAdvice) in its place.

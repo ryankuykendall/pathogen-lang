@@ -11,7 +11,7 @@ import { lstat, mkdir, open, readdir, readFile, readlink, realpath, rename, unli
 import { homedir } from 'node:os';
 import { basename, delimiter, dirname, isAbsolute, join, parse, posix, relative, resolve, sep, win32 } from 'node:path';
 
-import { dataFormatOf } from '../data/data-files';
+import { importFormatOf } from '../data/data-extensions';
 import { fontTablesProblem } from '../host/font-tables';
 import { sfntLooksComplete } from '../host/google-fonts';
 import {
@@ -952,16 +952,17 @@ export function editorModulePaths(modules: EditorModules): string[] {
 }
 
 /**
- * The project's data files by project path, for completing a data import's
- * path (docs/data-import.md): every file with a data extension, skipping
+ * The project's files that a name alone imports, by project path, for
+ * completing such an import's path (docs/data-import.md, docs/svg-import.md):
+ * every file with a data extension and every `.svg` file, skipping
  * `pathogen.json` (a project file, in any folder), folders named
  * `node_modules` or starting with a dot, and links. The walk stops after
- * `maxFiles` data files.
+ * `maxFiles` such files.
  */
 export async function listProjectDataFiles(root: string, limits: { maxFiles?: number } = {}): Promise<string[]> {
   return listProjectFilesNamed(
     root,
-    (name) => name !== PROJECT_FILE_NAME && dataFormatOf(name) !== null,
+    (name) => name !== PROJECT_FILE_NAME && importFormatOf(name) !== null,
     limits.maxFiles ?? 2000,
   );
 }
