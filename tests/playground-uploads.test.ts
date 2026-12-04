@@ -105,7 +105,7 @@ describe('sortUpload: where each file goes', () => {
     ]);
     // The docs' reasons (docs/workspace-files.md "Uploading files").
     const holds =
-      'a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .csv and .tsv) and font files (.ttf, .otf, .woff and .woff2).';
+      'a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .csv and .tsv), SVG files (.svg) and font files (.ttf, .otf, .woff and .woff2).';
     expect(sorted.leftOut).toEqual([
       { name: 'sizes.xlsx', reason: holds },
       { name: 'notes', reason: holds },
@@ -171,7 +171,7 @@ describe('sortUpload: where each file goes', () => {
     expect(sorted.leftOut.map((l) => [l.name, l.reason])).toEqual([
       [
         'empty',
-        'a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .csv and .tsv) and font files (.ttf, .otf, .woff and .woff2).',
+        'a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .csv and .tsv), SVG files (.svg) and font files (.ttf, .otf, .woff and .woff2).',
       ],
       ['main.pathogen/x.pathogen', "main.pathogen is a file, so it can't hold a folder."],
     ]);

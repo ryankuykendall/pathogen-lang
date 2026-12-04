@@ -19,6 +19,7 @@ import {
   contentHashOf,
   entryForText,
   fileKind,
+  isCarriedAsData,
   isJustMain,
   LIMITS,
   MAIN_FILE,
@@ -76,7 +77,8 @@ export const SAVE_BODY_BYTES = LIMITS.saveBodyBytes;
 
 /**
  * The hashes a load sends the text of: every .pathogen file's (at most 20 MB,
- * the limits), and data files' in path order while they fit DATA_INLINE_BYTES.
+ * the limits), and data files' and SVG files' in path order while they fit
+ * DATA_INLINE_BYTES (one budget for both: `isCarriedAsData`).
  */
 function inlinedHashes(manifest: StoredFiles['manifest']): Set<string> {
   const hashes = new Set<string>();
@@ -84,7 +86,7 @@ function inlinedHashes(manifest: StoredFiles['manifest']): Set<string> {
   for (const [path, entry] of Object.entries(manifest.files)) {
     const kind = fileKind(path);
     if (kind === 'pathogen') hashes.add(entry.sha256);
-    else if (kind === 'data' && (hashes.has(entry.sha256) || dataBytes + entry.size <= DATA_INLINE_BYTES)) {
+    else if (isCarriedAsData(kind) && (hashes.has(entry.sha256) || dataBytes + entry.size <= DATA_INLINE_BYTES)) {
       if (!hashes.has(entry.sha256)) dataBytes += entry.size;
       hashes.add(entry.sha256);
     }
@@ -118,8 +120,11 @@ export async function filesWithText(
     const text = texts.get(entry.sha256);
     const kind = fileKind(path);
     // A font file is never text: always by its hash (font files, decision 8).
+    // A data file or an SVG file past the budget, or one whose text the caller
+    // doesn't hold, is deferred too. Never `text: ''` for a file that has text:
+    // a client would take the empty text for the file and save it.
     withText[path] =
-      kind === 'font' || (kind === 'data' && (!sent.has(entry.sha256) || text === undefined))
+      kind === 'font' || (isCarriedAsData(kind) && (!sent.has(entry.sha256) || text === undefined))
         ? { ...entry, deferred: true }
         : { ...entry, text: text ?? '' };
   }
@@ -179,7 +184,7 @@ export async function filesToShow(
     // A font file is never read here: deferred by its hash, or for visitors withheld.
     if (kind === 'font') shown[path] = visitors ? { size: entry.size, withheld: true } : { ...entry, deferred: true };
     else if (missing.has(entry.sha256)) shown[path] = { ...entry, unreadable: true };
-    else if (kind === 'data' && !sent.has(entry.sha256)) shown[path] = { ...entry, deferred: true };
+    else if (isCarriedAsData(kind) && !sent.has(entry.sha256)) shown[path] = { ...entry, deferred: true };
     else shown[path] = { ...entry, text: texts.get(entry.sha256) ?? '' };
   }
   const main = shown[MAIN_FILE];

@@ -116,6 +116,25 @@ describe('createWorkspace', () => {
     });
   });
 
+  it('SVG files wait as data files do: several large ones (Open as new workspace, a project) never pass the cap', async () => {
+    const { calls, log } = fakeCalls();
+    const art = (mark: string): string => `<svg xmlns="http://www.w3.org/2000/svg"><!--${mark.repeat(1800)}--></svg>`;
+    const files = {
+      'main.pathogen': 'import plate from "./art/a.svg";\nplate.toPathBlock().drawTo(0, 0);\n',
+      'art/a.svg': art('a'),
+      'art/b.svg': art('b'),
+      'data/sizes.json': '[1]',
+    };
+    await create.createWorkspace(workspace(files), calls);
+    // Two of 1.8 KB pass 4 KB: one follows, stored on its own, and the save names every file by its hash.
+    expect(log.map((l) => l.call)).toEqual(['create', 'storeFile', 'update']);
+    expect(utf8(JSON.stringify(log[0].body))).toBeLessThanOrEqual(CAP);
+    expect(Object.keys(log[0].body!.files as object)).toEqual(['main.pathogen', 'art/b.svg', 'data/sizes.json']);
+    expect(log[1]).toEqual({ call: 'storeFile', id: 'w1', text: files['art/a.svg'] });
+    expect((log[2].body!.files as Record<string, unknown>)['art/a.svg']).toEqual({ sha256: sha(files['art/a.svg']) });
+    expect(Object.keys(log[2].body!.files as object).sort()).toEqual(Object.keys(files).sort());
+  });
+
   it('a .pathogen file never waits, however large', () => {
     const after = create.filesForAfter(
       workspace({ 'main.pathogen': 'M 0 0;'.repeat(800), 'data/small.json': '[1]' }),

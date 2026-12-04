@@ -947,8 +947,8 @@ export const apiHandlers: Record<string, (request: Request, env: Env, ...args: s
   // to name by its hash (phase 3a step 5). A save sends every new text in one
   // JSON body, and a workspace can hold 50 MB: an upload of large data files
   // sends them here one at a time instead, so no request holds more than one
-  // file (5 MB, the most a data file can be), read under that cap. Owner
-  // only. Answers the file's `{ sha256, size }`. Nothing names it until a
+  // file (5 MB, the most a data file or an SVG file can be), read under that
+  // cap. Owner only. Answers the file's `{ sha256, size }`. Nothing names it until a
   // save does; a file no save names stays stored, as an old version of a
   // saved file does (note 48 §1 planned a sweep, not written yet; note 80).
   async putWorkspaceFile(request: Request, env: Env, id: string): Promise<Response> {
@@ -958,7 +958,10 @@ export const apiHandlers: Record<string, (request: Request, env: Env, ...args: s
       const workspace = await readWorkspaceRecord(env, id);
       if (!workspace) return errorResponse('Workspace not found', 404);
       if (workspace.userId !== userId) return errorResponse('Access denied', 403);
-      const limit = LIMITS.fileBytes.data;
+      // The path isn't known here (a save names the text later, and checks its
+      // size against its own kind's limit): the cap is the largest a text sent
+      // this way can be, a data file's or an SVG file's.
+      const limit = Math.max(LIMITS.fileBytes.data, LIMITS.fileBytes.svg);
       const read = await readCapped(request, limit, (r) => r.arrayBuffer());
       if (read === TOO_LARGE) return errorResponse(`A file can be at most ${limit / (1024 * 1024)} MB.`, 413);
       const bytes = new Uint8Array(read);

@@ -28,7 +28,7 @@
 import { lookupSessionUserId, readSessionTokenFromRequest } from '../auth/session.js';
 import type { Env, Workspace } from './types.js';
 import { errorResponse, generateNanoId, jsonResponse, slugify } from './utils.js';
-import { isJustMain, MAIN_FILE } from './workspace-files.js';
+import { fileKind, isJustMain, MAIN_FILE } from './workspace-files.js';
 import type { StoredFiles, WorkspaceManifest } from './workspace-files.js';
 import { fileKey, readTexts, TEXT_TYPE } from './file-store.js';
 import { copyStoredFiles, filesFromBody, filesToShow, filesWithText, setFiles, storedFilesOf } from './workspace-store.js';
@@ -164,7 +164,8 @@ function programOf(manifest: WorkspaceManifest, named: string | undefined): stri
 /**
  * Why a create's `program` can't be kept, or null when it can. Checked against
  * the files as sent, before anything is written. The files themselves are
- * checked like a save's, so a path among them is a .pathogen file's.
+ * checked like a save's; a snapshot also holds data files and SVG files, which
+ * draw nothing, so the program must be a .pathogen file, as an entry point is.
  */
 function programProblem(program: unknown, files: unknown): string | null {
   if (typeof program !== 'string') {
@@ -173,6 +174,9 @@ function programProblem(program: unknown, files: unknown): string | null {
   if (!isPlainObject(files) || !Object.hasOwn(files, program)) {
     return `"program" names "${program}", which isn't one of the snapshot's files.`;
   }
+  // A name of no kind a workspace holds is left to the files' own check, which says what's wrong with it.
+  const kind = fileKind(program);
+  if (kind !== null && kind !== 'pathogen') return `"program" names "${program}", which isn't a .pathogen file.`;
   return null;
 }
 

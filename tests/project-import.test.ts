@@ -35,7 +35,7 @@ const GEARS_FILES = ['main.pathogen', 'demos/train.pathogen', 'try-sizes.pathoge
 
 /** Why a file of another kind is left out: the docs' words (docs/workspace-files.md "Uploading files"). */
 const HOLDS =
-  'a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .csv and .tsv) and font files (.ttf, .otf, .woff and .woff2).';
+  'a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .csv and .tsv), SVG files (.svg) and font files (.ttf, .otf, .woff and .woff2).';
 
 const encode = (text: string): Uint8Array => new TextEncoder().encode(text);
 const file = (path: string, text: string, size?: number): PickedFile => ({

@@ -55,6 +55,32 @@ export type SvgReadResult =
   /** `line` and `column` are absent when the mistake is the whole file's (`isn't an SVG file`). */
   | { ok: false; message: string; line?: number; column?: number };
 
+/**
+ * Why a workspace leaves an SVG file out as it comes in (an upload, a project
+ * or a `.zip`), or null when it reads (docs/workspace-files.md "SVG files"):
+ * what an import of the file would say, without the file's name, so the
+ * sentence starts with it: `notes.svg` + ` ` + `isn't an SVG file: its first
+ * element is <html>, not <svg>.`, or `plate.svg` + ` ` + `line 4, col 3: </g>
+ * closes a <path> that's still open.`
+ *
+ * It is the import's own reading, so a file that comes in is one an import
+ * reads. A mistake inside a shape (path data, a length) isn't one: the file
+ * comes in, and the import says so when that shape is read.
+ */
+export function svgFileProblem(text: string): string | null {
+  let read: SvgReadResult;
+  try {
+    read = readSvgFile(text, '/file.svg');
+  } catch {
+    // The reader gives its own error for every file it's been tried on (tests run damaged
+    // copies of real files through it). Whatever else it might throw, an upload hears a reason.
+    return "can't be read as an SVG file.";
+  }
+  if (read.ok) return null;
+  if (read.line === undefined) return read.message;
+  return `line ${read.line}${read.column === undefined ? '' : `, col ${read.column}`}: ${read.message}`;
+}
+
 /** Read an SVG file's text. `path` is its project path, which its messages and its values carry. */
 export function readSvgFile(text: string, path: string): SvgReadResult {
   try {

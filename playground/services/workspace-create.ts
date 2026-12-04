@@ -1,7 +1,7 @@
 // A new workspace from files that may pass what a create can send (phase 3a,
 // step 8; LIMITS.saveBodyBytes, 24 MB): a project's import, or Open as new
-// workspace, can bring 50 MB of data files. Past the cap, the workspace is
-// created with what fits, the largest data files left out; each of those is
+// workspace, can bring 50 MB of data files and SVG files. Past the cap, the workspace is
+// created with what fits, the largest of those files left out; each of them is
 // stored on its own (PUT /workspace/:id/file, 5 MB at most), and one save
 // names every file by its hash. This is the route the server's own refusal
 // gives ("Create it with less, then send larger files one at a time…").
@@ -51,6 +51,8 @@ export interface CreateCalls {
 interface LimitsLib {
   WORKSPACE_LIMITS?: { saveBodyBytes?: number };
   workspaceFileKind?: (path: string) => string | null;
+  /** The engine's rule for which kinds travel as a data file does: data files and SVG files. */
+  workspaceFileIsCarriedAsData?: (kind: string | null) => boolean;
 }
 
 /** Room under the cap for what a request adds that the body doesn't hold. */
@@ -92,12 +94,14 @@ export async function createWorkspace(
   const lib = (typeof window === 'undefined' ? undefined : window.PathogenLang) as LimitsLib | undefined;
   const limit = lib?.WORKSPACE_LIMITS?.saveBodyBytes;
   const kindOf = lib?.workspaceFileKind;
+  // Data files and SVG files can each be 5 MB: either can be left for after.
+  const carried = lib?.workspaceFileIsCarriedAsData ?? ((kind: string | null): boolean => kind === 'data');
   const { fonts = {}, ...body } = workspace;
   // A library too old to say: sent as it is, and the server's limit answers.
   const after =
     limit === undefined || typeof kindOf !== 'function'
       ? []
-      : filesForAfter(body, limit - SLACK, (path) => kindOf(path) === 'data');
+      : filesForAfter(body, limit - SLACK, (path) => carried(kindOf(path)));
   const fontPaths = Object.keys(fonts);
   if (after.length === 0 && fontPaths.length === 0) return (await calls.create({ ...body })) as CreatedWorkspace;
 

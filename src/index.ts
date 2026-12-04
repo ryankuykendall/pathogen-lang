@@ -154,6 +154,7 @@ export {
   entryForText as workspaceFileEntry,
   FONT_EXTENSIONS as WORKSPACE_FONT_EXTENSIONS,
   fileKind as workspaceFileKind,
+  isCarriedAsData as workspaceFileIsCarriedAsData,
   isJustMain as isJustMainWorkspace,
   KINDS_HELD as WORKSPACE_KINDS_HELD,
   LIMITS as WORKSPACE_LIMITS,
@@ -163,6 +164,8 @@ export {
   projectFileText as workspaceProjectFileText,
 } from './workspace/files';
 export type { FileEntry as WorkspaceFileEntry, WorkspaceManifest } from './workspace/files';
+// An SVG file coming into a workspace (docs/workspace-files.md "SVG files"): why it's left out, in the import's words.
+export { svgFileProblem } from './svg-file/value';
 // Sizes as every message says them (rounded up to a tenth): the playground's refused saves too.
 // A CSV or TSV file's advice when it isn't UTF-8: the playground's uploads give the import's words.
 export { megabytes, notUtf8Advice, WORKSPACE_FONT_FILE_HINT } from './module-messages';

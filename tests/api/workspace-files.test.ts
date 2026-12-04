@@ -7,10 +7,12 @@ import { describe, expect, it } from 'vitest';
 
 import { hashContent } from '../../website/api/utils';
 import {
+  ALLOWED_KINDS,
   checkManifest,
   contentHashOf,
   entryForText,
   fileKind,
+  isCarriedAsData,
   isJustMain,
   LIMITS,
   nameProblem,
@@ -21,7 +23,7 @@ import {
   storedFilesForText,
 } from '../../website/api/workspace-files';
 
-import type { WorkspaceManifest } from '../../website/api/workspace-files';
+import type { FileKind, WorkspaceManifest } from '../../website/api/workspace-files';
 
 const SHA_A = 'a'.repeat(64);
 const SHA_B = 'b'.repeat(64);
@@ -86,7 +88,7 @@ describe('paths', () => {
       expect(pathProblem(path, 'file'), path).toBeNull();
     }
     const holds =
-      'a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .csv and .tsv) and font files (.ttf, .otf, .woff and .woff2).';
+      'a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .csv and .tsv), SVG files (.svg) and font files (.ttf, .otf, .woff and .woff2).';
     expect(pathProblem('data/sizes.xlsx', 'file')).toBe(`"data/sizes.xlsx": ${holds}`);
     expect(pathProblem('notes.txt', 'file')).toBe(`"notes.txt": ${holds}`);
     expect(pathProblem('README', 'file')).toBe(`"README": ${holds}`);
@@ -135,7 +137,28 @@ describe('paths', () => {
       fileKind('f/a.woff2'),
       fileKind('a.exe'),
       fileKind('pathogen'),
-    ]).toEqual(['pathogen', 'data', 'data', 'data', 'data', 'data', 'data', null, null, 'font', null, null]);
+    ]).toEqual(['pathogen', 'data', 'data', 'data', 'data', 'data', 'data', null, 'svg', 'font', null, null]);
+  });
+
+  it('an SVG file is a kind of its own: held, carried as a data file is, never a data file (SVG import, note 118)', () => {
+    expect([fileKind('art/plate.svg'), fileKind('art/PLATE.SVG'), fileKind('svg'), fileKind('a.svgz')]).toEqual([
+      'svg',
+      'svg',
+      null,
+      null,
+    ]);
+    expect(pathProblem('art/plate.svg', 'file')).toBeNull();
+    expect(ALLOWED_KINDS).toEqual(['pathogen', 'data', 'svg', 'font']);
+    expect(['pathogen', 'data', 'svg', 'font', null].map((kind) => isCarriedAsData(kind as FileKind | null))).toEqual([
+      false,
+      true,
+      true,
+      false,
+      false,
+    ]);
+    // Every kind a workspace holds has a size limit: one without would read as "no limit".
+    for (const kind of ALLOWED_KINDS) expect(LIMITS.fileBytes[kind], kind).toBeGreaterThan(0);
+    expect(Object.keys(LIMITS.fileBytes).sort()).toEqual([...ALLOWED_KINDS].sort());
   });
 });
 
@@ -230,6 +253,16 @@ describe('checkManifest', () => {
     expect(message({ files: { 'data/trips.json': file(SHA_A, LIMITS.fileBytes.data) } })).toBeNull();
     expect(message({ files: { 'data/trips.json': file(SHA_A, LIMITS.fileBytes.data + 1) } })).toBe(
       '"data/trips.json" is larger than 5 MB, the most a file of its kind can be.',
+    );
+  });
+
+  it('an SVG file is at most 5 MB, and is never an entry point', () => {
+    expect(message({ files: { 'art/map.svg': file(SHA_A, LIMITS.fileBytes.svg) } })).toBeNull();
+    expect(message({ files: { 'art/map.svg': file(SHA_A, LIMITS.fileBytes.svg + 1) } })).toBe(
+      '"art/map.svg" is larger than 5 MB, the most a file of its kind can be.',
+    );
+    expect(message({ files: { 'art/map.svg': file() }, entryPoints: ['art/map.svg'] })).toBe(
+      '"entryPoints" lists "art/map.svg", which isn\'t a .pathogen file.',
     );
   });
 

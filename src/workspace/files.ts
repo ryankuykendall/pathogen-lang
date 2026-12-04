@@ -6,14 +6,21 @@
 // share one copy and can't drift apart (note 51, piece 1). Its imports
 // import nothing in turn, so the Worker's bundle stays small.
 
-import { DATA_EXTENSIONS } from '../data/data-extensions';
+import { DATA_EXTENSIONS, SVG_EXTENSION } from '../data/data-extensions';
 import { megabytes } from '../module-messages';
 
 export const MAIN_FILE = 'main.pathogen';
 /** Reserved in every folder: in the CLI, a pathogen.json makes its folder a project of its own. */
 export const PROJECT_FILE = 'pathogen.json';
 
-export type FileKind = 'pathogen' | 'data' | 'font';
+/**
+ * What a workspace's file is, by its extension. An SVG file (docs/workspace-files.md
+ * "SVG files") is a kind of its own, not a data file: it's read-only, has its
+ * own view and icon, isn't offered by "New data file…", and its messages say
+ * "an SVG file" (note 118, decision 2). It is stored and carried as a data
+ * file is: see `isCarriedAsData`.
+ */
+export type FileKind = 'pathogen' | 'data' | 'svg' | 'font';
 
 /**
  * Data files are the ones a program can import (src/data/data-extensions.ts:
@@ -26,18 +33,30 @@ export const FONT_EXTENSIONS: readonly string[] = ['.ttf', '.otf', '.woff', '.wo
 const KIND_BY_EXTENSION: Record<string, FileKind> = {
   '.pathogen': 'pathogen',
   ...Object.fromEntries(DATA_EXTENSIONS.map((extension) => [extension, 'data'])),
+  [SVG_EXTENSION]: 'svg',
   ...Object.fromEntries(FONT_EXTENSIONS.map((extension) => [extension, 'font'])),
 };
 
 /**
- * The kinds a workspace may hold (docs/workspace-files.md "Data files", "Font
- * files"). The playground adds a font only from font files' step 5: until
- * then its own rule (canHold, playground/services/uploads.ts) refuses one.
+ * The kinds a workspace may hold (docs/workspace-files.md "Data files", "SVG
+ * files", "Font files"). The playground adds an SVG file only from SVG
+ * import's step 6: until then its own rule (canHold,
+ * playground/services/uploads.ts) refuses one, as it did fonts.
  */
-export const ALLOWED_KINDS: readonly FileKind[] = ['pathogen', 'data', 'font'];
+export const ALLOWED_KINDS: readonly FileKind[] = ['pathogen', 'data', 'svg', 'font'];
+
+/**
+ * Whether a file of this kind travels as a data file does: text that can be
+ * large, so a load sends it only while the data budget lasts and defers the
+ * rest by hash, and a create sends it ahead of its body. A `.pathogen` file's
+ * text is always sent; a font is never text.
+ */
+export function isCarriedAsData(kind: FileKind | null): boolean {
+  return kind === 'data' || kind === 'svg';
+}
 
 /** Why a file of another kind can't be in a workspace (an upload says the same: playground/services/uploads.ts). */
-export const KINDS_HELD = `a workspace holds .pathogen files, data files (${DATA_EXTENSIONS.slice(0, -1).join(', ')} and ${DATA_EXTENSIONS[DATA_EXTENSIONS.length - 1]}) and font files (.ttf, .otf, .woff and .woff2).`;
+export const KINDS_HELD = `a workspace holds .pathogen files, data files (${DATA_EXTENSIONS.slice(0, -1).join(', ')} and ${DATA_EXTENSIONS[DATA_EXTENSIONS.length - 1]}), SVG files (${SVG_EXTENSION}) and font files (.ttf, .otf, .woff and .woff2).`;
 
 export const LIMITS = {
   /**
@@ -52,7 +71,14 @@ export const LIMITS = {
   nameLength: 100,
   pathLength: 255,
   workspaceBytes: 50 * 1024 * 1024,
-  fileBytes: { pathogen: 1024 * 1024, data: 5 * 1024 * 1024, font: 20 * 1024 * 1024 } as Record<FileKind, number>,
+  // `satisfies`, not `as`: a kind with no limit here must not compile, since a
+  // missing one reads as "no limit" (`size > undefined` is never true).
+  fileBytes: {
+    pathogen: 1024 * 1024,
+    data: 5 * 1024 * 1024,
+    svg: 5 * 1024 * 1024,
+    font: 20 * 1024 * 1024,
+  } satisfies Record<FileKind, number> as Record<FileKind, number>,
   /**
    * The most a create's or a save's JSON body can be (phase 3a, note 80): 20
    * .pathogen files of 1 MB with room for JSON's escapes. A client sends

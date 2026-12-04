@@ -640,6 +640,56 @@ describe.skipIf(!sqlite)('snapshots API', () => {
       expect(stranger.status).toBe(404);
     });
 
+    it('an SVG file it names is shown with its text, a large one by its hash, and a workspace started from it has both (SVG import, step 5)', async () => {
+      const PLATE = '<svg xmlns="http://www.w3.org/2000/svg"><rect id="outline" width="10" height="10"/></svg>\n';
+      // 2.5 MB: past what a view sends as text.
+      const BIG = `<svg xmlns="http://www.w3.org/2000/svg">${'<path d="M0 0L1 1"/>'.repeat(125_000)}</svg>\n`;
+      const USES = 'import plate from "./art/plate.svg";\nplate.toPathBlock().drawTo(0, 0);\n';
+      const saved = await call(ctx, 'PUT', `/workspace/${ws}`, {
+        cookie: alice,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          files: { 'main.pathogen': { text: USES }, 'art/plate.svg': { text: PLATE }, 'art/big.svg': { text: BIG } },
+        }),
+      });
+      expect(saved.status).toBe(200);
+      const [plate, big] = [await entryForText(PLATE), await entryForText(BIG)];
+      const res = await postSnapshot(
+        ctx,
+        alice,
+        ws,
+        filesForm({
+          files: {
+            'main.pathogen': { text: USES },
+            'art/plate.svg': { sha256: plate.sha256 },
+            'art/big.svg': { sha256: big.sha256 },
+          },
+        }),
+      );
+      expect(res.status).toBe(201);
+      const { snapshot } = (await res.json()) as SnapshotBody;
+
+      type Shown = Record<string, { text?: string; deferred?: true; sha256: string; size: number }>;
+      const shown = (await (await call(ctx, 'GET', `/snapshot/${snapshot.id}/files`, { cookie: alice })).json()) as {
+        files: Shown;
+      };
+      expect(shown.files['art/plate.svg']).toEqual({ ...plate, text: PLATE });
+      expect(shown.files['art/big.svg']).toEqual({ ...big, deferred: true });
+      const read = await call(ctx, 'GET', `/snapshot/${snapshot.id}/file/${big.sha256}`, { cookie: alice });
+      expect([read.status, (await read.text()) === BIG]).toEqual([200, true]);
+      expect(read.headers.get('Content-Type')).toMatch(/^text\/plain/);
+
+      const started = await call(ctx, 'POST', `/snapshot/${snapshot.id}/workspace`, {
+        cookie: alice,
+        headers: { 'X-Pathogen-Snapshot': '1' },
+      });
+      const created = (await started.json()) as { id: string; files: Shown };
+      expect(created.files['art/plate.svg']).toEqual({ ...plate, text: PLATE });
+      expect(created.files['art/big.svg']).toEqual({ ...big, deferred: true });
+      expect(ctx.r2.text(`files/${created.id}/${plate.sha256}`)).toBe(PLATE);
+      expect(ctx.r2.text(`files/${created.id}/${big.sha256}`) === BIG).toBe(true);
+    });
+
     it('takes `files` as a save sends them, naming stored files by hash, and reads back through /files', async () => {
       // The workspace already stores gears.pathogen; main.pathogen is unsaved text.
       const saved = await call(ctx, 'PUT', `/workspace/${ws}`, {
@@ -883,6 +933,19 @@ describe.skipIf(!sqlite)('snapshots API', () => {
           400,
           '"program" must be the path of the program that drew the image, such as "main.pathogen".',
         ]);
+        // A data file or an SVG file draws nothing: the program is a .pathogen file, as an entry point is.
+        for (const [path, text] of [
+          ['art/plate.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>'],
+          ['data/dots.json', '[1]'],
+        ]) {
+          const notProgram = await postSnapshot(
+            ctx,
+            alice,
+            ws,
+            filesForm({ files: { 'main.pathogen': { text: MAIN }, [path]: { text } }, program: path }),
+          );
+          expect(await errorOf(notProgram)).toEqual([400, `"program" names "${path}", which isn't a .pathogen file.`]);
+        }
         const nullProgram = await postSnapshot(
           ctx,
           alice,

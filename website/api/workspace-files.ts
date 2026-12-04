@@ -19,6 +19,7 @@ export {
   entryForBytes,
   entryForText,
   fileKind,
+  isCarriedAsData,
   isJustMain,
   LIMITS,
   MAIN_FILE,

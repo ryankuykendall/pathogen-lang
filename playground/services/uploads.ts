@@ -152,7 +152,8 @@ export function kindLeftOut(picked: string, name: string, folder: string): LeftO
   // A font collection gets the CLI's own message (docs: `Menlo.ttc is a font collection (.ttc), …`).
   if (/\.ttc$/i.test(name)) return { name: picked, reason: lib().FONT_COLLECTION_PROBLEM, sentence: true };
   // The docs' words, with the engine's list of data extensions: "a workspace holds .pathogen files, data
-  // files (.json, .geojson, .topojson, .fold, .csv and .tsv) and font files (.ttf, .otf, .woff and .woff2)."
+  // files (.json, .geojson, .topojson, .fold, .csv and .tsv), SVG files (.svg) and font files (.ttf, .otf, .woff
+  // and .woff2)." An .svg file gets this too until the playground holds one (SVG import, step 6): canHold.
   return { name: picked, reason: lib().WORKSPACE_KINDS_HELD };
 }
 

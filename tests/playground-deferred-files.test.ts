@@ -103,6 +103,35 @@ describe('readApprovalFiles (a visitor’s route)', () => {
     expect(calls).toEqual([['https://api.test/approval-source/w%201/file/b1', { credentials: 'omit' }]]);
   });
 
+  it('an SVG file past the budget is read the same way: Open as new workspace gets its text, never an empty file (SVG import, step 5)', async () => {
+    const PLATE = '<svg xmlns="http://www.w3.org/2000/svg"><rect id="outline" width="10" height="10"/></svg>\n';
+    const asked: string[] = [];
+    const fake = (async (url: string) => {
+      asked.push(url);
+      return new Response(PLATE);
+    }) as unknown as typeof fetch;
+    const read = await readApprovalFiles(
+      {
+        workspaceId: 'w1',
+        files: {
+          'main.pathogen': { text: 'M 0 0' },
+          'art/small.svg': { sha256: 's0', text: '<svg/>' },
+          'art/big.svg': { sha256: 's1', size: PLATE.length, deferred: true },
+        },
+      },
+      'https://api.test',
+      fake,
+    );
+    expect(read).toEqual({
+      files: {
+        'main.pathogen': { text: 'M 0 0' },
+        'art/small.svg': { sha256: 's0', text: '<svg/>' },
+        'art/big.svg': { sha256: 's1', size: PLATE.length, text: PLATE },
+      },
+    });
+    expect(asked).toEqual(['https://api.test/approval-source/w1/file/s1']);
+  });
+
   it('nothing deferred: nothing asked; no workspace named, or a read that fails: why', async () => {
     const never = (async () => {
       throw new Error('not asked');

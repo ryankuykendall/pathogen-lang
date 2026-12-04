@@ -646,6 +646,27 @@ describe('data files a load sends by hash (phase 3a step 6)', () => {
     });
   });
 
+  it('an SVG file a load sends by hash is read as a data file is, and its text reaches the store (SVG import, step 5)', async () => {
+    const PLATE = '<svg xmlns="http://www.w3.org/2000/svg"><rect id="outline" width="10" height="10"/></svg>\n';
+    const withSvg = {
+      files: {
+        'main.pathogen': { sha256: 'm', size: 5, text: 'M 0 0' },
+        'art/big.svg': { sha256: 's', size: PLATE.length, deferred: true },
+        'art/small.svg': { sha256: 't', size: 6, text: '<svg/>' },
+      },
+      entryPoints: ['main.pathogen'],
+    };
+    const read = vi.fn(async () => PLATE);
+    const whole = await withDeferredTexts(withSvg, read);
+    expect(read.mock.calls).toEqual([['s']]);
+    expect(filesWithoutText(whole)).toEqual([]);
+    expect(workspaceFromAnswer(whole).workspaceFiles).toEqual({
+      'main.pathogen': 'M 0 0',
+      'art/big.svg': PLATE,
+      'art/small.svg': '<svg/>',
+    });
+  });
+
   it('one that can’t be read fails the load, naming it, with no request status', async () => {
     const lost = Object.assign(new Error('File not found'), { status: 404 });
     const failed = withDeferredTexts(answer, async () => Promise.reject(lost));
