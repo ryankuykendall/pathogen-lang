@@ -5,7 +5,7 @@
  * words for an error; a drawing too large to draw small gets a blank tile.
  * Real folders (a copy of the mockup's gears-project); the library is the sources.
  */
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -133,5 +133,57 @@ describe('drawProgram', () => {
     const svg = svgOf(drawn.miniature);
     expect(svg).toMatch(/<path [^>]*d="M/);
     expect(svg).not.toMatch(/<text/);
+  });
+
+  // SVG import, step 7: the program list's small drawings read an SVG file as the CLI does.
+  it('a program that imports an SVG file draws from it, as the CLI does; its unsaved tab counts; it is one of the files read', async () => {
+    const plate = '<svg xmlns="http://www.w3.org/2000/svg"><rect id="outline" width="190" height="100"/></svg>';
+    mkdirSync(at('art'), { recursive: true });
+    writeFileSync(at('art/plate.svg'), plate);
+    const source =
+      'import plate from "./art/plate.svg";\ndefine ViewBox(0, 0, 200, 120);\nplate.querySelector("#outline").toPathBlock().drawTo(5, 10);\n';
+    const program = at('plate.pathogen');
+    const onlyProgram = (p: string): string | undefined => (p === program ? source : undefined);
+    const drawn = await drawProgram(libs, fonts(), program, onlyProgram);
+    expect([drawn.error, drawn.tooLarge, drawn.files]).toEqual([null, false, [at('art/plate.svg')]]);
+    const svg = svgOf(drawn.miniature);
+    expect(svg).toBe(await cliDrawing(program, onlyProgram));
+    // The rect, 190 by 100, as SVG draws one (across, down, back, closed), with its corner put at (5, 10).
+    expect(svg).toContain('d="M 5 10 m 0 0 h 190 v 100 h -190 z"');
+
+    const edited = plate.replace('width="190"', 'width="90"');
+    const withTab = (p: string): string | undefined => (p === at('art/plate.svg') ? edited : onlyProgram(p));
+    const redrawn = await drawProgram(libs, fonts(), program, withTab);
+    expect(svgOf(redrawn.miniature)).toContain('d="M 5 10 m 0 0 h 90 v 100 h -90 z"');
+
+    // A file that isn't SVG: the mistake is the whole file's, so the row names it with no line, as the
+    // playground's row does (tests/playground-svg-files.test.ts "has no place in it").
+    writeFileSync(at('art/plate.svg'), '<html></html>');
+    expect((await drawProgram(libs, fonts(), program, onlyProgram)).error).toBe('Error in art/plate.svg');
+    // A mistake at a place in the file names its line.
+    writeFileSync(at('art/plate.svg'), '<svg xmlns="http://www.w3.org/2000/svg">\n<g>\n</svg>');
+    expect((await drawProgram(libs, fonts(), program, onlyProgram)).error).toBe('Error in art/plate.svg line 3');
+  });
+
+  // Only an SVG file's whole-file mistake has no line (the code review, step 7): every other row keeps its place.
+  it('rows for data files and modules keep their lines: a JSON mistake, a file that isn’t UTF-8, a module’s syntax', async () => {
+    mkdirSync(at('data'), { recursive: true });
+    const program = at('rows.pathogen');
+    const rowFor = async (source: string): Promise<string | null> =>
+      (await drawProgram(libs, fonts(), program, (p) => (p === program ? source : undefined))).error;
+
+    // A mistake inside a JSON file: the file and the line it's on.
+    writeFileSync(at('data/gears.json'), '[\n  { "x": 1 },\n  { "x": }\n]\n');
+    expect(await rowFor('import gears from "./data/gears.json";\nM 0 0\n')).toBe('Error in data/gears.json line 3');
+
+    // A file that can't be read as text at all: the import that asked for it.
+    writeFileSync(at('data/cities.csv'), new Uint8Array([0x6e, 0x0a, 0xf8, 0x0a]));
+    expect(await rowFor('M 0 0\nimport cities from "./data/cities.csv";\n')).toBe('Error in rows.pathogen line 2');
+
+    // A module that doesn't parse: the module and its line.
+    writeFileSync(at('parts/broken.pathogen'), 'module;\nexport const n = ;\n');
+    expect(await rowFor('import { n } from "./parts/broken.pathogen";\nM 0 0\n')).toBe(
+      'Error in parts/broken.pathogen line 2',
+    );
   });
 });

@@ -75,12 +75,13 @@ describe("the extension's copy of the data extensions", () => {
     ['/p/main.pathogen', false],
     ['/p/notes.txt', false],
     ['/p/.json', false],
-  ])('%s is a data file: %s', (filePath, expected) => {
-    expect(extensionData.isDataFile(filePath)).toBe(expected);
+  ])('%s is a file an import reads: %s', (filePath, expected) => {
+    // The extension asks one thing of a file: is it one an import reads (a data file or an SVG file)?
+    expect(extensionData.isImportedFile(filePath)).toBe(expected);
   });
 
-  it("the watchers' glob takes in .pathogen files, pathogen.json and data files", () => {
-    expect(extensionData.IMPORTABLE_FILES_GLOB).toBe('**/*.{pathogen,json,geojson,topojson,fold,csv,tsv}');
+  it("the watchers' glob takes in .pathogen files, pathogen.json and data files (and SVG files: tests/svg-import-vscode.test.ts)", () => {
+    expect(extensionData.IMPORTABLE_FILES_GLOB).toBe('**/*.{pathogen,json,geojson,topojson,fold,csv,tsv,svg}');
   });
 });
 

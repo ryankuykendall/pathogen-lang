@@ -114,18 +114,30 @@ const innerSvg = (element: SvgElement): SvgShapeError =>
     (file) => `${placeOf(element, file)} is inside a second <svg>, which Pathogen doesn't read.`,
   );
 
-interface Walk {
+/** How far a gathering of shapes has gone. Exported only because the document's members name it. */
+export interface Walk {
   visited: number;
   /** The elements `<use>` is in the middle of drawing: one that comes round again is a loop. */
   using: SvgElement[];
 }
 
+/**
+ * No member here is `private` (nor in `Paint`): a document is part of an
+ * imported file's value, so this class is inside the `Value` type, which the
+ * library's two type bundles (`pathogen-lang` and `pathogen-lang/node`) each
+ * declare. A private member makes two declarations of one class unrelated
+ * types, and the language server, which hands a graph from one bundle to the
+ * other, then doesn't compile (found building the .vsix, SVG import step 7;
+ * tests/language-server-typecheck.test.ts). Members marked internal are for
+ * this file alone.
+ */
 export class SvgDocument {
   readonly tree: SvgTree;
 
   readonly paint: Paint;
 
-  private readonly transforms = new WeakMap<SvgElement, Matrix>();
+  /** @internal */
+  readonly transforms = new WeakMap<SvgElement, Matrix>();
 
   constructor(source: string) {
     this.tree = readSvgXml(source);
@@ -165,8 +177,8 @@ export class SvgDocument {
     return null;
   }
 
-  /** An element's own `transform`, as a matrix. */
-  private ownTransform(element: SvgElement): Matrix {
+  /** An element's own `transform`, as a matrix. @internal */
+  ownTransform(element: SvgElement): Matrix {
     const known = this.transforms.get(element);
     if (known) return known;
     const written = getAttribute(element, 'transform');
@@ -186,8 +198,8 @@ export class SvgDocument {
     return matrix;
   }
 
-  /** The transforms of everything around an element, outermost first, as one matrix. Its own isn't in it. */
-  private matrixAround(element: SvgElement): Matrix {
+  /** The transforms of everything around an element, outermost first, as one matrix. Its own isn't in it. @internal */
+  matrixAround(element: SvgElement): Matrix {
     const chain: SvgElement[] = [];
     for (let at = element.parent; at !== null; at = at.parent) chain.push(at);
     let matrix: Matrix = IDENTITY;
@@ -255,8 +267,9 @@ export class SvgDocument {
    * Gather the shapes `element` draws, each under `base` and its own
    * transform. `asked` is true for the element a program named: it's entered
    * whatever it is. Inside it, only what the file draws is.
+   * @internal
    */
-  private collect(element: SvgElement, base: Matrix, out: DrawnShape[], walk: Walk, asked: boolean): void {
+  collect(element: SvgElement, base: Matrix, out: DrawnShape[], walk: Walk, asked: boolean): void {
     if (++walk.visited > MAX_SHAPES_VISITED) {
       throw new SvgShapeError(
         'too-many',
@@ -298,8 +311,8 @@ export class SvgDocument {
     for (const child of element.children) this.collect(child, matrix, out, walk, false);
   }
 
-  /** `base` with the element's own transform after it. Refused when the two come to more than a number holds. */
-  private under(base: Matrix, element: SvgElement): Matrix {
+  /** `base` with the element's own transform after it. Refused when the two come to more than a number holds. @internal */
+  under(base: Matrix, element: SvgElement): Matrix {
     const matrix = multiply(base, this.ownTransform(element));
     if (!matrix.every(Number.isFinite)) {
       throw new SvgShapeError(
@@ -311,8 +324,8 @@ export class SvgDocument {
     return matrix;
   }
 
-  /** A `<use>`: the element it points to, drawn again under the `<use>`'s transform and its `x` and `y`. */
-  private collectUse(use: SvgElement, base: Matrix, out: DrawnShape[], walk: Walk): void {
+  /** A `<use>`: the element it points to, drawn again under the `<use>`'s transform and its `x` and `y`. @internal */
+  collectUse(use: SvgElement, base: Matrix, out: DrawnShape[], walk: Walk): void {
     let href = getAttribute(use, 'href');
     if (href === undefined) {
       for (let i = 0; i < use.attributes.length; i += 2) {

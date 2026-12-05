@@ -1,5 +1,4 @@
 import {
-  dataFormatOf,
   DiagnosticSeverity,
   encodeSemanticTokens,
   formatDocument,
@@ -11,6 +10,7 @@ import {
   getDocumentSymbols,
   getHoverInfo,
   getReferences,
+  importFormatOf,
   isStylePropertyNamePosition,
   getStyleValueKeywordRun,
   getSignatureHelp,
@@ -66,11 +66,12 @@ const connection = createConnection(ProposedFeatures.all);
 // Document manager — full sync (sends entire document content on each change)
 const documents = new TextDocuments(TextDocument);
 
-// Open data files' unsaved text, by their one spelling (samePathKey), as the
-// client sends it (`pathogen/dataFile`, packages/vscode-pathogen/src/
-// data-file-texts.ts): data files aren't this server's documents, but the
-// files that import them read their unsaved text (docs/data-import.md "In
-// each tool"). A tab with nothing unsaved isn't sent: the disk counts.
+// Open data files' and SVG files' unsaved text, by their one spelling
+// (samePathKey), as the client sends it (`pathogen/dataFile`, packages/
+// vscode-pathogen/src/data-file-texts.ts): they aren't this server's
+// documents, but the files that import them read their unsaved text
+// (docs/data-import.md and docs/svg-import.md "In each tool"). A tab with
+// nothing unsaved isn't sent: the disk counts.
 const openDataFiles = new Map<string, string>();
 
 // The files each open document imports (docs/modules.md "In each tool"),
@@ -616,13 +617,14 @@ documents.onDidClose((event) => {
 // client's file watcher): any open document may import it, or now find a file
 // it couldn't. Check them all; there are rarely more than a few.
 connection.onDidChangeWatchedFiles((params) => {
-  // The watcher sees every JSON file (package.json, build output). A data
-  // file changed in place matters only to the open documents that read it or
-  // tried to (DocumentModules.dependents); created or deleted, it may be one
-  // an import couldn't find, and the project's file list changes.
+  // The watcher sees every JSON and SVG file (package.json, build output,
+  // icons). A data file or an SVG file changed in place matters only to the
+  // open documents that read it or tried to (DocumentModules.dependents);
+  // created or deleted, it may be one an import couldn't find, and the
+  // project's file list changes.
   const isData = (uri: string): boolean => {
     const file = filePathOf(uri);
-    return file !== null && path.basename(file) !== 'pathogen.json' && dataFormatOf(file) !== null;
+    return file !== null && path.basename(file) !== 'pathogen.json' && importFormatOf(file) !== null;
   };
   if (params.changes.every((change) => isData(change.uri) && change.type === FileChangeType.Changed)) {
     for (const change of params.changes) {

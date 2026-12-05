@@ -115,6 +115,8 @@ export type { DataCheckRequest, DataCheckResponse, DataCheckResult, DataMistake 
 export { DEFAULT_MAX_DATA_BYTES } from './host/load-modules';
 // suggestedImportName: the name a message, or the playground's SVG view, suggests for importing a file by a name.
 export { DATA_EXTENSIONS, dataFormatOf, suggestedDataName as suggestedImportName } from './data/data-files';
+// What an import reads by a name: a data file's format, or `svg` (docs/svg-import.md). The language server asks it of a changed file.
+export { importFormatOf } from './data/data-extensions';
 export type { DataFormat } from './data/data-files';
 export { readJson } from './data/json-reader';
 export type { DataValue, JsonReadResult } from './data/json-reader';

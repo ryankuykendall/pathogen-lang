@@ -382,3 +382,88 @@ describe.skipIf(!built)(`data files in the preview${needs}`, () => {
     await until('the drawing', () => lastData(p)?.errors.length === 0 && lastData(p)?.modules?.data?.length === 1);
   });
 });
+
+// docs/svg-import.md "In each tool": in VS Code, editing or saving an SVG file
+// redraws the preview when its program is shown, as for a data file.
+describe.skipIf(!built)(`SVG files in the preview${needs}`, () => {
+  interface SvgUpdate {
+    source: string;
+    errors: string[];
+    modules?: { data?: [string, { format: string; text: string }][] };
+  }
+  const lastSvg = (p: FakePanel) => p.of('update').at(-1) as SvgUpdate | undefined;
+  const PLATE = '<svg xmlns="http://www.w3.org/2000/svg"><rect id="outline" width="190" height="100"/></svg>';
+  const MAIN = 'import plate from "./art/plate.svg";\nplate.querySelector("#outline").toPathBlock().drawTo(0, 0);\n';
+  const pause = async (ms: number): Promise<void> => {
+    await new Promise((r) => {
+      setTimeout(r, ms);
+    });
+  };
+
+  beforeEach(() => {
+    mkdirSync(at('art'), { recursive: true });
+    writeFileSync(at('art/plate.svg'), PLATE);
+    writeFileSync(at('art/icon.svg'), PLATE);
+    writeFileSync(at('main.pathogen'), MAIN);
+  });
+
+  it("the main's SVG file goes to the page as text, to be read there; an edit to its open tab redraws with the unsaved text", async () => {
+    const p = await open('main.pathogen');
+    const first = await until('the main', () => (lastSvg(p)?.source === MAIN ? lastSvg(p) : undefined));
+    expect(first.errors).toEqual([]);
+    expect(first.modules?.data?.map(([path, file]) => [path, file.format, file.text])).toEqual([
+      ['/art/plate.svg', 'svg', PLATE],
+    ]);
+    // An SVG file's tab is XML in VS Code; typing in it keeps the program shown.
+    const svg = document(at('art/plate.svg'), PLATE, 'xml');
+    fake.documents.push(svg);
+    svg.text = PLATE.replace('width="190"', 'width="90"');
+    svg.isDirty = true;
+    fake.textChanged.fire({ document: svg });
+    const redrawn = await until('the redraw', () => {
+      const u = lastSvg(p);
+      return u?.modules?.data?.[0]?.[1].text === svg.text ? u : undefined;
+    });
+    expect([redrawn.source, redrawn.errors]).toEqual([MAIN, []]);
+    // Open with nothing unsaved (reverted): the disk counts again.
+    svg.text = PLATE;
+    svg.isDirty = false;
+    fake.textChanged.fire({ document: svg });
+    await until('the disk again', () => lastSvg(p)?.modules?.data?.[0]?.[1].text === PLATE);
+  });
+
+  it("an SVG file the program reads, saved on disk, redraws; one it doesn't read (an icon) changes nothing", async () => {
+    const p = await open('main.pathogen');
+    await until('the main', () => lastSvg(p)?.source === MAIN);
+    await pause(300);
+    const before = p.of('update').length;
+    writeFileSync(at('art/icon.svg'), PLATE.replace('190', '20'));
+    for (const w of fake.watchers) w.changed.fire(Uri.file(at('art/icon.svg')));
+    await pause(400);
+    expect(p.of('update').length).toBe(before);
+    // Typing in that icon's tab doesn't redraw the program either (the code review, step 7).
+    const icon = document(at('art/icon.svg'), PLATE, 'xml');
+    fake.documents.push(icon);
+    icon.text = PLATE.replace('190', '30');
+    icon.isDirty = true;
+    fake.textChanged.fire({ document: icon });
+    await pause(400);
+    expect(p.of('update').length).toBe(before);
+    writeFileSync(at('art/plate.svg'), PLATE.replace('width="190"', 'width="120"'));
+    for (const w of fake.watchers) w.changed.fire(Uri.file(at('art/plate.svg')));
+    await until('the redraw', () => lastSvg(p)?.modules?.data?.[0]?.[1].text.includes('width="120"'));
+  });
+
+  it("a file that isn't SVG stops the preview in the CLI's words (the file, then the import); fixed on disk, it draws", async () => {
+    writeFileSync(at('art/plate.svg'), '<html><body>notes</body></html>');
+    const p = await open('main.pathogen');
+    const refused = await until('the error', () => (lastSvg(p)?.errors.length ? lastSvg(p) : undefined));
+    expect(refused.errors).toEqual([
+      "Error: art/plate.svg isn't an SVG file: its first element is <html>, not <svg>.\n  imported from main.pathogen line 1",
+    ]);
+    writeFileSync(at('art/plate.svg'), PLATE);
+    for (const w of fake.watchers) w.changed.fire(Uri.file(at('art/plate.svg')));
+    const drawn = await until('the drawing', () => (lastSvg(p)?.errors.length === 0 ? lastSvg(p) : undefined));
+    expect(drawn.modules?.data?.map(([path]) => path)).toEqual(['/art/plate.svg']);
+  });
+});

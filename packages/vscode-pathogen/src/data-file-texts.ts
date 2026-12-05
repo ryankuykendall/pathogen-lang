@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
 
-import { isDataFile, openTabText } from './data-files';
+import { isImportedFile, openTabText } from './data-files';
 
-/** What the server takes for one data file (packages/pathogen-language-server/src/server.ts `pathogen/dataFile`). */
+/** What the server takes for one data file or SVG file (packages/pathogen-language-server/src/server.ts `pathogen/dataFile`). */
 export interface DataFileText {
   uri: string;
   /** The tab's unsaved text, or null: the file on disk counts again. */
@@ -10,11 +10,11 @@ export interface DataFileText {
 }
 
 /**
- * The unsaved text of open data files, for the server (docs/data-import.md
- * "In each tool": editing a data file "rechecks the open files that import
- * it"). Data files aren't the server's documents, so it gives them no hover
- * or diagnostics of its own: it only reads them, for the files that import
- * them.
+ * The unsaved text of open data files and SVG files, for the server
+ * (docs/data-import.md "In each tool": editing a data file "rechecks the open
+ * files that import it"; docs/svg-import.md says the same of an SVG file).
+ * They aren't the server's documents, so it gives them no hover or
+ * diagnostics of its own: it only reads them, for the files that import them.
  *
  * Only a tab with unsaved edits stands for its file (openTabText): a tab
  * with none, or one just saved or closed, is taken back, and the file on disk
@@ -29,7 +29,7 @@ export function sendDataFiles(subscriptions: vscode.Disposable[], notify: (param
     if (held.delete(uri)) notify({ uri, text: null });
   };
   const send = (doc: vscode.TextDocument, open: boolean): void => {
-    if (doc.uri.scheme !== 'file' || !isDataFile(doc.uri.fsPath)) return;
+    if (doc.uri.scheme !== 'file' || !isImportedFile(doc.uri.fsPath)) return;
     const uri = doc.uri.toString();
     const pending = timers.get(uri);
     if (pending) clearTimeout(pending);

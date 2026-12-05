@@ -1,0 +1,101 @@
+{
+  "ran": "2026-12-05T04:33:27.365Z",
+  "failures": 0,
+  "results": [
+    {
+      "name": "A1 the watchers’ glob takes in SVG files",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A2 an SVG file is one an import reads (an .svgz isn’t); its tab counts only with unsaved edits",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A3 the preview’s message carries the SVG file as text, and watches it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A4 a file that isn’t SVG stops the preview, in the CLI’s words: the file, then the import",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B1 the preview draws the imported shapes as the CLI draws them",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B2 and they are the plate’s: the outline’s edge of 174, then four holes of radius 4",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B3 an unsaved edit to the SVG file redraws: the outline’s edge is 74",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B4 no CSP violations and no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C1 the program that imports the SVG file has no problems",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C2 hover on the import’s name says what the file holds (mockup 2b)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C3 completion inside querySelector(\"#…\") lists the file’s ids in its order, each with what it is (mockup 2a)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C4 and after a dot, its classes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C5 completion inside an import’s quotes lists the SVG files, as SVG files",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C6 a selector that matches nothing is underlined, a warning, with the nearest id",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C7 an unsaved edit to the SVG file rechecks the program that imports it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C8 taken back (saved, or closed), the file on disk counts again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C9 the SVG file saved on disk rechecks the program",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C10 used, the missing element is an error that names the selector and the nearest id (mockup 2c)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C11 a file that isn’t SVG is an error at its import, in the CLI’s words",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

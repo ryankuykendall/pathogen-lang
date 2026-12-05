@@ -154,4 +154,20 @@ describe("the extension's sends to the language server (sendDataFiles)", () => {
     vi.advanceTimersByTime(5000);
     expect(sent).toEqual([]);
   });
+
+  it('an SVG file’s tab goes the same way (SVG import, step 7): clean, never sent; edited, sent; saved, taken back', () => {
+    const before = '<svg xmlns="http://www.w3.org/2000/svg"><rect id="outline" width="190" height="100"/></svg>';
+    const after = before.replace('id="outline"', 'id="edge"');
+    const svg = document('/p/art/plate.svg', before, 'xml');
+    fake.documents.push(svg);
+    start();
+    fake.documentOpened.fire(svg);
+    vi.advanceTimersByTime(5000);
+    expect(sent).toEqual([]);
+    edit(svg, after);
+    vi.advanceTimersByTime(150);
+    expect(sent).toEqual([{ uri: svg.uri.toString(), text: after }]);
+    save(svg);
+    expect(sent.slice(1)).toEqual([{ uri: svg.uri.toString(), text: null }]);
+  });
 });

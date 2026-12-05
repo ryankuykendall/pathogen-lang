@@ -5,7 +5,7 @@ import * as path from 'node:path';
 
 import * as vscode from 'vscode';
 
-import { IMPORTABLE_FILES_GLOB, isDataFile, openTabText } from './data-files';
+import { IMPORTABLE_FILES_GLOB, isImportedFile, openTabText } from './data-files';
 import { FontSession } from './font-session';
 import { ProgramDrawings } from './preview-drawings';
 import { previewModules, samePathKey } from './preview-modules';
@@ -213,10 +213,11 @@ class PreviewPanel {
     const fromDisk = (changed: vscode.Uri) => {
       const isProjectFile = changed.path.endsWith('/pathogen.json');
       this.drawings?.touched(isProjectFile ? null : changed.fsPath);
-      // The watcher sees every JSON file (package.json, build output). A data
-      // file the program shown doesn't read changes nothing here, unless one
-      // of its imports failed: it may be the one that was missing.
-      if (!isProjectFile && isDataFile(changed.fsPath)) {
+      // The watcher sees every JSON and SVG file (package.json, build output,
+      // icons). A data file or an SVG file the program shown doesn't read
+      // changes nothing here, unless one of its imports failed: it may be the
+      // one that was missing.
+      if (!isProjectFile && isImportedFile(changed.fsPath)) {
         if (this.watched.has(samePathKey(changed.fsPath)) || this.importFailed) this.scheduleRefresh(true);
         return;
       }
@@ -613,9 +614,9 @@ class PreviewPanel {
   }
 }
 
-/** A saved file an import may read: a .pathogen file, or a data file (docs/data-import.md). */
+/** A saved file an import may read: a .pathogen file, a data file (docs/data-import.md) or an SVG file (docs/svg-import.md). */
 function isProjectDocument(doc: vscode.TextDocument): boolean {
-  return doc.uri.scheme === 'file' && (doc.languageId === 'pathogen' || isDataFile(doc.uri.fsPath));
+  return doc.uri.scheme === 'file' && (doc.languageId === 'pathogen' || isImportedFile(doc.uri.fsPath));
 }
 
 /**

@@ -116,19 +116,30 @@ export class PaintError extends Error {
   }
 }
 
-/** A file's paint: its `<style>` rules, read once, and each element's values, worked out when first asked. */
+/**
+ * A file's paint: its `<style>` rules, read once, and each element's values, worked out when first asked.
+ *
+ * No member is `private`, for the reason at `SvgDocument` (document.ts): a
+ * document holds its paint, and a document is inside the `Value` type.
+ */
 export class Paint {
-  private readonly byId = new Map<string, StyleRule[]>();
+  /** @internal */
+  readonly byId = new Map<string, StyleRule[]>();
 
-  private readonly byClass = new Map<string, StyleRule[]>();
+  /** @internal */
+  readonly byClass = new Map<string, StyleRule[]>();
 
-  private readonly byName = new Map<string, StyleRule[]>();
+  /** @internal */
+  readonly byName = new Map<string, StyleRule[]>();
 
-  private readonly others: StyleRule[] = [];
+  /** @internal */
+  readonly others: StyleRule[] = [];
 
-  private readonly specified = new WeakMap<SvgElement, Map<string, string>>();
+  /** @internal */
+  readonly specified = new WeakMap<SvgElement, Map<string, string>>();
 
-  private tries = 0;
+  /** @internal */
+  tries = 0;
 
   /** How many rules were read, for the editor's summary and the tests. */
   readonly ruleCount: number;
@@ -156,8 +167,8 @@ export class Paint {
     this.ruleCount = count;
   }
 
-  /** Sort a rule by what its last part asks for, so only rules that could match an element are tried on it. */
-  private file(rule: StyleRule): void {
+  /** Sort a rule by what its last part asks for, so only rules that could match an element are tried on it. @internal */
+  file(rule: StyleRule): void {
     const last = rule.selector.parts[rule.selector.parts.length - 1];
     const add = (map: Map<string, StyleRule[]>, key: string): void => {
       const list = map.get(key);
@@ -170,8 +181,8 @@ export class Paint {
     else this.others.push(rule);
   }
 
-  /** The value each known property is given on this element itself, by attribute, rule or `style="…"`. */
-  private specifiedOn(element: SvgElement): Map<string, string> {
+  /** The value each known property is given on this element itself, by attribute, rule or `style="…"`. @internal */
+  specifiedOn(element: SvgElement): Map<string, string> {
     const known = this.specified.get(element);
     if (known) return known;
 
@@ -323,8 +334,8 @@ export class Paint {
     return out;
   }
 
-  /** A fill or stroke as drawn: a gradient or pattern is `none`, and `currentColor` is the colour it stands for. */
-  private colour(element: SvgElement, value: string): string {
+  /** A fill or stroke as drawn: a gradient or pattern is `none`, and `currentColor` is the colour it stands for. @internal */
+  colour(element: SvgElement, value: string): string {
     const lower = value.trim().toLowerCase();
     if (lower.startsWith('url(')) return 'none';
     if (lower !== 'currentcolor') return value;
@@ -336,8 +347,9 @@ export class Paint {
    * An element's opacity with its groups' multiplied in, or `null` when none of
    * them sets one. When one is written in a way that can't be multiplied, the
    * element's own is given as written, for the style's checks to judge.
+   * @internal
    */
-  private opacityThrough(element: SvgElement): string | null {
+  opacityThrough(element: SvgElement): string | null {
     let product = 1;
     let any = false;
     for (let at: SvgElement | null = element; at !== null; at = at.parent) {

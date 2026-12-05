@@ -44,6 +44,8 @@ export interface DrawResult {
 interface LoadErrorLike {
   file: string;
   line: number;
+  /** The mistake is the whole file's and names no place in it (a file that isn't SVG at all). */
+  wholeFile?: boolean;
 }
 
 /** What drawing needs from `pathogen-lang`. */
@@ -111,7 +113,10 @@ export async function drawProgram(
 
   // An import that can't be loaded stops the compile, at its import line.
   const [loadError] = modules.errors as LoadErrorLike[];
-  if (loadError) return failed({ file: loadError.file.replace(/^\/+/, ''), line: loadError.line });
+  // A mistake that is the whole file's has no line: "Error in art/plate.svg", as the playground's row says it.
+  if (loadError) {
+    return failed({ file: loadError.file.replace(/^\/+/, ''), line: loadError.wholeFile ? null : loadError.line });
+  }
 
   const loaded = await fonts.load(source, program, modules.graph as never);
   if (loaded.errors.length > 0) return failed(errorPlace(loaded.errors[0], own));

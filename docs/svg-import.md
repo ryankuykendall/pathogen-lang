@@ -350,7 +350,7 @@ In VS Code and the playground:
 
 ## In each tool
 
-- **CLI and VS Code:** an SVG file is read from the project folder. It's UTF-8 text, and can be up to 50 MB, as a data file can ([Data files](#cli-data-files)).
+- **CLI and VS Code:** an SVG file is read from the project folder. It's UTF-8 text, and can be up to 50 MB, as a data file can ([Data files](#cli-data-files)). In VS Code, editing or saving an SVG file redraws the preview when its program is shown, and rechecks the open files that import it, as for a data file.
 - **Playground:** a workspace holds SVG files, 5 MB each ([SVG files](#workspace-files-svg-files)). A program that isn't in a saved workspace can't import one.
 
 ## Errors
