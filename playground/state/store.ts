@@ -172,6 +172,7 @@ export const store = createStore({
   pathData: '',
   logs: [],
   warnings: [], // CompileWarning[] from last compilation
+  importWarnings: [], // ImportWarning[] from last compilation: the names its imported files lack
   error: null,
   layers: [], // Array of LayerOutput from last compilation
   masks: [], // Array of MaskOutput from last compilation

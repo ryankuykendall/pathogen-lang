@@ -258,6 +258,36 @@ describe('the capture of a workspace (step 8)', () => {
     );
   });
 
+  it('the editor’s warnings are listed under Warnings: their console rows are left out of the log (note 131)', () => {
+    const words = 'data/gears.json has no key radus. Did you mean radius?';
+    const named = [
+      { line: 7, column: 23, endLine: 7, endColumn: 28, message: words },
+      { line: 6, column: 14, endLine: 6, endColumn: 19, message: words, file: 'parts/train.pathogen' },
+    ];
+    const capture = buildCapture(
+      input({
+        status: 'success',
+        importWarnings: named,
+        // As the page holds them: a warn row for each, before the program's own row.
+        logs: [
+          { line: 7, column: 23, severity: 'warn', parts: [{ type: 'string', value: `[warn] ${words}` }] },
+          { line: 5, parts: [{ type: 'string', value: 'drawn' }] },
+        ],
+      }),
+    );
+    const warnings = section(capture, 'Warnings');
+    expect(warnings).toContain(`- [editor] line 7:23 ${words}`);
+    expect(warnings).toContain(`- [editor] parts/train.pathogen line 6:14 ${words}`);
+    expect(warnings).not.toContain('(no warnings)');
+    // The row is left out of the log, and the line that says so now points at something.
+    const logs = section(capture, 'Log Output');
+    expect(logs).toContain('[line 5] drawn');
+    expect(logs).not.toContain('radus');
+    expect(logs).toContain('(1 warning mirror omitted — see Warnings)');
+    // With none of either kind, the section still says so.
+    expect(section(buildCapture(input({ status: 'success' })), 'Warnings')).toContain('(no warnings)');
+  });
+
   it('a short note for an assistant: what to do, the docs’ link, and no syntax to go stale (no code at all)', () => {
     const note = section(buildCapture(input()), 'For an assistant reading this');
     expect(note).toContain('https://pathogen.studio/docs');

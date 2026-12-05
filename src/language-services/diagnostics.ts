@@ -2,7 +2,7 @@ import { chainEndingAt, dataOfExpression, keysOfReach, missingKeyMessage, reachI
 import { StringTextDocument } from './document';
 import { analyzeScopes } from './scope-analysis';
 import { svgSelectorDiagnostics } from './svg-files';
-import { findDeclaration } from './type-inference-ast';
+import { declarationFinder } from './type-inference-ast';
 import { DiagnosticSeverity } from './types';
 import { evaluate } from '../evaluator';
 import { ModuleTraceError } from '../evaluator/module-runtime';
@@ -24,7 +24,6 @@ import { findReservedBindings } from '../parser/reserved-bindings';
 import type { Tree } from '@lezer/common';
 
 import type { TextDocument } from './document';
-import type { ScopeInfo } from './scope-analysis';
 import type { Diagnostic } from './types';
 import type { FontRegistry } from '../evaluator/types';
 import type { ModuleGraph, ModuleLoadError } from '../host/load-modules';
@@ -160,15 +159,16 @@ function formatMistakeDiagnostics(
  */
 function dataKeyDiagnostics(tree: Tree, source: string, document: TextDocument, graph: ModuleGraph): Diagnostic[] {
   const found: Diagnostic[] = [];
-  let info: ScopeInfo | null = null;
+  // The document's scopes, read once, and its declarations by name: a lookup for every key in the file.
+  let find: ReturnType<typeof declarationFinder> | null = null;
   const check = (receiverEnd: number, key: string, from: number, to: number): void => {
     // Read in place: once for every key in the file, so never a copy of all before it.
     const receiver = chainEndingAt(source, receiverEnd);
     if (!receiver) return;
     const at = document.positionAt(receiverEnd);
-    info ??= analyzeScopes(document);
-    const scopes = info;
-    const reach = dataOfExpression(receiver, (name) => findDeclaration(scopes, name, at), graph);
+    find ??= declarationFinder(analyzeScopes(document));
+    const declared = find;
+    const reach = dataOfExpression(receiver, (name) => declared(name, at), graph);
     if (!reach?.complete || !reachIsObjects(reach)) return;
     const keys = keysOfReach(reach);
     if (keys.has(key)) return;

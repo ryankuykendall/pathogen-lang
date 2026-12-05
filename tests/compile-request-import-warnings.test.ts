@@ -131,7 +131,8 @@ describe('a compile that worked says which names its imported files lack', () =>
     const response = await answerCompileRequest(await request(files));
     expect(response.success).toBe(true);
     const inModule = { ...placeOf(module, 'radus'), message: 'data/gears.json has no key radus. Did you mean radius?' };
-    expect(response.importWarnings).toEqual([{ file: '/parts/train.pathogen', ...inModule }]);
+    // Named as a compile's own warning names a module: no leading slash.
+    expect(response.importWarnings).toEqual([{ file: 'parts/train.pathogen', ...inModule }]);
     // The same as the editor gives with the module itself open.
     expect(await editorWarnings(files, 'parts/train.pathogen')).toEqual([inModule]);
   });
@@ -146,7 +147,7 @@ describe('a compile that worked says which names its imported files lack', () =>
     expect(response.importWarnings).toEqual([
       { ...placeOf(main, 'radus'), message: 'data/gears.json has no key radus. Did you mean radius?' },
       {
-        file: '/parts/first.pathogen',
+        file: 'parts/first.pathogen',
         ...placeOf(module, 'nme'),
         message: 'data/gears.json has no key nme. Did you mean name?',
       },

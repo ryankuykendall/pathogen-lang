@@ -1,6 +1,6 @@
-## [Unreleased] - 2026-12-04 (SVG import)
+## [Unreleased] - 2026-12-05 (SVG import)
 
-A program or a module imports an SVG file made in another tool (Inkscape, Illustrator, Figma) by a name: `import plate from "./art/plate.svg";`. The name holds the file. `plate.querySelector("#outline")` finds an element with a CSS selector, its `toPathBlock()` gives its shape as a PathBlock placed where the file has it, and its `styles` give its paint as a style for a layer. Only shapes and their paint are read: text, images, gradients, filters, masks, clip paths and markers aren't, and nothing in the file is copied into the SVG as markup. It works in the CLI, in VS Code and in a saved playground workspace, which now holds SVG files, 5 MB each, and opens one in a read-only view. One project with 15 real files from the three tools and a 2.2 MB file drew the same 615 paths in the built CLI, the built VS Code extension's preview and the playground, each shape in the same paint, and three mistakes read the same in each (step 8's check, below). The playground and the API are live on pathogen.studio. The CLI, VS Code and library parts aren't released yet: until they are, they reach only people who build from this repository, and the published docs describe SVG imports that an installed CLI or extension doesn't have. **New built-in names: none.**
+A program or a module imports an SVG file made in another tool (Inkscape, Illustrator, Figma) by a name: `import plate from "./art/plate.svg";`. The name holds the file. `plate.querySelector("#outline")` finds an element with a CSS selector, its `toPathBlock()` gives its shape as a PathBlock placed where the file has it, and its `styles` give its paint as a style for a layer. Only shapes and their paint are read: text, images, gradients, filters, masks, clip paths and markers aren't, and nothing in the file is copied into the SVG as markup. It works in the CLI, in VS Code and in a saved playground workspace, which now holds SVG files, 5 MB each, and opens one in a read-only view. The playground's editor now underlines a name an imported file doesn't have, as VS Code does: an SVG file's id or class, and a data file's key or column, which the docs had promised and the playground hadn't done. One project with 15 real files from the three tools and a 2.2 MB file drew the same 615 paths in the built CLI, the built VS Code extension's preview and the playground, each shape in the same paint, and three mistakes read the same in each (step 8's check, below). The playground and the API are live on pathogen.studio. The CLI, VS Code and library parts aren't released yet: until they are, they reach only people who build from this repository, and the published docs describe SVG imports that an installed CLI or extension doesn't have. **New built-in names: none.**
 
 ### Added
 
@@ -120,15 +120,17 @@ A program or a module imports an SVG file made in another tool (Inkscape, Illust
   - An id that can't follow `#` is offered as an attribute: Figma's `id="Frame 1"` is `[id='Frame 1']`.
   - In the playground, the first 40 ids and the first 40 classes keep the file's order, and the rest follow by name.
 - **Completion inside an import's quotes** lists the project's SVG files with its data files, each marked `SVG file`.
-- **A selector that names an id or a class the file doesn't have is underlined in VS Code,** as a warning, with the nearest name:
+- **A selector that names an id or a class the file doesn't have is underlined,** as a warning, with the nearest name:
 
   ```text
   art/plate.svg has no element with the id outlne. Did you mean outline?
   ```
 
   - Only a plain string is checked. A selector built with `${…}`, passed in a variable, or holding a backslash (`#Frame\ 1`) is left alone.
-  - **The playground doesn't draw this underline,** nor the one for a data file's missing key. Its error panel shows the error at the line once the program uses the `null`, as every tool does. `[awaiting approval]` Building both underlines for the playground, with a mockup first, is on the backlog. Say if it should come before the push instead.
+  - The program still compiles: the query gives `null`.
+  - In the playground the underline is new, for this and for a data file's keys and columns: "The editor's warnings", under Playground.
 - **The editors work from a summary of each file,** made once: its ids, classes, `viewBox` and shape count.
+- **The library exports `getImportedFileWarnings(document, graph)`:** the warnings `getDiagnostics` gives about what a file reads from the files it imports, on their own, with nothing run. The playground's worker calls it after a compile that works. A log entry may carry a `column`, and `groupWarnLogEntries` keeps two entries on a line apart when it does.
 
 #### VS Code
 
@@ -161,8 +163,23 @@ A program or a module imports an SVG file made in another tool (Inkscape, Illust
   - **The file**, its first 1,000 lines of text, each cut at 2,000 characters, then a count of the rest.
 
   The details come from a worker. When the worker can't answer, the view says so above the file's text, with a button: `Couldn’t read the shapes in plate.svg (…).` and **Try again**.
-- `[awaiting approval]` **A file over 1 MB shows a Show the picture button** in the picture's place, and draws the picture when it's clicked. Under the button: `At this size, the page can freeze for a moment while the picture is drawn.` A browser draws an SVG image on the page's own thread. Without the button, opening a 5.1 MB file of 76,000 shapes freezes the page for about 175 ms, past note 118's gate of 100 ms. Coming back to the file's tab shows the button again. This is new UI with no mockup, and one sentence in docs/workspace-files.md "SVG files" goes with it. Choose: keep it (recommended), always draw the picture at once, or another size for the line.
+- **A file over 1 MB shows a Show the picture button** in the picture's place, and draws the picture when it's clicked. Under the button: `At this size, the page can freeze for a moment while the picture is drawn.` A browser draws an SVG image on the page's own thread. Without the button, opening a 5.1 MB file of 76,000 shapes freezes the page for about 175 ms, past note 118's gate of 100 ms. Coming back to the file's tab shows the button again.
 - **In the editor:** hover on the import's name, completion inside `querySelector("…")` and inside an import's quotes, and the members after a dot, as above. The page gets the file's summary from its worker.
+- **The editor's warnings: a name an imported file doesn't have is underlined,** as VS Code underlines it, in VS Code's words. Until now the playground drew nothing: the program compiles, because reading the name gives `null`, and nothing said why a shape was missing.
+  - **Which names:** an id or a class an SVG file doesn't have; a key no item of a data file has; a CSV column the file doesn't have, or one its `columns` leave out.
+
+    ```text
+    art/plate.svg has no element with the id outlne. Did you mean outline?
+    data/gears.json has no key radus. Did you mean radius?
+    ```
+
+  - **Where:** the underline is over the name itself (`#outlne`, `radus`). Hover it to read the warning, in the editor's hover box. The same words are a **warn** row in the console, before the program's own rows, with the line, and the file when it's in a module.
+  - **Which files:** the program in the preview and every module it imports, each time that program compiles. A module's underline shows when the module is the file open.
+  - **When the `null` is then used,** the compile stops at its error, as before, and the warning isn't shown beside it.
+  - **Made in the compile's worker,** with the files it has just read. The page still reads neither a data file nor an SVG file.
+  - **They're the editors' warnings, not the compiler's.** The CLI doesn't print them, a compile's `warnings` doesn't list them, and `--strict` doesn't turn them into errors.
+  - **Copy Debug Info lists them** under Warnings, marked `[editor]`, each at its line and column.
+- **Every warning underline says its words on hover,** a compile's own too (a number that isn't finite, a fillet that doesn't fit). Before, the underline had no words at the place: they were only in the console. One box for a place: many warnings alike are the first, with their count, `(×2600 similar)`, as the console counts them. Where the name has a hover of its own, the warning is above it. After an edit, an underline says nothing until the next compile places it again.
 - **Errors go to the error panel.** A mistake in an SVG file sits under the file's name, with an `imported from` line for each import that read it. A selector that matched nothing, once its `null` is used, is an error at its line.
 - **Everything that carries a workspace carries its SVG files,** as text, as it carries data files:
   - Download workspace, whose `.zip` holds each file byte for byte, CRLF line ends too, and compiles in the CLI;
@@ -192,6 +209,9 @@ A program or a module imports an SVG file made in another tool (Inkscape, Illust
   - data-import.md and modules.md: an `.svg` file is imported by a name but isn't data, and the message for a file Pathogen can't import lists SVG files;
   - cli.md, "Data files": the 50 MB limit covers an SVG file;
   - path-blocks.md, "Where the path came from": a row for a shape from an imported SVG file.
+- **The editor's warnings:**
+  - svg-import.md and data-import.md, "In the editor": an underlined name doesn't stop the program; where the warning's words show; which files the playground checks, and when;
+  - debug.md, "Warnings": a warning underline in the playground shows its words on hover, and a paragraph on the editors' own warnings about imported files, which the CLI, the structured result and strict mode leave out.
 
 #### Development
 
@@ -204,7 +224,8 @@ A program or a module imports an SVG file made in another tool (Inkscape, Illust
   - the playground: `playground-svg-files`, `playground-svg-file-view` and `svg-file-upload-check`;
   - VS Code: `svg-import-vscode` and `language-server-typecheck`;
   - security: `security/svg-import-nothing-passes`, with `tests/fixtures/svg-hostile/everything.svg`;
-  - and additions to 17 existing test files.
+  - the editor's warnings: `compile-request-import-warnings`, `playground-warning-marks` and `language-services/declaration-finder`;
+  - and additions to 19 existing test files.
 - **A second reader checks the first.** jsdom reads the same text, the same things are dropped from its tree by rules written out again in the test, and the two trees are compared: the readable fixtures agree, and so does every one of 2,250 damaged copies that both readers accept. On each real file, about 30 selectors find the same elements as jsdom's `querySelectorAll`, except where jsdom differs from Chrome: its order, and `g > path` asked on a group. There the reader does what Chrome does, checked in Chrome.
 - **Checks,** each in `project-docs/modules/verify/svg-import/` with its results:
   - **`browser-check-arcs.ts`:** 12 shapes under 13 matrices, 156 cases. Chrome draws each with its own `transform` and from our transformed commands, and the two agree within Chrome's own error on arcs;
@@ -219,6 +240,8 @@ A program or a module imports an SVG file made in another tool (Inkscape, Illust
     - the CLI's two log lines in the playground's console, at their lines;
     - three mistakes in the same words on every surface: a selector that matches nothing, then used; a file that isn't SVG; a mistake at a place in the file;
     - the one difference found isn't SVG import's: the unstyled default layer's stroke is each surface's own setting, written `#000` by the CLI and `#000000` by the playground.
+  - **`verify/editor-warnings/verify-editor-warnings.ts` (35/35):** the editor's warnings in the real page, in both themes, with nothing put into the page: the underline over `#outlne`, its words in the hover box and the box inside the editor, the console's first row, Copy Debug Info, the drawing unharmed; the name fixed; the `null` used; a data file's key; a module's; a compile's own warning above the name's hover. Screens sit beside the mockup on a gallery page. Step 6's 28 checks were run again after the boxes' placement changed, and `verify-narrow-editor.ts` (6/6) shows that the hover box, the completion list and signature help are still shown in an editor 388 px wide and at a phone's 390 px.
+  - **`verify/editor-warnings/measure-cost.ts`:** what the editor's warnings add to a compile, in the worker's own code under Node: 7 ms on an ordinary program of 200 lines; 252 ms for 200 queries on a 5 MB SVG file of 76,000 shapes, 50 of them misspelled, which is the search's limit; 8 ms for 200 keys of a 5 MB JSON file; 478 ms on a 1 MB program of 20,000 declarations; nothing with no import. In the real page, no long task past the page's own start-up.
 - **Gates** (note 118):
   - **arcs under a matrix:** 8 arcs under 13 matrices. Each of the 104 agrees with points sampled from the original to 1e-6;
   - **hostile files:** none hangs the reader or throws anything but the reader's own error. Nesting 10,000 deep is refused at 101 in 0.2 ms. A 5 MB attribute reads in 13 ms. A `<style>` of 100,000 rules reads in 243 ms. `<use>` elements that ask for ten thousand million shapes are refused at a million, in under a second. On 2,250 damaged copies of the real files, nothing but the reader's own error is ever thrown;
@@ -239,19 +262,19 @@ A program or a module imports an SVG file made in another tool (Inkscape, Illust
 - **A test checks that no API answer carries an SVG file with neither its text nor `deferred`.** A load, a copy, a snapshot's files, the review screen and a public page's source all send a file through the same rule, `isCarriedAsData`.
 - **Our own XML reader was measured against the `saxes` library** (note 121) before it was kept. Both give the same tree on all 667 real and damaged files that both read. Ours is 2 to 4 times faster and 23 KB smaller, and its messages name the element and where the mistake starts.
 - **Tested:**
-  - the full suite (11,626 tests);
+  - the full suite (11,671 tests);
   - each step's commit on its own;
   - the semantics audit at steps 3 and 4: no program in the repository changed (step 3: 1,520 programs, 1,466 compared and unchanged, 50 skipped, 4 too large to run);
   - `npm run security:browser-audit` against the dev stack;
   - `npm run check-links` on the rebuilt site: 1,898 links on 55 pages, none broken. Its first run found two links on the new page to an anchor that doesn't exist, fixed before the push;
   - `npm run check:completions`: the generated completion data is in step;
   - the built-in name check over the repository's 1,520 programs, for the record: no name is added, and it lists the same old demos and docs examples that declare one on purpose;
-  - a code review of each step, four content reviews of the docs, and one of the SVG view's words.
+  - a code review of each step and of the editor's warnings, five content reviews of the docs, and one of the SVG view's words.
 - **Not run:** the hand check of an installed `.vsix` in VS Code, which stays with the release, as for fonts and 3b. The view's **Try again** button after a worker failure wasn't checked in a browser. Its event is tested.
 - **Notes:**
-  - notes 116 to 129 hold the design round, the docs and mockups v1, the build plan and its gates, what the real files showed, the XML reader and selectors, the `saxes` comparison, shapes and paint, and each later step's record;
-  - the reviews are in `reviews/` (`svg-import-docs-review.md` and nine code reviews, `svg-import-*-code-review.md`);
-  - `backlog.md` gains "Placing a whole SVG file as artwork", "An SVG file's gradient as a Pathogen gradient", "An option for how an SVG shape's stroke width is read", and the centre of an exact half-circle arc, which is off by about 1e-6 today for any program.
+  - notes 116 to 131 hold the design round, the docs and mockups v1, the build plan and its gates, what the real files showed, the XML reader and selectors, the `saxes` comparison, shapes and paint, each later step's record, and the editor's warnings (130, the mockup; 131, as built);
+  - the reviews are in `reviews/` (`svg-import-docs-review.md`, nine code reviews, `svg-import-*-code-review.md`, and `editor-warnings-code-review.md` and `editor-warnings-docs-review.md`);
+  - `backlog.md` gains "Placing a whole SVG file as artwork", "An SVG file's gradient as a Pathogen gradient", "An option for how an SVG shape's stroke width is read", and the centre of an exact half-circle arc, which is off by about 1e-6 today for any program. Its console "mole" item gains the categories of errors and warnings to filter on.
 
 ### Changed
 
@@ -263,6 +286,7 @@ A program or a module imports an SVG file made in another tool (Inkscape, Illust
 
 - **A filtered, sliced, sorted or reversed list keeps its items' type,** for every type. A loop over `plate.querySelectorAll("circle").filter {…}` completes its variable's members. Before, any list lost its items' type at `.filter`.
 - **`a.b.` offers the members of `b`'s type:** `plate.viewBox.` offers `x`, `y`, `width` and `height`, and `grid.origin.` gains it too. Before, this worked only for `ctx.position` and a few others.
+- **A pass of underlines over a long program is faster.** It searched every declaration in the file for each name it read: a 1 MB program of 20,000 declarations, each reading a data file's key, took 1.6 s to check. The declarations are indexed by name once, and it takes 0.45 s. The underlines are the same.
 
 #### VS Code
 
@@ -273,6 +297,7 @@ A program or a module imports an SVG file made in another tool (Inkscape, Illust
 - **The upload and import refusal for another kind of file** lists SVG files: `profile.txt: a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .csv and .tsv), SVG files (.svg) and font files (.ttf, .otf, .woff and .woff2).` An `.svg` file used to get this refusal.
 - **A visitor's Open as new workspace that can't read a large file yet** says `its larger files couldn’t be read yet. Try again in a minute.` It said "its larger data files".
 - **A long text's size and hash are worked out once while the text is the same.** Before, every save measured and hashed the whole text again, about 20 ms for a 5 MB file. This helps a large data file as much. The hash a save sends is unchanged.
+- **The editor's boxes keep to the editor's width:** the hover box, the completion list and signature help. One on a name near the editor's right edge used to be drawn over the pane beside it. It's moved left instead. Up and down are as they were.
 
 ### Fixed
 
@@ -280,9 +305,10 @@ A program or a module imports an SVG file made in another tool (Inkscape, Illust
 
 - **A snapshot could name a data file as its program.** The check asked only that the program be one of the snapshot's files. Now it must be a `.pathogen` file: `"program" names "art/plate.svg", which isn't a .pathogen file.` The playground never sent one; only another client could.
 
-#### Documentation
+#### Playground
 
-- **docs/data-import.md said the playground underlines a key no item has.** It doesn't: VS Code does. The line says so now, and the new page's line about a selector that matches nothing says the same. Building both underlines for the playground is on the backlog.
+- **The playground didn't underline a key no item of a data file has,** nor a CSV column, though docs/data-import.md has said it does since data imports went live. Only VS Code did. It does now, with a selector that matches nothing: "The editor's warnings", under Added.
+- **The console counted the same warning in two files as one.** Its rows were grouped by line and message, so a warning on line 3 of the program and the same one on line 3 of a module were one row marked ×2. They're grouped by file too. The library's `groupWarnLogEntries` is where it changed.
 
 #### Development
 
@@ -298,7 +324,9 @@ A program or a module imports an SVG file made in another tool (Inkscape, Illust
 
 **After these notes were written** (2026-12-04): the content review's findings were applied to the entry above (`reviews/svg-import-changelog-review.md`), and five of the contradictions listed under (b) were fixed in the docs and the source (note 129, "What writing the CHANGELOG turned up"): 2, 3, 4, 10 and 14. So the first tagged item below reads differently now: the docs no longer promise the playground's underline, and what's tagged is when to build it. The link check's numbers and the audit's are in note 129.
 
-### Two things tagged `[awaiting approval]`
+**On 2026-12-05,** after the owner's answers on notes 129 and 130: both tags are gone. The picture on a click stays; the playground's underlines were built before the push (note 131), so the entry's bullets about them, its lead, its date and its test counts changed, and it went into `CHANGELOG.md`. The changed bullets are listed in note 131 for approval. What follows is as it was written on 2026-12-04.
+
+### Two things tagged `[awaiting approval]` (both answered since)
 
 1. Playground: "A file over 1 MB shows a Show the picture button". If cut, also cut its Gates clause ("before the Show the picture button and three smaller fixes") and the docs sentence in docs/workspace-files.md:162.
 2. Language services: "The playground doesn't draw this underline". If the docs sentence changes instead, the sub-bullet becomes one plain line and the tag goes.

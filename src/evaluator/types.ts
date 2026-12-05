@@ -822,6 +822,13 @@ export interface LogEntry {
   severity?: 'warn';
   /** The imported file it came from, as a path from the project folder (docs/modules.md); absent for the compiled file. */
   file?: string;
+  /**
+   * The column of what it's about, on a row a host adds for one place on a
+   * line (the playground's rows for the names an imported file lacks). Two
+   * such rows on a line are two places, so groupWarnLogEntries never counts
+   * them as one. The compiler's own entries have none.
+   */
+  column?: number;
 }
 
 /** What kind of situation a compiler warning reports. */

@@ -474,6 +474,56 @@ describe('the compile client', () => {
     expect(error.diagnostics?.map((d) => d.message)).toEqual([expect.stringMatching(/nope/)]);
   });
 
+  it('a compile that works carries the names its imported files lack, when asked (note 131)', async () => {
+    const cities = freshCities();
+    const source = 'import cities from "./data/cities.csv";\nlog(cities[0].populaton);\n';
+    const files: Workspace = new Map([
+      ['main.pathogen', source],
+      ['data/cities.csv', cities],
+    ]);
+    const expected = [
+      {
+        line: 2,
+        column: source.split('\n')[1].indexOf('populaton') + 1,
+        endLine: 2,
+        endColumn: source.split('\n')[1].indexOf('populaton') + 1 + 'populaton'.length,
+        message: 'data/cities.csv has no column populaton. Did you mean population?',
+      },
+    ];
+    const compiler = new client.CompilerWorkerClient({ label: 'test' });
+    reads.count = 0;
+    const done = compiler.compileWithContext(source, 1, undefined, {
+      workspace: workspaceInput(files),
+      importWarnings: true,
+    });
+    await until(() => EngineWorker.instances[0]?.posted.length === 1, 'the request posted');
+    // Asked of the worker, with the file still unread here.
+    expect(EngineWorker.instances[0].posted[0].options!.importWarnings).toBe(true);
+    expect(reads.count).toBe(0);
+    await EngineWorker.instances[0].answerAll();
+    const result = (await done) as { importWarnings?: unknown; logs: unknown[]; fontNotices?: unknown };
+    expect(result.importWarnings).toEqual(expected);
+    // Beside the result, which is whole: its rows, and what the font step adds.
+    expect(JSON.stringify(result.logs)).toContain('populaton');
+    expect(result.fontNotices).toEqual([]);
+
+    // Not asked (a drawing in the program list): no list.
+    const plain = new client.CompilerWorkerClient({ label: 'test' });
+    const quiet = plain.compileWithContext(source, 1, undefined, { workspace: workspaceInput(files) });
+    await until(() => EngineWorker.instances[1]?.posted.length === 1, 'the second request posted');
+    await EngineWorker.instances[1].answerAll();
+    expect('importWarnings' in ((await quiet) as object)).toBe(false);
+
+    // With no worker, the same answer on this thread.
+    vi.stubGlobal('Worker', undefined);
+    const fallback = new client.CompilerWorkerClient({ label: 'test' });
+    const here = (await fallback.compileWithContext(source, 1, undefined, {
+      workspace: workspaceInput(files),
+      importWarnings: true,
+    })) as { importWarnings?: unknown };
+    expect(here.importWarnings).toEqual(expected);
+  });
+
   it('with no worker, the same request runs on the main thread: values bound, load errors placed', async () => {
     vi.stubGlobal('Worker', undefined);
     const cities = freshCities();

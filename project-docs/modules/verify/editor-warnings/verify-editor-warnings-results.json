@@ -1,0 +1,190 @@
+{
+  "ran": "2026-12-05T20:57:33.883Z",
+  "passed": 35,
+  "of": 35,
+  "shots": [
+    "1a-selector-underline-and-row-light.png",
+    "1b-selector-hover-light.png",
+    "2a-data-key-light.png",
+    "1a-selector-underline-and-row-dark.png",
+    "1b-selector-hover-dark.png",
+    "2a-data-key-dark.png"
+  ],
+  "results": [
+    {
+      "theme": "light",
+      "check": "A1 the underline covers #outlne, on its line, and nothing else is marked",
+      "ok": true
+    },
+    {
+      "theme": "light",
+      "check": "A2 the Console’s first row is the warning, with its line",
+      "ok": true
+    },
+    {
+      "theme": "light",
+      "check": "A3 the program draws its four holes, and the error panel stays shut",
+      "ok": true
+    },
+    {
+      "theme": "light",
+      "check": "A4 the hover box says the warning’s words",
+      "ok": true
+    },
+    {
+      "theme": "light",
+      "check": "A4b the box stays inside the editor: it isn’t drawn over the Console",
+      "ok": true
+    },
+    {
+      "theme": "light",
+      "check": "A4c Copy Debug Info lists the warning under Warnings, at its line and column",
+      "ok": true
+    },
+    {
+      "theme": "light",
+      "check": "A5 the name fixed: no mark, no row, and the outline drawn",
+      "ok": true
+    },
+    {
+      "theme": "light",
+      "check": "A6 the null used: the compile’s error at its line, as before, and no warning beside it",
+      "ok": true
+    },
+    {
+      "theme": "light",
+      "check": "D1 a compile’s own warning is marked as before",
+      "ok": true
+    },
+    {
+      "theme": "light",
+      "check": "D2 its words show on hover, above the name’s own hover",
+      "ok": true
+    },
+    {
+      "theme": "light",
+      "check": "B1 the underline covers radus",
+      "ok": true
+    },
+    {
+      "theme": "light",
+      "check": "B2 the warning’s row comes before the program’s own rows",
+      "ok": true
+    },
+    {
+      "theme": "light",
+      "check": "B3 the hover box says the warning’s words",
+      "ok": true
+    },
+    {
+      "theme": "light",
+      "check": "C1 the program has no mark of its own, and the row names the module and its line",
+      "ok": true
+    },
+    {
+      "theme": "light",
+      "check": "C2 with the module open, the mark is in it",
+      "ok": true
+    },
+    {
+      "theme": "light",
+      "check": "C3 and its words show on hover there",
+      "ok": true
+    },
+    {
+      "theme": "light",
+      "check": "no long task past the page’s own start-up",
+      "ok": true
+    },
+    {
+      "theme": "dark",
+      "check": "A1 the underline covers #outlne, on its line, and nothing else is marked",
+      "ok": true
+    },
+    {
+      "theme": "dark",
+      "check": "A2 the Console’s first row is the warning, with its line",
+      "ok": true
+    },
+    {
+      "theme": "dark",
+      "check": "A3 the program draws its four holes, and the error panel stays shut",
+      "ok": true
+    },
+    {
+      "theme": "dark",
+      "check": "A4 the hover box says the warning’s words",
+      "ok": true
+    },
+    {
+      "theme": "dark",
+      "check": "A4b the box stays inside the editor: it isn’t drawn over the Console",
+      "ok": true
+    },
+    {
+      "theme": "dark",
+      "check": "A4c Copy Debug Info lists the warning under Warnings, at its line and column",
+      "ok": true
+    },
+    {
+      "theme": "dark",
+      "check": "A5 the name fixed: no mark, no row, and the outline drawn",
+      "ok": true
+    },
+    {
+      "theme": "dark",
+      "check": "A6 the null used: the compile’s error at its line, as before, and no warning beside it",
+      "ok": true
+    },
+    {
+      "theme": "dark",
+      "check": "D1 a compile’s own warning is marked as before",
+      "ok": true
+    },
+    {
+      "theme": "dark",
+      "check": "D2 its words show on hover, above the name’s own hover",
+      "ok": true
+    },
+    {
+      "theme": "dark",
+      "check": "B1 the underline covers radus",
+      "ok": true
+    },
+    {
+      "theme": "dark",
+      "check": "B2 the warning’s row comes before the program’s own rows",
+      "ok": true
+    },
+    {
+      "theme": "dark",
+      "check": "B3 the hover box says the warning’s words",
+      "ok": true
+    },
+    {
+      "theme": "dark",
+      "check": "C1 the program has no mark of its own, and the row names the module and its line",
+      "ok": true
+    },
+    {
+      "theme": "dark",
+      "check": "C2 with the module open, the mark is in it",
+      "ok": true
+    },
+    {
+      "theme": "dark",
+      "check": "C3 and its words show on hover there",
+      "ok": true
+    },
+    {
+      "theme": "dark",
+      "check": "no long task past the page’s own start-up",
+      "ok": true
+    },
+    {
+      "theme": "both",
+      "check": "no page error",
+      "ok": true
+    }
+  ]
+}

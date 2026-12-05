@@ -16,6 +16,9 @@ import { isDataFile, isSvgFile } from '../services/workspace-files.js';
 import { changedLinesExtension, editedLines, spanChange } from '../utils/cm-changed-lines.js';
 import type { ChangedLines } from '../utils/cm-changed-lines.js';
 import { colorPickerExtension } from '../utils/cm-color-picker.js';
+import type { ErrorPosition } from '../utils/cm-error-highlight.js';
+import { editorTooltipSpace } from '../utils/cm-tooltip-space.js';
+import type { TooltipSpace } from '../utils/cm-tooltip-space.js';
 import {
   csvLanguage,
   csvLanguageShapeKey,
@@ -88,6 +91,8 @@ interface CmViewModule {
   showTooltip: {
     computeN(deps: unknown[], read: (state: unknown) => readonly unknown[]): unknown;
   };
+  /** Absent in a CodeMirror older than the one the page ships: the boxes then keep to the window. */
+  tooltips?: (config: { tooltipSpace: (view: { dom: HTMLElement }) => TooltipSpace }) => unknown;
 }
 
 interface CmEditorState {
@@ -207,7 +212,9 @@ export class CodeEditorPane extends HTMLElement {
 
   /** A line to go to once the editor has loaded (revealPosition before it had). */
   private _pendingReveal: { line: number; column: number } | null = null;
-  private _pendingWarnings: Array<{ line: number; column: number }>;
+
+  private _pendingWarnings: ErrorPosition[];
+
   private _themeUnsubscribe: (() => void) | null;
 
   // One editor state per file of the workspace (phase 2d, step 3): the file
@@ -1036,6 +1043,16 @@ export class CodeEditorPane extends HTMLElement {
         },
       ]),
       ...this._languageExtensions!.extensions,
+      // The hover box, the completion list and signature help keep to the
+      // editor's width: none is drawn over the pane beside it (note 131).
+      ...(view.tooltips
+        ? [
+            view.tooltips({
+              tooltipSpace: (editor) =>
+                editorTooltipSpace(editor.dom.getBoundingClientRect(), window.innerWidth, window.innerHeight),
+            }),
+          ]
+        : []),
       ...(this._changedLines?.extension ?? []),
       updateExtension,
       blurExtension,
@@ -1185,8 +1202,12 @@ export class CodeEditorPane extends HTMLElement {
     this._errorHighlight.setErrors(this._editor, errors);
   }
 
-  /** Compiler warnings: same field as errors, rendered with the cm-warning-* classes. */
-  highlightWarnings(warnings: Array<{ line: number; column: number }>): void {
+  /**
+   * A compile's warnings: same field as errors, rendered with the
+   * cm-warning-* classes. Each keeps its reach (`endColumn`) and its words for
+   * the hover box (`hover`): utils/warning-marks.ts.
+   */
+  highlightWarnings(warnings: ErrorPosition[]): void {
     if (this._activePath === null || this.isData) return;
     this._pendingWarnings = warnings;
     if (!this._editor || !this._errorHighlight) return;
@@ -1196,7 +1217,7 @@ export class CodeEditorPane extends HTMLElement {
     }
     this._errorHighlight.setErrors(
       this._editor,
-      warnings.map((w) => ({ line: w.line, column: w.column, severity: 'warning' as const })),
+      warnings.map((w) => ({ ...w, severity: 'warning' as const })),
     );
   }
 

@@ -24,6 +24,8 @@ export interface LogEntry {
   severity?: 'warn';
   /** The workspace path of the file that logged it, when that's a file the program imports. */
   file?: string;
+  /** The column of what it's about, on a row for a name an imported file lacks (utils/warning-marks.ts). */
+  column?: number;
 }
 
 /** A group of warning log mirrors sharing a family (see the library's groupWarnLogEntries). */
@@ -58,6 +60,22 @@ export interface CompileWarning {
   column?: number;
   /** The imported file it came from (a workspace path); absent for the program compiled. */
   file?: string;
+}
+
+/**
+ * A name a file reads that the file it imports doesn't have (the library's
+ * ImportWarning, src/compile-request.ts): a data file's key or column, an SVG
+ * file's id or class. The editor's warning, never among a compile's
+ * `warnings`. Lines and columns from 1; the end is after the name.
+ */
+export interface ImportWarning {
+  /** The module it's written in (a workspace path); absent for the program compiled. */
+  file?: string;
+  line: number;
+  column: number;
+  endLine: number;
+  endColumn: number;
+  message: string;
 }
 
 export interface PathRecordOutput {

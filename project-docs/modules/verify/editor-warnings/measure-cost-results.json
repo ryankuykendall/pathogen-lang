@@ -1,0 +1,52 @@
+{
+  "ran": "2026-12-05T20:38:26.543Z",
+  "runs": 5,
+  "node": "v24.13.0",
+  "found": [
+    {
+      "case": "an ordinary program: 200 lines, two small files",
+      "programBytes": 5696,
+      "fileBytes": 114,
+      "warnings": 2,
+      "compileMs": 5,
+      "withWarningsMs": 11,
+      "addedMs": 7
+    },
+    {
+      "case": "5 MB SVG file, 200 queries",
+      "programBytes": 13974,
+      "fileBytes": 5605060,
+      "warnings": 50,
+      "compileMs": 260,
+      "withWarningsMs": 513,
+      "addedMs": 252
+    },
+    {
+      "case": "5 MB JSON file, 200 keys read",
+      "programBytes": 9936,
+      "fileBytes": 5126203,
+      "warnings": 50,
+      "compileMs": 11,
+      "withWarningsMs": 19,
+      "addedMs": 8
+    },
+    {
+      "case": "1 MB program, 20,000 declarations, each reading a key",
+      "programBytes": 826929,
+      "fileBytes": 40,
+      "warnings": 2000,
+      "compileMs": 398,
+      "withWarningsMs": 876,
+      "addedMs": 478
+    },
+    {
+      "case": "1 MB program, no import",
+      "programBytes": 828920,
+      "fileBytes": 0,
+      "warnings": 0,
+      "compileMs": 401,
+      "withWarningsMs": 399,
+      "addedMs": -2
+    }
+  ]
+}

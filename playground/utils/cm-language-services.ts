@@ -21,7 +21,7 @@ import { makeSharedCompletionSource, pathBeforeCursor } from './cm-completion-br
 import { otherFileDefinition } from './definition-target.js';
 import { hoverTooltipExtension } from './cm-hover-tooltip.js';
 import { errorHighlightExtension } from './cm-error-highlight.js';
-import type { ErrorPosition } from './cm-error-highlight.js';
+import type { ErrorPosition, MarkWords } from './cm-error-highlight.js';
 import { perfSpan } from './perf-marks.js';
 import { languageServiceOptions } from '../services/workspace-modules.js';
 import { openFileNow, workspaceNow } from '../services/workspace-files.js';
@@ -166,8 +166,9 @@ function wireCompletion(cm: CmModulesForLanguageServices, legacyFallback: unknow
  *
  * Wired features: getHoverInfo.
  */
-function wireHover(cm: CmModulesForLanguageServices): unknown[] {
-  return hoverTooltipExtension(cm.view as never);
+function wireHover(cm: CmModulesForLanguageServices, marks: ErrorHighlightHandle): unknown[] {
+  // A warning underline's words show in the same box (note 131).
+  return hoverTooltipExtension(cm.view as never, (view, pos, side) => marks.wordsAt(view, pos, side));
 }
 
 /**
@@ -574,6 +575,7 @@ export interface ErrorHighlightHandle {
   setError: (editorView: unknown, position: ErrorPosition) => void;
   setErrors: (editorView: unknown, positions: ErrorPosition[]) => void;
   clearError: (editorView: unknown) => void;
+  wordsAt: (editorView: unknown, pos: number, side?: number) => MarkWords | null;
 }
 
 export interface LanguageExtensionsResult {
@@ -626,10 +628,10 @@ export function buildLanguageExtensions(
 
   const completion = wireCompletion(cm, legacyFallback);
   const triggers = wireCompletionTriggers(cm);
-  const hover = wireHover(cm);
+  const errorHighlight = wireDiagnostics(cm);
+  const hover = wireHover(cm, errorHighlight);
   const signatureHelp = wireSignatureHelp(cm);
   const goToDefinition = wireGoToDefinition(cm);
-  const errorHighlight = wireDiagnostics(cm);
 
   return {
     extensions: [completion, triggers, ...hover, ...signatureHelp, goToDefinition, ...errorHighlight.extension],

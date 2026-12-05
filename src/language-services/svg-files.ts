@@ -9,7 +9,7 @@
  */
 import { ITEM_FIRST, lookupIn, nearestKey } from './data-shapes';
 import { analyzeScopes } from './scope-analysis';
-import { findDeclaration } from './type-inference-ast';
+import { declarationFinder, findDeclaration } from './type-inference-ast';
 import { DiagnosticSeverity } from './types';
 import { isSvgPath } from '../data/data-extensions';
 import { dataFileOf } from '../host/load-modules';
@@ -339,7 +339,8 @@ export function svgSelectorDiagnostics(
   graph: ModuleGraph,
 ): Diagnostic[] {
   const found: Diagnostic[] = [];
-  let info: ScopeInfo | null = null;
+  // The document's scopes, read once, and its declarations by name: a lookup for every query in the file.
+  let find: ReturnType<typeof declarationFinder> | null = null;
   const budget = { left: NEAR_NAME_BUDGET };
   tree.iterate({
     enter(node) {
@@ -359,9 +360,9 @@ export function svgSelectorDiagnostics(
       const receiver = receiverEndingAt(source, node.from);
       if (!receiver) return;
       const at = document.positionAt(node.from);
-      info ??= analyzeScopes(document);
-      const scopes = info;
-      const reach = svgFileOfExpression(receiver, (name) => findDeclaration(scopes, name, at), graph);
+      find ??= declarationFinder(analyzeScopes(document));
+      const declared = find;
+      const reach = svgFileOfExpression(receiver, (name) => declared(name, at), graph);
       if (!reach) return;
 
       let names: { ids: string[]; classes: string[] };

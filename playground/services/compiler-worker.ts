@@ -154,6 +154,16 @@ function failureOf(
   );
 }
 
+/**
+ * A compile's result, from the worker's answer. When the compile asked which
+ * names its imported files lack (`importWarnings`: note 131), the answer's
+ * list rides on the result, as its fonts' notices do.
+ */
+function resultOf(response: Pick<CompileResponse, 'result' | 'importWarnings'>): unknown {
+  const { result, importWarnings } = response;
+  return importWarnings && result && typeof result === 'object' ? Object.assign(result, { importWarnings }) : result;
+}
+
 function describeLoadError(error: LoadError): string {
   if (error.importedFrom.length === 0) return `Line ${error.line}, col ${error.column}: ${error.message}`;
   const label = (path: string): string => path.replace(/^\/+/, '');
@@ -293,7 +303,7 @@ export class CompilerWorkerClient {
           }
           // A failure keeps the Font slices it needed, so compileAs can fetch
           // them and retry (see recoverFontCoverage), and its placed diagnostics.
-          if (response.success) pending.resolve(response.result);
+          if (response.success) pending.resolve(resultOf(response));
           else pending.reject(failureOf(response));
         }
       };
@@ -823,7 +833,7 @@ export async function fallbackSync(
   // The worker's own answer (src/compile-request.ts), so a workspace's imports
   // are read the same way here: from the walk's answers, data files included.
   const response = await lib.answerCompileRequest({ id: 0, type, source, options: compileOptions });
-  if (response.success) return response.result;
+  if (response.success) return resultOf(response);
   throw failureOf(response);
 }
 

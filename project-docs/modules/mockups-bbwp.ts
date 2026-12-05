@@ -448,7 +448,25 @@ const SETS: MockupSet[] = [
       <li><b>The hover box for a compile’s own warnings too.</b> Today a compile’s warning (a fillet that doesn’t fit, a number that isn’t finite) is an underline with no words at the place; its words are only in the Console. (a) Every warning underline shows its words on hover, <i>recommended</i>; or (b) only the three new ones.</li>
       <li><b>The row’s place in the Console.</b> (a) First, before the program’s rows, as shown, <i>recommended</i>: it’s known before the program runs, and a loop’s rows don’t bury it. (b) Last.</li>
     </ol>
+    <h2>Your answers (2026-12-05)</h2>
+    <ol>
+      <li>(a): the hover box and a Console row.</li>
+      <li>(a): every warning underline shows its words on hover.</li>
+      <li>(a) for now, first. For the Console’s redesign: categories of errors and warnings that a user can filter on (the backlog’s console “mole”).</li>
+    </ol>
   </section>`,
+  },
+  {
+    dir: 'verify/editor-warnings/screens',
+    stamp: '2026-12-05-10:00:00',
+    slug: 'editor-warnings-built',
+    title: 'The editor’s warnings in the playground: as built',
+    lede: 'Note 131. The dev playground against the dev API, in headless Chrome. Nothing is put into the page: the workspaces are stored, the page compiles them, and every screen is what it drew (<code>verify/editor-warnings/verify-editor-warnings.ts</code>, 35 checks in both themes). Each is beside the mockup it was built from.',
+    figures: [
+      { base: '1a-selector-underline-and-row', caption: '1a · A selector that matches nothing: the underline, and a row in the Console', note: 'The underline covers <code>#outlne</code>, the row is first, and the program draws its four holes with the error panel shut.', mockup: { dir: 'mockups-editor-warnings-v1', base: '1a-selector-underline-and-row' } },
+      { base: '1b-selector-hover', caption: '1b · The pointer on the underline', note: 'The pointer is really on the name here. The box stays inside the editor: before this, a box on a name near the editor’s right edge was drawn over the pane beside it, and the first build of this screen covered the Console’s row. Every box of the editor (hover, completion, signature help) now keeps to the editor’s width.', mockup: { dir: 'mockups-editor-warnings-v1', base: '1b-selector-hover' } },
+      { base: '2a-data-key', caption: '2a · A key no item of a data file has', note: 'The warning’s row comes before the program’s own rows.', mockup: { dir: 'mockups-editor-warnings-v1', base: '2a-data-key' } },
+    ],
   },
 ];
 

@@ -105,7 +105,10 @@ export function groupWarnLogEntries(logs: LogEntry[]): LogRow[] {
       rows.push({ kind: 'group', first: entry, count: 1, instances: [entry] });
       continue;
     }
-    const key = `${entry.line}|${warningFamily(mirrorText(entry))}`;
+    // By file too: line 3 of a module isn't line 3 of the program that imports it. And by
+    // column where a row has one: `row.col1 + row.col2` is two names, though their messages
+    // differ only by a digit, which a family leaves out.
+    const key = `${entry.file ?? ''}|${entry.line}:${entry.column ?? ''}|${warningFamily(mirrorText(entry))}`;
     const existing = groups.get(key);
     if (existing) {
       existing.count++;

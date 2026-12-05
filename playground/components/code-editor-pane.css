@@ -222,6 +222,17 @@ font-file-view {
   padding: 0;
 }
 
+/* A warning underline's words (note 131): above the name's own hover, when it has one. */
+.cm-hover-tooltip .cm-hover-warning + .cm-hover-warning {
+  margin-top: 4px;
+}
+
+.cm-hover-tooltip .cm-hover-warning + .cm-hover-info {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-color, #e2e8f0);
+}
+
 /* Signature help tooltip — shown while cursor is inside function call args */
 .cm-signature-help {
   font-family: var(--font-mono, monospace);

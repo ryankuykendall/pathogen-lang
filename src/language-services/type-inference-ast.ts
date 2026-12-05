@@ -412,3 +412,27 @@ export function findDeclaration(scopeInfo: ScopeInfo, name: string, before?: Pos
   }
   return best;
 }
+
+/**
+ * findDeclaration for a pass that looks up many names in one document (a
+ * diagnostic over every key read): the declarations are indexed by name the
+ * first time, so each lookup reads that name's own, not all of them. A
+ * program of 20,000 declarations and as many key reads took 1.6 s without it
+ * (note 131). The answers are findDeclaration's.
+ */
+export function declarationFinder(scopeInfo: ScopeInfo): (name: string, before?: Position) => Declaration | null {
+  let byName: Map<string, Declaration[]> | null = null;
+  return (name, before) => {
+    if (!byName) {
+      byName = new Map();
+      for (const decl of scopeInfo.declarations) {
+        const known = byName.get(decl.name);
+        if (known) known.push(decl);
+        else byName.set(decl.name, [decl]);
+      }
+    }
+    const named = byName.get(name);
+    // The name's own declarations, in document order: findDeclaration's choice among them.
+    return named ? findDeclaration({ ...scopeInfo, declarations: named }, name, before) : null;
+  };
+}

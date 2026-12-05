@@ -3,6 +3,8 @@
 
 import { languageServiceOptions } from '../services/workspace-modules.js';
 
+import type { MarkWords } from './cm-error-highlight.js';
+
 /**
  * Minimal interface for the CodeMirror view module we need.
  * The actual module is loaded dynamically from ESM CDN.
@@ -31,13 +33,37 @@ interface HoverTooltipResult {
 }
 
 /**
+ * The box's content (note 131): each warning's words first, as plain text,
+ * then the language's hover under them. The words are a message, not
+ * Markdown: a selector or a key in them is shown as written.
+ */
+export function fillHoverBox(dom: HTMLElement, words: readonly string[], contents: string | null): void {
+  dom.className = 'cm-hover-tooltip';
+  for (const text of words) {
+    const line = dom.ownerDocument.createElement('div');
+    line.className = 'cm-hover-warning';
+    line.textContent = text;
+    dom.appendChild(line);
+  }
+  if (contents === null) return;
+  const info = dom.ownerDocument.createElement('div');
+  info.className = 'cm-hover-info';
+  info.innerHTML = renderMarkdown(contents);
+  dom.appendChild(info);
+}
+
+/**
  * Create a CodeMirror hoverTooltip extension that uses the shared
- * language-services getHoverInfo function.
+ * language-services getHoverInfo function, and shows a warning underline's
+ * words (`markWords`, the editor's marks: utils/cm-error-highlight.ts).
  *
  * @param cmView — The `@codemirror/view` module (dynamically imported)
  * @returns An array of CodeMirror extensions to include in the editor state
  */
-export function hoverTooltipExtension(cmView: CmViewModule): unknown[] {
+export function hoverTooltipExtension(
+  cmView: CmViewModule,
+  markWords: (view: unknown, pos: number, side: number) => MarkWords | null = () => null,
+): unknown[] {
   const { StringTextDocument, getHoverInfo } = window.PathogenLang;
 
   if (!getHoverInfo || !StringTextDocument) {
@@ -46,7 +72,7 @@ export function hoverTooltipExtension(cmView: CmViewModule): unknown[] {
   }
 
   const tooltip = cmView.hoverTooltip(
-    (view: CmEditorView, pos: number, _side: number) => {
+    (view: CmEditorView, pos: number, side: number) => {
       const source = view.state.doc.toString();
       const doc = new StringTextDocument(source);
 
@@ -57,17 +83,23 @@ export function hoverTooltipExtension(cmView: CmViewModule): unknown[] {
 
       // With the open file's imports, an imported name hovers with its doc.
       const info = getHoverInfo(doc, { line, character }, languageServiceOptions());
-      if (!info) return null;
+      // A warning underline under the pointer says its words, with or without a hover of the name's own.
+      const marked = markWords(view, pos, side);
+      if (!info && !marked) return null;
 
-      // Calculate the start offset for tooltip positioning
-      let tooltipPos = pos;
-      let tooltipEnd: number | undefined;
+      // The box sits over what it's about: the name's own range, the mark's,
+      // or both together when the name is marked (`#outlne` is longer than the
+      // word a hover covers, and the box stays while the pointer is on either).
+      let tooltipPos = marked ? marked.from : pos;
+      let tooltipEnd: number | undefined = marked ? marked.to : undefined;
 
-      if (info.range) {
+      if (info?.range) {
         // Convert LS range back to CM offsets
         const lines = source.split('\n');
-        tooltipPos = offsetFromPosition(lines, info.range.start);
-        tooltipEnd = offsetFromPosition(lines, info.range.end);
+        const from = offsetFromPosition(lines, info.range.start);
+        const to = offsetFromPosition(lines, info.range.end);
+        tooltipPos = marked ? Math.min(marked.from, from) : from;
+        tooltipEnd = marked ? Math.max(marked.to, to) : to;
       }
 
       return {
@@ -76,8 +108,7 @@ export function hoverTooltipExtension(cmView: CmViewModule): unknown[] {
         above: true,
         create() {
           const dom = document.createElement('div');
-          dom.className = 'cm-hover-tooltip';
-          dom.innerHTML = renderMarkdown(info.contents);
+          fillHoverBox(dom, marked?.words ?? [], info ? info.contents : null);
           return { dom };
         },
       };

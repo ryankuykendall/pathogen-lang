@@ -16,7 +16,7 @@ import { store } from '../state/store.js';
 import { formatBytes, utf8Length } from './format-bytes.js';
 
 import type { ErrorPlace, ErrorReading } from '../services/error-place.js';
-import type { CompileWarning, LayerOutput, LogEntry } from '../types/compiler.js';
+import type { CompileWarning, ImportWarning, LayerOutput, LogEntry } from '../types/compiler.js';
 
 /**
  * Per-section cap on captured rows (layers, warnings, logs), and on each
@@ -91,6 +91,13 @@ export interface CaptureInput {
   layerVisibility: Readonly<Record<string, boolean>>;
   logs: readonly LogEntry[];
   warnings: readonly CompileWarning[];
+  /**
+   * The editor's warnings (note 131): the names the program and its modules
+   * read that their imported files don't have. The compile's `warnings` never
+   * hold them, and their console rows are left out of Log Output with the
+   * other warn rows, so they're listed under Warnings.
+   */
+  importWarnings?: readonly ImportWarning[];
   calledFunctions: readonly string[];
   canvas: {
     width: unknown;
@@ -294,7 +301,15 @@ function warningsSection(input: CaptureInput): string {
   if (groups.length > CAPTURE_LINE_LIMIT) {
     rows.push(`- … ${groups.length - CAPTURE_LINE_LIMIT} more families (${warnings.length} warnings total)`);
   }
-  return `## Warnings\n${warnings.length > 0 ? `${rows.join('\n')}\n` : '(no warnings)\n'}`;
+  // The editor's warnings, each at its place: `[editor]` where a compile's warning has its code.
+  const named = input.importWarnings ?? [];
+  for (const w of named.slice(0, CAPTURE_LINE_LIMIT)) {
+    rows.push(`- [editor]${w.file ? ` ${w.file}` : ''} line ${w.line}:${w.column} ${clip(w.message)}`);
+  }
+  if (named.length > CAPTURE_LINE_LIMIT) {
+    rows.push(`- … ${named.length - CAPTURE_LINE_LIMIT} more from the editor (${named.length} total)`);
+  }
+  return `## Warnings\n${rows.length > 0 ? `${rows.join('\n')}\n` : '(no warnings)\n'}`;
 }
 
 function logsSection(input: CaptureInput): string {
@@ -426,6 +441,7 @@ export function buildDebugCapture(context: CaptureContext = {}): string {
     layerVisibility: state.layerVisibility || {},
     logs: state.logs || [],
     warnings: state.warnings || [],
+    importWarnings: state.importWarnings || [],
     calledFunctions: state.calledStdlibFunctions || [],
     canvas: {
       width: state.width,

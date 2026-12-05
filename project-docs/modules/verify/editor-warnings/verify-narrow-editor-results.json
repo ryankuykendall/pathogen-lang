@@ -1,0 +1,99 @@
+{
+  "ran": "2026-12-05T20:56:30.931Z",
+  "passed": 6,
+  "of": 6,
+  "shots": [
+    "narrow-1024-hover.png",
+    "narrow-1024-completion.png",
+    "narrow-1024-signature.png",
+    "narrow-390-hover.png",
+    "narrow-390-completion.png",
+    "narrow-390-signature.png"
+  ],
+  "results": [
+    {
+      "width": 1024,
+      "check": "the hover box on the underlined key is shown, on the screen",
+      "ok": true,
+      "detail": {
+        "shown": true,
+        "left": 290,
+        "right": 636,
+        "width": 346,
+        "editorLeft": 248,
+        "editorRight": 636,
+        "window": 1024
+      }
+    },
+    {
+      "width": 1024,
+      "check": "the completion list after gear. is shown, on the screen",
+      "ok": true,
+      "detail": {
+        "shown": true,
+        "left": 373,
+        "right": 625,
+        "width": 252,
+        "editorLeft": 248,
+        "editorRight": 636,
+        "window": 1024
+      }
+    },
+    {
+      "width": 1024,
+      "check": "signature help inside circle( is shown, on the screen",
+      "ok": true,
+      "detail": {
+        "shown": true,
+        "left": 338,
+        "right": 512,
+        "width": 174,
+        "editorLeft": 248,
+        "editorRight": 636,
+        "window": 1024
+      }
+    },
+    {
+      "width": 390,
+      "check": "the hover box on the underlined key is shown, on the screen",
+      "ok": true,
+      "detail": {
+        "shown": true,
+        "left": 44,
+        "right": 390,
+        "width": 346,
+        "editorLeft": 0,
+        "editorRight": 390,
+        "window": 390
+      }
+    },
+    {
+      "width": 390,
+      "check": "the completion list after gear. is shown, on the screen",
+      "ok": true,
+      "detail": {
+        "shown": true,
+        "left": 125,
+        "right": 377,
+        "width": 252,
+        "editorLeft": 0,
+        "editorRight": 390,
+        "window": 390
+      }
+    },
+    {
+      "width": 390,
+      "check": "signature help inside circle( is shown, on the screen",
+      "ok": true,
+      "detail": {
+        "shown": true,
+        "left": 90,
+        "right": 264,
+        "width": 174,
+        "editorLeft": 0,
+        "editorRight": 390,
+        "window": 390
+      }
+    }
+  ]
+}

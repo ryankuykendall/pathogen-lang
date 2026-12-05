@@ -16,6 +16,7 @@ import { formatModuleLoadError, graphFromMessage, resolveModules } from './host/
 import { replayHost } from './host/recorded-host';
 import { getDiagnostics, getImportedFileWarnings } from './language-services/diagnostics';
 import { StringTextDocument } from './language-services/document';
+import { fileLabel } from './module-messages';
 import { parse } from './parser';
 
 import type { CompileOptions, CompileWithContextOptions } from '.';
@@ -67,7 +68,7 @@ export interface CompileRequestOptions
  * end is the column after the name's last character.
  */
 export interface ImportWarning {
-  /** The module it's written in, as a project path (`/parts/gears.pathogen`). Absent in the program compiled. */
+  /** The module it's written in, as a compile's warnings name a file (`parts/gears.pathogen`). Absent in the program compiled. */
   file?: string;
   line: number;
   column: number;
@@ -208,7 +209,7 @@ function importWarningsOf(source: string, graph: ModuleGraph): ImportWarning[] {
       const rooted = file === undefined ? graph : { ...graph, entry: file };
       for (const { range, message } of getImportedFileWarnings(new StringTextDocument(text), rooted)) {
         found.push({
-          ...(file === undefined ? {} : { file }),
+          ...(file === undefined ? {} : { file: fileLabel(file) }),
           line: range.start.line + 1,
           column: range.start.character + 1,
           endLine: range.end.line + 1,

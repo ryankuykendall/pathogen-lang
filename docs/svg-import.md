@@ -346,7 +346,7 @@ In VS Code and the playground:
 
 - **Completion inside `querySelector("…")`** lists the file's ids and classes.
 - **Hover on the name** says what the file holds: `art/plate.svg · viewBox 0 0 210 120 · 3 shapes · ids: cuts, outline`.
-- **A selector that matches nothing is underlined in VS Code** when it names an id or a class the file doesn't have: `art/plate.svg has no element with the id outlne. Did you mean outline?` The playground doesn't underline it. Its error panel shows the error at the line once the program uses the `null`, as every tool does: `querySelector("#outlne") matched nothing in art/plate.svg, so there's no element to read. Did you mean #outline?`
+- **A selector that matches nothing is underlined** when it names an id or a class the file doesn't have: `art/plate.svg has no element with the id outlne. Did you mean outline?` An underlined selector doesn't stop the program: `querySelector` gives `null` for it, and `querySelectorAll` gives no elements. Hover the underline to read the warning; in the playground it's also a **warn** row in the console. The playground checks the program in the preview, and the modules it imports, each time that program compiles without an error; a file it doesn't import isn't checked.
 - **Completion inside the import's quotes** lists the project's SVG files.
 
 ## In each tool

@@ -75,12 +75,14 @@ Line 7, col 12: Fillet skipped at vertex 0: radius too large for edge length
 
 Warnings never stop compilation unless you ask them to. They appear:
 
-- in the playground console, marked with a **warn** chip, and as a yellow squiggle on the line in the editor;
+- in the playground console, marked with a **warn** chip, and as a yellow squiggle on the line in the editor; hover the squiggle to read the warning;
 - in VS Code, as a warning diagnostic on the line;
 - on the CLI's stderr as `file:line:col: warning: message` (exit code stays 0 unless [strict mode](#debug-strict-mode) is on);
 - in the structured result under `warnings`, one entry per instance, each with a `code`: `corner-op`, `cut`, `annotation-transfer`, `font-glyph`, `gradient`, `non-finite`, `layer-transform`, `marker-space`, `ignored-move`, `imported-id` (a raw `url(#…)` in your file that only matches an id made in an imported file; see [Ids from other files](#modules-ids-from-other-files)), or `font-name` (a style names a font file by the font's own name instead of the file's; see [Font Loading by Environment](#path-blocks-font-loading-by-environment)) — and, from the CLI and VS Code font loader, `font-weight` (the nearest weight was used) or `font-load` (a font was skipped because downloads are off; see [Font Loading by Environment](#path-blocks-font-loading-by-environment)).
 
 A warning is also mirrored into the log stream as a `[warn] …` entry, so `--log-file` output keeps everything in one place.
+
+The editors add warnings of their own about imported files: a name the program reads that the file doesn't have, such as a data file's key or column, or an SVG file's id or class ([Data Import](#data-import-in-the-editor), [SVG Import](#svg-import-in-the-editor)). Both editors underline them like the compiler's warnings, with the words on hover; the playground also lists them in its console. They aren't the compiler's: the CLI doesn't print them, the structured result doesn't list them, and [strict mode](#debug-strict-mode) doesn't turn them into errors.
 
 ### Numbers SVG cannot draw
 

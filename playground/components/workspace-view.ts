@@ -138,6 +138,9 @@ import type { FitCanvas } from '../utils/preview-fit.js';
 import { computeDefaultExportSvgBytes } from '../utils/svg-export-size.js';
 import { ensureChromeFontRules, getChromeFontRulesIfReady } from '../utils/export-fonts.js';
 import { updateWorkspaceSlugUrl } from '../utils/workspace-slug-url.js';
+import { importWarningRows, NO_WARNINGS, warningMarks } from '../utils/warning-marks.js';
+import type { CompileWarnings } from '../utils/warning-marks.js';
+import type { ErrorPosition } from '../utils/cm-error-highlight.js';
 import './shared/error-panel.js';
 import type { ErrorPanel, ErrorPanelSection } from './shared/error-panel.js';
 import type { SaveRefusal } from '../services/save-limits.js';
@@ -281,10 +284,10 @@ export class WorkspaceView extends HTMLElement {
   // What the last compile left to mark in the editor, so a file shown after
   // it gets its marks without a recompile (only the chip changes what the
   // preview shows). Null before the first compile of a workspace.
+  // `program` is the program that compile was of: the chip may show another
+  // by the time a file is opened, whose own compile hasn't come back.
   private _lastOutcome:
-    | { ok: true; warnings: { line?: number; column?: number; file?: string }[] }
-    | { ok: false; message: string }
-    | null = null;
+    { ok: true; warnings: CompileWarnings; program: string } | { ok: false; message: string } | null = null;
 
   private _loadingWorkspace = false;
 
@@ -618,7 +621,7 @@ export class WorkspaceView extends HTMLElement {
     replaceDocument: (text: string) => void;
     highlightError: (line: number, col: number) => void;
     highlightErrors: (errors: { line: number; column: number }[]) => void;
-    highlightWarnings: (warnings: { line: number; column: number }[]) => void;
+    highlightWarnings: (warnings: ErrorPosition[]) => void;
     clearError: () => void;
   } {
     return this.shadowRoot!.querySelector('code-editor-pane') as any;
@@ -1757,7 +1760,7 @@ export class WorkspaceView extends HTMLElement {
     const open = openFileNow();
     if (!outcome || open === null || workspaceNow().fonts.has(open)) return;
     if (outcome.ok) {
-      this._markWarnings(outcome.warnings);
+      this._markWarnings(outcome.warnings, outcome.program);
       return;
     }
     // The failure was read once (step 7): the new file's own marks come from it.
@@ -1780,19 +1783,15 @@ export class WorkspaceView extends HTMLElement {
   /**
    * Mark the last compile's warnings in the file the editor shows: the
    * program's own (no `file`) when it's the program shown, and those from an
-   * imported file when that's the file open.
+   * imported file when that's the file open. Its own warnings, and the names
+   * its imported files lack (note 131), each with its words for the hover box
+   * (utils/warning-marks.ts). `program` is the program the warnings are of:
+   * the compile's, not the chip's, which may already show another.
    */
-  private _markWarnings(warnings: { line?: number; column?: number; file?: string }[]): void {
-    const workspace = workspaceNow();
-    const open = workspace.openFile;
-    const shown = programToShow(workspace, store.get('shownProgram') as string | null);
+  private _markWarnings(warnings: CompileWarnings, program: string): void {
     try {
-      this.editorPane.highlightWarnings(
-        warnings.flatMap((w) => {
-          const inOpen = w.file ? w.file.replace(/^\/+/, '') === open : shown === open;
-          return w.line != null && inOpen ? [{ line: w.line, column: w.column ?? 1 }] : [];
-        }),
-      );
+      const family = (window.PathogenLang as Partial<Window['PathogenLang']> | undefined)?.warningFamily;
+      this.editorPane.highlightWarnings(warningMarks(warnings, workspaceNow().openFile, program, family));
     } catch (highlightErr) {
       // The squiggle is cosmetic. A decoration failure must never surface
       // as a compile error or stop the layers/defs from reaching the store.
@@ -2527,7 +2526,7 @@ export class WorkspaceView extends HTMLElement {
     this._lastOutcome = null;
     this._renderedProgram = null;
     this.hideError();
-    this._markWarnings([]);
+    this._markWarnings(NO_WARNINGS, '');
     // The export size was the last drawing's, and a pending estimate would measure the empty pane.
     this._sizeArmed = false;
     store.update({
@@ -2538,6 +2537,7 @@ export class WorkspaceView extends HTMLElement {
       compilationElapsedMs: 0,
       logs: [],
       warnings: [],
+      importWarnings: [],
       fontWarnings: [],
       layers: [],
       masks: [],
@@ -2741,6 +2741,9 @@ export class WorkspaceView extends HTMLElement {
         // A failure comes back placed (getDiagnostics, in the worker): the
         // program runs again beside the data it reads, not on this thread.
         placeErrors: true,
+        // A compile that works comes back with the names the program reads
+        // that its imported files don't have (note 131), found there too.
+        importWarnings: true,
         workspace: {
           files: workspace.texts,
           folders: workspace.folders,
@@ -2825,18 +2828,27 @@ export class WorkspaceView extends HTMLElement {
 
       this.previewPane.hideLoading();
       this.previewPane.setStale(false);
-      // Gradient rasterization notices (Canvas 2D fallback, failed renders)
-      // join the compiler's own log entries so they show in the console pane.
-      const logs = [...(result.logs || []), ...gpuGradientService.takeNotices()];
+      // The names the program reads that its imported files don't have (note
+      // 131): a warn row each, before the program's own rows. Then gradient
+      // rasterization notices (Canvas 2D fallback, failed renders) join the
+      // compiler's own log entries, so all of it shows in the console pane.
+      const warnings: CompileWarnings = { compile: result.warnings || [], imports: result.importWarnings || [] };
+      const logs = [
+        ...importWarningRows(warnings.imports),
+        ...(result.logs || []),
+        ...gpuGradientService.takeNotices(),
+      ];
       // In a workspace, each entry's place opens its file there (step 7): one
       // without a file is the shown program's.
       this.consolePane.program = holdsWorkspace() ? shown : null;
       this.consolePane.logs = logs;
       store.set('logs', logs);
       store.set('warnings', result.warnings || []);
+      // The editor's warnings aren't among the compile's: Copy Debug Info lists them from here.
+      store.set('importWarnings', [...warnings.imports]);
       this.hideError();
-      this._lastOutcome = { ok: true, warnings: result.warnings || [] };
-      this._markWarnings(this._lastOutcome.warnings);
+      this._lastOutcome = { ok: true, warnings, program: shown };
+      this._markWarnings(warnings, shown);
       perfSpan('store-updates', () => {
         store.set('fontWarnings', [
           ...formatFontSubstitutions(result.fontSubstitutions || []),
@@ -2937,7 +2949,7 @@ export class WorkspaceView extends HTMLElement {
       store.set('layers', []);
       // As the console: a failed compile hands back no logs or warnings, so Copy Debug Info
       // mustn't carry the last good run's as this one's (step 8).
-      store.update({ logs: [], warnings: [] });
+      store.update({ logs: [], warnings: [], importWarnings: [] });
       store.update({
         compilationStatus: 'error',
         compilationError: displayError,

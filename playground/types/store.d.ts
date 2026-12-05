@@ -5,6 +5,7 @@ import type {
   GradientOutput,
   LayerOutput,
   CompileWarning,
+  ImportWarning,
   LogEntry,
   MarkerOutput,
   MaskOutput,
@@ -134,6 +135,12 @@ export interface StoreState {
   pathData: string;
   logs: LogEntry[];
   warnings: CompileWarning[];
+  /**
+   * The names the last compile's program and its modules read that their
+   * imported files don't have (note 131): the editor's warnings, which the
+   * compiler's `warnings` never hold. Copy Debug Info lists them.
+   */
+  importWarnings: ImportWarning[];
   error: string | null;
   layers: LayerOutput[];
   masks: MaskOutput[];
