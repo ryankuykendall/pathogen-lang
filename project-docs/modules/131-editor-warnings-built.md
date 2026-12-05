@@ -97,3 +97,14 @@ In the worker, never on the page (`verify/editor-warnings/measure-cost.ts`, Node
 **Then the push,** on your go-ahead, as you chose on note 129: `git push origin b263f9b5:main` (the API's commits), wait for "Deploy pathogen-api", then `git push origin main`, then the read-only checks of production. Nothing built since note 129 touches the API.
 
 **Open, and not in the way of the push:** the list in note 129 (5 to 9), unchanged.
+
+## Your answers on this note (2026-12-05)
+
+"1. approved; 2. approved; 3. a; 4. Proceed with the push."
+
+| | Asked | Answer |
+|---|---|---|
+| 1 | The four docs changes | Approved |
+| 2 | The CHANGELOG entry's changes | Approved |
+| 3 | Where the editor's boxes may sit | (a) All of them keep to the editor's width, as built |
+| 4 | The push | Proceed: two pushes, the API first |
