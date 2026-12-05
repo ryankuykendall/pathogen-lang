@@ -108,3 +108,22 @@ In the worker, never on the page (`verify/editor-warnings/measure-cost.ts`, Node
 | 2 | The CHANGELOG entry's changes | Approved |
 | 3 | Where the editor's boxes may sit | (a) All of them keep to the editor's width, as built |
 | 4 | The push | Proceed: two pushes, the API first |
+
+## Pushed, 2026-12-05
+
+1. `git push origin b263f9b5:main` (526dcc6c..b263f9b5): notes 115 to 125, the approved docs, and steps 0 to 5. "Deploy pathogen-api" (run 47570128969) succeeded in 40 s.
+2. `git push origin main` (b263f9b5..aadf7c71): steps 6 to 9, the editor's warnings, notes 126 to 131 and the CHANGELOG. No commit in it touches the API, and no second API deploy started.
+
+About a minute and a half passed between the two pushes.
+
+**Read-only checks of production** after the second push (`tmp/svg/prod-svg-probe.ts`, GET requests only, naming no one):
+
+- `utils/warning-marks.js`, new in the last commit, is served 181 s after the push, with `components/svg-file-view.js` (it holds "Show the picture") and `utils/cm-tooltip-space.js`;
+- the library holds `getImportedFileWarnings`, the selector's warning and `querySelectorAll`; the worker answers `svgDetails` and `importWarnings`;
+- the docs page has "SVG Import", the underline's approved line, the debug page's new paragraph and the workspace page's SVG files;
+- the homepage and Explore answer 200;
+- the API's `/me` answers a visitor `200 {"currentUser":null}`.
+
+**Not checked live:** uploading an SVG file to a signed-in workspace and importing it, which would write to production. The dev stack's checks stand for it (`verify-step6.ts`, `verify-editor-warnings.ts`, `api-round-trip.ts`).
+
+**Not released:** the npm package and the VS Code extension, as after fonts (the backlog's "Waiting a while").
