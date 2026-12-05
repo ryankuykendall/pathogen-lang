@@ -34,6 +34,8 @@ export function viewerLanguage(kind: string, text: string, table = false): 'json
     if (longestLine(text) > LONG_DATA_LINE) return 'plain';
     return table ? 'csv' : 'json';
   }
+  // An SVG file: its text as it is. Never Pathogen's highlighting, which would read 5 MB of markup as a program.
+  if (kind === 'svg') return 'plain';
   return kind === 'project' ? 'json' : 'pathogen';
 }
 

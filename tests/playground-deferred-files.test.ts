@@ -140,7 +140,7 @@ describe('readApprovalFiles (a visitor’s route)', () => {
     expect(await readApprovalFiles(plain, 'https://api.test', never)).toEqual({ files: plain.files });
     const deferred = { files: { 'data/b.json': { sha256: 'b1', deferred: true } } };
     expect(await readApprovalFiles(deferred, 'https://api.test', never)).toEqual({
-      failed: 'its larger data files couldn’t be read yet. Try again in a minute.',
+      failed: 'its larger files couldn’t be read yet. Try again in a minute.',
     });
     const missing = (async () =>
       new Response(JSON.stringify({ error: 'File not found' }), { status: 404 })) as unknown as typeof fetch;

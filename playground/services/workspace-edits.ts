@@ -23,7 +23,7 @@
 import { emptyBoilerplate } from '../utils/examples.js';
 import { utf8Length } from '../utils/format-bytes.js';
 import { PROJECT_FILE } from '../utils/workspace-names.js';
-import { isDataFile, isFontFile } from './workspace-files.js';
+import { isFontFile, isImportedFile, isSvgFile } from './workspace-files.js';
 
 import type { FontEntry } from './workspace-files.js';
 
@@ -185,12 +185,17 @@ function takenIn(state: WorkspaceState, folder: string, name: string, except?: s
   return null;
 }
 
-/** A data file (a JSON format, `.csv` or `.tsv`), by its extension. */
-const isData = (path: string): boolean => isDataFile(path);
+/**
+ * A file a program imports by a name, by its extension: a data file (a JSON
+ * format, `.csv` or `.tsv`) or an SVG file. Never Pathogen: not a program, not
+ * a module, with no imports of its own, and it keeps its own extension.
+ */
+const isData = (path: string): boolean => isImportedFile(path);
 
 /**
- * The extension a file keeps through Rename…: a data file's or a font file's
- * own (`.json`, `.ttf`), else `.pathogen` (docs/workspace-files.md "Rename…").
+ * The extension a file keeps through Rename…: a data file's, an SVG file's or
+ * a font file's own (`.json`, `.svg`, `.ttf`), else `.pathogen`
+ * (docs/workspace-files.md "Rename…").
  */
 export const extensionFor = (path: string): string =>
   isData(path) || isFontFile(path) ? path.slice(path.lastIndexOf('.')) : EXTENSION;
@@ -209,9 +214,10 @@ function typedNameProblem(typed: string): string | null {
 }
 
 /**
- * A program: a `.pathogen` file without `module;`. A data file never is,
- * whatever its text (phase 3a: typing in `gears.json` once added it to the
- * program list, and every save after was refused).
+ * A program: a `.pathogen` file without `module;`. A data file or an SVG file
+ * never is, whatever its text (phase 3a: typing in `gears.json` once added it
+ * to the program list, and every save after was refused; an SVG file's text
+ * is never read as Pathogen to tell).
  */
 const isProgram = (path: string, text: string): boolean =>
   !isData(path) && !isFontFile(path) && !lib().isModuleSource(text);
@@ -1198,6 +1204,7 @@ export function planDelete(state: WorkspaceState, path: string): Planned {
 export function planSetMain(state: WorkspaceState, path: string): Planned {
   if (path in state.fonts) return refuse("A font file can't be the main.");
   if (!(path in state.files)) return refuse(`${path} isn't a file in the workspace.`);
+  if (isSvgFile(path)) return refuse("An SVG file can't be the main.");
   if (isData(path)) return refuse("A data file can't be the main.");
   if (!isProgram(path, state.files[path])) return refuse("A module can't be the main.");
   if (state.entryPoints[0] === path) return nothing();

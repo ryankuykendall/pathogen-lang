@@ -40,7 +40,11 @@ describe("an SVG file's details, for its view", () => {
       viewBox: { x: 0, y: 0, width: 210, height: 120 },
       shapes: 7,
       ids: ['cuts', 'outline', 'logo', 'mark', 'hub'],
+      idTags: ['g', 'rect', 'g', 'path', 'circle'],
+      idShapes: [5, -1, 2, -1, -1],
       classes: ['hole'],
+      classCounts: [4],
+      classTags: ['circle'],
       width: '210mm',
       height: '120mm',
       // In the order the file first uses each: "7: 1 rect, 5 circles, 1 path".

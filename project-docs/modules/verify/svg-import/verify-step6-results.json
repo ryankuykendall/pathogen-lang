@@ -1,0 +1,128 @@
+{
+  "results": [
+    {
+      "check": "the tree: art/plate.svg is an SVG file, with its own icon",
+      "ok": true
+    },
+    {
+      "check": "the main, which imports the SVG file, draws",
+      "ok": true
+    },
+    {
+      "check": "no error panel",
+      "ok": true
+    },
+    {
+      "check": "the SVG view shows in the editor’s place",
+      "ok": true
+    },
+    {
+      "check": "its kind line",
+      "ok": true
+    },
+    {
+      "check": "its size, viewBox and shapes (mockup 1a)",
+      "ok": true
+    },
+    {
+      "check": "the import line",
+      "ok": true
+    },
+    {
+      "check": "each id and class as a selector, with what it is (mockup 1a)",
+      "ok": true
+    },
+    {
+      "check": "the picture is an image of the file, and it drew",
+      "ok": true
+    },
+    {
+      "check": "the file’s text, every line",
+      "ok": true
+    },
+    {
+      "check": "its tab keeps its extension and has its icon",
+      "ok": true
+    },
+    {
+      "check": "the tab bar’s copy button copies the file’s text",
+      "ok": true
+    },
+    {
+      "check": "typing changes nothing: the file is as it was",
+      "ok": true
+    },
+    {
+      "check": "its details came from a worker",
+      "ok": true
+    },
+    {
+      "check": "completion inside querySelector(\"#…\") lists the file’s ids, in its order, with what each is (mockup 2a)",
+      "ok": true
+    },
+    {
+      "check": "hover on the import’s name says what the file holds (mockup 2b)",
+      "ok": true
+    },
+    {
+      "check": "a misspelled id stops the program with the selector’s message (mockup 2c)",
+      "ok": true
+    },
+    {
+      "check": "the upload says what came in",
+      "ok": true
+    },
+    {
+      "check": "a file that isn’t SVG is left out, in the docs’ words",
+      "ok": true
+    },
+    {
+      "check": "one over 5 MB is left out, in the docs’ words",
+      "ok": true
+    },
+    {
+      "check": "the new file is in the tree as an SVG file",
+      "ok": true
+    },
+    {
+      "check": "saved: the server holds the uploaded SVG file",
+      "ok": true
+    },
+    {
+      "check": "and it is not a program",
+      "ok": true
+    },
+    {
+      "check": "a program that imports the uploaded file draws it",
+      "ok": true
+    },
+    {
+      "check": "a file of the same name asks what to do",
+      "ok": true
+    },
+    {
+      "check": "Replace redraws the program that imports the file",
+      "ok": true
+    },
+    {
+      "check": "workers did the reading",
+      "ok": true
+    },
+    {
+      "check": "no page errors",
+      "ok": true
+    }
+  ],
+  "shots": [
+    "1a-svg-view-light.png",
+    "2a-selector-completion-light.png",
+    "2b-hover-light.png",
+    "2c-no-match-light.png",
+    "3a-upload-message-light.png",
+    "1a-svg-view-dark.png",
+    "2a-selector-completion-dark.png",
+    "2b-hover-dark.png",
+    "2c-no-match-dark.png",
+    "3a-upload-message-dark.png"
+  ]
+}

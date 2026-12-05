@@ -1,0 +1,216 @@
+{
+  "summary": [
+    {
+      "file": "a 5.1 MB file of 76,000 shapes",
+      "megabytes": 5.13,
+      "viewWroteItselfMs": [
+        [
+          8,
+          16
+        ],
+        [
+          8,
+          30
+        ],
+        [
+          7,
+          28
+        ]
+      ],
+      "readInWorkerMs": [
+        180,
+        181,
+        189
+      ],
+      "longestTaskWhileLoadingMs": 112,
+      "longestTaskWhileTypingMs": 0,
+      "longestTaskOpeningTheViewMs": 66,
+      "viewOpenedMs": [
+        80,
+        76,
+        76
+      ],
+      "pictureAtOnce": false,
+      "longestTaskShowingThePictureWhenAskedMs": 176
+    },
+    {
+      "file": "the control: a small file",
+      "megabytes": 0,
+      "viewWroteItselfMs": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "readInWorkerMs": [
+        45,
+        50,
+        58
+      ],
+      "longestTaskWhileLoadingMs": 101,
+      "longestTaskWhileTypingMs": 0,
+      "longestTaskOpeningTheViewMs": 0,
+      "viewOpenedMs": [
+        26,
+        25,
+        27
+      ],
+      "pictureAtOnce": true,
+      "longestTaskShowingThePictureWhenAskedMs": 0
+    }
+  ],
+  "runs": [
+    {
+      "file": "a 5.1 MB file of 76,000 shapes",
+      "bytes": 5134008,
+      "runs": [
+        {
+          "read": [
+            180
+          ],
+          "load": [
+            99
+          ],
+          "typing": [],
+          "view": [
+            66
+          ],
+          "viewOpened": 80,
+          "draws": [
+            8,
+            16
+          ],
+          "pictureAtOnce": false,
+          "askedPicture": [
+            170
+          ],
+          "loadTasksAt": [
+            451
+          ],
+          "fileFirstAskedAt": 696
+        },
+        {
+          "read": [
+            181
+          ],
+          "load": [
+            104
+          ],
+          "typing": [],
+          "view": [
+            63
+          ],
+          "viewOpened": 76,
+          "draws": [
+            8,
+            30
+          ],
+          "pictureAtOnce": false,
+          "askedPicture": [
+            171
+          ],
+          "loadTasksAt": [
+            445
+          ],
+          "fileFirstAskedAt": 697
+        },
+        {
+          "read": [
+            189
+          ],
+          "load": [
+            112
+          ],
+          "typing": [],
+          "view": [
+            64
+          ],
+          "viewOpened": 76,
+          "draws": [
+            7,
+            28
+          ],
+          "pictureAtOnce": false,
+          "askedPicture": [
+            176
+          ],
+          "loadTasksAt": [
+            520
+          ],
+          "fileFirstAskedAt": 830
+        }
+      ]
+    },
+    {
+      "file": "the control: a small file",
+      "bytes": 140,
+      "runs": [
+        {
+          "read": [
+            45
+          ],
+          "load": [
+            101
+          ],
+          "typing": [],
+          "view": [],
+          "viewOpened": 26,
+          "draws": [
+            1
+          ],
+          "pictureAtOnce": true,
+          "askedPicture": [],
+          "loadTasksAt": [
+            424
+          ],
+          "fileFirstAskedAt": 630
+        },
+        {
+          "read": [
+            50
+          ],
+          "load": [
+            100
+          ],
+          "typing": [],
+          "view": [],
+          "viewOpened": 25,
+          "draws": [
+            2
+          ],
+          "pictureAtOnce": true,
+          "askedPicture": [],
+          "loadTasksAt": [
+            424
+          ],
+          "fileFirstAskedAt": 629
+        },
+        {
+          "read": [
+            58
+          ],
+          "load": [
+            101
+          ],
+          "typing": [],
+          "view": [],
+          "viewOpened": 27,
+          "draws": [
+            1
+          ],
+          "pictureAtOnce": true,
+          "askedPicture": [],
+          "loadTasksAt": [
+            432
+          ],
+          "fileFirstAskedAt": 626
+        }
+      ]
+    }
+  ]
+}

@@ -9,7 +9,7 @@
 // shares). Reading turns a file's bytes into a .pathogen text. workspace-view
 // asks about the clashes and plans the change (workspace-edits' planUpload).
 
-import type { FontDetailsAnswer } from './compiler-worker.js';
+import type { FontDetailsAnswer, SvgDetailsAnswer } from './compiler-worker.js';
 import type { WorkspaceState } from './workspace-edits.js';
 
 type Lib = Window['PathogenLang'];
@@ -124,15 +124,16 @@ export function fittedName(name: string, isFile: boolean): string {
 
 /**
  * Whether a picked file's kind can go in a workspace: a .pathogen file, a
- * data file (phase 3a) or a font file (font files, note 110)
- * (docs/workspace-files.md "Uploading files"). Not a pathogen.json, though it
- * ends in .json: the playground writes the workspace's own, and one in a
- * folder would make that folder a project (kindReason says which).
+ * data file (phase 3a), an SVG file (SVG import, note 118) or a font file
+ * (font files, note 110) (docs/workspace-files.md "Uploading files"). Not a
+ * pathogen.json, though it ends in .json: the playground writes the
+ * workspace's own, and one in a folder would make that folder a project
+ * (kindReason says which).
  */
 export const canHold = (name: string): boolean => {
   if (name.toLowerCase() === PROJECT_FILE) return false;
   const kind = lib().workspaceFileKind(name);
-  return kind === 'pathogen' || kind === 'data' || kind === 'font';
+  return kind === 'pathogen' || kind === 'data' || kind === 'svg' || kind === 'font';
 };
 
 /**
@@ -153,14 +154,19 @@ export function kindLeftOut(picked: string, name: string, folder: string): LeftO
   if (/\.ttc$/i.test(name)) return { name: picked, reason: lib().FONT_COLLECTION_PROBLEM, sentence: true };
   // The docs' words, with the engine's list of data extensions: "a workspace holds .pathogen files, data
   // files (.json, .geojson, .topojson, .fold, .csv and .tsv), SVG files (.svg) and font files (.ttf, .otf, .woff
-  // and .woff2)." An .svg file gets this too until the playground holds one (SVG import, step 6): canHold.
+  // and .woff2)."
   return { name: picked, reason: lib().WORKSPACE_KINDS_HELD };
 }
 
 /** kindLeftOut's reason alone. */
 export const kindReason = (name: string, folder: string): string => kindLeftOut(name, name, folder).reason;
 
-const KIND_NAMES: Record<string, string> = { pathogen: 'a .pathogen file', data: 'a data file', font: 'a font file' };
+const KIND_NAMES: Record<string, string> = {
+  pathogen: 'a .pathogen file',
+  data: 'a data file',
+  svg: 'an SVG file',
+  font: 'a font file',
+};
 
 /**
  * Why a file over its kind's limit is left out, as the docs give it:
@@ -342,14 +348,38 @@ export async function readFontFile(bytes: Uint8Array, look?: FontLook): Promise<
   return { font: await lib().workspaceFileEntryForBytes(bytes), bytes, details: answer };
 }
 
+/**
+ * Reads an SVG file's text for its details, or why it can't be read
+ * (src/svg-request.ts). The playground's is its worker's
+ * (`dataChecker.svgDetails`), so a 5 MB file is never read on the page.
+ */
+export type SvgLook = (text: string) => Promise<SvgDetailsAnswer>;
+
+/**
+ * Why an SVG file is left out as it comes in, or null when it reads
+ * (docs/workspace-files.md "SVG files": "An SVG file is checked as it comes
+ * in"): the end of a sentence whose subject is its name (`isn't an SVG file:
+ * its first element is <html>, not <svg>.`), in an import's own words. Without
+ * `look`, the engine's check on the page.
+ */
+export async function svgProblem(text: string, look?: SvgLook): Promise<string | null> {
+  if (!look) return lib().svgFileProblem(text);
+  try {
+    const answer = await look(text);
+    return answer.ok ? null : answer.problem;
+  } catch {
+    return 'couldn’t be read.';
+  }
+}
+
 const BOM = 0xfeff;
 const NUL = String.fromCharCode(0);
 const utf8 = new TextDecoder('utf-8', { fatal: true });
 
 /**
- * A file's text from its bytes (a .pathogen file's, or a data file's), or why
- * it can't be one. A byte-order mark is dropped and line ends become `\n`, as
- * the editor keeps them, so the text saved is the text shown.
+ * A file's text from its bytes (a .pathogen file's, a data file's or an SVG
+ * file's), or why it can't be one. A byte-order mark is dropped and line ends
+ * become `\n`, as the editor keeps them, so the text saved is the text shown.
  */
 export function textOf(bytes: ArrayBuffer, name = 'x.pathogen'): { text: string } | { problem: string } {
   const kind = KIND_NAMES[lib().workspaceFileKind(name) ?? 'pathogen'] ?? 'a .pathogen file';

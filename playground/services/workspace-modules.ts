@@ -13,7 +13,8 @@
 // rebuilding per keystroke would re-analyze every file).
 
 import { store } from '../state/store.js';
-import { isDataFile, isWorkspaceFile, workspaceNow } from './workspace-files.js';
+import { onSvgDetails, svgDetailsNow, svgDetailsVersion } from './svg-details.js';
+import { isImportedFile, isWorkspaceFile, workspaceNow } from './workspace-files.js';
 
 import type { WorkspaceTexts } from './workspace-files.js';
 
@@ -90,20 +91,33 @@ export function graphKey(workspace: WorkspaceTexts, planImports: (source: string
     .map(([path, text]) => [path, versionOf(path, text)]);
   // The font files too: completion inside `@font "…"` lists them with their sizes (note 110).
   const fonts = [...workspace.fonts].map(([path, font]) => [path, font.size]).sort(([a], [b]) => (a < b ? -1 : 1));
-  return JSON.stringify([workspace.openFile, planImports(open), others, workspace.folders, fonts]);
+  // And which SVG files' details the worker has answered (services/svg-details.ts): the
+  // graph holds each file's summary, so it's built again when one arrives.
+  return JSON.stringify([workspace.openFile, planImports(open), others, workspace.folders, fonts, svgDetailsVersion()]);
 }
 
 /** The graph from `entry`, a file of the workspace (the open file, or a program shown). */
 async function build(workspace: WorkspaceTexts, entry: string, l: Lib, label: string): Promise<OpenFileModules> {
   const host = l.createMemoryProjectHost(workspace.texts, { label, folders: workspace.folders });
   const source = workspace.texts.get(entry) ?? '';
-  const { graph, errors, unread } = await l.resolveModules(source, { host, entry: `/${entry}` });
-  // Modules and data files: the engine offers data files to a name alone
-  // (`import gears from "…"`) and modules to braces and `* as`; and font files
-  // inside `@font "…"` (note 110).
+  const { graph, errors, unread } = await l.resolveModules(source, {
+    host,
+    entry: `/${entry}`,
+    // The page never reads an SVG file (SVG import, note 118): its worker does, and the
+    // editors read the summary it answers. One not answered yet is asked for here, and
+    // the graph is built again when it comes (graphKey, watchOpenFileModules).
+    svgSummaryOf: (path, text) => {
+      const answer = svgDetailsNow(path.replace(/^\/+/, ''), text);
+      return answer?.ok ? answer.details : undefined;
+    },
+  });
+  // Modules, data files and SVG files: the engine offers data files and SVG
+  // files to a name alone (`import gears from "…"`) and modules to braces and
+  // `* as`; and font files inside `@font "…"` (note 110). A data file's or an
+  // SVG file's text is never read as Pathogen to tell.
   const projectFiles = [
     ...[...workspace.texts]
-      .filter(([path, text]) => path !== entry && (isDataFile(path) || l.isModuleSource(text)))
+      .filter(([path, text]) => path !== entry && (isImportedFile(path) || l.isModuleSource(text)))
       .map(([path]) => `/${path}`),
     ...[...workspace.fonts.keys()].map((path) => `/${path}`),
   ].sort();
@@ -143,11 +157,11 @@ export async function refreshOpenFileModules(
 ): Promise<OpenFileModules | null> {
   const l = lib();
   if (!l) return null;
-  // pathogen.json, a data file or a font file in the editor have no imports,
-  // and with no file open there's no file to ask about: keep the last graph
-  // rather than build one (neither is ever read as Pathogen).
+  // pathogen.json, a data file, an SVG file or a font file in the editor have
+  // no imports, and with no file open there's no file to ask about: keep the
+  // last graph rather than build one (none is ever read as Pathogen).
   const open = workspace.openFile;
-  if (!isWorkspaceFile(open) || isDataFile(open) || workspace.fonts.has(open)) return current?.value ?? null;
+  if (!isWorkspaceFile(open) || isImportedFile(open) || workspace.fonts.has(open)) return current?.value ?? null;
   const key = graphKey(workspace, l.planImports);
   if (current?.key === key) return current.value;
   if (building?.key === key) return building.done;
@@ -252,16 +266,20 @@ export function watchOpenFileModules(): () => void {
   const refresh = (): void => {
     refreshOpenFileModules().catch((err: unknown) => console.warn('[workspace-modules] import graph not built:', err));
   };
-  const unsubscribe = store.subscribe(['code', 'workspaceFiles', 'openFile', 'workspaceFolders'], () => {
+  const soon = (): void => {
     if (refreshTimer) clearTimeout(refreshTimer);
     refreshTimer = setTimeout(() => {
       refreshTimer = null;
       refresh();
     }, 50);
-  });
+  };
+  const unsubscribe = store.subscribe(['code', 'workspaceFiles', 'openFile', 'workspaceFolders'], soon);
+  // An SVG file's details arrive from the worker after the graph that asked for them.
+  const unsubscribeSvg = onSvgDetails(soon);
   refresh();
   return () => {
     unsubscribe();
+    unsubscribeSvg();
     if (refreshTimer) clearTimeout(refreshTimer);
     refreshTimer = null;
   };

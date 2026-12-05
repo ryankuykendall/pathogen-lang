@@ -43,6 +43,15 @@ export function isDataPath(path: string, engine: SnapshotFilesEngine | null): bo
   }
 }
 
+/** Whether a file is an SVG file, by the engine's rule (SVG import, note 118). */
+export function isSvgPath(path: string, engine: SnapshotFilesEngine | null): boolean {
+  try {
+    return engine?.workspaceFileKind?.(path) === 'svg';
+  } catch {
+    return false;
+  }
+}
+
 /** Whether a file is a font file, by the engine's rule (note 108). */
 export function isFontPath(path: string, engine: SnapshotFilesEngine | null): boolean {
   try {
@@ -63,12 +72,13 @@ export const FONT_KEPT_NOTE =
 export const FONT_NOTE = 'A font file: it has no text to show here.';
 
 /**
- * A file's kind as the viewer draws it: a data file by its extension, never
- * parsed as Pathogen (it can be 5 MB of JSON); else a module or a program, the
- * engine's call.
+ * A file's kind as the viewer draws it: a data file or an SVG file by its
+ * extension, never parsed as Pathogen (either can be 5 MB); else a module or a
+ * program, the engine's call.
  */
 export function sourceFileKind(path: string, text: string, engine: SnapshotFilesEngine | null): SourceFile['kind'] {
   if (isDataPath(path, engine)) return 'data';
+  if (isSvgPath(path, engine)) return 'svg';
   // A .pathogen file is 1 MB at most: a longer text (a data file, with a highlight bundle
   // cached from before it knew data files) isn't parsed on the main thread.
   if (text.length > PATHOGEN_FILE_CHARS) return 'program';

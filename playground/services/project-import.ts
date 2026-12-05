@@ -32,13 +32,23 @@ import {
   pickedFromDrop,
   pickedFromInput,
   readFontFile,
+  svgProblem,
   textOf,
   tooLargeReason,
   withoutName,
 } from './uploads.js';
 
 import type { ZipEntry } from './zip.js';
-import type { CapturedDrop, DroppedEntry, FontFileRead, FontLook, LeftOut, PickedFile, Renamed } from './uploads.js';
+import type {
+  CapturedDrop,
+  DroppedEntry,
+  FontFileRead,
+  FontLook,
+  LeftOut,
+  PickedFile,
+  Renamed,
+  SvgLook,
+} from './uploads.js';
 
 type Lib = Window['PathogenLang'];
 
@@ -75,7 +85,8 @@ export interface PickRefusal {
 export interface DroppedListEntry {
   /** As pathogen.json writes it. */
   written: string;
-  why: 'missing' | 'module' | 'left-out';
+  /** `not-program`: a data file or an SVG file, which draws nothing. */
+  why: 'missing' | 'module' | 'left-out' | 'not-program';
 }
 
 interface Summary {
@@ -98,6 +109,8 @@ export interface ImportPlan extends Summary {
   modules: string[];
   /** The data files (phase 3a): listed after the modules. */
   dataFiles: string[];
+  /** The SVG files (docs/workspace-files.md "SVG files"): listed after the data files. */
+  svgFiles: string[];
   /**
    * The font files (note 108), listed after the data files, each with its
    * bytes: a create can't send a font, so createWorkspace stores them after
@@ -165,7 +178,9 @@ export function droppedSentence(entry: DroppedListEntry, code: (name: string) =>
       ? 'which isn’t in the project'
       : entry.why === 'module'
         ? 'which is a module'
-        : 'which isn’t added';
+        : entry.why === 'not-program'
+          ? 'which isn’t a .pathogen file'
+          : 'which isn’t added';
   return `${code(PROJECT_FILE)} lists ${code(entry.written)}, ${which}, so the program list leaves it out.`;
 }
 
@@ -277,8 +292,9 @@ interface Kept {
  */
 export async function planImport(
   pick: ProjectPick,
-  { look }: { look?: FontLook } = {},
+  options: { look?: FontLook; lookSvg?: SvgLook } = {},
 ): Promise<ImportPlan | ImportRefusal> {
+  const { look } = options;
   const l = lib();
   const limits = l.WORKSPACE_LIMITS;
   const isZip = pick.kind === 'zip';
@@ -430,8 +446,20 @@ export async function planImport(
     } catch (err) {
       read = { problem: err instanceof ZipError ? err.message : 'couldn’t be read.' };
     }
-    if ('problem' in read) leftOut.push({ name: candidate.picked, reason: read.problem });
-    else texts.set(candidate.picked, read.text);
+    if ('problem' in read) {
+      leftOut.push({ name: candidate.picked, reason: read.problem });
+      continue;
+    }
+    // An SVG file is checked as it comes in (docs/workspace-files.md "SVG files"), by the
+    // reader, in the worker: one that isn't SVG, or is broken, is left out, in one sentence.
+    if (l.workspaceFileKind(candidate.picked) === 'svg') {
+      const problem = await svgProblem(read.text, options.lookSvg);
+      if (problem !== null) {
+        leftOut.push({ name: candidate.picked, reason: problem, sentence: true });
+        continue;
+      }
+    }
+    texts.set(candidate.picked, read.text);
   }
   if (texts.size === 0 && fontReads.size === 0) return refuse(NOTHING);
 
@@ -519,12 +547,13 @@ export async function planImport(
     }
   }
 
-  // 7. Programs, modules and data files; the program list from pathogen.json, or as without one.
-  //    A data file is never a program, and never read as Pathogen.
-  const isData = (path: string): boolean => l.workspaceFileKind(path) === 'data';
-  const isModule = new Map(kept.map((k) => [k.path, !isData(k.path) && l.isModuleSource(k.text)]));
+  // 7. Programs, modules, data files and SVG files; the program list from pathogen.json, or as
+  //    without one. A data file or an SVG file is never a program, and never read as Pathogen.
+  const kindOf = (path: string): string | null => l.workspaceFileKind(path);
+  const isImported = (path: string): boolean => kindOf(path) === 'data' || kindOf(path) === 'svg';
+  const isModule = new Map(kept.map((k) => [k.path, !isImported(k.path) && l.isModuleSource(k.text)]));
   const programs = kept
-    .filter((k) => !isData(k.path) && !isModule.get(k.path))
+    .filter((k) => !isImported(k.path) && !isModule.get(k.path))
     .map((k) => k.path)
     .sort(byPath);
   const modules = kept
@@ -532,7 +561,11 @@ export async function planImport(
     .map((k) => k.path)
     .sort(byPath);
   const dataFiles = kept
-    .filter((k) => isData(k.path))
+    .filter((k) => kindOf(k.path) === 'data')
+    .map((k) => k.path)
+    .sort(byPath);
+  const svgFiles = kept
+    .filter((k) => kindOf(k.path) === 'svg')
     .map((k) => k.path)
     .sort(byPath);
   const exact = new Map(kept.map((k) => [k.picked, k]));
@@ -552,6 +585,11 @@ export async function planImport(
     }
     if (isModule.get(k.path)) {
       dropped.push({ written: entry.written, why: 'module' });
+      continue;
+    }
+    // A data file or an SVG file draws nothing: the server would refuse the whole list for it.
+    if (isImported(k.path)) {
+      dropped.push({ written: entry.written, why: 'not-program' });
       continue;
     }
     if (!listed.includes(k.path)) listed.push(k.path);
@@ -578,6 +616,7 @@ export async function planImport(
     entryPoints,
     modules,
     dataFiles,
+    svgFiles,
     fonts: Object.fromEntries(keptFonts.map((k) => [k.path, k.read])),
     fontFiles: keptFonts.map((k) => k.path).sort(byPath),
     list,

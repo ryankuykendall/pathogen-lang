@@ -13,10 +13,10 @@
 
 import { store } from '../state/store.js';
 import { PROJECT_FILE, projectFileText } from './workspace-edits.js';
-import { holdsWorkspace, isWorkspaceFile, openFileNow } from './workspace-files.js';
+import { holdsWorkspace, isSvgFile, isWorkspaceFile, openFileNow } from './workspace-files.js';
 
-/** What a tab's icon shows: `json` is pathogen.json (read-only), `data` a data file, `font` a font file. */
-export type TabKind = 'program' | 'library' | 'json' | 'data' | 'font';
+/** What a tab's icon shows: `json` is pathogen.json (read-only), `data` a data file, `svg` an SVG file, `font` a font file. */
+export type TabKind = 'program' | 'library' | 'json' | 'data' | 'svg' | 'font';
 
 /** One tab: its file, its icon, and its label. */
 export interface TabItem {
@@ -124,6 +124,7 @@ export function tabItems(
     let kind: TabKind;
     if (path === PROJECT_FILE) kind = 'json';
     else if (isFont(path)) kind = 'font';
+    else if (isSvgFile(path)) kind = 'svg';
     else if (!path.endsWith(PATHOGEN_EXT)) kind = 'data';
     else kind = isLibrary(path, text) ? 'library' : 'program';
     return { path, kind, name, hint };

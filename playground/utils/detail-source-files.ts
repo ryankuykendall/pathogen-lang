@@ -8,7 +8,7 @@
 //   file open stays open if it's still there, else the main.
 // Pure: the engine's two calls come in as an argument (the highlight bundle's here).
 
-import { isDataPath, isFontPath, snapshotViewerFiles, sourceFileKind } from './snapshot-viewer-files.js';
+import { isDataPath, isFontPath, isSvgPath, snapshotViewerFiles, sourceFileKind } from './snapshot-viewer-files.js';
 import { PROJECT_FILE } from './workspace-names.js';
 
 import type { MiniWorkspaceFiles } from '../components/blog/mini-workspace.js';
@@ -92,15 +92,17 @@ export function waitingFiles(
   pending: 'loading' | 'failed',
   open: string | null = null,
 ): MiniWorkspaceFiles {
-  // A data file is known by its name: the braces show before its text comes. So is a font file (its "Aa").
+  // A data file is known by its name: the braces show before its text comes. So are an SVG file and a font file (its "Aa").
   const waitingKind = (path: string): SourceFile['kind'] =>
     isDataPath(path, engine)
       ? 'data'
-      : isFontPath(path, engine)
-        ? 'font'
-        : served.entryPoints.includes(path)
-          ? 'program'
-          : 'file';
+      : isSvgPath(path, engine)
+        ? 'svg'
+        : isFontPath(path, engine)
+          ? 'font'
+          : served.entryPoints.includes(path)
+            ? 'program'
+            : 'file';
   const files: SourceFile[] = served.names.map((path) =>
     path === served.main
       ? { path, text: mainText, kind: sourceFileKind(path, mainText, engine) }

@@ -113,7 +113,8 @@ export type { DataCheckRequest, DataCheckResponse, DataCheckResult, DataMistake 
 // Data imports (docs/data-import.md): the data extensions, and the JSON reader
 // a graph sent as text (the VS Code preview's webview) reads its data with.
 export { DEFAULT_MAX_DATA_BYTES } from './host/load-modules';
-export { DATA_EXTENSIONS, dataFormatOf } from './data/data-files';
+// suggestedImportName: the name a message, or the playground's SVG view, suggests for importing a file by a name.
+export { DATA_EXTENSIONS, dataFormatOf, suggestedDataName as suggestedImportName } from './data/data-files';
 export type { DataFormat } from './data/data-files';
 export { readJson } from './data/json-reader';
 export type { DataValue, JsonReadResult } from './data/json-reader';
@@ -169,7 +170,7 @@ export { svgFileProblem } from './svg-file/value';
 // An SVG file's details, for the playground: answered in its worker, or by the same code where no worker starts.
 export { answerSvgDetails } from './svg-request';
 export type { SvgDetailsRequest, SvgDetailsResponse } from './svg-request';
-export { SVG_VIEW_NAMES } from './svg-file/summary';
+export { SVG_VIEW_NAMES, svgNamedNote } from './svg-file/summary';
 export type { SvgDetailsAnswer, SvgFileDetails, SvgFileSummary, SvgNamedElement } from './svg-file/summary';
 // Sizes as every message says them (rounded up to a tenth): the playground's refused saves too.
 // A CSV or TSV file's advice when it isn't UTF-8: the playground's uploads give the import's words.

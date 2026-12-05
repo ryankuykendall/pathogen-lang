@@ -12,7 +12,7 @@ import { checkDataFile, dataCheckWait, dataMistakeMarks } from '../services/data
 import type { DataCheckOutcome } from '../services/data-check.js';
 import { pickerFonts } from '../services/picker-fonts.js';
 import { PROJECT_FILE } from '../services/workspace-edits.js';
-import { isDataFile } from '../services/workspace-files.js';
+import { isDataFile, isSvgFile } from '../services/workspace-files.js';
 import { changedLinesExtension, editedLines, spanChange } from '../utils/cm-changed-lines.js';
 import type { ChangedLines } from '../utils/cm-changed-lines.js';
 import { colorPickerExtension } from '../utils/cm-color-picker.js';
@@ -34,7 +34,9 @@ import styles from './code-editor-pane.css';
 import './editor-zero-state.js';
 import type { EditorZeroState } from './editor-zero-state.js';
 import './font-file-view.js';
+import './svg-file-view.js';
 import type { FontFileView, FontFileViewModel } from './font-file-view.js';
+import type { SvgFileView, SvgFileViewModel } from './svg-file-view.js';
 
 // CodeMirror module types (dynamically imported from ESM CDN)
 interface CmCompartment {
@@ -310,10 +312,11 @@ export class CodeEditorPane extends HTMLElement {
     return this.shadowRoot?.querySelector('editor-zero-state') ?? null;
   }
 
-  /** The zero-state or a font file's view in place of the editor, or the editor back. */
+  /** The zero-state, a font file's view or an SVG file's view in place of the editor, or the editor back. */
   private _syncZeroState(): void {
     const font = this._fontPath !== null;
-    const none = this._activePath === null && !font;
+    const svg = this._svgPath !== null;
+    const none = this._activePath === null && !font && !svg;
     const zero = this._zeroState;
     if (zero) {
       zero.hidden = !none;
@@ -322,8 +325,57 @@ export class CodeEditorPane extends HTMLElement {
     // Hidden, the view takes its face off the page, and puts it back when shown (the code review, step 5).
     const fontView = this._fontViewEl;
     if (fontView) fontView.hidden = !font;
+    const svgView = this._svgViewEl;
+    if (svgView) svgView.hidden = !svg;
     const container = this.shadowRoot?.querySelector<HTMLElement>('#editor-container');
-    if (container) container.hidden = none || font;
+    if (container) container.hidden = none || font || svg;
+  }
+
+  /**
+   * The SVG file shown (SVG import, note 118), or null. Its view takes the
+   * editor's place: the file can't be edited here, so the editor holds no
+   * file meanwhile, as for a font. Its text stays in the store.
+   */
+  private _svgPath: string | null = null;
+
+  get svgPath(): string | null {
+    return this._svgPath;
+  }
+
+  private get _svgViewEl(): SvgFileView | null {
+    return this.shadowRoot?.querySelector('svg-file-view') ?? null;
+  }
+
+  /** What the SVG view shows: workspace-view keeps it current while an SVG file is open. */
+  set svgView(view: SvgFileViewModel | null) {
+    const el = this._svgViewEl;
+    if (el) el.view = view;
+  }
+
+  /**
+   * Show an SVG file: its view in the editor's place. The file shown until
+   * now is kept, undo history and all, and the editor holds the inert empty
+   * state the zero-state has. Nothing fires `code-change`.
+   */
+  private _showSvg(path: string): void {
+    this._fontPath = null;
+    if (this._svgPath === path) {
+      this._syncZeroState();
+      return;
+    }
+    if (this._activePath !== null) {
+      this._keepShown();
+      this._activePath = null;
+      this._initialCode = '';
+      if (this._editor && this._cmModules) {
+        this._editor.contentDOM.blur();
+        this._editor.setState(this._noneState());
+        this._clearMarks();
+      }
+    }
+    this._svgPath = path;
+    this._syncReadOnly();
+    this._syncZeroState();
   }
 
   /** The font file shown (font files, note 110), or null: the editor holds no file meanwhile. */
@@ -350,7 +402,11 @@ export class CodeEditorPane extends HTMLElement {
    * editor state and no undo history. Nothing fires `code-change`.
    */
   showFont(path: string): void {
-    if (this._fontPath === path) return;
+    this._svgPath = null;
+    if (this._fontPath === path) {
+      this._syncZeroState();
+      return;
+    }
     if (this._activePath !== null) {
       this._keepShown();
       this._activePath = null;
@@ -382,6 +438,20 @@ export class CodeEditorPane extends HTMLElement {
   resetFiles(path: string | null, text: string): void {
     this._kept.clear();
     this._fontPath = null;
+    this._svgPath = null;
+    // An SVG file is never in the editor: its view, and the editor holds nothing.
+    if (path !== null && isSvgFile(path)) {
+      this._activePath = null;
+      this._initialCode = '';
+      if (this._editor && this._cmModules) {
+        this._editor.setState(this._noneState());
+        this._clearMarks();
+      }
+      this._svgPath = path;
+      this._syncReadOnly();
+      this._syncZeroState();
+      return;
+    }
     this._activePath = path;
     this._initialCode = path === null ? '' : text;
     this._syncReadOnly();
@@ -410,8 +480,14 @@ export class CodeEditorPane extends HTMLElement {
    * warning marks are cleared; the caller places the new file's.
    */
   showFile(path: string, text: string): void {
-    // From a font's view: the editor comes back.
+    // An SVG file: its view in the editor's place (docs/workspace-files.md "SVG files").
+    if (isSvgFile(path)) {
+      this._showSvg(path);
+      return;
+    }
+    // From a font's or an SVG file's view: the editor comes back.
     this._fontPath = null;
+    this._svgPath = null;
     if (path === this._activePath) {
       this._syncZeroState();
       return;
@@ -463,9 +539,10 @@ export class CodeEditorPane extends HTMLElement {
    * caller updates the store.
    */
   showNone(): void {
-    if (this._fontPath !== null) {
-      // From a font's view: the editor already holds nothing.
+    if (this._fontPath !== null || this._svgPath !== null) {
+      // From a font's or an SVG file's view: the editor already holds nothing.
       this._fontPath = null;
+      this._svgPath = null;
       this._syncZeroState();
       return;
     }
@@ -529,6 +606,7 @@ export class CodeEditorPane extends HTMLElement {
     for (const { from, to } of moves) {
       if (this._activePath === from) this._activePath = to;
       if (this._fontPath === from) this._fontPath = to;
+      if (this._svgPath === from) this._svgPath = to;
       const kept = this._kept.get(from);
       if (kept) {
         this._kept.delete(from);
@@ -1155,6 +1233,7 @@ export class CodeEditorPane extends HTMLElement {
       <div id="editor-container"></div>
       <editor-zero-state hidden></editor-zero-state>
       <font-file-view hidden></font-file-view>
+      <svg-file-view hidden></svg-file-view>
       <div class="read-only-tip" role="status" hidden></div>
       <div class="data-status" role="status" aria-live="polite"></div>
     `;

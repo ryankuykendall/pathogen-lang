@@ -48,10 +48,12 @@ export interface SourceFile {
    * A program or a module, as the tree draws them; pathogen.json is the project file;
    * `data`, a data file (phase 3a): the braces, and its JSON highlighted.
    * `file`: not known yet, its text still to come (a plain icon; 2e step 6).
+   * `svg`, an SVG file (SVG import, note 118): its own icon, and its text shown plain,
+   * as text: never read as Pathogen, never drawn as markup.
    * `font`, a font file (note 108): never text. Its place shows its name, its size and
    * `note` (mockup v1 3a). Its text is ''.
    */
-  kind: 'program' | 'library' | 'project' | 'data' | 'file' | 'font';
+  kind: 'program' | 'library' | 'project' | 'data' | 'svg' | 'file' | 'font';
   /** A font file's size in bytes. */
   size?: number;
   /** What a font file's place says under its name and size: why there's no text, and what that means here. */
@@ -172,11 +174,12 @@ function pathHtml(path: string): string {
     : `<span class="dir">${esc(path.slice(0, slash + 1))}</span>${esc(path.slice(slash + 1))}`;
 }
 
-/** A file's kind, held to the six the viewer draws (it lands in a class name and picks an icon). */
+/** A file's kind, held to the seven the viewer draws (it lands in a class name and picks an icon). */
 const kindOf = (file: SourceFile | undefined): SourceFile['kind'] =>
   file?.kind === 'library' ||
   file?.kind === 'project' ||
   file?.kind === 'data' ||
+  file?.kind === 'svg' ||
   file?.kind === 'file' ||
   file?.kind === 'font'
     ? file.kind
@@ -566,7 +569,7 @@ export class SourceFiles extends HTMLElement {
       .filter((f) => f.kind !== 'project')
       .map((f) => ({
         path: f.path,
-        kind: f.kind === 'library' || f.kind === 'data' || f.kind === 'font' ? f.kind : 'program',
+        kind: f.kind === 'library' || f.kind === 'data' || f.kind === 'svg' || f.kind === 'font' ? f.kind : 'program',
       }));
     for (const path of this._removedPaths()) treeFiles.push({ path, kind: 'program' });
     const rows = treeRows(treeFiles, this._folders, { collapsed: new Set(), main: this._main });

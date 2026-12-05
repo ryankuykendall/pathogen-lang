@@ -11,7 +11,7 @@
 // places, the import graph, which files are modules).
 
 import { errorRowText, readMessage } from '../services/error-place.js';
-import { isDataFile, programToShow, shownProgramText, workspaceNow } from '../services/workspace-files.js';
+import { isDataFile, isSvgFile, programToShow, shownProgramText, workspaceNow } from '../services/workspace-files.js';
 import { store } from '../state/store.js';
 import { formatBytes, utf8Length } from './format-bytes.js';
 
@@ -58,7 +58,7 @@ export interface CaptureFile {
   /** A workspace path. */
   path: string;
   text: string;
-  kind: 'program' | 'module' | 'data';
+  kind: 'program' | 'module' | 'data' | 'svg';
 }
 
 /** A line of a file, cut at CAPTURE_LINE_CHARS with "…" where it stops. */
@@ -208,8 +208,10 @@ function filesSection(input: CaptureInput): string {
   for (const path of order) {
     const file = byPath.get(path)!;
     const all = linesOf(file.text);
-    const data = file.kind === 'data';
-    const what = path === input.shown ? 'the program shown' : data ? 'data file' : file.kind;
+    // A data file and an SVG file come the same way: their size and first lines (docs/workspace-files.md).
+    const svg = file.kind === 'svg';
+    const data = file.kind === 'data' || svg;
+    const what = path === input.shown ? 'the program shown' : svg ? 'SVG file' : data ? 'data file' : file.kind;
     const size = data ? `${formatBytes(utf8Length(file.text))}, ` : '';
     out += `\n### ${path} (${what}, ${size}${plural(all.length, 'line')})\n`;
     // A data file shows its first lines, unless the error is in it (a JSON mistake).
@@ -219,7 +221,7 @@ function filesSection(input: CaptureInput): string {
     if (kept > 0) {
       const body = all.slice(0, kept).map(cutLine).join('\n');
       const fence = fenceFor(body);
-      out += `${fence}${data ? dataFenceOf(path) : 'pathogen'}\n${body}\n${fence}\n`;
+      out += `${fence}${svg ? 'xml' : data ? dataFenceOf(path) : 'pathogen'}\n${body}\n${fence}\n`;
     }
     if (kept < all.length) out += `…${plural(all.length - kept, 'more line')}\n`;
   }
@@ -228,8 +230,8 @@ function filesSection(input: CaptureInput): string {
     out += '\nOther files, not included:\n';
     for (const f of rest) {
       out +=
-        f.kind === 'data'
-          ? `- ${f.path}: data file, ${formatBytes(utf8Length(f.text))}\n`
+        f.kind === 'data' || f.kind === 'svg'
+          ? `- ${f.path}: ${f.kind === 'svg' ? 'SVG file' : 'data file'}, ${formatBytes(utf8Length(f.text))}\n`
           : `- ${f.path}: ${f.kind}, ${plural(linesOf(f.text).length, 'line')}\n`;
     }
     // A font file with its size (docs/workspace-files.md "Copy Debug Info").
@@ -385,8 +387,9 @@ export interface CaptureContext {
   notes?: readonly string[];
 }
 
-/** Without workspace-view's reading: a data file by its extension, a module by its header. */
+/** Without workspace-view's reading: a data file or an SVG file by its extension, a module by its header. */
 function defaultKindOf(path: string, text: string): CaptureFile['kind'] {
+  if (isSvgFile(path)) return 'svg';
   if (isDataFile(path)) return 'data';
   return /^\s*module;/.test(text) ? 'module' : 'program';
 }

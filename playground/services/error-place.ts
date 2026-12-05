@@ -66,7 +66,8 @@ function patterns(): { other: RegExp; fileOnly: RegExp } {
   const data = lib?.DATA_EXTENSIONS ?? [];
   const key = data.join(' ');
   if (filePatterns?.key !== key) {
-    const extensions = ['.pathogen', ...data].map((e) => e.slice(1).replace(/[^a-z0-9]/gi, '')).join('|');
+    // An SVG file's mistakes name it the same way (`art/plate.svg line 4, col 3: </g> closes …`).
+    const extensions = ['.pathogen', ...data, '.svg'].map((e) => e.slice(1).replace(/[^a-z0-9]/gi, '')).join('|');
     filePatterns = {
       key,
       // A workspace path has no spaces (its name rules), so words before ".pathogen line" aren't a file.
@@ -77,6 +78,13 @@ function patterns(): { other: RegExp; fileOnly: RegExp } {
   }
   return filePatterns;
 }
+
+/**
+ * A file that isn't SVG at all: the message reads on from its name, with no
+ * place in it (`art/plate.svg isn't an SVG file: its first element is <html>,
+ * not <svg>.`, docs/svg-import.md "Errors").
+ */
+const NOT_SVG = /^(\S+?\.svg) (isn't an SVG file: [\s\S]*)$/i;
 
 /** A path as the workspace names it: project paths (`/parts/gears.pathogen`) lose their slash. */
 const workspacePath = (path: string): string => path.replace(/^\/+/, '');
@@ -134,12 +142,22 @@ function readOne(lines: readonly string[], program: string): ErrorReading {
     const file = workspacePath(fileOnly[1]);
     return { file, line: null, column: null, text: words(fileOnly[2]), steps, site: null };
   }
+  const notSvg = NOT_SVG.exec(first);
+  if (notSvg) {
+    // Under the file's name, with the program's import that read it, so the editor marks that line.
+    const file = workspacePath(notSvg[1]);
+    return { file, line: null, column: null, text: words(notSvg[2]), steps, site: siteFromSteps(steps, program) };
+  }
   return { file: program, line: null, column: null, text: words(first), steps, site: null };
 }
 
 /** Whether a line starts an error: it names a place ("Line 2, col 9:", "parts/gears.pathogen line 7:", a parse error's). */
 const startsError = (line: string): boolean =>
-  OWN_RUNTIME.test(line) || OWN_PARSE.test(line) || patterns().other.test(line) || patterns().fileOnly.test(line);
+  OWN_RUNTIME.test(line) ||
+  OWN_PARSE.test(line) ||
+  patterns().other.test(line) ||
+  patterns().fileOnly.test(line) ||
+  NOT_SVG.test(line);
 
 /**
  * Read a compile's message: one reading for each error in it (a message can

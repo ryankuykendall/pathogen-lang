@@ -19,7 +19,13 @@ import './edit-workspace-metadata-modal.js';
 import gpuGradientService from '../gpu/gradient-service.js';
 import { workspaceApi } from '../services/api.js';
 import { autosave, SaveStatus } from '../services/autosave.js';
-import compilerWorker, { editorCompiler, fontWorker, programsCompiler } from '../services/compiler-worker.js';
+import compilerWorker, {
+  dataChecker,
+  editorCompiler,
+  fontWorker,
+  programsCompiler,
+} from '../services/compiler-worker.js';
+import type { SvgDetailsAnswer } from '../services/compiler-worker.js';
 import { dataCheckWait } from '../services/data-check.js';
 import { ProgramDrawings } from '../services/program-drawings.js';
 import {
@@ -29,6 +35,7 @@ import {
   pickedFromDrop,
   readFontFile,
   sortUpload,
+  svgProblem,
   textOf,
 } from '../services/uploads.js';
 import type { CapturedDrop, FontFileRead, LeftOut, PickedFile, Renamed } from '../services/uploads.js';
@@ -37,7 +44,9 @@ import { formatFontSubstitutions } from '../services/font-loader.js';
 import type { FontBinaryEntry } from '../services/font-loader.js';
 import { fontFileBytes, storeFontFiles, workspaceFontInput } from '../services/font-files.js';
 import { fontDetailsFor } from '../services/font-details.js';
+import { forgetSvgDetails, keepSvgDetails, svgDetailsFor, svgDetailsNow } from '../services/svg-details.js';
 import type { FontFileViewModel } from './font-file-view.js';
+import type { SvgFileViewModel } from './svg-file-view.js';
 import type { TextFontSource } from '../utils/text-fonts.js';
 import thumbnailService from '../services/thumbnail-service.js';
 import { SnapshotController } from '../services/snapshot-controller.js';
@@ -51,6 +60,8 @@ import {
   holdsWorkspace,
   isDataFile,
   isFontFile,
+  isImportedFile,
+  isSvgFile,
   isWorkspaceFile,
   MAIN_FILE,
   mainOf,
@@ -171,6 +182,11 @@ export class WorkspaceView extends HTMLElement {
   private _fontViewKey: string | null = null;
 
   private _fontViewModel: FontFileViewModel | null = null;
+
+  private _svgViewUnsubscribe: (() => void) | null = null;
+
+  /** The SVG view's file (its path and text): its details are added as the worker answers. */
+  private _svgViewFor: SvgFileViewModel | null = null;
 
   // The file tree's store subscription (2d, step 4a). The debounce below
   // redraws the tree with the tabs, so its icon follows `module;` too.
@@ -586,6 +602,7 @@ export class WorkspaceView extends HTMLElement {
     showNone: () => void;
     showFont: (path: string) => void;
     fontView: FontFileViewModel | null;
+    svgView: SvgFileViewModel | null;
     zeroState: { main: string | null; noFiles: boolean; onlyLibraries: boolean; filesHidden: boolean };
     forgetFiles: (paths: string[]) => void;
     refreshShown: (text: string) => void;
@@ -806,6 +823,8 @@ export class WorkspaceView extends HTMLElement {
     this._fileHashes.clear();
     this._withdrawUndo();
     resetOpenFileModules();
+    // Another workspace's SVG files: its paths are its own.
+    forgetSvgDetails();
     // The last workspace's compiles don't set this one's pace.
     this._lastCompileMs = 0;
     // Disarm pending size computes until this workspace's first successful
@@ -921,8 +940,8 @@ export class WorkspaceView extends HTMLElement {
       // The editor starts over with the file it opens on: no other file's
       // state, and no undo history, from the workspace before.
       this.editorPane.resetFiles(files.openFile, openCode);
-      // Pathogen's old `${` opener only; a data file's text is never read as Pathogen.
-      if (files.openFile === null || !isDataFile(files.openFile)) this.offerLegacyStyleOpenerMigration(openCode);
+      // Pathogen's old `${` opener only; a data file's or an SVG file's text is never read as Pathogen.
+      if (files.openFile === null || !isImportedFile(files.openFile)) this.offerLegacyStyleOpenerMigration(openCode);
 
       // Update URL with slug if not already present
       this.updateUrlWithSlug(workspace.id, workspace.slug);
@@ -1113,8 +1132,16 @@ export class WorkspaceView extends HTMLElement {
     this._fontViewUnsubscribe = store.subscribe(['openFile', 'workspaceFonts', 'workspaceId'], () =>
       this._refreshFontView(),
     );
+    // An SVG file open: its view, kept current (a rename, a Replace), its details as the worker answers.
+    this._svgViewUnsubscribe = store.subscribe(['openFile', 'workspaceFiles'], () => this._refreshSvgView());
+    // The SVG view's Try again, after the worker couldn't answer: asked as if the file were opened afresh.
+    this.shadowRoot!.addEventListener('svg-details-retry', () => {
+      this._svgViewFor = null;
+      this._refreshSvgView();
+    });
     this._refreshTabs();
     this._refreshFontView();
+    this._refreshSvgView();
     // Synchronous, unlike the inspector's: the tree's Rename… and Move to… check, as
     // their event returns, whether the change was made (file-tree _dispatchMove), and
     // put the row's folding and the keyboard back if it wasn't.
@@ -1596,6 +1623,8 @@ export class WorkspaceView extends HTMLElement {
     this._tabsUnsubscribe = null;
     this._fontViewUnsubscribe?.();
     this._fontViewUnsubscribe = null;
+    this._svgViewUnsubscribe?.();
+    this._svgViewUnsubscribe = null;
     this._treeUnsubscribe?.();
     this._treeUnsubscribe = null;
     this._programsUnsubscribe?.();
@@ -1800,9 +1829,9 @@ export class WorkspaceView extends HTMLElement {
       main: mainOf(files, entryPoints),
       // A workspace of font files only isn't empty: "no program yet" is the line that's true.
       noFiles: paths.length === 0 && !hasFonts,
-      // With data or font files too, "no main yet" is the line that's true.
+      // With data, SVG or font files too, "no main yet" is the line that's true.
       onlyLibraries:
-        !hasFonts && paths.length > 0 && paths.every((p) => !isDataFile(p) && this._isLibrary(p, files[p])),
+        !hasFonts && paths.length > 0 && paths.every((p) => !isImportedFile(p) && this._isLibrary(p, files[p])),
       filesHidden: !(store.get('filesOpen') as boolean),
     };
   }
@@ -1856,6 +1885,41 @@ export class WorkspaceView extends HTMLElement {
   }
 
   /**
+   * The SVG view, while an SVG file is open (SVG import, note 118): the file
+   * at once, then its details as the worker answers (services/svg-details.ts;
+   * the page never reads the file). A Replace or a rename shows the new file;
+   * an answer that comes after the file changed is dropped.
+   */
+  private _refreshSvgView(): void {
+    const open = openFileNow();
+    const text =
+      open !== null && isSvgFile(open) ? (store.get('workspaceFiles') as Record<string, string>)[open] : undefined;
+    if (open === null || text === undefined) {
+      this._svgViewFor = null;
+      return;
+    }
+    const before = this._svgViewFor;
+    if (before?.path === open && before.text === text) return;
+    // Read already (the editors' graph asks for every SVG file a program imports): the view is
+    // written once, with its details. Otherwise it says it's reading, and is written again at the answer.
+    const known = svgDetailsNow(open, text);
+    const model: SvgFileViewModel = { path: open, text, details: known ?? null, readError: null };
+    this._svgViewFor = model;
+    const set = (patch: Partial<SvgFileViewModel>): void => {
+      if (this._svgViewFor !== model) return;
+      Object.assign(model, patch);
+      // A new object, so the view sees a change.
+      this.editorPane.svgView = { ...model };
+    };
+    this.editorPane.svgView = { ...model };
+    if (known) return;
+    svgDetailsFor(open, text).then(
+      (details) => set({ details }),
+      (err: unknown) => set({ readError: err instanceof Error ? err.message : String(err) }),
+    );
+  }
+
+  /**
    * The file tree (2d, step 4a): the workspace's files, each with its kind,
    * its folders, the main and the file in the editor. Shown while Files is on,
    * for a saved workspace only (a scratch link has no tree), even one whose
@@ -1868,15 +1932,17 @@ export class WorkspaceView extends HTMLElement {
     tree.classList.toggle('open', open);
     if (!open) return;
     const workspace = workspaceNow();
-    // A data file has its own kind: the braces, and no Set as main; a font file the "Aa".
+    // A data file has its own kind: the braces, and no Set as main; an SVG file its curve; a font file the "Aa".
     tree.files = [
       ...[...workspace.texts].map(([path, text]) => ({
         path,
-        kind: isDataFile(path)
-          ? ('data' as const)
-          : this._isProgram(path, text)
-            ? ('program' as const)
-            : ('library' as const),
+        kind: isSvgFile(path)
+          ? ('svg' as const)
+          : isDataFile(path)
+            ? ('data' as const)
+            : this._isProgram(path, text)
+              ? ('program' as const)
+              : ('library' as const),
       })),
       ...[...workspace.fonts.keys()].map((path) => ({ path, kind: 'font' as const })),
     ];
@@ -2206,8 +2272,27 @@ export class WorkspaceView extends HTMLElement {
       } catch {
         read = { problem: "couldn't be read." };
       }
-      if ('problem' in read) leftOut.push({ name: candidate.file.path, reason: read.problem });
-      else ready.push({ ...placed, content: { text: read.text }, font: null });
+      if ('problem' in read) {
+        leftOut.push({ name: candidate.file.path, reason: read.problem });
+        continue;
+      }
+      // An SVG file is checked as it comes in (docs/workspace-files.md "SVG files"), by the reader, in
+      // the worker: a 5 MB file is never read on the page. One that isn't SVG, or is broken, is left out.
+      if (isSvgFile(candidate.path)) {
+        const { text } = read;
+        let answer: SvgDetailsAnswer | null = null;
+        const problem = await svgProblem(text, async (t) => {
+          answer = await dataChecker.svgDetails(t);
+          return answer;
+        });
+        if (problem !== null) {
+          leftOut.push({ name: candidate.file.path, reason: problem, sentence: true });
+          continue;
+        }
+        // Kept for the path it's read for: its view, and the editors, have it at once.
+        if (answer !== null) keepSvgDetails(candidate.path, text, answer);
+      }
+      ready.push({ ...placed, content: { text: read.text }, font: null });
     }
     if (stale()) return;
     // Each taken name, in turn, beside its row (or all at once: "Do the same for the others").
@@ -2490,11 +2575,12 @@ export class WorkspaceView extends HTMLElement {
 
   /**
    * Whether a file is a program: a .pathogen file without `module;`. A data
-   * file never is, whatever its text (phase 3a): it isn't listed, drawn, made
-   * the main or offered Set as main.
+   * file or an SVG file never is, whatever its text (phase 3a; SVG import):
+   * it isn't listed, drawn, made the main or offered Set as main, and its text
+   * is never read as Pathogen to tell.
    */
   private _isProgram(path: string, text: string): boolean {
-    return !isDataFile(path) && !this._isLibrary(path, text);
+    return !isImportedFile(path) && !this._isLibrary(path, text);
   }
 
   /** Whether a file is a library (starts with `module;`), read once per text. */
@@ -2539,7 +2625,10 @@ export class WorkspaceView extends HTMLElement {
     // With no file open there's no code to copy (the icon isn't there then either).
     const path = openFileNow();
     if (path === null) return;
-    const code = this.editorPane.code;
+    // An SVG file isn't in the editor (its view is in the editor's place): its text is the workspace's.
+    const code = isSvgFile(path)
+      ? ((store.get('workspaceFiles') as Record<string, string>)[path] ?? '')
+      : this.editorPane.code;
     let ok = true;
     try {
       await navigator.clipboard.writeText(code);
@@ -2990,7 +3079,10 @@ export class WorkspaceView extends HTMLElement {
     let graph = modules ?? null;
     if (modules === undefined && shown === workspace.openFile) graph = currentOpenFileModules(workspace);
     const needsGraph = typeof planImports === 'function' && planImports(code).length > 0;
-    if (getDiagnostics && StringTextDocument && (graph || !needsGraph)) {
+    // The page never reads an SVG file (services/svg-details.ts), so a program that imports one
+    // can't be run again here: it would only say the file wasn't loaded. The compile's own message stands.
+    const importsSvg = [...(graph?.modules.data?.values() ?? [])].some((file) => file.format === 'svg');
+    if (getDiagnostics && StringTextDocument && (graph || !needsGraph) && !importsSvg) {
       try {
         const diagnostics = perfSpan('get-diagnostics', () => {
           const doc = new StringTextDocument(code);
@@ -3118,7 +3210,8 @@ export class WorkspaceView extends HTMLElement {
       readings: [...(this._shownFailure()?.readings ?? []), ...refused],
       others,
       reach,
-      kindOf: (path, text) => (isDataFile(path) ? 'data' : this._isLibrary(path, text) ? 'module' : 'program'),
+      kindOf: (path, text) =>
+        isSvgFile(path) ? 'svg' : isDataFile(path) ? 'data' : this._isLibrary(path, text) ? 'module' : 'program',
       notes: note
         ? [
             `The main, ${workspace.entryPoints.find((p) => workspace.texts.has(p))}, is a module: a module can't draw as the main.`,

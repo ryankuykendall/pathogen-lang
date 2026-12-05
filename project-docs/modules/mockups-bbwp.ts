@@ -398,6 +398,30 @@ const SETS: MockupSet[] = [
     </ol>
   </section>`,
   },
+  {
+    dir: 'verify/svg-import/step6-screens',
+    stamp: '2026-12-04-18:00:00',
+    slug: 'svg-import-step-6-built',
+    title: 'SVG import, step 6: the playground as built',
+    lede: 'Note 126. The dev playground against the dev API, in headless Chrome: a workspace holding <code>art/plate.svg</code>, opened, imported and uploaded to. Every screen is the real page (<code>verify/svg-import/verify-step6.ts</code>, 28 checks), each beside the mockup it was built from. The last two have no mockup: a file over 1 MB, for your approval.',
+    figures: [
+      { base: '1a-svg-view', caption: '1a · Opening an SVG file: the SVG view', note: 'The picture is an image of the file’s own bytes. Its size, viewBox, shapes, ids and classes come from a worker: the page never reads the file.', mockup: { dir: 'mockups-svg-v1', base: '1a-svg-view' } },
+      { base: '2a-selector-completion', caption: '2a · Completion inside querySelector("#…")', note: 'The file’s ids in the file’s order, each with what it is, in the words the SVG view uses. The error panel behind the list is the real page’s: the line is unfinished while the list is open.', mockup: { dir: 'mockups-svg-v1', base: '2a-selector-completion' } },
+      { base: '2b-hover', caption: '2b · Hover on the imported name', note: '', mockup: { dir: 'mockups-svg-v1', base: '2b-hover' } },
+      { base: '2c-no-match', caption: '2c · A selector that matches nothing', note: 'The compile stops where the missing element is used and names the nearest id. The mockup’s note also promised an underline before that, as you type: the playground doesn’t draw one yet (question 2).', mockup: { dir: 'mockups-svg-v1', base: '2c-no-match' } },
+      { base: '3a-upload-message', caption: '3a · An upload: one SVG file added, two left out', note: 'The uploaded file opens in its view. The reasons are the docs’ words.', mockup: { dir: 'mockups-svg-v1', base: '3a-upload-message' } },
+      { base: '4a-large-file', caption: '4a · A file over 1 MB: the picture waits for a click', note: 'New, with no mockup. A browser draws an SVG image on the page’s own thread: this file’s 76,000 shapes held the page for about 175 ms, past the plan’s gate (no task over 100 ms when a file’s view opens). Everything else of the view is there at once. The file is 5.1 MB; 200 ids and classes are listed, and a line under them says how many more there are.' },
+      { base: '4b-large-file-picture', caption: '4b · After “Show the picture”', note: 'The same view with the picture drawn. Leaving the tab and coming back shows the button again.' },
+    ],
+    after: `
+  <section class="questions">
+    <h2>Questions for you (note 126)</h2>
+    <ol>
+      <li><b>A large file’s picture</b> (4a): (a) drawn when you click <b>Show the picture</b>, for a file over 1 MB, with the line “At this size, the page can freeze for a moment while the picture is drawn.”, <i>recommended and built</i>; (b) always drawn at once, accepting that the page freezes once for about 175 ms when a 5 MB file of tens of thousands of shapes is opened; or (c) another size for the line.</li>
+      <li><b>The underline on a selector that matches nothing, before the null is used</b> (2c). VS Code will draw it; the playground has no place that shows an editor warning with its words, for this or for a data file’s “has no key”. (a) Build it for both, as a piece of its own with a mockup first, <i>recommended</i>; or (b) change the two docs sentences to say the playground names the selector when the null is used.</li>
+    </ol>
+  </section>`,
+  },
 ];
 
 const STYLE = `

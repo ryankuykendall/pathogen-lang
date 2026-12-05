@@ -10,7 +10,7 @@
 
 import { workspaceApi } from '../../services/api.js';
 import { autosave } from '../../services/autosave.js';
-import { fontWorker } from '../../services/compiler-worker.js';
+import { dataChecker, fontWorker } from '../../services/compiler-worker.js';
 import {
   droppedSentence,
   pickFromDrop,
@@ -19,6 +19,7 @@ import {
   planImport,
 } from '../../services/project-import.js';
 import { captureDrop, linesHeading } from '../../services/uploads.js';
+import type { LeftOut } from '../../services/uploads.js';
 import { createWorkspace } from '../../services/workspace-create.js';
 import { readApprovalFiles } from '../../utils/deferred-files.js';
 import { readSampleFonts, sampleFontsLeftOutToast, sampleFontsOf } from '../../utils/sample-fonts.js';
@@ -136,6 +137,9 @@ type ProjectState =
 const esc = (text: string): string =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const codeHtml = (text: string): string => `<code>${esc(text)}</code>`;
+/** A left-out file's line: `name: reason`, or, for a reason that goes on from the name as one sentence, `name reason`. */
+const leftOutHtml = (l: LeftOut): string =>
+  l.sentence ? `${codeHtml(l.name)} ${esc(l.reason)}` : `${codeHtml(l.name)}: ${esc(l.reason)}`;
 const PROJECT_FILE = 'pathogen.json';
 const MAIN = 'main.pathogen';
 
@@ -556,7 +560,11 @@ class NewWorkspaceView extends HTMLElement {
       } else {
         // A font file is checked as the CLI checks it (note 108), and read, in the font
         // worker (note 110, 5f): a 20 MB WOFF2 file is never decoded on the page.
-        const result = await planImport(picked, { look: async (bytes) => fontWorker.fontDetails(bytes) });
+        const result = await planImport(picked, {
+          look: async (bytes) => fontWorker.fontDetails(bytes),
+          // An SVG file is checked by the reader, in a worker: never read on the page.
+          lookSvg: async (text) => dataChecker.svgDetails(text),
+        });
         next = result.ok ? { kind: 'plan', plan: result } : { kind: 'refused', refusal: result };
       }
     } catch (err: unknown) {
@@ -894,10 +902,7 @@ class NewWorkspaceView extends HTMLElement {
               <p>${esc(refusal.message).replace(PROJECT_FILE, codeHtml(PROJECT_FILE))}</p>
               ${refusal.said ? `<p class="said">${esc(refusal.said)}</p>` : ''}
             </div>
-            ${this._notAddedHtml(
-              [],
-              refusal.leftOut.map((l) => `${codeHtml(l.name)}: ${esc(l.reason)}`),
-            )}
+            ${this._notAddedHtml([], refusal.leftOut.map(leftOutHtml))}
           </div>`;
     }
     const { plan } = project;
@@ -921,6 +926,11 @@ class NewWorkspaceView extends HTMLElement {
         (path) =>
           `<li class="data">${fileIcon('data', path)}<span class="p">${codeHtml(path)}<span class="kind">data</span></span></li>`,
       ),
+      // SVG files (docs/workspace-files.md "A workspace from a project": "then each data file, then each SVG file").
+      ...plan.svgFiles.map(
+        (path) =>
+          `<li class="svg">${FILE_ICONS.svg}<span class="p">${codeHtml(path)}<span class="kind">SVG</span></span></li>`,
+      ),
       // Font files (note 110, 5f): after the data files, with the "Aa" (no mockup; a gallery screenshot for approval).
       ...plan.fontFiles.map(
         (path) =>
@@ -934,7 +944,7 @@ class NewWorkspaceView extends HTMLElement {
     ];
     const renamed = plan.renamed.map((r) => `${codeHtml(r.from)} → ${codeHtml(r.to)}`);
     const notAdded = [
-      ...plan.leftOut.map((l) => `${codeHtml(l.name)}: ${esc(l.reason)}`),
+      ...plan.leftOut.map(leftOutHtml),
       ...plan.dropped.map((d) => droppedSentence(d, codeHtml)),
     ];
     return `

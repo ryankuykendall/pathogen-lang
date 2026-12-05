@@ -16,7 +16,7 @@
 
 import { workspaceApi } from '../services/api.js';
 import { getUserId } from '../services/user-id.js';
-import { holdsWorkspace, isDataFile, isFontFile, openFileNow, workspaceNow } from '../services/workspace-files.js';
+import { holdsWorkspace, isFontFile, isImportedFile, openFileNow, workspaceNow } from '../services/workspace-files.js';
 import { fontFileBytes } from '../services/font-files.js';
 import { fontBytesFor, saveBlob, workspaceZip } from '../services/workspace-download.js';
 import { hasFeature, UserFeature } from '../services/auth.js';
@@ -418,13 +418,13 @@ class AppBreadcrumb extends HTMLElement {
         : `<button data-action="export" title="Export as SVG, PNG, or PDF (Ctrl+Shift+E)">${exportIcon}<span>Export</span></button>`,
     );
     // It formats the file in the editor, as the tabs' copy icon copies it (mockup v7, screen K).
-    // Off for a data file: it formats Pathogen code (docs/workspace-files.md "Data files").
+    // Off for a data file, an SVG file or a font file: it formats Pathogen code (docs/workspace-files.md "Data files").
     const formatIcon = materialIcon('format-left', { size: 16, className: 'menu-icon' });
     const open = openFileNow();
     let formatItem: string;
     if (open === null) {
       formatItem = `<button data-action="format-document" disabled title="No file open">${formatIcon}<span>Format Document</span></button>`;
-    } else if (isDataFile(open) || isFontFile(open)) {
+    } else if (isImportedFile(open) || isFontFile(open)) {
       formatItem = `<button data-action="format-document" disabled>${formatIcon}<span>Format Document<small>It formats Pathogen code</small></span></button>`;
     } else {
       formatItem = `<button data-action="format-document" title="Format the current document (Ctrl/Cmd+Shift+F)">${formatIcon}<span>Format Document<small>The file in the editor</small></span></button>`;

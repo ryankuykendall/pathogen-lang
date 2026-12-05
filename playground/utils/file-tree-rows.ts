@@ -8,14 +8,17 @@
 // orders files with this on pages without them.
 import { MAIN_FILE, PROJECT_FILE } from './workspace-names.js';
 
-/** A file's kind in the tree: a program, a module (`library`), a data file (phase 3a), or a font file (note 108). */
-export type TreeFileKind = 'program' | 'library' | 'data' | 'font';
+/**
+ * A file's kind in the tree: a program, a module (`library`), a data file
+ * (phase 3a), an SVG file (SVG import, note 118) or a font file (note 108).
+ */
+export type TreeFileKind = 'program' | 'library' | 'data' | 'svg' | 'font';
 
 /** What the + menu names in the tree's own field (New data file… asks in a dialog). */
 export type NewEntryKind = 'program' | 'library' | 'folder';
 
-/** What the tree's name field holds: a new entry, or a renamed file of any kind (a data or font file too). */
-export type FieldKind = NewEntryKind | 'data' | 'font';
+/** What the tree's name field holds: a new entry, or a renamed file of any kind (a data, SVG or font file too). */
+export type FieldKind = NewEntryKind | 'data' | 'svg' | 'font';
 
 /** A file of the workspace, by its workspace path (no leading slash). */
 export interface TreeFile {

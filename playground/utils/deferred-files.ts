@@ -94,7 +94,8 @@ export async function readApprovalFiles<F>(
 ): Promise<{ files: Record<string, F | ReadFile> } | { failed: string }> {
   if (!Object.values(answer.files).some(isDeferred)) return { files: answer.files };
   const id = answer.workspaceId;
-  if (!id) return { failed: 'its larger data files couldn’t be read yet. Try again in a minute.' };
+  // "Files", not "data files": a large SVG file is deferred as a large data file is.
+  if (!id) return { failed: 'its larger files couldn’t be read yet. Try again in a minute.' };
   const { files, failed } = await readDeferredFiles(
     answer.files as Record<string, F | DeferredFile>,
     fetchReader(

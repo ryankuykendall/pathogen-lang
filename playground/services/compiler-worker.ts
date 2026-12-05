@@ -46,6 +46,10 @@ type DataCheckRequest = Parameters<Lib['answerDataCheck']>[0];
 type FontResponse = Awaited<ReturnType<Lib['answerFontRequest']>>;
 type FontRequestType = FontResponse['type'];
 export type FontDetailsAnswer = Extract<FontResponse, { type: 'fontDetails'; success: true }>['answer'];
+/** An SVG file's details, or why it can't be read (src/svg-request.ts). */
+type SvgDetailsResponse = ReturnType<Lib['answerSvgDetails']>;
+export type SvgDetailsAnswer = Extract<SvgDetailsResponse, { success: true }>['answer'];
+export type SvgFileDetails = Extract<SvgDetailsAnswer, { ok: true }>['details'];
 
 /**
  * The WOFF2 decoder the worker loads with importScripts: the IIFE build of the
@@ -265,12 +269,18 @@ export class CompilerWorkerClient {
       // A new worker holds no font (after a cancel, a crash or a terminate).
       this.delivered = new Set();
 
-      w.onmessage = (event: MessageEvent<CompileResponse | FontResponse>) => {
+      w.onmessage = (event: MessageEvent<CompileResponse | FontResponse | SvgDetailsResponse>) => {
         const response = event.data;
         const pending = this.pendingRequests.get(response.id);
 
         if (pending) {
           this.pendingRequests.delete(response.id);
+          // An SVG file's details: the answer says whether the file reads; a failure here is the request's own.
+          if (response.type === 'svgDetails') {
+            if (response.success) pending.resolve(response.answer);
+            else pending.reject(new Error(response.error));
+            return;
+          }
           // A font request's answer is the response itself (fontRequest unpacks it).
           if (
             response.type === 'fontDetails' ||
@@ -590,6 +600,32 @@ export class CompilerWorkerClient {
         compilationId: 0,
       });
       w.postMessage({ ...request, id, type: 'checkData' });
+    });
+  }
+
+  /**
+   * An SVG file's details, read in this client's worker (src/svg-request.ts;
+   * SVG import, note 118 decisions 5 to 7): what its view shows and its
+   * editors read, or why the file can't be read. The page never reads an SVG
+   * file, so a 5 MB one never holds it. With no worker, it runs on this thread,
+   * as the worker's code, as a compile does then.
+   */
+  async svgDetails(text: string): Promise<SvgDetailsAnswer> {
+    const w = this.initWorker();
+    if (!w) {
+      const lib = window.PathogenLang as unknown as Lib;
+      const response = lib.answerSvgDetails({ id: 0, type: 'svgDetails', text });
+      if (!response.success) throw new Error(response.error);
+      return response.answer;
+    }
+    const id = ++this.requestId;
+    return new Promise((resolve, reject) => {
+      this.pendingRequests.set(id, {
+        resolve: (result) => resolve(result as SvgDetailsAnswer),
+        reject,
+        compilationId: 0,
+      });
+      w.postMessage({ id, type: 'svgDetails', text });
     });
   }
 

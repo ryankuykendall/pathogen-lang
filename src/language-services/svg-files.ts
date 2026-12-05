@@ -17,7 +17,7 @@ import { resolveProjectPath } from '../host/paths';
 import { fileLabel, svgNoNameWarning } from '../module-messages';
 import { parseExpression } from '../parser/lezer-expression';
 import { namesIn, parseSelector } from '../svg-file/selectors';
-import { svgSummaryOf } from '../svg-file/summary';
+import { namedClass, namedId, svgNamedNote, svgSummaryOf } from '../svg-file/summary';
 import { isSvgDocumentValue } from '../svg-file/value';
 
 import type { Tree } from '@lezer/common';
@@ -29,7 +29,7 @@ import type { Declaration, ScopeInfo } from './scope-analysis';
 import type { Diagnostic, Position } from './types';
 import type { ModuleGraph } from '../host/load-modules';
 import type { Expression } from '../parser/ast';
-import type { SvgFileSummary } from '../svg-file/summary';
+import type { SvgFileSummary, SvgNamedElement } from '../svg-file/summary';
 
 /** An SVG file an expression's value comes from: the file as messages name it, and its summary. */
 export interface SvgReach {
@@ -253,9 +253,6 @@ function nearName(
   return near;
 }
 
-/** A name a selector can write as `#name` or `.name` with nothing escaped. */
-const PLAIN_NAME = /^-?[A-Za-z_][-\w]*$/;
-
 /**
  * Inside the quotes of `querySelector("…")` or `querySelectorAll("…")`, up to
  * the cursor: the call's receiver ends at `receiverEnd`, the quote is `quote`,
@@ -297,30 +294,36 @@ export function svgSelectorCompletions(
   const start = textBefore.length - token.length;
   const range = { start: document.positionAt(start), end: position };
   const lower = token.toLowerCase();
-  const inner = quote === '"' ? "'" : '"';
+  const { summary } = reach;
   const items: CompletionItem[] = [];
-  const offer = (kind: 'id' | 'class', name: string, order: number): void => {
-    const mark = kind === 'id' ? '#' : '.';
-    const written = `${mark}${name}`;
+  // The ids, then the classes, each in the file's order, as its view lists them. An editor that
+  // sorts by the text (VS Code) gets the whole order; one that sorts by the two-digit rank at its
+  // start and then by name (the playground's) gets the first RANKED of each kind in order.
+  const offer = (item: SvgNamedElement, order: number): void => {
+    const written = `${item.kind === 'id' ? '#' : '.'}${item.name}`;
     if (!written.toLowerCase().startsWith(lower)) return;
-    const plain = PLAIN_NAME.test(name);
-    // An id with a space or a dot in it reads only as an attribute. One with a quote or a
-    // backslash isn't offered, nor is a class that can't follow a dot: there's no plain way to write them.
-    if (!plain && (kind === 'class' || name.includes(inner) || name.includes(quote) || name.includes('\\'))) return;
-    const label = plain ? written : `[id=${inner}${name}${inner}]`;
+    // One with no plain way to write it (a quote or a backslash in an id, a class that can't follow a dot) isn't offered.
+    if (item.selector === null) return;
+    const top = item.kind === 'id' ? 9 : 9 + RANKED + 1;
+    const rank = top + Math.min(order, RANKED);
     items.push({
-      label,
+      label: item.selector,
       kind: 'constant',
-      detail: `${kind} in ${reach.file}`,
-      sortText: `${kind === 'id' ? '0' : '1'}${String(order).padStart(6, '0')}`,
+      // What it is, as the file's view says it: `group · 5 shapes`, `rect`, `4 circles`.
+      detail: svgNamedNote(item),
+      sortText: `${String(rank).padStart(2, '0')}${String(order).padStart(6, '0')}`,
       range,
-      ...(plain ? {} : { filterText: written }),
+      ...(item.selector === written ? {} : { filterText: written }),
     });
   };
-  reach.summary.ids.forEach((id, index) => offer('id', id, index));
-  reach.summary.classes.forEach((name, index) => offer('class', name, index));
+  const stringQuote = quote === "'" ? "'" : '"';
+  for (let i = 0; i < summary.ids.length; i++) offer(namedId(summary, i, stringQuote), i);
+  for (let i = 0; i < summary.classes.length; i++) offer(namedClass(summary, i), i);
   return items;
 }
+
+/** How many ids, and how many classes, keep the file's order in an editor that ranks in two digits. */
+const RANKED = 40;
 
 /**
  * A selector that names an id or a class its SVG file doesn't have: a warning

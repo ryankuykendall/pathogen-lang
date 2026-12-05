@@ -5,6 +5,7 @@ import { workspaceApi } from './api.js';
 import { isJustMainWorkspace, isWorkspaceFile, MAIN_FILE, withOpenFileText, workspaceNow } from './workspace-files.js';
 import { store } from '../state/store.js';
 import { utf8Length } from '../utils/format-bytes.js';
+import { KeptByText, LONG_TEXT } from '../utils/kept-by-text.js';
 import { saveRefusal } from './save-limits.js';
 
 import type { FontEntry, WorkspaceTexts } from './workspace-files.js';
@@ -78,6 +79,26 @@ export interface SavedFiles {
 }
 
 /**
+ * A long text's entry is kept: every save hashes every file, and a 5 MB data
+ * or SVG file's text cost 12 ms of the page's own thread each time, though it
+ * never changes while a program beside it is typed in. The entry is the
+ * text's alone, so the same text has the same one.
+ */
+const longEntries = new KeptByText<Promise<{ sha256: string; size: number }>>(8);
+
+/** A file's entry by the library's rule; a long text's is worked out once. */
+async function fileEntry(lib: HashLib, text: string): Promise<{ sha256: string; size: number }> {
+  if (text.length < LONG_TEXT) return lib.workspaceFileEntry(text);
+  const kept = longEntries.get(text);
+  if (kept) return kept;
+  const entry = lib.workspaceFileEntry(text);
+  longEntries.set(text, entry);
+  // One that failed isn't kept: the next save tries again.
+  entry.catch(() => longEntries.drop(text, entry));
+  return entry;
+}
+
+/**
  * The workspace's content hash, by the server's own rule (src/workspace/
  * files.ts, through the bundle), so an unchanged workspace compares equal to
  * the `contentHash` a load returned (project-docs/modules/51-phase-2c-plan.md,
@@ -91,7 +112,7 @@ async function workspaceHash(workspace: WorkspaceTexts): Promise<{ hash: string;
     return { hash: await legacyHash(workspace.texts.get(file) ?? ''), shas: new Map() };
   }
   const files: Record<string, { sha256: string; size: number }> = {};
-  for (const [path, text] of workspace.texts) files[path] = await lib.workspaceFileEntry(text);
+  for (const [path, text] of workspace.texts) files[path] = await fileEntry(lib, text);
   // Font files by the entry the server holds: the same hash rule over every file.
   for (const [path, font] of workspace.fonts) files[path] = { sha256: font.sha256, size: font.size };
   const hash = await lib.workspaceContentHash({

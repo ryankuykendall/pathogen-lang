@@ -200,12 +200,14 @@ const MOVE_FILE: MenuItem = {
 const MOVE_FOLDER: MenuItem = { ...MOVE_FILE, detail: 'Into another folder, or to the top' };
 
 /**
- * What Upload files…'s picker offers: .pathogen files, data files and font
- * files (docs/workspace-files.md "Uploading files"), the engine's own lists.
+ * What Upload files…'s picker offers: .pathogen files, data files, SVG files
+ * and font files (docs/workspace-files.md "Uploading files"), the engine's own
+ * lists. An SVG file is offered only by a library that holds one as its own kind.
  */
 export function pickAccept(): string {
   const lib = typeof window === 'undefined' ? undefined : window.PathogenLang;
-  return ['.pathogen', ...(lib?.DATA_EXTENSIONS ?? []), ...(lib?.WORKSPACE_FONT_EXTENSIONS ?? [])].join(',');
+  const svg = lib?.workspaceFileKind?.('a.svg') === 'svg' ? ['.svg'] : [];
+  return ['.pathogen', ...(lib?.DATA_EXTENSIONS ?? []), ...svg, ...(lib?.WORKSPACE_FONT_EXTENSIONS ?? [])].join(',');
 }
 
 /** "Add to parts/" or "Add at the top": where a New item puts the file. */
@@ -236,12 +238,13 @@ function menuHtml(head: string | null, entries: MenuEntry[]): string {
 }
 
 // A data file is only ever renamed here (New data file… names it in its dialog), so its label never shows.
-// Nor does a font file's: it can only be added (docs/workspace-files.md "Font files").
+// Nor does an SVG file's or a font file's: each can only be added (docs/workspace-files.md "SVG files", "Font files").
 const FIELD_LABELS: Record<FieldKind, string> = {
   program: 'New program name',
   library: 'New module name',
   folder: 'New folder name',
   data: 'New data file name',
+  svg: 'New SVG file name',
   font: 'New font file name',
 };
 
@@ -1468,7 +1471,7 @@ export class FileTree extends HTMLElement {
     const chip = this.shadowRoot!.querySelector<HTMLElement>('.drag-chip')!;
     const icon = row.querySelector('.icon')?.innerHTML ?? '';
     const folder = this._isFolder(path);
-    const kinds = ['library', 'data', 'font'] as const;
+    const kinds = ['library', 'data', 'svg', 'font'] as const;
     chip.dataset.kind = folder ? 'folder' : (kinds.find((k) => row.classList.contains(k)) ?? 'program');
     chip.innerHTML = `<span class="icon">${icon}</span><span class="name">${esc(baseOf(path))}${folder ? '/' : ''}</span>`;
     // Shown under the pointer for the moment the browser takes its picture, then hidden.

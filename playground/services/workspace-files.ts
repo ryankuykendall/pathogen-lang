@@ -76,6 +76,27 @@ export function isDataFile(path: string): boolean {
   return window.PathogenLang?.workspaceFileKind?.(path) === 'data';
 }
 
+/**
+ * Whether a workspace path is an SVG file (`.svg`), by its extension
+ * (docs/workspace-files.md "SVG files"): text, as a data file is, but a kind
+ * of its own. It's read-only here, opens in its own view, and is never a
+ * program, a module or a data file, whatever its text.
+ */
+export function isSvgFile(path: string): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.PathogenLang?.workspaceFileKind?.(path) === 'svg';
+}
+
+/**
+ * Whether a workspace path is a file a program imports by a name: a data file
+ * or an SVG file. Neither is ever Pathogen: not a program, not a module, never
+ * compiled, formatted or read for its imports. What only a data file does (its
+ * editor, its check, "New data file…") asks `isDataFile`.
+ */
+export function isImportedFile(path: string): boolean {
+  return isDataFile(path) || isSvgFile(path);
+}
+
 /** Whether a workspace path is a font file (`.ttf`, `.otf`, `.woff`, `.woff2`), by its extension. */
 export function isFontFile(path: string): boolean {
   if (typeof window === 'undefined') return false;
@@ -196,9 +217,9 @@ export function fileToOpen(files: Record<string, string>, entryPoints: readonly 
   const main = entryPoints.find((p) => p in files);
   if (main !== undefined) return main;
   if (MAIN_FILE in files) return MAIN_FILE;
-  // A .pathogen file first; a data file only when the workspace holds nothing else.
+  // A .pathogen file first; a data file or an SVG file only when the workspace holds nothing else.
   const paths = Object.keys(files).sort();
-  return paths.find((p) => !isDataFile(p)) ?? paths[0] ?? null;
+  return paths.find((p) => !isImportedFile(p)) ?? paths[0] ?? null;
 }
 
 /**
@@ -262,10 +283,10 @@ export function programToShow(workspace: WorkspaceTexts, chosen: string | null):
   if (chosen !== null && workspace.texts.has(chosen)) return chosen;
   const main = workspace.entryPoints.find((p) => workspace.texts.has(p));
   if (main !== undefined) return main;
-  // Never a data file: it isn't a program, and compiling JSON as one only gives an error.
+  // Never a data file or an SVG file: neither is a program, and compiling one as Pathogen only gives an error.
   const open = workspace.openFile;
-  if (open !== null && workspace.texts.has(open) && !isDataFile(open)) return open;
-  return [...workspace.texts.keys()].filter((p) => !isDataFile(p)).sort()[0] ?? MAIN_FILE;
+  if (open !== null && workspace.texts.has(open) && !isImportedFile(open)) return open;
+  return [...workspace.texts.keys()].filter((p) => !isImportedFile(p)).sort()[0] ?? MAIN_FILE;
 }
 
 /**

@@ -25,7 +25,12 @@ interface LimitsLib {
   megabytes?: (bytes: number) => string;
 }
 
-const KIND_NAMES: Record<string, string> = { pathogen: 'a .pathogen file', data: 'a data file', font: 'a font file' };
+const KIND_NAMES: Record<string, string> = {
+  pathogen: 'a .pathogen file',
+  data: 'a data file',
+  svg: 'an SVG file',
+  font: 'a font file',
+};
 
 /**
  * Why `workspace` can't be saved as it stands, or null. The first file past

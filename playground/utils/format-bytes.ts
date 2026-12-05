@@ -1,8 +1,23 @@
 // Human-readable byte size, 1000-based so the number matches what Finder /
 // Explorer report for the downloaded file.
 
+import { KeptByText, LONG_TEXT } from './kept-by-text.js';
+
+/** A long text keeps its count: a 5 MB file's is asked for at every save and every time its view is written. */
+const longTexts = new KeptByText<number>(8);
+
 /** A text's length in UTF-8 bytes, as the server and a saved file count it, without encoding it. */
 export function utf8Length(text: string): number {
+  if (text.length < LONG_TEXT) return countUtf8(text);
+  let bytes = longTexts.get(text);
+  if (bytes === undefined) {
+    bytes = countUtf8(text);
+    longTexts.set(text, bytes);
+  }
+  return bytes;
+}
+
+function countUtf8(text: string): number {
   let bytes = 0;
   for (let i = 0; i < text.length; i++) {
     const unit = text.charCodeAt(i);

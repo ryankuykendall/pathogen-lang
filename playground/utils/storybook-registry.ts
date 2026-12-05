@@ -3,6 +3,7 @@
 
 import type { CanvasSettings } from '../components/canvas-panel.js';
 import type { FontFileViewModel } from '../components/font-file-view.js';
+import type { SvgFileViewModel } from '../components/svg-file-view.js';
 import type { ProgramItem } from '../services/program-list.js';
 
 interface StoryControl {
@@ -567,6 +568,77 @@ layer('hex').apply { circle(60, 100, 40) }`,
           }
         })
         .catch((err: unknown) => console.error('Font File View story failed to load:', err));
+    },
+  },
+  {
+    id: 'svg-file-view',
+    name: 'SVG File View',
+    category: 'Editor',
+    description:
+      'An SVG file, opened (SVG import, mockups v1 screen 1a; note 118): read-only, where the editor would be. Its kind, size and that it can’t be edited here; a picture of it, its size, viewBox and shapes by kind; the import line to copy; each id and class as a selector to copy, with what it is; and the file’s text.',
+    stories: [
+      { name: 'A mounting plate', props: { set: 'plate' } },
+      { name: 'Reading the file', props: { set: 'reading' } },
+      { name: 'No ids or classes', props: { set: 'bare' } },
+      { name: 'Ids Figma’s way, and many of them', props: { set: 'many' } },
+      { name: 'Not an SVG file', props: { set: 'not-svg' } },
+      { name: 'The worker couldn’t answer', props: { set: 'read-error' } },
+    ],
+    controls: [],
+    notes:
+      'workspace-view gives it the file (its path and text) and its details, read in a worker (services/svg-details.ts): the page never reads an SVG file. The picture is an <img> of the file’s own bytes, which runs no script and loads nothing from outside the file; the text is shown as text. Here the details are read on the page by the same code, since a story has no workspace.',
+    render: (container, props) => {
+      import('../components/svg-file-view.js')
+        .then(() => {
+          const view = document.createElement('svg-file-view');
+          view.style.height = '720px';
+          view.style.border = '1px solid var(--border-color, #ddd)';
+          container.appendChild(view);
+          const ns = 'xmlns="http://www.w3.org/2000/svg"';
+          const plate = `<?xml version="1.0" encoding="UTF-8"?>
+<svg ${ns} width="210mm" height="120mm" viewBox="0 0 210 120">
+  <g id="cuts" fill="none" stroke="#1f2a44" stroke-width="1" transform="translate(10 10)">
+    <rect id="outline" width="190" height="100" rx="8"/>
+    <circle class="hole" cx="14" cy="14" r="4"/>
+    <circle class="hole" cx="176" cy="14" r="4"/>
+    <circle class="hole" cx="14" cy="86" r="4"/>
+    <circle class="hole" cx="176" cy="86" r="4"/>
+  </g>
+  <g id="logo" transform="translate(105 60)">
+    <path id="mark" fill="#e4572e" d="M0-26 7-9 26-9 11 3 17 22 0 11-17 22-11 3-26-9-7-9Z"/>
+    <circle id="hub" fill="#fff" r="4"/>
+  </g>
+</svg>
+`;
+          const bare = `<svg ${ns} viewBox="0 0 100 60">\n  <path d="M10 50 Q 50 -20 90 50" fill="none" stroke="#1f2a44" stroke-width="3"/>\n</svg>\n`;
+          const many = `<svg ${ns} viewBox="0 0 400 40">\n  <g id="Frame 1">\n${Array.from(
+            { length: 320 },
+            (_, i) =>
+              `    <rect id="tile-${i}" class="tile ${i % 2 ? 'odd' : 'even'}" x="${i}" width="1" height="40"/>`,
+          ).join('\n')}\n  </g>\n</svg>\n`;
+          const notSvg = '<html>\n  <body>Notes about the plate</body>\n</html>\n';
+          const lib = window.PathogenLang as Partial<Window['PathogenLang']> | undefined;
+          const detailsOf = (text: string): SvgFileViewModel['details'] => {
+            const response = lib?.answerSvgDetails?.({ id: 0, type: 'svgDetails', text });
+            return response?.success ? response.answer : null;
+          };
+          const model = (path: string, text: string): SvgFileViewModel => ({
+            path,
+            text,
+            details: detailsOf(text),
+            readError: null,
+          });
+          const sets: Record<string, SvgFileViewModel> = {
+            plate: model('art/plate.svg', plate),
+            reading: { path: 'art/plate.svg', text: plate, details: null, readError: null },
+            bare: model('art/curve.svg', bare),
+            many: model('art/tiles.svg', many),
+            'not-svg': model('art/notes.svg', notSvg),
+            'read-error': { path: 'art/plate.svg', text: plate, details: null, readError: 'Worker error' },
+          };
+          view.view = sets[String(props.set)] ?? sets.plate;
+        })
+        .catch((err: unknown) => console.error('SVG File View story failed to load:', err));
     },
   },
   {

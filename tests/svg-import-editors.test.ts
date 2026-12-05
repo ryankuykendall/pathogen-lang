@@ -110,7 +110,13 @@ describe("a file's summary: what the editors read of it", () => {
       viewBox: { x: 0, y: 0, width: 210, height: 120 },
       shapes: 3,
       ids: ['cuts', 'outline'],
+      // What each id is: a group holding three shapes, and a rect (-1: not a group).
+      idTags: ['g', 'rect'],
+      idShapes: [3, -1],
       classes: ['hole'],
+      // Two circles have the class.
+      classCounts: [2],
+      classTags: ['circle'],
     });
   });
 
@@ -127,9 +133,28 @@ describe("a file's summary: what the editors read of it", () => {
     expect(summary.ids).toEqual(['dot', 'z', 'a', 'title']);
     expect(summary.classes).toEqual(['b', 'a', 'layer']);
     expect(summary.shapes).toBe(7);
+    // What each is, side by side with its name: the first `a` is the one an id finds.
+    expect([summary.idTags, summary.idShapes]).toEqual([
+      ['circle', 'g', 'rect', 'text'],
+      [-1, 6, -1, -1],
+    ]);
+    // `b` and `a` are on a circle and a group: a mix. `layer` is on the group alone.
+    expect([summary.classCounts, summary.classTags]).toEqual([
+      [2, 2, 1],
+      ['', '', 'g'],
+    ]);
     // No viewBox: the one its width and height give, as `plate.viewBox` reads.
     expect(summary.viewBox!.width).toBeCloseTo(793.7007874, 6);
-    expect(summarizeSvg(new SvgDocument(`<svg ${SVG}/>`))).toEqual({ viewBox: null, shapes: 0, ids: [], classes: [] });
+    expect(summarizeSvg(new SvgDocument(`<svg ${SVG}/>`))).toEqual({
+      viewBox: null,
+      shapes: 0,
+      ids: [],
+      idTags: [],
+      idShapes: [],
+      classes: [],
+      classCounts: [],
+      classTags: [],
+    });
   });
 
   it('a file nested to its limit is summarized without recursion', () => {
@@ -444,17 +469,51 @@ describe('completion inside querySelector("…") (docs/svg-import.md "In the edi
     expect(labels(await completionsAt(both))).toEqual(['#cuts', '#outline']);
   });
 
-  it('an item replaces what is typed of it, and says which file it is from', async () => {
+  it('an item replaces what is typed of it, and says what it is, as the file’s view does (mockup 2a)', async () => {
     const [item] = await completionsAt(`${B}board.querySelector("g #ou<|>");`);
     expect(item).toMatchObject({
       label: '#outline',
       kind: 'constant',
-      detail: 'id in art/board.svg',
+      detail: 'rect',
       // `#ou`, and not the `g ` before it.
       range: { start: { line: 1, character: 23 }, end: { line: 1, character: 26 } },
     });
-    const classes = await completionsAt(`${B}board.querySelector(".c<|>");`);
-    expect(classes.map((c) => c.detail)).toEqual(['class in art/board.svg']);
+    const all = await completionsAt(`${B}board.querySelector("<|>");`);
+    expect(all.map((c) => `${c.label} ${c.detail}`)).toEqual([
+      "[id='Frame 1'] group · 3 shapes",
+      '#outline rect',
+      "[id='tab.left'] path",
+      '.layer 1 group',
+      // A rect and a path share `cut`: a mix.
+      '.cut 2 elements',
+      '.thick 1 rect',
+      '.hole 1 circle',
+      '.big 1 circle',
+    ]);
+    // The mockup's file, in the mockup's order and words.
+    const plate = await completionsAt(`${I}plate.querySelector("#<|>");`);
+    expect(plate.map((c) => `${c.label} ${c.detail}`)).toEqual(['#cuts group · 3 shapes', '#outline rect']);
+  });
+
+  it("keeps the file's order in an editor that sorts by the text, and in one that ranks in two digits", async () => {
+    const ids = Array.from(
+      { length: 60 },
+      (_, i) => `<path id="${String.fromCharCode(122 - (i % 26))}${i}" class="c${59 - i}" d="M0 0"/>`,
+    );
+    const files = { '/art/many.svg': `<svg ${SVG}>${ids.join('')}</svg>` };
+    const items = await completionsAt('import art from "./art/many.svg";\nart.querySelector("<|>");', files);
+    expect(items).toHaveLength(120);
+    // By the text (VS Code): exactly the file's order, ids then classes.
+    const byText = [...items].sort((a, b) => (a.sortText < b.sortText ? -1 : 1)).map((item) => item.label);
+    expect(byText).toEqual(items.map((item) => item.label));
+    expect(byText.slice(0, 3)).toEqual(['#z0', '#y1', '#x2']);
+    expect(byText[60]).toBe('.c59');
+    // By rank (the playground's editor reads the first two digits as a rank): every id before
+    // every class, and the first 40 of each in the file's order.
+    const rank = (item: (typeof items)[number]): number => Number(item.sortText.slice(0, 2));
+    expect(items.slice(0, 41).map(rank)).toEqual(Array.from({ length: 41 }, (_, i) => 9 + i));
+    expect(Math.max(...items.slice(0, 60).map(rank))).toBeLessThan(Math.min(...items.slice(60).map(rank)));
+    expect(items.every((item) => /^\d{2}\d{6}$/.test(item.sortText))).toBe(true);
   });
 
   it("an id that can't follow # is written as an attribute, in the quote the string doesn't use", async () => {

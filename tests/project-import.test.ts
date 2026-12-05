@@ -276,7 +276,9 @@ describe("what's left out is what an upload leaves out", () => {
         gearsPick([
           file('README.md', '# Gears'),
           file('fonts/Inter-Regular.ttf', 'not a font'),
-          file('out/main.svg', '<svg/>'),
+          file('out/main.svg', '<svg xmlns="http://www.w3.org/2000/svg"><rect width="1" height="1"/></svg>'),
+          file('out/notes.svg', '<html><body>Notes</body></html>'),
+          file('out/broken.svg', '<svg xmlns="http://www.w3.org/2000/svg">\n  <g>\n</svg>'),
           file('demos/pathogen.json', '{}'),
           file('huge.pathogen', 'M 0 0;', 1024 * 1024 + 1),
           file('binary.pathogen', 'M 0 0;\u0000'),
@@ -297,10 +299,18 @@ describe("what's left out is what an upload leaves out", () => {
         sentence: true,
       },
       { name: 'huge.pathogen', reason: '1.1 MB, more than the 1 MB a .pathogen file can be in a workspace.' },
-      // .svg isn't a data file (note 76).
-      { name: 'out/main.svg', reason: HOLDS },
+      // An SVG file is held (SVG import, step 6), and checked by the reader: these two aren't read.
+      { name: 'out/broken.svg', reason: "line 3, col 1: </svg> closes a <g> that's still open.", sentence: true },
+      {
+        name: 'out/notes.svg',
+        reason: "isn't an SVG file: its first element is <html>, not <svg>.",
+        sentence: true,
+      },
     ]);
-    expect(Object.keys(plan.files).sort()).toEqual([...GEARS_FILES].sort());
+    // The one that reads comes in: an SVG file, never a program, so the server takes the plan.
+    expect(Object.keys(plan.files).sort()).toEqual([...GEARS_FILES, 'out/main.svg'].sort());
+    expect(plan.svgFiles).toEqual(['out/main.svg']);
+    expect(plan.entryPoints).not.toContain('out/main.svg');
     serverAccepts(plan);
   });
 
