@@ -163,6 +163,16 @@ TypeScript catches the rest: the loader's per-format table and the CSV-only func
    1. Say so. Where a value is empty and the comment after it is a hex colour, a log line from the import, in every tool, as a CSV import's log lines are: `data/palette.yaml line 3: #1f2a44 starts a comment here, so stroke is null. For the colour, write "#1f2a44".` And the playground marks the line in the YAML file. *Recommended.*
    2. Nothing: it's YAML's rule.
 
+## Answered 2026-12-05
+
+"1. a; 2. a; 3. a; 4. a; 5. The choices don't seem to relate to the description: 'A colour without quotes is a comment'...can you clarify?"
+
+1. **(a):** a library, `yaml`, measured first (note 133), with `js-yaml` if it disappoints.
+2. **(a):** YAML 1.2. `yes`, `no`, `on` and `off` are text.
+3. **(a):** anchors, aliases and merge keys are all read, within rule 9's limit.
+4. **(a):** a second document is a mistake, at its line.
+5. **Not answered:** the question wasn't clear. Asked again, with an example, in my reply and in note 133.
+
 ## After your answers
 
 1. **The reader's measurement,** if question 1 is (a): a note of its own, as note 121 was, before anything depends on the library.

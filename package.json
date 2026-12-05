@@ -131,7 +131,8 @@
     "tsx": "^4.23.13",
     "typescript": "^6.0.3",
     "vitest": "^4.1.11",
-    "wrangler": "^4.129.0"
+    "wrangler": "^4.129.0",
+    "yaml": "^2.9.1"
   },
   "dependencies": {
     "@lezer/common": "^1.5.2",
