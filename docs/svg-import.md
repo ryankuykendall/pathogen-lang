@@ -1,7 +1,7 @@
 <!--
 SVG Import (project-docs/modules/116-svg-import-design-round.md, 117-svg-import-docs-and-mockups.md).
-Committed before the build, as the font docs were: nothing here is built yet. The build plan is
-note 118. Workspace behaviour (an .svg file in the tree, opening one, uploads, limits):
+Committed before the build, as the font docs were, and built 2026-12-04 by note 118's plan (notes
+119 to 129). Workspace behaviour (an .svg file in the tree, opening one, uploads, limits):
 workspace-files.md "SVG files".
 Drafted 2026-12-03 in project-docs/modules/svg-import-drafts/svg-import.md, which stays as the
 version the first content review read (reviews/svg-import-docs-review.md, six findings, all taken).
@@ -24,7 +24,7 @@ elements are dropped as the file is read; a plain <rect> is three lines and the 
 
 # SVG Import
 
-> **Prerequisites:** This page assumes you know how imports work ([Modules](#modules-importing)), what a [PathBlock](#path-blocks-pathblocks) is, and where a program finds its [project folder](#projects-the-project-folder).
+> **Prerequisites:** This page assumes you know how imports work ([Modules](#modules-importing)), what a [PathBlock](#path-blocks-path-blocks) is, and where a program finds its [project folder](#projects-the-project-folder).
 
 A shape is often drawn somewhere else first: an outline traced in Inkscape, a logo from Illustrator, an icon from Figma. Keep the SVG file as that tool saved it, and import it by a name. The name holds the file, and you take shapes out of it as PathBlocks:
 
@@ -60,7 +60,7 @@ Compiling `main.pathogen` draws the rounded plate and its two holes where the dr
 
 - **An SVG file is imported by a name,** without braces: `import plate from "./art/plate.svg";`. It takes no hints.
 - **You find elements as a web page does:** `querySelector` gives the first element a selector matches, and `querySelectorAll` gives them all ([Finding elements](#svg-import-finding-elements)).
-- **`toPathBlock()` turns a shape into a [PathBlock](#path-blocks-pathblocks),** placed where the file has it. From there it's any PathBlock: draw it, move it, offset it, cut it ([Shapes](#svg-import-shapes)).
+- **`toPathBlock()` turns a shape into a [PathBlock](#path-blocks-path-blocks),** placed where the file has it. From there it's any PathBlock: draw it, move it, offset it, cut it ([Shapes](#svg-import-shapes)).
 - **Only shapes and their paint are read.** Text, images, gradients, filters, masks, clip paths and markers (arrowheads) aren't. Nothing in the file is copied into your SVG as markup ([What isn't read](#svg-import-what-isnt-read)).
 - **What you import is fixed,** as [imported data](#data-import-what-you-import-is-fixed) is.
 - **The rules of every import hold:** imports come first; the path is written in full and follows [Writing paths](#projects-writing-paths); it can't leave the project folder; and the name can't be a [built-in name](#syntax-built-in-names) or one your file already declares.
@@ -334,6 +334,7 @@ With those you can write the gradient yourself as a [Pathogen gradient](#gradien
 | Animation (such as `<animate>`, `<set>`, `<animateTransform>` and `<animateMotion>`) | Dropped as the file is read: no selector finds its elements. A shape is where its own attributes put it, as if there were no animation |
 | A length with no fixed size (`width="50%"`, `r="2em"`) | An error at `toPathBlock()`, naming the element and the attribute. A length with a fixed size is read ([Shapes](#svg-import-shapes)) |
 | An `<svg>` inside the `<svg>` | Its shapes aren't read |
+| A `transform` written in CSS (`style="transform: …"`), and `transform-origin` | Not read, and nothing says so: a shape is placed by the `transform` attributes on it and on its groups. Drawing tools write the attribute. A file styled by hand for the web may use the CSS form, and its shapes then sit somewhere else |
 
 A group's or the document's `toPathBlock()` skips what has no outline, without a message.
 
@@ -345,12 +346,12 @@ In VS Code and the playground:
 
 - **Completion inside `querySelector("…")`** lists the file's ids and classes.
 - **Hover on the name** says what the file holds: `art/plate.svg · viewBox 0 0 210 120 · 3 shapes · ids: cuts, outline`.
-- **A selector that matches nothing is underlined** when it names an id or a class the file doesn't have: `art/plate.svg has no element with the id outlne. Did you mean outline?`
+- **A selector that matches nothing is underlined in VS Code** when it names an id or a class the file doesn't have: `art/plate.svg has no element with the id outlne. Did you mean outline?` The playground doesn't underline it. Its error panel shows the error at the line once the program uses the `null`, as every tool does: `querySelector("#outlne") matched nothing in art/plate.svg, so there's no element to read. Did you mean #outline?`
 - **Completion inside the import's quotes** lists the project's SVG files.
 
 ## In each tool
 
-- **CLI and VS Code:** an SVG file is read from the project folder. It's UTF-8 text, and can be up to 50 MB, as a data file can ([Data files](#cli-data-files)). In VS Code, editing or saving an SVG file redraws the preview when its program is shown, and rechecks the open files that import it, as for a data file.
+- **CLI and VS Code:** an SVG file is read from the project folder. It's UTF-8 text, and can be up to 50 MB, as a data file can ([Data files](#cli-data-files)). In VS Code, when an SVG file changes (typed in its tab, or saved again from the drawing tool), the preview redraws if the program shown imports it, and the open files that import it are checked again, as for a data file.
 - **Playground:** a workspace holds SVG files, 5 MB each ([SVG files](#workspace-files-svg-files)). A program that isn't in a saved workspace can't import one.
 
 ## Errors
@@ -362,7 +363,7 @@ A mistake in the SVG file names the file and the place, then the import that rea
 | A file that isn't well formed | `art/plate.svg line 14, col 9: </g> closes a <path> that's still open.`, then `imported from main.pathogen line 2` |
 | A file that isn't SVG | `art/plate.svg isn't an SVG file: its first element is <html>, not <svg>.` |
 | An entity that isn't plain text. An entity is a name the file's DOCTYPE gives to some text (`<!ENTITY big "…">`) and then writes as `&big;`. One whose text holds `<`, `&` or `%`, or comes from another file, is refused | `art/plate.svg line 3: the entity "big" in this file's DOCTYPE isn't plain text, which is the only kind Pathogen reads. Save the file again as plain SVG.` |
-| Entities that come to more text than the file itself | `art/plate.svg line 9, col 4: this file's entities come to more text than the file itself, which Pathogen doesn't read. Save the file again as plain SVG.` |
+| Entities that come to more text than the file itself, and more than 64,000 characters | `art/plate.svg line 9, col 4: this file's entities come to more text than the file itself, which Pathogen doesn't read. Save the file again as plain SVG.` |
 | A selector Pathogen doesn't read | `querySelector(".hole:first-child"): :first-child isn't supported. Selectors take names, #ids, .classes, [attributes], spaces, > and commas.` |
 | `toPathBlock()` on `null` | `querySelector("#outlne") matched nothing in art/plate.svg, so there's no element to read. Did you mean #outline?` |
 | `toPathBlock()` on text or an image | `<text id="title"> has no outline. In the tool that made art/plate.svg, convert the text to paths.` |

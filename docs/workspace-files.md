@@ -94,9 +94,9 @@ SVG files (2026-12-03, notes 116 and 117): .svg files in a workspace, 5 MB each,
 files" section, and .svg in the tree's kinds, the uploads' lists, a project's list, what travels,
 and Limits. Note 116's answers: opening one shows a picture, its ids and classes, and the file's
 text, read-only (4); it travels as a data file does, public pages included (5a). Note 117's: the
-SVG view and its icon as mocked up (1), the wordings (4). Committed before the build, as the
-playground can't hold an SVG file yet: the build plan is note 118. Content review:
-project-docs/modules/reviews/svg-import-docs-review.md.
+SVG view and its icon as mocked up (1), the wordings (4). Committed before the build; the playground
+holds SVG files since note 126 (note 118's step 6), which added the line about a file over 1 MB.
+Content review: project-docs/modules/reviews/svg-import-docs-review.md.
 -->
 
 

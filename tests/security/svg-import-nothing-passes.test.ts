@@ -158,7 +158,7 @@ describe('what the import gives of a hostile file', () => {
 });
 
 describe('the compiled SVG of a program that uses every member', () => {
-  // The document's six members and the element's ten (docs/svg-import.md "The document", "An element").
+  // The document's seven members and the element's ten (docs/svg-import.md "The document", "An element").
   const EVERY_MEMBER = [
     'define ViewBox(evil.viewBox.x, evil.viewBox.y, evil.viewBox.width, evil.viewBox.height);',
     'evil.toPathBlock().drawTo(0, 0);',

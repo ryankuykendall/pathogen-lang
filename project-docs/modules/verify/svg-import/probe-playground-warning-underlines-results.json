@@ -1,0 +1,25 @@
+{
+  "ran": "2026-12-05T05:12:11.342Z",
+  "found": [
+    {
+      "case": "a key no item has",
+      "expectedWarning": "data/gears.json has no key radus. Did you mean radius?",
+      "drew": 73,
+      "warningLines": [],
+      "warningMarks": [],
+      "errorLines": [],
+      "errorMarks": [],
+      "panelShown": false
+    },
+    {
+      "case": "a selector that matches nothing",
+      "expectedWarning": "art/plate.svg has no element with the id outlne. Did you mean outline?",
+      "drew": 74,
+      "warningLines": [],
+      "warningMarks": [],
+      "errorLines": [],
+      "errorMarks": [],
+      "panelShown": false
+    }
+  ]
+}

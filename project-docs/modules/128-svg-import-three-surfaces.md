@@ -15,7 +15,7 @@
 
 **The project:** all 15 files of step 0's set (5 from Figma, 6 from Illustrator, 4 from Inkscape), as downloaded, and one program. For each file the program draws it whole (`toPathBlock()`), then draws each of its shapes in a layer of its own in the shape's paint (`shape.styles`). A sixteenth file of 2.2 MB and 34,000 shapes makes the playground read one file by its hash. The program logs two values read from the files.
 
-That comes to 615 paths: 614 shapes, each in its own layer, and one path on the default layer holding the 15 whole files and the large file's shape.
+That comes to 615 paths: 614 shape elements, each in its own layer, and one path on the default layer holding the 15 whole files and the large file's shape. (614 is more than the 566 shapes note 122 counted as drawn: a selector also finds the shapes a file keeps aside, in `<defs>`, clip paths and markers.)
 
 ## What was compared
 

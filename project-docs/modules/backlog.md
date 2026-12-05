@@ -74,6 +74,12 @@ Deferred work from the modules, data and files effort. Each entry says what it i
 - **Needs:** a mockup first: where the mole sits, how it opens and resizes, and how errors show in it.
 - **From:** your answer 5 on the option 1 mockup, 2026-11-16: "Perhaps we should try to pull the console out of flow as well. In Google's GMail, they have a UI view component call a 'mole'… I think that as a follow-up we should consider mocking up a version of a 'mole' style console, perhaps one that ultimately also combines absorbing errors as well into a unified interface. For now, we will just have to be limited to 72px of viewspace until we are able to circle back on mocking up the new console mole."
 
+### The editor's warnings in the playground
+- **What:** the playground's editor underlines what the language services warn about, with the warning's words: a key no item of a data file has (`data/gears.json has no key radus. Did you mean radius?`), a column `columns` left out, and a selector that names an id or a class an SVG file doesn't have (`art/plate.svg has no element with the id outlne. Did you mean outline?`).
+- **Today:** VS Code draws these (verify-step7-vscode.ts, C6). The playground draws none of them: its editor marks only what a compile reports, and these come from the language services, which it asks only when a compile fails. A program that reads such a key or element and doesn't use it compiles, and nothing is marked (`verify/svg-import/probe-playground-warning-underlines.ts`, 2026-12-04). The data-import page said the playground underlines a missing key from the day it went live; both pages say "in VS Code" now.
+- **Needs:** a mockup first: where a warning's words show (the playground has no place for one beside its underline; compile warnings reach the Console through the program's log), and how it sits with the error panel. Then the warnings themselves: the worker has the files, so it can send them back with a compile that succeeds.
+- **From:** note 126, question 2, and note 129 (SVG import's steps 6 and 9).
+
 ### A program picker in the Export modal
 - **What:** the Export modal lets you choose which program to export (SVG, PNG or PDF), and perhaps several at once, without first showing that program in the preview.
 - **Today (2g):** Export, Copy SVG and Snapshot take the program the preview shows. To export another program, you show it with the chip first.

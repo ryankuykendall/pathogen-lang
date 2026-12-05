@@ -94,7 +94,7 @@ export function describeElement(element: SvgElement): string {
 
 /**
  * A value `el.styles` can't carry. `describe(file)` gives the docs' wording:
- * `<circle id="ring"> at art/logo.svg line 9 has stroke-width: 2em. A style reads a length with a fixed size: a plain number, or one in px, pt, pc, mm, cm or in. el.computedStyles has it as written.`
+ * `<circle id="ring"> at art/logo.svg line 10 has stroke-width: 2em. A style reads a length with a fixed size: a plain number, or one in px, pt, pc, mm, cm or in. el.computedStyles has it as written.`
  */
 export class PaintError extends Error {
   constructor(
