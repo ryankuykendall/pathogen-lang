@@ -1,0 +1,151 @@
+{
+  "when": "2026-12-05T04:39:23.599Z",
+  "files": [
+    "art/figma/Codex_OR_icon.svg",
+    "art/figma/Magnetic_Dip.svg",
+    "art/figma/Magnetic_dip_and_shifting_in_CG.svg",
+    "art/figma/Traffic_Signal_Components_United_States_.svg",
+    "art/figma/Turning_error_diagram_for_animation.svg",
+    "art/illustrator/A_rake_and_a_shovel_in_saltire.svg",
+    "art/illustrator/Available_Energy-3.svg",
+    "art/illustrator/Counting_the_triangles.svg",
+    "art/illustrator/Dipole_in_uniform_H_field.svg",
+    "art/illustrator/Leitner_system_alternative.svg",
+    "art/illustrator/Wikimania_fork_2026.svg",
+    "art/inkscape/Intervals_of_lattice.svg",
+    "art/inkscape/Right-hand_and_left-hand_coordinate_systems.svg",
+    "art/inkscape/Supporting_hyperplane3_-_ray.svg",
+    "art/inkscape/Tetrahedron_and_edge_midpoints.svg"
+  ],
+  "paths": 615,
+  "results": [
+    {
+      "check": "CLI: compiles the program with its 15 real files and the large one, no warnings",
+      "ok": true
+    },
+    {
+      "check": "CLI: a layer for every shape of every file, each from its own file, and the whole files besides",
+      "ok": true
+    },
+    {
+      "check": "CLI: the shapes’ layers carry paint from their files",
+      "ok": true
+    },
+    {
+      "check": "CLI: --print-logs prints the two values read from the files",
+      "ok": true
+    },
+    {
+      "check": "CLI: writes the SVG and its PNG",
+      "ok": true
+    },
+    {
+      "check": "CLI: a selector that matches nothing, used: stops, and says where",
+      "ok": true
+    },
+    {
+      "check": "CLI: a file that isn't SVG: stops, and says where",
+      "ok": true
+    },
+    {
+      "check": "CLI: a mistake at a place in the file: stops, and says where",
+      "ok": true
+    },
+    {
+      "check": "CLI: the three mistakes read as the docs have them",
+      "ok": true
+    },
+    {
+      "check": "VS Code host: each SVG file goes to the page as text, as read from disk",
+      "ok": true
+    },
+    {
+      "check": "VS Code host: a file that isn't SVG: the CLI's words",
+      "ok": true
+    },
+    {
+      "check": "VS Code host: a mistake at a place in the file: the CLI's words",
+      "ok": true
+    },
+    {
+      "check": "VS Code problems: the program has none",
+      "ok": true
+    },
+    {
+      "check": "VS Code problems: a selector that matches nothing, used: an error in the CLI's words, on the line the CLI names",
+      "ok": true
+    },
+    {
+      "check": "VS Code problems: a file that isn't SVG: an error in the CLI's words, on the line the CLI names",
+      "ok": true
+    },
+    {
+      "check": "VS Code problems: a mistake at a place in the file: an error in the CLI's words, on the line the CLI names",
+      "ok": true
+    },
+    {
+      "check": "VS Code page: draws what the CLI draws, path by path (within 1e-9), each layer by its name",
+      "ok": true
+    },
+    {
+      "check": "VS Code page: each shape’s paint is what the CLI writes, attribute by attribute",
+      "ok": true
+    },
+    {
+      "check": "VS Code page: the default layer (the whole files) is in the same paint as the CLI’s",
+      "ok": true
+    },
+    {
+      "check": "VS Code page: no CSP violations, no page errors",
+      "ok": true
+    },
+    {
+      "check": "playground: the load leaves art/large.svg deferred (past the 2 MB an answer carries), and carries the rest as text",
+      "ok": true
+    },
+    {
+      "check": "playground: draws what the CLI draws, path by path (within 1e-9), each layer by its name",
+      "ok": true
+    },
+    {
+      "check": "playground: each shape’s paint is what the CLI writes, attribute by attribute",
+      "ok": true
+    },
+    {
+      "check": "playground: the default layer (the whole files) is in the same paint as the CLI’s, its colour written #000000 for #000",
+      "ok": true
+    },
+    {
+      "check": "playground: no error panel",
+      "ok": true
+    },
+    {
+      "check": "playground: the console shows each of the CLI's log lines, at its line, in the same words",
+      "ok": true
+    },
+    {
+      "check": "Download workspace: the .zip holds every file byte for byte (CRLF line ends too), and pathogen.json names the main",
+      "ok": true
+    },
+    {
+      "check": "Download workspace, then the CLI: the same drawing as the CLI on the project, paint and all",
+      "ok": true
+    },
+    {
+      "check": "playground: a selector that matches nothing, used: the error panel has the CLI's words",
+      "ok": true
+    },
+    {
+      "check": "playground: a file that isn't SVG: the error panel has the CLI's words, under the file’s name",
+      "ok": true
+    },
+    {
+      "check": "playground: a mistake at a place in the file: the error panel has the CLI's words, under the file’s name",
+      "ok": true
+    },
+    {
+      "check": "playground: no page errors",
+      "ok": true
+    }
+  ]
+}
