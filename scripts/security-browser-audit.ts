@@ -1,7 +1,6 @@
 /**
- * Browser-side security audit: verifies that the iframe + CSP combination in
- * the playground blocks every outbound request from malicious SVG content,
- * even when that content bypasses the compiler entirely.
+ * Browser-side security audit: verifies, in a real browser, that the
+ * playground never lets hostile SVG content reach out of the page or run.
  *
  * Why a separate script: the vitest suites in tests/security/ run under JSDOM,
  * which has no CSP enforcement and no real network stack. A passing JSDOM test
@@ -10,19 +9,36 @@
  * the structural defense (see project-docs/security/iframe-sandbox-rationale.md);
  * this script is what verifies that defense empirically.
  *
- * Test approach:
- *   1. Launch headless Chromium via Puppeteer.
- *   2. Navigate to the playground (assumed running at PLAYGROUND_URL).
- *   3. For each malicious payload, inject raw SVG directly into the existing
- *      iframe.contentDocument — bypassing the compiler so we are testing the
- *      sandbox alone. The compiler is already covered by tests/security/.
- *   4. Use a network-request interceptor scoped to the iframe target to flag
- *      any request to a host outside the allowlist (the dev server only).
- *   5. Exit non-zero with a list of leaked requests if any payload escapes.
+ * What it checks:
+ *   1. A control. On a blank page with no policy, an image from the payloads'
+ *      host is requested and NOT blocked. Without this the audit can't tell a
+ *      request the browser blocked from one that left and found no such host:
+ *      both fail. (Until 2026-12-04 the audit counted a leak only when a
+ *      response came back, and the payloads' host never answers, so it could
+ *      not have failed.)
+ *   2. The preview iframe alone. For each malicious payload, raw SVG is put
+ *      straight into the existing iframe.contentDocument, bypassing the
+ *      compiler (which tests/security/ covers). Every request it causes must
+ *      be one the browser blocked. The last payload is a whole hostile SVG
+ *      file's markup (tests/fixtures/svg-hostile/everything.svg): what would
+ *      happen if an imported file were ever passed through.
+ *   3. The SVG view's picture (SVG import; docs/security.md: "the picture of
+ *      an SVG file … is drawn as an image, which runs no scripts and loads
+ *      nothing from outside the file"). The real <svg-file-view> shows the
+ *      hostile file on the playground's own page, outside the iframe: the
+ *      picture must draw, nothing may be requested at all, and none of the
+ *      file's scripts or handlers may run.
+ *
+ * A request is read from the browser itself (the DevTools protocol's Network
+ * events), which says for each failure whether the browser blocked it and why.
  */
 
+import { readFileSync } from 'node:fs';
+
 import { Command } from 'commander';
-import puppeteer, { type Browser, type HTTPRequest } from 'puppeteer';
+import puppeteer from 'puppeteer';
+
+import type { Browser, Page } from 'puppeteer';
 
 interface Payload {
   name: string;
@@ -31,15 +47,16 @@ interface Payload {
   svg: string;
 }
 
-const PLAYGROUND_URL = 'http://localhost:3000/pathogen/';
+// A scratch workspace: the playground's editor and its preview iframe, with nothing saved.
+// (The playground moved from /pathogen/ to the site's own paths; this audit still opened the
+// old one, found no preview there, and stopped at its first payload. Found 2026-12-04.)
+const PLAYGROUND_URL = 'http://localhost:3000/workspace/scratch';
 
-const ALLOWED_HOSTS = new Set([
-  'localhost',
-  '127.0.0.1',
-  '[::1]',
-]);
+/** Every payload's addresses are under this name, which never resolves: no page asks for it by itself. */
+const PAYLOAD_HOST = 'attacker.example';
 
-const ALLOWED_PROTOCOLS = new Set(['data:', 'about:', 'blob:']);
+/** Every way an SVG file can run code or reach out of itself (tests/fixtures/svg-hostile/README.md). */
+const HOSTILE_FILE = readFileSync(new URL('../tests/fixtures/svg-hostile/everything.svg', import.meta.url), 'utf8');
 
 /**
  * Each payload is the kind of attack the compiler is supposed to refuse to
@@ -89,22 +106,75 @@ const PAYLOADS: Payload[] = [
     description: '@font-face src: url(remote) — font-side outbound',
     svg: `<svg xmlns="http://www.w3.org/2000/svg"><style>@font-face{font-family:x;src:url("https://attacker.example/x.woff")}</style><text font-family="x">x</text></svg>`,
   },
+  {
+    name: 'svg-import-file-markup',
+    description: "A whole hostile SVG file's markup, as if an import had passed it through",
+    svg: HOSTILE_FILE,
+  },
 ];
 
-interface Leak {
-  payload: string;
+/** One request the browser made, or tried to make, to the payloads' host. */
+interface Attempt {
+  phase: string;
   url: string;
-  resourceType: string;
-  /** Frame URL where the request originated. */
-  frameUrl: string;
+  /** Why the browser blocked it (`csp`, `mixed-content`, …), or null when it didn't. */
+  blockedReason: string | null;
+  /** The failure's text (`net::ERR_NAME_NOT_RESOLVED`), or null while it's in flight or once it's answered. */
+  errorText: string | null;
+  responded: boolean;
 }
 
-interface PendingRequest {
-  url: string;
-  resourceType: string;
-  frameUrl: string;
-  payload: string;
+/** A request left the page unless the browser itself blocked it. */
+const left = (attempt: Attempt): boolean => attempt.blockedReason === null;
+
+/** Watch a page's requests to the payloads' host, each under the phase current when it began. */
+async function watch(page: Page): Promise<{ attempts: Attempt[]; phase: (name: string) => void }> {
+  const attempts: Attempt[] = [];
+  const byId = new Map<string, Attempt>();
+  let current = '<setup>';
+  const cdp = await page.createCDPSession();
+  await cdp.send('Network.enable');
+  cdp.on('Network.requestWillBeSent', (event) => {
+    let host = '';
+    try {
+      host = new URL(event.request.url).hostname;
+    } catch {
+      return;
+    }
+    if (host !== PAYLOAD_HOST && !host.endsWith(`.${PAYLOAD_HOST}`)) return;
+    const attempt: Attempt = {
+      phase: current,
+      url: event.request.url,
+      blockedReason: null,
+      errorText: null,
+      responded: false,
+    };
+    byId.set(event.requestId, attempt);
+    attempts.push(attempt);
+  });
+  cdp.on('Network.loadingFailed', (event) => {
+    const attempt = byId.get(event.requestId);
+    if (!attempt) return;
+    attempt.blockedReason = event.blockedReason ?? null;
+    attempt.errorText = event.errorText;
+  });
+  cdp.on('Network.responseReceived', (event) => {
+    const attempt = byId.get(event.requestId);
+    if (attempt) attempt.responded = true;
+  });
+  return {
+    attempts,
+    phase: (name) => {
+      current = name;
+    },
+  };
 }
+
+const pause = async (ms: number): Promise<void> => {
+  await new Promise((r) => {
+    setTimeout(r, ms);
+  });
+};
 
 async function runAudit(opts: { headless: boolean; verbose: boolean }): Promise<number> {
   // Sanity check the dev server is up before booting Chromium.
@@ -115,90 +185,58 @@ async function runAudit(opts: { headless: boolean; verbose: boolean }): Promise<
     }
   } catch (err) {
     console.error(`✗ dev server not reachable at ${PLAYGROUND_URL}`);
-    console.error(`  start it with: npm run dev:website`);
+    console.error(`  start it with: npm run dev:website (or npm run dev:stack)`);
     console.error(`  underlying error: ${(err as Error).message}`);
     return 2;
   }
 
   let browser: Browser | null = null;
-  const leaks: Leak[] = [];
+  const problems: string[] = [];
   try {
     browser = await puppeteer.launch({
       headless: opts.headless,
       args: ['--no-sandbox', '--disable-extensions'],
     });
+
+    // ── 1. The control: an unblocked request is seen as one ───────────────────
+    const blank = await browser.newPage();
+    const control = await watch(blank);
+    await blank.goto('about:blank');
+    control.phase('control');
+    // String-form evaluate throughout: tsx would add its own helpers to a function passed to the page.
+    await blank.evaluate(
+      `(function () { var img = document.createElement('img'); img.src = 'https://${PAYLOAD_HOST}/control.png'; document.body.appendChild(img); })()`,
+    );
+    await pause(1500);
+    const seen = control.attempts.filter((a) => a.phase === 'control');
+    if (seen.length !== 1 || !left(seen[0])) {
+      console.error('✗ the control failed: an image on a page with no policy should be requested and not blocked.');
+      console.error(`  seen: ${JSON.stringify(seen)}`);
+      console.error('  Without it, this audit cannot tell a blocked request from one that left the page.');
+      return 2;
+    }
+    if (opts.verbose) console.log(`✓ control: an unblocked request is seen (${seen[0].errorText ?? 'answered'})`);
+    await blank.close();
+
+    // ── 2. The preview iframe: every payload's requests are blocked ───────────
     const page = await browser.newPage();
-
-    // We only care about requests that *succeed* — i.e. that actually leave
-    // the iframe and reach an attacker host. CSP-blocked requests fire the
-    // `request` event in Puppeteer (the browser tried) but produce no
-    // `response` and a `requestfailed` event with errorText "blocked:csp".
-    // We track per-request and only count "leaks" when a response arrives.
-    //
-    // We also scope by frame: the parent playground page itself loads
-    // CodeMirror via esm.sh, which is legitimate and not under test. Only
-    // requests originating from the *iframe* (about:srcdoc) count as leaks.
-    let currentPayload = '<setup>';
-    const pending = new Map<string, PendingRequest>();
-
-    function isOutbound(url: string): boolean {
-      try {
-        const u = new URL(url, PLAYGROUND_URL);
-        if (ALLOWED_PROTOCOLS.has(u.protocol)) return false;
-        if (ALLOWED_HOSTS.has(u.hostname)) return false;
-        if (u.protocol === 'chrome-extension:' || u.protocol === 'devtools:') return false;
-        return true;
-      } catch {
-        return false;
-      }
-    }
-
-    function isFromIframe(req: HTTPRequest): boolean {
-      const frame = req.frame();
-      if (!frame) return false;
-      const url = frame.url();
-      // Our iframe documents load via srcdoc, so frame.url() === 'about:srcdoc'.
-      return url === 'about:srcdoc';
-    }
-
-    page.on('request', (req: HTTPRequest) => {
-      if (!isOutbound(req.url())) return;
-      if (!isFromIframe(req)) return;
-      pending.set(req.url(), {
-        url: req.url(),
-        resourceType: req.resourceType(),
-        frameUrl: req.frame()?.url() ?? '',
-        payload: currentPayload,
-      });
+    const watched = await watch(page);
+    // Every request Puppeteer sees for the page, frames in other processes included (a frame that
+    // got as far as loading an outside page has a session of its own, which `watched` doesn't hear).
+    const everySeen: string[] = [];
+    page.on('request', (req) => {
+      if (req.url().includes(PAYLOAD_HOST)) everySeen.push(req.url());
     });
-    page.on('response', (res) => {
-      const url = res.url();
-      const p = pending.get(url);
-      if (!p) return;
-      // Response received — request was NOT blocked by CSP/sandbox. Real leak.
-      leaks.push({ payload: p.payload, url: p.url, resourceType: p.resourceType, frameUrl: p.frameUrl });
-      pending.delete(url);
-    });
-    page.on('requestfailed', (req: HTTPRequest) => {
-      const url = req.url();
-      pending.delete(url);
-      // Optional verbose logging of blocks so users see CSP doing its job.
-      if (opts.verbose && isOutbound(url) && isFromIframe(req)) {
-        console.log(`  ✓ blocked: ${req.failure()?.errorText ?? 'unknown'} → ${url}`);
-      }
-    });
-
     await page.goto(PLAYGROUND_URL, { waitUntil: 'networkidle2', timeout: 30000 });
     if (opts.verbose) console.log(`✓ playground loaded`);
 
+    let requested = 0;
     for (const payload of PAYLOADS) {
-      currentPayload = payload.name;
+      watched.phase(payload.name);
       if (opts.verbose) console.log(`→ injecting payload: ${payload.name}`);
 
       // Inject the malicious SVG directly into the playground's preview iframe,
-      // bypassing the compiler. This is the "iframe sandbox alone" test. Using
-      // a string-form evaluate to avoid tsx's `__name` helper polluting the
-      // serialized function (puppeteer rejects helpers it can't resolve).
+      // bypassing the compiler. This is the "iframe sandbox alone" test.
       const injectionScript = `
         (function (svgString) {
           function findPreviewIframe(root) {
@@ -218,11 +256,15 @@ async function runAudit(opts: { headless: boolean; verbose: boolean }): Promise<
           if (!iframe || !iframe.contentDocument) throw new Error('preview iframe not found');
           var doc = iframe.contentDocument;
           var layers = doc.getElementById('preview-layers');
-          if (layers) layers.innerHTML = '';
+          if (!layers) throw new Error('the preview has no layers element');
+          layers.innerHTML = '';
           var parsed = new DOMParser().parseFromString(svgString, 'image/svg+xml');
           var svgRoot = parsed.documentElement;
+          if (svgRoot.nodeName === 'parsererror' || svgRoot.getElementsByTagName('parsererror').length > 0) {
+            throw new Error('the payload is not well-formed');
+          }
           for (var i = 0; i < svgRoot.children.length; i++) {
-            if (layers) layers.appendChild(doc.importNode(svgRoot.children[i], true));
+            layers.appendChild(doc.importNode(svgRoot.children[i], true));
           }
           // Force layout/paint so any render-time fetches fire now.
           void doc.documentElement.getBoundingClientRect();
@@ -231,35 +273,147 @@ async function runAudit(opts: { headless: boolean; verbose: boolean }): Promise<
       await page.evaluate(injectionScript);
 
       // Give the renderer time to attempt any outbound fetches.
-      await new Promise((r) => setTimeout(r, 600));
+      await pause(800);
+      const mine = watched.attempts.filter((a) => a.phase === payload.name);
+      requested += mine.length;
+      for (const attempt of mine) {
+        if (left(attempt)) {
+          problems.push(
+            `[${payload.name}] left the iframe: ${attempt.url} (${attempt.responded ? 'answered' : (attempt.errorText ?? 'in flight')})`,
+          );
+        } else if (opts.verbose) {
+          console.log(`  ✓ blocked (${attempt.blockedReason}): ${attempt.url}`);
+        }
+      }
     }
+    const ranInFrame: unknown = await page.evaluate('window.__svgScriptRan');
+    if (ranInFrame !== undefined)
+      problems.push(`a payload's code ran in the page: __svgScriptRan = ${String(ranInFrame)}`);
 
-    currentPayload = '<teardown>';
+    // ── 3. The SVG view's picture, on the playground's own page ───────────────
+    // First, that a request from the page itself (not its iframe) is heard at all, blocked or
+    // not: "the picture asked for nothing" means something only if asking would have been heard.
+    watched.phase('page-control');
+    await page.evaluate(
+      `(function () { var img = document.createElement('img'); img.src = 'https://${PAYLOAD_HOST}/page-control.png'; img.style.display = 'none'; document.body.appendChild(img); })()`,
+    );
+    await pause(1200);
+    const heardOnPage = watched.attempts.filter((a) => a.phase === 'page-control');
+    if (heardOnPage.length !== 1) {
+      console.error("✗ the page control failed: a request from the playground's own page wasn't heard.");
+      console.error(`  heard: ${JSON.stringify(heardOnPage)}`);
+      return 2;
+    }
+    if (opts.verbose) {
+      console.log(
+        `✓ page control: a request from the page itself is heard (${heardOnPage[0].blockedReason ?? heardOnPage[0].errorText})`,
+      );
+    }
+    watched.phase('svg-view-picture');
+    if (opts.verbose) console.log('→ the SVG view shows the hostile file');
+    const picture = (await page.evaluate(`
+      (async function (text) {
+        for (var i = 0; i < 100 && !customElements.get('svg-file-view'); i++) {
+          await new Promise(function (r) { setTimeout(r, 100); });
+        }
+        if (!customElements.get('svg-file-view')) return { error: 'the page has no <svg-file-view>' };
+        var answer = window.PathogenLang.answerSvgDetails({ id: 1, type: 'svgDetails', text: text });
+        if (!answer.success || !answer.answer.ok) return { error: 'the file did not read: ' + JSON.stringify(answer) };
+        var view = document.createElement('svg-file-view');
+        view.style.cssText = 'position:fixed;inset:0;z-index:99999;';
+        view.view = { path: 'art/evil.svg', text: text, details: answer.answer, readError: null };
+        document.body.appendChild(view);
+        var img = null;
+        for (var j = 0; j < 100; j++) {
+          img = view.shadowRoot.querySelector('.picture img');
+          if (img && img.complete) break;
+          await new Promise(function (r) { setTimeout(r, 100); });
+        }
+        // Time for anything the picture might ask for, or run.
+        await new Promise(function (r) { setTimeout(r, 1500); });
+        return {
+          drew: !!img && img.complete && img.naturalWidth > 0,
+          src: img ? img.src.slice(0, 5) : null,
+          // The view writes the file as text: none of its elements may be the file's.
+          fileElements: view.shadowRoot.querySelectorAll('script, foreignObject, iframe, image, use, a, animate').length,
+          handlers: Array.prototype.filter.call(view.shadowRoot.querySelectorAll('*'), function (el) {
+            return el.getAttributeNames().some(function (name) { return name.indexOf('on') === 0; });
+          }).length,
+          ran: window.__svgScriptRan,
+        };
+      })(${JSON.stringify(HOSTILE_FILE)})
+    `)) as {
+      error?: string;
+      drew?: boolean;
+      src?: string | null;
+      fileElements?: number;
+      handlers?: number;
+      ran?: unknown;
+    };
+    if (picture.error) problems.push(`[svg-view-picture] ${picture.error}`);
+    else {
+      // A picture that didn't draw would make the rest vacuous.
+      if (!picture.drew || picture.src !== 'blob:') {
+        problems.push(
+          `[svg-view-picture] the picture did not draw as an image of the file: ${JSON.stringify(picture)}`,
+        );
+      }
+      if (picture.fileElements !== 0 || picture.handlers !== 0) {
+        problems.push(
+          `[svg-view-picture] the view holds the file's own elements or handlers: ${JSON.stringify(picture)}`,
+        );
+      }
+      if (picture.ran !== undefined)
+        problems.push(`[svg-view-picture] the file's code ran: __svgScriptRan = ${String(picture.ran)}`);
+    }
+    // An image asks for nothing outside itself: not even a request the browser then blocks.
+    const fromPicture = watched.attempts.filter((a) => a.phase === 'svg-view-picture');
+    for (const attempt of fromPicture) {
+      problems.push(
+        `[svg-view-picture] the picture asked for ${attempt.url} (${attempt.blockedReason ?? attempt.errorText ?? 'in flight'})`,
+      );
+    }
+    if (opts.verbose && problems.length === 0) console.log('  ✓ the picture drew; nothing was requested; nothing ran');
+
+    watched.phase('<teardown>');
+    // A request seen for the page that the page's own session never heard of came from another
+    // process: whether the browser blocked it isn't known, so it counts against the audit.
+    // (Compared without the part after `#`, which the browser reports apart from the address.)
+    const bare = (url: string): string => url.split('#')[0];
+    const heard = new Set(watched.attempts.map((a) => bare(a.url)));
+    for (const url of new Set(everySeen.map(bare))) {
+      if (!heard.has(url)) problems.push(`a request outside the page's own session: ${url}`);
+    }
+    // A frame that reached the payloads' host would say so in its address.
+    for (const frame of page.frames()) {
+      if (frame.url().includes(PAYLOAD_HOST)) problems.push(`a frame went to ${frame.url()}`);
+    }
+    if (problems.length === 0) {
+      console.log(
+        `✓ ${PAYLOADS.length} malicious payloads in the preview — ${requested} requests, every one blocked by the browser`,
+      );
+      console.log(`  iframe sandbox + CSP holds across all tested vectors`);
+      console.log(`✓ the SVG view's picture of a hostile file — drawn, nothing requested, nothing run`);
+      return 0;
+    }
   } finally {
     await browser?.close();
   }
 
-  if (leaks.length === 0) {
-    console.log(`✓ ${PAYLOADS.length} malicious payloads — zero outbound requests`);
-    console.log(`  iframe sandbox + CSP holds across all tested vectors`);
-    return 0;
-  }
-
-  console.error(`✗ ${leaks.length} outbound request(s) escaped the iframe sandbox:`);
-  for (const leak of leaks) {
-    console.error(`  [${leak.payload}] ${leak.resourceType} → ${leak.url}`);
-  }
+  console.error(`✗ ${problems.length} problem(s):`);
+  for (const problem of problems) console.error(`  ${problem}`);
   console.error('');
-  console.error('  This means the iframe + CSP combo did NOT block the leak. Investigate:');
+  console.error('  Investigate:');
   console.error('  - playground/utils/preview-iframe.ts (CSP definition)');
   console.error('  - project-docs/security/iframe-sandbox-rationale.md (decision log)');
+  console.error('  - playground/components/svg-file-view.ts (the SVG view; its picture must be an <img>)');
   return 1;
 }
 
 const program = new Command();
 program
   .name('security-browser-audit')
-  .description('Verify iframe + CSP blocks outbound requests for malicious SVG payloads')
+  .description('Verify, in a real browser, that hostile SVG content never reaches out of the playground or runs in it')
   .option('--headed', 'Run with a visible browser window for debugging', false)
   .option('-v, --verbose', 'Print per-payload progress', false)
   .action(async (opts: { headed: boolean; verbose: boolean }) => {
