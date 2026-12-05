@@ -344,6 +344,7 @@ export {
   getCodeActions,
   getRefactorActions,
   getCodeLenses,
+  getImportedFileWarnings,
   getInlayHints,
   InlayHintKind,
 } from './language-services';

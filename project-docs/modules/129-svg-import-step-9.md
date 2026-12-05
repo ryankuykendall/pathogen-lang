@@ -129,3 +129,17 @@ And one from the link check, above: two links on the new page went nowhere.
 7. **A gradient reading as `none`** is very visible in real files (note 122's pictures). As you decided; the bridge to a Pathogen gradient is on the backlog.
 8. **The decisions and new wordings in notes 120, 122, 123, 124, 125, 126 and 127.** They were listed for approval as each step was built and stand as built. Approving the CHANGELOG entry approves the ones it quotes.
 9. **The playground's own start-up task** is about 100 ms with no SVG file at all (note 126). Not this feature's.
+
+## Your answers (2026-12-04)
+
+"1. approved; 2. approved; 3. a; 4. b; 5. a;", to the five in my report, which were 1 to 4 above and the push:
+
+| | Asked | Answer |
+|---|---|---|
+| 1 | The CHANGELOG entry | Approved |
+| 2 | The docs' changes since the page's approval | Approved |
+| 3 | A large file's picture | (a) Keep it: on a click, for a file over 1 MB |
+| 4 | When to build the playground's underlines | (b) Before the push |
+| 5 | The push | (a) Two pushes, the API first |
+
+So the push waits for the underlines, and they start with a mockup: note 130. The CHANGELOG entry goes into `CHANGELOG.md` once they're built, since two of its bullets and two docs sentences change with them.

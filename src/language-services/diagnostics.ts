@@ -200,6 +200,31 @@ function dataKeyDiagnostics(tree: Tree, source: string, document: TextDocument, 
   return found;
 }
 
+/** The warnings about what `source` reads from the files it imports, in the order they're written. */
+function importedFileWarnings(tree: Tree, source: string, document: TextDocument, graph: ModuleGraph): Diagnostic[] {
+  if (!graph.data?.size) return [];
+  const found = dataKeyDiagnostics(tree, source, document, graph);
+  if (source.includes('querySelector')) found.push(...svgSelectorDiagnostics(tree, source, document, graph));
+  return found;
+}
+
+/**
+ * The warnings about what a file reads from the files it imports
+ * (docs/data-import.md and docs/svg-import.md, "In the editor"): a key no
+ * item of a data file has, a column its `columns` leave out, and an id or a
+ * class an SVG file doesn't have. They are getDiagnostics' own, and only
+ * they: nothing is run, so a host that has just compiled the program asks
+ * for them here (the playground's worker, src/compile-request.ts).
+ * `graph.entry` is the document's own path: its imports are read from there.
+ */
+export function getImportedFileWarnings(document: TextDocument, graph: ModuleGraph): Diagnostic[] {
+  if (!graph.data?.size) return [];
+  const source = document.getText();
+  return importedFileWarnings(lezerParser.parse(source), source, document, graph).sort(
+    (a, b) => a.range.start.line - b.range.start.line || a.range.start.character - b.range.start.character,
+  );
+}
+
 function diagnose(document: TextDocument, options: DiagnosticsOptions, runEvaluator: boolean): Diagnostic[] {
   const source = document.getText();
   const diagnostics: Diagnostic[] = [];
@@ -321,12 +346,7 @@ function diagnose(document: TextDocument, options: DiagnosticsOptions, runEvalua
       source: 'pathogen-fonts',
     });
   }
-  if (options.modules?.data?.size) {
-    diagnostics.push(...dataKeyDiagnostics(tree, source, document, options.modules));
-    if (source.includes('querySelector')) {
-      diagnostics.push(...svgSelectorDiagnostics(tree, source, document, options.modules));
-    }
-  }
+  if (options.modules) diagnostics.push(...importedFileWarnings(tree, source, document, options.modules));
   if (!runEvaluator) return diagnostics;
   //
   // Without a font registry from the host, any program that uses

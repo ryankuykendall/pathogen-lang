@@ -181,4 +181,7 @@ export const HELPERS_NOT_FEATURES: ReadonlySet<string> = new Set([
   // bridge word pattern, LSP textEdit range) — not standalone features.
   'isStylePropertyNamePosition',
   'getStyleValueKeywordRun',
+  // A part of getDiagnostics (its warnings about imported files), for a host
+  // that has just compiled the program: the playground's worker.
+  'getImportedFileWarnings',
 ]);

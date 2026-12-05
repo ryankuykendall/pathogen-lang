@@ -422,6 +422,34 @@ const SETS: MockupSet[] = [
     </ol>
   </section>`,
   },
+  {
+    dir: 'mockups-editor-warnings-v1',
+    stamp: '2026-12-04-21:00:00',
+    slug: 'editor-warnings-in-the-playground',
+    title: 'The editor’s warnings in the playground: mockup v1',
+    lede: 'Note 130; your answer on note 129: build the playground’s underlines before the push. A program that reads a name its imported file doesn’t have still compiles, because the value is <code>null</code>, and today the playground says nothing about it. VS Code underlines the name. <b>Real here:</b> the two workspaces on the dev playground, their compiles and drawings, the Console’s rows, and the warning mark and the <code>warn</code> row themselves, which are the ones a compile’s warning has today. Each warning’s words are the ones VS Code shows. <b>Made up:</b> that the mark and the row are there, and the hover box.',
+    figures: [
+      { base: '1a-selector-underline-and-row', caption: '1a · A selector that matches nothing: the underline, and a row in the Console', note: 'The plate’s outline isn’t drawn, and the program has no error: line 7 checks for <code>null</code>. The underline is on <code>#outlne</code>, the name the file doesn’t have. The Console’s row says why, first, before the program’s own rows; its “Line 6” goes to the line, as every row’s does.' },
+      { base: '1b-selector-hover', caption: '1b · The pointer on the underline: the warning’s words', note: 'In the editor’s own hover box, above the name. Where the name also has a hover of its own (a variable, a function), the warning comes first and the hover under it.' },
+      { base: '2a-data-key', caption: '2a · A key no item of a data file has', note: 'The same three for <code>gear.radus</code>. The program’s own rows show what follows from it: <code>gear.radus = null</code>. A CSV column the file doesn’t have, and one that <code>columns</code> leaves out, get the same.' },
+    ],
+    after: `
+  <section class="questions">
+    <h2>How it would work</h2>
+    <ul>
+      <li><b>Which warnings:</b> the three the language services give about an imported file’s contents, in their own words: a key no item has, a column the file doesn’t have or <code>columns</code> leaves out, and an id or a class an SVG file doesn’t have.</li>
+      <li><b>When:</b> with each compile that succeeds, for the program the preview shows and the modules it imports, as a compile’s own warnings are marked today. Worked out in the compile’s worker, never on the page.</li>
+      <li><b>When the compile fails:</b> as today. The error panel shows the error, and its line is marked (screen 2c of the SVG import mockups).</li>
+      <li><b>The docs</b> go back to saying both tools underline these, and say where the words show.</li>
+    </ul>
+    <h2>Questions for you</h2>
+    <ol>
+      <li><b>Where the warning’s words show.</b> (a) In the hover box <i>and</i> as a row in the Console, as shown, <i>recommended</i>: the hover is at the place, and the row is seen when the line is off the screen. (b) In the hover box only. (c) As a Console row only, exactly as a compile’s warning shows today.</li>
+      <li><b>The hover box for a compile’s own warnings too.</b> Today a compile’s warning (a fillet that doesn’t fit, a number that isn’t finite) is an underline with no words at the place; its words are only in the Console. (a) Every warning underline shows its words on hover, <i>recommended</i>; or (b) only the three new ones.</li>
+      <li><b>The row’s place in the Console.</b> (a) First, before the program’s rows, as shown, <i>recommended</i>: it’s known before the program runs, and a loop’s rows don’t bury it. (b) Last.</li>
+    </ol>
+  </section>`,
+  },
 ];
 
 const STYLE = `

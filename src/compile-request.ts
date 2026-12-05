@@ -6,13 +6,15 @@
  * The imports are read by resolveModules, the CLI's loader, from the answers
  * the main thread's walk recorded (phase 3b step 6, note 97): only this
  * thread reads a data file. Placing a failure runs the program again, so it
- * happens here too, beside the data.
+ * happens here too, beside the data. So does what the editor says about a
+ * compile that worked: the names the program reads that its imported files
+ * don't have (`importWarnings`).
  */
 import { evaluate, evaluateWithContext } from './evaluator';
 import { addFont, addFontData, createFontRegistry } from './evaluator/font-provider';
 import { formatModuleLoadError, graphFromMessage, resolveModules } from './host/load-modules';
 import { replayHost } from './host/recorded-host';
-import { getDiagnostics } from './language-services/diagnostics';
+import { getDiagnostics, getImportedFileWarnings } from './language-services/diagnostics';
 import { StringTextDocument } from './language-services/document';
 import { parse } from './parser';
 
@@ -51,6 +53,27 @@ export interface CompileRequestOptions
   modules?: ModuleGraphMessage;
   /** On a failure, place its errors as the editor shows them (`diagnostics`). */
   placeErrors?: boolean;
+  /**
+   * With a compile that worked, say which names the program and its modules
+   * read that their imported files don't have (`importWarnings`).
+   */
+  importWarnings?: boolean;
+}
+
+/**
+ * A name a file reads that the file it imports doesn't have: a data file's
+ * key or column, an SVG file's id or class (getImportedFileWarnings). Reading
+ * it gives null, so the program compiled. Lines and columns count from 1; the
+ * end is the column after the name's last character.
+ */
+export interface ImportWarning {
+  /** The module it's written in, as a project path (`/parts/gears.pathogen`). Absent in the program compiled. */
+  file?: string;
+  line: number;
+  column: number;
+  endLine: number;
+  endColumn: number;
+  message: string;
 }
 
 export interface WorkerRequest {
@@ -73,6 +96,8 @@ export interface WorkerResponse {
   loadErrors?: ModuleLoadError[];
   /** With placeErrors, the failure's diagnostics: getDiagnostics with the program's graph. */
   diagnostics?: Diagnostic[];
+  /** With importWarnings, on a compile that worked: the program's, then each module's in the order they run. */
+  importWarnings?: ImportWarning[];
   /**
    * Fonts the request named by id alone that this thread doesn't hold (never
    * sent, or let go): nothing was compiled. Send the request again with their
@@ -168,10 +193,45 @@ function placed(
   }
 }
 
+/**
+ * What the program, and each module it imports, reads from an imported file
+ * that the file doesn't have. Each file is checked as the editors check an
+ * open one: against the graph, with itself as the file whose imports are
+ * read. Empty if it can't be had: the warnings are an aid, never the
+ * compile's result.
+ */
+function importWarningsOf(source: string, graph: ModuleGraph): ImportWarning[] {
+  if (!graph.data?.size) return [];
+  const found: ImportWarning[] = [];
+  const check = (text: string, file: string | undefined): void => {
+    try {
+      const rooted = file === undefined ? graph : { ...graph, entry: file };
+      for (const { range, message } of getImportedFileWarnings(new StringTextDocument(text), rooted)) {
+        found.push({
+          ...(file === undefined ? {} : { file }),
+          line: range.start.line + 1,
+          column: range.start.character + 1,
+          endLine: range.end.line + 1,
+          endColumn: range.end.character + 1,
+          message,
+        });
+      }
+    } catch {
+      // This file's are left out.
+    }
+  };
+  check(source, undefined);
+  for (const path of graph.order) {
+    const module = graph.files.get(path);
+    if (module) check(module.source, path);
+  }
+  return found;
+}
+
 /** Answer one compile request: its imports read, the program compiled, or why not. */
 export async function answerCompileRequest(request: WorkerRequest): Promise<WorkerResponse> {
   const { id, type, source, options = {}, fontBuffers } = request;
-  const { imports, modules: posted, placeErrors = false, ...rest } = options;
+  const { imports, modules: posted, placeErrors = false, importWarnings = false, ...rest } = options;
   let modules: ModuleGraph | undefined;
   try {
     let fonts = rest.fonts;
@@ -206,7 +266,13 @@ export async function answerCompileRequest(request: WorkerRequest): Promise<Work
     if (type === 'compile') result = evaluate(parse(source), compileOptions);
     else if (type === 'compileWithContext') result = evaluateWithContext(parse(source), compileOptions);
     else throw new Error(`Unknown compilation type: ${String(type)}`);
-    return { id, type, success: true, result };
+    return {
+      id,
+      type,
+      success: true,
+      result,
+      ...(importWarnings && modules ? { importWarnings: importWarningsOf(source, modules) } : {}),
+    };
   } catch (e) {
     const failure: WorkerResponse = { id, type, success: false, error: e instanceof Error ? e.message : String(e) };
     // A failure that asks for more Font slices is retried with them: placed only if it's the last.
