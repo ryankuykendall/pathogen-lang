@@ -468,6 +468,21 @@ const SETS: MockupSet[] = [
       { base: '2a-data-key', caption: '2a · A key no item of a data file has', note: 'The warning’s row comes before the program’s own rows.', mockup: { dir: 'mockups-editor-warnings-v1', base: '2a-data-key' } },
     ],
   },
+  {
+    dir: 'mockups-yaml-v1',
+    stamp: '2026-12-05-16:00:00',
+    slug: 'yaml-import-mockups-v1',
+    title: 'YAML import: mockups v1',
+    lede: 'Note 134; the answers on notes 132 and 133. The dev playground with a stored workspace (a program and its data file, which the preview draws). <b>Real:</b> the workspace, the compile and its drawing, the tree, tabs, editor, error panel and New data file… dialog, the editor\u2019s theme and its error marks. <b>Made up:</b> the .yaml file (the dev API can\u2019t hold one yet), YAML\u2019s colours (a small tokenizer, as JSON\u2019s is), the dialog\u2019s .yaml row, the hover boxes, and every message, which are new wordings for your approval.',
+    figures: [
+      { base: '1a-yaml-file', caption: '1a · A YAML file in the editor', note: 'Its tab keeps <code>.yaml</code>, and the tree gives it the braces, as a JSON file. Keys, text, numbers, comments, the anchor <code>&amp;defaults</code> and the merge <code>&lt;&lt;: *defaults</code> each have their colour. The colour on line 5 is in quotes: without them, <code>#</code> starts a comment.' },
+      { base: '1b-hover', caption: '1b · Hover on the imported name', note: 'The words a JSON file\u2019s object gets today: what the file holds, its keys.' },
+      { base: '2a-mistake', caption: '2a · A mistake: a tab on line 3', note: 'Marked in the YAML file as you type, as a JSON file\u2019s mistakes are. The program that imports it shows the error under the file\u2019s name, with the import that read it, and the preview keeps its last drawing.' },
+      { base: '3a-new-data-file-list', caption: '3a · New data file…: the list', note: '<code>.yaml</code> after the JSON formats, before the tables. <code>.yml</code> isn\u2019t listed: typing <code>settings.yml</code> keeps it.' },
+      { base: '3b-new-data-file-yaml', caption: '3b · .yaml chosen', note: 'The file starts empty, which reads as <code>null</code>.' },
+      { base: '4a-large-file-hover', caption: '4a · A large YAML file: hover gives its size', note: 'Past a size measured in the build (near 250 KB), the editor doesn\u2019t read a YAML file for hover and completion: reading it on the page would hold up typing. The compile reads it in its worker at any size, and the underline on a key the file doesn\u2019t have still comes with each compile.' },
+    ],
+  },
 ];
 
 const STYLE = `
