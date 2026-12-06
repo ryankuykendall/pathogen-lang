@@ -60,7 +60,7 @@ Note 133 found that the library's own limits won't do: its alias limit refuses a
 3. **The braces icon,** JSON's: a YAML file is a tree of keys, not a table.
 4. **A mistake in a YAML file is marked as a JSON file's is:** in the file as you type, and under the file's name in the error panel when a program imports it.
 5. **A key in a mapping that's a list is a mistake** with our words; the library's own message for anything we haven't worded is shown after `YAML can't read this: `. Every tool uses the same library, so the words are the same everywhere.
-6. **The size for "large" is measured in the build,** in the real page. The draft says near 250 KB: at the 0.37 ms a kilobyte measured in Node, that's about the 100 ms a page task should stay under.
+6. **The size for "large" is measured in the build,** in the real page. The draft's `SIZE_KB` would go into the docs as "about 250 KB", and the build's gate corrects it: at the 0.37 ms a kilobyte measured in Node, that's about the 100 ms a page task should stay under.
 
 ## New wordings, for your approval
 
@@ -75,10 +75,21 @@ All in `yaml-import-drafts/messages.md`, and these:
 
 ## Questions for you
 
-1. **A file that starts with `%YAML 1.1`.** A file can say which version of YAML it's written in, and the library then reads it by that version's rules: measured, `flag: yes` became `true` and `mode: 0755` became 493 (octal). Files from older tools sometimes carry the line.
-   1. **Read it as it asks:** `yes` and `no` become `true` and `false`, `0755` is octal. Dates stay strings, and the tags 1.1 adds (`!!binary`, `!!set`, …) are still mistakes. The page says so in one line. *Recommended:* the file says how it means to be read, and reading it otherwise changes its values without a word.
-   2. **Always 1.2:** the line is ignored, and `yes` stays a string.
-   3. **A mistake:** `%YAML 1.1 asks for YAML 1.1. Pathogen reads 1.2: remove the line, and check the file's yes, no, on and off.`
+1. **A file that starts with `%YAML 1.1`.** A file can say which version of YAML it's written in, and the library then reads all of it by that version's rules. Measured, the same lines read differently (`tmp/yaml/check-1-1.ts`):
+
+   | Written | Under YAML 1.2 | After a `%YAML 1.1` line |
+   |---|---|---|
+   | `yes`, `y`, `Yes`, `off` | strings | `true`, `true`, `true`, `false` |
+   | `0755` | 755 | 493 (octal) |
+   | `1:30` | the string `"1:30"` | 90 (base 60) |
+   | `1_000`, `0b101` | strings | 1000, 5 |
+   | `2026-12-05` | the string | a date, which Pathogen has no value for |
+
+   Your answer 2 on note 132 chose 1.2. Honouring the line would read some files by 1.1 after all, and with a date the result can't be a Pathogen value anyway: it would need our own exception (dates as strings) inside 1.1's rules, a mix no other tool reads.
+
+   1. **A mistake, with what to check:** `%YAML 1.1 asks for YAML 1.1. Pathogen reads YAML 1.2: remove this line, and check the file's yes, no, on and off, numbers with a leading 0, and times such as 1:30.` *Recommended:* nothing is read differently from what the author meant without a word, and the file needs one line removed and a look.
+   2. **Always 1.2:** the line is ignored, and every value reads by 1.2's rules, as your answer 2 says, silently.
+   3. **Read it as 1.1,** with dates kept as the strings written: the table's right-hand column.
 
 2. **The mockups** (the gallery page above): the YAML file in the editor with its colours (1a), hover on its name (1b), a mistake marked (2a), New data file… (3a, 3b), and a large file's hover (4a).
    1. As shown. *Recommended.*
@@ -86,9 +97,9 @@ All in `yaml-import-drafts/messages.md`, and these:
 
 ## The push
 
-Five local commits since the last push (`aadf7c71`), counting this note's: note 131's record of the pushes, notes 132 to 134, the backlog item, and `yaml` as a dev dependency (with npm's lockfile changes). None changes what anyone uses. Once the approved YAML docs are committed, nothing after them can go out until YAML is built, as with fonts: the docs would describe an import the site refuses. So:
+Six local commits since the last push (`aadf7c71`), counting this note's two: note 131's record of the pushes, notes 132 to 134, the backlog item, and `yaml` as a dev dependency. That last one changes `package-lock.json` as npm 11.6.2 wrote it (22 entries re-marked as peers, two optional packages dropped), and the site rebuilds from it on a push. The full suite (11,671) and the dev build pass on it; the API's deploy watches its own lockfile, not this one, so it doesn't run. Once the approved YAML docs are committed, nothing after them can go out until YAML is built, as with fonts: the docs would describe an import the site refuses. So:
 
-1. **Push the five now,** before the docs land. *Recommended:* it keeps the trail on the remote, and the last commit that can go out alone is then this note's.
+1. **Push the six now,** before the docs land. *Recommended:* it keeps the trail on the remote, and the last commit that can go out alone is then this note's.
 2. **Hold them** until YAML ships.
 
 ## After your answers
