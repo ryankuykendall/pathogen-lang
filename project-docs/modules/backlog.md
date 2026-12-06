@@ -178,6 +178,12 @@ After the first release (phase 2 ships with 2e). Each entry comes from your answ
 
 ## Language
 
+### A colour without quotes in a YAML file
+- **What:** in YAML `#` starts a comment, so `stroke: #1f2a44` reads as `stroke: null` and the colour is thrown away, with nothing wrong as far as YAML goes. Pathogen would notice the one pattern (a key with no value, and the comment after it exactly a hex colour) and say so: a log line at the import in every tool, as a CSV import's log lines are, and the line marked in the playground's YAML editor. Proposed wording (note 133): `data/palette.yaml line 1: #1f2a44 starts a comment here, so stroke is null. For the colour, write "#1f2a44".`
+- **Today (once YAML import is built):** the file is read as YAML says and nothing is said. The docs' YAML section tells you to quote a colour.
+- **Needs:** the parsed document's comments with their places (the `yaml` library keeps them on nodes); a rule for which comments count as a colour (`#rgb`, `#rrggbb`, `#rrggbbaa`); a mockup of the mark in the editor.
+- **From:** note 132, question 5, and note 133. Your answer, 2026-12-05: "For the time being I would say that we will not auto-detect colors as values in yaml, but we can add that to our backlog and circle back on it at another time."
+
 ### Default import of a drawing
 - **What:** `import badge from "./badge.pathogen";` gives that file's drawing as a value to place (decision 5 in `02-decision-log-v1.md`).
 - **Today:** any default import is an error that shows the `{ }` and `* as` forms.

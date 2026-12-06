@@ -155,3 +155,10 @@ In Pathogen it will be the first thing someone writes, because colours are what 
 - The new dev dependency changed `package.json` by one line. npm 11.6.2, the version the project pins, also re-marked 22 entries of the lockfile as peers and dropped two optional packages (`@emnapi/core`, `@emnapi/runtime`) while resolving. I left the lockfile as npm wrote it. The full suite passes after it: 11,671, none failing.
 - I tried to read the built bundles' sizes, to put 95 KB in proportion, with a script that named the build folder in a way the project's guard on it wouldn't see. The permission system stopped it, rightly, and the number is left out.
 - The test suite's files are in `tmp/yaml-test-suite/` (gitignored), fetched with the command at the top of `run-test-suite.ts`. An earlier copy of `yaml` under `tmp/yaml-eval/` is unused.
+
+## Answered 2026-12-05
+
+"Let's go with the yaml library. For the time being I would say that we will not auto-detect colors as values in yaml, but we can add that to our backlog and circle back on it at another time."
+
+1. **The reader: `yaml`.** Read as the recommended option 1, which came with its rule for large YAML files: past a measured size, the editors don't read the file on the page. The size is measured in the real page at the build's gate.
+2. **Question 5: (2) for now.** Pathogen reads `stroke: #1f2a44` as YAML says, `stroke` is `null`, and nothing is said at the import. Detecting it is on the backlog ("A colour without quotes in a YAML file"). The docs still say plainly that a colour needs quotes in YAML.
