@@ -78,6 +78,10 @@ imports is checked with its hints too, so "no program imports" became "no progra
 imports", with what "without hints" reads it with; the section's opening says a program or a
 module imports a data file, as modules.md does. Content review: reviews/phase-3b-step6-docs-review.md.
 Approved as reviewed, 2026-11-30 (note 98).
+YAML files (2026-12-06, notes 132 to 134, approved): .yaml and .yml join the data files, with
+YAML's highlighting, the braces icon, and .yaml in New data file…, whose list is now in the
+user's order (.json, .csv, .tsv, .yaml, .geojson, .topojson, .fold). A new YAML file starts empty.
+Committed ahead of the build.
 Font files (2026-11-30, notes 102 and 103): .ttf, .otf, .woff and .woff2 files in a workspace, 20 MB
 each (note 50). The answers to note 102: the raster outputs carry the font and the SVG ones don't
 yet (1c); a missing font file is an error, as in the CLI (2a); opening a font shows a read-only font
@@ -139,16 +143,16 @@ A new workspace holds one program, `main.pathogen`, and `pathogen.json`, a proje
 
 ## Data files
 
-A workspace can hold data files beside its programs: JSON files (`.json`, `.geojson`, `.topojson`, `.fold`) and CSV files (`.csv`, `.tsv`). A program or a module imports one by a name, as in the CLI: `import gears from "./data/gears.json";` or `import cities from "./data/cities.csv";` ([Data Imports](#data-import-data-imports); for tables, [CSV and TSV](#data-import-csv-and-tsv)).
+A workspace can hold data files beside its programs: JSON files (`.json`, `.geojson`, `.topojson`, `.fold`), YAML files (`.yaml`, `.yml`) and CSV files (`.csv`, `.tsv`). A program or a module imports one by a name, as in the CLI: `import gears from "./data/gears.json";`, `import settings from "./data/settings.yaml";` or `import cities from "./data/cities.csv";` ([Data Imports](#data-import-data-imports); for tables, [CSV and TSV](#data-import-csv-and-tsv)).
 
-- **A data file opens in the editor,** where you edit it as text. JSON and CSV are highlighted, and a mistake in a file is underlined as you type, with the message the import would give.
+- **A data file opens in the editor,** where you edit it as text. JSON, YAML and CSV are highlighted, and a mistake in a file is underlined as you type, with the message the import would give.
 - **A CSV file is checked with the [hints](#data-import-hints) of the imports that read it,** so a `prices.csv` imported `with { delimiter: ";", decimal: "," }` isn't underlined as rows with too many cells. A CSV file that no program or module imports is checked without hints, so it's read with commas between cells (tabs in a `.tsv` file). When two imports read it with different hints, it's checked with each, and an underline names the import whose hints it's for.
 - **Editing a data file redraws** every program that imports it, as editing a module does, and the program list's dots mark those programs. While the file has a mistake, those programs show the error ([Errors in other files](#workspace-files-errors-in-other-files)) and the preview keeps its last drawing.
 - **New data file…**, in the **+** menu and in a folder's menu, opens a dialog with one field: the file's name, and after it the extension, `.json` unless you choose another.
   - Type a name, such as `trips`. Adding to `data/`, the line under the field reads `Adds data/trips.json`. A slash makes folders, as for a program.
-  - Click the extension to choose another: `.json`, `.geojson`, `.topojson`, `.fold`, `.csv` or `.tsv`. The list says what each one holds, such as "GeoJSON: places and shapes on a map", "CSV: a table from a spreadsheet" and "TSV: a table with tabs between cells". Typing `trips.geojson` in the name chooses `.geojson` too.
-  - If the name is taken, ends in an extension that isn't one of the six, breaks the [rules for names](#workspace-files-adding-files-and-folders), or the workspace already holds 20 files, the dialog says why, as in `data/ already has trips.json.`, and Create is off.
-  - **Create** (or Enter) makes the file and opens it. A JSON file starts as `{}`, and a CSV or TSV file starts empty. Esc cancels.
+  - Click the extension to choose another: `.json`, `.csv`, `.tsv`, `.yaml`, `.geojson`, `.topojson` or `.fold`. The list says what each one holds, such as "CSV: a table from a spreadsheet", "YAML: settings and lists, written for people" and "GeoJSON: places and shapes on a map". Typing `trips.geojson` in the name chooses `.geojson` too, and typing `settings.yml` keeps `.yml`.
+  - If the name is taken, ends in an extension that isn't one of the eight (the seven listed, and `.yml`), breaks the [rules for names](#workspace-files-adding-files-and-folders), or the workspace already holds 20 files, the dialog says why, as in `data/ already has trips.json.`, and Create is off.
+  - **Create** (or Enter) makes the file and opens it. A JSON file starts as `{}`; a YAML, CSV or TSV file starts empty. (An empty YAML file reads as `null`.) Esc cancels.
 - **Upload files…** and dragging onto the tree add data files as they add programs ([Uploading files](#workspace-files-uploading-files)).
 - **Format Document** is off while a data file is open: it formats Pathogen code.
 - **A data file can be up to 5 MB,** and a workspace up to 50 MB and 20 files, data files included. If an edit would take the file or the workspace past a limit, it isn't saved: the save status reads "Not saved", and the error panel at the bottom of the editor says why. Your edits stay in the editor ([Limits](#workspace-files-limits)).
@@ -277,7 +281,7 @@ The **+** in the Files header opens a menu: New program, New module, New data fi
 - You can also drag files and folders from your computer onto the tree: onto a folder to add them there, onto a file to add them to its folder, or onto empty space to add them at the top. The folder they'll go into lights up (the whole tree, for the top), and a label by the pointer counts what you're dragging, a folder as one item: `Drop 2 items to add to parts/`.
 - A dropped folder keeps its empty folders. Upload folder… keeps only the folders that hold files, because the browser hands over only files.
 - A folder that differs from one already there only in letter case joins it: uploading `Parts/` where `parts/` is adds its files to `parts/`. A file that differs only in case counts as a taken name.
-- **`.pathogen` files, data files** (`.json`, `.geojson`, `.topojson`, `.fold`, `.csv` and `.tsv`)**, SVG files** (`.svg`) **and font files** (`.ttf`, `.otf`, `.woff` and `.woff2`) can be added. Anything else is left out, and the message says why: `profile.txt: a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .csv and .tsv), SVG files (.svg) and font files (.ttf, .otf, .woff and .woff2).`
+- **`.pathogen` files, data files** (`.json`, `.geojson`, `.topojson`, `.fold`, `.yaml`, `.yml`, `.csv` and `.tsv`)**, SVG files** (`.svg`) **and font files** (`.ttf`, `.otf`, `.woff` and `.woff2`) can be added. Anything else is left out, and the message says why: `profile.txt: a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .yaml, .yml, .csv and .tsv), SVG files (.svg) and font files (.ttf, .otf, .woff and .woff2).`
   - A font collection (`.ttc`) gets the CLI's message instead: `Menlo.ttc is a font collection (.ttc), which isn't supported. Use a single .ttf or .otf file.`
   - A `pathogen.json` is left out: the playground writes its own.
 - **A project folder from the CLI or VS Code** can come in whole as a new workspace of its own, which keeps its program list and its `/` imports ([A workspace from a project](#workspace-files-a-workspace-from-a-project)). Uploaded into a workspace, it arrives as a folder with its own name. Its `./` and `../` imports still work, but imports that start with `/` now start at the top of the workspace. Its `pathogen.json` is left out, so its programs join the end of the program list; use **Set as main** for the one you want as the main. To keep `/` imports working in this workspace, drag what's inside the project folder onto empty space in the tree instead.
@@ -325,7 +329,7 @@ Line 5: assertion failed: a gear needs at least 3 teeth
   called from main.pathogen line 4
 ```
 
-- An error in a data file, such as a mistake in its JSON or a CSV row with more or fewer cells than the header, sits under the data file's name in the same way, with an `imported from` line for each import that read it. So does a mistake in an SVG file.
+- An error in a data file, such as a mistake in its JSON or YAML, or a CSV row with more or fewer cells than the header, sits under the data file's name in the same way, with an `imported from` line for each import that read it. So does a mistake in an SVG file.
 - Click the file's name, `Line 5`, or a `called from` or `imported from` line to open that file at that line. The line is marked: where the error happened, or the call or import that led there.
 - In the console, a `log()` or a warning from another file starts with its place, such as `parts/gears.pathogen line 9:`. Click the place to open the file there.
 - A red dot in the tree marks the file where an error happened, and another marks the program that ran into it. That covers every program, not only the one the preview shows. Hover a dot to see where the program failed. A folded folder shows a dot when a file inside it has one.

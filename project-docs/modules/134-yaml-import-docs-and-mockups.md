@@ -106,3 +106,13 @@ Six local commits since the last push (`aadf7c71`), counting this note's two: no
 
 1. **The docs,** with your answers and the review's changes, into `docs/data-import.md`, `docs/workspace-files.md`, `docs/modules.md` and `docs/cli.md`; YAML's highlighting registered in the docs build (`scripts/build-docs.ts` has none today, so a `yaml` example would be guessed at); `npm run build:docs` and the link check.
 2. **A build plan,** with its gates: the library moves to `dependencies` and is checked in the CLI, the worker and the `.vsix`; it never reaches the API's bundle; the YAML test suite; the hostile files (aliases, depth, a 5 MB file); the size for "large", measured in the page; the depth limit in a worker; the three tools reading one project the same.
+
+## Answered 2026-12-06
+
+"Not on the list of questions, but we should also reorder the 'New data file' options like this in the select: .json, .csv, .tsv, .yaml, .geojson, .topojson, .fold; 1. a; 2. a; 3. a; 4. b;"
+
+1. **(a):** a file that starts with `%YAML 1.1` is a mistake: `%YAML 1.1 asks for YAML 1.1. Pathogen reads YAML 1.2: remove this line, and check the file's yes, no, on and off, numbers with a leading 0, and times such as 1:30.`
+2. **(a):** the mockups as shown.
+3. **(a):** the docs draft and the new wordings, approved. They go into `docs/`, with the large-file size as "about 250 KB" until the build measures it.
+4. **(b):** the six local commits wait until YAML ships. The last commit that could go out alone is `a884c68a`; the docs commit that follows can't.
+5. **New, not asked:** New data file…'s list in this order: `.json`, `.csv`, `.tsv`, `.yaml`, `.geojson`, `.topojson`, `.fold`. The docs say it in that order, and the build reorders the dialog.

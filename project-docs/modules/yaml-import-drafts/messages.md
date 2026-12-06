@@ -40,7 +40,8 @@ Where a message names text from the file (a key, a tag, an anchor), it's cut at 
 | Aliases that add more than 1,000,000 values | the whole file | `its aliases add more than 1,000,000 values. Write the repeated values out, or split the file.` |
 | A number too large to hold, such as `1e400` (the library reads it as infinity) | the number | `the number 1e400 is too large. For infinity, write .inf.` |
 | Nesting over 100 deep | the 101st | `this is nested more than 100 deep. Flatten the data, or split it into files.` |
-| A `%YAML` directive for a version other than 1.1 or 1.2 | the directive | `%YAML 1.3 isn't a version Pathogen reads. It reads YAML 1.2.` (depends on question 1) |
+| A `%YAML 1.1` line (note 134, answer 1) | the line | `%YAML 1.1 asks for YAML 1.1. Pathogen reads YAML 1.2: remove this line, and check the file's yes, no, on and off, numbers with a leading 0, and times such as 1:30.` |
+| A `%YAML` line for any version but 1.1 and 1.2 | the line | `%YAML 1.3 isn't a version Pathogen reads. It reads YAML 1.2: remove this line.` (`%YAML 1.2` is fine) |
 
 ## Not mistakes (written down so the build doesn't make them so)
 

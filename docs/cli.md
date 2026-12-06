@@ -87,7 +87,7 @@ A font that can't be loaded stops the compile with an error at its `@font` line.
 
 ### Data files
 
-A program's [data imports](#data-import-data-imports), such as `import gears from "./data/gears.json";` or `import cities from "./data/cities.csv";`, are read from the project folder by the same path rules as modules.
+A program's [data imports](#data-import-data-imports), such as `import gears from "./data/gears.json";`, `import settings from "./data/settings.yaml";` or `import cities from "./data/cities.csv";`, are read from the project folder by the same path rules as modules.
 
 A data file can be up to 50 MB, about half a million short JSON records, or two million short CSV rows. The same limit covers an imported SVG file ([SVG Import](#svg-import-svg-import)). Read into Pathogen values, a file takes more memory than its size on disk, and when Node.js runs out of the memory it's allowed, the compile crashes with an error that names no file. The limit makes an oversized file stop first, with a message that names it, at its import line:
 
