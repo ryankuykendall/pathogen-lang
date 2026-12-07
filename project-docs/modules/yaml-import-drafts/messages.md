@@ -43,6 +43,19 @@ Where a message names text from the file (a key, a tag, an anchor), it's cut at 
 | A `%YAML 1.1` line (note 134, answer 1) | the line | `%YAML 1.1 asks for YAML 1.1. Pathogen reads YAML 1.2: remove this line, and check the file's yes, no, on and off, numbers with a leading 0, and times such as 1:30.` |
 | A `%YAML` line for any version but 1.1 and 1.2 | the line | `%YAML 1.3 isn't a version Pathogen reads. It reads YAML 1.2: remove this line.` (`%YAML 1.2` is fine) |
 
+## Added while building (note 136, approved 2026-12-07)
+
+| Mistake | Placed at | Our message |
+|---|---|---|
+| A `[` or `{` open when the file ends | the `[` | `the [ on this line isn't closed before the file ends. End the list with ].` (`{`: `the mapping`, `}`). With lines after it, the `BAD_INDENT` row above |
+| `!!seq`, `!!map` or `!!str` that can't read its value | the tag | `!!seq can't read gears as a list.` `!!map can't read a list as a mapping.` `!!str can't read a list as text.` |
+| An empty key written twice | the second | `an empty key is written twice in this mapping; the first is on line 1. Remove one of them.` |
+| `<<` given something other than a mapping | the `<<` | `<< copies the keys of a mapping, and this is a number. Give it a mapping, an alias to one, or a list of them.` (`null`, `text`, `a list`) |
+| `%YAML` written twice | the second | `%YAML is written twice; the first is on line 1. Remove one of them.` |
+| A directive with no document after it | the line | `this line needs a document after it, started by ---.` |
+| An alias as a key | the key | `this key is the alias *k. In Pathogen keys are strings: write the key itself.` |
+| A tag that makes a key something other than a string, `!!int 1: a` | the key | `this key's tag makes it something other than a string. In Pathogen keys are strings: remove the tag.` |
+
 ## Not mistakes (written down so the build doesn't make them so)
 
 These read without a word, as YAML says, and the docs name the ones that surprise:

@@ -7,6 +7,15 @@ Some things here need your eye:
 - One place where the hostile-file gate doesn't check what note 135 says it checks: memory.
 - What the memory measurements did and didn't show.
 
+## Your answers (2026-12-07)
+
+"1. a; 2. a;"
+
+| | Asked | Answer |
+|---|---|---|
+| 1 | The eight new wordings | (a) As written. Added to `yaml-import-drafts/messages.md`, "Added while building" |
+| 2 | Memory while a large YAML file is read | (a) Step 5's in-page gate, "Reading a 5 MB file", records the worker's heap at its highest, and the limit is decided there with the page's numbers |
+
 ## Before and after
 
 | | Before | Now |
