@@ -1,0 +1,161 @@
+{
+  "ran": "2026-12-07T19:35:52.967Z",
+  "node": "v24.13.0",
+  "rows": [
+    {
+      "name": "aliases that multiply, 8 levels of ten (314 bytes, 123 million values)",
+      "bytes": 314,
+      "ms": 14,
+      "result": "1:1 its aliases add more than 1,000,000 values. Write the repeated values out, or split the fi",
+      "peak": 4206.5,
+      "keptMb": 0.5,
+      "jsonKeptMb": 0,
+      "ok": true
+    },
+    {
+      "name": "aliases that multiply, 24 levels of ten",
+      "bytes": 922,
+      "ms": 3,
+      "result": "1:1 its aliases add more than 1,000,000 values. Write the repeated values out, or split the fi",
+      "peak": 2329.4,
+      "keptMb": 0.1,
+      "jsonKeptMb": 0,
+      "ok": true
+    },
+    {
+      "name": "an alias inside its own value",
+      "bytes": 14,
+      "ms": 0,
+      "result": "1:11 *a is inside the value &a names, so it would never end. Write out the values it needs inst",
+      "peak": 8890.9,
+      "keptMb": 0,
+      "jsonKeptMb": 0,
+      "ok": true
+    },
+    {
+      "name": "a merge of itself",
+      "bytes": 22,
+      "ms": 0,
+      "result": "2:7 *a is inside the value &a names, so it would never end. Write out the values it needs inst",
+      "peak": 6040,
+      "keptMb": 0,
+      "jsonKeptMb": 0,
+      "ok": true
+    },
+    {
+      "name": "nesting 100,000 deep (flow)",
+      "bytes": 200001,
+      "ms": 210,
+      "result": "1:743 this is nested more than 100 deep. Flatten the data, or split it into files.",
+      "peak": 615.6,
+      "keptMb": 0.4,
+      "jsonKeptMb": 0,
+      "ok": true
+    },
+    {
+      "name": "nesting 3,000 deep (block mappings)",
+      "bytes": 4507502,
+      "ms": 37,
+      "result": "1026:1026 this is nested more than 100 deep. Flatten the data, or split it into files.",
+      "peak": 7.1,
+      "keptMb": 0.1,
+      "jsonKeptMb": 0,
+      "ok": true
+    },
+    {
+      "name": "a 5 MB line of text",
+      "bytes": 5242884,
+      "ms": 21,
+      "result": "read",
+      "peak": 1,
+      "keptMb": 5.3,
+      "jsonKeptMb": 0,
+      "ok": true
+    },
+    {
+      "name": "a 5 MB quoted string",
+      "bytes": 5242886,
+      "ms": 201,
+      "result": "read",
+      "peak": 34,
+      "keptMb": 5.2,
+      "jsonKeptMb": 0,
+      "ok": true
+    },
+    {
+      "name": "a 5 MB file of short lines (one list)",
+      "bytes": 5568667,
+      "ms": 1768,
+      "result": "read",
+      "peak": 88.7,
+      "keptMb": 12.4,
+      "jsonKeptMb": 18.5,
+      "ok": true
+    },
+    {
+      "name": "one mapping of 200,000 keys",
+      "bytes": 3377779,
+      "ms": 1371,
+      "result": "read",
+      "peak": 119.5,
+      "keptMb": -4.3,
+      "jsonKeptMb": 13,
+      "ok": true
+    },
+    {
+      "name": "20,000 merges of one anchor",
+      "bytes": 548928,
+      "ms": 368,
+      "result": "read",
+      "peak": 209.4,
+      "keptMb": 23.9,
+      "jsonKeptMb": 5.1,
+      "ok": true
+    },
+    {
+      "name": "100,000 anchors and aliases",
+      "bytes": 3744449,
+      "ms": 1427,
+      "result": "read",
+      "peak": 98.5,
+      "keptMb": 6.5,
+      "jsonKeptMb": 12.1,
+      "ok": true
+    },
+    {
+      "name": "an unclosed [ at the top of 1 MB",
+      "bytes": 900002,
+      "ms": 814,
+      "result": "1:1 the [ on this line isn't closed before the file ends. End the list with ].",
+      "peak": 454,
+      "keptMb": -11.1,
+      "jsonKeptMb": 0,
+      "ok": true
+    },
+    {
+      "name": "an unclosed quote at the top of 1 MB",
+      "bytes": 1000004,
+      "ms": 8,
+      "result": "1:4 the \" on this line isn't closed before the file ends. Close it, or if the \" is part of the",
+      "peak": 36.7,
+      "keptMb": 1,
+      "jsonKeptMb": 0,
+      "ok": true
+    },
+    {
+      "name": "5,000 tags Pathogen does not read",
+      "bytes": 87779,
+      "ms": 83,
+      "result": "1:5 the tag !Ref isn't one Pathogen reads. Remove it, or use !!str, !!int, !!float, !!bool, !!",
+      "peak": 408.1,
+      "keptMb": 0.3,
+      "jsonKeptMb": 0,
+      "ok": true
+    }
+  ],
+  "damaged": {
+    "copies": 3080,
+    "refused": 1860,
+    "threw": 0
+  }
+}

@@ -21,6 +21,8 @@
  *   infinite.
  */
 
+import { positionAt } from './text-position';
+
 import type { ArrayValue, BooleanValue, ObjectValue, Value } from '../evaluator/types';
 
 /** A value read from a data file: the Pathogen values JSON maps to. */
@@ -338,12 +340,7 @@ export function readJson(text: string): JsonReadResult {
     return { ok: true, value: new Reader(text).read() };
   } catch (caught) {
     if (!(caught instanceof JsonMistake)) throw caught;
-    let line = 1;
-    let lineStart = 0;
-    for (let i = text.indexOf('\n'); i !== -1 && i < caught.offset; i = text.indexOf('\n', i + 1)) {
-      line++;
-      lineStart = i + 1;
-    }
-    return { ok: false, message: caught.message, line, column: caught.offset - lineStart + 1, offset: caught.offset };
+    const { line, column } = positionAt(text, caught.offset);
+    return { ok: false, message: caught.message, line, column, offset: caught.offset };
   }
 }

@@ -1,5 +1,7 @@
 import { defineConfig } from 'tsup';
 
+import { yamlBrowserBuild } from './scripts/lib/yaml-browser-build';
+
 // tsup 8.5.1's declaration bundler injects `baseUrl` into the compiler options
 // it hands to TypeScript. TypeScript 6.0 reports every deprecated option as a
 // hard error (TS5101), so the .d.ts build dies before it starts. Our own
@@ -24,6 +26,8 @@ export default defineConfig([
     globalName: 'PathogenLang',
     outExtension: () => ({ js: '.global.js' }),
     sourcemap: true,
+    // It runs in a browser: the `yaml` library's browser build (scripts/lib/yaml-browser-build.ts).
+    esbuildPlugins: [yamlBrowserBuild],
   },
   // CLI build
   //
@@ -49,6 +53,7 @@ export default defineConfig([
     format: ['iife'],
     outExtension: () => ({ js: '.worker.js' }),
     sourcemap: true,
+    esbuildPlugins: [yamlBrowserBuild],
   },
   // Source-code highlighter — ESM browser bundle. Lazy-loaded by the
   // workspace detail page (/u/:handle/:slug) on first expand of the

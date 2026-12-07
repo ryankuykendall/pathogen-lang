@@ -1,0 +1,55 @@
+{
+  "ran": "2026-12-07T19:29:51.259Z",
+  "node": "v24.13.0",
+  "copies": 10,
+  "rows": [
+    {
+      "file": "objects of numbers",
+      "fileMb": 0.7,
+      "yaml": {
+        "one": 39.2,
+        "each": 4.7
+      },
+      "json": {
+        "one": 5.2,
+        "each": 5.1
+      }
+    },
+    {
+      "file": "objects of strings",
+      "fileMb": 1.1,
+      "yaml": {
+        "one": 33.7,
+        "each": 6.2
+      },
+      "json": {
+        "one": 6.9,
+        "each": 6.9
+      }
+    },
+    {
+      "file": "merges of one anchor",
+      "fileMb": 0.5,
+      "yaml": {
+        "one": 36.8,
+        "each": 4.7
+      },
+      "json": {
+        "one": 5.2,
+        "each": 5.1
+      }
+    },
+    {
+      "file": "a 5 MB quoted string",
+      "fileMb": 5.2,
+      "yaml": {
+        "one": 10.6,
+        "each": 5.8
+      },
+      "json": {
+        "one": 0,
+        "each": 0
+      }
+    }
+  ]
+}
