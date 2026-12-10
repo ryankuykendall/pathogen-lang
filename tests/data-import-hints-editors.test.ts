@@ -107,6 +107,19 @@ describe('completion offers the hints inside with { }', () => {
   const hintsOffered = async (raw: string): Promise<string[]> =>
     (await completeAt(raw)).filter((item) => ALL.includes(item));
 
+  it('only on a CSV or TSV file: a JSON, YAML or SVG file or a module takes none (YAML import, step 2)', async () => {
+    expect(await completeAt('import points from "./data/points.tsv" with { |')).toEqual(ALL);
+    for (const path of [
+      './data/gears.json',
+      './data/shop.yaml',
+      './data/shop.yml',
+      './art/plate.svg',
+      './formats.pathogen',
+    ]) {
+      expect(await hintsOffered(`import gears from "${path}" with { |`), path).toEqual([]);
+    }
+  });
+
   it('not after a value a comma has not followed yet, nor in a comment (code review)', async () => {
     expect(await hintsOffered(`${IMPORT}{ header: true | };`)).toEqual([]);
     expect(await hintsOffered(`${IMPORT}{ // de|\n delimiter: ";" };`)).toEqual([]);

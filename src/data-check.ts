@@ -5,6 +5,7 @@
  * defaults when no file imports it. Each mistake has the message its import
  * gives, and the imports whose reading finds it.
  */
+import { takesHints } from './data/data-extensions';
 import { dataFormatOf } from './data/data-files';
 import { readDataFile } from './host/load-modules';
 
@@ -21,7 +22,7 @@ export interface DataCheckRequest {
   /**
    * Whether any file imports it. A CSV or TSV file imported, but with no
    * reading, isn't read: its imports' hints have mistakes, which say how to
-   * read it. A JSON file reads one way whatever its imports say.
+   * read it. A JSON or YAML file reads one way whatever its imports say.
    */
   imported: boolean;
 }
@@ -63,7 +64,7 @@ function check(request: DataCheckRequest): DataCheckResult {
   const { path, text, readings, imported } = request;
   const format = dataFormatOf(path) ?? 'json';
   let ways: Pick<DataFileReading, 'format' | 'hints' | 'where' | 'imports'>[] = readings;
-  if (readings.length === 0 && (!imported || format === 'json')) ways = [{ format, imports: [] }];
+  if (readings.length === 0 && (!imported || !takesHints(format))) ways = [{ format, imports: [] }];
   const fileName = path.slice(path.lastIndexOf('/') + 1);
   const mistakes: DataMistake[] = [];
   const start = performance.now();

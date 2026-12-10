@@ -236,11 +236,11 @@ export type ImportCompletionContext =
   | { kind: 'path'; typed: string; from: number; data: boolean }
   /**
    * Inside the import's `with { }` (docs/data-import.md "In the editor"): a
-   * hint's name, with the ones `given` already; the value of `columns`, read
+   * hint's name, with the ones `given` already and the import's `path`; the value of `columns`, read
    * from the file at `path` with the clause's other hints (`object`, the
    * clause's `{ }`); or a column's `type`.
    */
-  | { kind: 'hint'; typed: string; given: Set<string> }
+  | { kind: 'hint'; typed: string; given: Set<string>; path: string }
   | { kind: 'columns'; path: string; object: SyntaxNode }
   | { kind: 'columnType'; typed: string };
 
@@ -313,6 +313,8 @@ function hintsContext(
 ): ImportCompletionContext | null {
   const object = hints.getChild('ObjectLiteral');
   if (!object || offset <= object.from || node.name === 'LineComment') return null;
+  const pathNode = hints.parent?.getChild('String');
+  const path = pathNode ? source.slice(pathNode.from + 1, pathNode.to - 1) : '';
   const close = object.lastChild?.name === '}' ? object.lastChild : null;
   if (close && offset > close.from) return null;
   const given = new Set<string>();
@@ -336,14 +338,14 @@ function hintsContext(
   if (!property) {
     let before = offset - 1;
     while (before > object.from && /\s/.test(source[before])) before--;
-    return source[before] === '{' || source[before] === ',' ? { kind: 'hint', typed: '', given } : null;
+    return source[before] === '{' || source[before] === ',' ? { kind: 'hint', typed: '', given, path } : null;
   }
   const name = property.firstChild;
   const colon = name?.nextSibling;
   if (name?.name !== 'Identifier') return null;
   if (colon?.name !== ':' || offset < colon.to) {
     // A hint's name being typed; a column's part isn't offered.
-    return isObject(property.parent) ? { kind: 'hint', typed: source.slice(name.from, offset), given } : null;
+    return isObject(property.parent) ? { kind: 'hint', typed: source.slice(name.from, offset), given, path } : null;
   }
   const value = colon.nextSibling;
   const typed = value && !value.type.isError && value.from < offset ? source.slice(value.from, offset) : '';

@@ -236,6 +236,14 @@ function libraryMistake(text: string, doc: Document | null, error: YAMLError): Y
       `the ${open} on this line isn't closed before the file ends. End the ${list ? 'list' : 'mapping'} with ${list ? ']' : '}'}.`,
     );
   }
+  // A tab in the indentation of the line the library stopped on is the mistake, whatever it
+  // reports: inside a list item it gives "Unexpected scalar at node end" for one.
+  const lineStart = text.lastIndexOf('\n', pos - 1) + 1;
+  const indent = /^[ \t]*/.exec(text.slice(lineStart, lineStart + 1024))![0];
+  const tab = indent.indexOf('\t');
+  if (tab !== -1 && pos >= lineStart + tab && !sentence.includes('Flow')) {
+    return new YamlMistake(lineStart + tab, 'a tab indents this line. YAML indents with spaces.');
+  }
   switch (error.code) {
     case 'TAB_AS_INDENT':
       return new YamlMistake(pos, 'a tab indents this line. YAML indents with spaces.');
@@ -287,12 +295,30 @@ function libraryMistake(text: string, doc: Document | null, error: YAMLError): Y
           `the ${quote} on this line isn't closed before the file ends. Close it, or if the ${quote} is part of the text, put the text in ${other} quotes.`,
         );
       }
+      // In a list item, `radius:4`: what MULTILINE_IMPLICIT_KEY is elsewhere.
+      if (sentence.startsWith('Implicit map keys need to be followed by map values')) {
+        return new YamlMistake(
+          pos,
+          "YAML can't read a key on this line. A key is followed by a colon and a space, such as radius: 4, on one line.",
+        );
+      }
+      // In a list item, a key out of line with the keys above it: what BAD_INDENT is elsewhere.
+      if (sentence.startsWith('Sequence item without - indicator')) {
+        const content = text.slice(lineStart + indent.length, lineStart + indent.length + 1024).split('\n')[0];
+        if (!content.startsWith('-') && /^[^#\s][^#]*?:(\s|$)/.test(content)) {
+          return new YamlMistake(
+            lineStart + indent.length,
+            "this key isn't lined up with the keys above it. The keys of one mapping start in the same column.",
+          );
+        }
+      }
       break;
     }
     case 'UNEXPECTED_TOKEN': {
       if (sentence.includes('flow-seq-end')) return new YamlMistake(pos, 'this ] has nothing to close. Remove it.');
       if (sentence.includes('flow-map-end')) return new YamlMistake(pos, 'this } has nothing to close. Remove it.');
-      if (sentence.includes('Unexpected scalar at node end')) {
+      // Text after a closing quote; the same report for other mistakes has no quote before it.
+      if (sentence.includes('Unexpected scalar at node end') && /["']\s*$/.test(text.slice(lineStart, pos))) {
         return new YamlMistake(pos, "there's text after the closing quote. Put all of the value in the quotes.");
       }
       break;

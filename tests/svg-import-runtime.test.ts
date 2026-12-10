@@ -283,7 +283,7 @@ describe("the docs' Errors table, through the language", () => {
     [
       'a file Pathogen does not import',
       'import plate from "./art/plate.png";',
-      'main.pathogen:1:19: error: import path "./art/plate.png" isn\'t a file Pathogen can import. Imports read .pathogen modules, JSON files (.json, .geojson, .topojson, .fold), CSV files (.csv, .tsv) and SVG files (.svg).',
+      'main.pathogen:1:19: error: import path "./art/plate.png" isn\'t a file Pathogen can import. Imports read .pathogen modules, JSON files (.json, .geojson, .topojson, .fold), YAML files (.yaml, .yml), CSV files (.csv, .tsv) and SVG files (.svg).',
     ],
   ])('%s', async (_name, main, message) => {
     expect(await loadErrorsOf(main, ONE)).toEqual([message]);

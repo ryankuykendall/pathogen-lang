@@ -12,10 +12,11 @@
  */
 import { resolveProjectPath, respell } from './paths';
 import { readCsv } from '../data/csv-reader';
-import { importableExtensionGroups, importFormatOf } from '../data/data-extensions';
+import { importableExtensionGroups, importFormatOf, takesHints } from '../data/data-extensions';
 import { isReadingOf, suggestedDataName } from '../data/data-files';
 import { formatObjectOf, hintsFor, hintsKeyOf, readHints } from '../data/import-hints';
 import { readJson } from '../data/json-reader';
+import { readYaml } from '../data/yaml-reader';
 import {
   csvLeftOutNote,
   csvTypesReadNote,
@@ -29,6 +30,7 @@ import {
   hintsOnJsonError,
   hintsOnModuleError,
   hintsOnSvgError,
+  hintsOnYamlError,
   importBackslashError,
   importCaseMismatchError,
   importComputerPathError,
@@ -264,6 +266,11 @@ export interface ModuleLoadError {
    */
   wholeFile?: boolean;
   /**
+   * A whole file's message that doesn't read on from its name, so a colon comes
+   * between: `data/gears.yaml: its aliases add more than 1,000,000 values. …`.
+   */
+  standsAlone?: boolean;
+  /**
    * The imports that led to `file`, nearest first and ending in the compiled
    * file. Empty when the mistake is in the compiled file itself.
    */
@@ -419,8 +426,9 @@ const DATA_CACHE_HEAP = 512 * 1024 * 1024;
 // bytes a character for 2.3 million 23-byte rows with types read from the
 // cells (8.0 with declared columns), so the budget counts 16.
 // An SVG file's tree holds 1.2 times its text for a drawing and 6.5 times at
-// the worst (note 120); the budget counts 8, as for JSON.
-const VALUE_PER_CHAR: Readonly<Record<ImportFormat, number>> = { json: 8, csv: 16, tsv: 16, svg: 8 };
+// the worst (note 120); the budget counts 8, as for JSON. A YAML file's value
+// keeps what the same value read from JSON keeps (note 136): 8.
+const VALUE_PER_CHAR: Readonly<Record<ImportFormat, number>> = { json: 8, yaml: 8, csv: 16, tsv: 16, svg: 8 };
 
 /** A data file read: its value (and a CSV or TSV file's columns), or its one mistake. */
 export type DataReadResult =
@@ -434,6 +442,8 @@ export type DataReadResult =
       wholeLine?: boolean;
       /** The mistake is the whole file's and names no place (ModuleLoadError.wholeFile). */
       wholeFile?: boolean;
+      /** A whole file's message written after its name and a colon (ModuleLoadError.standsAlone). */
+      standsAlone?: boolean;
     };
 
 /** How to read a data file: its format, and for a CSV or TSV file its hints and the names its advice uses. */
@@ -449,6 +459,11 @@ export interface DataReadHow {
 /** Read a data file's text as its format says (docs/data-import.md "File types"), or an SVG file's (docs/svg-import.md). */
 export function readDataFile(text: string, how: DataReadHow): DataReadResult {
   if (how.format === 'json') return readJson(text);
+  if (how.format === 'yaml') {
+    // YAML's one whole-file message, `its aliases add …`, follows the file's name and a colon.
+    const read = readYaml(text);
+    return read.ok || !read.wholeFile ? read : { ...read, standsAlone: true };
+  }
   if (how.format === 'svg') {
     const read = readSvgFile(text, how.path ?? `/${how.fileName ?? 'file.svg'}`);
     if (read.ok) return read;
@@ -509,8 +524,8 @@ function dataCacheKey(
   hintsKey: string,
   where?: { format: string; module: string },
 ): string {
-  // A JSON file and an SVG file are each read one way only.
-  if (format === 'json' || format === 'svg') return `${projectLabel}\0${path}`;
+  // A JSON, YAML or SVG file is read one way only.
+  if (!takesHints(format)) return `${projectLabel}\0${path}`;
   const named = where ? `\0${where.format}\0${where.module}` : '';
   return `${projectLabel}\0${path}\0${format}\0${hintsKey}${named}`;
 }
@@ -801,11 +816,16 @@ async function walkImports(
     let full: FullHints | undefined;
     let hintsKey = '';
     let where: { format: string; module: string } | undefined;
-    if (format === 'json' || format === 'svg') {
-      // Neither takes hints: there is one way to read each.
+    if (!takesHints(format)) {
+      // None takes hints: there is one way to read each.
       if (planned.hints) {
         const name = formatNameOf(planned.hints);
-        const message = format === 'svg' ? hintsOnSvgError(name) : hintsOnJsonError(name);
+        const message =
+          format === 'svg'
+            ? hintsOnSvgError(name)
+            : format === 'yaml'
+              ? hintsOnYamlError(name)
+              : hintsOnJsonError(name);
         errorAtOffset(message, from, fromSource, planned.hints.withFrom, chain);
         return null;
       }
@@ -931,6 +951,7 @@ async function walkImports(
         column: parsed.column,
         ...(parsed.wholeLine ? { wholeLine: true } : {}),
         ...(parsed.wholeFile ? { wholeFile: true } : {}),
+        ...(parsed.standsAlone ? { standsAlone: true } : {}),
         importedFrom,
       });
       return null;
@@ -1178,7 +1199,7 @@ export function dataTextOf(graph: ModuleGraph, path: string): string | undefined
  * after `columns: ` reads it with the clause's other hints, once a text.
  */
 export function readDataForEditors(path: string, text: string, how: DataReadHow): DataReadResult {
-  const hintsKey = how.hints && how.format !== 'json' && how.format !== 'svg' ? hintsKeyOf(how.hints, how.format) : '';
+  const hintsKey = how.hints && takesHints(how.format) ? hintsKeyOf(how.hints, how.format) : '';
   return readDataText(dataCacheKey('editors', path, how.format, hintsKey), text, how);
 }
 
@@ -1198,7 +1219,7 @@ export function graphFromMessage(message: ModuleGraphMessage, cacheLabel: string
     }
     // Read as the sender read it: its format, and a CSV or TSV file's hints.
     const format = file.format ?? importFormatOf(file.path) ?? 'json';
-    const hintsKey = file.hints && format !== 'json' && format !== 'svg' ? hintsKeyOf(file.hints, format) : '';
+    const hintsKey = file.hints && takesHints(format) ? hintsKeyOf(file.hints, format) : '';
     const how: DataReadHow = {
       format,
       ...(file.hints ? { hints: file.hints } : {}),
@@ -1247,7 +1268,7 @@ export function formatModuleLoadError(error: ModuleLoadError, typedEntry: string
   // A whole line's mistake names no column: `data/cities.csv line 14: …`. A whole
   // file's names no place at all: `art/plate.svg isn't an SVG file: …`.
   const at = error.wholeFile
-    ? { wholeFile: true as const }
+    ? { wholeFile: true as const, ...(error.standsAlone ? { standsAlone: true } : {}) }
     : { line: error.line, ...(error.wholeLine ? {} : { column: error.column }) };
   return `Error: ${describeInImportedFile(error.file, at, error.message, error.importedFrom)}`;
 }
@@ -1259,15 +1280,17 @@ export function formatModuleLoadError(error: ModuleLoadError, typedEntry: string
  */
 export function describeInImportedFile(
   file: string,
-  at: { line?: number; column?: number; wholeFile?: boolean },
+  at: { line?: number; column?: number; wholeFile?: boolean; standsAlone?: boolean },
   message: string,
   importedFrom: readonly ImportSite[],
 ): string {
   const column = at.column === undefined ? '' : `, col ${at.column}`;
   const position = at.line === undefined ? '' : ` line ${at.line}${column}`;
   const trail = importedFrom.map((site) => `  imported from ${fileLabel(site.file)} line ${site.line}`);
-  // A message about the whole file reads on from its name, with no colon between.
-  const head = at.wholeFile ? `${fileLabel(file)} ${message}` : `${fileLabel(file)}${position}: ${message}`;
+  // A message about the whole file reads on from its name, with no colon between, unless it stands alone.
+  const head = at.wholeFile
+    ? `${fileLabel(file)}${at.standsAlone ? ':' : ''} ${message}`
+    : `${fileLabel(file)}${position}: ${message}`;
   return [head, ...trail].join('\n');
 }
 

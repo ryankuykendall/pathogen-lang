@@ -646,6 +646,11 @@ export function hintsOnJsonError(format?: string): string {
   return `A JSON file takes no hints. Remove with ${format ?? '{ … }'} from this import.`;
 }
 
+/** `with` on a YAML file's import (docs/data-import.md "Errors"); `format` is the format's name when it names one. */
+export function hintsOnYamlError(format?: string): string {
+  return `A YAML file takes no hints. Remove with ${format ?? '{ … }'} from this import.`;
+}
+
 /** `with` on an SVG file's import (docs/svg-import.md "Errors"); `format` is the format's name when it names one. */
 export function hintsOnSvgError(format?: string): string {
   return `An SVG file takes no hints. Remove with ${format ?? '{ … }'} from this import.`;

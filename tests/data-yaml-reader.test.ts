@@ -325,6 +325,26 @@ describe('the messages, word for word, at their places', () => {
     ],
     ['!!float that can\u2019t read its value', 'd: !!float 3\n', '1:4', "!!float can't read 3 as a number."],
     ['!!int that can\u2019t read its value', 'd: !!int abc\n', '1:4', "!!int can't read abc as a whole number."],
+    // Inside a list item the library reports these three with other codes (found running the docs'
+    // Errors rows through the CLI, step 2): the same words as elsewhere.
+    [
+      'a tab indenting a list item’s key',
+      '- name: drive\n  x: 55\n\tradius: 40\n',
+      '3:1',
+      'a tab indents this line. YAML indents with spaces.',
+    ],
+    [
+      'a list item’s key out of line',
+      '- name: drive\n  x: 55\n radius: 40\n',
+      '3:2',
+      "this key isn't lined up with the keys above it. The keys of one mapping start in the same column.",
+    ],
+    [
+      'no space after a list item’s key',
+      '- name: drive\n  radius:4\n',
+      '2:3',
+      "YAML can't read a key on this line. A key is followed by a colon and a space, such as radius: 4, on one line.",
+    ],
     ['!!seq on text', 'a: !!seq gears\n', '1:4', "!!seq can't read gears as a list."],
     ['!!map on a list', 'a: !!map [1, 2]\n', '1:4', "!!map can't read a list as a mapping."],
     ['!!str on a list', 'a: !!str [1]\n', '1:4', "!!str can't read a list as text."],

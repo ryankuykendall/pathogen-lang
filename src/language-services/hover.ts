@@ -72,7 +72,7 @@ export const KEYWORD_HOVER: Record<string, string> = {
   // No `from` entry: it's contextual, and KEYWORD_HOVER is checked before scope
   // resolution, so it would shadow the hover of a variable named `from`.
   import:
-    '**import** — Use names a module exports, or what a data file holds\n```\nimport { gear, Teeth as Kind } from "./parts/gears.pathogen";\nimport * as gears from "./parts/gears.pathogen";\nimport sizes from "./data/sizes.json";\n```\nImports come first in the file. A module (a file that starts with `module;`) is imported with braces or `* as`, and only its exports reach you; a data file (JSON) by a name. What you import can\'t be changed.',
+    '**import** — Use names a module exports, or what a data file holds\n```\nimport { gear, Teeth as Kind } from "./parts/gears.pathogen";\nimport * as gears from "./parts/gears.pathogen";\nimport sizes from "./data/sizes.json";\n```\nImports come first in the file. A module (a file that starts with `module;`) is imported with braces or `* as`, and only its exports reach you; a data file (JSON, YAML or CSV) or an SVG file by a name. What you import can\'t be changed.',
   export:
     '**export** — Offer a top-level `const`, `fn` or `enum` to files that import this one\n```\nmodule;\n\nexport const toothDepth = 6;\nexport fn gear(center, radius, teeth) { ... }\n```\nOnly works in a module: a file that starts with `module;`.',
   calc: '**calc()** — Wrap arithmetic expressions for path arguments\n```\nM calc(x + 10) calc(y * 2)\n```',

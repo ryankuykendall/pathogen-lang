@@ -4,6 +4,7 @@
  * as read from the file, ready to edit; after a column's `type: `, the four
  * types. Words from the docs' Hints table and mockups v2.
  */
+import { importFormatOf, takesHints } from '../data/data-extensions';
 import { dataFormatOf } from '../data/data-files';
 import { HINT_NAMES, hintsFor, readHints } from '../data/import-hints';
 import { dataTextOf, readDataForEditors } from '../host/load-modules';
@@ -44,6 +45,10 @@ export function hintsClauseCompletions(
   source: string,
 ): CompletionItem[] {
   if (context.kind === 'hint') {
+    // Only a CSV or TSV file takes hints: on a JSON, YAML or SVG file or a module the clause is a
+    // mistake (its message says to remove it), so none is offered.
+    const format = importFormatOf(context.path);
+    if (!format || !takesHints(format)) return [];
     return HINT_NAMES.filter((name) => !context.given.has(name) && startsWith(name, context.typed)).map(
       (name, index): CompletionItem => ({
         label: name,

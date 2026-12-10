@@ -6,7 +6,10 @@
  */
 
 /** How a data file is read. A .tsv file is a CSV file with tabs between its cells (phase 3b). */
-export type DataFormat = 'json' | 'csv' | 'tsv';
+export type DataFormat = 'json' | 'yaml' | 'csv' | 'tsv';
+
+/** The formats read with hints, `with { }`: a CSV or TSV file. */
+export type TableFormat = 'csv' | 'tsv';
 
 /** docs/data-import.md "File types": GeoJSON, TopoJSON and FOLD are JSON. */
 const FORMAT_BY_EXTENSION: Readonly<Record<string, DataFormat>> = {
@@ -14,22 +17,38 @@ const FORMAT_BY_EXTENSION: Readonly<Record<string, DataFormat>> = {
   '.geojson': 'json',
   '.topojson': 'json',
   '.fold': 'json',
+  '.yaml': 'yaml',
+  '.yml': 'yaml',
   '.csv': 'csv',
   '.tsv': 'tsv',
 };
 
-/** The data extensions, in the order the docs and messages list them. */
-export const DATA_EXTENSIONS: readonly string[] = Object.keys(FORMAT_BY_EXTENSION);
+/**
+ * Extensions the language reads that a workspace doesn't hold yet: YAML, held
+ * by the API from YAML import's step 4 and by the playground from its step 5
+ * (note 135), when this set goes.
+ */
+const NOT_YET_IN_WORKSPACES: ReadonlySet<string> = new Set(['.yaml', '.yml']);
+
+/** The data extensions a workspace holds, in the order the docs and messages list them. */
+export const DATA_EXTENSIONS: readonly string[] = Object.keys(FORMAT_BY_EXTENSION).filter(
+  (extension) => !NOT_YET_IN_WORKSPACES.has(extension),
+);
+
+/** Does a file of this format take hints (`with { }`)? Only a CSV or TSV file does. */
+export function takesHints(format: ImportFormat): format is TableFormat {
+  return format === 'csv' || format === 'tsv';
+}
 
 /**
  * The data extensions by how they're read, as a message lists them: JSON
- * files (.json, …) and CSV files (.csv, .tsv), a TSV file being a CSV file
- * with tabs.
+ * files (.json, …), YAML files (.yaml, .yml) and CSV files (.csv, .tsv), a
+ * TSV file being a CSV file with tabs.
  */
 export function dataExtensionGroups(): { label: string; extensions: string[] }[] {
   const groups: { label: string; extensions: string[] }[] = [];
   for (const [extension, format] of Object.entries(FORMAT_BY_EXTENSION)) {
-    const label = format === 'json' ? 'JSON' : 'CSV';
+    const label = format === 'json' ? 'JSON' : format === 'yaml' ? 'YAML' : 'CSV';
     const group = groups.find((g) => g.label === label);
     if (group) group.extensions.push(extension);
     else groups.push({ label, extensions: [extension] });
@@ -44,7 +63,8 @@ export function dataExtensionGroups(): { label: string; extensions: string[] }[]
  * `DATA_EXTENSIONS` and `dataFormatOf` leave it out on purpose. A workspace
  * holds it as a kind of its own, and code that asks "is this JSON? then it's a
  * table" must never be handed one. A place that takes any imported file says
- * so by taking an `ImportFormat`.
+ * so by taking an `ImportFormat`. (`DATA_EXTENSIONS` also leaves YAML out for
+ * now, which `dataFormatOf` reads: see NOT_YET_IN_WORKSPACES.)
  */
 export type ImportFormat = DataFormat | 'svg';
 

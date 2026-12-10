@@ -756,6 +756,12 @@ describe('getHoverInfo: module', () => {
   it('the export hover says export needs a module', () => {
     expect(hover('module;\nexport const a = 1;', 1, 2)?.contents).toContain('Only works in a module');
   });
+
+  it('the import hover names every file imported by a name (it said JSON alone; YAML import, step 2)', () => {
+    expect(hover('import shop from "./data/shop.yaml";\nM 0 0', 0, 2)?.contents).toContain(
+      'a data file (JSON, YAML or CSV) or an SVG file by a name.',
+    );
+  });
 });
 
 describe('getHoverInfo: range values', () => {
