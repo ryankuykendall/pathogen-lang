@@ -517,6 +517,25 @@ describe('import-path completion (the editor bridge)', () => {
     });
   });
 
+  describe('with a large YAML file (YAML import, step 3; docs/data-import.md "In the editor")', () => {
+    it('the page’s graph leaves it unread past PAGE_YAML_READ_LIMIT, with its size; one under it is read', async () => {
+      const uses = 'import parts from "./data/parts.yaml";\nimport small from "./data/small.yaml";\n';
+      const line = '- { name: part, size: 4 }\n';
+      const large = line.repeat(Math.ceil((engine.PAGE_YAML_READ_LIMIT + 1) / line.length));
+      store.update({
+        workspaceFiles: { 'main.pathogen': uses, 'data/parts.yaml': large, 'data/small.yaml': line },
+        openFile: 'main.pathogen',
+        code: uses,
+      });
+      const built = await refreshOpenFileModules();
+      const byPath = new Map([...built!.modules.data!.values()].map((file) => [file.path, file]));
+      expect(byPath.get('/data/parts.yaml')!.notRead).toEqual({ bytes: large.length });
+      expect(byPath.get('/data/parts.yaml')!.value).toBeUndefined();
+      expect(byPath.get('/data/small.yaml')!.notRead).toBeUndefined();
+      expect(byPath.get('/data/small.yaml')!.value).toBeDefined();
+    });
+  });
+
   describe('with font files (font files, step 5d; mockup v1 1b)', () => {
     const FONT_MAIN = '@font "./fonts/Raleway-Bold.ttf" 700;\nM 0 0\n';
 

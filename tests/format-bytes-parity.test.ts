@@ -8,8 +8,8 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { formatBytes as pageFormatBytes } from '../playground/utils/format-bytes';
-import { formatBytes } from '../src/format-bytes';
+import { formatBytes as pageFormatBytes, utf8Length as pageUtf8Length } from '../playground/utils/format-bytes';
+import { formatBytes, utf8Length } from '../src/format-bytes';
 
 describe('formatBytes, the engine’s and the playground’s', () => {
   it('give the same text for every count, edges included', () => {
@@ -38,5 +38,29 @@ describe('formatBytes, the engine’s and the playground’s', () => {
     for (let n = 1; n < 60_000_000; n = Math.ceil(n * 1.37) + 7) counts.push(n);
     expect(counts.map(formatBytes)).toEqual(counts.map(pageFormatBytes));
     expect([97_864, 138_748, 20_971_520].map(formatBytes)).toEqual(['98 KB', '139 KB', '21 MB']);
+  });
+});
+
+describe('utf8Length, the engine’s and the playground’s (YAML import, step 3)', () => {
+  it('count what TextEncoder writes, for each width of character and a lone surrogate', () => {
+    const lone = String.fromCharCode(0xd83d);
+    const texts = [
+      '',
+      'radius: 4',
+      'é',
+      'é'.repeat(3),
+      '€ 4',
+      String.fromCodePoint(0x1f527),
+      `a${lone}`,
+      `${lone}b`,
+      `${lone}é`,
+      `${lone}${lone}`,
+      `${lone}bbb`,
+    ];
+    // And one past the playground's long-text cache, which keeps a long text's count.
+    texts.push('ü'.repeat(70_000));
+    const encoded = texts.map((t) => new TextEncoder().encode(t).length);
+    expect(texts.map(utf8Length)).toEqual(encoded);
+    expect(texts.map(pageUtf8Length)).toEqual(encoded);
   });
 });

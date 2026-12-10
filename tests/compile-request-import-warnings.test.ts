@@ -14,11 +14,13 @@ import {
   createMemoryProjectHost,
   DiagnosticSeverity,
   getDiagnostics,
+  getImportedFileWarnings,
   recordingHost,
   resolveModules,
   resolveModulesWithoutReadingData,
   StringTextDocument,
 } from '../src';
+import { PAGE_YAML_READ_LIMIT } from '../src/data/data-extensions';
 
 type Files = Record<string, string>;
 
@@ -192,5 +194,56 @@ describe('and says nothing where there’s nothing to say', () => {
     expect(response.diagnostics?.map((d) => d.message)).toContain(
       'data/gears.json has no key radus. Did you mean radius?',
     );
+  });
+});
+
+describe('a YAML file the page leaves unread (YAML import, step 3; docs/data-import.md "In the editor")', () => {
+  const line = '- { name: part, size: 4 }\n';
+  const LARGE = line.repeat(Math.ceil((PAGE_YAML_READ_LIMIT + 1) / line.length));
+  const MAIN = 'import parts from "./data/parts.yaml";\nlog(parts[0].sise);\nM 0 0 h 10\n';
+
+  /**
+   * What the page's own graph for the editors holds, as workspace-modules.ts builds it: the
+   * page runs no program with it (workspace-view.ts leaves a program that imports an unread
+   * file to the compile), so what it gives is its load errors and the warnings it can make.
+   */
+  async function onThePage(files: Files) {
+    const host = createMemoryProjectHost(new Map(Object.entries(files)), { label: 'Plate' });
+    const { graph, errors } = await resolveModules(files['main.pathogen'], {
+      host,
+      entry: '/main.pathogen',
+      readYamlUpTo: PAGE_YAML_READ_LIMIT,
+    });
+    const warnings = getImportedFileWarnings(new StringTextDocument(files['main.pathogen']), graph);
+    return { graph, errors, warnings };
+  }
+
+  it('a key it doesn’t have is underlined after each compile, from the worker, and the program draws', async () => {
+    const files = { 'main.pathogen': MAIN, 'data/parts.yaml': LARGE };
+    const page = await onThePage(files);
+    expect([...page.graph.data!.values()][0].notRead).toEqual({ bytes: LARGE.length });
+    expect(page.warnings).toEqual([]);
+    const response = await answerCompileRequest(await request(files));
+    expect(response.success).toBe(true);
+    expect(response.importWarnings).toEqual([
+      {
+        ...placeOf(MAIN, 'sise'),
+        message: 'data/parts.yaml has no key sise. Did you mean size?',
+      },
+    ]);
+    const drawn = (response.result as { layers: { data: string }[] }).layers.map((l) => l.data).join(' ');
+    expect(drawn).toBe('M 0 0 h 10');
+  });
+
+  it('a mistake in it: not on the page, which doesn’t read it; the compile places it on the import', async () => {
+    const files = { 'main.pathogen': MAIN, 'data/parts.yaml': `${LARGE}- name: last\n\tsize: 4\n` };
+    const page = await onThePage(files);
+    expect(page.errors).toEqual([]);
+    const response = await answerCompileRequest(await request(files, { importWarnings: true, placeErrors: true }));
+    expect(response.success).toBe(false);
+    const tabLine = LARGE.split('\n').length + 1;
+    expect(response.diagnostics?.map((d) => d.message)).toEqual([
+      `data/parts.yaml line ${tabLine}, col 1: a tab indents this line. YAML indents with spaces.\n  imported from main.pathogen line 1`,
+    ]);
   });
 });

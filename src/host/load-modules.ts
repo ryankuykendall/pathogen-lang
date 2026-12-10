@@ -17,6 +17,7 @@ import { isReadingOf, suggestedDataName } from '../data/data-files';
 import { formatObjectOf, hintsFor, hintsKeyOf, readHints } from '../data/import-hints';
 import { readJson } from '../data/json-reader';
 import { readYaml } from '../data/yaml-reader';
+import { utf8Length } from '../format-bytes';
 import {
   csvLeftOutNote,
   csvTypesReadNote,
@@ -322,6 +323,12 @@ export interface DataFile {
   importedFrom: ImportSite[];
   /** The name the first import gave it, which messages about changing it use. */
   name: string;
+  /**
+   * A YAML file this thread left unread, past `readYamlUpTo`: its size in
+   * bytes, which hover gives. It has no value; the editors offer none of its
+   * keys, and a compile elsewhere reads it.
+   */
+  notRead?: { bytes: number };
 }
 
 export interface ModuleGraph {
@@ -404,6 +411,16 @@ export interface ResolveModulesOptions {
    * that needs no reading (the path, the size, UTF-8, no hints) still runs.
    */
   svgSummaryOf?: (path: string, text: string) => SvgFileSummary | undefined;
+  /**
+   * With this, a YAML file larger than this many bytes isn't read: its entry
+   * holds its text and `notRead`, never a value. For the playground's page,
+   * whose editors would stall reading a large one (docs/data-import.md "In the
+   * editor"; PAGE_YAML_READ_LIMIT); its compile reads the file in the worker.
+   * Every check before the reading still runs (the path, the size, UTF-8,
+   * hints); a mistake inside the file is the compile's to find, which places
+   * it on the import.
+   */
+  readYamlUpTo?: number;
 }
 
 /** A data file can be up to 50 MB on disk unless raised (docs/data-import.md, docs/cli.md "Data files"). */
@@ -916,9 +933,18 @@ async function walkImports(
     if (text === null) return fail('not-text');
     const importedFrom: ImportSite[] = [{ file: from, line: planned.line, column: planned.column }, ...chain];
     const name = planned.name ?? suggestedDataName(planned.written);
-    // Not read here: no data file (the walk without data), or an SVG file a worker reads.
+    // Not read here: no data file (the walk without data), an SVG file a worker reads, or a
+    // YAML file too large for this thread (its size counted only near the limit).
     const svgElsewhere = format === 'svg' && options.svgSummaryOf !== undefined;
-    if (!readData || svgElsewhere) {
+    const yamlLimit = format === 'yaml' && readData ? options.readYamlUpTo : undefined;
+    const yamlBytes =
+      yamlLimit === undefined || text.length * 3 <= yamlLimit
+        ? 0
+        : read.text === undefined
+          ? read.bytes.length
+          : utf8Length(text);
+    const notRead = yamlLimit !== undefined && yamlBytes > yamlLimit ? { bytes: yamlBytes } : undefined;
+    if (!readData || svgElsewhere || notRead) {
       const svg = svgElsewhere ? options.svgSummaryOf!(path, text) : undefined;
       data.set(key, {
         path,
@@ -930,6 +956,7 @@ async function walkImports(
         ...(svg ? { svg } : {}),
         importedFrom,
         name,
+        ...(notRead ? { notRead } : {}),
       });
       return key;
     }
@@ -1179,7 +1206,7 @@ export function graphForMessage(graph: ModuleGraph): ModuleGraphMessage {
   const data = new Map<string, DataFileMessage>();
   for (const [key, file] of posted.data) {
     // An SVG file's summary stays behind too: the reader makes its own from the text.
-    const { value: _value, table: _table, svg: _svg, ...asText } = file;
+    const { value: _value, table: _table, svg: _svg, notRead: _notRead, ...asText } = file;
     data.set(key, asText);
   }
   return { ...posted, data };

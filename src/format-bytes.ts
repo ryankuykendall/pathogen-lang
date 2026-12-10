@@ -19,3 +19,24 @@ export function formatBytes(bytes: number): string {
   const text = value < 9.95 ? value.toFixed(1).replace(/\.0$/, '') : String(Math.round(value));
   return `${text} ${unit}`;
 }
+
+/**
+ * A text's length in UTF-8 bytes, as a file on disk or the server counts it,
+ * without encoding it. The playground's own copy (playground/utils/format-bytes.ts,
+ * which keeps a long text's count) is held to the same answers by
+ * tests/format-bytes-parity.test.ts.
+ */
+export function utf8Length(text: string): number {
+  let bytes = 0;
+  for (let i = 0; i < text.length; i++) {
+    const unit = text.charCodeAt(i);
+    if (unit < 0x80) bytes += 1;
+    else if (unit < 0x800) bytes += 2;
+    else if (unit >= 0xd800 && unit <= 0xdbff && (text.charCodeAt(i + 1) & 0xfc00) === 0xdc00) {
+      // A surrogate pair: one character of four bytes.
+      bytes += 4;
+      i++;
+    } else bytes += 3;
+  }
+  return bytes;
+}

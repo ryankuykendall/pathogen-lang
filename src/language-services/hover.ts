@@ -1,5 +1,5 @@
 import { STDLIB_COMPLETIONS, TYPE_ELEMENT_TYPES, TYPE_PROPERTY_TYPES } from './completion-data.generated';
-import { dataOfDeclaration, describeReach } from './data-shapes';
+import { dataOfDeclaration, describeReach, notReadLineOf } from './data-shapes';
 import { regexNameResolver, resolveMemberAccess } from './member-resolution';
 import {
   declarationSignature,
@@ -34,7 +34,8 @@ export interface HoverInfo {
 
 export const KEYWORD_HOVER: Record<string, string> = {
   let: '**let** — Declare a variable\n```\nlet name = expression;\n```',
-  const: '**const** — Declare a variable that is never assigned again\n```\nconst name = expression;\n```\nAssigning to it, or declaring the name again in the same scope, is an error. The contents of a const array or object can still change.',
+  const:
+    '**const** — Declare a variable that is never assigned again\n```\nconst name = expression;\n```\nAssigning to it, or declaring the name again in the same scope, is an error. The contents of a const array or object can still change.',
   for: '**for** — Loop over a range or collection\n```\nfor (i in 0..10) { ... }     // inclusive\nfor (i in 0..<10) { ... }    // half-open: stops before 10\nfor (item in array) { ... }\n```',
   if: '**if** — Conditional execution\n```\nif (condition) { ... } else { ... }\n```',
   else: '**else** — Alternate branch of an if statement',
@@ -45,7 +46,7 @@ export const KEYWORD_HOVER: Record<string, string> = {
   // completion-snippet prefix. A KEYWORD_HOVER entry would shadow the hover of
   // any user variable literally named `lambda` (KEYWORD_HOVER is checked
   // before scope resolution). Discoverability rides the fn entry + snippet.
-  fn: '**fn** — Define a function\n```\nfn name(params) { ... }\n```\nA function sees the variables where it is written, not where it is called (lexical scope). Pass anything else in as a parameter (a `<<` worker can\'t take extra ones: write it where the name is visible). It draws with the caller\'s pen. A lambda is a function written as a value: `let f = {|x| ... };`',
+  fn: "**fn** — Define a function\n```\nfn name(params) { ... }\n```\nA function sees the variables where it is written, not where it is called (lexical scope). Pass anything else in as a parameter (a `<<` worker can't take extra ones: write it where the name is visible). It draws with the caller's pen. A lambda is a function written as a value: `let f = {|x| ... };`",
   return: '**return** — Return a value from a function\n```\nreturn expression;\n```',
   continue:
     '**continue** — Skip the rest of the current loop iteration\n```\nfor (i in 0..10) {\n  if (i == 3) { continue; }\n  ...\n}\n```\nValid only inside a for loop body (or `if` branches and `switch` cases nested in it); controls the innermost enclosing loop. A switch never catches it — inside a `case` body it still targets the loop.',
@@ -53,12 +54,11 @@ export const KEYWORD_HOVER: Record<string, string> = {
     '**break** — Exit the innermost enclosing for loop\n```\nfor (i in 0..10) {\n  if (done) { break; }\n  ...\n}\n```\nValid only inside a for loop body (or `if` branches and `switch` cases nested in it). A switch never catches it — inside a `case` body it exits the loop, not the switch.',
   switch:
     '**switch** — Match a value against case patterns\n```\nswitch(kind) {\n  case "circle" { ... }\n  case 0..<10 { ... }\n  case { x, y } where x > y { ... }\n  default { ... }\n}\n```\nPatterns: values (comma-separated alternatives), ranges (`0..10` inclusive, `0..<10` half-open, `..<0` / `100..` open-ended), and `[a, ...rest]` / `{ x, y: alias }` destructuring with an optional `where` guard.\n\nAs a value — one expression per arm (a trailing `;` is allowed), `default` required:\n```\nlet r = switch(level) {\n  case 1, 2 { 4 }\n  default { 12 }\n};\n``` No fallthrough: the first matching case runs and the switch ends.',
-  case:
-    '**case** — One clause of a switch\n```\ncase "a", "b" { ... }\ncase 0..<0.25 { ... }\ncase [first, ...others] { ... }\ncase { x, y } where x > y { ... }\n```\nValue, range, or destructuring pattern; comma alternatives share the body. Bodies are braced — no `:` and no fallthrough.',
+  case: '**case** — One clause of a switch\n```\ncase "a", "b" { ... }\ncase 0..<0.25 { ... }\ncase [first, ...others] { ... }\ncase { x, y } where x > y { ... }\n```\nValue, range, or destructuring pattern; comma alternatives share the body. Bodies are braced — no `:` and no fallthrough.',
   where:
     '**where** — Guard condition on a case clause\n```\ncase { x, y } where x > y { ... }\n```\nEvaluated after the pattern binds its names; the case matches only when the guard is truthy.',
   default:
-    '**default** — Fallback clause of a switch, or the default layer\n```\nswitch(n) {\n  case 1 { ... }\n  default { ... }\n}\ndefine default PathLayer(\'main\') #{ ... }\n```\nIn a switch it runs when no case matches and must be the last clause (at most one).',
+    "**default** — Fallback clause of a switch, or the default layer\n```\nswitch(n) {\n  case 1 { ... }\n  default { ... }\n}\ndefine default PathLayer('main') #{ ... }\n```\nIn a switch it runs when no case matches and must be the last clause (at most one).",
   define:
     "**define** — Define a layer (PathLayer / TextLayer / GroupLayer) or the SVG viewBox\n```\ndefine PathLayer('name') #{ stroke: #000; }\ndefine TextLayer('name') #{ font-size: 14; }\ndefine ViewBox(0, 0, 200, 200);\n```",
   ViewBox:
@@ -309,7 +309,9 @@ export function getHoverInfo(
     if (matched.kind === 'import' && matched.importFrom?.data) {
       const reach = graph ? dataOfDeclaration(matched, graph) : null;
       const header = `**${matched.name}** — *imported data*`;
-      const contents = reach ? `${header}\n\n${reach.file} · ${describeReach(reach)}` : header;
+      const notRead = graph && !reach ? notReadLineOf(matched, graph) : null;
+      const line = reach ? `${reach.file} · ${describeReach(reach)}` : notRead;
+      const contents = line ? `${header}\n\n${line}` : header;
       return { contents, range: word.range };
     }
     if (graph && matched.kind === 'import') {

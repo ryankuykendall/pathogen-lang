@@ -6,6 +6,7 @@
  * (src/host/load-modules.ts) and passed in as data; nothing here reads a file.
  */
 import { levenshtein } from './edit-distance';
+import { formatBytes } from '../format-bytes';
 import { dataFileOf } from '../host/load-modules';
 import { resolveProjectPath } from '../host/paths';
 import { csvLeftOutWarning, csvNoColumnWarning, dataNoKeyWarning, fileLabel } from '../module-messages';
@@ -14,7 +15,7 @@ import { KEYWORDS } from '../parser/path-args-tokenizer';
 
 import type { Declaration, Scope } from './scope-analysis';
 import type { KeptAsText } from '../data/csv-reader';
-import type { CsvTable, ModuleGraph } from '../host/load-modules';
+import type { CsvTable, DataFile, ModuleGraph } from '../host/load-modules';
 import type { Expression } from '../parser/ast';
 
 /**
@@ -282,19 +283,36 @@ export function lookupIn(scope: Scope | null): NameLookup {
 /** How deep the walk follows names into the expressions that declare them. */
 const MAX_DEPTH = 16;
 
+/** The file a data import reads, as the graph holds it; undefined when it couldn't be read. */
+function importedDataFile(decl: Declaration, graph: ModuleGraph): DataFile | undefined {
+  if (decl.kind !== 'import' || !decl.importFrom?.data) return undefined;
+  // The editors ask about the document the graph was built from (its entry).
+  const resolved = resolveProjectPath(decl.importFrom.path, graph.entry);
+  return resolved.ok ? dataFileOf(graph, graph.entry, decl.importFrom.statementFrom, resolved.path) : undefined;
+}
+
+/**
+ * Hover's line for a data import whose file the page left unread, too large to
+ * read there (docs/data-import.md "In the editor"; ResolveModulesOptions.readYamlUpTo):
+ * its size, and that the program still reads it. Null for any other import.
+ */
+export function notReadLineOf(decl: Declaration, graph: ModuleGraph): string | null {
+  const file = importedDataFile(decl, graph);
+  if (!file?.notRead) return null;
+  return `${fileLabel(file.path)} · ${formatBytes(file.notRead.bytes)}, too large for the editor to read for hover and completion. The program reads it as usual.`;
+}
+
 /** The values a declared name holds in a data file, or null when it holds none. */
 export function dataOfDeclaration(decl: Declaration, graph: ModuleGraph, depth = 0): DataReach | null {
   if (depth > MAX_DEPTH) return null;
   if (decl.kind === 'import') {
-    if (!decl.importFrom?.data) return null;
-    // The editors ask about the document the graph was built from (its entry).
-    const resolved = resolveProjectPath(decl.importFrom.path, graph.entry);
-    const file = resolved.ok ? dataFileOf(graph, graph.entry, decl.importFrom.statementFrom, resolved.path) : undefined;
+    const file = importedDataFile(decl, graph);
     if (!file) return null;
     // An SVG file isn't data: it has no keys or items to describe (docs/svg-import.md). Described
     // as data, its document would read as a value of no known kind. Its hover, completion and
-    // underline are svg-files.ts's.
-    if (file.format === 'svg') return null;
+    // underline are svg-files.ts's. A file left unread has no value: no keys offered, none
+    // underlined (the compile's check underlines them, notReadLineOf).
+    if (file.format === 'svg' || file.notRead) return null;
     return {
       values: [file.value],
       file: fileLabel(file.path),

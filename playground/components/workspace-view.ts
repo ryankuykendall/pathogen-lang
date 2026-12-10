@@ -3091,10 +3091,13 @@ export class WorkspaceView extends HTMLElement {
     let graph = modules ?? null;
     if (modules === undefined && shown === workspace.openFile) graph = currentOpenFileModules(workspace);
     const needsGraph = typeof planImports === 'function' && planImports(code).length > 0;
-    // The page never reads an SVG file (services/svg-details.ts), so a program that imports one
-    // can't be run again here: it would only say the file wasn't loaded. The compile's own message stands.
-    const importsSvg = [...(graph?.modules.data?.values() ?? [])].some((file) => file.format === 'svg');
-    if (getDiagnostics && StringTextDocument && (graph || !needsGraph) && !importsSvg) {
+    // The page never reads an SVG file (services/svg-details.ts), nor a YAML file past its limit
+    // (workspace-modules.ts, `readYamlUpTo`), so a program that imports one can't be run again
+    // here: it would only say the file wasn't loaded. The compile's own message stands.
+    const importsUnread = [...(graph?.modules.data?.values() ?? [])].some(
+      (file) => file.format === 'svg' || file.notRead !== undefined,
+    );
+    if (getDiagnostics && StringTextDocument && (graph || !needsGraph) && !importsUnread) {
       try {
         const diagnostics = perfSpan('get-diagnostics', () => {
           const doc = new StringTextDocument(code);

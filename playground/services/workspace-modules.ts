@@ -110,6 +110,10 @@ async function build(workspace: WorkspaceTexts, entry: string, l: Lib, label: st
       const answer = svgDetailsNow(path.replace(/^\/+/, ''), text);
       return answer?.ok ? answer.details : undefined;
     },
+    // A large YAML file isn't read here: reading it would hold up typing (docs/data-import.md
+    // "In the editor"). Hover gives its size and its keys aren't offered; the compile reads it in
+    // the worker, whose warnings after it (getImportedFileWarnings) underline a key it doesn't have.
+    readYamlUpTo: l.PAGE_YAML_READ_LIMIT,
   });
   // Modules, data files and SVG files: the engine offers data files and SVG
   // files to a name alone (`import gears from "…"`) and modules to braces and

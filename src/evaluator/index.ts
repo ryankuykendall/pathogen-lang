@@ -12783,8 +12783,9 @@ function loadModules(graph: ModuleGraph, main: EvaluationState, fixed: FixedValu
     const names = new Map<string, string>();
     const onlyKey = new Map<string, string | null>();
     for (const [key, file] of graph.data) {
-      // A file this thread hasn't read (an SVG file on a page whose worker reads it: the
-      // loader's `svgSummaryOf`) has no value to bind: its import says it wasn't loaded.
+      // A file this thread hasn't read (on a page whose worker reads it: an SVG file, the
+      // loader's `svgSummaryOf`, or a large YAML file, its `readYamlUpTo`) has no value to
+      // bind: its import says it wasn't loaded.
       if (file.value === undefined) continue;
       markData(file.value, file.path);
       dataImports.set(key, file.value);

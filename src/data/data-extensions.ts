@@ -68,6 +68,16 @@ export function dataExtensionGroups(): { label: string; extensions: string[] }[]
  */
 export type ImportFormat = DataFormat | 'svg';
 
+/**
+ * The largest YAML file the playground's page reads for hover and completion
+ * (docs/data-import.md "In the editor": "past about 250 KB"; note 135,
+ * decision 7). Past it, reading would hold up typing: the page's graph keeps
+ * the file unread (ResolveModulesOptions.readYamlUpTo), and the compile in the
+ * worker reads it at any size. Measured in the real page at step 5, which sets
+ * it and the docs' figure together.
+ */
+export const PAGE_YAML_READ_LIMIT = 250_000;
+
 /** The extension of an SVG file. */
 export const SVG_EXTENSION = '.svg';
 
