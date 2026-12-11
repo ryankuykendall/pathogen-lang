@@ -88,7 +88,7 @@ describe('paths', () => {
       expect(pathProblem(path, 'file'), path).toBeNull();
     }
     const holds =
-      'a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .csv and .tsv), SVG files (.svg) and font files (.ttf, .otf, .woff and .woff2).';
+      'a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .yaml, .yml, .csv and .tsv), SVG files (.svg) and font files (.ttf, .otf, .woff and .woff2).';
     expect(pathProblem('data/sizes.xlsx', 'file')).toBe(`"data/sizes.xlsx": ${holds}`);
     expect(pathProblem('notes.txt', 'file')).toBe(`"notes.txt": ${holds}`);
     expect(pathProblem('README', 'file')).toBe(`"README": ${holds}`);

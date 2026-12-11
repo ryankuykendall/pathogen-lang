@@ -103,7 +103,7 @@ describe('a workspace holds data files', () => {
     });
     expect([refused.status, refused.data.error]).toEqual([
       400,
-      '"notes.txt": a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .csv and .tsv), SVG files (.svg) and font files (.ttf, .otf, .woff and .woff2).',
+      '"notes.txt": a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .yaml, .yml, .csv and .tsv), SVG files (.svg) and font files (.ttf, .otf, .woff and .woff2).',
     ]);
   });
 
@@ -475,5 +475,91 @@ describe('CSV and TSV files (phase 3b step 5)', () => {
     const stored = await putFile(env, id, withMark);
     expect(stored.status).toBe(201);
     expect(stored.data).toEqual({ ...(await entryForText(CITIES)) });
+  });
+});
+
+describe('YAML files (YAML import, step 4)', () => {
+  const SETTINGS_MAIN = 'import settings from "./data/settings.yaml";\nlog(settings.size);\n';
+  // The docs' shop: an anchor, aliases and merges, stored as written.
+  const SHOP =
+    'defaults: &defaults\n  radius: 20\n  teeth: 10\ngears:\n  - name: drive\n    <<: *defaults\n    teeth: 12\n  - name: idler\n    <<: *defaults\n';
+  const utf8Bytes = (text: string): number => new TextEncoder().encode(text).length;
+
+  it('a .yaml, a .yml and a .YAML are saved, loaded and copied as sent, their sizes in UTF-8 bytes', async () => {
+    const env = makeEnv();
+    const files = {
+      'main.pathogen': { text: SETTINGS_MAIN },
+      'data/settings.yaml': { text: 'size: 4\ncity: Tromsø\n' },
+      'data/shop.yml': { text: SHOP },
+      'data/LOUD.YAML': { text: '# loud\n- a\n' },
+    };
+    const id = await create(env, files);
+    const loaded = (await call(env, 'GET', `/workspace/${id}`)).data.files as Record<string, LoadedFile>;
+    for (const [path, { text }] of Object.entries(files)) {
+      expect([path, loaded[path].text, loaded[path].size]).toEqual([path, text, utf8Bytes(text)]);
+    }
+    const copied = await call(env, 'POST', `/workspace/${id}/copy`, {});
+    expect(copied.status, JSON.stringify(copied.data)).toBe(201);
+    expect((copied.data.files as Record<string, LoadedFile>)['data/shop.yml']).toMatchObject({ text: SHOP });
+  });
+
+  it('the API doesn’t read it as YAML: a file with a mistake is stored as sent (its import says what’s wrong)', async () => {
+    const env = makeEnv();
+    const broken = 'gear:\n\tradius: 4\n';
+    const id = await create(env, { 'main.pathogen': { text: SETTINGS_MAIN }, 'data/settings.yaml': { text: broken } });
+    const loaded = (await call(env, 'GET', `/workspace/${id}`)).data.files as Record<string, LoadedFile>;
+    expect(loaded['data/settings.yaml'].text).toBe(broken);
+  });
+
+  it('a new YAML file starts empty: an empty text is created, loaded and stored by itself', async () => {
+    const env = makeEnv();
+    const id = await create(env, { 'main.pathogen': { text: SETTINGS_MAIN }, 'data/settings.yaml': { text: '' } });
+    const loaded = (await call(env, 'GET', `/workspace/${id}`)).data.files as Record<string, LoadedFile>;
+    expect(loaded['data/settings.yaml']).toMatchObject({ text: '', size: 0 });
+    const stored = await putFile(env, id, SHOP);
+    expect(stored.status).toBe(201);
+    const saved = await call(env, 'PUT', `/workspace/${id}`, {
+      files: {
+        'main.pathogen': { text: SETTINGS_MAIN },
+        'data/settings.yaml': { text: '' },
+        'data/shop.yml': { sha256: stored.data.sha256 },
+      },
+      entryPoints: ['main.pathogen'],
+    });
+    expect(saved.status, JSON.stringify(saved.data)).toBe(200);
+    const reloaded = (await call(env, 'GET', `/workspace/${id}`)).data.files as Record<string, LoadedFile>;
+    expect(reloaded['data/shop.yml']).toMatchObject({ text: SHOP, size: utf8Bytes(SHOP) });
+  });
+
+  it('a YAML file of 5 MB saves; one byte more is refused, naming the file', async () => {
+    const env = makeEnv();
+    const id = await create(env, { 'main.pathogen': { text: SETTINGS_MAIN } });
+    const exactly = `note: ${'x'.repeat(5 * MB - 6)}`;
+    expect(utf8Bytes(exactly)).toBe(5 * MB);
+    const save = async (text: string) =>
+      call(env, 'PUT', `/workspace/${id}`, {
+        files: { 'main.pathogen': { text: SETTINGS_MAIN }, 'data/settings.yaml': { text } },
+        entryPoints: ['main.pathogen'],
+      });
+    const saved = await save(exactly);
+    expect(saved.status, JSON.stringify(saved.data)).toBe(200);
+    const over = await save(`${exactly}x`);
+    expect([over.status, over.data.error]).toEqual([
+      400,
+      '"data/settings.yaml" is larger than 5 MB, the most a file of its kind can be.',
+    ]);
+  });
+
+  it('a YAML file is never a program', async () => {
+    const env = makeEnv();
+    const res = await call(env, 'POST', '/workspace', {
+      name: 'Settings',
+      files: { 'main.pathogen': { text: SETTINGS_MAIN }, 'data/settings.yml': { text: 'size: 4\n' } },
+      entryPoints: ['data/settings.yml'],
+    });
+    expect([res.status, res.data.error]).toEqual([
+      400,
+      '"entryPoints" lists "data/settings.yml", which isn\'t a .pathogen file.',
+    ]);
   });
 });

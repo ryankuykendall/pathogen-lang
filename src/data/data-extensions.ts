@@ -24,16 +24,11 @@ const FORMAT_BY_EXTENSION: Readonly<Record<string, DataFormat>> = {
 };
 
 /**
- * Extensions the language reads that a workspace doesn't hold yet: YAML, held
- * by the API from YAML import's step 4 and by the playground from its step 5
- * (note 135), when this set goes.
+ * The data extensions a workspace holds, in the order the docs and messages
+ * list them. (The playground holds YAML only from YAML import's step 5: until
+ * then its own rule leaves it out, playground/services/workspace-files.ts.)
  */
-const NOT_YET_IN_WORKSPACES: ReadonlySet<string> = new Set(['.yaml', '.yml']);
-
-/** The data extensions a workspace holds, in the order the docs and messages list them. */
-export const DATA_EXTENSIONS: readonly string[] = Object.keys(FORMAT_BY_EXTENSION).filter(
-  (extension) => !NOT_YET_IN_WORKSPACES.has(extension),
-);
+export const DATA_EXTENSIONS: readonly string[] = Object.keys(FORMAT_BY_EXTENSION);
 
 /** Does a file of this format take hints (`with { }`)? Only a CSV or TSV file does. */
 export function takesHints(format: ImportFormat): format is TableFormat {
@@ -63,8 +58,7 @@ export function dataExtensionGroups(): { label: string; extensions: string[] }[]
  * `DATA_EXTENSIONS` and `dataFormatOf` leave it out on purpose. A workspace
  * holds it as a kind of its own, and code that asks "is this JSON? then it's a
  * table" must never be handed one. A place that takes any imported file says
- * so by taking an `ImportFormat`. (`DATA_EXTENSIONS` also leaves YAML out for
- * now, which `dataFormatOf` reads: see NOT_YET_IN_WORKSPACES.)
+ * so by taking an `ImportFormat`.
  */
 export type ImportFormat = DataFormat | 'svg';
 

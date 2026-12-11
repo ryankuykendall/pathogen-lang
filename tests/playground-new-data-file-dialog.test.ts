@@ -65,8 +65,11 @@ const view = (dialog: NewDataFileDialog) => ({
 });
 
 describe('New data file…', () => {
-  it('its list holds the engine’s data extensions, each with what it holds', () => {
-    expect(dialogs.DATA_FILE_TYPES.map((t) => t.extension)).toEqual([...engine.DATA_EXTENSIONS]);
+  it('its list holds the engine’s data extensions the playground adds, each with what it holds', async () => {
+    // YAML joins at YAML import's step 5 (note 135): until then the playground leaves it out.
+    const { dataExtensions } = await import('../playground/services/workspace-edits.js');
+    expect(dataExtensions()).toEqual(engine.DATA_EXTENSIONS.filter((e) => e !== '.yaml' && e !== '.yml'));
+    expect(dialogs.DATA_FILE_TYPES.map((t) => t.extension)).toEqual([...dataExtensions()]);
   });
 
   it('a name: the line says the file it adds, and Enter creates it', async () => {

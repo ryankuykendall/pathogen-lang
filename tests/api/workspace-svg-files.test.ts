@@ -131,7 +131,7 @@ describe('a workspace holds SVG files', () => {
     });
     expect([refused.status, refused.data.error]).toEqual([
       400,
-      '"art/logo.svgz": a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .csv and .tsv), SVG files (.svg) and font files (.ttf, .otf, .woff and .woff2).',
+      '"art/logo.svgz": a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .yaml, .yml, .csv and .tsv), SVG files (.svg) and font files (.ttf, .otf, .woff and .woff2).',
     ]);
   });
 

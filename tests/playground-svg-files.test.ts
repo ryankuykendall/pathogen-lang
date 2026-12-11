@@ -245,7 +245,7 @@ describe('an upload', () => {
       false,
     ]);
     expect(kindReason('notes.txt', '')).toBe(
-      'a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .csv and .tsv), SVG files (.svg) and font files (.ttf, .otf, .woff and .woff2).',
+      'a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .yaml, .yml, .csv and .tsv), SVG files (.svg) and font files (.ttf, .otf, .woff and .woff2).',
     );
     // docs/workspace-files.md "Uploading files": `map.svg: 8.2 MB, more than the 5 MB an SVG file can be in a workspace.`
     expect(leftOutLine({ name: 'map.svg', reason: tooLargeReason('map.svg', 8.2 * 1024 * 1024) })).toBe(

@@ -9,6 +9,8 @@
 // shares). Reading turns a file's bytes into a .pathogen text. workspace-view
 // asks about the clashes and plans the change (workspace-edits' planUpload).
 
+import { notYetInThePlayground } from './workspace-files.js';
+
 import type { FontDetailsAnswer, SvgDetailsAnswer } from './compiler-worker.js';
 import type { WorkspaceState } from './workspace-edits.js';
 
@@ -132,6 +134,8 @@ export function fittedName(name: string, isFile: boolean): string {
  */
 export const canHold = (name: string): boolean => {
   if (name.toLowerCase() === PROJECT_FILE) return false;
+  // A YAML file, until the playground holds one (YAML import, step 5): NOT_YET_IN_THE_PLAYGROUND.
+  if (notYetInThePlayground(name)) return false;
   const kind = lib().workspaceFileKind(name);
   return kind === 'pathogen' || kind === 'data' || kind === 'svg' || kind === 'font';
 };
@@ -153,8 +157,9 @@ export function kindLeftOut(picked: string, name: string, folder: string): LeftO
   // A font collection gets the CLI's own message (docs: `Menlo.ttc is a font collection (.ttc), …`).
   if (/\.ttc$/i.test(name)) return { name: picked, reason: lib().FONT_COLLECTION_PROBLEM, sentence: true };
   // The docs' words, with the engine's list of data extensions: "a workspace holds .pathogen files, data
-  // files (.json, .geojson, .topojson, .fold, .csv and .tsv), SVG files (.svg) and font files (.ttf, .otf, .woff
-  // and .woff2)."
+  // files (.json, .geojson, .topojson, .fold, .yaml, .yml, .csv and .tsv), SVG files (.svg) and font files (.ttf,
+  // .otf, .woff and .woff2)." A YAML file gets this too until the playground holds one (YAML import, step 5:
+  // NOT_YET_IN_THE_PLAYGROUND), though it names YAML: for one step, never pushed alone.
   return { name: picked, reason: lib().WORKSPACE_KINDS_HELD };
 }
 

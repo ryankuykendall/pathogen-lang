@@ -23,7 +23,7 @@
 import { emptyBoilerplate } from '../utils/examples.js';
 import { utf8Length } from '../utils/format-bytes.js';
 import { PROJECT_FILE } from '../utils/workspace-names.js';
-import { isFontFile, isImportedFile, isSvgFile } from './workspace-files.js';
+import { isFontFile, isImportedFile, isSvgFile, NOT_YET_IN_THE_PLAYGROUND } from './workspace-files.js';
 
 import type { FontEntry } from './workspace-files.js';
 
@@ -680,8 +680,12 @@ function newFilePath(
   return { ok: true, path };
 }
 
-/** The data extensions, as the engine lists them (`.json`, `.geojson`, `.topojson`, `.fold`, `.csv`, `.tsv`). */
-export const dataExtensions = (): readonly string[] => lib().DATA_EXTENSIONS;
+/**
+ * The data extensions, as the engine lists them (`.json`, `.geojson`, `.topojson`, `.fold`, `.csv`, `.tsv`),
+ * less those the playground doesn't add yet (YAML until its step 5: NOT_YET_IN_THE_PLAYGROUND).
+ */
+export const dataExtensions = (): readonly string[] =>
+  lib().DATA_EXTENSIONS.filter((extension) => !NOT_YET_IN_THE_PLAYGROUND.has(extension));
 
 /**
  * New data file…'s field as typed (docs/workspace-files.md "Data files"): the

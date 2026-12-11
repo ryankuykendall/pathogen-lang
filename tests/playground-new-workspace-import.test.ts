@@ -150,7 +150,7 @@ describe('Or import a project (2g)', () => {
     expect(text(root.querySelector('.left-out .head'))).toBe('Not added:');
     expect([...root.querySelectorAll('.left-out li')].map(text)).toEqual([
       // .txt isn't a data file (note 76).
-      'notes.txt: a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .csv and .tsv), SVG files (.svg) and font files (.ttf, .otf, .woff and .woff2).',
+      'notes.txt: a workspace holds .pathogen files, data files (.json, .geojson, .topojson, .fold, .yaml, .yml, .csv and .tsv), SVG files (.svg) and font files (.ttf, .otf, .woff and .woff2).',
     ]);
     expect(root.querySelector<HTMLInputElement>('[name="name"]')!.value).toBe('Gear-studies');
     expect(root.querySelector<HTMLButtonElement>('.primary-btn')!.disabled).toBe(false);

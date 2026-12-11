@@ -57,6 +57,7 @@
 
 import { captureDrop, pickedFromInput } from '../services/uploads.js';
 import { extensionFor, renamedPath } from '../services/workspace-edits.js';
+import { NOT_YET_IN_THE_PLAYGROUND } from '../services/workspace-files.js';
 import { FILE_ICONS, fileIcon, MAIN_BADGE_TITLE } from '../utils/file-icons.js';
 import { treeRows } from '../utils/file-tree-rows.js';
 import { canDragRows, isNarrow, isTouch, onNarrowChange } from '../utils/narrow.js';
@@ -207,7 +208,8 @@ const MOVE_FOLDER: MenuItem = { ...MOVE_FILE, detail: 'Into another folder, or t
 export function pickAccept(): string {
   const lib = typeof window === 'undefined' ? undefined : window.PathogenLang;
   const svg = lib?.workspaceFileKind?.('a.svg') === 'svg' ? ['.svg'] : [];
-  return ['.pathogen', ...(lib?.DATA_EXTENSIONS ?? []), ...svg, ...(lib?.WORKSPACE_FONT_EXTENSIONS ?? [])].join(',');
+  const data = (lib?.DATA_EXTENSIONS ?? []).filter((extension) => !NOT_YET_IN_THE_PLAYGROUND.has(extension));
+  return ['.pathogen', ...data, ...svg, ...(lib?.WORKSPACE_FONT_EXTENSIONS ?? [])].join(',');
 }
 
 /** "Add to parts/" or "Add at the top": where a New item puts the file. */

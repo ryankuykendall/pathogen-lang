@@ -67,6 +67,21 @@ export interface WorkspaceAnswer {
 }
 
 /**
+ * Data extensions the API holds that the playground doesn't add yet: YAML,
+ * until YAML import's step 5 (note 135) builds its colours, New data file…'s
+ * entry and its view, and this set goes. Every way a file comes in reads it:
+ * an upload or a project's import (canHold), New data file… (dataExtensions)
+ * and the picker's list (pickAccept).
+ */
+export const NOT_YET_IN_THE_PLAYGROUND: ReadonlySet<string> = new Set(['.yaml', '.yml']);
+
+/** Whether `name` ends in an extension the playground doesn't add yet (NOT_YET_IN_THE_PLAYGROUND). */
+export function notYetInThePlayground(name: string): boolean {
+  const dot = name.lastIndexOf('.');
+  return dot >= 0 && NOT_YET_IN_THE_PLAYGROUND.has(name.slice(dot).toLowerCase());
+}
+
+/**
  * Whether a workspace path is a data file (the engine's `DATA_EXTENSIONS`:
  * the JSON formats, `.csv` and `.tsv`), by its extension: never a program or
  * a module, whatever its text.

@@ -25,6 +25,13 @@ import { modulesForCompile, previewModules } from '../packages/vscode-pathogen/s
 import * as lib from '../src';
 import { DATA_EXTENSIONS, importFormatOf, SVG_EXTENSION } from '../src/data/data-extensions';
 import * as node from '../src/node';
+
+/**
+ * The language's data extensions, less YAML: VS Code's copy gains `.yaml` and `.yml` at YAML
+ * import's step 6 (note 135), with its watcher's glob, when this filter goes. Until then a YAML
+ * import compiles there, but a save of the YAML file alone doesn't redraw (note 137's review).
+ */
+const DATA_EXTENSIONS_IN_VSCODE = DATA_EXTENSIONS.filter((extension) => extension !== '.yaml' && extension !== '.yml');
 /* eslint-enable import-x/no-relative-packages, import-x/no-namespace */
 
 const TMP = join(__dirname, 'tmp');
@@ -93,8 +100,8 @@ const tab = (fsPath: string, text: string, isDirty: boolean) => ({ uri: { fsPath
 
 describe("the extension's copy of what an import reads", () => {
   it('is the language’s data files and SVG (src/data/data-extensions.ts), and SVG is not a data file', () => {
-    expect(extensionData.DATA_EXTENSIONS).toEqual(DATA_EXTENSIONS);
-    expect(extensionData.IMPORTED_EXTENSIONS).toEqual([...DATA_EXTENSIONS, SVG_EXTENSION]);
+    expect(extensionData.DATA_EXTENSIONS).toEqual(DATA_EXTENSIONS_IN_VSCODE);
+    expect(extensionData.IMPORTED_EXTENSIONS).toEqual([...DATA_EXTENSIONS_IN_VSCODE, SVG_EXTENSION]);
     // Every extension in the copy is one the language imports, and none is left out.
     expect(extensionData.IMPORTED_EXTENSIONS.every((ext) => importFormatOf(`/p/file${ext}`) !== null)).toBe(true);
     expect(extensionData.DATA_EXTENSIONS).not.toContain('.svg');
