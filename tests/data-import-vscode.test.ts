@@ -23,13 +23,6 @@ import * as lib from '../src';
 import { DATA_EXTENSIONS } from '../src/data/data-files';
 import * as node from '../src/node';
 
-/**
- * The language's data extensions, less YAML: VS Code's copy gains `.yaml` and `.yml` at YAML
- * import's step 6 (note 135), with its watcher's glob, when this filter goes. Until then a YAML
- * import compiles there, but a save of the YAML file alone doesn't redraw (note 137's review).
- */
-const DATA_EXTENSIONS_IN_VSCODE = DATA_EXTENSIONS.filter((extension) => extension !== '.yaml' && extension !== '.yml');
-
 const TMP = join(__dirname, 'tmp');
 let project = '';
 
@@ -70,7 +63,7 @@ const MB = 1024 * 1024;
 
 describe("the extension's copy of the data extensions", () => {
   it('matches the language (src/data/data-files.ts)', () => {
-    expect(extensionData.DATA_EXTENSIONS).toEqual(DATA_EXTENSIONS_IN_VSCODE);
+    expect(extensionData.DATA_EXTENSIONS).toEqual(DATA_EXTENSIONS);
   });
 
   it.each<[string, boolean]>([
@@ -88,7 +81,7 @@ describe("the extension's copy of the data extensions", () => {
   });
 
   it("the watchers' glob takes in .pathogen files, pathogen.json and data files (and SVG files: tests/svg-import-vscode.test.ts)", () => {
-    expect(extensionData.IMPORTABLE_FILES_GLOB).toBe('**/*.{pathogen,json,geojson,topojson,fold,csv,tsv,svg}');
+    expect(extensionData.IMPORTABLE_FILES_GLOB).toBe('**/*.{pathogen,json,geojson,topojson,fold,yaml,yml,csv,tsv,svg}');
   });
 });
 

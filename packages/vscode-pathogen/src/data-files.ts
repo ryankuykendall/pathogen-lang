@@ -5,7 +5,18 @@
  * build can't import src/), pinned to them by tests/data-import-vscode.test.ts
  * and tests/svg-import-vscode.test.ts.
  */
-export const DATA_EXTENSIONS: readonly string[] = ['.json', '.geojson', '.topojson', '.fold', '.csv', '.tsv'];
+export const DATA_EXTENSIONS: readonly string[] = [
+  '.json',
+  '.geojson',
+  '.topojson',
+  '.fold',
+  // YAML import, step 6 (note 141): a CI file (`.github/workflows/*.yml`) is watched too, and
+  // changes nothing unless a program reads it (the server's and the preview's filters).
+  '.yaml',
+  '.yml',
+  '.csv',
+  '.tsv',
+];
 
 /** Data files and SVG files: an SVG file is imported by a name as a data file is, but isn't one. */
 export const IMPORTED_EXTENSIONS: readonly string[] = [...DATA_EXTENSIONS, '.svg'];

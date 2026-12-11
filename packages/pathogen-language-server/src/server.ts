@@ -617,11 +617,12 @@ documents.onDidClose((event) => {
 // client's file watcher): any open document may import it, or now find a file
 // it couldn't. Check them all; there are rarely more than a few.
 connection.onDidChangeWatchedFiles((params) => {
-  // The watcher sees every JSON and SVG file (package.json, build output,
-  // icons). A data file or an SVG file changed in place matters only to the
-  // open documents that read it or tried to (DocumentModules.dependents);
-  // created or deleted, it may be one an import couldn't find, and the
-  // project's file list changes.
+  // The watcher sees every JSON, YAML and SVG file (package.json, CI
+  // workflows, build output, icons; verify/yaml-import/verify-step6-vscode.ts
+  // measures a branch's worth of them). A data file or an SVG file changed
+  // in place matters only to the open documents that read it or tried to
+  // (DocumentModules.dependents); created or deleted, it may be one an import
+  // couldn't find, and the project's file list changes.
   const isData = (uri: string): boolean => {
     const file = filePathOf(uri);
     return file !== null && path.basename(file) !== 'pathogen.json' && importFormatOf(file) !== null;

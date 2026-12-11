@@ -85,6 +85,22 @@ class FakeWatcher {
 
   disposed = false;
 
+  /** The glob it was created with: `sees` says whether VS Code would report a file to it. */
+  constructor(readonly glob = '**/*') {}
+
+  /**
+   * Whether VS Code reports this file to the watcher. It reads the forms the
+   * extension uses: every file, or the files ending in one of a list of
+   * extensions (IMPORTABLE_FILES_GLOB); any other glob is a mistake here.
+   */
+  sees(file: string): boolean {
+    if (this.glob === '**/*') return true;
+    const ends = /^\*\*\/\*\.(?:\{([^{}]+)\}|([^{}*/]+))$/.exec(this.glob);
+    if (!ends) throw new Error(`The stand-in's watcher doesn't read the glob ${this.glob}`);
+    const extensions = (ends[1] ?? ends[2]).split(',');
+    return extensions.some((extension) => file.endsWith(`.${extension}`));
+  }
+
   dispose(): void {
     this.disposed = true;
   }
@@ -188,8 +204,8 @@ export const workspace = {
   getConfiguration: (section: string): { get: <T>(key: string) => T | undefined } => ({
     get: <T>(key: string): T | undefined => fake.settings[`${section}.${key}`] as T | undefined,
   }),
-  createFileSystemWatcher: () => {
-    const w = new FakeWatcher();
+  createFileSystemWatcher: (glob?: string) => {
+    const w = new FakeWatcher(glob);
     fake.watchers.push(w);
     return w;
   },

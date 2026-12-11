@@ -1,0 +1,54 @@
+{
+  "ran": "2026-12-11T19:46:16.677Z",
+  "note": "one cold read of an edit, in ms; the server less its 200 ms wait",
+  "rows": [
+    {
+      "format": "yaml",
+      "mb": 1,
+      "bytes": 996637,
+      "hostMs": 559,
+      "webviewMs": 364,
+      "serverMs": 593
+    },
+    {
+      "format": "json",
+      "mb": 1,
+      "bytes": 996638,
+      "hostMs": 12,
+      "webviewMs": 27,
+      "serverMs": 38
+    },
+    {
+      "format": "yaml",
+      "mb": 5,
+      "bytes": 5038835,
+      "hostMs": 3047,
+      "webviewMs": 1625,
+      "serverMs": 2838
+    },
+    {
+      "format": "json",
+      "mb": 5,
+      "bytes": 5038836,
+      "hostMs": 79,
+      "webviewMs": 80,
+      "serverMs": 182
+    },
+    {
+      "format": "yaml",
+      "mb": 10,
+      "bytes": 10188859,
+      "hostMs": 5708,
+      "webviewMs": 3426,
+      "serverMs": 5916
+    },
+    {
+      "format": "json",
+      "mb": 10,
+      "bytes": 10188860,
+      "hostMs": 125,
+      "webviewMs": 153,
+      "serverMs": 278
+    }
+  ]
+}

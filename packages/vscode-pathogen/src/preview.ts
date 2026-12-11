@@ -213,10 +213,10 @@ class PreviewPanel {
     const fromDisk = (changed: vscode.Uri) => {
       const isProjectFile = changed.path.endsWith('/pathogen.json');
       this.drawings?.touched(isProjectFile ? null : changed.fsPath);
-      // The watcher sees every JSON and SVG file (package.json, build output,
-      // icons). A data file or an SVG file the program shown doesn't read
-      // changes nothing here, unless one of its imports failed: it may be the
-      // one that was missing.
+      // The watcher sees every JSON, YAML and SVG file (package.json, CI
+      // workflows, build output, icons). A data file or an SVG file the
+      // program shown doesn't read changes nothing here, unless one of its
+      // imports failed: it may be the one that was missing.
       if (!isProjectFile && isImportedFile(changed.fsPath)) {
         if (this.watched.has(samePathKey(changed.fsPath)) || this.importFailed) this.scheduleRefresh(true);
         return;

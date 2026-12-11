@@ -1,0 +1,128 @@
+{
+  "ran": "2026-12-11T21:07:21.729Z",
+  "failures": 0,
+  "results": [
+    {
+      "name": "A1 the .vsix holds the yaml library, 2.9.1, beside the server (decision 5)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A2 the watchers’ glob takes in .yaml and .yml",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A3 a YAML file is one an import reads, in either spelling and any case (a .yamlx isn’t); its tab counts only with unsaved edits",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A4 the preview’s message carries the YAML file as text, and watches it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A5 a YAML mistake stops the preview in the CLI’s words: the file, line and column, then the import",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B1 the preview reads the YAML file itself and draws what the CLI draws (numbers within 1e-9)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B2 an unsaved edit to the YAML file redraws: the drive gear’s radius 30, as the CLI draws the edited file",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B3 no CSP violations and no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C1 the program that imports the YAML file has no problems",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C2 hover on the import’s name says what the file holds, as in the playground (mockup 1b)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C3 completion after `train.` offers the YAML file’s keys",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C4 a YAML mistake is an error at its import, in the CLI’s words",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C5 an unsaved edit to the YAML file rechecks the program; taken back, the file on disk counts again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C6 the YAML file saved on disk rechecks the program",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D1 1,800 CI files changed in place recheck nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D2 1,800 CI files created check each open document once",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D3 path completion lists the project’s YAML files, gears.yaml among them, and none from .github",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D4 a 5 MB YAML file: read, an edit to its tab rechecks the program, and typing in the program doesn’t read it again",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "measures": {
+    "previewVsCli": {
+      "same": true,
+      "largestGap": 7.105427357601002e-15
+    },
+    "createdBurst": {
+      "files": 1800,
+      "perDocument": [
+        1,
+        1
+      ],
+      "lastPublishMs": 219
+    },
+    "pathCompletion": {
+      "ms": 20,
+      "yamlListed": 1503,
+      "deployListed": 1500,
+      "workflowsListed": 0
+    },
+    "bigJsonBaseline": {
+      "bytes": 5080091,
+      "recheckAfterTabEditMs": 371,
+      "hoverWhileReadingMs": 25
+    },
+    "bigYaml": {
+      "bytes": 5080090,
+      "firstCheckClean": true,
+      "recheckAfterTabEditMs": 3531,
+      "hoverWhileReadingMs": 3456,
+      "recheckAfterTypingInProgramMs": 253
+    }
+  }
+}
