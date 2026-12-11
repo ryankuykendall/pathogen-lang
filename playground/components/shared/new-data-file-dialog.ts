@@ -12,15 +12,21 @@
 
 import { DIALOG_STYLES } from './confirm-dialog.js';
 
-/** What each extension holds, as the list says it, in the docs' order. */
+/**
+ * What each extension holds, as the list says it, in the user's order (YAML
+ * import, note 135, decision 9; docs/workspace-files.md "Data files"). `.yml`
+ * isn't listed: typed, it's kept.
+ */
 export const DATA_FILE_TYPES: readonly { extension: string; holds: string }[] = [
   { extension: '.json', holds: 'JSON: tables, lists and settings' },
-  { extension: '.geojson', holds: 'GeoJSON: places and shapes on a map' },
-  { extension: '.topojson', holds: 'TopoJSON: maps with shared borders' },
-  { extension: '.fold', holds: 'FOLD: origami crease patterns' },
   // Phase 3b (mockups v1 2a, approved 2026-11-29, note 90).
   { extension: '.csv', holds: 'CSV: a table from a spreadsheet' },
   { extension: '.tsv', holds: 'TSV: a table with tabs between cells' },
+  // YAML import (mockups v1 3a, note 135).
+  { extension: '.yaml', holds: 'YAML: settings and lists, written for people' },
+  { extension: '.geojson', holds: 'GeoJSON: places and shapes on a map' },
+  { extension: '.topojson', holds: 'TopoJSON: maps with shared borders' },
+  { extension: '.fold', holds: 'FOLD: origami crease patterns' },
 ];
 
 export interface NewDataFileOptions {

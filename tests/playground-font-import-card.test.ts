@@ -87,7 +87,7 @@ describe('a project’s font files on the import card', () => {
 describe('Upload files…’s picker', () => {
   it('offers font files, after the .pathogen and data files, and its input says so', async () => {
     const { pickAccept } = await import('../playground/components/file-tree.ts');
-    const accept = '.pathogen,.json,.geojson,.topojson,.fold,.csv,.tsv,.svg,.ttf,.otf,.woff,.woff2';
+    const accept = '.pathogen,.json,.geojson,.topojson,.fold,.yaml,.yml,.csv,.tsv,.svg,.ttf,.otf,.woff,.woff2';
     expect(pickAccept()).toBe(accept);
     const tree = document.createElement('file-tree');
     document.body.appendChild(tree);

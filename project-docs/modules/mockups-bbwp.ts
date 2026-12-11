@@ -483,6 +483,23 @@ const SETS: MockupSet[] = [
       { base: '4a-large-file-hover', caption: '4a · A large YAML file: hover gives its size', note: 'Past a size measured in the build (near 250 KB), the editor doesn\u2019t read a YAML file for hover and completion: reading it on the page would hold up typing. The compile reads it in its worker at any size, and the underline on a key the file doesn\u2019t have still comes with each compile.' },
     ],
   },
+  {
+    dir: 'verify/yaml-import/step5-screens',
+    stamp: '2026-12-10-21:30:00',
+    slug: 'yaml-import-step5-built-vs-mockups',
+    title: 'YAML import, step 5: the playground as built, beside mockups v1',
+    lede: 'Note 140. Screenshots from <code>verify/yaml-import/step5-shoot.ts</code> on the real dev playground, with nothing put into the page: the YAML files are stored in the dev API, and every colour, hover, mark, panel and dialog is the playground\u2019s own. The run checks what each screen shows (32 checks, all pass). Each is beside the mockup it was checked against (<code>mockups-yaml-v1/</code>).',
+    figures: [
+      { base: '1a-yaml-file', caption: '1a · A YAML file in the editor', note: 'The braces in the tree and the tab. The comment, numbers and the quoted string in their colours; keys plain in the light theme, as the mockup has them. The anchor, <code>&lt;&lt;</code> and the alias share the mark colour, which in the dark theme is the comment\u2019s grey, as in the mockup.', mockup: { dir: 'mockups-yaml-v1', base: '1a-yaml-file' } },
+      { base: '1b-hover', caption: '1b · Hover on the imported name', note: 'The real hover: <code>data/gears.yaml · an object with 2 keys: defaults, gears</code>.', mockup: { dir: 'mockups-yaml-v1', base: '1b-hover' } },
+      { base: '2a-mistake', caption: '2a · A tab on line 3', note: 'The line is marked as you type, and the program\u2019s error panel gives the reader\u2019s message with its <code>imported from</code> line. The preview keeps the last drawing.', mockup: { dir: 'mockups-yaml-v1', base: '2a-mistake' } },
+      { base: '3a-new-data-file-list', caption: '3a · New data file…: the list', note: 'In your order: <code>.json</code>, <code>.csv</code>, <code>.tsv</code>, <code>.yaml</code>, <code>.geojson</code>, <code>.topojson</code>, <code>.fold</code>. The mockup had the earlier order.', mockup: { dir: 'mockups-yaml-v1', base: '3a-new-data-file-list' } },
+      { base: '3b-new-data-file-yaml', caption: '3b · .yaml chosen', note: 'The line is the dialog\u2019s own: \u201cAdds data/settings.yaml\u201d.', mockup: { dir: 'mockups-yaml-v1', base: '3b-new-data-file-yaml' } },
+      { base: '3c-new-yaml-file', caption: '3c · After Create (no mockup)', note: 'The file is added and opens, empty; <code>size: 4</code> is typed after.' },
+      { base: '4a-large-file-hover', caption: '4a · A large YAML file: hover gives its size', note: 'A 3.3 MB file. The page\u2019s limit is now 200 KB, measured in the page (note 140). The program reads the file in the worker and draws from it.', mockup: { dir: 'mockups-yaml-v1', base: '4a-large-file-hover' } },
+      { base: '5a-snapshot-viewer', caption: '5a · A snapshot\u2019s page (no mockup)', note: 'The read-only viewer, as a published page\u2019s View source uses it, shows <code>data/gears.yaml</code> in YAML\u2019s colours, in the viewer\u2019s palette (its JSON\u2019s). Shot signed in, as a snapshot is an account\u2019s.' },
+    ],
+  },
 ];
 
 const STYLE = `

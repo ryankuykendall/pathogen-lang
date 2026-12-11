@@ -65,11 +65,26 @@ const view = (dialog: NewDataFileDialog) => ({
 });
 
 describe('New data file…', () => {
-  it('its list holds the engine’s data extensions the playground adds, each with what it holds', async () => {
-    // YAML joins at YAML import's step 5 (note 135): until then the playground leaves it out.
+  it('its list holds the engine’s data extensions in the user’s order, each with what it holds; .yml only typed', async () => {
+    // The user's order (YAML import, note 135, decision 9; docs/workspace-files.md "Data files").
     const { dataExtensions } = await import('../playground/services/workspace-edits.js');
-    expect(dataExtensions()).toEqual(engine.DATA_EXTENSIONS.filter((e) => e !== '.yaml' && e !== '.yml'));
-    expect(dialogs.DATA_FILE_TYPES.map((t) => t.extension)).toEqual([...dataExtensions()]);
+    expect(dataExtensions()).toEqual(engine.DATA_EXTENSIONS);
+    expect(dialogs.DATA_FILE_TYPES.map((t) => t.extension)).toEqual([
+      '.json',
+      '.csv',
+      '.tsv',
+      '.yaml',
+      '.geojson',
+      '.topojson',
+      '.fold',
+    ]);
+    // Every data extension is listed but .yml, which is .yaml's other spelling.
+    expect([...dataExtensions()].filter((e) => !dialogs.DATA_FILE_TYPES.some((t) => t.extension === e))).toEqual([
+      '.yml',
+    ]);
+    expect(dialogs.DATA_FILE_TYPES.find((t) => t.extension === '.yaml')!.holds).toBe(
+      'YAML: settings and lists, written for people',
+    );
   });
 
   it('a name: the line says the file it adds, and Enter creates it', async () => {
@@ -92,7 +107,7 @@ describe('New data file…', () => {
     type(dialog, 'trips.txt');
     expect(view(dialog)).toEqual({
       ext: '.geojson',
-      hint: 'A data file ends in .json, .geojson, .topojson, .fold, .csv or .tsv, not .txt. To keep .txt in its name, add one: trips.txt.json.',
+      hint: 'A data file ends in .json, .geojson, .topojson, .fold, .yaml, .yml, .csv or .tsv, not .txt. To keep .txt in its name, add one: trips.txt.json.',
       problem: true,
       create: false,
     });
@@ -111,11 +126,12 @@ describe('New data file…', () => {
     const options = [...dialog.shadowRoot!.querySelectorAll<HTMLElement>('[role="option"]')];
     expect(options.map((o) => [o.textContent, o.getAttribute('aria-selected')])).toEqual([
       ['.jsonJSON: tables, lists and settings', 'false'],
+      ['.csvCSV: a table from a spreadsheet', 'false'],
+      ['.tsvTSV: a table with tabs between cells', 'false'],
+      ['.yamlYAML: settings and lists, written for people', 'false'],
       ['.geojsonGeoJSON: places and shapes on a map', 'false'],
       ['.topojsonTopoJSON: maps with shared borders', 'false'],
       ['.foldFOLD: origami crease patterns', 'true'],
-      ['.csvCSV: a table from a spreadsheet', 'false'],
-      ['.tsvTSV: a table with tabs between cells', 'false'],
     ]);
     options[0].click();
     expect([$<HTMLInputElement>(dialog, 'input').value, view(dialog).ext, view(dialog).hint]).toEqual([
@@ -131,7 +147,7 @@ describe('New data file…', () => {
     $(dialog, '.ext-button').click();
     const list = $(dialog, '.ext-list');
     list.dispatchEvent(new KeyboardEvent('keydown', { key: 'End' }));
-    expect(list.getAttribute('aria-activedescendant')).toMatch(/-opt-5$/);
+    expect(list.getAttribute('aria-activedescendant')).toMatch(/-opt-6$/);
     list.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home' }));
     expect(list.getAttribute('aria-activedescendant')).toMatch(/-opt-0$/);
     document.body.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }));
@@ -160,7 +176,7 @@ describe('New data file…', () => {
     expect(list.hidden).toBe(false);
     list.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
     list.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
-    expect(view(dialog).ext).toBe('.geojson');
+    expect(view(dialog).ext).toBe('.csv');
     $(dialog, '.ext-button').click();
     const dialogEl = $(dialog, 'dialog');
     dialogEl.dispatchEvent(new Event('cancel', { cancelable: true }));

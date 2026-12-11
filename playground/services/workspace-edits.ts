@@ -23,7 +23,7 @@
 import { emptyBoilerplate } from '../utils/examples.js';
 import { utf8Length } from '../utils/format-bytes.js';
 import { PROJECT_FILE } from '../utils/workspace-names.js';
-import { isFontFile, isImportedFile, isSvgFile, NOT_YET_IN_THE_PLAYGROUND } from './workspace-files.js';
+import { isFontFile, isImportedFile, isSvgFile } from './workspace-files.js';
 
 import type { FontEntry } from './workspace-files.js';
 
@@ -681,11 +681,10 @@ function newFilePath(
 }
 
 /**
- * The data extensions, as the engine lists them (`.json`, `.geojson`, `.topojson`, `.fold`, `.csv`, `.tsv`),
- * less those the playground doesn't add yet (YAML until its step 5: NOT_YET_IN_THE_PLAYGROUND).
+ * The data extensions, as the engine lists them (`.json`, `.geojson`, `.topojson`, `.fold`, `.yaml`, `.yml`,
+ * `.csv`, `.tsv`).
  */
-export const dataExtensions = (): readonly string[] =>
-  lib().DATA_EXTENSIONS.filter((extension) => !NOT_YET_IN_THE_PLAYGROUND.has(extension));
+export const dataExtensions = (): readonly string[] => lib().DATA_EXTENSIONS;
 
 /**
  * New data file…'s field as typed (docs/workspace-files.md "Data files"): the
@@ -729,17 +728,18 @@ export const unknownDataExtension = (extension: string, typed: string): string =
 /**
  * New data file… (docs/workspace-files.md "Data files"): `typed` in `folder`,
  * with `extension` unless the name ends in a data extension of its own. A
- * slash makes folders, as for a program. A JSON file starts as `{}`, a CSV or
- * TSV file empty (note 90: an empty table is an empty array). It isn't a
- * program, and it opens.
+ * slash makes folders, as for a program. A JSON file starts as `{}`; a CSV or
+ * TSV file empty (note 90: an empty table is an empty array), and a YAML file
+ * empty too (note 135, decision 9: it reads as null). It isn't a program, and
+ * it opens.
  */
 export function planNewDataFile(state: WorkspaceState, folder: string, typed: string, extension: string): Planned {
   const read = readDataFileName(typed, extension);
   if (read.unknown !== null) return refuse(unknownDataExtension(read.unknown, typed));
   const where = newFilePath(state, folder, read.name, read.extension);
   if (!where.ok) return refuse(where.message);
-  const table = /\.(csv|tsv)$/i.test(where.path);
-  return finish(state, [{ kind: 'add', path: where.path, text: table ? '' : '{}' }], state.folders, state.entryPoints, {
+  const json = lib().dataFormatOf(where.path) === 'json';
+  return finish(state, [{ kind: 'add', path: where.path, text: json ? '{}' : '' }], state.folders, state.entryPoints, {
     open: where.path,
   });
 }

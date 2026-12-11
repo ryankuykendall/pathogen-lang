@@ -23,7 +23,7 @@ export function isYamlPath(
   return engine?.dataFormatOf?.(path) === 'yaml';
 }
 
-/** What the tokenizer carries from one line to the next. */
+/** What the tokenizer carries from one line to the next, and along a line. */
 export interface YamlTokenState {
   /** Inside a `|` or `>` block: the column its lines must start past. Null outside one. */
   blockPast: number | null;
@@ -36,10 +36,29 @@ export interface YamlTokenState {
   /** The indentation of the last line with text, and whether it ends in a key with no value, for Enter. */
   lastIndent: number;
   opensMapping: boolean;
+  // Along the current line, so no token reads back over the text before it (a long line stays linear):
+  /** Only spaces and list dashes so far: a key may start here. */
+  lineStart: boolean;
+  /** The last character of the last token, spaces aside: after `{`, `[` or `,` a key may start. */
+  lastChar: string;
+  /** Where the line's text ends, before a comment and trailing spaces; and whether it ends in `:`. */
+  contentEnd: number;
+  endsInColon: boolean;
 }
 
 export function startYamlState(): YamlTokenState {
-  return { blockPast: null, opensBlockPast: null, flow: 0, nodeColumn: 0, lastIndent: 0, opensMapping: false };
+  return {
+    blockPast: null,
+    opensBlockPast: null,
+    flow: 0,
+    nodeColumn: 0,
+    lastIndent: 0,
+    opensMapping: false,
+    lineStart: true,
+    lastChar: '',
+    contentEnd: 0,
+    endsInColon: false,
+  };
 }
 
 export function copyYamlState(state: YamlTokenState): YamlTokenState {
@@ -59,10 +78,33 @@ function plainStyle(scalar: string): string {
   return 'string';
 }
 
+// Each pattern is sticky (`y`): it matches at `pos` and reads only forward.
+const SPACE = /\s+/y;
+const DOCUMENT_MARK = /(?:---|\.\.\.)(?=\s|$)/y;
+const DASH = /-(?=\s|$)/y;
+const QUOTED_KEY = /(?:"(?:[^"\\]|\\.)*"|'(?:[^']|'')*')(?=[ \t]*:(?:\s|$|[,\]}]))/y;
+// A plain key: `#` belongs to it unless a space comes before it (`a#b: 1`); spaces inside it are kept.
+const BLOCK_KEY = /[^\s#'"[\]{},:&*!|>%@`](?:[^\s]|[ \t]+(?![\s#]))*?(?=[ \t]*:(?:\s|$))/y;
+// Inside braces or brackets, a key also stops at , [ ] { and }.
+const FLOW_KEY = /[^\s#'"[\]{},:&*!|>%@`](?:[^\s,[\]{}]|[ \t]+(?![\s#,[\]{}]))*?(?=[ \t]*:(?:\s|$|[,\]}]))/y;
+const COLON = /:(?=\s|$|[,\]}])/y;
+const MARK = /[&*!][^\s,[\]{}]*/y;
+const BLOCK_OPENER = /[|>][-+0-9]*(?=[ \t]*(?:#.*)?$)/y;
+const QUOTED = /"(?:[^"\\]|\\.)*(?:"|$)|'(?:[^']|'')*(?:'|$)/y;
+const BLOCK_VALUE = /.*?(?=[ \t]+#|[ \t]*$)/y;
+const FLOW_VALUE = /[^,[\]{}]*?(?=[ \t]+#|[ \t]*[,\]}]|[ \t]*$)/y;
+
+/** What `pattern` matches at `pos`, or null. */
+function matchAt(pattern: RegExp, text: string, pos: number): string | null {
+  pattern.lastIndex = pos;
+  const found = pattern.exec(text);
+  return found ? found[0] : null;
+}
+
 /**
  * The token at `pos` in a line: where it ends, and its highlight tag (null
- * for spaces). `state` carries what spans lines, and is updated in place.
- * The first call on a line has `pos` 0.
+ * for spaces). `state` carries what spans lines, and what came before on the
+ * line, and is updated in place. The first call on a line has `pos` 0.
  */
 export function nextYamlToken(text: string, pos: number, state: YamlTokenState): { end: number; style: string | null } {
   if (pos === 0) {
@@ -74,74 +116,84 @@ export function nextYamlToken(text: string, pos: number, state: YamlTokenState):
     }
     // A block's lines, blank ones too, are text: it ends at the first line with text not past its column.
     if (state.blockPast !== null) {
-      if (blank || indent > state.blockPast) return { end: text.length, style: blank ? null : 'string' };
+      if (blank || indent > state.blockPast) return { end: Math.max(text.length, 1), style: blank ? null : 'string' };
       state.blockPast = null;
     }
+    // A line of spaces changes nothing, Enter's indentation included.
+    if (blank) return { end: Math.max(text.length, 1), style: null };
     state.nodeColumn = indent;
-  }
-  const rest = text.slice(pos);
-  const space = /^\s+/.exec(rest);
-  if (space) return { end: pos + space[0].length, style: null };
-  const before = text.slice(0, pos);
-  const end = (length: number, style: string | null): { end: number; style: string | null } => {
-    const at = pos + length;
-    // The line's last token before any comment: Enter after `key:` indents the next line.
+    state.lineStart = true;
+    state.lastChar = '';
     const content = text.replace(/(^|\s)#.*$/, '').trimEnd();
-    if (style !== null && at >= content.length) {
+    state.contentEnd = content.length;
+    state.endsInColon = content.endsWith(':');
+  }
+  const space = matchAt(SPACE, text, pos);
+  if (space !== null) return { end: pos + space.length, style: null };
+  const end = (length: number, style: string, keepsLineStart = false): { end: number; style: string | null } => {
+    const at = pos + length;
+    state.lastChar = text[at - 1];
+    if (!keepsLineStart) state.lineStart = false;
+    // The line's last token before any comment: Enter after `key:` indents the next line.
+    if (at >= state.contentEnd) {
       state.lastIndent = /^ */.exec(text)![0].length;
-      state.opensMapping = style === 'punctuation' && content.endsWith(':') && state.flow === 0;
+      state.opensMapping = style === 'punctuation' && state.endsInColon && state.flow === 0;
     }
     return { end: at, style };
   };
+  const char = text[pos];
 
   // A comment starts with # at a line's start or after a space.
-  if (rest.startsWith('#') && (pos === 0 || /\s$/.test(before))) return { end: text.length, style: 'comment' };
-  // %YAML and other directives; --- and ... mark a document's start and end.
-  if (pos === 0 && rest.startsWith('%')) return end(text.length, 'meta');
-  if (pos === 0 && /^(?:---|\.\.\.)(?=\s|$)/.test(rest)) return end(3, 'meta');
-  // A list item's dash.
-  if (state.flow === 0 && /^\s*(?:-\s+)*$/.test(before) && /^-(?=\s|$)/.test(rest)) {
-    state.nodeColumn = pos;
-    return end(1, 'punctuation');
+  if (char === '#' && (pos === 0 || /\s/.test(text[pos - 1]))) return { end: text.length, style: 'comment' };
+  // %YAML and other directives; --- and ... mark a document's start and end, and close any open braces.
+  if (pos === 0 && char === '%') return end(text.length, 'meta');
+  if (pos === 0 && matchAt(DOCUMENT_MARK, text, 0) !== null) {
+    state.flow = 0;
+    return end(3, 'meta');
   }
-  // A key: at a line's start (after any dashes), or after { or , inside braces.
-  const keyPlace = state.flow === 0 ? /^\s*(?:-\s+)*$/.test(before) : /[{,[]\s*$/.test(before) || /^\s*$/.test(before);
+  // A list item's dash.
+  if (state.flow === 0 && state.lineStart && matchAt(DASH, text, pos) !== null) {
+    state.nodeColumn = pos;
+    return end(1, 'punctuation', true);
+  }
+  // A key: at a line's start (after any dashes), or after {, [ or , inside braces.
+  const keyPlace = state.flow === 0 ? state.lineStart : state.lineStart || '{[,'.includes(state.lastChar);
   if (keyPlace) {
-    const quoted = /^(?:"(?:[^"\\]|\\.)*"|'(?:[^']|'')*')(?=\s*:(?:\s|$|[,\]}]))/.exec(rest);
-    const plain = /^[^\s#'"[\]{},:&*!|>%@`][^#]*?(?=\s*:(?:\s|$|[,\]}]))/.exec(rest);
-    const key = quoted ?? plain;
-    if (key) {
+    const key = matchAt(QUOTED_KEY, text, pos) ?? matchAt(state.flow === 0 ? BLOCK_KEY : FLOW_KEY, text, pos);
+    if (key !== null) {
       state.nodeColumn = pos;
       // A merge key, `<<`, copies another mapping's keys: coloured as an alias is.
-      return end(key[0].length, key[0] === '<<' ? 'meta' : 'propertyName');
+      return end(key.length, key === '<<' ? 'meta' : 'propertyName');
     }
   }
-  if (rest.startsWith(':') && /^:(?=\s|$|[,\]}])/.test(rest)) return end(1, 'punctuation');
+  if (char === ':' && matchAt(COLON, text, pos) !== null) return end(1, 'punctuation');
   // Anchors (&name), aliases (*name) and tags (!!str, !name).
-  const mark = /^[&*!][^\s,[\]{}]*/.exec(rest);
-  if (mark) return end(mark[0].length, 'meta');
+  const mark = matchAt(MARK, text, pos);
+  if (mark !== null) return end(mark.length, 'meta');
   // A | or > block: its lines, from the next, are text.
-  const block = /^[|>][-+0-9]*(?=\s*(?:#.*)?$)/.exec(rest);
-  if (block && state.flow === 0) {
-    state.opensBlockPast = state.nodeColumn;
-    return end(block[0].length, 'punctuation');
+  if (state.flow === 0) {
+    const opener = matchAt(BLOCK_OPENER, text, pos);
+    if (opener !== null) {
+      state.opensBlockPast = state.nodeColumn;
+      return end(opener.length, 'punctuation');
+    }
   }
-  if (rest.startsWith('{') || rest.startsWith('[')) {
+  if (char === '{' || char === '[') {
     state.flow += 1;
-    return end(1, rest.startsWith('{') ? 'brace' : 'squareBracket');
+    return end(1, char === '{' ? 'brace' : 'squareBracket');
   }
-  if (rest.startsWith('}') || rest.startsWith(']')) {
+  if (char === '}' || char === ']') {
     state.flow = Math.max(0, state.flow - 1);
-    return end(1, rest.startsWith('}') ? 'brace' : 'squareBracket');
+    return end(1, char === '}' ? 'brace' : 'squareBracket');
   }
-  if (rest.startsWith(',') && state.flow > 0) return end(1, 'punctuation');
+  if (char === ',' && state.flow > 0) return end(1, 'punctuation');
   // A quoted string, to its closing quote or the end of the line.
-  const quoted = /^(?:"(?:[^"\\]|\\.)*(?:"|$)|'(?:[^']|'')*(?:'|$))/.exec(rest);
-  if (quoted) return end(quoted[0].length, 'string');
+  const quoted = matchAt(QUOTED, text, pos);
+  if (quoted !== null) return end(quoted.length, 'string');
   // A plain value, whole: to a comment, the line's end, or inside braces a , ] or }.
-  const plain = (state.flow > 0 ? /^[^,[\]{}]*?(?=\s+#|\s*[,\]}]|\s*$)/ : /^.*?(?=\s+#|\s*$)/).exec(rest);
-  const length = plain && plain[0].length > 0 ? plain[0].length : 1;
-  return end(length, plainStyle(rest.slice(0, length)));
+  const plain = matchAt(state.flow > 0 ? FLOW_VALUE : BLOCK_VALUE, text, pos);
+  const length = plain !== null && plain.length > 0 ? plain.length : 1;
+  return end(length, plainStyle(text.slice(pos, pos + length)));
 }
 
 /** The slice of CodeMirror's StringStream the tokenizer reads and moves. */

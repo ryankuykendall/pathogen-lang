@@ -154,6 +154,89 @@ describe('YAML’s colours', () => {
   });
 });
 
+describe('YAML’s colours: the code review’s cases (note 140)', () => {
+  it('a key inside braces stops at , [ ] { and }: nesting closes, and the lines after are block style again', () => {
+    expect(colours('x: {a: [1, 2], b: 3}\n- item\nnote: |\n  text')).toEqual([
+      [
+        'x:propertyName',
+        '::punctuation',
+        '{:brace',
+        'a:propertyName',
+        '::punctuation',
+        '[:squareBracket',
+        '1:number',
+        ',:punctuation',
+        '2:number',
+        ']:squareBracket',
+        ',:punctuation',
+        'b:propertyName',
+        '::punctuation',
+        '3:number',
+        '}:brace',
+      ],
+      ['-:punctuation', 'item:string'],
+      ['note:propertyName', '::punctuation', '|:punctuation'],
+      ['  text:string'],
+    ]);
+    expect(colours('[x, {k: v}, y: z]')[0]).toEqual([
+      '[:squareBracket',
+      'x:string',
+      ',:punctuation',
+      '{:brace',
+      'k:propertyName',
+      '::punctuation',
+      'v:string',
+      '}:brace',
+      ',:punctuation',
+      'y:propertyName',
+      '::punctuation',
+      'z:string',
+      ']:squareBracket',
+    ]);
+  });
+
+  it('a # with no space before it belongs to the key; a key keeps its spaces', () => {
+    expect(colours('a#b: 1')[0]).toEqual(['a#b:propertyName', '::punctuation', '1:number']);
+    expect(colours('part a: 1 # note')[0]).toEqual([
+      'part a:propertyName',
+      '::punctuation',
+      '1:number',
+      '# note:comment',
+    ]);
+  });
+
+  it('--- closes braces left open, so one unclosed { doesn’t colour the next document', () => {
+    expect(colours('a: {b: 1\n---\n- c')).toEqual([
+      ['a:propertyName', '::punctuation', '{:brace', 'b:propertyName', '::punctuation', '1:number'],
+      ['---:meta'],
+      ['-:punctuation', 'c:string'],
+    ]);
+  });
+
+  it('reads a line once: a flow list near 20,000 characters costs about what a short one does, per character', () => {
+    const tokensOf = (line: string): number => {
+      const state = startYamlState();
+      let count = 0;
+      for (let pos = 0; pos < line.length; count++) pos = nextYamlToken(line, pos, state).end;
+      return count;
+    };
+    const list = (n: number): string => `v: [${Array.from({ length: n }, (_, i) => `a${i}`).join(', ')}]`;
+    const time = (line: string): number => {
+      const start = performance.now();
+      for (let i = 0; i < 5; i++) tokensOf(line);
+      return (performance.now() - start) / 5;
+    };
+    const short = list(200);
+    const long = list(3_000);
+    // Just under the longest line that's highlighted at all (LONG_DATA_LINE, 20,000).
+    expect(long.length).toBeGreaterThan(19_000);
+    expect(long.length).toBeLessThanOrEqual(20_000);
+    time(short);
+    // Linear: 15× the text in well under 15² the time. (Each token read back over the line before: 836 ms.)
+    expect(time(long)).toBeLessThan(Math.max(time(short), 0.5) * 15 * 8);
+  });
+});
+
 describe('Enter in a YAML file', () => {
   it('keeps the last line’s indentation, and indents two more after a key with no value', () => {
     expect(yamlIndent(stateAfter('gears:'))).toBe(2);

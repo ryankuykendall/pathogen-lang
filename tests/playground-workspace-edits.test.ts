@@ -709,7 +709,7 @@ describe('New data file… (phase 3a step 7b; docs/workspace-files.md "Data file
     const state = withData();
     expect(refusal(planNewDataFile(state, 'data', 'gears', '.json'))).toBe('data/ already has gears.json.');
     expect(refusal(planNewDataFile(state, 'data', 'trips.txt', '.json'))).toBe(
-      'A data file ends in .json, .geojson, .topojson, .fold, .csv or .tsv, not .txt. To keep .txt in its name, add one: trips.txt.json.',
+      'A data file ends in .json, .geojson, .topojson, .fold, .yaml, .yml, .csv or .tsv, not .txt. To keep .txt in its name, add one: trips.txt.json.',
     );
     // A dotted name kept as the message says; a folder whose name has a dot; a dot at the end.
     const kept = made(state, planNewDataFile(state, 'data', 'report.final.json', '.json')).after;

@@ -64,13 +64,15 @@ export type ImportFormat = DataFormat | 'svg';
 
 /**
  * The largest YAML file the playground's page reads for hover and completion
- * (docs/data-import.md "In the editor": "past about 250 KB"; note 135,
+ * (docs/data-import.md "In the editor": "past about 200 KB"; note 135,
  * decision 7). Past it, reading would hold up typing: the page's graph keeps
  * the file unread (ResolveModulesOptions.readYamlUpTo), and the compile in the
- * worker reads it at any size. Measured in the real page at step 5, which sets
- * it and the docs' figure together.
+ * worker reads it at any size. Measured in the real page at step 5 (note 140;
+ * project-docs/modules/verify/yaml-import/step5-page-gates.md): the first read
+ * of a 200 KB file takes 91 ms for a list and 99 ms in flow style, 250 KB 106
+ * and 115 ms. Later reads of the same text are kept, 1 to 2 ms.
  */
-export const PAGE_YAML_READ_LIMIT = 250_000;
+export const PAGE_YAML_READ_LIMIT = 200_000;
 
 /** The extension of an SVG file. */
 export const SVG_EXTENSION = '.svg';

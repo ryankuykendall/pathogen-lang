@@ -1,0 +1,256 @@
+{
+  "date": "2026-12-11T04:51:32.206Z",
+  "limitKb": 200,
+  "runs": [
+    {
+      "bytes": 198022,
+      "buildsOpening": [
+        {
+          "ms": 30,
+          "read": []
+        },
+        {
+          "ms": 0,
+          "read": []
+        },
+        {
+          "ms": 89,
+          "read": [
+            "read"
+          ]
+        }
+      ],
+      "buildsEditing": [
+        {
+          "ms": 1,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 1,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 1,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 2,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 0,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 2,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 1,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 1,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 2,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 2,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 2,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 1,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 1,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 2,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 2,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 1,
+          "read": [
+            "read"
+          ]
+        }
+      ],
+      "longTasksOpening": [
+        105,
+        89
+      ],
+      "longTasksEditing": []
+    },
+    {
+      "bytes": 210027,
+      "buildsOpening": [
+        {
+          "ms": 29,
+          "read": []
+        },
+        {
+          "ms": 0,
+          "read": []
+        },
+        {
+          "ms": 90,
+          "read": [
+            "read"
+          ]
+        }
+      ],
+      "buildsEditing": [
+        {
+          "ms": 1,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 1,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 1,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 1,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 1,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 2,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 2,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 1,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 2,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 1,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 1,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 2,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 1,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 2,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 1,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 1,
+          "read": [
+            "read"
+          ]
+        },
+        {
+          "ms": 1,
+          "read": [
+            "read"
+          ]
+        }
+      ],
+      "longTasksOpening": [
+        101,
+        90
+      ],
+      "longTasksEditing": []
+    }
+  ]
+}

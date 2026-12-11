@@ -1,0 +1,298 @@
+{
+  "date": "2026-12-11T04:48:44.301Z",
+  "readTimes": [
+    {
+      "shape": "list",
+      "kb": 25,
+      "cold": 22.700000762939453,
+      "warm": 10.899999618530273
+    },
+    {
+      "shape": "list",
+      "kb": 50,
+      "cold": 33.20000076293945,
+      "warm": 18.80000114440918
+    },
+    {
+      "shape": "list",
+      "kb": 100,
+      "cold": 54.80000114440918,
+      "warm": 34.60000038146973
+    },
+    {
+      "shape": "list",
+      "kb": 150,
+      "cold": 73.69999885559082,
+      "warm": 50.900001525878906
+    },
+    {
+      "shape": "list",
+      "kb": 175,
+      "cold": 83,
+      "warm": 62.39999961853027
+    },
+    {
+      "shape": "list",
+      "kb": 200,
+      "cold": 90.70000076293945,
+      "warm": 69.39999961853027
+    },
+    {
+      "shape": "list",
+      "kb": 250,
+      "cold": 106.4000015258789,
+      "warm": 79.10000038146973
+    },
+    {
+      "shape": "list",
+      "kb": 300,
+      "cold": 121.4000015258789,
+      "warm": 92.20000076293945
+    },
+    {
+      "shape": "list",
+      "kb": 400,
+      "cold": 154.10000038146973,
+      "warm": 127.5
+    },
+    {
+      "shape": "list",
+      "kb": 500,
+      "cold": 185.19999885559082,
+      "warm": 162.39999961853027
+    },
+    {
+      "shape": "settings",
+      "kb": 25,
+      "cold": 13.30000114440918,
+      "warm": 3.8000011444091797
+    },
+    {
+      "shape": "settings",
+      "kb": 50,
+      "cold": 18.200000762939453,
+      "warm": 7.099998474121094
+    },
+    {
+      "shape": "settings",
+      "kb": 100,
+      "cold": 24.200000762939453,
+      "warm": 11.600000381469727
+    },
+    {
+      "shape": "settings",
+      "kb": 150,
+      "cold": 30.5,
+      "warm": 17.600000381469727
+    },
+    {
+      "shape": "settings",
+      "kb": 175,
+      "cold": 33.89999961853027,
+      "warm": 19.799999237060547
+    },
+    {
+      "shape": "settings",
+      "kb": 200,
+      "cold": 37.60000038146973,
+      "warm": 22
+    },
+    {
+      "shape": "settings",
+      "kb": 250,
+      "cold": 42.89999961853027,
+      "warm": 27.899999618530273
+    },
+    {
+      "shape": "settings",
+      "kb": 300,
+      "cold": 50.5,
+      "warm": 35.80000114440918
+    },
+    {
+      "shape": "settings",
+      "kb": 400,
+      "cold": 62.5,
+      "warm": 42.5
+    },
+    {
+      "shape": "settings",
+      "kb": 500,
+      "cold": 73.70000076293945,
+      "warm": 54.29999923706055
+    },
+    {
+      "shape": "flow",
+      "kb": 25,
+      "cold": 24.69999885559082,
+      "warm": 11.5
+    },
+    {
+      "shape": "flow",
+      "kb": 50,
+      "cold": 37.5,
+      "warm": 20.399999618530273
+    },
+    {
+      "shape": "flow",
+      "kb": 100,
+      "cold": 60.5,
+      "warm": 38.79999923706055
+    },
+    {
+      "shape": "flow",
+      "kb": 150,
+      "cold": 78.89999961853027,
+      "warm": 58
+    },
+    {
+      "shape": "flow",
+      "kb": 175,
+      "cold": 88.30000114440918,
+      "warm": 66.19999885559082
+    },
+    {
+      "shape": "flow",
+      "kb": 200,
+      "cold": 99.10000038146973,
+      "warm": 72.20000076293945
+    },
+    {
+      "shape": "flow",
+      "kb": 250,
+      "cold": 115,
+      "warm": 89.79999923706055
+    },
+    {
+      "shape": "flow",
+      "kb": 300,
+      "cold": 136,
+      "warm": 108.39999961853027
+    },
+    {
+      "shape": "flow",
+      "kb": 400,
+      "cold": 172.5,
+      "warm": 145.30000114440918
+    },
+    {
+      "shape": "flow",
+      "kb": 500,
+      "cold": 208.19999885559082,
+      "warm": 178
+    }
+  ],
+  "workerRuns": [
+    {
+      "what": "5 MB of short lines (a list)",
+      "bytes": 5242735,
+      "ms": 2054,
+      "heapBeforeMb": 1.88653564453125,
+      "heapPeakMb": 421.90299224853516,
+      "heapAfterMb": 410.87155532836914,
+      "heapKeptMb": 1.4467964172363281,
+      "samples": 316,
+      "samplesWhileReading": 316,
+      "answer": "{\"id\":1,\"type\":\"checkData\",\"success\":true,\"result\":{\"mistakes\":[],\"readMs\":1912.2000007629395}}"
+    },
+    {
+      "what": "5 MB of settings (one mapping per section)",
+      "bytes": 5242682,
+      "ms": 701,
+      "heapBeforeMb": 1.8862075805664062,
+      "heapPeakMb": 129.8237762451172,
+      "heapAfterMb": 106.46290969848633,
+      "heapKeptMb": 1.4264068603515625,
+      "samples": 108,
+      "samplesWhileReading": 108,
+      "answer": "{\"id\":1,\"type\":\"checkData\",\"success\":true,\"result\":{\"mistakes\":[],\"readMs\":548.2999992370605}}"
+    },
+    {
+      "what": "5 MB of short lines (a list)",
+      "bytes": 5242735,
+      "ms": 2009,
+      "heapBeforeMb": 1.8862075805664062,
+      "heapPeakMb": 419.484920501709,
+      "heapAfterMb": 411.10248947143555,
+      "heapKeptMb": 1.4468460083007812,
+      "samples": 314,
+      "samplesWhileReading": 314,
+      "answer": "{\"id\":1,\"type\":\"checkData\",\"success\":true,\"result\":{\"mistakes\":[],\"readMs\":1875.599998474121}}"
+    },
+    {
+      "what": "5 MB of settings (one mapping per section)",
+      "bytes": 5242682,
+      "ms": 726,
+      "heapBeforeMb": 1.8862075805664062,
+      "heapPeakMb": 127.50634765625,
+      "heapAfterMb": 101.20758438110352,
+      "heapKeptMb": 1.4256744384765625,
+      "samples": 114,
+      "samplesWhileReading": 114,
+      "answer": "{\"id\":1,\"type\":\"checkData\",\"success\":true,\"result\":{\"mistakes\":[],\"readMs\":598}}"
+    },
+    {
+      "what": "5 MB of short lines (a list)",
+      "bytes": 5242735,
+      "ms": 1949,
+      "heapBeforeMb": 1.8862075805664062,
+      "heapPeakMb": 407.4563903808594,
+      "heapAfterMb": 407.45687103271484,
+      "heapKeptMb": 1.4458351135253906,
+      "samples": 306,
+      "samplesWhileReading": 306,
+      "answer": "{\"id\":1,\"type\":\"checkData\",\"success\":true,\"result\":{\"mistakes\":[],\"readMs\":1818.1000003814697}}"
+    },
+    {
+      "what": "5 MB of settings (one mapping per section)",
+      "bytes": 5242682,
+      "ms": 717,
+      "heapBeforeMb": 1.8862075805664062,
+      "heapPeakMb": 127.54626083374023,
+      "heapAfterMb": 101.24383926391602,
+      "heapKeptMb": 1.4256744384765625,
+      "samples": 114,
+      "samplesWhileReading": 114,
+      "answer": "{\"id\":1,\"type\":\"checkData\",\"success\":true,\"result\":{\"mistakes\":[],\"readMs\":596.1000003814697}}"
+    },
+    {
+      "what": "nested 101 deep (block)",
+      "bytes": 10405,
+      "ms": 26,
+      "heapBeforeMb": 1.8862075805664062,
+      "heapPeakMb": 2.278564453125,
+      "heapAfterMb": 2.278564453125,
+      "heapKeptMb": 1.3483428955078125,
+      "samples": 5,
+      "samplesWhileReading": 5,
+      "answer": "{\"id\":1,\"type\":\"checkData\",\"success\":true,\"result\":{\"mistakes\":[{\"line\":101,\"column\":201,\"message\":\"this is nested more than 100 deep. Flatten the data, or split it into files.\",\"imports\":[]}],\"readMs\":7.799999237060547}}"
+    },
+    {
+      "what": "nested 100,000 deep (flow)",
+      "bytes": 200001,
+      "ms": 171,
+      "heapBeforeMb": 1.8862075805664062,
+      "heapPeakMb": 70.1818733215332,
+      "heapAfterMb": 60.09575653076172,
+      "heapKeptMb": 1.4992523193359375,
+      "samples": 26,
+      "samplesWhileReading": 26,
+      "answer": "{\"id\":1,\"type\":\"checkData\",\"success\":true,\"result\":{\"mistakes\":[{\"line\":1,\"column\":366,\"message\":\"this is nested more than 100 deep. Flatten the data, or split it into files.\",\"imports\":[]}],\"readMs\":160.10000038146973}}"
+    }
+  ],
+  "typing": {
+    "openingLongTasks": [
+      140
+    ],
+    "typingLongTasks": [],
+    "longestWhileTypingMs": 0,
+    "pathsDrawn": 3,
+    "nearLimitBytes": 198022,
+    "nearOpeningLongTasks": [
+      108,
+      90
+    ],
+    "nearEditingLongTasks": [],
+    "nearLongestWhileEditingMs": 0
+  }
+}
