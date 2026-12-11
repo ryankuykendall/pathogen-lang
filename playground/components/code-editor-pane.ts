@@ -27,6 +27,7 @@ import {
   tableHighlighting,
 } from '../utils/cm-csv-language.js';
 import { jsonLanguage, LONG_DATA_LINE, longestLine } from '../utils/cm-json-language.js';
+import { isYamlPath, yamlLanguage } from '../utils/cm-yaml-language.js';
 import { FILE_ICONS } from '../utils/file-icons.js';
 import { styleRefRecolorExtension } from '../utils/cm-style-ref-recolor.js';
 import { textLayerEditorExtension } from '../utils/cm-textlayer-editor.js';
@@ -705,7 +706,9 @@ export class CodeEditorPane extends HTMLElement {
    * out a line whole, so each keystroke would go through all of it.
    *
    * A CSV or TSV file is highlighted as a table (phase 3b step 7): split with
-   * its extension's defaults until the check says how its import reads it.
+   * its extension's defaults until the check says how its import reads it. A
+   * YAML file as YAML (cm-yaml-language.ts), whose Enter keeps a line's
+   * indentation and whose Tab indents with spaces, as YAML must.
    */
   private _dataExtensions(text: string, path: string): unknown[] {
     const { view, commands, language, autocomplete } = this._cmModules!;
@@ -715,7 +718,9 @@ export class CodeEditorPane extends HTMLElement {
       ? []
       : table
         ? [this._csvCompartment!.of(csvLanguage(language as never, table.defaults, table.kindOf))]
-        : [jsonLanguage(language)];
+        : isYamlPath(path)
+          ? [yamlLanguage(language as never)]
+          : [jsonLanguage(language)];
     return [
       view.lineNumbers(),
       view.highlightActiveLineGutter(),

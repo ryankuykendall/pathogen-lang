@@ -24,15 +24,20 @@ export function longestLine(text: string): number {
 }
 
 /**
- * How the read-only viewer (<source-files>) shows a file: JSON for a data file
- * and pathogen.json, a table for a CSV or TSV file (`table`, phase 3b step 7),
- * Pathogen for the rest, and a data file with a line too long to lay out whole
- * plain (no highlighting, no wrapping), as the editor.
+ * How the read-only viewer (<source-files>) shows a file: a data file in its
+ * own language (`dataAs`: JSON, a table for a CSV or TSV file, phase 3b step
+ * 7, or YAML), pathogen.json as JSON, Pathogen for the rest, and a data file
+ * with a line too long to lay out whole plain (no highlighting, no wrapping),
+ * as the editor.
  */
-export function viewerLanguage(kind: string, text: string, table = false): 'json' | 'csv' | 'plain' | 'pathogen' {
+export function viewerLanguage(
+  kind: string,
+  text: string,
+  dataAs: 'json' | 'csv' | 'yaml' = 'json',
+): 'json' | 'csv' | 'yaml' | 'plain' | 'pathogen' {
   if (kind === 'data') {
     if (longestLine(text) > LONG_DATA_LINE) return 'plain';
-    return table ? 'csv' : 'json';
+    return dataAs;
   }
   // An SVG file: its text as it is. Never Pathogen's highlighting, which would read 5 MB of markup as a program.
   if (kind === 'svg') return 'plain';

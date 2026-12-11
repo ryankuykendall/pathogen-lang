@@ -32,6 +32,7 @@ import {
 import { csvLanguage, tableHighlighting } from '../../utils/cm-csv-language.js';
 import type { CsvEngine } from '../../utils/cm-csv-language.js';
 import { jsonLanguage, viewerLanguage } from '../../utils/cm-json-language.js';
+import { isYamlPath, yamlLanguage } from '../../utils/cm-yaml-language.js';
 import { FILE_ICONS, fileIcon, MAIN_BADGE_TITLE } from '../../utils/file-icons.js';
 import { treeRows } from '../../utils/file-tree-rows.js';
 import { formatBytes } from '../../utils/format-bytes.js';
@@ -1003,7 +1004,7 @@ export class SourceFiles extends HTMLElement {
 
   /**
    * A read-only state for a file's text. JSON (a data file, pathogen.json) is
-   * highlighted as JSON, never as Pathogen; a data file with a line too long to
+   * highlighted as JSON, and a YAML file as YAML, never as Pathogen; a data file with a line too long to
    * lay out whole is shown plain and unwrapped, as the editor shows it. A CSV
    * or TSV file is highlighted as a table, split with its extension's defaults:
    * the viewer doesn't work out how imports read it (phase 3b step 7).
@@ -1011,7 +1012,8 @@ export class SourceFiles extends HTMLElement {
   private _stateFor(text: string, kind: SourceFile['kind'], path: string): unknown {
     const { state, view, language, lang, json, engine } = this._cm!;
     const table = kind === 'data' ? tableHighlighting(path, engine) : null;
-    const shown = viewerLanguage(kind, text, table !== null);
+    const yaml = kind === 'data' && isYamlPath(path, engine);
+    const shown = viewerLanguage(kind, text, table !== null ? 'csv' : yaml ? 'yaml' : 'json');
     const highlighting =
       shown === 'csv' && table
         ? csvLanguage(language as never, table.defaults, table.kindOf)
@@ -1019,7 +1021,9 @@ export class SourceFiles extends HTMLElement {
           ? []
           : shown === 'json'
             ? json
-            : lang;
+            : shown === 'yaml'
+              ? yamlLanguage(language as never)
+              : lang;
     return state.EditorState.create({
       doc: text,
       extensions: [

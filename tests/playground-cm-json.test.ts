@@ -26,10 +26,13 @@ describe('the read-only viewer’s language (phase 3a)', () => {
   });
 
   it('a CSV or TSV file is a table; one on lines too long, plain (phase 3b step 7)', () => {
-    expect(viewerLanguage('data', 'name,x\nOslo,60\n', true)).toBe('csv');
-    expect(viewerLanguage('data', `name\n${'1'.repeat(20_001)}\n`, true)).toBe('plain');
+    expect(viewerLanguage('data', 'name,x\nOslo,60\n', 'csv')).toBe('csv');
+    expect(viewerLanguage('data', `name\n${'1'.repeat(20_001)}\n`, 'csv')).toBe('plain');
     // Only a data file is ever a table.
-    expect(viewerLanguage('program', 'M 0 0', true)).toBe('pathogen');
+    expect(viewerLanguage('program', 'M 0 0', 'csv')).toBe('pathogen');
+    // A YAML file (YAML import, step 5), plain past the same line length.
+    expect(viewerLanguage('data', 'size: 4\n', 'yaml')).toBe('yaml');
+    expect(viewerLanguage('data', `note: ${'x'.repeat(20_001)}\n`, 'yaml')).toBe('plain');
   });
 });
 
