@@ -85,3 +85,20 @@ The code-reviewer agent found nothing that blocks.
 
 - Your approval of the docs text, then its commit.
 - Step 8: the CHANGELOG for your approval, then the two pushes, API first, on your go-ahead.
+
+## Pushed, 2026-12-11
+
+Your answers: "Approved docs text" (b88db351), "Changelog approved. Let's proceed with the push." (4370ad0c).
+
+1. `git push origin 90709f3a:main` (aadf7c71..90709f3a): the notes 132 to 136, the docs, and steps 1 to 4. "Deploy pathogen-api" (run 48891886809) succeeded in 37 s.
+2. `git push origin main` (90709f3a..4370ad0c): steps 5 to 7, the docs line, notes 137 to 142, and the CHANGELOG. Step 5 changed `src/data/data-extensions.ts` (the page's 200 KB constant, which the API doesn't use), so a second API deploy ran (run 48894135839) and succeeded. The API accepted YAML files from the first push, so the order held.
+
+**Read-only checks of production** (`tmp/yaml/prod-yaml-probe.ts`, GET requests only, naming no one), all passing:
+- the playground's YAML language (`utils/cm-yaml-language.js`) and New data file… with the YAML row are served, and the interim rule is gone from `services/workspace-files.js`;
+- the library and the worker read YAML: the tab and second-document messages are in both, and the can't-import list names YAML;
+- the docs page has the YAML section, the playground's 200 KB rule and the VS Code line;
+- the homepage and Explore answer 200, and the API answers `/me` for a visitor.
+
+Three of the probe's first checks failed on the probe itself and were corrected: the dialog lives at `components/shared/`; the can't-import list is built from the extension table, so its words aren't one string in the bundle; and the docs' merge example sits in a highlighted code block.
+
+**Still to do, with the release:** the npm package and the `.vsix` (the hand check of an installed `.vsix` in VS Code with it).
