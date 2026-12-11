@@ -5,6 +5,86 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-12-11 (YAML import)
+
+A program or a module imports a YAML file by a name, as it imports a JSON file: `import shop from "./data/shop.yaml";`. YAML is read by YAML 1.2's rules, and the value is the one the same data in JSON gives, with the same hover, completion and underlines. It works in the CLI, VS Code and the playground, and a workspace holds `.yaml` and `.yml` files. No new built-in names.
+
+### Added
+
+#### Core
+
+- **A YAML file is imported by a name** (docs/data-import.md "YAML"), `.yaml` or `.yml`, without braces and without hints. Its value is what the same data in JSON gives: a mapping is an object with its keys in the file's order, a list is an array, and numbers, strings, `true`, `false` and `null` are read as YAML 1.2 reads them.
+  - **YAML 1.2's rules:** `NO` and `yes` are strings, `02134` is the number 2134, `0x0A` and `0o12` are 10, `.inf` is infinity, and a date is a string. A file that asks for 1.1 (`%YAML 1.1`) is a mistake that says what 1.1 reads differently.
+  - **What a hand-written file uses:** comments, `|` and `>` blocks, flow lists and mappings, and quoted keys.
+  - **Anchors, aliases and merge keys:** `&name`, `*name`, `<<: *defaults` and `<<: [*small, *steel]`. A key beside `<<` wins; of several merges, the first listed wins. Aliases can repeat up to 1,000,000 values in all.
+  - **Tags:** `!!str`, `!!int`, `!!float`, `!!bool`, `!!null`, `!!seq` and `!!map`. Any other tag is a mistake that names it.
+  - **One value a file:** a second document is a mistake. An empty file, or one with only comments, is `null`. Nesting goes 100 deep.
+- **A mistake in a YAML file is named at its line and column, with what to write instead,** then the import that reads it, in the same words on every surface:
+
+  ```text
+  data/gears.yaml line 3, col 1: a tab indents this line. YAML indents with spaces.
+    imported from main.pathogen line 2
+  ```
+
+  docs/data-import.md "Errors" gives the ones met most: a tab, a key out of line, a quote or a bracket never closed, a key written twice, a tag Pathogen doesn't read, an alias with no anchor before it, aliases that add too much, too deep. `with { }` on a YAML file says that a YAML file takes no hints.
+- **The message for a file Pathogen can't import names YAML files:** `Imports read .pathogen modules, JSON files (.json, .geojson, .topojson, .fold), YAML files (.yaml, .yml), CSV files (.csv, .tsv) and SVG files (.svg).`
+
+#### CLI
+
+- **YAML imports are read from disk** as JSON imports are, up to `--max-data-size` (50 MB unless raised).
+
+#### Language services (VS Code and the playground)
+
+- **Hover** on a YAML import says what it holds, in the words the same data in JSON gets: `data/gears.yaml · an array of 2 objects: name, x, y, radius, teeth`.
+- **Completion** offers a YAML file's keys after a dot, the keys a merge copies included. Import-path completion offers `.yaml` and `.yml` files.
+- **A key no item has is underlined** with the nearest one: `data/gears.yaml has no key radus. Did you mean radius?`
+
+#### VS Code
+
+- **`.yaml` and `.yml` files are files an import reads.** Editing one (its unsaved text counts) or saving it redraws the preview when its program is shown, and rechecks the open files that import it. A CI workflow that no program reads changes nothing. The `.vsix` carries the `yaml` library.
+
+#### Playground
+
+- **A workspace holds YAML files.** Upload one, bring one in with a project, pick one, or make one with New data file…. Its list is now `.json, .csv, .tsv, .yaml, .geojson, .topojson, .fold`, with "YAML: settings and lists, written for people". A new YAML file starts empty, and `.yml` typed is kept.
+- **YAML's colours** in the editor, the read-only viewer (a snapshot's page) and a published page's View source: keys, values by what YAML 1.2 reads them as, comments, anchors, aliases, tags and `<<`, and `|` and `>` blocks. Enter keeps the line's indentation, two more after a key with no value; Tab indents with spaces, as YAML requires; the comment shortcut writes `#`.
+- **A YAML file past about 200 KB isn't read on the page** for hover and completion, so typing isn't held up. Hover gives its size, and the program reads it as usual, in the compile worker.
+- **A mistake in a YAML file** is marked at its line in the file, and shown in the error panel under the file's name.
+
+#### API
+
+- **A workspace stores `.yaml` and `.yml` files** as data files: saved, loaded, copied and stored by itself as sent, up to 5 MB. The messages that say what a workspace holds list them. The API's bundle carries no YAML library and no reader, which a test checks.
+
+#### Documentation
+
+- **docs/data-import.md:** a "YAML" section (what reads as what, the traps of text without quotes, keys, sharing values, one document and the rest), YAML's rows in "Errors", the playground's rule for a large YAML file, and, in "In each tool", that a large YAML file is slow to read in VS Code and what to do about it.
+- **docs/workspace-files.md, docs/modules.md and docs/cli.md** name YAML files in their lists.
+
+#### Development
+
+- **`yaml` 2.9.1 is a dependency.** `src/data/yaml-reader.ts` builds Pathogen values itself, with its own alias count, depth count and messages. `src/data/text-position.ts` counts lines and columns for JSON and YAML alike. The browser bundles take the library's browser build (`scripts/lib/yaml-browser-build.ts`), and `tests/yaml-reader-bundle.test.ts` checks the built bundles.
+- **Gates and measurements** in `project-docs/modules/verify/yaml-import/`:
+  - YAML's test suite: every file that must be refused is refused, and the valid ones read with the suite's value or are refused on purpose;
+  - hostile files, memory, and the page's timings that set its 200 KB rule;
+  - the built VS Code extension (`verify-step6-vscode.ts`, 18 checks), including a project full of CI files;
+  - one project through all three surfaces and Download workspace (`verify-step7-surfaces.ts`, 40 checks).
+- **The tests' stand-in for VS Code** (`tests/fakes/vscode.ts`) keeps each watcher's glob, so a test fires only to the watchers that would see the file.
+
+### Changed
+
+#### Language services (VS Code and the playground)
+
+- **Hover on `import`** says it reads "a data file (JSON, YAML or CSV) or an SVG file by a name" (it said "a data file (JSON)").
+
+### Fixed
+
+#### Language services (VS Code and the playground)
+
+- **Completion after `with {`** on a JSON or SVG file or a module offered the six CSV hints, though none applies. It offers nothing there now.
+
+### Known limits
+
+- **A large YAML file is slow to read in VS Code:** about half a second a MB, 20 to 40 times as long as JSON. While a program that imports it is open, each pause in typing in it waits for that read (docs/data-import.md "In each tool"). Moving the read off VS Code's main thread is on the backlog.
+
 ## [Unreleased] - 2026-12-05 (SVG import)
 
 A program or a module imports an SVG file made in another tool (Inkscape, Illustrator, Figma) by a name: `import plate from "./art/plate.svg";`. The name holds the file. `plate.querySelector("#outline")` finds an element with a CSS selector, its `toPathBlock()` gives its shape as a PathBlock placed where the file has it, and its `styles` give its paint as a style for a layer. Only shapes and their paint are read: text, images, gradients, filters, masks, clip paths and markers aren't, and nothing in the file is copied into the SVG as markup. It works in the CLI, in VS Code and in a saved playground workspace, which now holds SVG files, 5 MB each, and opens one in a read-only view. The playground's editor now underlines a name an imported file doesn't have, as VS Code does: an SVG file's id or class, and a data file's key or column, which the docs had promised and the playground hadn't done. One project with 15 real files from the three tools and a 2.2 MB file drew the same 615 paths in the built CLI, the built VS Code extension's preview and the playground, each shape in the same paint, and three mistakes read the same in each (step 8's check, below). The playground and the API are live on pathogen.studio. The CLI, VS Code and library parts aren't released yet: until they are, they reach only people who build from this repository, and the published docs describe SVG imports that an installed CLI or extension doesn't have. **New built-in names: none.**
