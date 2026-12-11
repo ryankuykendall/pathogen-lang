@@ -84,6 +84,8 @@ const TAGS: Record<string, { want: string; ok: (node: Node) => boolean }> = {
   [`${TAG}map`]: { want: 'as a mapping', ok: (n) => isMap(n) },
 };
 const TAGS_READ = '!!str, !!int, !!float, !!bool, !!null, !!seq or !!map';
+/** A number as YAML 1.2's core schema writes a float (its `!!float` pattern): `3`, `-7`, `4.`, `.5`, `1e3`. */
+const YAML_12_FLOAT = /^[-+]?(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)(?:[eE][-+]?[0-9]+)?$/;
 /** `.inf`, `-.inf` and `+.inf` in the case forms YAML 1.2 reads: an infinity written on purpose. */
 const WRITTEN_INFINITY = /^[-+]?\.(?:inf|Inf|INF)$/;
 
@@ -491,6 +493,12 @@ function check(text: string, root: Node, found: YamlMistake[]): Map<Alias, Node>
       // Its own place, not each level below it.
       found.push(depthMistake(node.range?.[0] ?? 0));
       continue;
+    }
+    if (node.tag === `${TAG}float` && isScalar(node) && !keys.has(node) && typeof node.value === 'string') {
+      // YAML 1.2's !!float reads `3` and `"2"` (its core schema's pattern), but the library's
+      // float tags want a `.` or an `e`, and leave a whole number as text: read it here.
+      const written = node.value;
+      if (YAML_12_FLOAT.test(written)) node.value = Number(written);
     }
     if (node.tag) {
       const rule = TAGS[node.tag];

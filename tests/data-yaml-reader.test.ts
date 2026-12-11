@@ -192,6 +192,35 @@ gears:
     });
   });
 
+  it('!!float reads any number YAML 1.2 writes as one, whole numbers too (the library alone wants a . or an e)', () => {
+    expect(
+      value(
+        'a: !!float 3\nb: !!float "2"\nc: !!float -7\nd: !!float +4.\ne: !!float .5\nf: !!float 1e3\ng: !!float .inf\n',
+      ),
+    ).toEqual({ a: 3, b: 2, c: -7, d: 4, e: 0.5, f: 1000, g: Infinity });
+    // Not numbers by YAML 1.2's rule: hex, a leading point with nothing after it, text.
+    expect(mistake('d: !!float 0x10\n')).toMatchObject({ message: "!!float can't read 0x10 as a number." });
+    expect(mistake('d: !!float .\n')).toMatchObject({ message: "!!float can't read . as a number." });
+  });
+
+  it('a !!float read as a number is the same number through an alias and a merge; on a key it is a mistake, as !!int is', () => {
+    expect(value('a: &x !!float 3\nb: *x\nc: [*x]\nm: &m {k: !!float 4}\nn: {<<: *m}\n')).toEqual({
+      a: 3,
+      b: 3,
+      c: [3],
+      m: { k: 4 },
+      n: { k: 4 },
+    });
+    expect(mistake('!!float 3: v\n').message).toBe(mistake('!!int 1: one\n').message);
+  });
+
+  it('a !!float too large to hold is the same mistake as an untagged one', () => {
+    const tooLarge = mistake('a: 1e999\n').message;
+    expect(tooLarge).toMatch(/too large/);
+    expect(mistake('a: !!float 1e999\n').message).toBe(tooLarge);
+    expect(mistake(`a: !!float 1${'0'.repeat(400)}\n`).message).toMatch(/too large/);
+  });
+
   it('!!str on an empty value is the empty string; a tag on a key is one of the seven, and the key is still a string', () => {
     expect(value('a: !!str\nb: !!null\n')).toEqual({ a: '', b: null });
     expect(value('!!str 1: one\n!!null : two\n')).toEqual({ '1': 'one', '': 'two' });
@@ -323,7 +352,7 @@ describe('the messages, word for word, at their places', () => {
       '1:7',
       "the tag !!set isn't one Pathogen reads. Remove it, or use !!str, !!int, !!float, !!bool, !!null, !!seq or !!map.",
     ],
-    ['!!float that can\u2019t read its value', 'd: !!float 3\n', '1:4', "!!float can't read 3 as a number."],
+    ['!!float that can\u2019t read its value', 'd: !!float abc\n', '1:4', "!!float can't read abc as a number."],
     ['!!int that can\u2019t read its value', 'd: !!int abc\n', '1:4', "!!int can't read abc as a whole number."],
     // Inside a list item the library reports these three with other codes (found running the docs'
     // Errors rows through the CLI, step 2): the same words as elsewhere.

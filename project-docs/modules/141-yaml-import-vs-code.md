@@ -102,3 +102,23 @@ The code-reviewer agent found no critical issues.
 - **Your decision on large YAML files in VS Code** (the options in the session).
 - Step 7: three surfaces. One project with YAML files through the CLI, VS Code and the playground; Download workspace, then the CLI; the same drawing and the same messages, with numbers compared within 1e-9.
 - Step 8: the CHANGELOG for approval, then the two pushes, API first, on your go-ahead.
+
+## Your answer, and two questions (2026-12-11)
+
+**Your answer:** keep it and document it, to return to later. docs/data-import.md "In each tool" now says so in the VS Code bullet (content review in `reviews/yaml-import-step6-docs-review.md`; it now names the size, the condition and what to do), and the backlog has "A large YAML file in VS Code holds up the extension host" under Performance, with the ways out.
+
+**Redrawing only on save.** Possible, and small. Today a data tab with unsaved edits stands for its file (`openTabText`, the one rule both the preview and the server follow): the preview reads it 150 ms after a pause, and the server after 150 ms plus 100 ms a MB (at most 2 s). If `openTabText` returned nothing for a data file, the disk would count, and the watcher's save event would redraw and recheck. That could apply always, behind a setting, or past a size. What it changes:
+- **The cost:** one read for each save instead of one for each pause. A save of a 5 MB YAML file would still freeze the host for 3 s until the read is off the main thread.
+- **The behaviour:** JSON and CSV files would wait for a save too, unless the rule is by size or format. The playground redraws as you type, so the difference would go in the docs.
+
+**WebAssembly, in short:**
+- **WebAssembly makes the read faster, not off the thread.** A WebAssembly call blocks the thread that makes it, just as JavaScript does. A worker thread stops the freeze, and a faster reader shortens it; they solve different problems and combine.
+- **Most of the time is the library's, not JavaScript's.** `yaml` builds a full document (every node, with its place and its comments) before it gives values. That is what gives our messages their lines and columns, and what makes it right where others aren't. `js-yaml`, plain JavaScript, read the same 4.9 MB ten times faster (174 ms against 1,838 ms, note 133), but misreads files that `yaml` reads right. So a faster reader doesn't need WebAssembly; it needs a different trade.
+- **Handing values back costs.** A WebAssembly reader (Rust has good ones) builds its values in its own memory, and turning them into millions of small JavaScript objects is a large share of the work. The usual trick is to have it write JSON text and let `JSON.parse` build the objects, at about 16 ms a MB here. Together that might come to a tenth of today's time. That figure is a guess, not a measurement.
+- **What it would cost us:**
+  - a Rust toolchain in a TypeScript project;
+  - a `.wasm` file loaded in every place that reads YAML: the playground's worker and page, the CLI, VS Code's host, its server and its webview (whose CSP would need `wasm-unsafe-eval`);
+  - our messages, places, and alias and depth limits rebuilt on another reader, and checked again against the YAML test suite (308 of 308 valid files read today).
+- **Recommendation:**
+  1. Move the read off the main thread first. That ends the freeze at any speed.
+  2. Look at a faster reader only if 0.6 s a MB is still too slow after that. Then measure a WebAssembly reader against a JavaScript one before choosing; that measurement is about a day.

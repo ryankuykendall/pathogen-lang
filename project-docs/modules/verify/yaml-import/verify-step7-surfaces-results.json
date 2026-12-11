@@ -1,0 +1,167 @@
+{
+  "when": "2026-12-11T22:15:02.519Z",
+  "paths": 5,
+  "largestGap": 7.105427357601002e-15,
+  "results": [
+    {
+      "check": "CLI: compiles the program with its four YAML files and the module, no warnings",
+      "ok": true
+    },
+    {
+      "check": "CLI: a layer for each gear in its palette colour and stroke (through the module), the track, and the default layer",
+      "ok": true
+    },
+    {
+      "check": "CLI: the gears read as the file says: the drive radius 44, the idler 28 (from defaults), the pinion 18 (the first of two merges)",
+      "ok": true
+    },
+    {
+      "check": "CLI: --print-logs prints the six values: the title cut at its comment, the | block, the > block, the numbers, the quoted key, the large file’s length",
+      "ok": true
+    },
+    {
+      "check": "CLI: writes the SVG and its PNG",
+      "ok": true
+    },
+    {
+      "check": "CLI: a tab for indentation: stops, and says where",
+      "ok": true
+    },
+    {
+      "check": "CLI: a key written twice: stops, and says where",
+      "ok": true
+    },
+    {
+      "check": "CLI: aliases that add too much (a message about the whole file): stops, and says where",
+      "ok": true
+    },
+    {
+      "check": "CLI: a second document: stops, and says where",
+      "ok": true
+    },
+    {
+      "check": "CLI: the four mistakes read as the docs have them, each then its import",
+      "ok": true
+    },
+    {
+      "check": "CLI: a key no item has is no warning there (the editors check it, docs \"In the editor\")",
+      "ok": true
+    },
+    {
+      "check": "VS Code host: each YAML file goes to the page as text, as read from disk; the module beside them",
+      "ok": true
+    },
+    {
+      "check": "VS Code host: a tab for indentation: the CLI's words",
+      "ok": true
+    },
+    {
+      "check": "VS Code host: a key written twice: the CLI's words",
+      "ok": true
+    },
+    {
+      "check": "VS Code host: aliases that add too much (a message about the whole file): the CLI's words",
+      "ok": true
+    },
+    {
+      "check": "VS Code host: a second document: the CLI's words",
+      "ok": true
+    },
+    {
+      "check": "VS Code problems: the program has none",
+      "ok": true
+    },
+    {
+      "check": "VS Code problems: a tab for indentation: one error at the import, in the CLI's words",
+      "ok": true
+    },
+    {
+      "check": "VS Code problems: a key written twice: one error at the import, in the CLI's words",
+      "ok": true
+    },
+    {
+      "check": "VS Code problems: aliases that add too much (a message about the whole file): one error at the import, in the CLI's words",
+      "ok": true
+    },
+    {
+      "check": "VS Code problems: a second document: one error at the import, in the CLI's words",
+      "ok": true
+    },
+    {
+      "check": "VS Code problems: a key no item has: a warning on its line, naming the nearest key",
+      "ok": true
+    },
+    {
+      "check": "VS Code page: draws what the CLI draws, path by path (within 1e-9), each layer by its name",
+      "ok": true
+    },
+    {
+      "check": "VS Code page: each layer’s paint is what the CLI writes, attribute by attribute",
+      "ok": true
+    },
+    {
+      "check": "VS Code page: the default layer (the large file’s part) is in the same paint as the CLI’s",
+      "ok": true
+    },
+    {
+      "check": "VS Code page: no CSP violations, no page errors",
+      "ok": true
+    },
+    {
+      "check": "playground: the load leaves data/parts.yaml deferred (past the 2 MB an answer carries), and carries the rest as text",
+      "ok": true
+    },
+    {
+      "check": "playground: draws what the CLI draws, path by path (within 1e-9), each layer by its name",
+      "ok": true
+    },
+    {
+      "check": "playground: each layer’s paint is what the CLI writes, attribute by attribute",
+      "ok": true
+    },
+    {
+      "check": "playground: the default layer is in the same paint as the CLI’s, its colour written #000000 for #000",
+      "ok": true
+    },
+    {
+      "check": "playground: no error panel",
+      "ok": true
+    },
+    {
+      "check": "playground: the console shows each of the CLI's log lines, at its line, in the same words",
+      "ok": true
+    },
+    {
+      "check": "Download workspace: the .zip holds every file byte for byte, the large YAML file too, and pathogen.json names the main",
+      "ok": true
+    },
+    {
+      "check": "Download workspace, then the CLI: the same drawing as the CLI on the project, paint and all",
+      "ok": true
+    },
+    {
+      "check": "playground: a tab for indentation: the error panel has the CLI's words, under the file's name",
+      "ok": true
+    },
+    {
+      "check": "playground: a key written twice: the error panel has the CLI's words, under the file's name",
+      "ok": true
+    },
+    {
+      "check": "playground: aliases that add too much (a message about the whole file): the error panel has the CLI's words, under the file's name",
+      "ok": true
+    },
+    {
+      "check": "playground: a second document: the error panel has the CLI's words, under the file's name",
+      "ok": true
+    },
+    {
+      "check": "playground: a key no item has: a warn row in the console, at line 3, in VS Code’s words",
+      "ok": true
+    },
+    {
+      "check": "playground: no page errors",
+      "ok": true
+    }
+  ]
+}

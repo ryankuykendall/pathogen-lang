@@ -326,6 +326,20 @@ Existing issues outside the modules work, found while mapping phase 2 (`38-phase
 - **Needs:** a WebAssembly vendor file (`hb-subset-wasm`, about 775 KB unpacked on npm; the download not measured), a font worker request, a size above which copies are cut, tests, and a pixel comparison of copies against the preview. About a day.
 - **From:** note 109, Q2. Your answer, 2026-12-02: "Let's just accept the thumbnails as they are currently rendered." Option (b), kept here.
 
+### A large YAML file in VS Code holds up the extension host
+- **What:** editing a large YAML file in VS Code doesn't freeze the extension host, and the language server answers while it reads one.
+- **Today (YAML import step 6, note 141):** the `yaml` library reads about 0.55–0.6 s per MB, 20 to 40 times JSON's time (`verify/yaml-import/measure-step6-large-yaml.json`: 5 MB takes 3.0 s in the host, 2.8 s in the server, 1.6 s in the preview page). An open data tab's unsaved text stands for its file (`openTabText`), so each pause in typing re-reads it:
+  - in the extension host (`previewModules`, 150 ms after a pause), when the preview shows a program that imports it. Every extension shares that thread;
+  - in the language server (150 ms plus 100 ms a MB, at most 2 s), holding hover and checks on every Pathogen file.
+  
+  Typing in the program beside it costs nothing more: the value is kept by its text. docs/data-import.md "In each tool" says so (2026-12-11).
+- **Ways out, smallest first:**
+  - **Redraw on save, not as you type.** `openTabText` is the one rule for a data tab. It could return nothing for a data file (always, by a setting, or past a size), so the disk counts and the watcher's save event redraws and rechecks. One read for each save instead of one for each pause. A save still costs one read (3 s at 5 MB) until the read is off the main thread. The playground redraws as you type, so this would be a VS Code difference, written in the docs.
+  - **The host doesn't read the file.** The preview's message carries the file's text, and the page reads it again in its own process. The host reads it only for its errors. If the page gives a YAML mistake in the CLI's words, the host can send the text unread.
+  - **Read off the main thread:** a worker thread in the host (the drawing thread is one already, `programs-thread.ts`) and in the server, and the editors keep the value.
+  - **A faster reader.** The time is the library's, not JavaScript's: `js-yaml` read the same 4.9 MB in 174 ms against `yaml`'s 1,838 ms (note 133), but misreads files `yaml` reads right. A WebAssembly reader (Rust's) is another way; see note 141's follow-up for what it would and wouldn't buy.
+- **From:** note 141, "What a large YAML file costs". Your answer, 2026-12-11: "Let's keep it and document the issue so that we can return to it at a later point", with questions on redrawing only on save, and on moving the reading off the main thread.
+
 ## Storage
 
 After the first release. Both come from note 50 and were moved here on 2026-11-21 (note 65).
