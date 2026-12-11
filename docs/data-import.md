@@ -5,8 +5,8 @@
   (which replace 3c's `columnTypes`), and formats kept in a module. Committed
   with 3b's grammar change: the `with` examples don't parse until then. The
   memory gate (note 93) kept CSV at 50 MB, about two million short rows, which
-  docs/cli.md "Data files" now says. Text files (.txt) and the string methods for reading them are
-  on hold (2026-11-24; their drafts are in project-docs/modules/held-text-imports/).
+  docs/cli.md "Data files" now says. Text files (.txt) were held on 2026-11-24 and struck
+  for good on 2026-12-11 (note 101); their drafts are in project-docs/modules/held-text-imports/.
   YAML files (.yaml, .yml; notes 132 to 134, approved 2026-12-06) are read by
   the `yaml` library (note 133), as YAML 1.2, into the values a JSON file gives.
   Committed ahead of the build: no YAML import works until it ships.

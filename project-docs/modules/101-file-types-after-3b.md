@@ -46,3 +46,19 @@ The order is now:
 2. **SVG import.**
 3. **YAML imports** (`.yaml`, `.yml`).
 4. **Text imports** (`.txt`) and the string tools for reading them.
+
+## Your answer, 2026-12-11
+
+After YAML import shipped (note 142), asked what comes next:
+
+> "I am not interested in pursuing .txt imports because I feel like users could pretty easily use another programming language in order to convert the .txt files to a more structured format we support. I would like to permanently strike it from the list."
+
+**Text imports (`.txt`) are struck from the list for good,** not held. Don't propose them again. A file Pathogen doesn't read stays an error that lists what it reads, and docs/data-import.md already tells a reader to rename a table saved as `.txt` to `.csv` or `.tsv`.
+
+The list as it ends:
+1. **Font files in a workspace:** shipped 2026-12-02 (notes 102 to 115).
+2. **SVG import:** shipped 2026-12-05 (notes 116 to 131).
+3. **YAML imports:** shipped 2026-12-11 (notes 132 to 142).
+4. ~~Text imports~~: struck 2026-12-11.
+
+The string methods drafted with text imports (`held-text-imports/syntax-string-methods-draft.md`) were held only because of them. They stay on the backlog as their own item, without a use case, until you say otherwise.

@@ -220,6 +220,7 @@ After the first release (phase 2 ships with 2e). Each entry comes from your answ
 - **From:** the step 5e decision (`23-modules-are-libraries-plan.md`). Delayed by you on 2026-11-05: "I am not sure that we need to focus on the demo block."
 
 ### Text imports and string methods
+- **Struck, 2026-12-11 (note 101):** text imports are off the list for good. Your words: "I am not interested in pursuing .txt imports because I feel like users could pretty easily use another programming language in order to convert the .txt files to a more structured format we support. I would like to permanently strike it from the list." The string methods below were held only because of text imports; they stay here as their own item, with no use case driving them, until you say otherwise.
 - **What:** `import profile from "./data/profile.txt";` giving the file's text as a string, and string methods for reading it: `lines()`, `trim()`, `split(separator)`, `replace(find, replacement)`, `startsWith()`, `endsWith()`, `toNumber()` (note 72, question 3).
 - **Today:** a `.txt` path is an extension Pathogen doesn't read; `.split()` splits into characters only.
 - **Open:** what to support. Reading text formats well takes regular expressions, which the first round leaves out.
