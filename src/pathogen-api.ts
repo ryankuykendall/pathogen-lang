@@ -1084,7 +1084,7 @@ export interface PathogenPathBlock {
   readonly endPoint: PathogenPoint;
   /** Glyph advance width */
   readonly advanceWidth: number;
-  /** Spine-space position of a variableOffset/compoundVariableOffset result (the translation removed by origin normalization) */
+  /** The shift a re-basing operation removed from its result — offset, variableOffset/compoundVariableOffset, subPath, segment, reverse, translateStartPointTo/translateCenterPointTo; drawTo(anchor.x, anchor.y) puts the result back. An error on any other PathBlock */
   readonly anchor: PathogenPoint;
   /** Per-contour PathBlocks */
   readonly contours: PathogenArray<PathogenPathBlock>;
@@ -1146,7 +1146,7 @@ export interface PathogenPathBlock {
   translateCenterPointTo(x: number, y: number): PathogenPathBlock;
 
   // Transforms
-  /** offset(distance, options?) — Parallel path; options: { join: 'miter' | 'bevel' | 'round' } */
+  /** offset(distance, options?) — Parallel path, re-based to the start of its first command; options: { join: 'miter' | 'bevel' | 'round' }. The result carries anchor */
   offset(distance: number, options?: { join?: string }): PathogenPathBlock;
   /** variableOffset() {|go, pb| ...} — Trace a smooth offset path with per-stop distance + continuity; or variableOffset() << worker @blockparams VariableOffsetBuilder, PathBlock @snippet variableOffset() {|${1:go}, ${2:pb}|\n\t$0\n} */
   variableOffset(): PathogenPathBlock;

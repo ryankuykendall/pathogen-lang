@@ -679,7 +679,7 @@ This outputs `stroke="#e63946"` and `fill` as the lightened hex value — no `.c
 
 ## Template Literals
 
-Colors display as `Color(#hex)` in template literals and `log()`:
+Colors display as `Color(#hex)` in template literals and `log()`. In a style value, a Color in `${}` writes its CSS color instead, as the bare name does ([Variables and Interpolation in Values](#layers-variables-and-interpolation-in-values)).
 
 ```
 let c = Color('#e63946');

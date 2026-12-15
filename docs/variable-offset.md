@@ -221,7 +221,7 @@ The `M` + `draw()` pair for the ribbon mirrors how the glyph itself is placed �
 
 Sampling the spine yourself (`contour.get(10%)`) is *close* but off by the first stop's offset along the normal — and it silently drifts if you later edit the first `go.stop(...)`. `anchor` always matches the built curve.
 
-`anchor` is the general rule for [re-based results](#path-blocks-anchor-putting-a-re-based-result-back) — `subPath`, `segment` and `reverse` carry it too — and it lives on the `variableOffset` / `compoundVariableOffset` result itself, on a PathBlock result and a ProjectedPath result alike. Composing or transforming it (`@{ m -10 0 } << edge`, `.reverse()`, `.offset()`) produces a new path block that does **not** carry it — read `let a = edge.anchor;` before composing.
+`anchor` is the general rule for [re-based results](#path-blocks-anchor-putting-a-re-based-result-back) — `subPath`, `segment`, `reverse` and `offset` carry it too — and it lives on the `variableOffset` / `compoundVariableOffset` result itself, on a PathBlock result and a ProjectedPath result alike. Composing it (`@{ m -10 0 } << edge`) produces a new path block that does **not** carry it. On a PathBlock ribbon, `.reverse()` and `.offset()` re-base again and answer an `anchor` of their own, measured from the ribbon and not from its spine; add it to the ribbon's. On a projected ribbon they keep page coordinates and have none. Either way, read `let a = edge.anchor;` before composing.
 
 ## Errors
 
@@ -235,7 +235,7 @@ The compiler rejects:
 - **A tangent handle on the compound form** — `startTangent`/`endTangent` apply only to the simple `variableOffset`; a compound ribbon's ends are shaped by `startCap`/`endCap`.
 - **Fewer than two stops** — a path needs at least two points, so both forms require at least two `go.stop(...)` calls.
 - **A spine with no arc length** — an empty path, or one that only moves the pen. Every stop would sample the same point, so there is no curve to trace. A `'command'` query or subscription matches the leading move too; select drawing commands with `'command[length>0]'`.
-- **`anchor` on a block that is not a `variableOffset` / `compoundVariableOffset` result** — including one produced by composing or transforming a result (`<<`, `.reverse()`, `.offset()`). Read `anchor` off the result before composing.
+- **`anchor` on a result that doesn't record one** — `outline`, `dash`, `fillet`, the boolean operations and `cut` leave the geometry where it was; `rotateAtVertexIndex` and `toPathBlock()` re-base and record nothing; on a ProjectedPath, `offset`, `reverse` and `segment` keep their page coordinates, and a result composed with `<<` no longer carries it. Read `anchor` off the result before composing.
 
 Self-intersecting output is **not** an error: if dense stops or extreme offsets make the curve cross itself, Pathogen emits the true curve as-is rather than silently reshaping your geometry.
 

@@ -165,3 +165,148 @@ layer('a').apply { M 0 0 }`;
     expect(layer.styles.filter).toBe('blur(1.5px) brightness(1.2)');
   });
 });
+
+/**
+ * A Color in `${}` is written as the bare form writes it (`stroke: ${pink};`
+ * is `stroke: pink;`), never as log() shows it: `Color(#ff3d9a)` passed the
+ * style check as CSS's own color() function, so the stroke silently didn't
+ * draw.
+ */
+describe('a Color in ${} is written as the bare form writes it', () => {
+  const OPEN = '${';
+
+  /** The `stroke` a layer gets from `stroke: <value>;` after `declarations`. */
+  function strokeOf(declarations: string, value: string): string {
+    return styleOf(
+      `${declarations}\ndefine PathLayer('a') #{ fill: none; stroke: ${value}; }\nlayer('a').apply { M 0 0 h 10 }`,
+      'a',
+    ).stroke;
+  }
+
+  // Each way to make a Color, and the CSS text the bare form writes for it.
+  const colorKinds: Array<[label: string, declaration: string, css: string]> = [
+    ['a hex literal', 'let pink = #ff3d9a;', '#ff3d9a'],
+    ['a function literal', 'let pink = oklch(0.7 0.2 350);', '#f45fb0'],
+    ['Color(literal)', 'let pink = Color(#ff3d9a);', '#ff3d9a'],
+    ['Color(string)', "let pink = Color('#ff3d9a');", '#ff3d9a'],
+    ['Color(L, C, H)', 'let pink = Color(0.7, 0.2, 350deg);', '#f45fb0'],
+    ['a method result', 'let pink = #ff3d9a.lighten(0.1);', '#ff63b9'],
+    ['a Color with alpha', 'let pink = #ff0000.alpha(0.5);', 'rgba(255, 0, 0, 0.5)'],
+    ['Color(CSSVar())', "let pink = Color(CSSVar('--x', #ff0000));", 'var(--x, #ff0000)'],
+    [
+      'a method result of Color(CSSVar())',
+      "let pink = Color(CSSVar('--x', #ff0000)).lighten(0.1);",
+      'oklch(from var(--x, #ff0000) calc(l + 0.1) c h)',
+    ],
+    [
+      'Color.mix() of two Color(CSSVar())',
+      "let pink = Color.mix(Color(CSSVar('--a', #cc6683)), Color(CSSVar('--b', #457b9d)), 0.5);",
+      'color-mix(in oklch, var(--a, #cc6683), var(--b, #457b9d) 50%)',
+    ],
+    ['Color.lightDark()', 'let pink = Color.lightDark(#ff0000, #00ff00);', 'light-dark(#ff0000, #00ff00)'],
+    [
+      'Color.lightDark() of Color(CSSVar())',
+      "let pink = Color.lightDark(Color(CSSVar('--l', #333333)), #eeeeee);",
+      'light-dark(var(--l, #333333), #eeeeee)',
+    ],
+  ];
+
+  it.each(colorKinds)('%s: the bare ${} form', (_label, declaration, css) => {
+    expect(strokeOf(declaration, 'pink')).toBe(css);
+    expect(strokeOf(declaration, `${OPEN}pink}`)).toBe(css);
+  });
+
+  it.each(colorKinds)('%s: the backtick form', (_label, declaration, css) => {
+    expect(strokeOf(declaration, `\`${OPEN}pink}\``)).toBe(css);
+  });
+
+  it('an expression in the ${} that makes a Color', () => {
+    const declaration = 'let pink = #ff3d9a; let dark = false;';
+    expect(strokeOf(declaration, `${OPEN}pink.lighten(0.1)}`)).toBe(strokeOf(declaration, 'pink.lighten(0.1)'));
+    expect(strokeOf(declaration, `${OPEN}pink.lighten(0.1)}`)).toBe('#ff63b9');
+    expect(strokeOf(declaration, `${OPEN}dark ? #000000 : pink}`)).toBe('#ff3d9a');
+  });
+
+  it('inside a longer value: a function argument', () => {
+    const filterOf = (declaration: string, value: string): string =>
+      styleOf(
+        `${declaration}\ndefine PathLayer('a') #{ fill: none; filter: ${value}; }\nlayer('a').apply { M 0 0 h 10 }`,
+        'a',
+      ).filter;
+    const plain = 'let pink = #ff3d9a;';
+    expect(filterOf(plain, 'drop-shadow(2px 2px 2px pink)')).toBe('drop-shadow(2px 2px 2px #ff3d9a)');
+    expect(filterOf(plain, `drop-shadow(2px 2px 2px ${OPEN}pink})`)).toBe('drop-shadow(2px 2px 2px #ff3d9a)');
+    expect(filterOf(plain, `drop-shadow(2px 2px 2px \`${OPEN}pink}\`)`)).toBe('drop-shadow(2px 2px 2px #ff3d9a)');
+    expect(filterOf(plain, `\`drop-shadow(2px 2px 2px ${OPEN}pink})\``)).toBe('drop-shadow(2px 2px 2px #ff3d9a)');
+
+    // The var() reference is kept, as the bare form keeps it.
+    const themed = "let pink = Color(CSSVar('--x', #ff0000));";
+    const expected = 'drop-shadow(2px 2px 2px var(--x, #ff0000))';
+    expect(filterOf(themed, 'drop-shadow(2px 2px 2px pink)')).toBe(expected);
+    expect(filterOf(themed, `drop-shadow(2px 2px 2px ${OPEN}pink})`)).toBe(expected);
+    expect(filterOf(themed, `drop-shadow(2px 2px 2px \`${OPEN}pink}\`)`)).toBe(expected);
+    expect(filterOf(themed, `\`drop-shadow(2px 2px 2px ${OPEN}pink})\``)).toBe(expected);
+
+    const lightDark = 'let pink = Color.lightDark(#ff0000, #00ff00);';
+    const expectedLightDark = 'drop-shadow(2px 2px 2px light-dark(#ff0000, #00ff00))';
+    expect(filterOf(lightDark, 'drop-shadow(2px 2px 2px pink)')).toBe(expectedLightDark);
+    expect(filterOf(lightDark, `drop-shadow(2px 2px 2px ${OPEN}pink})`)).toBe(expectedLightDark);
+  });
+
+  it('inside a longer value: a token in a list', () => {
+    const shadowOf = (declaration: string): string =>
+      styleOf(
+        `${declaration}\ndefine TextLayer('t') #{ font-size: 12; text-shadow: 1px 1px 2px ${OPEN}pink}; }\nlayer('t').apply { text(10, 10)\`hi\` }`,
+        't',
+      )['text-shadow'];
+    expect(shadowOf('let pink = #ff3d9a;')).toBe('1px 1px 2px #ff3d9a');
+    expect(shadowOf("let pink = Color(CSSVar('--x', #ff0000));")).toBe('1px 1px 2px var(--x, #ff0000)');
+    // A variable with the CSS variable's name doesn't change the reference.
+    expect(shadowOf("let x = 4; let pink = Color(CSSVar('--x', #ff0000));")).toBe('1px 1px 2px var(--x, #ff0000)');
+  });
+
+  it('a hand-typed var() beside the Color is still refused', () => {
+    expect(() =>
+      strokeOf("let pink = Color(CSSVar('--x', #ff0000));", `drop-shadow(1px 1px var(--host) ${OPEN}pink})`),
+    ).toThrow(/raw var\(\)/);
+  });
+
+  it('in a text layer, a tspan and a style block kept in a variable', () => {
+    const textLayer = styleOf(
+      `let pink = #ff3d9a;\ndefine TextLayer('t') #{ fill: ${OPEN}pink}; stroke: pink; font-size: 12; }\nlayer('t').apply { text(10, 10)\`hi\` }`,
+      't',
+    );
+    expect(textLayer.fill).toBe('#ff3d9a');
+    expect(textLayer.fill).toBe(textLayer.stroke);
+
+    const logs = compile(
+      `let pink = Color(CSSVar('--x', #ff0000));\nlet styles = #{ fill: ${OPEN}pink}; stroke: pink; };\nlog(styles.fill);\nlog(styles.stroke);`,
+    ).logs.map((entry) => String(entry.parts[0].value));
+    expect(logs).toEqual(['var(--x, #ff0000)', 'var(--x, #ff0000)']);
+
+    const tspans = compile(
+      `let pink = #ff3d9a;\ndefine TextLayer('t') #{ font-size: 12; }\nlayer('t').apply { text(10, 10) { tspan(0, 0, 0, #{ fill: ${OPEN}pink}; })\`a\` tspan(0, 0, 0, #{ fill: pink; })\`b\` } }`,
+    );
+    const fills = JSON.stringify(tspans.layers.find((l) => l.name === 't')).match(/"fill":"[^"]*"/g);
+    expect(fills).toEqual(['"fill":"#ff3d9a"', '"fill":"#ff3d9a"']);
+  });
+
+  it('other values in ${} are written as before', () => {
+    const dashOf = (declaration: string, value: string): string =>
+      styleOf(
+        `${declaration}\ndefine PathLayer('a') #{ fill: none; stroke-dasharray: ${value}; }\nlayer('a').apply { M 0 0 h 10 }`,
+        'a',
+      )['stroke-dasharray'];
+    expect(dashOf('let v = 3;', `${OPEN}v}`)).toBe('3');
+    expect(dashOf('let v = 3;', `${OPEN}v} ${OPEN}v * 2}`)).toBe('3 6');
+    expect(dashOf('let v = 45deg;', `${OPEN}v}`)).toBe('45deg');
+    expect(dashOf("let v = 'round';", `${OPEN}v}`)).toBe('round');
+    // A string that holds a color's text is the string, as written.
+    expect(strokeOf("let v = '#ff3d9a';", `${OPEN}v}`)).toBe('#ff3d9a');
+  });
+
+  it('a template outside a style value still shows a Color as log() does', () => {
+    const result = compile('let pink = #ff3d9a; log(`${pink}`);');
+    expect(result.logs[0].parts[0].value).toBe('Color(#ff3d9a)');
+  });
+});

@@ -1910,7 +1910,11 @@ function parseMapSliceOptions(val: Value, mkErr: (message: string) => Error): { 
  *   (0, 0) — every block literal, and a `segment()` result — the subtraction
  *   is a no-op, which is why `offset` and `mirror` appear to keep the frame in
  *   the probe matrix; on a receiver with a real frame (a `cut` or `dash` piece)
- *   they do re-base.
+ *   they do re-base. For `offset` the command in question is the OFFSET's
+ *   first, so it is a no-op only when the receiver begins with a move from
+ *   (0, 0); `@{ h 40 v 40 h -40 z }.offset(2)` starts at (-2, -2) and is
+ *   re-based by that. `offset` records what it subtracted as `anchor`; `mirror`
+ *   and `rotateAtVertexIndex` do not.
  *
  * The previous spelling, `buildPathBlockFromCommands(cmds, origin?)`, encoded
  * this choice as the presence of a `{ x: 0, y: 0 }` argument: read as "put it
@@ -2001,7 +2005,9 @@ function buildDerivedPathBlock(cmds: PathBlockCommand[], originX: number, origin
  * identity. `variableOffset` has always done this; `subPath`, `segment` and
  * `reverse` re-base as well and used to throw on `anchor`, leaving the caller
  * to recover the position from the receiver — which it could only do by knowing
- * which `t` it had asked for.
+ * which `t` it had asked for. `offset` joined them later: the offset of a
+ * contour after the first, or of a cut or dash piece, landed away from its
+ * receiver with nothing on it to say by how much.
  *
  * `anchor` is the result's first point in the RECEIVER's coordinate space:
  * exactly the origin `fromCommandsRebased` subtracts.
@@ -2473,7 +2479,12 @@ function evaluateStyleBlockLiteral(expr: StyleBlockLiteral, scope: Scope): Style
           angleUnitError = describeMissingAngleUnit('style.rotate', 'rotate:', parseResult.value);
         }
         if (colorText === null) {
-          const evaluated = evaluateExpression(parseResult.value, scope);
+          // A whole-value template writes a Color as the bare form does.
+          const template =
+            parseResult.value.type === 'TemplateLiteral'
+              ? evaluateStyleTemplate(parseResult.value, scope, emittedVars)
+              : null;
+          const evaluated = template ? template.text : evaluateExpression(parseResult.value, scope);
           fromSource = parseResult.value.type === 'StringLiteral';
           if (typeof evaluated === 'number') {
             resolvedValue = formatNum(evaluated);
@@ -2482,6 +2493,10 @@ function evaluateStyleBlockLiteral(expr: StyleBlockLiteral, scope: Scope): Style
             // Angles emit their radians number (rotate: 45deg → rotate="0.785…"
             // downstream converts to degrees at the transform boundary)
             resolvedValue = formatNum(evaluated.radians);
+            trusted = true;
+          } else if (template?.soleColor) {
+            // `` stroke: `${pink}`; `` is `stroke: pink;` (the Color arm below).
+            resolvedValue = template.text;
             trusted = true;
           } else if (typeof evaluated === 'string') {
             resolvedValue = evaluated;
@@ -2553,10 +2568,19 @@ function evaluateStyleBlockLiteral(expr: StyleBlockLiteral, scope: Scope): Style
     let didSplice = false;
     if (resolvedValue === prop.value && (prop.value.includes('`') || prop.value.includes('${'))) {
       try {
+        // The text of each span that is a Color and nothing else (`${pink}`).
+        const colorTexts: string[] = [];
         const spliced = spliceTemplateFragments(prop.value, (templateSource) => {
           const parsed = expressionParser.parse(templateSource);
           if (!parsed.status || !parsed.value) {
             throw new Error(`could not parse template fragment ${templateSource}`);
+          }
+          // A span is a template (a bare `${…}` is read as one): a Color in
+          // it is written as the bare form writes it.
+          if (parsed.value.type === 'TemplateLiteral') {
+            const template = evaluateStyleTemplate(parsed.value, scope, emittedVars);
+            if (template.soleColor) colorTexts.push(template.text);
+            return template.text;
           }
           const v = evaluateExpression(parsed.value, scope);
           if (typeof v === 'number') return formatNum(v);
@@ -2575,8 +2599,15 @@ function evaluateStyleBlockLiteral(expr: StyleBlockLiteral, scope: Scope): Style
         });
         if (spliced !== null) {
           resolvedValue = spliced;
-          didSplice = true;
           fromSource = false;
+          if (colorTexts.includes(spliced.trim())) {
+            // The value is one Color and nothing else: `stroke: ${pink};` is
+            // `stroke: pink;`, the compiler's own text, stored as that is.
+            resolvedValue = spliced.trim();
+            trusted = true;
+          } else {
+            didSplice = true;
+          }
         }
       } catch (e) {
         if (styleValueMustThrow(e)) throw styleValueError(prop, expr, e, scope);
@@ -2735,6 +2766,39 @@ function colorValueToCSS(color: ColorValue): string {
     return `var(${color.cssVar.varName}, ${oklchToCSS(color.oklch)})`;
   }
   return oklchToCSS(color.oklch);
+}
+
+/**
+ * The text of a template in a style value (`` `${pink}` ``, and a bare
+ * `${pink}`, which is read as one). A Color is written as the bare form
+ * writes it (`stroke: pink;`), not as log() shows it: `Color(#ff3d9a)` passed
+ * the style check as CSS's own color() function, and the stroke didn't draw.
+ * Every other value is written as any template writes it.
+ *
+ * `soleColor`: the template is one Color and nothing else. When that is the
+ * whole value, its text is the compiler's own, as the bare form's is. A Color
+ * among other text is checked with that text; a var() it wrote is noted in
+ * `emittedVars`, which lets exactly that one through the check.
+ */
+function evaluateStyleTemplate(
+  tl: TemplateLiteral,
+  scope: Scope,
+  emittedVars: string[],
+): { text: string; soleColor: boolean } {
+  const parts = tl.parts.filter((part) => part !== '');
+  let soleColor = false;
+  const text = parts
+    .map((part) => {
+      if (typeof part === 'string') return part;
+      const val = evaluateExpression(part, scope);
+      if (!isColorValue(val)) return formatValueForDisplay(val);
+      const css = colorValueToCSS(val);
+      if (parts.length === 1) soleColor = true;
+      if (css.startsWith('var(')) emittedVars.push(css);
+      return css;
+    })
+    .join('');
+  return { text, soleColor };
 }
 
 /**
@@ -4304,7 +4368,17 @@ function evaluateMethodCall(expr: MethodCallExpression, scope: Scope, workerExpr
         if (typeof dist !== 'number') throw mError('offset() argument must be a number');
         const offsetOpts = expr.args.length === 2 ? parseOffsetJoinOptions(evaluateExpression(expr.args[1], scope), mError) : {};
         const offsetResult = offsetCommands(obj.commands, dist, offsetOpts);
-        return fromCommandsRebased(offsetResult);
+        // Re-based, as it always was. What that subtracts is the start of the
+        // OFFSET's first command: (0, 0) when the receiver begins with a move
+        // from its origin, the receiver's first point stepped out by `dist` when
+        // it begins by drawing, and a frame point for a contour after the first
+        // or a cut/dash piece. `anchor` records it, so the result can be put back.
+        const offsetBlock = buildRebasedWithAnchor(offsetResult);
+        // Nothing to offset (a space glyph): nothing was subtracted, and every
+        // offset result answers `anchor`.
+        if (offsetResult.length === 0)
+          (offsetBlock as PathBlockValue & { anchor: { x: number; y: number } }).anchor = { x: 0, y: 0 };
+        return offsetBlock;
       }
 
       case 'variableOffset': {
@@ -7790,7 +7864,7 @@ function evaluateMemberExpression(expr: MemberExpression, scope: Scope): Value {
         const anchor = (obj as PathBlockValue & { anchor?: { x: number; y: number } }).anchor;
         if (anchor === undefined)
           throw new Error(
-            "'anchor' is only available on a result that was re-based to its own origin — variableOffset/compoundVariableOffset, subPath, segment, reverse, and translateStartPointTo/translateCenterPointTo — where it recovers the position that re-basing removed. Operations that keep their placement (offset, outline, dash, fillet, the boolean ops, cut) have nothing to recover, and composing or transforming a result produces a new value without it; read anchor before composing",
+            "'anchor' is only available on a result that was re-based to its own origin — offset, variableOffset/compoundVariableOffset, subPath, segment, reverse, and translateStartPointTo/translateCenterPointTo — where it recovers the position that re-basing removed. Operations that keep their placement (outline, dash, fillet, the boolean ops, cut) have nothing to recover, and composing or transforming a result produces a new value without it; read anchor before composing",
           );
         return { type: 'PointValue' as const, x: anchor.x, y: anchor.y };
       }

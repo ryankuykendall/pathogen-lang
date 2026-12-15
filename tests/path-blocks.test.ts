@@ -1,7 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { beforeAll, describe, expect, it } from 'vitest';
 
-import { compile, parse } from '../src';
-import { compilePath, parseSVGPath } from './helpers';
+import { addFont, compile, createFontRegistry, parse, type FontRegistry } from '../src';
+import { getCompletions } from '../src/language-services/completion';
+import { StringTextDocument } from '../src/language-services/document';
+import { compilePath, expectSVGPathCommandSequence, parseSVGPath } from './helpers';
 
 describe('Path Blocks', () => {
   describe('parser', () => {
@@ -3991,9 +3995,9 @@ describe('ProjectedPath.toPathBlock()', () => {
  * without re-querying the receiver.
  *
  * Scoped to the operations that genuinely DISCARD position — `subPath`,
- * `segment`, `reverse`. Operations that carry their placement in a leading `m`
- * (`cut`, `dash`, the boolean ops, `.contours`) have nothing to recover and
- * still refuse `anchor`.
+ * `segment`, `reverse`, and `offset` (its own describe, below). Operations that
+ * carry their placement in a leading `m` (`cut`, `dash`, the boolean ops,
+ * `.contours`) have nothing to recover and still refuse `anchor`.
  *
  * Audit: project-docs/placement-audit/ V2.
  */
@@ -4070,10 +4074,289 @@ describe('anchor on re-based results', () => {
   });
 
   it('still refuses anchor on results that kept their placement', () => {
-    for (const expr of ['@{ h 100 }', '@{ h 100 }.offset(5)', '@{ h 100 }.fillet(2)']) {
-      expect(() => compile(`let v = ${expr};\nlet out = \`\${v.anchor}\`; log(out);\nM 0 0;`)).toThrow(
-        /re-based to its own origin/,
-      );
+    for (const expr of [
+      '@{ h 100 }',
+      '@{ h 100 }.fillet(2)',
+      '@{ h 100 v 20 }.outline(#{ stroke-width: 4; })',
+      '@{ m 20 30 h 100 }.dash(#{ stroke-dasharray: 30 10; })[1].path',
+      '@{ m 20 20 h 100 v 60 h -100 z }.cut(@{ m 70 0 v 200 })[0]',
+      '@{ h 40 v 40 h -40 z }.union(@{ m 20 20 h 40 v 40 h -40 z })',
+      '@{ m 10 10 h 40 v 40 h -40 z m 60 0 h 20 v 20 h -20 z }.contours[1]',
+      '@{ h 100 v 20 }.scale(2, 2)',
+      '@{ h 100 v 20 }.rotate(90deg)',
+      // Re-based, and still without an anchor (not part of the offset change).
+      '@{ h 100 v 20 }.mirror(0)',
+      '@{ h 100 v 20 }.rotateAtVertexIndex(1, 90deg)',
+      '@{ h 100 v 20 }.project(5, 5).toPathBlock()',
+    ]) {
+      expect(
+        () => compile(`let v = ${expr};\nlet out = \`\${v.anchor}\`; log(out);\nM 0 0;`),
+        `${expr} should not answer anchor`,
+      ).toThrow(/re-based to its own origin/);
     }
+  });
+
+  it('names offset among the results that answer anchor, in the error for one that does not', () => {
+    expect(() => compile('let v = @{ h 100 };\nlog(v.anchor);\nM 0 0;')).toThrow(
+      "'anchor' is only available on a result that was re-based to its own origin — offset, variableOffset/compoundVariableOffset, subPath, segment, reverse, and translateStartPointTo/translateCenterPointTo — where it recovers the position that re-basing removed. Operations that keep their placement (outline, dash, fillet, the boolean ops, cut) have nothing to recover, and composing or transforming a result produces a new value without it; read anchor before composing",
+    );
+  });
+});
+
+/**
+ * `offset` on a PathBlock has always re-based its result to the start of its own
+ * first command. `anchor` is that translation, so the offset can be put back:
+ * for a PathBlock `p`, `p.offset(d)` placed at `(x + anchor.x, y + anchor.y)` is
+ * the same ink as `p.project(x, y).offset(d)`, which never re-bases.
+ *
+ * Where the geometry lands did not change: every `.d`, `startPoint`, `endPoint`
+ * and `boundingBox()` literal below was read off the compiler before `anchor`
+ * was added, and pins it.
+ *
+ * What the anchor is depends on how the receiver begins:
+ * - with a move (a written block with a leading `m`, a whole glyph, a contour):
+ *   the point that move leaves from. `Point(0, 0)` unless the receiver carries a
+ *   frame, as a contour after the first does;
+ * - by drawing (`@{ h 40 … }`, a cut or dash piece): the receiver's first point
+ *   stepped out by the offset.
+ */
+describe('anchor on offset results', () => {
+  /** One string per log() call. */
+  function logged(src: string, fonts?: FontRegistry): string[] {
+    const out = compile(`${src}\nM 0 0;`, fonts ? { fonts } : undefined);
+    return out.logs.map((entry) => entry.parts.map((part) => String(part.value)).join(' | '));
+  }
+
+  /** `log()` lines for a block's `.d`, `startPoint`, `endPoint` and `boundingBox()`. */
+  const describeBlock = (name: string) =>
+    `let ${name}Box = ${name}.boundingBox();
+     log(${name}.d, ${name}.startPoint, ${name}.endPoint, ${name}Box.x, ${name}Box.y, ${name}Box.width, ${name}Box.height);`;
+
+  const TWO = 'let two = @{ m 10 10 h 40 v 40 h -40 z m 60 0 h 20 v 20 h -20 z };';
+
+  it('a contour after the first: anchor is the point its leading move leaves from', () => {
+    expect(
+      logged(`${TWO}
+        let second = two.contours[1];
+        let moved = second.offset(2);
+        log(second.d, second.startPoint);
+        ${describeBlock('moved')}
+        log(moved.anchor);
+        log(moved.project(moved.anchor.x, moved.anchor.y).d);
+        log(second.project(0, 0).offset(2).d);
+        log(two.offset(2).contours[1].project(0, 0).d);`),
+    ).toEqual([
+      'm 10 10 m 60 0 h 20 v 20 h -20 z | Point(70, 10)',
+      // Unchanged: re-based, 10 short of where it belongs on each axis.
+      'm 58 -2 l 24 0 l 0 24 l -24 0 z | Point(58, -2) | Point(58, -2) | 0 | -2 | 82 | 24',
+      'Point(10, 10)',
+      // Placed at its anchor it starts at (68, 8): the 20 x 20 square grown by 2.
+      'M 68 8 L 92 8 L 92 32 L 68 32 Z',
+      'M 68 8 L 92 8 L 92 32 L 68 32 Z',
+      'M 68 8 L 92 8 L 92 32 L 68 32 Z',
+    ]);
+  });
+
+  it('drawTo(anchor) emits the offset where it belongs, and a bare draw() is unchanged', () => {
+    expect(
+      compilePath(`${TWO}
+        let moved = two.contours[1].offset(2);
+        moved.drawTo(moved.anchor.x, moved.anchor.y);`),
+    ).toBe('M 10 10 m 58 -2 l 24 0 l 0 24 l -24 0 z');
+    expect(compilePath(`${TWO}\nM 0 0\ntwo.contours[1].offset(2).draw();`)).toBe('M 0 0 m 58 -2 l 24 0 l 0 24 l -24 0 z');
+  });
+
+  it('a block that begins with a move from its origin: anchor is Point(0, 0) and it keeps its place', () => {
+    expect(
+      logged(`${TWO}
+        let grown = two.offset(2);
+        ${describeBlock('grown')}
+        log(grown.anchor);
+        log(grown.project(100 + grown.anchor.x, 100 + grown.anchor.y).d);
+        log(two.project(100, 100).offset(2).d);`),
+    ).toEqual([
+      'm 8 8 l 44 0 l 0 44 l -44 0 z m 60 0 l 24 0 l 0 24 l -24 0 z | Point(8, 8) | Point(68, 8) | 0 | 0 | 92 | 52',
+      'Point(0, 0)',
+      'M 108 108 L 152 108 L 152 152 L 108 152 Z M 168 108 L 192 108 L 192 132 L 168 132 Z',
+      'M 108 108 L 152 108 L 152 152 L 108 152 Z M 168 108 L 192 108 L 192 132 L 168 132 Z',
+    ]);
+  });
+
+  it('a block that begins by drawing: anchor is its first point stepped out by the offset', () => {
+    // The docs example (offset section): the result starts where the square
+    // starts, and anchor is what puts it 5 outside all the way round.
+    expect(
+      logged(`
+        let square = @{ h 40 v 40 h -40 z };
+        let grown = square.offset(5);
+        ${describeBlock('grown')}
+        log(grown.anchor);
+        log(grown.project(100 + grown.anchor.x, 100 + grown.anchor.y).d);
+        log(square.project(100, 100).offset(5).d);`),
+    ).toEqual([
+      'l 50 0 l 0 50 l -50 0 z | Point(0, 0) | Point(0, 0) | 0 | 0 | 50 | 50',
+      'Point(-5, -5)',
+      'M 95 95 L 145 95 L 145 145 L 95 145 Z',
+      'M 95 95 L 145 95 L 145 145 L 95 145 Z',
+    ]);
+    expect(
+      compilePath(`
+        let square = @{ h 40 v 40 h -40 z };
+        let grown = square.offset(5);
+        M 100 100
+        square.draw();
+        grown.drawTo(100 + grown.anchor.x, 100 + grown.anchor.y);`),
+    ).toBe('M 100 100 h 40 v 40 h -40 z M 95 95 l 50 0 l 0 50 l -50 0 z');
+  });
+
+  it('an open block that begins by drawing', () => {
+    expect(
+      logged(`
+        let bend = @{ h 40 v 20 };
+        let beside = bend.offset(3);
+        ${describeBlock('beside')}
+        log(beside.anchor);
+        log(beside.project(beside.anchor.x, beside.anchor.y).d);
+        log(bend.project(0, 0).offset(3).d);`),
+    ).toEqual([
+      'l 43 0 l 0 23 | Point(0, 0) | Point(43, 23) | 0 | 0 | 43 | 23',
+      'Point(0, -3)',
+      'M 0 -3 L 43 -3 L 43 20',
+      'M 0 -3 L 43 -3 L 43 20',
+    ]);
+  });
+
+  it('a cut() piece: anchor puts the grown piece back around the piece', () => {
+    expect(
+      logged(`
+        let piece = @{ m 20 20 h 100 v 60 h -100 z }.cut(@{ m 70 0 v 200 })[0];
+        let grown = piece.offset(4);
+        log(piece.d, piece.startPoint);
+        ${describeBlock('grown')}
+        log(grown.anchor);
+        log(grown.project(grown.anchor.x, grown.anchor.y).d);
+        log(piece.project(0, 0).offset(4).d);`),
+    ).toEqual([
+      'm 70 20 l 50 0 v 60 l -50 0 l 0 -60 z | Point(70, 20)',
+      'l 58 0 l 0 68 l -58 0 l 0 -68 z | Point(0, 0) | Point(0, 0) | 0 | 0 | 58 | 68',
+      'Point(66, 16)',
+      'M 66 16 L 124 16 L 124 84 L 66 84 L 66 16 Z',
+      'M 66 16 L 124 16 L 124 84 L 66 84 L 66 16 Z',
+    ]);
+  });
+
+  it('a dash() piece: anchor is the dash start stepped out by the offset', () => {
+    expect(
+      logged(`
+        let dashPiece = @{ m 20 30 h 100 }.dash(#{ stroke-dasharray: 30 10; })[1].path;
+        let beside = dashPiece.offset(4);
+        log(dashPiece.d, dashPiece.startPoint);
+        ${describeBlock('beside')}
+        log(beside.anchor);
+        log(beside.project(beside.anchor.x, beside.anchor.y).d);
+        log(dashPiece.project(0, 0).offset(4).d);
+        log(dashPiece.offset(0).anchor);`),
+    ).toEqual([
+      'm 50 30 l 10 0 | Point(50, 30)',
+      'l 10 0 | Point(0, 0) | Point(10, 0) | 0 | 0 | 10 | 0',
+      'Point(50, 26)',
+      'M 50 26 L 60 26',
+      'M 50 26 L 60 26',
+      // A zero distance still re-bases, by the piece's own start.
+      'Point(50, 30)',
+    ]);
+  });
+
+  it("an offset of a re-based slice answers its own anchor, not the slice's", () => {
+    // docs/path-blocks.md, "anchor does not survive composition".
+    expect(
+      logged(`
+        let shape = @{ h 100 v 40 };
+        let slice = shape.subPath(0.2, 0.8);
+        log(slice.offset(5).anchor);`),
+    ).toEqual(['Point(0, -5)']);
+  });
+
+  describe('on a glyph', () => {
+    let fonts: FontRegistry;
+
+    beforeAll(() => {
+      const raw = readFileSync(join(__dirname, 'fixtures/fonts/Inter-Regular.ttf'));
+      fonts = createFontRegistry();
+      addFont(fonts, 'Inter', 400, 'normal', raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength));
+    });
+
+    const GLYPH = `
+      @font "Inter";
+      let glyph = PathBlock.fromGlyph("O", #{ font-family: Inter; font-size: 100; })[0];
+      let outer = glyph.contours[0];
+      let counter = glyph.contours[1];`;
+
+    it("the second contour: anchor is where its leading move leaves from, the first contour's end", () => {
+      const out = logged(
+        `${GLYPH}
+        let wider = counter.offset(-3);
+        log(outer.endPoint, counter.startPoint);
+        log(wider.startPoint, wider.endPoint);
+        log(wider.anchor);
+        log(wider.project(100 + wider.anchor.x, 200 + wider.anchor.y).d);
+        log(glyph.offset(-3).contours[1].project(100, 200).d);`,
+        fonts,
+      );
+      expect(out.slice(0, 3)).toEqual([
+        'Point(38.28125, 0.9765625) | Point(38.28125, -7.6171875)',
+        // Unchanged: re-based, the counter's start grown by 3 and no longer in the glyph.
+        'Point(0, -5.59375) | Point(0, -5.59375)',
+        'Point(38.28125, 0.9765625)',
+      ]);
+      // Placed at its anchor it is the same contour the whole glyph's offset has.
+      const inPlace = parseSVGPath(out[4]).map((c): [string, ...number[]] => [c.command, ...c.args]);
+      expect(inPlace).toHaveLength(14);
+      expect(inPlace[0]).toEqual(['M', 138.28125, 195.3828125]);
+      expectSVGPathCommandSequence(out[3], inPlace, { precision: 9 });
+    });
+
+    it('the first contour, the whole glyph and a space: anchor is Point(0, 0)', () => {
+      expect(
+        logged(
+          `${GLYPH}
+          let space = PathBlock.fromGlyph(" ", #{ font-family: Inter; font-size: 100; })[0];
+          log(outer.offset(-3).anchor, outer.offset(-3).startPoint);
+          log(glyph.offset(-3).anchor, glyph.offset(-3).startPoint);
+          log(space.offset(-3).anchor, space.offset(-3).isEmpty);`,
+          fonts,
+        ),
+      ).toEqual([
+        'Point(0, 0) | Point(38.28125, -2.0234375)',
+        'Point(0, 0) | Point(38.28125, -2.0234375)',
+        'Point(0, 0) | true',
+      ]);
+    });
+  });
+
+  it('the editor offers anchor after .offset(…). and says the result carries it', () => {
+    const src = 'let square = @{ h 40 v 40 h -40 z };\nlet grown = square.offset(5);\ngrown.';
+    const lines = src.split('\n');
+    const items = getCompletions(new StringTextDocument(src), {
+      line: lines.length - 1,
+      character: lines[lines.length - 1].length,
+    });
+    expect(items.find((item) => item.label === 'anchor')?.detail).toBe(
+      'The shift a re-basing operation removed from its result — offset, variableOffset/compoundVariableOffset, subPath, segment, reverse, translateStartPointTo/translateCenterPointTo; drawTo(anchor.x, anchor.y) puts the result back. An error on any other PathBlock',
+    );
+    expect(items.find((item) => item.label === 'offset')?.detail).toBe(
+      "offset(distance, options?) — Parallel path, re-based to the start of its first command; options: { join: 'miter' | 'bevel' | 'round' }. The result carries anchor",
+    );
+  });
+
+  it('a ProjectedPath offset stays in page coordinates and does not answer anchor', () => {
+    expect(
+      logged(`
+        let placed = @{ h 40 v 40 h -40 z }.project(100, 100).offset(5);
+        log(placed.d, placed.startPoint);`),
+    ).toEqual(['M 95 95 L 145 95 L 145 145 L 95 145 Z | Point(95, 95)']);
+    expect(() => compile('let placed = @{ h 40 }.project(100, 100).offset(5);\nlog(placed.anchor);\nM 0 0;')).toThrow(
+      "'anchor' is only available on variableOffset/compoundVariableOffset results",
+    );
   });
 });

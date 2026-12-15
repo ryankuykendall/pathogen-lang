@@ -116,9 +116,9 @@ let proj = shape.project(10, 10);
 
 ## `anchor` — putting a re-based result back
 
-Some operations hand back geometry **re-based to its own first point**: the shape is right, but where it came from has been subtracted out. On a PathBlock receiver, `subPath`, `segment`, `reverse` and the [variable-offset](#variable-offset-variable-offset) family all do this. (On a ProjectedPath they keep their page coordinates instead — there is nothing to recover, and `anchor` simply equals `startPoint`.) [`translateStartPointTo` and `translateCenterPointTo`](#path-blocks-translatestartpointtox-y-translatecenterpointtox-y-pathblock-projectedpath) are different: they move the geometry because you asked, on either kind of path, and record the move as `anchor`.
+Some operations hand back geometry **re-based**, moved so that it starts at its own `(0, 0)`: the shape is right, but where it came from has been subtracted out. On a PathBlock receiver (the path you called the method on), `subPath`, `segment`, `reverse`, `offset` and the [variable-offset](#variable-offset-variable-offset) family all do this. (On a ProjectedPath they keep their page coordinates instead, so there is nothing to recover. `subPath` and the variable-offset family still answer `anchor` there, equal to `startPoint`; the others do not.) [`translateStartPointTo` and `translateCenterPointTo`](#path-blocks-translatestartpointtox-y-translatecenterpointtox-y-pathblock-projectedpath) are different: they move the geometry because you asked, on either kind of path, and record the move as `anchor`.
 
-Each of them records the translation it removed, as `anchor`:
+Each of them records the shift it removed, as `anchor`:
 
 ```
 let shape = @{ h 100 v 40 };
@@ -135,19 +135,20 @@ let at = slice.anchor;
 slice.drawTo(at.x, at.y);      // exactly where subPath took it from
 ```
 
-That is the point of `anchor`: without it you would have to go back to the receiver and remember which `t` you asked for. What it names depends on the operation. For the operations that re-base, it is the first point of the result, in the receiver's coordinates; for the two `translate…PointTo` methods it is the shift itself. Either way, drawing the result at its `anchor` gives back the original ink:
+That is the point of `anchor`: without it you would have to go back to the receiver and remember which `t` you asked for. What it names depends on the operation. For the operations that re-base, it is where the result's first command started, in the receiver's coordinates; for the two `translate…PointTo` methods it is the shift itself. Either way, drawing the result at its `anchor` gives back the original ink:
 
 | Operation (on a PathBlock) | `anchor` is |
 |---|---|
 | `subPath(t0, t1)` | the receiver sampled at `t0` — the same point as `receiver.get(t0)` |
 | `segment('name')` | where that labelled run starts |
 | `reverse()` | the receiver's `endPoint`, since the reversed path starts there |
+| `offset(distance)` | where the offset path's first command starts. When the receiver begins with a move, that is the point the move leaves from: `Point(0, 0)` for a block you wrote. When it begins by drawing (a `cut()` or `dash()` piece does, whatever its `.d` shows), it is the offset's first point; on a closed path, that is the corner the join makes there |
 | `variableOffset` / `compoundVariableOffset` | the spine sampled at the first stop, stepped out by that stop's offset |
 | `translateStartPointTo(x, y)` / `translateCenterPointTo(x, y)` | the shift that was removed: where the moved point was, minus `(x, y)`. (On a ProjectedPath: where the receiver started.) |
 
-**Operations that leave the geometry where it was do not answer `anchor`** — `offset`, `outline`, `dash`, `fillet`, the boolean operations and `cut` never moved the geometry, so there is nothing to recover, and asking is an error that says so.
+**A result that records no shift does not answer `anchor`,** and asking is an error that says so. `outline`, `dash`, `fillet`, the boolean operations and `cut` never moved the geometry, so there is nothing to recover. `rotateAtVertexIndex` and `toPathBlock()` do re-base and record nothing. On a ProjectedPath, `offset`, `reverse` and `segment` keep their page coordinates and have none.
 
-`anchor` does not survive composition. `@{ m -10 0 } << slice`, `slice.offset(5)` and `slice.reverse()` each produce a new value, and only the last of those re-bases — read `anchor` off the result before composing.
+`anchor` does not survive composition. `@{ m -10 0 } << slice`, `slice.offset(5)` and `slice.reverse()` each produce a new value. The first has no `anchor`. The other two re-base again and answer an `anchor` of their own, measured from the slice and not from `shape`: `slice.offset(5).anchor` is `Point(0, -5)`, the slice's first point stepped out by the offset, and not the slice's `Point(28, 0)`. Read `anchor` off each result before composing, and add the two to get back to `shape`.
 
 ## Back to a PathBlock — `toPathBlock()`
 
@@ -515,7 +516,8 @@ A ProjectedPath follows the same rule in page coordinates, and the point it was 
 | Where the path came from | Does the box reach back to `(0, 0)`? |
 |---|---|
 | a block you wrote, including stdlib shapes inside it | yes |
-| `.contours`, `union` / `difference` / `intersection` / `xor`, `scale`, `rotate`, `mirror`, `offset` on a block you wrote | yes — the result keeps the block's origin |
+| `.contours`, `union` / `difference` / `intersection` / `xor`, `scale`, `rotate`, `mirror` on a block you wrote | yes — the result keeps the block's origin |
+| `offset` | yes, to the result's own `(0, 0)`, where its first command starts. That is the block's origin only when the block begins with a move from there; otherwise add [`anchor`](#path-blocks-anchor-putting-a-re-based-result-back) |
 | a `cut()` piece, a `dash()` piece, an `outline()` | no |
 | a [query](#path-queries-path-queries) match's `block` | no |
 | a shape, a group or the whole of an [imported SVG file](#svg-import-shapes) (`toPathBlock()`) | yes — `(0, 0)` is the file's own |
@@ -671,6 +673,27 @@ let outer = p.offset(5);     // 5 units left of travel
 let inner = p.offset(-5);    // 5 units right of travel
 ```
 
+**Placement.** On a PathBlock, `offset` moves its result so that it starts at `(0, 0)`, as `subPath` does. A path that begins with a move from `(0, 0)` stays put: `@{ m 10 10 h 40 }`, a whole glyph, a shape from an imported SVG file. Three kinds of path move:
+
+- **a path that begins by drawing:** its offset starts on the path's own first point, not `distance` out from it;
+- **a contour after the first** of a path with several ([`contours`](#path-blocks-contours));
+- **a `cut()` or `dash()` piece.**
+
+The result's [`anchor`](#path-blocks-anchor-putting-a-re-based-result-back) is that move, and `Point(0, 0)` when there was none. So to draw an offset beside the path it came from, add `anchor` to where you drew the path: `r.drawTo(x + r.anchor.x, y + r.anchor.y)`.
+
+```
+let square = @{ h 40 v 40 h -40 z };
+let grown = square.offset(5);
+grown.startPoint;     // Point(0, 0)   — drawn where the square is, it starts on the square's corner, not 5 outside
+grown.anchor;         // Point(-5, -5) — where the offset begins, measured from the square
+
+M 100 100
+square.draw();
+grown.drawTo(100 + grown.anchor.x, 100 + grown.anchor.y);    // 5 units outside the square, all the way round
+```
+
+On a ProjectedPath the offset stays in page coordinates, so `draw()` lands it beside the original and it has no `anchor`.
+
 **Corners.** Where two segments meet, the join is chosen by the corner and the `join` option:
 
 - Gentle corners between two straight segments keep a sharp **miter** (the true corner point), up to a miter length of 2× the offset distance — so rectangular offsets stay rectangles.
@@ -685,10 +708,8 @@ A connector between two segments that carry the same segment label inherits that
 ```
 let curve = @{ c 0 -40 50 -40 50 0 };
 let parallel = curve.offset(3);
-M 0 50
-curve.draw()
-M 0 50
-parallel.draw()              // parallel curve 3 units to the left
+curve.drawTo(0, 50);
+parallel.drawTo(0 + parallel.anchor.x, 50 + parallel.anchor.y);    // anchor is Point(-3, 0): 3 outside the arch
 ```
 
 ### Pivots and placement by receiver
@@ -1199,7 +1220,7 @@ let pieces = plate.project(50, 50).cut(knife.project(0, 40));
 log(pieces.length);    // 2
 ```
 
-Pieces keep their original placement inside the subject, so drawing them all at the same position reassembles the shape — and offsetting each one produces an exploded view. (To draw one piece starting at the pen instead, see [`translateStartPointTo(0, 0)`](#path-blocks-translatestartpointtox-y-translatecenterpointtox-y-pathblock-projectedpath).)
+Pieces keep their original placement inside the subject, so drawing them all at the same position reassembles the shape — and moving each one apart produces an exploded view. To draw a piece's [`offset`](#path-blocks-offsetdistance-options-pathblock-projectedpath) in place, add the offset's `anchor`. (To draw one piece starting at the pen instead, see [`translateStartPointTo(0, 0)`](#path-blocks-translatestartpointtox-y-translatecenterpointtox-y-pathblock-projectedpath).)
 
 ```
 let box = @{
@@ -1790,6 +1811,21 @@ for (c in contours) {
 ```
 
 Each contour is a PathBlock with all standard properties and methods. Contours split by the SVG subpath rule — a new one starts at every move, and after a `z` when drawing continues without a move — so every glyph contour is closed.
+
+Every contour keeps its place in the glyph. One after the first begins with a move from where the contour before it ended, and `offset` re-bases its result, so the offset of such a contour lands away from the letter by that much unless you add its [`anchor`](#path-blocks-anchor-putting-a-re-based-result-back):
+
+```
+@font "Inter";
+let styles = #{ font-family: Inter; font-size: 48; };
+let glyph = PathBlock.fromGlyph("O", styles)[0];
+let counter = glyph.contours[1];                 // the hole of the "O"
+let wider = counter.offset(-2);
+
+glyph.drawTo(100, 100);
+wider.drawTo(100 + wider.anchor.x, 100 + wider.anchor.y);    // in place, inside the letter
+```
+
+Offsetting the whole glyph keeps its place without it: `glyph.offset(-2).drawTo(100, 100)` lands on the letter.
 
 ### Non-Latin text and missing glyphs
 

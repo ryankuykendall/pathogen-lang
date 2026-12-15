@@ -45,6 +45,10 @@ export function tryResolveCSSFunctionArgs(
   hooks: CSSFunctionArgHooks,
   emittedVars?: string[],
 ): string | null {
+  // A var() the compiler wrote (a Color in `${}`, spliced in before this
+  // runs) is finished text: its `--x` is a CSS name, and read as an
+  // expression it is `x` negated twice, which a variable `x` would fill in.
+  if (emittedVars?.includes(raw.trim())) return null;
   const match = matchFunctionNotation(raw);
   if (!match) {
     // Space-separated chain (`blur(2px) brightness(level)`): resolve each

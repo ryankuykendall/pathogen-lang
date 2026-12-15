@@ -554,6 +554,8 @@ let textStyles = #{
 };
 ```
 
+A Color in `${}` writes its CSS color, as the bare name does: with `let glow = #ff3d9a;`, both `stroke: ${glow};` and `stroke: glow;` emit `stroke="#ff3d9a"`. In a template outside a style value it still displays as `Color(#ff3d9a)`.
+
 A backtick template (`` font-size: `${size * 2}`; ``) is the equivalent long form — same evaluation, same splicing. Editor intelligence follows you inside: completions (variables, members, stdlib), hover, and signature help all work within `${...}`. Double-quoted strings are always literal — they never interpolate. `font-family: "family";` is the literal family name `family`, not the variable; use a bare identifier or `${...}` for dynamic values. (Inside a bare `${...}` interpolation, at most one nested level of `{ }` braces is supported; inside a backtick template used as a style value, the interpolation supports none — another reason the bare form is the default here.)
 
 #### Dynamic Function Arguments
