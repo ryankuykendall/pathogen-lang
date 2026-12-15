@@ -67,6 +67,34 @@
     hr { border: none; border-top: 1px solid var(--border-color, #e2e8f0); margin: 2rem 0; }
     .blog-content a { color: var(--accent-color, #10b981); }
     .blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+    /* A post's screenshots: the docs' figure, with a dark version (playground/utils/doc-image-css.ts). */
+    
+  .doc-figure {
+    margin: 1rem 0 1.25rem;
+  }
+  .doc-image {
+    display: block;
+    /* The border counts inside max-width. The docs panel's shadow root doesn't
+       get the page's border-box reset, so without this it's 2px too wide. */
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+  }
+  .doc-image-light {
+    display: var(--doc-image-light, block);
+  }
+  .doc-image-dark {
+    display: var(--doc-image-dark, none);
+  }
+  .doc-figure figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-secondary, #666);
+  }
+
     .blog-content blockquote { border-left: 3px solid var(--accent-color, #10b981); padding-left: 1rem; margin: 0 0 1rem; color: var(--text-secondary, #64748b); }
     reactive-svg { display: block; margin: 1.5rem 0; }
 
@@ -246,6 +274,7 @@ code.hljs {
 .hljs .kw { color: #ff7b72; }
 .hljs .pr { color: #7ee787; }
 .hljs .fn { color: #d2a8ff; }
+.hljs .mt { color: #f0a8ff; }
 .hljs .tp { color: #ffa657; }
 .hljs .num { color: #79c0ff; }
 .hljs .str { color: #a5d6ff; }
@@ -301,12 +330,12 @@ code.hljs {
   z
 };
 
-<span class="kw">let</span> <span class="id">topo</span> = <span class="id">TopoGradient</span>(<span class="str">'terrain'</span>, <span class="num">400</span>, <span class="num">400</span>) {|<span class="id">g</span>|
-  <span class="id">g</span>.<span class="id">contour</span>(<span class="id">outer</span>.<span class="id">project</span>(<span class="num">60</span>, <span class="num">60</span>), <span class="num">0.25</span>, <span class="id">Color</span>(<span class="str">'#f9e79f'</span>))
-  <span class="id">g</span>.<span class="id">contour</span>(<span class="id">mid</span>.<span class="id">project</span>(<span class="num">90</span>, <span class="num">90</span>),   <span class="num">0.5</span>,  <span class="id">Color</span>(<span class="str">'#27ae60'</span>))
-  <span class="id">g</span>.<span class="id">contour</span>(<span class="id">peak</span>.<span class="id">project</span>(<span class="num">180</span>, <span class="num">170</span>), <span class="num">0.8</span>, <span class="id">Color</span>(<span class="str">'#6e2c00'</span>))
+<span class="kw">let</span> <span class="id">topo</span> = <span class="fn">TopoGradient</span>(<span class="str">'terrain'</span>, <span class="num">400</span>, <span class="num">400</span>) {|<span class="id">g</span>|
+  <span class="id">g</span>.<span class="mt">contour</span>(<span class="id">outer</span>.<span class="mt">project</span>(<span class="num">60</span>, <span class="num">60</span>), <span class="num">0.25</span>, <span class="fn">Color</span>(<span class="str">'#f9e79f'</span>));
+  <span class="id">g</span>.<span class="mt">contour</span>(<span class="id">mid</span>.<span class="mt">project</span>(<span class="num">90</span>, <span class="num">90</span>),   <span class="num">0.5</span>,  <span class="fn">Color</span>(<span class="str">'#27ae60'</span>));
+  <span class="id">g</span>.<span class="mt">contour</span>(<span class="id">peak</span>.<span class="mt">project</span>(<span class="num">180</span>, <span class="num">170</span>), <span class="num">0.8</span>, <span class="fn">Color</span>(<span class="str">'#6e2c00'</span>))
 };
-<span class="id">topo</span>.<span class="id">baseColor</span> = <span class="id">Color</span>(<span class="str">'#1a5276'</span>);
+<span class="id">topo</span>.<span class="id">baseColor</span> = <span class="fn">Color</span>(<span class="str">'#1a5276'</span>);
 <span class="id">topo</span>.<span class="id">easing</span> = <span class="str">'smoothstep'</span>;
 <span class="id">topo</span>.<span class="id">interpolation</span> = <span class="str">'oklch'</span>;
 </code></pre><p>Contour paths are defined as path variables using the <code>@{ ... }</code> syntax and positioned using <code>.project(x, y)</code>. The <code>.contour()</code> method takes three arguments: a projected path, an elevation scalar, and a <code>Color</code>. The path must be closed (ending with <code>z</code>).</p>
@@ -384,14 +413,14 @@ scene.append(bg, labels, title);
 </mini-workspace></p>
 <h2>Multiple Peaks</h2>
 <p>Contours do not need to be nested. Two separate closed paths at the same elevation create independent features — like two islands in an ocean. The distance field solver treats each contour independently, producing smooth gradients around each shape that merge naturally in the shared base region.</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">topo</span> = <span class="id">TopoGradient</span>(<span class="str">'twins'</span>, <span class="num">500</span>, <span class="num">350</span>) {|<span class="id">g</span>|
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">topo</span> = <span class="fn">TopoGradient</span>(<span class="str">'twins'</span>, <span class="num">500</span>, <span class="num">350</span>) {|<span class="id">g</span>|
   <span class="cm">// Left peak — warm tones</span>
-  <span class="id">g</span>.<span class="id">contour</span>(<span class="id">island</span>.<span class="id">project</span>(<span class="num">30</span>, <span class="num">60</span>),  <span class="num">0.3</span>, <span class="id">Color</span>(<span class="str">'#f9e79f'</span>))
-  <span class="id">g</span>.<span class="id">contour</span>(<span class="id">summit</span>.<span class="id">project</span>(<span class="num">130</span>, <span class="num">120</span>), <span class="num">0.7</span>, <span class="id">Color</span>(<span class="str">'#e74c3c'</span>))
+  <span class="id">g</span>.<span class="mt">contour</span>(<span class="id">island</span>.<span class="mt">project</span>(<span class="num">30</span>, <span class="num">60</span>),  <span class="num">0.3</span>, <span class="fn">Color</span>(<span class="str">'#f9e79f'</span>));
+  <span class="id">g</span>.<span class="mt">contour</span>(<span class="id">summit</span>.<span class="mt">project</span>(<span class="num">130</span>, <span class="num">120</span>), <span class="num">0.7</span>, <span class="fn">Color</span>(<span class="str">'#e74c3c'</span>));
 
   <span class="cm">// Right peak — cool tones</span>
-  <span class="id">g</span>.<span class="id">contour</span>(<span class="id">island</span>.<span class="id">project</span>(<span class="num">260</span>, <span class="num">80</span>),  <span class="num">0.3</span>, <span class="id">Color</span>(<span class="str">'#aed9e0'</span>))
-  <span class="id">g</span>.<span class="id">contour</span>(<span class="id">summit</span>.<span class="id">project</span>(<span class="num">360</span>, <span class="num">140</span>), <span class="num">0.7</span>, <span class="id">Color</span>(<span class="str">'#5e60ce'</span>))
+  <span class="id">g</span>.<span class="mt">contour</span>(<span class="id">island</span>.<span class="mt">project</span>(<span class="num">260</span>, <span class="num">80</span>),  <span class="num">0.3</span>, <span class="fn">Color</span>(<span class="str">'#aed9e0'</span>));
+  <span class="id">g</span>.<span class="mt">contour</span>(<span class="id">summit</span>.<span class="mt">project</span>(<span class="num">360</span>, <span class="num">140</span>), <span class="num">0.7</span>, <span class="fn">Color</span>(<span class="str">'#5e60ce'</span>))
 };
 </code></pre><p>The twin peaks below use the same base shape (an organic blob) projected to two different positions. Each peak has its own color palette — warm tones on the left, cool on the right — but shares the same dark ocean base color.</p>
 <p><mini-workspace caption="Two independent peaks at the same elevation — warm and cool palettes">

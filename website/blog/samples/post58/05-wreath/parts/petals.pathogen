@@ -1,0 +1,32 @@
+// Petals: shapes drawn from the pen, and a few sizes worth keeping.
+module;
+
+// Two petals to reach for. `size` is from base to tip, and `spread` is how far
+// each side leans away from the middle line.
+export const narrow = {
+  size: 95,
+  spread: 18deg,
+};
+export const wide = {
+  size: 48,
+  spread: 40deg,
+};
+
+// A petal from the pen: out along the heading, and back to where it began.
+export fn petal(shape) {
+  assert(shape.spread < 90deg, 'a petal spreads less than 90deg to a side');
+  let radius = calc(shape.size / (2 * sin(shape.spread)));
+  turn(-shape.spread);
+  tangentArc(radius, shape.spread * 2);
+  turn(180deg - shape.spread * 2);
+  tangentArc(radius, shape.spread * 2);
+  turn(180deg - shape.spread);
+}
+
+// A whole ring of them, turning between each.
+export fn ring(count, shape) {
+  for (i in 0..<count) {
+    petal(shape);
+    turn(360deg / count);
+  }
+}

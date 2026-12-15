@@ -1,0 +1,29 @@
+// A sign's word, set in a font file.
+//
+// The font is Baumans, Copyright (c) 2011, Cyreal
+// (www.cyreal.org), with Reserved Font Name "Baumans",
+// under the SIL Open Font License, Version 1.1.
+@font "./fonts/Baumans-Regular.ttf";
+
+define ViewBox(0, 0, 520, 240);
+
+define PathLayer('wall') #{
+  fill: #15111d;
+  stroke: none;
+}
+
+// The font is named by its file's name, not its own.
+define TextLayer('word') #{
+  font-family: Baumans-Regular;
+  font-size: 170;
+  fill: #ff5fa8;
+  text-anchor: middle;
+}
+
+layer('wall').apply {
+  rect(0, 0, 520, 240);
+}
+
+layer('word').apply {
+  text(260, 180)`OPEN`;
+}

@@ -1,0 +1,23 @@
+// The seven of diamonds.
+import * as card from "./parts/card.pathogen";
+import { diamond } from "./parts/suits.pathogen";
+
+define ViewBox(0, 0, 198, 270);
+
+define PathLayer('paper') card.paper
+define PathLayer('ink') card.redInk
+define TextLayer('rank') card.redRank
+
+layer('paper').apply {
+  card.blank();
+}
+
+layer('ink').apply {
+  card.pips(diamond, card.seven);
+  card.corners(diamond);
+}
+
+layer('rank').apply {
+  text(card.rankAbove.x, card.rankAbove.y)`7`;
+  text(card.rankBelow.x, card.rankBelow.y, 180deg)`7`;
+}

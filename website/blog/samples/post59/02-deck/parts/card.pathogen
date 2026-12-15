@@ -1,0 +1,96 @@
+// What every card shares: its place, its colours, where
+// the pips go, and the functions that draw it.
+module;
+
+// The card sits 9 in from the drawing's edges.
+export const left = 9;
+export const top = 9;
+export const center = Point(99, 135);
+
+// Where the rank is written: near the top left, and near
+// the bottom right, turned upside down.
+export const rankAbove = Point(27, 38);
+export const rankBelow = Point(171, 232);
+
+export const paper = #{
+  fill: #fffdf7;
+  stroke: #a8a29e;
+  stroke-width: 1.5;
+};
+export const redInk = #{
+  fill: #dc2626;
+  stroke: none;
+};
+export const blackInk = #{
+  fill: #1c1917;
+  stroke: none;
+};
+export const redRank = #{
+  fill: #dc2626;
+  font-family: Georgia, serif;
+  font-size: 20;
+  font-weight: bold;
+  text-anchor: middle;
+};
+export const blackRank = #{
+  fill: #1c1917;
+  font-family: Georgia, serif;
+  font-size: 20;
+  font-weight: bold;
+  text-anchor: middle;
+};
+
+// Where the pips go. A spot's x is its column: -1 left,
+// 0 middle, 1 right. Its y is how far down it sits, from
+// 0 at the top row to 1 at the bottom row.
+export const seven = [
+  Point(-1, 0),
+  Point(1, 0),
+  Point(0, 0.25),
+  Point(-1, 0.5),
+  Point(1, 0.5),
+  Point(-1, 1),
+  Point(1, 1),
+];
+export const ten = [
+  Point(-1, 0),
+  Point(1, 0),
+  Point(0, 0.167),
+  Point(-1, 0.333),
+  Point(1, 0.333),
+  Point(-1, 0.667),
+  Point(1, 0.667),
+  Point(0, 0.833),
+  Point(-1, 1),
+  Point(1, 1),
+];
+
+// The card itself, 180 by 252 with rounded corners, in
+// the layer of whoever calls.
+export fn blank() {
+  let edge = @{
+    h 180
+    v 252
+    h -180
+    z
+  };
+  edge.fillet(12).drawTo(left, top);
+}
+
+// One pip for each spot. Below the middle of the card,
+// a pip is upside down.
+export fn pips(suit, spots) {
+  for (spot in spots) {
+    let turned = spot.y > 0.5 ? suit.rotate(180deg) : suit;
+    let across = center.x + spot.x * 38;
+    let down = 55 + spot.y * 160;
+    turned.scale(1.5, 1.5).drawTo(across, down);
+  }
+}
+
+// The small pip in two corners, the second upside down.
+export fn corners(suit) {
+  let small = suit.scale(0.6, 0.6);
+  small.drawTo(27, 53);
+  small.rotate(180deg).drawTo(171, 217);
+}

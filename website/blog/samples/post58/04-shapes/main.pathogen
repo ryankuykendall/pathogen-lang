@@ -1,0 +1,36 @@
+// Everything the module exports, under one name.
+import * as petals from "./parts/petals.pathogen";
+
+define ViewBox(0, 0, 240, 240);
+
+let outer = PathLayer('outer') #{
+  stroke: #be185d;
+  stroke-width: 1.5;
+  fill: #f472b6;
+  fill-opacity: 0.35;
+};
+
+let inner = PathLayer('inner') #{
+  stroke: #b45309;
+  stroke-width: 1.5;
+  fill: #fbbf24;
+  fill-opacity: 0.6;
+};
+
+// An imported shape is fixed, so a longer petal is a copy with one value changed.
+let long = {
+  ...petals.narrow,
+  size: 100,
+};
+
+outer.apply {
+  M 120 120
+  heading(-90deg);
+  petals.ring(12, long);
+}
+
+inner.apply {
+  M 120 120
+  heading(-75deg);
+  petals.ring(12, petals.wide);
+}

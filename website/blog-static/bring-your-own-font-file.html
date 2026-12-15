@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bring Your Own Font File — Pathogen Studio</title>
+  <meta name="description" content="A font file in a workspace gives every tool the same letters. Upload one, load it by its path, read what the font view says about it, and turn its letters into the tubes of a neon sign.">
+  <link rel="canonical" href="https://pathogen.studio/blog/bring-your-own-font-file">
+  <meta property="og:title" content="Bring Your Own Font File — Pathogen Studio">
+  <meta property="og:description" content="A font file in a workspace gives every tool the same letters. Upload one, load it by its path, read what the font view says about it, and turn its letters into the tubes of a neon sign.">
+  <meta property="og:url" content="https://pathogen.studio/blog/bring-your-own-font-file">
+  <meta property="og:type" content="article">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baumans&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display:ital@0;1&family=Inconsolata:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/theme.css">
+  <script>
+    // Flash prevention — apply saved theme before paint
+    (function(){var t=localStorage.getItem('pathogen-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-active-theme',t)}else{document.documentElement.setAttribute('data-active-theme',window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}})();
+  </script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Bring Your Own Font File","description":"A font file in a workspace gives every tool the same letters. Upload one, load it by its path, read what the font view says about it, and turn its letters into the tubes of a neon sign.","datePublished":"2026-12-18","url":"https://pathogen.studio/blog/bring-your-own-font-file","author":{"@type":"Organization","name":"Pedestal Design","url":"https://pathogen.studio"}}</script>
+  <style>
+    /* Reset */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* body styles (font-family, background, color, atmospheric grain) are
+     * defined globally in /styles/theme.css. */
+
+    /* Site header is shared via /styles/site-header.css */
+    .site-header { position: sticky; top: 0; z-index: 50; }
+
+    /* Breadcrumb */
+    .breadcrumb-bar {
+      border-bottom: 1px solid var(--border-color, #e2e8f0);
+      padding: 0.625rem 1rem;
+      min-height: 32px;
+    }
+    .breadcrumb {
+      display: flex; align-items: center;
+      font-size: 0.8125rem; color: var(--text-secondary, #666);
+      max-width: 800px; margin: 0 auto;
+    }
+    .breadcrumb-link {
+      color: var(--text-secondary, #666); text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .breadcrumb-link:hover { color: var(--accent-color, #10b981); text-decoration: underline; }
+    .breadcrumb-current { color: var(--text-primary, #1a1a2e); font-weight: 500; }
+    .breadcrumb .separator { margin: 0 0.5rem; color: var(--text-tertiary, #94a3b8); }
+
+    /* Blog content area */
+    .blog-main { max-width: 800px; margin: 0 auto; padding: 2rem 1rem; }
+
+    /* Content styling — mirrors docs content area */
+    .blog-content h2 { margin: 1.5rem 0 1rem; font-size: 1.25rem; font-weight: 600; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-color, #e2e8f0); }
+    .blog-content h3 { margin: 1.5rem 0 0.75rem; font-size: 1rem; font-weight: 600; }
+    .blog-content h4 { margin: 1rem 0 0.5rem; font-size: 0.9375rem; font-weight: 600; }
+    .blog-content p { margin: 0 0 1rem; line-height: 1.6; }
+    code { font-family: 'Inconsolata', monospace; font-size: 0.875em; background: var(--bg-tertiary, #f0f1f2); padding: 0.125rem 0.375rem; border-radius: 3px; }
+    pre { border-radius: 8px; overflow-x: auto; font-family: monospace; font-size: 0.875rem; line-height: 1.5; margin: 0 0 1rem; }
+    pre code { background: none; padding: 1rem; display: block; font-size: inherit; font-family: inherit; }
+    .blog-content ul, .blog-content ol { margin: 0 0 1rem; padding-left: 1.5rem; }
+    .blog-content li { margin-bottom: 0.5rem; line-height: 1.5; }
+    table { width: 100%; border-collapse: collapse; margin: 0 0 1rem; font-size: 0.875rem; }
+    th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border-color, #e2e8f0); }
+    th { font-weight: 600; background: var(--bg-secondary, #fff); }
+    td code { white-space: nowrap; }
+    hr { border: none; border-top: 1px solid var(--border-color, #e2e8f0); margin: 2rem 0; }
+    .blog-content a { color: var(--accent-color, #10b981); }
+    .blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+    /* A post's screenshots: the docs' figure, with a dark version (playground/utils/doc-image-css.ts). */
+    
+  .doc-figure {
+    margin: 1rem 0 1.25rem;
+  }
+  .doc-image {
+    display: block;
+    /* The border counts inside max-width. The docs panel's shadow root doesn't
+       get the page's border-box reset, so without this it's 2px too wide. */
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+  }
+  .doc-image-light {
+    display: var(--doc-image-light, block);
+  }
+  .doc-image-dark {
+    display: var(--doc-image-dark, none);
+  }
+  .doc-figure figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-secondary, #666);
+  }
+
+    .blog-content blockquote { border-left: 3px solid var(--accent-color, #10b981); padding-left: 1rem; margin: 0 0 1rem; color: var(--text-secondary, #64748b); }
+    reactive-svg { display: block; margin: 1.5rem 0; }
+
+    /* Blog index cards */
+    .blog-cards { display: flex; flex-direction: column; gap: 1.5rem; }
+    .blog-card {
+      display: block; padding: 1.5rem; border-radius: 12px;
+      border: 1px solid var(--border-color, #e2e8f0);
+      background: var(--bg-secondary, #fff);
+      text-decoration: none; color: inherit;
+      transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .blog-card:hover {
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.04);
+      border-color: var(--accent-color, #10b981);
+    }
+    .blog-card h2, .blog-card h3 { margin: 0 0 0.5rem; font-size: 1.125rem; font-weight: 600; border: none; padding: 0; }
+    .blog-card time, .blog-card-part { font-size: 0.8125rem; color: var(--text-tertiary, #94a3b8); }
+    .blog-card p { margin: 0.5rem 0 0; font-size: 0.9375rem; color: var(--text-secondary, #64748b); line-height: 1.5; }
+
+    /* Series grouping on the index */
+    .blog-series {
+      display: flex; flex-direction: column; gap: 1rem;
+      padding: 1.5rem; border-radius: 12px;
+      border: 1px solid var(--border-color, #e2e8f0);
+      background: var(--bg-primary, #f8fafc);
+    }
+    .blog-series-header h2 { margin: 0 0 0.5rem; font-size: 1.25rem; font-weight: 600; border: none; padding: 0; }
+    .blog-series-eyebrow {
+      margin: 0 0 0.375rem; font-size: 0.75rem; font-weight: 600;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      color: var(--accent-color, #10b981);
+    }
+    .blog-series-description { margin: 0; font-size: 0.9375rem; color: var(--text-secondary, #64748b); line-height: 1.5; }
+    .blog-series-spotlight { border-color: var(--accent-color, #10b981); background: var(--bg-secondary, #fff); }
+    .blog-series-pill {
+      display: inline-block; margin-bottom: 0.5rem; padding: 0.1875rem 0.625rem;
+      border-radius: 999px; font-size: 0.6875rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--bg-secondary, #fff); background: var(--accent-color, #10b981);
+    }
+    .blog-series-earlier-label { margin: 0 0 0.375rem; font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary, #64748b); }
+    .blog-series-earlier ol { margin: 0; padding-left: 1.375rem; display: flex; flex-direction: column; gap: 0.375rem; }
+    .blog-series-earlier li { font-size: 0.9375rem; line-height: 1.4; }
+    .blog-series-earlier a { color: inherit; text-decoration: none; }
+    .blog-series-earlier a:hover { color: var(--accent-color, #10b981); text-decoration: underline; }
+    .blog-series-earlier time { font-size: 0.8125rem; color: var(--text-tertiary, #94a3b8); margin-left: 0.375rem; }
+
+    /* Post header */
+    .post-header { margin-bottom: 2rem; }
+    .post-header h1 { font-size: 1.75rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .post-meta { font-size: 0.875rem; color: var(--text-secondary, #64748b); }
+    .back-link { display: inline-block; margin-bottom: 1.5rem; font-size: 0.875rem; color: var(--accent-color, #10b981); text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+
+    /* Syntax highlighting */
+    pre code.hljs {
+  display: block;
+  overflow-x: auto;
+  padding: 1em
+}
+code.hljs {
+  padding: 3px 5px
+}
+/*!
+  Theme: GitHub Dark
+  Description: Dark theme as seen on github.com
+  Author: github.com
+  Maintainer: @Hirse
+  Updated: 2021-05-15
+
+  Outdated base version: https://github.com/primer/github-syntax-dark
+  Current colors taken from GitHub's CSS
+*/
+.hljs {
+  color: #c9d1d9;
+  background: #0d1117
+}
+.hljs-doctag,
+.hljs-keyword,
+.hljs-meta .hljs-keyword,
+.hljs-template-tag,
+.hljs-template-variable,
+.hljs-type,
+.hljs-variable.language_ {
+  /* prettylights-syntax-keyword */
+  color: #ff7b72
+}
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.class_.inherited__,
+.hljs-title.function_ {
+  /* prettylights-syntax-entity */
+  color: #d2a8ff
+}
+.hljs-attr,
+.hljs-attribute,
+.hljs-literal,
+.hljs-meta,
+.hljs-number,
+.hljs-operator,
+.hljs-variable,
+.hljs-selector-attr,
+.hljs-selector-class,
+.hljs-selector-id {
+  /* prettylights-syntax-constant */
+  color: #79c0ff
+}
+.hljs-regexp,
+.hljs-string,
+.hljs-meta .hljs-string {
+  /* prettylights-syntax-string */
+  color: #a5d6ff
+}
+.hljs-built_in,
+.hljs-symbol {
+  /* prettylights-syntax-variable */
+  color: #ffa657
+}
+.hljs-comment,
+.hljs-code,
+.hljs-formula {
+  /* prettylights-syntax-comment */
+  color: #8b949e
+}
+.hljs-name,
+.hljs-quote,
+.hljs-selector-tag,
+.hljs-selector-pseudo {
+  /* prettylights-syntax-entity-tag */
+  color: #7ee787
+}
+.hljs-subst {
+  /* prettylights-syntax-storage-modifier-import */
+  color: #c9d1d9
+}
+.hljs-section {
+  /* prettylights-syntax-markup-heading */
+  color: #1f6feb;
+  font-weight: bold
+}
+.hljs-bullet {
+  /* prettylights-syntax-markup-list */
+  color: #f2cc60
+}
+.hljs-emphasis {
+  /* prettylights-syntax-markup-italic */
+  color: #c9d1d9;
+  font-style: italic
+}
+.hljs-strong {
+  /* prettylights-syntax-markup-bold */
+  color: #c9d1d9;
+  font-weight: bold
+}
+.hljs-addition {
+  /* prettylights-syntax-markup-inserted */
+  color: #aff5b4;
+  background-color: #033a16
+}
+.hljs-deletion {
+  /* prettylights-syntax-markup-deleted */
+  color: #ffdcd7;
+  background-color: #67060c
+}
+.hljs-char.escape_,
+.hljs-link,
+.hljs-params,
+.hljs-property,
+.hljs-punctuation,
+.hljs-tag {
+  /* purposely ignored */
+  
+}
+    
+/* pathogen fence tokens (highlightPathogen classes) */
+.hljs .kw { color: #ff7b72; }
+.hljs .pr { color: #7ee787; }
+.hljs .fn { color: #d2a8ff; }
+.hljs .mt { color: #f0a8ff; }
+.hljs .tp { color: #ffa657; }
+.hljs .num { color: #79c0ff; }
+.hljs .str { color: #a5d6ff; }
+.hljs .cm { color: #8b949e; font-style: italic; }
+.hljs .op { color: #ff7b72; }
+
+
+    @media (max-width: 768px) {
+      .blog-main { padding: 1.5rem 0.75rem; }
+      .blog-content pre { font-size: 0.8125rem; }
+      .blog-content table { display: block; overflow-x: auto; }
+    }
+  </style>
+  <link rel="stylesheet" href="/styles/site-header.css">
+</head>
+<body>
+  <header class="site-header">
+  <div class="site-header-inner">
+    <a class="logo" href="/">
+      <span class="logo-main">Pathogen <em>Studio</em></span>
+      <span class="logo-sub">built on Pathogen v0.8.0</span>
+    </a>
+    <nav class="tabs-wrap" aria-label="Primary">
+          <a class="nav-link" href="/workspaces">Workspaces</a>
+          <a class="nav-link" href="/docs">Docs</a>
+          <a class="nav-link" href="/explore">Explore</a>
+          <a class="nav-link" href="/featured">Featured</a>
+          <a class="nav-link active" href="/blog">Blog</a>
+          <a class="nav-link" href="/preferences">Preferences</a>
+    </nav>
+    <div class="actions">
+      <theme-toggle></theme-toggle>
+      <account-menu></account-menu>
+    </div>
+  </div>
+</header>
+  <div class="breadcrumb-bar"><nav class="breadcrumb" aria-label="Breadcrumb"><a class="breadcrumb-link" href="/">Home</a><span class="separator">/</span><a class="breadcrumb-link" href="/blog">Blog</a><span class="separator">/</span><span class="breadcrumb-current">Bring Your Own Font File</span></nav></div>
+  <main class="blog-main">
+    <article>
+      <header class="post-header">
+        <h1>Bring Your Own Font File</h1>
+        <p class="post-meta"><time datetime="2026-12-18">December 18, 2026</time></p>
+      </header>
+      <div class="blog-content">
+        <!--
+  Screenshots (project-docs/modules-articles/a5/shoot-bring-your-own-font-file.ts
+  takes all four, light and dark; take them again when the upload message, the
+  font view, the Aa picker or a public page's View source change):
+  - images/bring-your-own-font-file-upload.png: a workspace whose program names
+    the font by family; New folder "fonts", then Upload files… with the real
+    Baumans-Regular.ttf and a copy cut to 2,000 bytes named Baumans-Bold.ttf; the
+    message, and the added font open by itself.
+  - …-font-view.png: fonts/Baumans-Regular.ttf open: the font view.
+  - …-aa-picker.png: main.pathogen as the second sample has it, the Aa on its
+    text layer pressed, the picker's box emptied so the whole list shows.
+  - …-view-source.png: the workspace published and approved on the dev stack,
+    its public page signed out, View source with the font file chosen.
+  The font is Baumans Regular (Cyreal, SIL Open Font License 1.1), the repository's
+  own copy in fonts/Baumans/; a5/copy-font.ts puts it, with its licence, into each
+  sample that loads it. The Raleway counts (936 and 856 characters) are docs/fonts.md's.
+--><p><em>Part 5 of 6 in A Program Is a Set of Files — a font file in the
+workspace, and the letters it holds.</em></p>
+<blockquote>
+<p><strong>Series: A Program Is a Set of Files</strong></p>
+<ol>
+<li><a href="/blog/move-a-function-into-a-module">Move a Function into a Module</a> — a petal, a flower and a wreath</li>
+<li><a href="/blog/one-workspace-several-files">One Workspace, Several Files</a> — a deck of cards</li>
+<li><a href="/blog/the-table-says-where">The Table Says Where: JSON, YAML and CSV Files</a> — a star chart</li>
+<li><a href="/blog/files-other-tools-write">Files Other Tools Write: GeoJSON, TopoJSON and FOLD</a> — a coastline, a world map and a paper crane&#39;s first folds</li>
+<li><strong>Bring Your Own Font File</strong> (this post) — a neon sign</li>
+<li><a href="/blog/import-an-svg-and-take-it-apart">Import an SVG and Take It Apart</a> — a paper-cut bird and a flock</li>
+</ol>
+</blockquote>
+<blockquote>
+<p><strong>Prerequisites:</strong> This post assumes you have set text with a
+<a href="/docs#layers-textlayer">text layer</a>, have drawn a PathBlock
+(<a href="/blog/pathblock-introduction">Introduction to PathBlocks</a>), and know
+how a file gets into a workspace
+(<a href="/blog/one-workspace-several-files">part 2</a>). The reference is
+<a href="/docs#workspace-files-font-files">Font files</a>.</p>
+</blockquote>
+<p>A neon sign is lettering bent out of glass tube. To draw one, a program
+needs each letter as a path it can follow, and it needs the same letter
+in every tool that draws the sign. Naming a font doesn&#39;t promise that.
+A font file in the workspace does. It is also how a workspace uses a
+font that Google Fonts doesn&#39;t have: one you bought, or one made for you.</p>
+<p>Every file so far in this series has been text. A font file isn&#39;t: a
+program can&#39;t read it as characters, and the editor can&#39;t open it as
+code. This post adds one to a workspace, sets a word in it, and then
+takes the word&#39;s letters out of it as paths.</p>
+<h2>What to know first</h2>
+<ul>
+<li><strong>A font file is added, never made.</strong> There&#39;s no &quot;new font file&quot;.
+Upload one, or drag it onto the workspace&#39;s tree. <code>.ttf</code>, <code>.otf</code>,
+<code>.woff</code> and <code>.woff2</code> files all work. A font collection (<code>.ttc</code>), the
+kind macOS keeps many of its own fonts in, doesn&#39;t.</li>
+<li><strong>Your styles name the font by its file&#39;s name,</strong> not by the name
+inside the font. <code>Baumans-Regular.ttf</code> is
+<code>font-family: Baumans-Regular</code>.</li>
+<li><strong>An SVG doesn&#39;t carry the font.</strong> Text from a text layer asks for the
+font by name, and shows in another font wherever that name isn&#39;t
+installed. A PNG or a PDF keeps the font, and so does text drawn as
+paths, which is how this post ends.</li>
+<li><strong>On a public page, a font file stays with its owner.</strong> A reader sees
+the file&#39;s name and size, and a copy of the workspace comes without
+it. The last section shows what that looks like.</li>
+<li><strong>Size.</strong> A font file can be up to 20 MB, and it counts as one of a
+workspace&#39;s 20 files.</li>
+</ul>
+<h2>A font by its family name</h2>
+<p>Posts so far have set type the short way: name a family (the name a font
+goes by, such as Baumans), and let the tool find it.</p>
+<pre><code class="hljs language-pathogen">@font <span class="str">"Baumans"</span>;
+
+<span class="kw">define</span> <span class="tp">TextLayer</span>(<span class="str">'word'</span>) #{
+  <span class="pr">font-family</span>: <span class="id">Baumans</span>;
+  <span class="pr">font-size</span>: <span class="num">170</span>;
+}
+</code></pre><p>That works, and it hides a difference between tools. Given a family name,
+the playground asks Google Fonts, which sends a web browser the font cut
+into slices, with some characters left out. The command line loads a
+complete file: a copy on your computer if there is one, or the one
+Google Fonts sends it. For Raleway Bold the docs count 936 characters in the
+complete file and 856 in the slices. A word in capital letters comes out
+the same either way. A program that asks the font what it holds, or sets
+text in another alphabet, can get different answers in different tools.</p>
+<p>A font file in the workspace is read whole, as you added it. The file
+is the font, wherever the program runs.</p>
+<h2>The same font, as a file</h2>
+<p>In a workspace, make a folder for it first: <strong>New folder</strong> in the + menu
+above the tree, named <code>fonts</code>. Select the folder, then choose
+<strong>Upload files…</strong> from the same menu, or drag the file from your computer
+onto the folder. The menu&#39;s first line says where an upload will go: the
+folder you last selected, or else the folder of the file you&#39;re editing.</p>
+<p>A font file is checked as it comes in. One that is damaged, or isn&#39;t a
+font at all, is left out, and the message says why. Here two files were
+uploaded, and one of them was cut short:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/bring-your-own-font-file-upload.png" alt="A workspace after an upload. A message at the top right reads &quot;Added Baumans-Regular.ttf to fonts/. Not added: Baumans-Bold.ttf is damaged or incomplete: its tables run past the end of the file.&quot; with an Undo button. The tree shows fonts/Baumans-Regular.ttf, main.pathogen and pathogen.json; the font file is open where the editor would be, and the preview shows the word OPEN in pink on a dark wall" width="1920" height="1440" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/bring-your-own-font-file-upload.dark.png" alt="A workspace after an upload. A message at the top right reads &quot;Added Baumans-Regular.ttf to fonts/. Not added: Baumans-Bold.ttf is damaged or incomplete: its tables run past the end of the file.&quot; with an Undo button. The tree shows fonts/Baumans-Regular.ttf, main.pathogen and pathogen.json; the font file is open where the editor would be, and the preview shows the word OPEN in pink on a dark wall" width="1920" height="1440" loading="lazy" decoding="async"><figcaption>Two files uploaded, one added. The file that was added opens by itself.</figcaption></figure>
+<p>Then change two lines in the program. The <code>@font</code> line names the file&#39;s
+path instead of a family. Here are the two side by side, the old line
+and the new:</p>
+<pre><code class="hljs language-pathogen">@font <span class="str">"Baumans"</span>;
+@font <span class="str">"./fonts/Baumans-Regular.ttf"</span>;
+</code></pre><p>And in the style, <code>font-family: Baumans</code> becomes
+<code>font-family: Baumans-Regular</code>: the file&#39;s name, without its extension.</p>
+<p><mini-workspace code-open caption="The word, set in the font file fonts/Baumans-Regular.ttf.">
+  <code>// A sign's word, set in a font file.
+//
+// The font is Baumans, Copyright (c) 2011, Cyreal
+// (www.cyreal.org), with Reserved Font Name "Baumans",
+// under the SIL Open Font License, Version 1.1.
+@font "./fonts/Baumans-Regular.ttf";
+
+define ViewBox(0, 0, 520, 240);
+
+define PathLayer('wall') #{
+  fill: #15111d;
+  stroke: none;
+}
+
+// The font is named by its file's name, not its own.
+define TextLayer('word') #{
+  font-family: Baumans-Regular;
+  font-size: 170;
+  fill: #ff5fa8;
+  text-anchor: middle;
+}
+
+layer('wall').apply {
+  rect(0, 0, 520, 240);
+}
+
+layer('word').apply {
+  text(260, 180)`OPEN`;
+}
+</code>
+  <img src="/blog/samples/post62/02-font-file/main.svg" alt="The word, set in the font file fonts/Baumans-Regular.ttf." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"main.pathogen","text":"// A sign's word, set in a font file.\n//\n// The font is Baumans, Copyright (c) 2011, Cyreal\n// (www.cyreal.org), with Reserved Font Name \"Baumans\",\n// under the SIL Open Font License, Version 1.1.\n@font \"./fonts/Baumans-Regular.ttf\";\n\ndefine ViewBox(0, 0, 520, 240);\n\ndefine PathLayer('wall') #{\n  fill: #15111d;\n  stroke: none;\n}\n\n// The font is named by its file's name, not its own.\ndefine TextLayer('word') #{\n  font-family: Baumans-Regular;\n  font-size: 170;\n  fill: #ff5fa8;\n  text-anchor: middle;\n}\n\nlayer('wall').apply {\n  rect(0, 0, 520, 240);\n}\n\nlayer('word').apply {\n  text(260, 180)`OPEN`;\n}\n","kind":"program"}],"fonts":[{"path":"fonts/Baumans-Regular.ttf","url":"/blog/samples/post62/02-font-file/fonts/Baumans-Regular.ttf","size":49024}],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post62/02-font-file/main.svg"}]}</script>
+</mini-workspace></p>
+<ul>
+<li><strong>The path starts at the file the line is written in,</strong> as an
+<code>import</code>&#39;s does: <code>./fonts/…</code> from a program at the top of the
+workspace, <code>../fonts/…</code> from a file in a folder.</li>
+<li><strong>A weight after the path labels the file.</strong> A weight is how heavy the
+strokes are, as a number: 400 is regular and 700 is bold. For a bold
+file, write the weight it really is:
+<code>@font &quot;./fonts/Raleway-Bold.ttf&quot; 700;</code>, and then <code>font-weight: 700</code> in
+the style. With no number, the weight is 400.</li>
+<li><strong>The font&#39;s own name doesn&#39;t use your file.</strong> With the file loaded,
+<code>font-family: Baumans</code> asks for a font called Baumans, and the
+playground can find one on Google Fonts that looks the same in the
+preview. A warning at that line says which name to write.</li>
+<li><strong>Each font file is a family of its own.</strong> With a regular and a bold
+file, a style picks one by its <code>font-family</code>, not by <code>font-weight</code>.</li>
+</ul>
+<h2>What the file says about itself</h2>
+<p>A font file can&#39;t be edited, but it can be opened. Click it in the tree
+and the font view takes the editor&#39;s place:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/bring-your-own-font-file-font-view.png" alt="The font view for fonts/Baumans-Regular.ttf: &quot;TrueType font · 49 KB · can&#39;t be edited&quot;; a sample set in the font (&quot;Gear Works&quot;, &quot;The quick brown fox jumps over the lazy dog&quot;, the alphabet and the digits); under &quot;Load it&quot; the line @font &quot;./fonts/Baumans-Regular.ttf&quot; 400; with a copy button; under &quot;Use it in a style&quot; the line font-family: Baumans-Regular; font-weight: 400; with a copy button; then Family: Baumans, Style: Regular, weight 400, Characters: 215: Latin, Version: 001.002 and a License link" width="1920" height="1361" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/bring-your-own-font-file-font-view.dark.png" alt="The font view for fonts/Baumans-Regular.ttf: &quot;TrueType font · 49 KB · can&#39;t be edited&quot;; a sample set in the font (&quot;Gear Works&quot;, &quot;The quick brown fox jumps over the lazy dog&quot;, the alphabet and the digits); under &quot;Load it&quot; the line @font &quot;./fonts/Baumans-Regular.ttf&quot; 400; with a copy button; under &quot;Use it in a style&quot; the line font-family: Baumans-Regular; font-weight: 400; with a copy button; then Family: Baumans, Style: Regular, weight 400, Characters: 215: Latin, Version: 001.002 and a License link" width="1920" height="1361" loading="lazy" decoding="async"><figcaption>The font view. Its two lines to copy are the ones the last section wrote by hand, with the weight spelt out.</figcaption></figure>
+<p>The view answers the questions you would otherwise guess at:</p>
+<ul>
+<li><strong>Load it</strong> is the <code>@font</code> line for this file, with the weight the font
+gives itself, ready to copy.</li>
+<li><strong>Use it in a style</strong> is the name and weight your styles should say.</li>
+<li><strong>Family</strong> is the font&#39;s own name, Baumans here, which is <em>not</em> the
+name your styles use. The sentence above it says so.</li>
+<li><strong>Characters</strong> is how many the file has, and in which alphabets: 215,
+all Latin. This font has no Greek, so a Greek word wouldn&#39;t be set in
+it.</li>
+</ul>
+<h2>Choosing a font from the editor</h2>
+<p>You don&#39;t have to type the name. On the line that defines a text layer,
+and on an <code>@font</code> line, the editor shows a small <strong>Aa</strong>. Press it and the
+font picker opens, with the workspace&#39;s font files first:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/bring-your-own-font-file-aa-picker.png" alt="The program in the editor with the Aa on the line &quot;define TextLayer(&#39;word&#39;)&quot; pressed. A panel under it has a Font Family box and a list: under &quot;In this workspace&quot;, the row &quot;Baumans-Regular&quot; with &quot;./fonts/Baumans-Regular.ttf · weight 400&quot; under it, marked as chosen; under &quot;By family name&quot;, sans-serif, serif, monospace, cursive, Roboto and Open Sans. The preview shows OPEN set in Baumans" width="1920" height="1361" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/bring-your-own-font-file-aa-picker.dark.png" alt="The program in the editor with the Aa on the line &quot;define TextLayer(&#39;word&#39;)&quot; pressed. A panel under it has a Font Family box and a list: under &quot;In this workspace&quot;, the row &quot;Baumans-Regular&quot; with &quot;./fonts/Baumans-Regular.ttf · weight 400&quot; under it, marked as chosen; under &quot;By family name&quot;, sans-serif, serif, monospace, cursive, Roboto and Open Sans. The preview shows OPEN set in Baumans" width="1920" height="1361" loading="lazy" decoding="async"><figcaption>The font picker on a text layer. A workspace&#39;s own font files come first, each with its path and weight.</figcaption></figure>
+<ul>
+<li><strong>On a text layer&#39;s line,</strong> choosing a file writes its name and weight
+into the style. When no line loads the font yet, it adds the <code>@font</code>
+line to the program too.</li>
+<li><strong>On an <code>@font</code> line,</strong> choosing a file writes its path, from the file
+the line is in, and the weight the font gives itself.</li>
+</ul>
+<p>The large &quot;Aa&quot; at the top of the picker is a sample, and for a font file
+it is drawn in a stand-in font today. The preview shows the real one.</p>
+<h2>Letters as paths</h2>
+<p>A text layer draws text. To bend a tube around a letter, the program
+needs the letter&#39;s outline as a path. A font keeps one for every
+character it has, called a glyph: the drawn shape of the character.
+<a href="/docs#path-blocks-pathblockfromglyphtext-styles"><code>PathBlock.fromGlyph</code></a>
+hands them over: a PathBlock for each character of a string, in the font
+and at the size a style names.
+<a href="/blog/pathblock-glyph-extraction">From Fonts to Paths</a> is a whole post
+about it.</p>
+<p><mini-workspace code-open caption="Each letter's outline in grey, and the same outline moved 3.5 units inward in pink.">
+  <code>// The word as paths: each letter's outline from the font
+// file, and a second line a little way inside it.
+//
+// The font is Baumans, Copyright (c) 2011, Cyreal
+// (www.cyreal.org), with Reserved Font Name "Baumans",
+// under the SIL Open Font License, Version 1.1.
+@font "./fonts/Baumans-Regular.ttf";
+
+define ViewBox(0, 0, 520, 240);
+
+define PathLayer('wall') #{
+  fill: #15111d;
+  stroke: none;
+}
+define PathLayer('outline') #{
+  fill: none;
+  stroke: #6b5a80;
+  stroke-width: 1;
+}
+define PathLayer('inside') #{
+  fill: none;
+  stroke: #ff5fa8;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+// One PathBlock for each character of the word.
+let styles = #{
+  font-family: Baumans-Regular;
+  font-size: 170;
+};
+let letters = PathBlock.fromGlyph('OPEN', styles);
+
+// A letter's advance is how far the next one starts from
+// it. Their sum is the word's width.
+let wordWidth = 0;
+for (letter in letters) {
+  wordWidth = wordWidth + letter.advanceWidth;
+}
+
+// The drawing is 520 wide: half of what's left over goes on
+// each side of the word.
+let left = (520 - wordWidth) / 2;
+let baseline = 180;
+
+layer('wall').apply {
+  rect(0, 0, 520, 240);
+}
+
+// The outlines as the font has them.
+layer('outline').apply {
+  let x = left;
+  for (letter in letters) {
+    letter.drawTo(x, baseline);
+    x = x + letter.advanceWidth;
+  }
+}
+
+// The same outlines moved 3.5 units toward the inside of
+// each stroke. In this font, a negative distance goes
+// inward.
+layer('inside').apply {
+  let x = left;
+  for (letter in letters) {
+    letter.offset(-3.5).drawTo(x, baseline);
+    x = x + letter.advanceWidth;
+  }
+}
+</code>
+  <img src="/blog/samples/post62/03-letters/main.svg" alt="Each letter's outline in grey, and the same outline moved 3.5 units inward in pink." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"main.pathogen","text":"// The word as paths: each letter's outline from the font\n// file, and a second line a little way inside it.\n//\n// The font is Baumans, Copyright (c) 2011, Cyreal\n// (www.cyreal.org), with Reserved Font Name \"Baumans\",\n// under the SIL Open Font License, Version 1.1.\n@font \"./fonts/Baumans-Regular.ttf\";\n\ndefine ViewBox(0, 0, 520, 240);\n\ndefine PathLayer('wall') #{\n  fill: #15111d;\n  stroke: none;\n}\ndefine PathLayer('outline') #{\n  fill: none;\n  stroke: #6b5a80;\n  stroke-width: 1;\n}\ndefine PathLayer('inside') #{\n  fill: none;\n  stroke: #ff5fa8;\n  stroke-width: 1.5;\n  stroke-linejoin: round;\n}\n\n// One PathBlock for each character of the word.\nlet styles = #{\n  font-family: Baumans-Regular;\n  font-size: 170;\n};\nlet letters = PathBlock.fromGlyph('OPEN', styles);\n\n// A letter's advance is how far the next one starts from\n// it. Their sum is the word's width.\nlet wordWidth = 0;\nfor (letter in letters) {\n  wordWidth = wordWidth + letter.advanceWidth;\n}\n\n// The drawing is 520 wide: half of what's left over goes on\n// each side of the word.\nlet left = (520 - wordWidth) / 2;\nlet baseline = 180;\n\nlayer('wall').apply {\n  rect(0, 0, 520, 240);\n}\n\n// The outlines as the font has them.\nlayer('outline').apply {\n  let x = left;\n  for (letter in letters) {\n    letter.drawTo(x, baseline);\n    x = x + letter.advanceWidth;\n  }\n}\n\n// The same outlines moved 3.5 units toward the inside of\n// each stroke. In this font, a negative distance goes\n// inward.\nlayer('inside').apply {\n  let x = left;\n  for (letter in letters) {\n    letter.offset(-3.5).drawTo(x, baseline);\n    x = x + letter.advanceWidth;\n  }\n}\n","kind":"program"}],"fonts":[{"path":"fonts/Baumans-Regular.ttf","url":"/blog/samples/post62/03-letters/fonts/Baumans-Regular.ttf","size":49024}],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post62/03-letters/main.svg"}]}</script>
+</mini-workspace></p>
+<p>Three things in that program are new:</p>
+<ul>
+<li><strong><code>letter.advanceWidth</code></strong> is how far the next letter starts from this
+one. The font decides it, letter by letter, and the sum is the word&#39;s
+width. The program uses the sum to centre the word.</li>
+<li><strong><code>letter.drawTo(x, baseline)</code></strong> puts the letter on its baseline, the
+line the letters sit on, starting at <code>x</code>. Most letters leave a little
+space before their ink.</li>
+<li><strong><a href="/docs#path-blocks-offsetdistance-options-pathblock-projectedpath"><code>letter.offset(-3.5)</code></a></strong>
+is the outline moved 3.5 units sideways. In Baumans a negative
+distance moves every outline toward the inside of its stroke: the O
+has two outlines, an outer one and the hole, and both move into the
+stroke between them. Fonts don&#39;t all draw their outlines the same way
+round, so with another font, if the line lands outside the letter, use
+a positive distance.</li>
+</ul>
+<p>The letters are paths now, not text. The drawing no longer asks anyone
+for a font: an SVG of it looks the same on a computer that has never
+heard of Baumans.</p>
+<h2>The sign</h2>
+<p>A glowing tube is one path stroked three times: a wide, faint stroke for
+the glow on the wall, a narrower and brighter one around the glass, and
+a thin pale one for the tube itself. The sign draws the letters&#39; inner
+line that way in pink, and a frame around them in blue.</p>
+<p><mini-workspace code-open caption="The finished sign. Each tube is one path, stroked three times.">
+  <code>// A neon sign. Each letter's outline comes from the font
+// file; the tube of light runs a little way inside it.
+//
+// The font is Baumans, Copyright (c) 2011, Cyreal
+// (www.cyreal.org), with Reserved Font Name "Baumans",
+// under the SIL Open Font License, Version 1.1.
+@font "./fonts/Baumans-Regular.ttf";
+
+define ViewBox(0, 0, 520, 260);
+
+define PathLayer('wall') #{
+  fill: #15111d;
+  stroke: none;
+}
+
+// A tube is three strokes of one path: a wide faint one, a
+// narrower brighter one, and a thin pale one on top.
+define PathLayer('word-glow') #{
+  fill: none;
+  stroke: #ff3d9a;
+  stroke-width: 12;
+  stroke-opacity: 0.16;
+  stroke-linejoin: round;
+}
+define PathLayer('word-halo') #{
+  fill: none;
+  stroke: #ff3d9a;
+  stroke-width: 6;
+  stroke-opacity: 0.45;
+  stroke-linejoin: round;
+}
+define PathLayer('word-tube') #{
+  fill: none;
+  stroke: #ffd9ec;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+define PathLayer('frame-glow') #{
+  fill: none;
+  stroke: #3dd6ff;
+  stroke-width: 12;
+  stroke-opacity: 0.14;
+}
+define PathLayer('frame-halo') #{
+  fill: none;
+  stroke: #3dd6ff;
+  stroke-width: 6;
+  stroke-opacity: 0.4;
+}
+define PathLayer('frame-tube') #{
+  fill: none;
+  stroke: #dff8ff;
+  stroke-width: 2.2;
+}
+define GroupLayer('frame') #{}
+define GroupLayer('word') #{}
+layer('frame').append(layer('frame-glow'), layer('frame-halo'), layer('frame-tube'));
+layer('word').append(layer('word-glow'), layer('word-halo'), layer('word-tube'));
+
+let styles = #{
+  font-family: Baumans-Regular;
+  font-size: 170;
+};
+let letters = PathBlock.fromGlyph('OPEN', styles);
+
+// The word's width is the sum of its letters' advances.
+let wordWidth = 0;
+for (letter in letters) {
+  wordWidth = wordWidth + letter.advanceWidth;
+}
+
+// The drawing is 520 wide: half of what's left over goes on
+// each side of the word.
+let left = (520 - wordWidth) / 2;
+let baseline = 190;
+
+// The word's tube: every letter's outline, moved 3.5 units
+// toward the inside of its strokes. In this font, a
+// negative distance goes inward.
+fn wordTube() {
+  let x = left;
+  for (letter in letters) {
+    letter.offset(-3.5).drawTo(x, baseline);
+    x = x + letter.advanceWidth;
+  }
+}
+
+// The frame's tube: a rectangle with its corners rounded.
+let border = @{
+  h 472
+  v 212
+  h -472
+  z
+};
+fn frameTube() {
+  border.fillet(26).drawTo(24, 24);
+}
+
+layer('wall').apply {
+  rect(0, 0, 520, 260);
+}
+
+layer('frame-glow').apply {
+  frameTube();
+}
+layer('frame-halo').apply {
+  frameTube();
+}
+layer('frame-tube').apply {
+  frameTube();
+}
+
+layer('word-glow').apply {
+  wordTube();
+}
+layer('word-halo').apply {
+  wordTube();
+}
+layer('word-tube').apply {
+  wordTube();
+}
+</code>
+  <img src="/blog/samples/post62/04-sign/main.svg" alt="The finished sign. Each tube is one path, stroked three times." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"main.pathogen","text":"// A neon sign. Each letter's outline comes from the font\n// file; the tube of light runs a little way inside it.\n//\n// The font is Baumans, Copyright (c) 2011, Cyreal\n// (www.cyreal.org), with Reserved Font Name \"Baumans\",\n// under the SIL Open Font License, Version 1.1.\n@font \"./fonts/Baumans-Regular.ttf\";\n\ndefine ViewBox(0, 0, 520, 260);\n\ndefine PathLayer('wall') #{\n  fill: #15111d;\n  stroke: none;\n}\n\n// A tube is three strokes of one path: a wide faint one, a\n// narrower brighter one, and a thin pale one on top.\ndefine PathLayer('word-glow') #{\n  fill: none;\n  stroke: #ff3d9a;\n  stroke-width: 12;\n  stroke-opacity: 0.16;\n  stroke-linejoin: round;\n}\ndefine PathLayer('word-halo') #{\n  fill: none;\n  stroke: #ff3d9a;\n  stroke-width: 6;\n  stroke-opacity: 0.45;\n  stroke-linejoin: round;\n}\ndefine PathLayer('word-tube') #{\n  fill: none;\n  stroke: #ffd9ec;\n  stroke-width: 2.2;\n  stroke-linejoin: round;\n}\ndefine PathLayer('frame-glow') #{\n  fill: none;\n  stroke: #3dd6ff;\n  stroke-width: 12;\n  stroke-opacity: 0.14;\n}\ndefine PathLayer('frame-halo') #{\n  fill: none;\n  stroke: #3dd6ff;\n  stroke-width: 6;\n  stroke-opacity: 0.4;\n}\ndefine PathLayer('frame-tube') #{\n  fill: none;\n  stroke: #dff8ff;\n  stroke-width: 2.2;\n}\ndefine GroupLayer('frame') #{}\ndefine GroupLayer('word') #{}\nlayer('frame').append(layer('frame-glow'), layer('frame-halo'), layer('frame-tube'));\nlayer('word').append(layer('word-glow'), layer('word-halo'), layer('word-tube'));\n\nlet styles = #{\n  font-family: Baumans-Regular;\n  font-size: 170;\n};\nlet letters = PathBlock.fromGlyph('OPEN', styles);\n\n// The word's width is the sum of its letters' advances.\nlet wordWidth = 0;\nfor (letter in letters) {\n  wordWidth = wordWidth + letter.advanceWidth;\n}\n\n// The drawing is 520 wide: half of what's left over goes on\n// each side of the word.\nlet left = (520 - wordWidth) / 2;\nlet baseline = 190;\n\n// The word's tube: every letter's outline, moved 3.5 units\n// toward the inside of its strokes. In this font, a\n// negative distance goes inward.\nfn wordTube() {\n  let x = left;\n  for (letter in letters) {\n    letter.offset(-3.5).drawTo(x, baseline);\n    x = x + letter.advanceWidth;\n  }\n}\n\n// The frame's tube: a rectangle with its corners rounded.\nlet border = @{\n  h 472\n  v 212\n  h -472\n  z\n};\nfn frameTube() {\n  border.fillet(26).drawTo(24, 24);\n}\n\nlayer('wall').apply {\n  rect(0, 0, 520, 260);\n}\n\nlayer('frame-glow').apply {\n  frameTube();\n}\nlayer('frame-halo').apply {\n  frameTube();\n}\nlayer('frame-tube').apply {\n  frameTube();\n}\n\nlayer('word-glow').apply {\n  wordTube();\n}\nlayer('word-halo').apply {\n  wordTube();\n}\nlayer('word-tube').apply {\n  wordTube();\n}\n","kind":"program"}],"fonts":[{"path":"fonts/Baumans-Regular.ttf","url":"/blog/samples/post62/04-sign/fonts/Baumans-Regular.ttf","size":49024}],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post62/04-sign/main.svg"}]}</script>
+</mini-workspace></p>
+<p>The function <code>wordTube</code> draws the word&#39;s path, and each of the three
+layers calls it. A function draws on the layer it&#39;s called from, so one
+function serves all three.</p>
+<p>Export the sign as a PNG, a PDF or an SVG and it looks as it does in the
+preview: it holds no text, so nothing asks for a font.</p>
+<p>To change the sign, change the string given to <code>fromGlyph</code>, or the size
+in its style. The word is centred again from its new letters. The frame
+is a fixed size, so a longer word needs a smaller size or a wider frame.</p>
+<h2>Renaming the file</h2>
+<p>A font file&#39;s name is also the name your styles use, so renaming one
+could break every program that sets text in it. It doesn&#39;t. Choose
+<strong>Rename…</strong> from the file&#39;s menu in the tree, and before you confirm, the
+workspace says what it will change, such as
+<code>Updates the @font lines and font-family names in 2 files</code>. It rewrites
+the <code>@font</code> lines that load the file and the <code>font-family</code> names that
+say the old name. Moving the file to another folder rewrites the paths.</p>
+<p>One case is yours to fix: a name the program builds, such as
+<code>font-family: ${family};</code>, isn&#39;t text the workspace can find.</p>
+<h2>A public page keeps the font with you</h2>
+<p>A font is somebody&#39;s work, and many fonts are sold under a licence that
+doesn&#39;t let you pass the file on. So when you publish a workspace, its
+font files stay with you.</p>
+<p>On the public page, <strong>View source</strong> shows every other file, and lists a
+font file by its name and size, without its contents:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/bring-your-own-font-file-view-source.png" alt="A public page&#39;s View source: the file list shows fonts/Baumans-Regular.ttf, main.pathogen and pathogen.json; with the font file chosen, the panel reads &quot;Baumans-Regular.ttf · 49 KB&quot; and &quot;Font files stay with the workspace&#39;s owner: many fonts&#39; licenses allow using them, but not handing them out. Open as new workspace leaves this file out, and its programs stop at their @font line until you add your own copy at the same path.&quot;" width="1896" height="1151" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/bring-your-own-font-file-view-source.dark.png" alt="A public page&#39;s View source: the file list shows fonts/Baumans-Regular.ttf, main.pathogen and pathogen.json; with the font file chosen, the panel reads &quot;Baumans-Regular.ttf · 49 KB&quot; and &quot;Font files stay with the workspace&#39;s owner: many fonts&#39; licenses allow using them, but not handing them out. Open as new workspace leaves this file out, and its programs stop at their @font line until you add your own copy at the same path.&quot;" width="1896" height="1151" loading="lazy" decoding="async"><figcaption>View source on a public page. The font file is named, and not handed out.</figcaption></figure>
+<p><strong>Open as new workspace</strong> makes the reader a copy without the font
+files, and says which were left out. In the copy, a program that loads
+one stops at its <code>@font</code> line until the reader adds their own copy of
+the font at the same path.</p>
+<p>The drawing on the public page is an SVG, so the first gotcha applies
+there too: a text layer&#39;s words ask for <code>Baumans-Regular</code> by name, and
+show in another font wherever no font of that name is installed. Letters
+drawn as paths, like the sign&#39;s, look the same for everyone.</p>
+<p>The samples in this post do carry their font, because its licence allows
+it. Baumans is published by <a href="https://www.cyreal.org">Cyreal</a> under the
+<a href="https://openfontlicense.org">SIL Open Font License</a>, which lets anyone
+use, copy and pass on the font file, as long as its notice goes with it:</p>
+<pre><code class="hljs language-text">Copyright (c) 2011, Cyreal (www.cyreal.org),
+with Reserved Font Name &quot;Baumans&quot;.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+</code></pre><p>Each sample&#39;s program repeats that notice in its first comment, and the
+licence&#39;s full text is beside the font in the sample&#39;s folder.</p>
+<h2>Where to go next</h2>
+<p>A font file is a set of drawings that a program asks for by character.
+The last part, <a href="/blog/import-an-svg-and-take-it-apart">Import an SVG and Take It Apart</a>, imports a drawing made
+in another tool and asks for its shapes by name.</p>
+<p><a href="/docs#workspace-files-font-files">Font files</a> has every rule for a font
+file in a workspace, and <a href="/docs#fonts-fonts">Fonts</a> covers asking a font
+what it holds.</p>
+
+      </div>
+    </article>
+  </main>
+  <auth-modal></auth-modal>
+  <!-- Eagerly register the <color-input> custom element so the chip and inspector
+       color pickers can mount. Same load pattern as playground/index.html.
+       Without this, <pathogen-color-input> waits on whenDefined('color-input')
+       indefinitely and renders an empty shadow root — the bug was that the
+       inspector chips and mini-workspace glass-bar chips both looked blank and
+       didn't respond to clicks on blog pages. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "hdr-color-input": "/vendor/hdr-color-input.js"
+      }
+    }
+  </script>
+  <script type="module" src="/vendor/hdr-color-input.js"></script>
+  <script src="/components/shared/theme-toggle.js" type="module"></script>
+  <script src="/components/shared/account-menu.js" type="module"></script>
+  <script src="/components/shared/auth-modal.js" type="module"></script>
+  <script src="/components/blog/reactive-svg.js" type="module"></script>
+  <!-- shared pan/zoom controller (window.PathogenPanZoom) — load before mini-preview -->
+  <script src="/dist/pan-zoom.global.js"></script>
+  <script src="/components/blog/mini-workspace.js" type="module"></script>
+  <script src="/components/blog/mini-preview.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+// One country out of the world's file, drawn large: the
+// same reader, a second program. main.pathogen says whose
+// the file is.
+import * as topojson from "./parts/topojson.pathogen";
+import world from "./data/countries.topojson";
+
+define ViewBox(0, 0, 350, 250);
+
+define PathLayer('sea') #{
+  fill: #dbeafe;
+  stroke: none;
+}
+define PathLayer('land') #{
+  fill: #f5f1e6;
+  stroke: #78716c;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+// The same corner, scale and narrowing as the coast drawn
+// from the GeoJSON file.
+let west = -24.6;
+let north = 66.6;
+let perDegree = 66;
+let narrow = cos(65deg);
+
+fn place(point) {
+  let across = (point.x - west) * narrow * perDegree;
+  let down = (north - point.y) * perDegree;
+  return Point(20 + across, 20 + down);
+}
+
+layer('sea').apply {
+  rect(0, 0, 350, 250);
+}
+
+let arcs = topojson.arcsOf(world);
+
+layer('land').apply {
+  for (country in world.objects.countries.geometries) {
+    if (country.properties.name == 'Iceland') {
+      for (ring in topojson.ringsOf(arcs, country)) {
+        let start = place(ring[0]);
+        M start.x start.y
+        for (point in ring) {
+          let spot = place(point);
+          L spot.x spot.y
+        }
+        Z
+      }
+    }
+  }
+}

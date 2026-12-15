@@ -67,6 +67,34 @@
     hr { border: none; border-top: 1px solid var(--border-color, #e2e8f0); margin: 2rem 0; }
     .blog-content a { color: var(--accent-color, #10b981); }
     .blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+    /* A post's screenshots: the docs' figure, with a dark version (playground/utils/doc-image-css.ts). */
+    
+  .doc-figure {
+    margin: 1rem 0 1.25rem;
+  }
+  .doc-image {
+    display: block;
+    /* The border counts inside max-width. The docs panel's shadow root doesn't
+       get the page's border-box reset, so without this it's 2px too wide. */
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+  }
+  .doc-image-light {
+    display: var(--doc-image-light, block);
+  }
+  .doc-image-dark {
+    display: var(--doc-image-dark, none);
+  }
+  .doc-figure figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-secondary, #666);
+  }
+
     .blog-content blockquote { border-left: 3px solid var(--accent-color, #10b981); padding-left: 1rem; margin: 0 0 1rem; color: var(--text-secondary, #64748b); }
     reactive-svg { display: block; margin: 1.5rem 0; }
 
@@ -246,6 +274,7 @@ code.hljs {
 .hljs .kw { color: #ff7b72; }
 .hljs .pr { color: #7ee787; }
 .hljs .fn { color: #d2a8ff; }
+.hljs .mt { color: #f0a8ff; }
 .hljs .tp { color: #ffa657; }
 .hljs .num { color: #79c0ff; }
 .hljs .str { color: #a5d6ff; }
@@ -304,7 +333,7 @@ code.hljs {
 <p>This post does three things: explains why the built-in hash is deliberately <strong>not</strong> the one from part 2, rebuilds the glow shorter than ever, and then pushes past jitter into noise fields.</p>
 <h2>Why not the folklore hash?</h2>
 <p>Part 2&#39;s hash is a classic for a reason — one line, no dependencies, instantly random-looking:</p>
-<pre><code class="hljs">fn <span class="hljs-title function_">hash01</span>(<span class="hljs-params">i</span>) {
+<pre><code class="hljs">fn <span class="hljs-title function_">sinFract</span>(<span class="hljs-params">i</span>) {
   <span class="hljs-keyword">let</span> s = <span class="hljs-title function_">sin</span>(i * <span class="hljs-number">12.9898</span>) * <span class="hljs-number">43758.5453</span>;
   <span class="hljs-keyword">return</span> s - <span class="hljs-title function_">floor</span>(s);
 }
@@ -386,6 +415,14 @@ scene.append(folk, builtin, labels, ticks);
 <li><strong>The seed is an argument.</strong> &quot;The Shape of a Stroke&quot; smuggled a per-layer stream through prime arithmetic — <code>hash01(i * 7 + haloIndex * 1013)</code>. The built-in makes the stream a parameter: <code>hash01(i, haloIndex)</code>. Two seeds are two genuinely independent sequences, not shifted copies.</li>
 </ul>
 <p>(One naming note: the sample above calls its folklore hash <code>sinFract</code>, not <code>hash01</code>, for a load-bearing reason — a user-defined <code>fn hash01</code> would <em>shadow</em> the built-in, which is exactly the mechanism that keeps part 2&#39;s published samples byte-stable. More on that below.)</p>
+<blockquote>
+<p><strong>Editor&#39;s note, November 2026:</strong> a program can no longer declare a
+built-in&#39;s name, so a user-defined <code>fn hash01</code> is now a compile error
+instead of quietly replacing the built-in. Part 2&#39;s sample and the folklore hash above were
+renamed to <code>sinFract</code>, and their output didn&#39;t change. If your own program
+defines <code>fn hash01</code>, give it another name. See
+<a href="/docs#syntax-built-in-names">Built-in names</a>.</p>
+</blockquote>
 <p>And <code>randomRange</code> users get a drop-in — same call shape, an index in front:</p>
 <pre><code class="hljs"><span class="hljs-keyword">let</span> r = <span class="hljs-title function_">randomRange</span>(<span class="hljs-number">4</span>, <span class="hljs-number">12</span>);    <span class="hljs-comment">// different every compile</span>
 <span class="hljs-keyword">let</span> r = <span class="hljs-title function_">hashRange</span>(i, <span class="hljs-number">4</span>, <span class="hljs-number">12</span>);   <span class="hljs-comment">// pinned to index i, forever</span>
@@ -444,7 +481,7 @@ for (haloIndex in 16..1) {
 </code>
   <img src="/blog/samples/post32/02-halo-builtins.svg" alt="Sixteen compound-offset layers, zero helper fns. bump() replaces bulge, hash11(i, haloIndex) replaces the hash-plus-remap, and the per-layer salt became the seed argument. The lambdas still capture haloIndex — that part 'The Shape of a Stroke' got right the first time. The builder mk is a named lambda, so it's applied with << (see the worker rules in the docs); samples 3 and 4 below pass their builders as literal blocks instead." loading="lazy">
 </mini-workspace></p>
-<p>The character of the glow is unchanged; the individual sparkle differs, because integer mixing lands on different values than sin-fract. That&#39;s the trade made consciously: the published samples in &quot;The Shape of a Stroke&quot; keep their exact pixels — user-defined <code>fn hash01</code> shadows the built-in, so old programs are untouched — while new programs get the portable hash.</p>
+<p>The character of the glow is unchanged; the individual sparkle differs, because integer mixing lands on different values than sin-fract. That&#39;s the trade made consciously: the published samples in &quot;The Shape of a Stroke&quot; keep their exact pixels — user-defined <code>fn hash01</code> shadows the built-in, so old programs are untouched (the mechanism has since changed, not the pixels; see the editor&#39;s note above) — while new programs get the portable hash.</p>
 <p>One honest caveat: in this glow, the <em>jitter</em> is the bit-pinned part. The envelope isn&#39;t — <code>bump</code> uses cosine and the layer widths flow through <code>pow</code>, both implementation-approximated, so the shape is reproducible on any one engine rather than byte-identical across all of them. The randomness is the part that used to drift, and that&#39;s the part that&#39;s now pinned.</p>
 <h2>The envelope vocabulary, built in</h2>
 <p>&quot;The Shape of a Stroke&quot; spent a whole section defining envelope shapes by hand — tent, smoothstep, raised cosine — to argue that the raised cosine enters and leaves its bulge with zero slope. That vocabulary is now one call each, and it composes:</p>
@@ -706,7 +743,7 @@ for (haloIndex in 16..1) {
 <li><strong>Not deterministic at all</strong>: <code>random()</code> and <code>randomRange()</code> — still there when you genuinely want fresh entropy every compile.</li>
 </ul>
 <p>The full reference lives in the <a href="/docs#stdlib-hash-noise">Hash &amp; Noise</a>, <a href="/docs#stdlib-interpolation-clamping">Interpolation &amp; Clamping</a>, and <a href="/docs#stdlib-easing">Easing</a> sections of the stdlib docs.</p>
-<p>If you have a generative sketch driven by <code>randomRange</code>, the one-line substitution — <code>hashRange(i, min, max)</code> with your loop index — makes it reproducible; everything else stays the same. And if your program defines its own <code>fn hash01</code>, nothing changes at all: your function shadows the built-in, by design.</p>
+<p>If you have a generative sketch driven by <code>randomRange</code>, the one-line substitution — <code>hashRange(i, min, max)</code> with your loop index — makes it reproducible; everything else stays the same. And if your program defines its own <code>fn hash01</code>, nothing changes at all: your function shadows the built-in, by design (since changed; a function can no longer take a built-in&#39;s name — see the editor&#39;s note under &quot;Why not the folklore hash?&quot;).</p>
 <p>The hand-rolled versions of these functions served three blog posts faithfully. They&#39;ve earned the promotion.</p>
 
       </div>

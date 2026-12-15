@@ -67,6 +67,34 @@
     hr { border: none; border-top: 1px solid var(--border-color, #e2e8f0); margin: 2rem 0; }
     .blog-content a { color: var(--accent-color, #10b981); }
     .blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+    /* A post's screenshots: the docs' figure, with a dark version (playground/utils/doc-image-css.ts). */
+    
+  .doc-figure {
+    margin: 1rem 0 1.25rem;
+  }
+  .doc-image {
+    display: block;
+    /* The border counts inside max-width. The docs panel's shadow root doesn't
+       get the page's border-box reset, so without this it's 2px too wide. */
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+  }
+  .doc-image-light {
+    display: var(--doc-image-light, block);
+  }
+  .doc-image-dark {
+    display: var(--doc-image-dark, none);
+  }
+  .doc-figure figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-secondary, #666);
+  }
+
     .blog-content blockquote { border-left: 3px solid var(--accent-color, #10b981); padding-left: 1rem; margin: 0 0 1rem; color: var(--text-secondary, #64748b); }
     reactive-svg { display: block; margin: 1.5rem 0; }
 
@@ -246,6 +274,7 @@ code.hljs {
 .hljs .kw { color: #ff7b72; }
 .hljs .pr { color: #7ee787; }
 .hljs .fn { color: #d2a8ff; }
+.hljs .mt { color: #f0a8ff; }
 .hljs .tp { color: #ffa657; }
 .hljs .num { color: #79c0ff; }
 .hljs .str { color: #a5d6ff; }
@@ -544,7 +573,7 @@ layer('diagram').append(layer('wheel'), layer('hub-group'), layer('labels'));
   <img src="/blog/samples/post24/methods-radial.svg" alt="Pick a color. Eight OKLCH manipulation methods fan around a central base-color hub — each sector shows the same derivation expression applied to your choice." loading="lazy">
 </mini-workspace></p>
 <p>What makes this reactive? The SVG above was compiled <em>once</em>. There is no JavaScript updating colors. The fill values use CSS relative color syntax:</p>
-<pre><code class="hljs">fill=<span class="hljs-string">&quot;oklch(from var(--demo-color, #e63946) calc(l + 0.18) c h)&quot;</span>
+<pre><code class="hljs language-xml">fill=&quot;oklch(from var(--demo-color, #e63946) calc(l + 0.18) c h)&quot;
 </code></pre><p>The browser resolves <code>var(--demo-color)</code>, extracts its OKLCH components, applies <code>calc(l + 0.18)</code>, and renders. When the color picker updates <code>--demo-color</code>, the browser recalculates everything automatically.</p>
 <h2>Harmonies and Palettes</h2>
 <p>Color theory provides recipes for colors that work well together. Pathogen generates these directly:</p>
@@ -1086,9 +1115,9 @@ layer('diagram').append(layer('wheel'), layer('chords'), layer('strips'));
   <img src="/blog/samples/post24/harmonies-wheel.svg" alt="Pick a base color. The 12-sector hue wheel is the reference; the harmony chord overlays show where analogous, triadic, tetradic, and split-complement partners sit — with live base-derived chips at each vertex." loading="lazy">
 </mini-workspace></p>
 <p>Notice the palette rows. The lightness ramp uses CSS relative color syntax to override the <code>l</code> component at fixed steps:</p>
-<pre><code class="hljs">fill=<span class="hljs-string">&quot;oklch(from var(--harmony-color) 0.35 c h)&quot;</span>
+<pre><code class="hljs language-xml">fill=&quot;oklch(from var(--harmony-color) 0.35 c h)&quot;
 </code></pre><p>The interpolation row uses <code>color-mix()</code>:</p>
-<pre><code class="hljs">fill=<span class="hljs-string">&quot;color-mix(in oklch, var(--harmony-color), #457b9d 50%)&quot;</span>
+<pre><code class="hljs language-xml">fill=&quot;color-mix(in oklch, var(--harmony-color), #457b9d 50%)&quot;
 </code></pre><p>Both are resolved by the browser at render time. Change the base color and five lightness steps and five interpolation steps recalculate instantly.</p>
 <h2>CSSVar: The Reactive Layer</h2>
 <p>The magic behind these live demos is <code>CSSVar()</code> — Pathogen&#39;s bridge between compile-time computation and runtime CSS.</p>
@@ -1657,7 +1686,7 @@ layer('diagram').append(layer('bg'),
 <pre><code class="hljs language-js"><span class="hljs-keyword">let</span> fg      = <span class="hljs-title class_">Color</span>.<span class="hljs-title function_">lightDark</span>(<span class="hljs-title class_">Color</span>(<span class="hljs-string">&#x27;#333&#x27;</span>), <span class="hljs-title class_">Color</span>(<span class="hljs-string">&#x27;#eee&#x27;</span>));
 <span class="hljs-keyword">let</span> accent  = <span class="hljs-title class_">Color</span>.<span class="hljs-title function_">lightDark</span>(accent, darkAccent);
 </code></pre><p>In the compiled SVG, the fill becomes:</p>
-<pre><code class="hljs">fill=<span class="hljs-string">&quot;light-dark(#333333, #eeeeee)&quot;</span>
+<pre><code class="hljs language-xml">fill=&quot;light-dark(#333333, #eeeeee)&quot;
 </code></pre><p>At compile time, properties like <code>.hex</code> and <code>.lightness</code> resolve against the light variant so your code can do concrete math. At render time, the browser picks the appropriate value based on the user&#39;s <code>prefers-color-scheme</code> setting. You can also combine <code>lightDark()</code> with <code>CSSVar()</code>:</p>
 <pre><code class="hljs language-js"><span class="hljs-keyword">let</span> themed = <span class="hljs-title class_">Color</span>.<span class="hljs-title function_">lightDark</span>(
   <span class="hljs-title class_">Color</span>(<span class="hljs-title class_">CSSVar</span>(<span class="hljs-string">&#x27;--fg-light&#x27;</span>, <span class="hljs-string">&#x27;#333&#x27;</span>)),

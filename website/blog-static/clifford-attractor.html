@@ -67,6 +67,34 @@
     hr { border: none; border-top: 1px solid var(--border-color, #e2e8f0); margin: 2rem 0; }
     .blog-content a { color: var(--accent-color, #10b981); }
     .blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+    /* A post's screenshots: the docs' figure, with a dark version (playground/utils/doc-image-css.ts). */
+    
+  .doc-figure {
+    margin: 1rem 0 1.25rem;
+  }
+  .doc-image {
+    display: block;
+    /* The border counts inside max-width. The docs panel's shadow root doesn't
+       get the page's border-box reset, so without this it's 2px too wide. */
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+  }
+  .doc-image-light {
+    display: var(--doc-image-light, block);
+  }
+  .doc-image-dark {
+    display: var(--doc-image-dark, none);
+  }
+  .doc-figure figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-secondary, #666);
+  }
+
     .blog-content blockquote { border-left: 3px solid var(--accent-color, #10b981); padding-left: 1rem; margin: 0 0 1rem; color: var(--text-secondary, #64748b); }
     reactive-svg { display: block; margin: 1.5rem 0; }
 
@@ -246,6 +274,7 @@ code.hljs {
 .hljs .kw { color: #ff7b72; }
 .hljs .pr { color: #7ee787; }
 .hljs .fn { color: #d2a8ff; }
+.hljs .mt { color: #f0a8ff; }
 .hljs .tp { color: #ffa657; }
 .hljs .num { color: #79c0ff; }
 .hljs .str { color: #a5d6ff; }
@@ -298,7 +327,7 @@ code.hljs {
 <p>Pathogen turns out to be a surprisingly capable tool for this kind of work. If you&#39;ve built attractors in Processing or p5.js, you&#39;ll recognize the core loop — the Pathogen-specific parts are the layer system and SVG output. Its trig functions, variable mutation in loops, and multi-layer system handle the core algorithm cleanly. But the exercise also reveals friction — places where the language&#39;s design, optimized for geometry construction, bumps against the needs of iterative generative art. We&#39;ll build the attractor first, then talk honestly about what could be better.</p>
 <h2>The Math</h2>
 <p>The Clifford attractor is defined by two equations:</p>
-<pre><code class="hljs">xₙ₊₁ = sin(a · yₙ) + c · cos(a · xₙ)
+<pre><code class="hljs language-text">xₙ₊₁ = sin(a · yₙ) + c · cos(a · xₙ)
 yₙ₊₁ = sin(b · xₙ) + d · cos(b · yₙ)
 </code></pre><p>Four parameters — <code>a</code>, <code>b</code>, <code>c</code>, <code>d</code> — control the shape. Starting from a seed point <code>(x₀, y₀)</code>, each iteration produces a new point. The trajectory doesn&#39;t converge to a fixed point or diverge to infinity — it&#39;s trapped in a bounded region, orbiting forever without repeating. That region is the attractor.</p>
 <p><mini-workspace caption="Iteration trajectory — each point maps to the next through the Clifford equations">
@@ -424,9 +453,9 @@ g.append(bg, trail, dots, labels, formula);
 <span class="kw">let</span> <span class="id">y</span> = <span class="num">0.1</span>;
 
 <span class="kw">for</span> (<span class="id">i</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..</span><span class="num">99</span>) {
-  <span class="kw">let</span> <span class="id">nx</span> = <span class="kw">calc</span>(<span class="id">sin</span>(<span class="id">a</span> * <span class="id">y</span>) + <span class="id">c</span> * <span class="id">cos</span>(<span class="id">a</span> * <span class="id">x</span>));
-  <span class="kw">let</span> <span class="id">ny</span> = <span class="kw">calc</span>(<span class="id">sin</span>(<span class="id">b</span> * <span class="id">x</span>) + <span class="id">d</span> * <span class="id">cos</span>(<span class="id">b</span> * <span class="id">y</span>));
-  <span class="id">circle</span>(<span class="kw">calc</span>(<span class="id">cx</span> + <span class="id">nx</span> * <span class="id">scale</span>), <span class="kw">calc</span>(<span class="id">cy</span> + <span class="id">ny</span> * <span class="id">scale</span>), <span class="num">3</span>);
+  <span class="kw">let</span> <span class="id">nx</span> = <span class="kw">calc</span>(<span class="fn">sin</span>(<span class="id">a</span> * <span class="id">y</span>) + <span class="id">c</span> * <span class="fn">cos</span>(<span class="id">a</span> * <span class="id">x</span>));
+  <span class="kw">let</span> <span class="id">ny</span> = <span class="kw">calc</span>(<span class="fn">sin</span>(<span class="id">b</span> * <span class="id">x</span>) + <span class="id">d</span> * <span class="fn">cos</span>(<span class="id">b</span> * <span class="id">y</span>));
+  <span class="fn">circle</span>(<span class="kw">calc</span>(<span class="id">cx</span> + <span class="id">nx</span> * <span class="id">scale</span>), <span class="kw">calc</span>(<span class="id">cy</span> + <span class="id">ny</span> * <span class="id">scale</span>), <span class="num">3</span>);
   <span class="id">x</span> = <span class="id">nx</span>;
   <span class="id">y</span> = <span class="id">ny</span>;
 }
@@ -471,7 +500,7 @@ for (i in 0..99) {
 <p>Pathogen&#39;s <code>for</code> loop supports up to 32,000 iterations per loop (a safety limit to prevent runaway programs). For our first full render, 10,000 points is plenty to reveal the attractor&#39;s structure.</p>
 <p>But first, an optimization. Each <code>circle()</code> call generates two SVG arc commands — for 10,000 circles, that&#39;s 30,000 path commands and roughly 800KB of SVG data. Instead, we can render each point as a zero-length line segment: <code>M x y l 0 0</code>. With <code>stroke-linecap: round</code> set on the layer, SVG renders this as a circular dot. Two commands per point instead of three, cutting the SVG output nearly in half.</p>
 <pre><code class="hljs language-pathogen"><span class="kw">define</span> <span class="kw">default</span> <span class="tp">PathLayer</span>(<span class="str">'attractor'</span>) #{
-  <span class="pr">stroke</span>: <span class="id">oklch</span>(<span class="num">0.55</span> <span class="num">0.18</span> <span class="num">260</span>);
+  <span class="pr">stroke</span>: <span class="fn">oklch</span>(<span class="num">0.55</span> <span class="num">0.18</span> <span class="num">260</span>);
   <span class="pr">stroke-width</span>: <span class="num">1.0</span>;
   <span class="pr">stroke-linecap</span>: <span class="id">round</span>;
   <span class="pr">fill</span>: <span class="id">none</span>;
@@ -482,8 +511,8 @@ M calc(cx + x * scale) calc(cy + y * scale)
 
 <span class="cm">// Iterations 1–9,999</span>
 <span class="kw">for</span> (<span class="id">i</span> <span class="kw">in</span> <span class="num">1</span><span class="op">..</span><span class="num">9999</span>) {
-  <span class="kw">let</span> <span class="id">nx</span> = <span class="kw">calc</span>(<span class="id">sin</span>(<span class="id">a</span> * <span class="id">y</span>) + <span class="id">c</span> * <span class="id">cos</span>(<span class="id">a</span> * <span class="id">x</span>));
-  <span class="kw">let</span> <span class="id">ny</span> = <span class="kw">calc</span>(<span class="id">sin</span>(<span class="id">b</span> * <span class="id">x</span>) + <span class="id">d</span> * <span class="id">cos</span>(<span class="id">b</span> * <span class="id">y</span>));
+  <span class="kw">let</span> <span class="id">nx</span> = <span class="kw">calc</span>(<span class="fn">sin</span>(<span class="id">a</span> * <span class="id">y</span>) + <span class="id">c</span> * <span class="fn">cos</span>(<span class="id">a</span> * <span class="id">x</span>));
+  <span class="kw">let</span> <span class="id">ny</span> = <span class="kw">calc</span>(<span class="fn">sin</span>(<span class="id">b</span> * <span class="id">x</span>) + <span class="id">d</span> * <span class="fn">cos</span>(<span class="id">b</span> * <span class="id">y</span>));
   <span class="id">x</span> = <span class="id">nx</span>;
   <span class="id">y</span> = <span class="id">ny</span>;
   M calc(cx + nx * scale) calc(cy + ny * scale) l 0 0
@@ -535,16 +564,16 @@ for (i in 1..9999) {
   <span class="pr">stroke-linecap</span>: <span class="id">round</span>;
   <span class="pr">fill</span>: <span class="id">none</span>;
 };
-<span class="kw">let</span> <span class="id">colors</span> = <span class="id">Color</span>.<span class="id">palette</span>(<span class="id">Color</span>(<span class="str">'#1e40af'</span>), <span class="id">Color</span>(<span class="str">'#f97316'</span>), <span class="num">5</span>);
-<span class="kw">let</span> <span class="id">layers</span> = <span class="id">colors</span>.<span class="id">map</span> {|<span class="id">c</span>, <span class="id">i</span>|
+<span class="kw">let</span> <span class="id">colors</span> = <span class="id">Color</span>.<span class="mt">palette</span>(<span class="fn">Color</span>(<span class="str">'#1e40af'</span>), <span class="fn">Color</span>(<span class="str">'#f97316'</span>), <span class="num">5</span>);
+<span class="kw">let</span> <span class="id">layers</span> = <span class="id">colors</span>.<span class="mt">map</span> {|<span class="id">c</span>, <span class="id">i</span>|
   <span class="kw">return</span> <span class="tp">PathLayer</span>(`color-${<span class="id">i</span>}`) #{ <span class="pr">stroke</span>: <span class="id">c</span>; } &lt;&lt; <span class="id">baseStyles</span>;
 };
 </code></pre><p><code>Color.palette()</code> generates 5 evenly interpolated colors between blue and orange. <code>.map</code> iterates over them, creating a <code>PathLayer</code> for each — the <code>&lt;&lt;</code> operator merges the per-layer stroke color with the shared base styles. No repetition, and the layer count is driven by the palette size.</p>
 <p>The nested loop handles iteration and color dispatch:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">for</span> ([<span class="id">colorLayer</span>, <span class="id">chunk</span>] <span class="kw">in</span> <span class="id">layers</span>) {
   <span class="kw">for</span> (<span class="id">i</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..</span><span class="num">1999</span>) {
-    <span class="kw">let</span> <span class="id">nx</span> = <span class="kw">calc</span>(<span class="id">sin</span>(<span class="id">a</span> * <span class="id">y</span>) + <span class="id">c</span> * <span class="id">cos</span>(<span class="id">a</span> * <span class="id">x</span>));
-    <span class="kw">let</span> <span class="id">ny</span> = <span class="kw">calc</span>(<span class="id">sin</span>(<span class="id">b</span> * <span class="id">x</span>) + <span class="id">d</span> * <span class="id">cos</span>(<span class="id">b</span> * <span class="id">y</span>));
+    <span class="kw">let</span> <span class="id">nx</span> = <span class="kw">calc</span>(<span class="fn">sin</span>(<span class="id">a</span> * <span class="id">y</span>) + <span class="id">c</span> * <span class="fn">cos</span>(<span class="id">a</span> * <span class="id">x</span>));
+    <span class="kw">let</span> <span class="id">ny</span> = <span class="kw">calc</span>(<span class="fn">sin</span>(<span class="id">b</span> * <span class="id">x</span>) + <span class="id">d</span> * <span class="fn">cos</span>(<span class="id">b</span> * <span class="id">y</span>));
     <span class="id">x</span> = <span class="id">nx</span>;
     <span class="id">y</span> = <span class="id">ny</span>;
     <span class="id">colorLayer</span>.<span class="kw">apply</span> {
@@ -692,10 +721,10 @@ g.append(p1, p2, p3, names, params);
 </mini-workspace></p>
 <p>The <strong>Classic</strong> set produces overlapping leaf forms with clearly defined filaments. The <strong>Swirl</strong> set creates an angular, dispersed figure with sharper trajectories. The <strong>Organic</strong> set forms a denser, moon-like structure where the trajectories pack tightly together. All three emerge from the same two equations — only the four parameters differ.</p>
 <p>The implementation extracts the Clifford step into a reusable function:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="id">cliffordStep</span>(<span class="id">x</span>, <span class="id">y</span>, <span class="id">a</span>, <span class="id">b</span>, <span class="id">c</span>, <span class="id">d</span>) {
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">cliffordStep</span>(<span class="id">x</span>, <span class="id">y</span>, <span class="id">a</span>, <span class="id">b</span>, <span class="id">c</span>, <span class="id">d</span>) {
   <span class="kw">return</span> {
-    <span class="id">x</span>: <span class="kw">calc</span>(<span class="id">sin</span>(<span class="id">a</span> * <span class="id">y</span>) + <span class="id">c</span> * <span class="id">cos</span>(<span class="id">a</span> * <span class="id">x</span>)),
-    <span class="id">y</span>: <span class="kw">calc</span>(<span class="id">sin</span>(<span class="id">b</span> * <span class="id">x</span>) + <span class="id">d</span> * <span class="id">cos</span>(<span class="id">b</span> * <span class="id">y</span>))
+    <span class="id">x</span>: <span class="kw">calc</span>(<span class="fn">sin</span>(<span class="id">a</span> * <span class="id">y</span>) + <span class="id">c</span> * <span class="fn">cos</span>(<span class="id">a</span> * <span class="id">x</span>)),
+    <span class="id">y</span>: <span class="kw">calc</span>(<span class="fn">sin</span>(<span class="id">b</span> * <span class="id">x</span>) + <span class="id">d</span> * <span class="fn">cos</span>(<span class="id">b</span> * <span class="id">y</span>))
   };
 }
 </code></pre><p>The function returns an object with <code>x</code> and <code>y</code> properties, which the caller destructures. This pattern — packaging both return values in an object — avoids the temporary-variable dance when the computation is factored out of the loop.</p>

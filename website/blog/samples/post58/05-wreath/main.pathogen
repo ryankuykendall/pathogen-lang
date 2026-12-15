@@ -1,0 +1,56 @@
+// A wreath: the flower's petal again, as a leaf, twice at each stop round a ring.
+import * as petals from "./parts/petals.pathogen";
+
+define ViewBox(0, 0, 260, 260);
+
+let leaves = PathLayer('leaves') #{
+  stroke: #15803d;
+  stroke-width: 1.2;
+  fill: #4ade80;
+  fill-opacity: 0.4;
+};
+
+let blooms = PathLayer('blooms') #{
+  stroke: #be185d;
+  stroke-width: 1.2;
+  fill: #f472b6;
+  fill-opacity: 0.6;
+};
+
+let middle = Point(130, 130);
+let ringRadius = 88;
+let leaf = {
+  size: 36,
+  spread: 24deg,
+};
+let blossom = {
+  ...petals.wide,
+  size: 15,
+};
+let stops = 20;
+let lean = 35deg;
+
+// `around + 90deg` faces along the ring. Each leaf leans 35deg off it:
+// the first to one side, the second to the other.
+leaves.apply {
+  for (i in 0..<stops) {
+    let around = i * 360deg / stops;
+    let stem = middle.polarTranslate(around, ringRadius);
+    M stem.x stem.y
+    heading(around + 90deg - lean);
+    petals.petal(leaf);
+    turn(lean * 2);
+    petals.petal(leaf);
+  }
+}
+
+// Four small flowers on the ring, each a ring of six.
+blooms.apply {
+  for (i in 0..<4) {
+    let around = 45deg + i * 90deg;
+    let spot = middle.polarTranslate(around, ringRadius);
+    M spot.x spot.y
+    heading(around);
+    petals.ring(6, blossom);
+  }
+}

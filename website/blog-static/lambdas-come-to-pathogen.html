@@ -67,6 +67,34 @@
     hr { border: none; border-top: 1px solid var(--border-color, #e2e8f0); margin: 2rem 0; }
     .blog-content a { color: var(--accent-color, #10b981); }
     .blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+    /* A post's screenshots: the docs' figure, with a dark version (playground/utils/doc-image-css.ts). */
+    
+  .doc-figure {
+    margin: 1rem 0 1.25rem;
+  }
+  .doc-image {
+    display: block;
+    /* The border counts inside max-width. The docs panel's shadow root doesn't
+       get the page's border-box reset, so without this it's 2px too wide. */
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+  }
+  .doc-image-light {
+    display: var(--doc-image-light, block);
+  }
+  .doc-image-dark {
+    display: var(--doc-image-dark, none);
+  }
+  .doc-figure figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-secondary, #666);
+  }
+
     .blog-content blockquote { border-left: 3px solid var(--accent-color, #10b981); padding-left: 1rem; margin: 0 0 1rem; color: var(--text-secondary, #64748b); }
     reactive-svg { display: block; margin: 1.5rem 0; }
 
@@ -246,6 +274,7 @@ code.hljs {
 .hljs .kw { color: #ff7b72; }
 .hljs .pr { color: #7ee787; }
 .hljs .fn { color: #d2a8ff; }
+.hljs .mt { color: #f0a8ff; }
 .hljs .tp { color: #ffa657; }
 .hljs .num { color: #79c0ff; }
 .hljs .str { color: #a5d6ff; }
@@ -309,7 +338,7 @@ a function of position</strong>. Climbing that ladder is what this post is about
 near the top it required growing the language itself. Pathogen now has lambda
 expressions:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">f</span> = {|<span class="id">a</span>, <span class="id">b</span>| <span class="kw">return</span> <span class="id">a</span> + <span class="id">b</span>; };
-<span class="kw">let</span> <span class="id">three</span> = <span class="id">f</span>(<span class="num">1</span>, <span class="num">2</span>);
+<span class="kw">let</span> <span class="id">three</span> = <span class="fn">f</span>(<span class="num">1</span>, <span class="num">2</span>);
 </code></pre><p>The same <code>{|...|}</code> block syntax you already know from <code>map</code> and the gradient
 builders, promoted to a first-class value — with true lexical capture. Here&#39;s
 the stroke that earns it.</p>
@@ -371,9 +400,9 @@ isn&#39;t a number. It&#39;s a <strong>shape</strong>.</p>
 spine. The first envelope worth designing is a <strong>bulge</strong>: a chosen spot where
 the stroke swells, entered and left smoothly. A raised cosine does it in four
 lines:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="id">bulge</span>(<span class="id">t</span>, <span class="id">center</span>, <span class="id">spread</span>) {
-  <span class="kw">let</span> <span class="id">d</span> = <span class="id">clamp</span>(<span class="id">abs</span>(<span class="id">t</span> - <span class="id">center</span>) / <span class="id">spread</span>, <span class="num">0</span>, <span class="num">1</span>);
-  <span class="kw">return</span> <span class="num">0.5</span> * (<span class="num">1</span> + <span class="id">cos</span>(<span class="id">mpi</span>(<span class="id">d</span>)));
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">bulge</span>(<span class="id">t</span>, <span class="id">center</span>, <span class="id">spread</span>) {
+  <span class="kw">let</span> <span class="id">d</span> = <span class="fn">clamp</span>(<span class="fn">abs</span>(<span class="id">t</span> - <span class="id">center</span>) / <span class="id">spread</span>, <span class="num">0</span>, <span class="num">1</span>);
+  <span class="kw">return</span> <span class="num">0.5</span> * (<span class="num">1</span> + <span class="fn">cos</span>(<span class="fn">mpi</span>(<span class="id">d</span>)));
 }
 </code></pre><p><code>d</code> is normalized distance from the bulge center; <code>0.5·(1 + cos(πd))</code> is
 easeInOutSine wearing its trig clothes. The property that matters: its
@@ -621,8 +650,9 @@ envelope you invent next. But look at the envelopes themselves. Every one is a
 <strong>named, top-level function with its constants baked in</strong>. <code>bulged1</code>
 hard-codes its center and peak, because until now there was no way to write &quot;a
 bulge envelope <em>for these particular</em> parameters&quot; as a value. Pathogen&#39;s named
-functions are dynamically scoped — free names resolve in the <em>caller&#39;s</em> scope
-at call time — so a function couldn&#39;t carry values from where it was written.
+functions were dynamically scoped (see the note below) — free names resolved in
+the <em>caller&#39;s</em> scope at call time — so a function couldn&#39;t carry values from
+where it was written.
 The workarounds are all familiar and all unsatisfying: top-level <code>let</code>s you
 hope nobody shadows, spec-object arrays interpreted by a helper, or parameter
 lists that grow a slot for every knob.</p>
@@ -633,15 +663,16 @@ scope where it was written.</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">scale</span> = <span class="num">3</span>;
 <span class="kw">let</span> <span class="id">times</span> = {|<span class="id">x</span>| <span class="kw">return</span> <span class="kw">calc</span>(<span class="id">x</span> * <span class="id">scale</span>); };
 
-<span class="kw">fn</span> <span class="id">caller</span>() {
+<span class="kw">fn</span> <span class="fn">caller</span>() {
   <span class="kw">let</span> <span class="id">scale</span> = <span class="num">100</span>;    <span class="cm">// does NOT affect the lambda</span>
-  <span class="kw">return</span> <span class="id">times</span>(<span class="num">2</span>);
+  <span class="kw">return</span> <span class="fn">times</span>(<span class="num">2</span>);
 }
-<span class="kw">let</span> <span class="id">six</span> = <span class="id">caller</span>();   <span class="cm">// 6 — lexical capture, not the caller's scale</span>
+<span class="kw">let</span> <span class="id">six</span> = <span class="fn">caller</span>();   <span class="cm">// 6 — lexical capture, not the caller's scale</span>
 </code></pre><p>Three design decisions worth spelling out:</p>
 <ul>
-<li><strong>Lambdas are lexical; named <code>fn</code>s stay dynamic.</strong> Changing <code>fn</code> scoping
-would silently alter existing programs, so it doesn&#39;t. Both behaviors are
+<li><strong>Lambdas are lexical; named <code>fn</code>s stay dynamic</strong> (since changed; see the
+note below). Changing <code>fn</code> scoping would silently alter existing programs,
+so it doesn&#39;t. Both behaviors are
 now <a href="/docs#syntax-scoping-functions-vs-lambdas">documented</a> — and if you&#39;ve
 ever been surprised by a named function picking up a caller&#39;s variable,
 that section is worth two minutes.</li>
@@ -651,6 +682,15 @@ classic capture trap from other languages resolves the friendly way here.</li>
 <li><strong>Zero parameters is <code>{|| ... }</code></strong> — one grammar wrinkle, since two bare
 pipes otherwise lex as logical-or.</li>
 </ul>
+<blockquote>
+<p><strong>Editor&#39;s note, October 2026:</strong> named <code>fn</code>s are lexical now too. A function
+of either kind sees the variables where it is written, which the planned
+module system needs: an imported function must find its own file&#39;s names.
+A program that relied on a caller&#39;s variable now stops with an error that
+names the variable and shows the fix, unless a variable with the same name
+also exists where the function is written: then the function quietly uses
+that one instead. See <a href="/docs#syntax-scoping-functions-vs-lambdas">Scoping</a>.</p>
+</blockquote>
 <p>And the part that makes the feature feel native: <strong>a builtin can take a
 lambda you already built, applied with the <code>&lt;&lt;</code> operator</strong> — the operator
 you already use to merge objects and apply style blocks, here wearing a
@@ -773,7 +813,7 @@ fn bulge(t, center, spread) {
   return 0.5 * (1 + cos(mpi(d)));
 }
 
-fn hash01(i) {
+fn sinFract(i) {
   let s = sin(i * 12.9898) * 43758.5453;
   return s - floor(s);
 }
@@ -787,7 +827,7 @@ let base = oklch(0.72 0.14 20);
 
 for (haloIndex in 16..1) {
   //-- Everything below closes over THIS iteration's haloIndex.
-  let jitter = {|i| return 1 + (hash01(i * 7 + haloIndex * 1013) * 2 - 1) * 0.2; };
+  let jitter = {|i| return 1 + (sinFract(i * 7 + haloIndex * 1013) * 2 - 1) * 0.2; };
   let width1 = {|t|
     return 0.15 * haloIndex
          + 0.6 * haloIndex * bulge(t, 0.35, 0.3)
@@ -856,7 +896,7 @@ the parameters that make each instance <em>this</em> instance.</p>
 <p>Every sample on this page is live — open the code pane, change a captured
 <code>center</code> or <code>peak</code>, and watch the closure carry it into the stroke. The full
 reference is in the <a href="/docs#syntax-lambdas">Lambdas docs</a>, the scoping rules in
-<a href="/docs#syntax-scoping-functions-vs-lambdas">Functions vs lambdas</a>, and the
+<a href="/docs#syntax-scoping-functions-vs-lambdas">Scoping</a>, and the
 stroke machinery in the <a href="/docs#variable-offset-variable-offset">Variable Offset docs</a>.</p>
 <p>The stroke was always a function. Now the language lets you treat it like one.</p>
 

@@ -1,0 +1,71 @@
+// Orion's figure: the stars from one file, and which of
+// them to join from another.
+import stars from "./data/stars.csv" with {
+  columns: [
+    { key: "name", type: String },
+    { key: "ra", type: Number },
+    { key: "dec", type: Number },
+    { key: "mag", type: Number }
+  ]
+};
+import lines from "./data/lines.json";
+
+define ViewBox(0, 0, 240, 320);
+
+define PathLayer('sky') #{
+  fill: #0b1026;
+  stroke: none;
+}
+define PathLayer('figure') #{
+  fill: none;
+  stroke: #5b6b9a;
+  stroke-width: 1;
+}
+define PathLayer('stars') #{
+  fill: #dfe7ff;
+  stroke: none;
+}
+
+let centre = {
+  ra: 5.58,
+  dec: 0,
+};
+let perDegree = 13;
+
+fn place(row) {
+  let across = (centre.ra - row.ra) * 15 * perDegree;
+  let down = (centre.dec - row.dec) * perDegree;
+  return Point(120 + across, 160 + down);
+}
+
+layer('sky').apply {
+  rect(0, 0, 240, 320);
+}
+
+// Each star's place under its name, so the list of lines
+// can find it.
+let spots = {};
+for (row in stars) {
+  spots[row.name] = place(row);
+}
+
+// Each line names two stars. A name the table doesn't have
+// stops here, with a message that says which.
+layer('figure').apply {
+  for (pair in lines) {
+    for (name in pair) {
+      assert(spots.has(name), `lines.json names ${name}, which stars.csv doesn't have`);
+    }
+    let start = spots[pair[0]];
+    let end = spots[pair[1]];
+    M start.x start.y
+    L end.x end.y
+  }
+}
+
+layer('stars').apply {
+  for (row in stars) {
+    let spot = spots[row.name];
+    circle(spot.x, spot.y, 7 - row.mag * 1.6);
+  }
+}

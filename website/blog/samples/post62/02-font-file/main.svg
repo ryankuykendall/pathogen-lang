@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 240" width="520" height="240">
+
+  <path data-layer-name="wall" id="wall" d="M 0 0 l 520 0 l 0 240 l -520 0 z" fill="#15111d" stroke="none" stroke-width="2"/>
+  <text data-layer-name="word" id="word" x="260" y="180" font-family="Baumans-Regular" font-size="170" fill="#ff5fa8" text-anchor="middle">OPEN</text>
+<script type="application/json" id="pathogen-metadata"><![CDATA[{"layers":[{"name":"wall","type":"path","styles":{"fill":"#15111d","stroke":"none"},"isDefault":false},{"name":"word","type":"text","styles":{"font-family":"Baumans-Regular","font-size":"170","fill":"#ff5fa8","text-anchor":"middle"},"isDefault":false}],"masks":[],"clipPaths":[],"gradients":[],"cssProperties":[],"viewBox":{"originX":0,"originY":0,"width":520,"height":240}}]]></script>
+</svg>

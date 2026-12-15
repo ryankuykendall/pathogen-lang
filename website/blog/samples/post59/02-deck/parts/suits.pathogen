@@ -1,0 +1,55 @@
+// The four suits. Each is a path block 20 tall, with its
+// middle at its own (0, 0): scale, rotate and drawTo all
+// work from the middle of the pip.
+module;
+
+export const heart = @{
+  m 0 10
+  c -4 -5 -10 -8 -10 -14
+  c 0 -8 8 -8 10 -1
+  c 2 -7 10 -7 10 1
+  c 0 6 -6 9 -10 14
+  z
+};
+
+export const diamond = @{
+  m 0 -10
+  q 2.5 6 7.5 10
+  q -5 4 -7.5 10
+  q -2.5 -6 -7.5 -10
+  q 5 -4 7.5 -10
+  z
+};
+
+export const spade = @{
+  m 0 -10
+  c 4 5 10 7 10 12
+  c 0 6 -8 6 -8.8 1
+  q 0 5 2.8 7
+  h -8
+  q 2.8 -2 2.8 -7
+  c -0.8 5 -8.8 5 -8.8 -1
+  c 0 -5 6 -7 10 -12
+  z
+};
+
+// Three rounds and a stem.
+export const club = @{
+  m -4.6 -5.2
+  a 4.6 4.6 0 1 0 9.2 0
+  a 4.6 4.6 0 1 0 -9.2 0
+  z
+  m -5.2 6.4
+  a 4.6 4.6 0 1 0 9.2 0
+  a 4.6 4.6 0 1 0 -9.2 0
+  z
+  m 10.4 0
+  a 4.6 4.6 0 1 0 9.2 0
+  a 4.6 4.6 0 1 0 -9.2 0
+  z
+  m -0.6 -1.2
+  q 0 7 4 10
+  h -8
+  q 4 -3 4 -10
+  z
+};

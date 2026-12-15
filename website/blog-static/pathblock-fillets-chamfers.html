@@ -67,6 +67,34 @@
     hr { border: none; border-top: 1px solid var(--border-color, #e2e8f0); margin: 2rem 0; }
     .blog-content a { color: var(--accent-color, #10b981); }
     .blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+    /* A post's screenshots: the docs' figure, with a dark version (playground/utils/doc-image-css.ts). */
+    
+  .doc-figure {
+    margin: 1rem 0 1.25rem;
+  }
+  .doc-image {
+    display: block;
+    /* The border counts inside max-width. The docs panel's shadow root doesn't
+       get the page's border-box reset, so without this it's 2px too wide. */
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+  }
+  .doc-image-light {
+    display: var(--doc-image-light, block);
+  }
+  .doc-image-dark {
+    display: var(--doc-image-dark, none);
+  }
+  .doc-figure figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-secondary, #666);
+  }
+
     .blog-content blockquote { border-left: 3px solid var(--accent-color, #10b981); padding-left: 1rem; margin: 0 0 1rem; color: var(--text-secondary, #64748b); }
     reactive-svg { display: block; margin: 1.5rem 0; }
 
@@ -246,6 +274,7 @@ code.hljs {
 .hljs .kw { color: #ff7b72; }
 .hljs .pr { color: #7ee787; }
 .hljs .fn { color: #d2a8ff; }
+.hljs .mt { color: #f0a8ff; }
 .hljs .tp { color: #ffa657; }
 .hljs .num { color: #79c0ff; }
 .hljs .str { color: #a5d6ff; }
@@ -308,17 +337,17 @@ code.hljs {
 <h3>Symmetric Chamfer</h3>
 <p>The simplest form trims equal amounts from both edges at every corner:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">box</span> = @{ h 70 v 70 h -70 z };
-<span class="kw">let</span> <span class="id">beveled</span> = <span class="id">box</span>.<span class="id">chamfer</span>(<span class="num">10</span>);
-<span class="id">beveled</span>.<span class="id">drawTo</span>(<span class="num">20</span>, <span class="num">20</span>)
+<span class="kw">let</span> <span class="id">beveled</span> = <span class="id">box</span>.<span class="mt">chamfer</span>(<span class="num">10</span>);
+<span class="id">beveled</span>.<span class="mt">drawTo</span>(<span class="num">20</span>, <span class="num">20</span>);
 </code></pre><h3>Asymmetric Chamfer</h3>
 <p>Pass two distances to trim different amounts on the incoming and outgoing edges — <a href="/docs#path-blocks-chamferd1-d2-pathblock-projectedpath"><code>chamfer(d1, d2)</code></a>:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">asym</span> = <span class="id">box</span>.<span class="id">chamfer</span>(<span class="num">5</span>, <span class="num">25</span>);
-<span class="id">asym</span>.<span class="id">drawTo</span>(<span class="num">20</span>, <span class="num">20</span>)
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">asym</span> = <span class="id">box</span>.<span class="mt">chamfer</span>(<span class="num">5</span>, <span class="num">25</span>);
+<span class="id">asym</span>.<span class="mt">drawTo</span>(<span class="num">20</span>, <span class="num">20</span>);
 </code></pre><h3>Per-Vertex Chamfer</h3>
 <p><a href="/docs#path-blocks-chamferatvertexindex-distance-pathblock-projectedpath"><code>chamferAtVertex(index, distance)</code></a> targets a single corner. The index comes from the PathBlock&#39;s <code>.vertices</code> array:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">box</span> = @{ h 70 v 70 h -70 z };
 <span class="cm">// vertices: (0,0), (70,0), (70,70), (0,70)</span>
-<span class="kw">let</span> <span class="id">oneCorner</span> = <span class="id">box</span>.<span class="id">chamferAtVertex</span>(<span class="num">1</span>, <span class="num">15</span>);
+<span class="kw">let</span> <span class="id">oneCorner</span> = <span class="id">box</span>.<span class="mt">chamferAtVertex</span>(<span class="num">1</span>, <span class="num">15</span>);
 </code></pre><p>You can chain <code>chamferAtVertex</code> calls to selectively bevel specific corners with different distances.</p>
 <p>The anatomy diagram below shows the geometric construction: the red dot is the original vertex, green dots are the trim points at distance <code>d</code> along each edge, and the blue line connects them. The yellow dimension arrows show <code>d1</code> (incoming) and <code>d2</code> (outgoing) trim distances.</p>
 <p><mini-workspace caption="Chamfer anatomy — geometric construction at a right-angle corner">
@@ -714,18 +743,18 @@ subtitle.apply {
 <p>The dashed outlines show the original 70×70 box. Each chamfered version demonstrates a different configuration: small symmetric (8px), large symmetric (20px), asymmetric (5px/25px), single vertex (index 1), and two-vertex chaining.</p>
 <h2>Fillets</h2>
 <p>A <a href="/docs#path-blocks-fillets">fillet</a> replaces a corner with a circular arc tangent to both edges. The trim distance is calculated from the radius and the half-angle between the edges:</p>
-<pre><code class="hljs">trimDistance = radius / tan(halfAngle)
+<pre><code class="hljs language-text">trimDistance = radius / tan(halfAngle)
 </code></pre><p>This ensures the arc is tangent to both edges at the trim points. The sweep direction is determined by the cross product of the edge vectors.</p>
 <p><strong>Important:</strong> Fillets currently work at <strong>line-line junctions only</strong>. At curve junctions (where a curve meets a line, or two curves meet), the fillet is skipped and a warning is logged. This covers the vast majority of practical cases — rectangles, polygons, stars, and polylines are all line-line. See the <a href="/docs#path-blocks-fillets">documentation</a> for details.</p>
 <h3>All Corners</h3>
 <p><a href="/docs#path-blocks-filletradius-pathblock-projectedpath"><code>fillet(radius)</code></a> rounds every corner:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">box</span> = @{ h 70 v 70 h -70 z };
-<span class="kw">let</span> <span class="id">rounded</span> = <span class="id">box</span>.<span class="id">fillet</span>(<span class="num">10</span>);
-<span class="id">rounded</span>.<span class="id">drawTo</span>(<span class="num">20</span>, <span class="num">20</span>)
+<span class="kw">let</span> <span class="id">rounded</span> = <span class="id">box</span>.<span class="mt">fillet</span>(<span class="num">10</span>);
+<span class="id">rounded</span>.<span class="mt">drawTo</span>(<span class="num">20</span>, <span class="num">20</span>);
 </code></pre><h3>Per-Vertex</h3>
 <p><a href="/docs#path-blocks-filletatvertexindex-radius-pathblock-projectedpath"><code>filletAtVertex(index, radius)</code></a> rounds a single corner:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">oneRound</span> = <span class="id">box</span>.<span class="id">filletAtVertex</span>(<span class="num">1</span>, <span class="num">20</span>);
-<span class="id">oneRound</span>.<span class="id">drawTo</span>(<span class="num">20</span>, <span class="num">20</span>)
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">oneRound</span> = <span class="id">box</span>.<span class="mt">filletAtVertex</span>(<span class="num">1</span>, <span class="num">20</span>);
+<span class="id">oneRound</span>.<span class="mt">drawTo</span>(<span class="num">20</span>, <span class="num">20</span>);
 </code></pre><p>The fillet anatomy diagram shows how a circular arc is constructed at a 90° corner. The arc center (at distance <code>r</code> from both edges) and the trim formula <code>trim = r / tan(halfAngle)</code> are labeled. For a right angle, <code>trim = r</code>.</p>
 <p><mini-workspace caption="Fillet anatomy — arc center, trim points, and radius at a 90° corner">
   <code>define ViewBox(0, 0, 480, 340);
@@ -999,12 +1028,12 @@ subtitle.apply {
 <h3>Basic Elliptical</h3>
 <p><a href="/docs#path-blocks-ellipticalfilletrx-ry-pathblock-projectedpath"><code>ellipticalFillet(rx, ry)</code></a> uses two radii:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">box</span> = @{ h 70 v 70 h -70 z };
-<span class="kw">let</span> <span class="id">eFilleted</span> = <span class="id">box</span>.<span class="id">ellipticalFillet</span>(<span class="num">15</span>, <span class="num">8</span>);
-<span class="id">eFilleted</span>.<span class="id">drawTo</span>(<span class="num">20</span>, <span class="num">20</span>)
+<span class="kw">let</span> <span class="id">eFilleted</span> = <span class="id">box</span>.<span class="mt">ellipticalFillet</span>(<span class="num">15</span>, <span class="num">8</span>);
+<span class="id">eFilleted</span>.<span class="mt">drawTo</span>(<span class="num">20</span>, <span class="num">20</span>);
 </code></pre><h3>With Rotation</h3>
-<p><a href="/docs#path-blocks-ellipticalfilletrx-ry-rotation-pathblock-projectedpath"><code>ellipticalFillet(rx, ry, rotation)</code></a> adds an ellipse rotation in radians:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">rotated</span> = <span class="id">box</span>.<span class="id">ellipticalFillet</span>(<span class="num">15</span>, <span class="num">8</span>, <span class="num">0.3</span>);
-<span class="id">rotated</span>.<span class="id">drawTo</span>(<span class="num">20</span>, <span class="num">20</span>)
+<p><a href="/docs#path-blocks-ellipticalfilletrx-ry-rotation-pathblock-projectedpath"><code>ellipticalFillet(rx, ry, rotation)</code></a> adds an ellipse rotation. It&#39;s an angle, so a literal needs a unit (<code>0.3rad</code>, <code>17deg</code>):</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">rotated</span> = <span class="id">box</span>.<span class="mt">ellipticalFillet</span>(<span class="num">15</span>, <span class="num">8</span>, <span class="num">0.3rad</span>);
+<span class="id">rotated</span>.<span class="mt">drawTo</span>(<span class="num">20</span>, <span class="num">20</span>);
 </code></pre><h3>Per-Vertex Variants</h3>
 <p><a href="/docs#path-blocks-ellipticalfilletatvertexindex-rx-ry-pathblock-projectedpath"><code>ellipticalFilletAtVertex</code></a> targets individual corners, with an optional rotation parameter.</p>
 <h3>Adapting to Corner Angles</h3>
@@ -1325,8 +1354,8 @@ subtitle.apply {
 <h2>Chaining with Other Operations</h2>
 <p>Because chamfers and fillets return PathBlocks, you can chain them with any other PathBlock method — <a href="/docs#path-blocks-drawing-a-path-block"><code>.draw()</code></a>, <a href="/docs#path-blocks-drawing-a-path-block"><code>.drawTo()</code></a>, <a href="/docs#path-blocks-projecting-without-drawing"><code>.project()</code></a>, <a href="/docs#path-blocks-parametric-sampling">parametric sampling</a>, or <a href="/docs#path-blocks-boolean-operations">boolean operations</a>:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">box</span> = @{ h 60 v 40 h -60 z };
-<span class="kw">let</span> <span class="id">rounded</span> = <span class="id">box</span>.<span class="id">fillet</span>(<span class="num">8</span>);
-<span class="kw">let</span> <span class="id">pts</span> = <span class="id">rounded</span>.<span class="id">partition</span>(<span class="num">20</span>);
+<span class="kw">let</span> <span class="id">rounded</span> = <span class="id">box</span>.<span class="mt">fillet</span>(<span class="num">8</span>);
+<span class="kw">let</span> <span class="id">pts</span> = <span class="id">rounded</span>.<span class="mt">partition</span>(<span class="num">20</span>);
 <span class="kw">for</span> (<span class="id">p</span> <span class="kw">in</span> <span class="id">pts</span>) {
   <span class="cm">// Place dots along the rounded rectangle</span>
 }

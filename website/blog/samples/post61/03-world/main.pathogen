@@ -1,0 +1,74 @@
+// The world's countries, from one TopoJSON file, read by
+// a module.
+//
+// The file is world-atlas 2.0.2's countries-110m.json,
+// Copyright 2013-2019 Michael Bostock, ISC licence:
+// github.com/topojson/world-atlas. Its borders are Natural
+// Earth's, which is in the public domain.
+import * as topojson from "./parts/topojson.pathogen";
+import world from "./data/countries.topojson";
+
+define ViewBox(0, 0, 800, 400);
+
+define PathLayer('sea') #{
+  fill: #dbeafe;
+  stroke: none;
+}
+define PathLayer('land') #{
+  fill: #f5f1e6;
+  stroke: #78716c;
+  stroke-width: 0.4;
+  stroke-linejoin: round;
+}
+define PathLayer('found') #{
+  fill: #b91c1c;
+  stroke: none;
+}
+
+// Two units of the drawing to a degree, from the top left:
+// longitude -180 on the left, latitude 90 at the top. The
+// far east of Russia runs past 180, so the map has room on
+// the right.
+fn place(point) {
+  let across = round((point.x + 180) * 20) / 10;
+  let down = round((90 - point.y) * 20) / 10;
+  return Point(30 + across, 20 + down);
+}
+
+fn outline(ring) {
+  let start = place(ring[0]);
+  M start.x start.y
+  for (point in ring) {
+    let spot = place(point);
+    L spot.x spot.y
+  }
+  Z
+}
+
+layer('sea').apply {
+  rect(0, 0, 800, 400);
+}
+
+// The arcs are worked out once, then every country draws
+// its rings from them.
+let arcs = topojson.arcsOf(world);
+let countries = world.objects.countries.geometries;
+
+layer('land').apply {
+  for (country in countries) {
+    for (ring in topojson.ringsOf(arcs, country)) {
+      outline(ring);
+    }
+  }
+}
+
+// A shape's properties are data too: find one by its name.
+layer('found').apply {
+  for (country in countries) {
+    if (country.properties.name == 'Iceland') {
+      for (ring in topojson.ringsOf(arcs, country)) {
+        outline(ring);
+      }
+    }
+  }
+}

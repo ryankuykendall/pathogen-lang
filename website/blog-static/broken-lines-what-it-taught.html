@@ -67,6 +67,34 @@
     hr { border: none; border-top: 1px solid var(--border-color, #e2e8f0); margin: 2rem 0; }
     .blog-content a { color: var(--accent-color, #10b981); }
     .blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+    /* A post's screenshots: the docs' figure, with a dark version (playground/utils/doc-image-css.ts). */
+    
+  .doc-figure {
+    margin: 1rem 0 1.25rem;
+  }
+  .doc-image {
+    display: block;
+    /* The border counts inside max-width. The docs panel's shadow root doesn't
+       get the page's border-box reset, so without this it's 2px too wide. */
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+  }
+  .doc-image-light {
+    display: var(--doc-image-light, block);
+  }
+  .doc-image-dark {
+    display: var(--doc-image-dark, none);
+  }
+  .doc-figure figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-secondary, #666);
+  }
+
     .blog-content blockquote { border-left: 3px solid var(--accent-color, #10b981); padding-left: 1rem; margin: 0 0 1rem; color: var(--text-secondary, #64748b); }
     reactive-svg { display: block; margin: 1.5rem 0; }
 
@@ -246,6 +274,7 @@ code.hljs {
 .hljs .kw { color: #ff7b72; }
 .hljs .pr { color: #7ee787; }
 .hljs .fn { color: #d2a8ff; }
+.hljs .mt { color: #f0a8ff; }
 .hljs .tp { color: #ffa657; }
 .hljs .num { color: #79c0ff; }
 .hljs .str { color: #a5d6ff; }
@@ -329,18 +358,18 @@ worth more than a quietly absorbed workaround.</p>
 keep the dashes, drop the gaps. The first time it was written, it
 didn&#39;t parse:</p>
 <pre><code class="hljs language-pathogen"><span class="cm">// before the fix — Parse error … Missing ';'</span>
-<span class="kw">let</span> <span class="id">inked</span> = <span class="id">pieces</span>.<span class="id">filter</span> {|<span class="id">piece</span>| <span class="id">piece</span>.<span class="id">kind</span> == <span class="str">'dash'</span>};
+<span class="kw">let</span> <span class="id">inked</span> = <span class="id">pieces</span>.<span class="mt">filter</span> {|<span class="id">piece</span>| <span class="id">piece</span>.<span class="id">kind</span> == <span class="str">'dash'</span>};
 </code></pre><p>The language required a full statement body — <code>return</code>, semicolon,
 braces earning their keep — for what is always a one-expression
 predicate:</p>
 <pre><code class="hljs language-pathogen"><span class="cm">// the form that worked, pre-fix</span>
-<span class="kw">let</span> <span class="id">inked</span> = <span class="id">pieces</span>.<span class="id">filter</span> {|<span class="id">piece</span>| <span class="kw">return</span> <span class="id">piece</span>.<span class="id">kind</span> == <span class="str">'dash'</span>; };
+<span class="kw">let</span> <span class="id">inked</span> = <span class="id">pieces</span>.<span class="mt">filter</span> {|<span class="id">piece</span>| <span class="kw">return</span> <span class="id">piece</span>.<span class="id">kind</span> == <span class="str">'dash'</span>; };
 </code></pre><p>The parse error was the deciding vote: it said <em>missing semicolon</em>
 and nothing about what was actually missing. So the sugar shipped.
 Today, a lambda whose whole body is one expression returns it, no
 ceremony — the first fence above is now valid code:</p>
 <pre><code class="hljs language-pathogen"><span class="cm">// today — three shapes of the same sugar:</span>
-<span class="kw">let</span> <span class="id">inked</span> = <span class="id">pieces</span>.<span class="id">filter</span> {|<span class="id">piece</span>| <span class="id">piece</span>.<span class="id">kind</span> == <span class="str">'dash'</span>};  <span class="cm">// an inline predicate</span>
+<span class="kw">let</span> <span class="id">inked</span> = <span class="id">pieces</span>.<span class="mt">filter</span> {|<span class="id">piece</span>| <span class="id">piece</span>.<span class="id">kind</span> == <span class="str">'dash'</span>};  <span class="cm">// an inline predicate</span>
 <span class="kw">let</span> <span class="id">doubler</span> = {|<span class="id">v</span>| <span class="kw">calc</span>(<span class="id">v</span> * <span class="num">2</span>)};                           <span class="cm">// a reusable worker</span>
 <span class="kw">let</span> <span class="id">five</span> = {|| <span class="num">5</span>};                                         <span class="cm">// a zero-parameter constant</span>
 </code></pre><p>The bare expression is an implicit <code>return</code> — the two earlier forms
@@ -356,9 +385,9 @@ exists to apply a worker defined elsewhere, reusable across callback
 builtins; the inline spelling <em>is</em> the trailing block. Two ways to
 say the same thing is how cruft accumulates, so the language now has
 exactly one of each:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">inked</span> = <span class="id">pieces</span>.<span class="id">filter</span> {|<span class="id">piece</span>| <span class="id">piece</span>.<span class="id">kind</span> == <span class="str">'dash'</span>};  <span class="cm">// inline: trailing block</span>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">inked</span> = <span class="id">pieces</span>.<span class="mt">filter</span> {|<span class="id">piece</span>| <span class="id">piece</span>.<span class="id">kind</span> == <span class="str">'dash'</span>};  <span class="cm">// inline: trailing block</span>
 <span class="kw">let</span> <span class="id">isDash</span> = {|<span class="id">piece</span>| <span class="id">piece</span>.<span class="id">kind</span> == <span class="str">'dash'</span>};
-<span class="kw">let</span> <span class="id">alsoInked</span> = <span class="id">pieces</span>.<span class="id">filter</span>() &lt;&lt; <span class="id">isDash</span>;                 <span class="cm">// reusable: &lt;&lt; a name</span>
+<span class="kw">let</span> <span class="id">alsoInked</span> = <span class="id">pieces</span>.<span class="mt">filter</span>() &lt;&lt; <span class="id">isDash</span>;                 <span class="cm">// reusable: &lt;&lt; a name</span>
 </code></pre><h2>Fixed: the drifting hole</h2>
 <p>The stencil post&#39;s island demo tried a perfectly reasonable
 construction — subtract an annulus (a ring with a hole) from a sheet
@@ -487,9 +516,11 @@ value parser treats their insides as expression territory, and both
 evaluators splice them through the exact same path as the backtick
 form. So today, the bare form just works — whole values, list
 tokens, even fused to a unit inside a function argument:</p>
-<pre><code class="hljs language-pathogen"><span class="id">stroke</span>-<span class="id">linecap</span>: ${<span class="id">capName</span>};
-<span class="id">stroke</span>-<span class="id">dasharray</span>: ${<span class="id">cell</span>} ${<span class="id">cell</span>};
-<span class="id">filter</span>: <span class="id">blur</span>(${<span class="id">softness</span>}<span class="id">px</span>);
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">stitch</span> = #{
+  <span class="pr">stroke-linecap</span>: <span class="str">${capName}</span>;
+  <span class="pr">stroke-dasharray</span>: <span class="str">${cell}</span> <span class="str">${cell}</span>;
+  <span class="pr">filter</span>: <span class="fn">blur</span>(<span class="str">${softness}</span><span class="id">px</span>);
+};
 </code></pre><p>The backtick form remains equivalent; every sample in this series
 now uses the bare one. (One souvenir of the tokenizer&#39;s size limits:
 inside a style value, a <em>template&#39;s</em> interpolation still can&#39;t nest
@@ -500,18 +531,27 @@ spelling as well as the shorter one.)</p>
 the same line — and would mislead even if it could, because stdlib
 shapes position themselves through their arguments and ignore the
 current position:</p>
-<pre><code class="hljs language-pathogen">M 85 52 <span class="id">roundRect</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">320</span>, <span class="num">220</span>, <span class="num">14</span>)     <span class="cm">// parse error today</span>
-<span class="id">roundRect</span>(<span class="num">85</span>, <span class="num">52</span>, <span class="num">320</span>, <span class="num">220</span>, <span class="num">14</span>);          <span class="cm">// the working idiom: fold the anchor in</span>
+<pre><code class="hljs language-pathogen">M 85 52 <span class="fn">roundRect</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">320</span>, <span class="num">220</span>, <span class="num">14</span>)     <span class="cm">// parse error today</span>
+<span class="fn">roundRect</span>(<span class="num">85</span>, <span class="num">52</span>, <span class="num">320</span>, <span class="num">220</span>, <span class="num">14</span>);          <span class="cm">// the working idiom: fold the anchor in</span>
 </code></pre><p>Method-call draws (<code>M x y piece.path.draw()</code>) work inline, which makes
 the inconsistency feel arbitrary. The planned fix is a contextual
 diagnostic that says the true rule out loud.</p>
+<blockquote>
+<p><strong>Editor&#39;s note, October 2026:</strong> The parse error is gone, and the
+planned diagnostic shipped. With a <code>;</code> at the end,
+<code>M 85 52 roundRect(0, 0, 320, 220, 14);</code> now parses and draws just as
+predicted — the rectangle lands at its own coordinates and the move has
+no effect — and the compiler says so, with an <code>ignored-move</code>
+<a href="/docs#debug-a-move-a-shape-ignores">warning</a>. This entry is closed;
+the block above is left as it was first written.</p>
+</blockquote>
 <p><strong>Dashing an inset line by the edge it came from.</strong> The leather
 post&#39;s deepest want. Stitch lines run <em>inside</em> the edge, but
 <code>offset()</code> changes a curve&#39;s length, so dashing two inset lines
 separately can disagree on hole counts — the exact error the craft
 forbids:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">flapHoles</span> = <span class="id">seamEdge</span>.<span class="id">offset</span>(<span class="num">3</span>).<span class="id">dash</span>(<span class="id">holePattern</span>);   <span class="cm">// 17 holes…</span>
-<span class="kw">let</span> <span class="id">bodyHoles</span> = <span class="id">seamEdge</span>.<span class="id">offset</span>(-<span class="num">3</span>).<span class="id">dash</span>(<span class="id">holePattern</span>);  <span class="cm">// …or maybe 18</span>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">flapHoles</span> = <span class="id">seamEdge</span>.<span class="mt">offset</span>(<span class="num">3</span>).<span class="mt">dash</span>(<span class="id">holePattern</span>);   <span class="cm">// 17 holes…</span>
+<span class="kw">let</span> <span class="id">bodyHoles</span> = <span class="id">seamEdge</span>.<span class="mt">offset</span>(-<span class="num">3</span>).<span class="mt">dash</span>(<span class="id">holePattern</span>);  <span class="cm">// …or maybe 18</span>
 </code></pre><p>What the domain wants is an offset-aware dash: partition the shared
 edge once, then carry each piece to the inset line at the matching
 position along the curve. That&#39;s a real feature, not a fix, and it&#39;s

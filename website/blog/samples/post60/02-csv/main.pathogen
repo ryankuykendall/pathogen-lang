@@ -1,0 +1,44 @@
+// Seven stars of Orion, from a file.
+import stars from "./data/stars.csv";
+
+define ViewBox(0, 0, 240, 320);
+
+define PathLayer('sky') #{
+  fill: #0b1026;
+  stroke: none;
+}
+define PathLayer('stars') #{
+  fill: #dfe7ff;
+  stroke: none;
+}
+
+// The middle of the chart, and how many units of the
+// drawing one degree of sky takes.
+let centre = {
+  ra: 5.58,
+  dec: -1.2,
+};
+let perDegree = 14;
+
+// Where a row's star sits on the page. Right ascension is
+// in hours, 15 degrees each, and grows to the left on a
+// chart of the sky; declination grows upward, and y grows
+// downward. So both are taken away from the middle's.
+fn place(row) {
+  let across = (centre.ra - row.ra) * 15 * perDegree;
+  let down = (centre.dec - row.dec) * perDegree;
+  return Point(120 + across, 160 + down);
+}
+
+layer('sky').apply {
+  rect(0, 0, 240, 320);
+}
+
+// A brighter star has a smaller magnitude, so it gets a
+// larger circle.
+layer('stars').apply {
+  for (row in stars) {
+    let spot = place(row);
+    circle(spot.x, spot.y, 7 - row.mag * 1.6);
+  }
+}

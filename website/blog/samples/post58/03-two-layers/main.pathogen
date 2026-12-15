@@ -1,0 +1,38 @@
+// One imported petal, called from two layers.
+// Each call draws in the layer, at the pen and along the heading of its caller.
+import { petal } from "./parts/petals.pathogen";
+
+define ViewBox(0, 0, 240, 240);
+
+let outer = PathLayer('outer') #{
+  stroke: #be185d;
+  stroke-width: 1.5;
+  fill: #f472b6;
+  fill-opacity: 0.35;
+};
+
+let inner = PathLayer('inner') #{
+  stroke: #b45309;
+  stroke-width: 1.5;
+  fill: #fbbf24;
+  fill-opacity: 0.6;
+};
+
+outer.apply {
+  M 120 120
+  heading(-90deg);
+  for (i in 0..<8) {
+    petal(95, 26deg);
+    turn(45deg);
+  }
+}
+
+// The inner ring starts half a step round, so its petals sit between the outer ones.
+inner.apply {
+  M 120 120
+  heading(-67.5deg);
+  for (i in 0..<8) {
+    petal(48, 40deg);
+    turn(45deg);
+  }
+}

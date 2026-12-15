@@ -1,0 +1,24 @@
+// The ace of spades: one large pip, and its rank in two
+// corners.
+import * as card from "./card.pathogen";
+import { spade } from "./suits.pathogen";
+
+define ViewBox(0, 0, 198, 270);
+
+define PathLayer('paper') card.paper
+define PathLayer('ink') card.blackInk
+define TextLayer('rank') card.blackRank
+
+layer('paper').apply {
+  card.blank();
+}
+
+layer('ink').apply {
+  spade.scale(4.5, 4.5).drawTo(card.center.x, card.center.y);
+  card.corners(spade);
+}
+
+layer('rank').apply {
+  text(card.rankAbove.x, card.rankAbove.y)`A`;
+  text(card.rankBelow.x, card.rankBelow.y, 180deg)`A`;
+}

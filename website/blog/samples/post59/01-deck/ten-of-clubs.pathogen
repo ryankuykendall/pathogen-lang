@@ -1,0 +1,23 @@
+// The ten of clubs.
+import * as card from "./card.pathogen";
+import { club } from "./suits.pathogen";
+
+define ViewBox(0, 0, 198, 270);
+
+define PathLayer('paper') card.paper
+define PathLayer('ink') card.blackInk
+define TextLayer('rank') card.blackRank
+
+layer('paper').apply {
+  card.blank();
+}
+
+layer('ink').apply {
+  card.pips(club, card.ten);
+  card.corners(club);
+}
+
+layer('rank').apply {
+  text(card.rankAbove.x, card.rankAbove.y)`10`;
+  text(card.rankBelow.x, card.rankBelow.y, 180deg)`10`;
+}

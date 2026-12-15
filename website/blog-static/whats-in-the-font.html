@@ -67,6 +67,34 @@
     hr { border: none; border-top: 1px solid var(--border-color, #e2e8f0); margin: 2rem 0; }
     .blog-content a { color: var(--accent-color, #10b981); }
     .blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+    /* A post's screenshots: the docs' figure, with a dark version (playground/utils/doc-image-css.ts). */
+    
+  .doc-figure {
+    margin: 1rem 0 1.25rem;
+  }
+  .doc-image {
+    display: block;
+    /* The border counts inside max-width. The docs panel's shadow root doesn't
+       get the page's border-box reset, so without this it's 2px too wide. */
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+  }
+  .doc-image-light {
+    display: var(--doc-image-light, block);
+  }
+  .doc-image-dark {
+    display: var(--doc-image-dark, none);
+  }
+  .doc-figure figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-secondary, #666);
+  }
+
     .blog-content blockquote { border-left: 3px solid var(--accent-color, #10b981); padding-left: 1rem; margin: 0 0 1rem; color: var(--text-secondary, #64748b); }
     reactive-svg { display: block; margin: 1.5rem 0; }
 
@@ -246,6 +274,7 @@ code.hljs {
 .hljs .kw { color: #ff7b72; }
 .hljs .pr { color: #7ee787; }
 .hljs .fn { color: #d2a8ff; }
+.hljs .mt { color: #f0a8ff; }
 .hljs .tp { color: #ffa657; }
 .hljs .num { color: #79c0ff; }
 .hljs .str { color: #a5d6ff; }
@@ -515,7 +544,7 @@ let eyebrow = TextLayer('eyebrow') #{
   letter-spacing: 3;
   fill: fg_muted;
 };
-let heading = TextLayer('heading') #{
+let headingLayer = TextLayer('heading') #{
   font-family: font;
   font-size: 22;
   font-weight: 200;
@@ -546,7 +575,7 @@ chart.append(track, bars, names, counts);
 let glyphSamples = GroupLayer('glyph-samples');
 glyphSamples.append(samples, glyphNames);
 let captions = GroupLayer('captions');
-captions.append(eyebrow, heading);
+captions.append(eyebrow, headingLayer);
 
 // ─── Ask the font ──────────────────────────────────────────────
 let styles = #{
@@ -559,7 +588,7 @@ let info = Font.info(styles);
 eyebrow.apply {
   text(15, 30)`FONT.INFO(STYLES).SCRIPTS`;
 }
-heading.apply {
+headingLayer.apply {
   text(15, 58)`${info.fullName}: ${info.characterCount} characters`;
 }
 
@@ -645,9 +674,9 @@ units. When completeness matters, look at <code>blocks</code> instead. A <strong
 is a fixed, named stretch of the Unicode chart, so each entry can say how
 much of it the font fills:</p>
 <pre><code class="hljs language-pathogen">@font <span class="str">"Raleway"</span> <span class="num">700</span>;
-<span class="kw">let</span> <span class="id">info</span> = <span class="id">Font</span>.<span class="id">info</span>(#{ <span class="pr">font-family</span>: <span class="id">Raleway</span>; <span class="pr">font-weight</span>: <span class="num">700</span>; });
+<span class="kw">let</span> <span class="id">info</span> = <span class="id">Font</span>.<span class="mt">info</span>(#{ <span class="pr">font-family</span>: <span class="id">Raleway</span>; <span class="pr">font-weight</span>: <span class="num">700</span>; });
 <span class="kw">for</span> (<span class="id">block</span> <span class="kw">in</span> <span class="id">info</span>.<span class="id">blocks</span>) {
-  <span class="id">log</span>(`${<span class="id">block</span>.<span class="id">name</span>}: ${<span class="id">block</span>.<span class="id">count</span>} of ${<span class="id">block</span>.<span class="id">size</span>}`);
+  <span class="fn">log</span>(`${<span class="id">block</span>.<span class="id">name</span>}: ${<span class="id">block</span>.<span class="id">count</span>} of ${<span class="id">block</span>.<span class="id">size</span>}`);
 }
 <span class="cm">// Basic Latin: 97 of 128, Latin-1 Supplement: 96 of 128, …</span>
 </code></pre><p>Read <code>size</code> with care: it counts every code point in the block, including
@@ -780,7 +809,7 @@ drawGrid(cyrillicGlyphs, cyrillicCapitals, 188);
 for the letters in the Latin-1 Supplement block, leaving out its
 punctuation, symbols and fractions (65 of Raleway&#39;s 96; the specimen at
 the end uses exactly this):</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">accentedLetters</span> = <span class="id">Font</span>.<span class="id">glyphs</span>(<span class="id">styles</span>, { <span class="id">block</span>: <span class="str">"Latin-1 Supplement"</span>, <span class="id">category</span>: <span class="str">"letter"</span> });
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">accentedLetters</span> = <span class="id">Font</span>.<span class="mt">glyphs</span>(<span class="id">styles</span>, { <span class="id">block</span>: <span class="str">"Latin-1 Supplement"</span>, <span class="id">category</span>: <span class="str">"letter"</span> });
 </code></pre><p>The keys are <code>script</code>, <code>block</code>, <code>category</code> and <code>codePoints</code>. The
 <a href="/docs#fonts-selections">Selections</a> reference has the full rules.</p>
 <h2>Glyphs that know what they are</h2>
@@ -1176,8 +1205,8 @@ let metricLines = [
   },
 ];
 let previousLabelY = -100;
-for (line in metricLines) {
-  let y = calc(baseline - line.height);
+for (metric in metricLines) {
+  let y = calc(baseline - metric.height);
   guides.apply {
     M left y
     H right
@@ -1187,7 +1216,7 @@ for (line in metricLines) {
     labelY = max(calc(y + 10), calc(previousLabelY + 10));
   }
   guideLabels.apply {
-    text(right, labelY)`${line.label} ${round(line.height)}`;
+    text(right, labelY)`${metric.label} ${round(metric.height)}`;
   }
   previousLabelY = labelY;
 }

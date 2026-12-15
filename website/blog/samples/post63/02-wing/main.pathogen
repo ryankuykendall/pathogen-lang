@@ -1,0 +1,48 @@
+// One part of the file, found by its id.
+import bird from "./art/bird.svg";
+
+define ViewBox(0, 0, 230, 150);
+
+define PathLayer('paper') #{
+  fill: #fdf6e3;
+  stroke: none;
+}
+define PathLayer('rest') #{
+  fill: #e4dac0;
+  stroke: none;
+}
+define PathLayer('wing') #{
+  fill: #f26419;
+  stroke: none;
+}
+define PathLayer('edge') #{
+  fill: none;
+  stroke: #2f4858;
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+}
+
+define GroupLayer('found') #{}
+layer('found').append(layer('wing'), layer('edge'));
+
+// The element with id="wing", and its shape as a PathBlock.
+let wing = bird.querySelector('#wing').toPathBlock();
+
+layer('paper').apply {
+  rect(0, 0, 230, 150);
+}
+
+// The whole file, pale, to show where the wing sits.
+layer('rest').apply {
+  bird.toPathBlock().drawTo(0, 0);
+}
+
+// The wing where the file has it.
+layer('wing').apply {
+  wing.drawTo(0, 0);
+}
+
+// It is a PathBlock now: here, a line 5 units outside it.
+layer('edge').apply {
+  wing.offset(5).drawTo(0, 0);
+}

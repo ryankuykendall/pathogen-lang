@@ -67,6 +67,34 @@
     hr { border: none; border-top: 1px solid var(--border-color, #e2e8f0); margin: 2rem 0; }
     .blog-content a { color: var(--accent-color, #10b981); }
     .blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+    /* A post's screenshots: the docs' figure, with a dark version (playground/utils/doc-image-css.ts). */
+    
+  .doc-figure {
+    margin: 1rem 0 1.25rem;
+  }
+  .doc-image {
+    display: block;
+    /* The border counts inside max-width. The docs panel's shadow root doesn't
+       get the page's border-box reset, so without this it's 2px too wide. */
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+  }
+  .doc-image-light {
+    display: var(--doc-image-light, block);
+  }
+  .doc-image-dark {
+    display: var(--doc-image-dark, none);
+  }
+  .doc-figure figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-secondary, #666);
+  }
+
     .blog-content blockquote { border-left: 3px solid var(--accent-color, #10b981); padding-left: 1rem; margin: 0 0 1rem; color: var(--text-secondary, #64748b); }
     reactive-svg { display: block; margin: 1.5rem 0; }
 
@@ -246,6 +274,7 @@ code.hljs {
 .hljs .kw { color: #ff7b72; }
 .hljs .pr { color: #7ee787; }
 .hljs .fn { color: #d2a8ff; }
+.hljs .mt { color: #f0a8ff; }
 .hljs .tp { color: #ffa657; }
 .hljs .num { color: #79c0ff; }
 .hljs .str { color: #a5d6ff; }
@@ -297,12 +326,12 @@ C 115.8 144.9  120 54.5  180 50
 C 233.1 45.9  255 137.5  320 140
 C 367.6 141.7  410.9 72.6  470 70
 </code></pre><p>In practice, getting those control points right means calculating sines and cosines, enforcing collinearity constraints, and adjusting handles by trial and error. Pathogen&#39;s new <a href="/docs#stdlib-cubicsplinepoints">spline functions</a> replace all of that with a declarative description of what you actually care about — waypoints, tangent angles, and handle lengths:</p>
-<pre><code class="hljs language-pathogen"><span class="id">cubicSpline</span>([
+<pre><code class="hljs language-pathogen"><span class="fn">cubicSpline</span>([
   { <span class="id">x</span>: <span class="num">50</span>, <span class="id">y</span>: <span class="num">150</span>, <span class="id">angle</span>: -<span class="num">20deg</span>, <span class="id">exit</span>: <span class="num">70</span> },
   { <span class="id">x</span>: <span class="num">180</span>, <span class="id">y</span>: <span class="num">50</span>,  <span class="id">angle</span>: <span class="num">15deg</span>,  <span class="id">entry</span>: <span class="num">60</span>, <span class="id">exit</span>: <span class="num">55</span> },
   { <span class="id">x</span>: <span class="num">320</span>, <span class="id">y</span>: <span class="num">140</span>, <span class="id">angle</span>: -<span class="num">30deg</span>, <span class="id">entry</span>: <span class="num">65</span>, <span class="id">exit</span>: <span class="num">55</span> },
   { <span class="id">x</span>: <span class="num">455</span>, <span class="id">y</span>: <span class="num">65</span>,  <span class="id">angle</span>: <span class="num">10deg</span>,  <span class="id">entry</span>: <span class="num">60</span> }
-])
+]);
 </code></pre><p>Four waypoints, guaranteed smooth, and the intent is readable. The compiler handles all control point placement — you describe where the curve should go and how it should enter and leave each waypoint.</p>
 <p>Whether you&#39;re building animation paths, smooth data visualization curves, decorative borders, or logo outlines, chained Bézier splines turn what was tedious manual calculation into a declarative, readable specification.</p>
 <p>Three functions cover different tradeoffs between control and convenience:</p>
@@ -691,7 +720,7 @@ layer('loop').apply {
 <td>Final waypoint</td>
 </tr>
 </tbody></table>
-<pre><code class="hljs language-pathogen"><span class="id">quadSpline</span>(
+<pre><code class="hljs language-pathogen"><span class="fn">quadSpline</span>(
   { <span class="id">x</span>: <span class="num">50</span>, <span class="id">y</span>: <span class="num">140</span>, <span class="id">angle</span>: -<span class="num">30deg</span>, <span class="id">exit</span>: <span class="num">65</span> },   <span class="cm">// start: explicit angle</span>
   [
     { <span class="id">x</span>: <span class="num">170</span>, <span class="id">y</span>: <span class="num">50</span>,  <span class="id">exit</span>: <span class="num">60</span> },                <span class="cm">// intermediates: angle derived</span>
@@ -699,7 +728,7 @@ layer('loop').apply {
     { <span class="id">x</span>: <span class="num">420</span>, <span class="id">y</span>: <span class="num">45</span>,  <span class="id">exit</span>: <span class="num">50</span> }
   ],
   { <span class="id">x</span>: <span class="num">500</span>, <span class="id">y</span>: <span class="num">120</span> }                              <span class="cm">// end: no angle needed</span>
-)
+);
 </code></pre><p><mini-workspace code-open caption="quadSpline anatomy — cyan arrows show derived direction, orange shows tangent extension">
   <code>define ViewBox(0, 0, 540, 350);
 // quadSpline anatomy — implicit angle derivation from previous CP
@@ -929,11 +958,11 @@ layer('zigzag').apply {
 <td>Final waypoint with time fraction</td>
 </tr>
 </tbody></table>
-<pre><code class="hljs language-pathogen"><span class="id">clippedQuadSpline</span>(
+<pre><code class="hljs language-pathogen"><span class="fn">clippedQuadSpline</span>(
   { <span class="id">x</span>: <span class="num">50</span>, <span class="id">y</span>: <span class="num">150</span>, <span class="id">angle</span>: -<span class="num">40deg</span>, <span class="id">exit</span>: <span class="num">80</span>, <span class="id">exitTime</span>: <span class="num">0.5</span> },
   [{ <span class="id">x</span>: <span class="num">180</span>, <span class="id">y</span>: <span class="num">30</span>, <span class="id">exit</span>: <span class="num">70</span>, <span class="id">exitTime</span>: <span class="num">0.5</span>, <span class="id">entryTime</span>: <span class="num">0.5</span> }],
   { <span class="id">x</span>: <span class="num">310</span>, <span class="id">y</span>: <span class="num">150</span>, <span class="id">entryTime</span>: <span class="num">0.5</span> }
-)
+);
 </code></pre><p>The time values range from 0 to 1:</p>
 <ul>
 <li><strong>t = 1.0</strong> — control points at the virtual shared position (equivalent to quadratic, maximum bulge)</li>

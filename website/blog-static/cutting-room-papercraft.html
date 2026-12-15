@@ -67,6 +67,34 @@
     hr { border: none; border-top: 1px solid var(--border-color, #e2e8f0); margin: 2rem 0; }
     .blog-content a { color: var(--accent-color, #10b981); }
     .blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+    /* A post's screenshots: the docs' figure, with a dark version (playground/utils/doc-image-css.ts). */
+    
+  .doc-figure {
+    margin: 1rem 0 1.25rem;
+  }
+  .doc-image {
+    display: block;
+    /* The border counts inside max-width. The docs panel's shadow root doesn't
+       get the page's border-box reset, so without this it's 2px too wide. */
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+  }
+  .doc-image-light {
+    display: var(--doc-image-light, block);
+  }
+  .doc-image-dark {
+    display: var(--doc-image-dark, none);
+  }
+  .doc-figure figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-secondary, #666);
+  }
+
     .blog-content blockquote { border-left: 3px solid var(--accent-color, #10b981); padding-left: 1rem; margin: 0 0 1rem; color: var(--text-secondary, #64748b); }
     reactive-svg { display: block; margin: 1.5rem 0; }
 
@@ -246,6 +274,7 @@ code.hljs {
 .hljs .kw { color: #ff7b72; }
 .hljs .pr { color: #7ee787; }
 .hljs .fn { color: #d2a8ff; }
+.hljs .mt { color: #f0a8ff; }
 .hljs .tp { color: #ffa657; }
 .hljs .num { color: #79c0ff; }
 .hljs .str { color: #a5d6ff; }
@@ -321,9 +350,9 @@ shut — and every healed edge remembers that it used to be a wound. (An
 open subject severs into open fragments instead; the healing is for
 closed material.) Each seam carries the automatic segment label <code>cut</code>,
 so a piece can be asked, after the fact, <em>where was I cut?</em></p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">pieces</span> = <span class="id">plate</span>.<span class="id">cut</span>(<span class="id">knife</span>);
-<span class="kw">let</span> <span class="id">placed</span> = <span class="id">pieces</span>[<span class="num">0</span>].<span class="id">project</span>(<span class="num">20</span>, <span class="num">30</span>);
-<span class="id">placed</span>.<span class="id">segmentAll</span>(<span class="str">'cut'</span>);   <span class="cm">// every healed edge, as drawable runs</span>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">pieces</span> = <span class="id">plate</span>.<span class="mt">cut</span>(<span class="id">knife</span>);
+<span class="kw">let</span> <span class="id">placed</span> = <span class="id">pieces</span>[<span class="num">0</span>].<span class="mt">project</span>(<span class="num">20</span>, <span class="num">30</span>);
+<span class="id">placed</span>.<span class="mt">segmentAll</span>(<span class="str">'cut'</span>);   <span class="cm">// every healed edge, as drawable runs</span>
 </code></pre><p>Two things to know before the pictures, because everything below leans
 on them:</p>
 <ul>
@@ -353,8 +382,8 @@ dashed lines to fold, tabs to glue. Before seam labels, decorating a
 cut meant re-deriving where the knife went — intersecting lines by
 hand, tracking which piece got which fragment. Now the pieces carry the
 answer. The idiom the whole series leans on:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">for</span> (<span class="id">seam</span> <span class="kw">in</span> <span class="id">placed</span>.<span class="id">segmentAll</span>(<span class="str">'cut'</span>)) {
-  <span class="id">seam</span>.<span class="id">draw</span>();
+<pre><code class="hljs language-pathogen"><span class="kw">for</span> (<span class="id">seam</span> <span class="kw">in</span> <span class="id">placed</span>.<span class="mt">segmentAll</span>(<span class="str">'cut'</span>)) {
+  <span class="id">seam</span>.<span class="mt">draw</span>();
 }
 </code></pre><p>A projected value knows where it lives, so <code>draw()</code> draws it exactly
 there — into whatever layer is active, with whatever stroke style that
@@ -1106,10 +1135,10 @@ an in-place
 anchors on the value&#39;s first command by definition, so the misplacement
 cannot be written at all and the idiom is one self-evident line.</p>
 <pre><code class="hljs language-pathogen"><span class="cm">// before</span>
-<span class="id">seam</span>.<span class="id">drawTo</span>(<span class="id">seam</span>.<span class="id">startPoint</span>.<span class="id">x</span>, <span class="id">seam</span>.<span class="id">startPoint</span>.<span class="id">y</span>);
+<span class="id">seam</span>.<span class="mt">drawTo</span>(<span class="id">seam</span>.<span class="id">startPoint</span>.<span class="id">x</span>, <span class="id">seam</span>.<span class="id">startPoint</span>.<span class="id">y</span>);
 
 <span class="cm">// after</span>
-<span class="id">seam</span>.<span class="id">draw</span>();
+<span class="id">seam</span>.<span class="mt">draw</span>();
 </code></pre><p><strong>Example 2 grew up twice.</strong> The fold lines you see above are the
 result of two rounds of the loop. First, dedup: the original sample
 kept shared folds from double-drawing with an ownership rule — each
@@ -1128,22 +1157,22 @@ authored <code>as segment(&#39;mountain&#39;)</code> heals into seams labeled
 <code>cut.mountain</code>, the umbrella <code>segmentAll(&#39;cut&#39;)</code> still answers
 everything, and sub-label queries answer one knife at a time.</p>
 <pre><code class="hljs language-pathogen"><span class="cm">// original: per-panel ownership rule (~10 lines)</span>
-<span class="kw">for</span> (<span class="id">seam</span> <span class="kw">in</span> <span class="id">placed</span>.<span class="id">segmentAll</span>(<span class="str">'cut'</span>)) {
-  <span class="kw">let</span> <span class="id">mid</span> = <span class="id">seam</span>.<span class="id">get</span>(<span class="num">0.5</span>);
+<span class="kw">for</span> (<span class="id">seam</span> <span class="kw">in</span> <span class="id">placed</span>.<span class="mt">segmentAll</span>(<span class="str">'cut'</span>)) {
+  <span class="kw">let</span> <span class="id">mid</span> = <span class="id">seam</span>.<span class="mt">get</span>(<span class="num">0.5</span>);
   <span class="kw">if</span> (<span class="id">mid</span>.<span class="id">x</span> &gt; <span class="id">panelCenterX</span>) {
-    <span class="id">seam</span>.<span class="id">draw</span>();
+    <span class="id">seam</span>.<span class="mt">draw</span>();
   }
 }
 
 <span class="cm">// today: each physical seam once, routed by the knife that made it</span>
-<span class="kw">for</span> (<span class="id">seam</span> <span class="kw">in</span> <span class="id">panels</span>.<span class="id">seams</span>()) {
-  <span class="kw">if</span> (<span class="id">seam</span>.<span class="id">segmentAll</span>(<span class="str">'cut.mountain'</span>).<span class="id">length</span> &gt; <span class="num">0</span>) {
+<span class="kw">for</span> (<span class="id">seam</span> <span class="kw">in</span> <span class="id">panels</span>.<span class="mt">seams</span>()) {
+  <span class="kw">if</span> (<span class="id">seam</span>.<span class="mt">segmentAll</span>(<span class="str">'cut.mountain'</span>).<span class="id">length</span> &gt; <span class="num">0</span>) {
     <span class="id">mountainLayer</span>.<span class="kw">apply</span> {
-      <span class="id">seam</span>.<span class="id">project</span>(<span class="id">originX</span>, <span class="id">originY</span>).<span class="id">draw</span>();
+      <span class="id">seam</span>.<span class="mt">project</span>(<span class="id">originX</span>, <span class="id">originY</span>).<span class="mt">draw</span>();
     }
   } <span class="kw">else</span> {
     <span class="id">valleyLayer</span>.<span class="kw">apply</span> {
-      <span class="id">seam</span>.<span class="id">project</span>(<span class="id">originX</span>, <span class="id">originY</span>).<span class="id">draw</span>();
+      <span class="id">seam</span>.<span class="mt">project</span>(<span class="id">originX</span>, <span class="id">originY</span>).<span class="mt">draw</span>();
     }
   }
 }
@@ -1164,12 +1193,12 @@ output, the strongest proof the code was dead. The purest friction-log
 lesson in the series: the feature existed all along; the fix was a
 sentence, and the sentence was the feature.</p>
 <pre><code class="hljs language-pathogen"><span class="cm">// before: probe, dot product, conditional flip</span>
-<span class="kw">let</span> <span class="id">n</span> = <span class="id">seam</span>.<span class="id">normal</span>(<span class="id">tabMid</span>);
-<span class="kw">let</span> <span class="id">toCenter</span> = <span class="kw">calc</span>(<span class="id">cos</span>(<span class="id">n</span>.<span class="id">angle</span>) * (<span class="id">cx</span> - <span class="id">n</span>.<span class="id">point</span>.<span class="id">x</span>) + <span class="id">sin</span>(<span class="id">n</span>.<span class="id">angle</span>) * (<span class="id">cy</span> - <span class="id">n</span>.<span class="id">point</span>.<span class="id">y</span>));
-<span class="kw">let</span> <span class="id">outwardAngle</span> = <span class="kw">calc</span>(<span class="id">toCenter</span> &gt; <span class="num">0</span> ? <span class="id">n</span>.<span class="id">angle</span> + <span class="id">PI</span>() : <span class="id">n</span>.<span class="id">angle</span>);
+<span class="kw">let</span> <span class="id">n</span> = <span class="id">seam</span>.<span class="mt">normal</span>(<span class="id">tabMid</span>);
+<span class="kw">let</span> <span class="id">toCenter</span> = <span class="kw">calc</span>(<span class="fn">cos</span>(<span class="id">n</span>.<span class="id">angle</span>) * (<span class="id">cx</span> - <span class="id">n</span>.<span class="id">point</span>.<span class="id">x</span>) + <span class="fn">sin</span>(<span class="id">n</span>.<span class="id">angle</span>) * (<span class="id">cy</span> - <span class="id">n</span>.<span class="id">point</span>.<span class="id">y</span>));
+<span class="kw">let</span> <span class="id">outwardAngle</span> = <span class="kw">calc</span>(<span class="id">toCenter</span> &gt; <span class="num">0</span> ? <span class="id">n</span>.<span class="id">angle</span> + <span class="fn">PI</span>() : <span class="id">n</span>.<span class="id">angle</span>);
 
 <span class="cm">// after: the normal already faces out of the material</span>
-<span class="kw">let</span> <span class="id">outwardAngle</span> = <span class="id">seam</span>.<span class="id">normal</span>(<span class="id">tabMid</span>).<span class="id">angle</span>;
+<span class="kw">let</span> <span class="id">outwardAngle</span> = <span class="id">seam</span>.<span class="mt">normal</span>(<span class="id">tabMid</span>).<span class="id">angle</span>;
 </code></pre><p><strong>The medallion&#39;s knives stopped doing arithmetic.</strong> Example 6&#39;s three
 knives were originally one cutter block whose strokes chained together
 with hand-computed relative moves — and one of those moves shipped
@@ -1192,11 +1221,11 @@ dissolved the case that demanded an escape hatch — which is exactly why
 they shipped as query syntax rather than yet another method: the
 grammar was already paid for.</p>
 <pre><code class="hljs language-pathogen"><span class="cm">// before: recover an individual edge by fraction guessing</span>
-<span class="kw">let</span> <span class="id">firstArc</span> = <span class="id">run</span>.<span class="id">subPath</span>(<span class="num">0</span>, <span class="num">0.5</span>);
+<span class="kw">let</span> <span class="id">firstArc</span> = <span class="id">run</span>.<span class="mt">subPath</span>(<span class="num">0</span>, <span class="num">0.5</span>);
 
 <span class="cm">// after: ask for it</span>
-<span class="kw">let</span> <span class="id">arcs</span> = <span class="id">wheel</span>.<span class="id">segmentAll</span>(<span class="str">'rim:atomic'</span>);
-<span class="kw">let</span> <span class="id">lastTooth</span> = <span class="id">comb</span>.<span class="id">segment</span>(<span class="str">'tooth:last'</span>);
+<span class="kw">let</span> <span class="id">arcs</span> = <span class="id">wheel</span>.<span class="mt">segmentAll</span>(<span class="str">'rim:atomic'</span>);
+<span class="kw">let</span> <span class="id">lastTooth</span> = <span class="id">comb</span>.<span class="mt">segment</span>(<span class="str">'tooth:last'</span>);
 </code></pre><p><strong>The traps got fences.</strong> Two hazards this series stepped on
 never bit the published samples only because a style guideline banned
 the ammunition. Both are now language rules instead of etiquette.

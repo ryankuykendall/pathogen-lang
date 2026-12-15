@@ -67,6 +67,34 @@
     hr { border: none; border-top: 1px solid var(--border-color, #e2e8f0); margin: 2rem 0; }
     .blog-content a { color: var(--accent-color, #10b981); }
     .blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+    /* A post's screenshots: the docs' figure, with a dark version (playground/utils/doc-image-css.ts). */
+    
+  .doc-figure {
+    margin: 1rem 0 1.25rem;
+  }
+  .doc-image {
+    display: block;
+    /* The border counts inside max-width. The docs panel's shadow root doesn't
+       get the page's border-box reset, so without this it's 2px too wide. */
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+  }
+  .doc-image-light {
+    display: var(--doc-image-light, block);
+  }
+  .doc-image-dark {
+    display: var(--doc-image-dark, none);
+  }
+  .doc-figure figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-secondary, #666);
+  }
+
     .blog-content blockquote { border-left: 3px solid var(--accent-color, #10b981); padding-left: 1rem; margin: 0 0 1rem; color: var(--text-secondary, #64748b); }
     reactive-svg { display: block; margin: 1.5rem 0; }
 
@@ -246,6 +274,7 @@ code.hljs {
 .hljs .kw { color: #ff7b72; }
 .hljs .pr { color: #7ee787; }
 .hljs .fn { color: #d2a8ff; }
+.hljs .mt { color: #f0a8ff; }
 .hljs .tp { color: #ffa657; }
 .hljs .num { color: #79c0ff; }
 .hljs .str { color: #a5d6ff; }
@@ -318,8 +347,8 @@ the form, it asked for.</p>
 on every corner. The left panel types six coordinates a second time. The
 right panel asks:</p>
 <pre><code class="hljs language-pathogen"><span class="id">rightDots</span>.<span class="kw">apply</span> {
-  <span class="kw">for</span> (<span class="id">corner</span> <span class="kw">in</span> <span class="id">rightForm</span>.<span class="id">queryAll</span>(<span class="str">'endpoint'</span>)) {
-    <span class="id">circle</span>(<span class="id">corner</span>.<span class="id">x</span>, <span class="id">corner</span>.<span class="id">y</span>, <span class="num">3</span>);
+  <span class="kw">for</span> (<span class="id">corner</span> <span class="kw">in</span> <span class="id">rightForm</span>.<span class="mt">queryAll</span>(<span class="str">'endpoint'</span>)) {
+    <span class="fn">circle</span>(<span class="id">corner</span>.<span class="id">x</span>, <span class="id">corner</span>.<span class="id">y</span>, <span class="num">3</span>);
   }
 }
 </code></pre><p><mini-workspace code-open caption="Left: six circles, six coordinates copied by hand. Right: one queryAll('endpoint') — change the tab and the dots follow.">
@@ -632,17 +661,17 @@ drawForm(rightForm);
 // the circle stay countable even though they share one centre.
 let arcs = rightForm.queryAll('command(a)');
 spokes.apply {
-  for (arc in arcs) {
-    let mid = arc.block.get(0.5);
-    let hub = arc.center;
+  for (arcCommand in arcs) {
+    let mid = arcCommand.block.get(0.5);
+    let hub = arcCommand.center;
     M mid.x mid.y
     L hub.x hub.y
   }
 }
 centres.apply {
-  for (arc in arcs) {
-    let mid = arc.block.get(0.5);
-    let hub = arc.center;
+  for (arcCommand in arcs) {
+    let mid = arcCommand.block.get(0.5);
+    let hub = arcCommand.center;
     circle(mid.x, mid.y, 1.6);
     circle(hub.x, hub.y, 2.2);
   }

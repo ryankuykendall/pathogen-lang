@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Table Says Where: JSON, YAML and CSV Files — Pathogen Studio</title>
+  <meta name="description" content="A star chart drawn from files: the stars in a table a spreadsheet can open, the constellation's lines in a list, and the chart's look in a settings file.">
+  <link rel="canonical" href="https://pathogen.studio/blog/the-table-says-where">
+  <meta property="og:title" content="The Table Says Where: JSON, YAML and CSV Files — Pathogen Studio">
+  <meta property="og:description" content="A star chart drawn from files: the stars in a table a spreadsheet can open, the constellation's lines in a list, and the chart's look in a settings file.">
+  <meta property="og:url" content="https://pathogen.studio/blog/the-table-says-where">
+  <meta property="og:type" content="article">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baumans&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display:ital@0;1&family=Inconsolata:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/theme.css">
+  <script>
+    // Flash prevention — apply saved theme before paint
+    (function(){var t=localStorage.getItem('pathogen-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-active-theme',t)}else{document.documentElement.setAttribute('data-active-theme',window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}})();
+  </script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"The Table Says Where: JSON, YAML and CSV Files","description":"A star chart drawn from files: the stars in a table a spreadsheet can open, the constellation's lines in a list, and the chart's look in a settings file.","datePublished":"2026-12-16","url":"https://pathogen.studio/blog/the-table-says-where","author":{"@type":"Organization","name":"Pedestal Design","url":"https://pathogen.studio"}}</script>
+  <style>
+    /* Reset */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* body styles (font-family, background, color, atmospheric grain) are
+     * defined globally in /styles/theme.css. */
+
+    /* Site header is shared via /styles/site-header.css */
+    .site-header { position: sticky; top: 0; z-index: 50; }
+
+    /* Breadcrumb */
+    .breadcrumb-bar {
+      border-bottom: 1px solid var(--border-color, #e2e8f0);
+      padding: 0.625rem 1rem;
+      min-height: 32px;
+    }
+    .breadcrumb {
+      display: flex; align-items: center;
+      font-size: 0.8125rem; color: var(--text-secondary, #666);
+      max-width: 800px; margin: 0 auto;
+    }
+    .breadcrumb-link {
+      color: var(--text-secondary, #666); text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .breadcrumb-link:hover { color: var(--accent-color, #10b981); text-decoration: underline; }
+    .breadcrumb-current { color: var(--text-primary, #1a1a2e); font-weight: 500; }
+    .breadcrumb .separator { margin: 0 0.5rem; color: var(--text-tertiary, #94a3b8); }
+
+    /* Blog content area */
+    .blog-main { max-width: 800px; margin: 0 auto; padding: 2rem 1rem; }
+
+    /* Content styling — mirrors docs content area */
+    .blog-content h2 { margin: 1.5rem 0 1rem; font-size: 1.25rem; font-weight: 600; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-color, #e2e8f0); }
+    .blog-content h3 { margin: 1.5rem 0 0.75rem; font-size: 1rem; font-weight: 600; }
+    .blog-content h4 { margin: 1rem 0 0.5rem; font-size: 0.9375rem; font-weight: 600; }
+    .blog-content p { margin: 0 0 1rem; line-height: 1.6; }
+    code { font-family: 'Inconsolata', monospace; font-size: 0.875em; background: var(--bg-tertiary, #f0f1f2); padding: 0.125rem 0.375rem; border-radius: 3px; }
+    pre { border-radius: 8px; overflow-x: auto; font-family: monospace; font-size: 0.875rem; line-height: 1.5; margin: 0 0 1rem; }
+    pre code { background: none; padding: 1rem; display: block; font-size: inherit; font-family: inherit; }
+    .blog-content ul, .blog-content ol { margin: 0 0 1rem; padding-left: 1.5rem; }
+    .blog-content li { margin-bottom: 0.5rem; line-height: 1.5; }
+    table { width: 100%; border-collapse: collapse; margin: 0 0 1rem; font-size: 0.875rem; }
+    th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border-color, #e2e8f0); }
+    th { font-weight: 600; background: var(--bg-secondary, #fff); }
+    td code { white-space: nowrap; }
+    hr { border: none; border-top: 1px solid var(--border-color, #e2e8f0); margin: 2rem 0; }
+    .blog-content a { color: var(--accent-color, #10b981); }
+    .blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+    /* A post's screenshots: the docs' figure, with a dark version (playground/utils/doc-image-css.ts). */
+    
+  .doc-figure {
+    margin: 1rem 0 1.25rem;
+  }
+  .doc-image {
+    display: block;
+    /* The border counts inside max-width. The docs panel's shadow root doesn't
+       get the page's border-box reset, so without this it's 2px too wide. */
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+  }
+  .doc-image-light {
+    display: var(--doc-image-light, block);
+  }
+  .doc-image-dark {
+    display: var(--doc-image-dark, none);
+  }
+  .doc-figure figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-secondary, #666);
+  }
+
+    .blog-content blockquote { border-left: 3px solid var(--accent-color, #10b981); padding-left: 1rem; margin: 0 0 1rem; color: var(--text-secondary, #64748b); }
+    reactive-svg { display: block; margin: 1.5rem 0; }
+
+    /* Blog index cards */
+    .blog-cards { display: flex; flex-direction: column; gap: 1.5rem; }
+    .blog-card {
+      display: block; padding: 1.5rem; border-radius: 12px;
+      border: 1px solid var(--border-color, #e2e8f0);
+      background: var(--bg-secondary, #fff);
+      text-decoration: none; color: inherit;
+      transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .blog-card:hover {
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.04);
+      border-color: var(--accent-color, #10b981);
+    }
+    .blog-card h2, .blog-card h3 { margin: 0 0 0.5rem; font-size: 1.125rem; font-weight: 600; border: none; padding: 0; }
+    .blog-card time, .blog-card-part { font-size: 0.8125rem; color: var(--text-tertiary, #94a3b8); }
+    .blog-card p { margin: 0.5rem 0 0; font-size: 0.9375rem; color: var(--text-secondary, #64748b); line-height: 1.5; }
+
+    /* Series grouping on the index */
+    .blog-series {
+      display: flex; flex-direction: column; gap: 1rem;
+      padding: 1.5rem; border-radius: 12px;
+      border: 1px solid var(--border-color, #e2e8f0);
+      background: var(--bg-primary, #f8fafc);
+    }
+    .blog-series-header h2 { margin: 0 0 0.5rem; font-size: 1.25rem; font-weight: 600; border: none; padding: 0; }
+    .blog-series-eyebrow {
+      margin: 0 0 0.375rem; font-size: 0.75rem; font-weight: 600;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      color: var(--accent-color, #10b981);
+    }
+    .blog-series-description { margin: 0; font-size: 0.9375rem; color: var(--text-secondary, #64748b); line-height: 1.5; }
+    .blog-series-spotlight { border-color: var(--accent-color, #10b981); background: var(--bg-secondary, #fff); }
+    .blog-series-pill {
+      display: inline-block; margin-bottom: 0.5rem; padding: 0.1875rem 0.625rem;
+      border-radius: 999px; font-size: 0.6875rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--bg-secondary, #fff); background: var(--accent-color, #10b981);
+    }
+    .blog-series-earlier-label { margin: 0 0 0.375rem; font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary, #64748b); }
+    .blog-series-earlier ol { margin: 0; padding-left: 1.375rem; display: flex; flex-direction: column; gap: 0.375rem; }
+    .blog-series-earlier li { font-size: 0.9375rem; line-height: 1.4; }
+    .blog-series-earlier a { color: inherit; text-decoration: none; }
+    .blog-series-earlier a:hover { color: var(--accent-color, #10b981); text-decoration: underline; }
+    .blog-series-earlier time { font-size: 0.8125rem; color: var(--text-tertiary, #94a3b8); margin-left: 0.375rem; }
+
+    /* Post header */
+    .post-header { margin-bottom: 2rem; }
+    .post-header h1 { font-size: 1.75rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .post-meta { font-size: 0.875rem; color: var(--text-secondary, #64748b); }
+    .back-link { display: inline-block; margin-bottom: 1.5rem; font-size: 0.875rem; color: var(--accent-color, #10b981); text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+
+    /* Syntax highlighting */
+    pre code.hljs {
+  display: block;
+  overflow-x: auto;
+  padding: 1em
+}
+code.hljs {
+  padding: 3px 5px
+}
+/*!
+  Theme: GitHub Dark
+  Description: Dark theme as seen on github.com
+  Author: github.com
+  Maintainer: @Hirse
+  Updated: 2021-05-15
+
+  Outdated base version: https://github.com/primer/github-syntax-dark
+  Current colors taken from GitHub's CSS
+*/
+.hljs {
+  color: #c9d1d9;
+  background: #0d1117
+}
+.hljs-doctag,
+.hljs-keyword,
+.hljs-meta .hljs-keyword,
+.hljs-template-tag,
+.hljs-template-variable,
+.hljs-type,
+.hljs-variable.language_ {
+  /* prettylights-syntax-keyword */
+  color: #ff7b72
+}
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.class_.inherited__,
+.hljs-title.function_ {
+  /* prettylights-syntax-entity */
+  color: #d2a8ff
+}
+.hljs-attr,
+.hljs-attribute,
+.hljs-literal,
+.hljs-meta,
+.hljs-number,
+.hljs-operator,
+.hljs-variable,
+.hljs-selector-attr,
+.hljs-selector-class,
+.hljs-selector-id {
+  /* prettylights-syntax-constant */
+  color: #79c0ff
+}
+.hljs-regexp,
+.hljs-string,
+.hljs-meta .hljs-string {
+  /* prettylights-syntax-string */
+  color: #a5d6ff
+}
+.hljs-built_in,
+.hljs-symbol {
+  /* prettylights-syntax-variable */
+  color: #ffa657
+}
+.hljs-comment,
+.hljs-code,
+.hljs-formula {
+  /* prettylights-syntax-comment */
+  color: #8b949e
+}
+.hljs-name,
+.hljs-quote,
+.hljs-selector-tag,
+.hljs-selector-pseudo {
+  /* prettylights-syntax-entity-tag */
+  color: #7ee787
+}
+.hljs-subst {
+  /* prettylights-syntax-storage-modifier-import */
+  color: #c9d1d9
+}
+.hljs-section {
+  /* prettylights-syntax-markup-heading */
+  color: #1f6feb;
+  font-weight: bold
+}
+.hljs-bullet {
+  /* prettylights-syntax-markup-list */
+  color: #f2cc60
+}
+.hljs-emphasis {
+  /* prettylights-syntax-markup-italic */
+  color: #c9d1d9;
+  font-style: italic
+}
+.hljs-strong {
+  /* prettylights-syntax-markup-bold */
+  color: #c9d1d9;
+  font-weight: bold
+}
+.hljs-addition {
+  /* prettylights-syntax-markup-inserted */
+  color: #aff5b4;
+  background-color: #033a16
+}
+.hljs-deletion {
+  /* prettylights-syntax-markup-deleted */
+  color: #ffdcd7;
+  background-color: #67060c
+}
+.hljs-char.escape_,
+.hljs-link,
+.hljs-params,
+.hljs-property,
+.hljs-punctuation,
+.hljs-tag {
+  /* purposely ignored */
+  
+}
+    
+/* pathogen fence tokens (highlightPathogen classes) */
+.hljs .kw { color: #ff7b72; }
+.hljs .pr { color: #7ee787; }
+.hljs .fn { color: #d2a8ff; }
+.hljs .mt { color: #f0a8ff; }
+.hljs .tp { color: #ffa657; }
+.hljs .num { color: #79c0ff; }
+.hljs .str { color: #a5d6ff; }
+.hljs .cm { color: #8b949e; font-style: italic; }
+.hljs .op { color: #ff7b72; }
+
+
+    @media (max-width: 768px) {
+      .blog-main { padding: 1.5rem 0.75rem; }
+      .blog-content pre { font-size: 0.8125rem; }
+      .blog-content table { display: block; overflow-x: auto; }
+    }
+  </style>
+  <link rel="stylesheet" href="/styles/site-header.css">
+</head>
+<body>
+  <header class="site-header">
+  <div class="site-header-inner">
+    <a class="logo" href="/">
+      <span class="logo-main">Pathogen <em>Studio</em></span>
+      <span class="logo-sub">built on Pathogen v0.8.0</span>
+    </a>
+    <nav class="tabs-wrap" aria-label="Primary">
+          <a class="nav-link" href="/workspaces">Workspaces</a>
+          <a class="nav-link" href="/docs">Docs</a>
+          <a class="nav-link" href="/explore">Explore</a>
+          <a class="nav-link" href="/featured">Featured</a>
+          <a class="nav-link active" href="/blog">Blog</a>
+          <a class="nav-link" href="/preferences">Preferences</a>
+    </nav>
+    <div class="actions">
+      <theme-toggle></theme-toggle>
+      <account-menu></account-menu>
+    </div>
+  </div>
+</header>
+  <div class="breadcrumb-bar"><nav class="breadcrumb" aria-label="Breadcrumb"><a class="breadcrumb-link" href="/">Home</a><span class="separator">/</span><a class="breadcrumb-link" href="/blog">Blog</a><span class="separator">/</span><span class="breadcrumb-current">The Table Says Where: JSON, YAML and CSV Files</span></nav></div>
+  <main class="blog-main">
+    <article>
+      <header class="post-header">
+        <h1>The Table Says Where: JSON, YAML and CSV Files</h1>
+        <p class="post-meta"><time datetime="2026-12-16">December 16, 2026</time></p>
+      </header>
+      <div class="blog-content">
+        <!--
+  Screenshots (project-docs/modules-articles/a3/shoot-the-table-says-where.ts takes
+  all four, light and dark; take them again when the editor's colouring of a CSV
+  file, its hover, the New data file… dialog or the error panel change):
+  - images/the-table-says-where-csv-cells.png: the second sample as a workspace,
+    data/stars.csv in the editor, the seven stars in the preview.
+  - …-hover.png: the pointer on `stars` in main.pathogen, the hover naming the
+    file's rows and each column's type.
+  - …-new-data-file.png: New data file…, "lines" typed.
+  - …-bad-cell.png: the second sample with its import declaring its columns,
+    Betelgeuse's magnitude typed as 0.5v in the table; the error names
+    data/stars.csv line 2 and main.pathogen line 2.
+  The star positions (right ascension in hours, declination in degrees, J2000),
+  V magnitudes and classes are the Bright Star Catalogue's, 5th revised edition
+  (VizieR V/50), rounded: a3/star-data.ts holds the catalogue's rows as printed,
+  works the table out from them, and checks every star row in the samples and in
+  this post (run it with --write after a change). For a double star the catalogue
+  gives the brighter star's magnitude (Alnitak 2.05, Meissa 3.54), not the
+  pair's together. Each message quoted below was
+  produced by the compiler on the post's samples, changed as the post says:
+  a3/quoted-messages.ts prints them all again.
+--><p><em>Part 3 of 6 in A Program Is a Set of Files — data files: a table, a
+list and a settings file, each imported by a name.</em></p>
+<blockquote>
+<p><strong>Series: A Program Is a Set of Files</strong></p>
+<ol>
+<li><a href="/blog/move-a-function-into-a-module">Move a Function into a Module</a> — a petal, a flower and a wreath</li>
+<li><a href="/blog/one-workspace-several-files">One Workspace, Several Files</a> — a deck of cards</li>
+<li><strong>The Table Says Where: JSON, YAML and CSV Files</strong> (this post) — a star chart</li>
+<li><a href="/blog/files-other-tools-write">Files Other Tools Write: GeoJSON, TopoJSON and FOLD</a> — a coastline, a world map and a paper crane&#39;s first folds</li>
+<li><a href="/blog/bring-your-own-font-file">Bring Your Own Font File</a> — a neon sign</li>
+<li><a href="/blog/import-an-svg-and-take-it-apart">Import an SVG and Take It Apart</a> — a paper-cut bird and a flock</li>
+</ol>
+</blockquote>
+<blockquote>
+<p><strong>Prerequisites:</strong> This post assumes you can write an <code>import</code>
+(<a href="/blog/move-a-function-into-a-module">part 1</a>) and know how a file gets
+into a workspace (<a href="/blog/one-workspace-several-files">part 2</a>). It loops
+over <a href="/docs#syntax-arrays">arrays</a> and reads keys from
+<a href="/docs#objects-reading-properties">objects</a>. The reference for everything
+here is <a href="/docs#data-import-data-imports">Data Imports</a>.</p>
+</blockquote>
+<p>A star chart is a table before it is a picture. Every star has a place in
+the sky and a brightness, and somebody measured them. Typed into a program
+as numbers, they are hard to check against the source and tedious to add
+to. Kept in a file, they can be opened in a spreadsheet, sorted, corrected
+and extended, and the program that draws them doesn&#39;t change.</p>
+<p>This post draws Orion from three files: the stars in a table, the lines
+between them in a list, and the chart&#39;s colours in a settings file.
+Part 2&#39;s deck of cards kept where its pips go as lists written in code.
+Here tables like those move into files of their own.</p>
+<h2>What to know first</h2>
+<ul>
+<li><strong>A data file is imported by a name, without braces:</strong>
+<code>import stars from &quot;./data/stars.csv&quot;;</code>. Braces are for modules.</li>
+<li><strong>An import names a file in the workspace.</strong> It can&#39;t name a web
+address. To draw from data on the web, download it and add the file.</li>
+<li><strong>What you import is fixed.</strong> A program reads the table and can&#39;t change
+it. To work on a changed copy, make new objects from the rows.</li>
+<li><strong>In a YAML file, a colour needs quotes.</strong> Without them the colour reads
+as nothing at all, with no error. The section on YAML shows it.</li>
+<li><strong><code>star</code> is taken.</strong> It is the built-in function that draws a
+star-shaped polygon, so a program can&#39;t use it as a name. The programs
+below call one row of the table <code>row</code>.</li>
+<li><strong>The numbers come as the file has them.</strong> A star&#39;s place is two angles,
+and the program below scales them to the page itself.</li>
+</ul>
+<h2>The numbers in the program</h2>
+<p>Here are seven stars of Orion as most programs would start, typed in:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">stars</span> = [
+  { <span class="id">name</span>: <span class="str">"Betelgeuse"</span>, <span class="id">ra</span>: <span class="num">5.92</span>, <span class="id">dec</span>: <span class="num">7.41</span>, <span class="id">mag</span>: <span class="num">0.5</span> },
+  { <span class="id">name</span>: <span class="str">"Rigel"</span>, <span class="id">ra</span>: <span class="num">5.242</span>, <span class="id">dec</span>: -<span class="num">8.2</span>, <span class="id">mag</span>: <span class="num">0.12</span> },
+  { <span class="id">name</span>: <span class="str">"Bellatrix"</span>, <span class="id">ra</span>: <span class="num">5.419</span>, <span class="id">dec</span>: <span class="num">6.35</span>, <span class="id">mag</span>: <span class="num">1.64</span> },
+  { <span class="id">name</span>: <span class="str">"Mintaka"</span>, <span class="id">ra</span>: <span class="num">5.533</span>, <span class="id">dec</span>: -<span class="num">0.3</span>, <span class="id">mag</span>: <span class="num">2.23</span> },
+  { <span class="id">name</span>: <span class="str">"Alnilam"</span>, <span class="id">ra</span>: <span class="num">5.604</span>, <span class="id">dec</span>: -<span class="num">1.2</span>, <span class="id">mag</span>: <span class="num">1.7</span> },
+  { <span class="id">name</span>: <span class="str">"Alnitak"</span>, <span class="id">ra</span>: <span class="num">5.679</span>, <span class="id">dec</span>: -<span class="num">1.94</span>, <span class="id">mag</span>: <span class="num">2.05</span> },
+  { <span class="id">name</span>: <span class="str">"Saiph"</span>, <span class="id">ra</span>: <span class="num">5.796</span>, <span class="id">dec</span>: -<span class="num">9.67</span>, <span class="id">mag</span>: <span class="num">2.06</span> },
+];
+</code></pre><p>Each star has three numbers. <code>ra</code>, right ascension, is how far round the
+sky it is, in hours: the sky&#39;s version of longitude, 15 degrees to the
+hour. <code>dec</code>, declination, is how far above or below the sky&#39;s equator, in
+degrees. <code>mag</code>, magnitude, is brightness, and it runs backwards: the
+smaller the number, the brighter the star.</p>
+<p>The numbers are the Bright Star Catalogue&#39;s (5th revised edition,
+Hoffleit and Warren, 1991), rounded. Every star table in this post is
+from it, and you can read
+<a href="https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=V/50/catalog&-out=HR,Name,HD,RAJ2000,DEJ2000,Vmag,SpType&-out.max=50&HD=39801,34085,35468,36486,37128,37742,38771,36861,37043,48915,61421,29139">the same twelve rows as the catalogue has them</a>.</p>
+<h2>One JSON file</h2>
+<p>Move the list to a file of its own, <code>data/stars.json</code>, and import it by a
+name. The name holds what the file holds:</p>
+<p><mini-workspace code-open caption="Seven stars of Orion, read from data/stars.json. Press the file's name to see the table.">
+  <code>// Seven stars of Orion, from a file.
+import stars from "./data/stars.json";
+
+define ViewBox(0, 0, 240, 320);
+
+define PathLayer('sky') #{
+  fill: #0b1026;
+  stroke: none;
+}
+define PathLayer('stars') #{
+  fill: #dfe7ff;
+  stroke: none;
+}
+
+// The middle of the chart, and how many units of the
+// drawing one degree of sky takes.
+let centre = {
+  ra: 5.58,
+  dec: -1.2,
+};
+let perDegree = 14;
+
+// Where a row's star sits on the page. Right ascension is
+// in hours, 15 degrees each, and grows to the left on a
+// chart of the sky; declination grows upward, and y grows
+// downward. So both are taken away from the middle's.
+fn place(row) {
+  let across = (centre.ra - row.ra) * 15 * perDegree;
+  let down = (centre.dec - row.dec) * perDegree;
+  return Point(120 + across, 160 + down);
+}
+
+layer('sky').apply {
+  rect(0, 0, 240, 320);
+}
+
+// A brighter star has a smaller magnitude, so it gets a
+// larger circle.
+layer('stars').apply {
+  for (row in stars) {
+    let spot = place(row);
+    circle(spot.x, spot.y, 7 - row.mag * 1.6);
+  }
+}
+</code>
+  <img src="/blog/samples/post60/01-json/main.svg" alt="Seven stars of Orion, read from data/stars.json. Press the file's name to see the table." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/stars.json","text":"[\n  {\n    \"name\": \"Betelgeuse\",\n    \"ra\": 5.92,\n    \"dec\": 7.41,\n    \"mag\": 0.5\n  },\n  {\n    \"name\": \"Rigel\",\n    \"ra\": 5.242,\n    \"dec\": -8.2,\n    \"mag\": 0.12\n  },\n  {\n    \"name\": \"Bellatrix\",\n    \"ra\": 5.419,\n    \"dec\": 6.35,\n    \"mag\": 1.64\n  },\n  {\n    \"name\": \"Mintaka\",\n    \"ra\": 5.533,\n    \"dec\": -0.3,\n    \"mag\": 2.23\n  },\n  {\n    \"name\": \"Alnilam\",\n    \"ra\": 5.604,\n    \"dec\": -1.2,\n    \"mag\": 1.7\n  },\n  {\n    \"name\": \"Alnitak\",\n    \"ra\": 5.679,\n    \"dec\": -1.94,\n    \"mag\": 2.05\n  },\n  {\n    \"name\": \"Saiph\",\n    \"ra\": 5.796,\n    \"dec\": -9.67,\n    \"mag\": 2.06\n  }\n]\n","kind":"data"},{"path":"main.pathogen","text":"// Seven stars of Orion, from a file.\nimport stars from \"./data/stars.json\";\n\ndefine ViewBox(0, 0, 240, 320);\n\ndefine PathLayer('sky') #{\n  fill: #0b1026;\n  stroke: none;\n}\ndefine PathLayer('stars') #{\n  fill: #dfe7ff;\n  stroke: none;\n}\n\n// The middle of the chart, and how many units of the\n// drawing one degree of sky takes.\nlet centre = {\n  ra: 5.58,\n  dec: -1.2,\n};\nlet perDegree = 14;\n\n// Where a row's star sits on the page. Right ascension is\n// in hours, 15 degrees each, and grows to the left on a\n// chart of the sky; declination grows upward, and y grows\n// downward. So both are taken away from the middle's.\nfn place(row) {\n  let across = (centre.ra - row.ra) * 15 * perDegree;\n  let down = (centre.dec - row.dec) * perDegree;\n  return Point(120 + across, 160 + down);\n}\n\nlayer('sky').apply {\n  rect(0, 0, 240, 320);\n}\n\n// A brighter star has a smaller magnitude, so it gets a\n// larger circle.\nlayer('stars').apply {\n  for (row in stars) {\n    let spot = place(row);\n    circle(spot.x, spot.y, 7 - row.mag * 1.6);\n  }\n}\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post60/01-json/main.svg"}]}</script>
+</mini-workspace></p>
+<p><code>stars</code> is the same array of objects as before, so the loop is the one
+you&#39;d have written anyway: <code>for (row in stars)</code>, then <code>row.ra</code>, <code>row.dec</code>
+and <code>row.mag</code>.</p>
+<p>The function <code>place</code> turns a row&#39;s two angles into a point on the page,
+and it subtracts both from the middle of the chart. Right ascension grows
+to the left, because a chart shows the sky as you look up at it, not a map
+as you look down on it. Declination grows upward, and a drawing&#39;s y grows
+downward.</p>
+<p>This is a flat chart, like a map of a small patch of ground: an hour of
+right ascension is drawn 15 degrees wide wherever it is. That is close
+enough this near the sky&#39;s equator. A chart of the stars round the pole
+would need a projection.</p>
+<p>JSON is strict: no comments, and no comma after the last item. It suits
+data that another program wrote. For a table that a person keeps, there
+is a better fit.</p>
+<h2>The same table as a CSV file</h2>
+<p>A CSV file is a table as a spreadsheet saves it. The first line names the
+columns, and every line after it is a row. <code>data/stars.csv</code> begins:</p>
+<pre><code class="hljs language-text">name,ra,dec,mag,class,hd
+Betelgeuse,5.920,7.41,0.50,M,39801
+Rigel,5.242,-8.20,0.12,B,34085
+Bellatrix,5.419,6.35,1.64,B,35468
+</code></pre><p>Import it the same way, and each row is an object keyed by the header:</p>
+<p><mini-workspace code-open caption="The same drawing from data/stars.csv. Only the import line changed.">
+  <code>// Seven stars of Orion, from a file.
+import stars from "./data/stars.csv";
+
+define ViewBox(0, 0, 240, 320);
+
+define PathLayer('sky') #{
+  fill: #0b1026;
+  stroke: none;
+}
+define PathLayer('stars') #{
+  fill: #dfe7ff;
+  stroke: none;
+}
+
+// The middle of the chart, and how many units of the
+// drawing one degree of sky takes.
+let centre = {
+  ra: 5.58,
+  dec: -1.2,
+};
+let perDegree = 14;
+
+// Where a row's star sits on the page. Right ascension is
+// in hours, 15 degrees each, and grows to the left on a
+// chart of the sky; declination grows upward, and y grows
+// downward. So both are taken away from the middle's.
+fn place(row) {
+  let across = (centre.ra - row.ra) * 15 * perDegree;
+  let down = (centre.dec - row.dec) * perDegree;
+  return Point(120 + across, 160 + down);
+}
+
+layer('sky').apply {
+  rect(0, 0, 240, 320);
+}
+
+// A brighter star has a smaller magnitude, so it gets a
+// larger circle.
+layer('stars').apply {
+  for (row in stars) {
+    let spot = place(row);
+    circle(spot.x, spot.y, 7 - row.mag * 1.6);
+  }
+}
+</code>
+  <img src="/blog/samples/post60/02-csv/main.svg" alt="The same drawing from data/stars.csv. Only the import line changed." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/stars.csv","text":"name,ra,dec,mag,class,hd\nBetelgeuse,5.920,7.41,0.50,M,39801\nRigel,5.242,-8.20,0.12,B,34085\nBellatrix,5.419,6.35,1.64,B,35468\nMintaka,5.533,-0.30,2.23,O,36486\nAlnilam,5.604,-1.20,1.70,B,37128\nAlnitak,5.679,-1.94,2.05,O,37742\nSaiph,5.796,-9.67,2.06,B,38771\n","kind":"data"},{"path":"main.pathogen","text":"// Seven stars of Orion, from a file.\nimport stars from \"./data/stars.csv\";\n\ndefine ViewBox(0, 0, 240, 320);\n\ndefine PathLayer('sky') #{\n  fill: #0b1026;\n  stroke: none;\n}\ndefine PathLayer('stars') #{\n  fill: #dfe7ff;\n  stroke: none;\n}\n\n// The middle of the chart, and how many units of the\n// drawing one degree of sky takes.\nlet centre = {\n  ra: 5.58,\n  dec: -1.2,\n};\nlet perDegree = 14;\n\n// Where a row's star sits on the page. Right ascension is\n// in hours, 15 degrees each, and grows to the left on a\n// chart of the sky; declination grows upward, and y grows\n// downward. So both are taken away from the middle's.\nfn place(row) {\n  let across = (centre.ra - row.ra) * 15 * perDegree;\n  let down = (centre.dec - row.dec) * perDegree;\n  return Point(120 + across, 160 + down);\n}\n\nlayer('sky').apply {\n  rect(0, 0, 240, 320);\n}\n\n// A brighter star has a smaller magnitude, so it gets a\n// larger circle.\nlayer('stars').apply {\n  for (row in stars) {\n    let spot = place(row);\n    circle(spot.x, spot.y, 7 - row.mag * 1.6);\n  }\n}\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post60/02-csv/main.svg"}]}</script>
+</mini-workspace></p>
+<p>One line of the program changed. <code>row.ra</code> is still a number, because
+Pathogen read the cells of that column and found that every one of them is
+a number. In a workspace, the table opens in the editor like any file:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/the-table-says-where-csv-cells.png" alt="A workspace with data/stars.csv open in the editor: the header in bold, the names plain, and the numbers in another colour; the preview shows seven stars on a dark sky" width="1920" height="1091" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/the-table-says-where-csv-cells.dark.png" alt="A workspace with data/stars.csv open in the editor: the header in bold, the names plain, and the numbers in another colour; the preview shows seven stars on a dark sky" width="1920" height="1091" loading="lazy" decoding="async"><figcaption>The table in the editor. Each cell is coloured by what it holds: numbers in one colour, text in another.</figcaption></figure>
+<ul>
+<li><strong>A column has one type,</strong> worked out from all of its cells: numbers,
+<code>true</code> and <code>false</code>, or text.</li>
+<li><strong>An empty cell is <code>null</code>,</strong> in any column, and <code>null</code> in arithmetic is
+an error. In a column with gaps, check first:
+<code>if (row.mag != null) { … }</code>.</li>
+<li><strong>The table has two columns this program doesn&#39;t use:</strong> <code>class</code>, the
+star&#39;s colour class, and <code>hd</code>, its number in the Henry Draper catalogue.
+Each row holds them too, and the program can ignore them.</li>
+</ul>
+<p>To get a table out of a spreadsheet, save or download the sheet as CSV. In
+Excel choose <strong>CSV UTF-8</strong>: its plain CSV can&#39;t be read once a name holds
+a letter such as é. Then drag the file onto <code>data/</code> in the workspace&#39;s
+tree. For a new copy of a table that&#39;s already there, choose <strong>Replace</strong>,
+and the chart redraws.</p>
+<h2>When a cell is read wrong</h2>
+<p>Betelgeuse is a variable star, and some lists mark its magnitude with a
+<code>v</code>. Suppose the next copy of the table arrives with <code>0.5v</code> in that cell.</p>
+<p>One cell that isn&#39;t a number makes its whole column text. In the editor,
+<code>0.5v</code> is the one plain cell in a column of numbers, and hover on <code>stars</code>
+says that <code>mag</code> is text and which line made it so. But that is for you to
+notice. The program runs, and stops somewhere else:</p>
+<pre><code class="hljs language-text">Error: Line 42: Binary operator * requires numeric operands
+</code></pre><p>Line 42 is where the program multiplies <code>row.mag</code>. The message is true
+and no help: it doesn&#39;t name the file, the row or the cell.</p>
+<p>The fix is to say in the program what the table should hold. After the
+path, <code>with { … }</code> takes <strong>hints</strong> about how to read the file, and
+<code>columns</code> lists the columns the program uses, each with its type:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">import</span> <span class="id">stars</span> <span class="kw">from</span> <span class="str">"./data/stars.csv"</span> <span class="kw">with</span> {
+  <span class="id">columns</span>: [
+    { <span class="id">key</span>: <span class="str">"name"</span>, <span class="id">type</span>: <span class="id">String</span> },
+    { <span class="id">key</span>: <span class="str">"ra"</span>, <span class="id">type</span>: <span class="id">Number</span> },
+    { <span class="id">key</span>: <span class="str">"dec"</span>, <span class="id">type</span>: <span class="id">Number</span> },
+    { <span class="id">key</span>: <span class="str">"mag"</span>, <span class="id">type</span>: <span class="id">Number</span> }
+  ]
+};
+</code></pre><p>You don&#39;t have to type that list. When a program imports a table without
+<code>columns</code>, the console logs the declaration for the types it read, ready
+to paste after the path; and in the editor, completion after <code>columns: </code>
+writes it.</p>
+<p>Now the file must match the program, and the same cell stops the import
+with a message that names it:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/the-table-says-where-bad-cell.png" alt="The workspace with data/stars.csv open: the second line, Betelgeuse&#39;s, is marked, and the error panel reads &quot;data/stars.csv, Line 2: 0.5v in mag isn&#39;t a number. Fix the cell, or empty it. imported from main.pathogen line 2&quot;; the preview is marked stale and keeps the seven stars" width="1920" height="1091" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/the-table-says-where-bad-cell.dark.png" alt="The workspace with data/stars.csv open: the second line, Betelgeuse&#39;s, is marked, and the error panel reads &quot;data/stars.csv, Line 2: 0.5v in mag isn&#39;t a number. Fix the cell, or empty it. imported from main.pathogen line 2&quot;; the preview is marked stale and keeps the seven stars" width="1920" height="1091" loading="lazy" decoding="async"><figcaption>The error is under the data file&#39;s name, at the row with the bad cell, followed by the import that read it. The preview keeps its last good drawing.</figcaption></figure>
+<p>The command line prints the same, with the column:</p>
+<pre><code class="hljs language-text">Error: data/stars.csv line 2, col 23: 0.5v in mag isn&#x27;t a number. Fix the cell, or empty it.
+  imported from main.pathogen line 2
+</code></pre><ul>
+<li><strong>The types are <code>String</code>, <code>Number</code>, <code>Integer</code> and <code>Boolean</code>.</strong></li>
+<li><strong>A column the file has and <code>columns</code> doesn&#39;t list is left out of the
+rows,</strong> so a new copy of the table can add columns without breaking the
+program. Here <code>class</code> and <code>hd</code> are left out, and the console says so:
+<code>data/stars.csv: class and hd aren&#39;t in columns, so the rows leave them out.</code></li>
+<li><strong>A number that is really a name should be a <code>String</code>.</strong> <code>hd</code> is a
+catalogue number, never added up. To keep it, declare it as text:
+<code>{ key: &quot;hd&quot;, type: String }</code>, and each cell stays as the file has it.
+That matters for a code with a leading zero: declared <code>Number</code>, <code>02134</code>
+reads as 2134.</li>
+<li><strong>Other hints say how the file is laid out.</strong> A European spreadsheet
+often saves semicolons between cells and commas in its numbers:
+<code>with { delimiter: &quot;;&quot;, decimal: &quot;,&quot; }</code>. The
+<a href="/docs#data-import-hints">reference</a> lists them all.</li>
+</ul>
+<h2>The editor knows the file</h2>
+<p>In a workspace, the editor reads the data files a program imports. Point
+at the imported name:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/the-table-says-where-hover.png" alt="The program in the editor with a box over its import line that reads &quot;stars — imported data&quot; and, under that, &quot;data/stars.csv · 7 rows: name (String), ra (Number), dec (Number), mag (Number), class (String), hd (Number)&quot;" width="1920" height="1091" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/the-table-says-where-hover.dark.png" alt="The program in the editor with a box over its import line that reads &quot;stars — imported data&quot; and, under that, &quot;data/stars.csv · 7 rows: name (String), ra (Number), dec (Number), mag (Number), class (String), hd (Number)&quot;" width="1920" height="1091" loading="lazy" decoding="async"><figcaption>Hover on the imported name: the file, how many rows it has, and each column&#39;s type as you would declare it.</figcaption></figure>
+<ul>
+<li><strong>Completion offers the columns.</strong> Type <code>row.</code> inside the loop and the
+list is the header&#39;s names, each with its type.</li>
+<li><strong>A column the file doesn&#39;t have is underlined,</strong> with a message that
+names the file and, when one is close, the column you probably meant.
+Reading that column gives <code>null</code>, and arithmetic on <code>null</code> stops the
+program at that line.</li>
+<li><strong>With <code>columns</code> declared, a column it leaves out is underlined too,</strong>
+and the message says to add it to <code>columns</code>.</li>
+<li><strong>Editing the table redraws the chart,</strong> as editing a module does.</li>
+</ul>
+<h2>A second file joins the first</h2>
+<p>Stars alone aren&#39;t a constellation. The figure is a list of which star to
+join to which, and that is a second file.</p>
+<p>In a workspace, <strong>New data file…</strong> in the + menu makes one. Type its
+name. The kind after it is <code>.json</code> unless you choose another from its
+list: <code>.csv</code>, <code>.tsv</code>, <code>.yaml</code>, and three kinds that part 4 is about.</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/the-table-says-where-new-data-file.png" alt="The New data file… dialog over the workspace, with &quot;lines&quot; typed in its one field, .json after it, and under it the line &quot;Adds data/lines.json&quot;; Cancel and Create below" width="1920" height="1091" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/the-table-says-where-new-data-file.dark.png" alt="The New data file… dialog over the workspace, with &quot;lines&quot; typed in its one field, .json after it, and under it the line &quot;Adds data/lines.json&quot;; Cancel and Create below" width="1920" height="1091" loading="lazy" decoding="async"><figcaption>New data file…. The line under the name says where the file will go.</figcaption></figure>
+<p><code>data/lines.json</code> is a list of pairs, each pair two names from the table,
+such as:</p>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">[</span>
+  <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;Betelgeuse&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;Bellatrix&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;Betelgeuse&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;Alnitak&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;Bellatrix&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;Mintaka&quot;</span><span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">]</span>
+</code></pre><p>The program keeps each star&#39;s point under its name, in an object, so a
+line can look its two ends up:</p>
+<p><mini-workspace code-open caption="Orion's figure. The stars come from data/stars.csv, with two more rows than before, and the lines from data/lines.json.">
+  <code>// Orion's figure: the stars from one file, and which of
+// them to join from another.
+import stars from "./data/stars.csv" with {
+  columns: [
+    { key: "name", type: String },
+    { key: "ra", type: Number },
+    { key: "dec", type: Number },
+    { key: "mag", type: Number }
+  ]
+};
+import lines from "./data/lines.json";
+
+define ViewBox(0, 0, 240, 320);
+
+define PathLayer('sky') #{
+  fill: #0b1026;
+  stroke: none;
+}
+define PathLayer('figure') #{
+  fill: none;
+  stroke: #5b6b9a;
+  stroke-width: 1;
+}
+define PathLayer('stars') #{
+  fill: #dfe7ff;
+  stroke: none;
+}
+
+let centre = {
+  ra: 5.58,
+  dec: 0,
+};
+let perDegree = 13;
+
+fn place(row) {
+  let across = (centre.ra - row.ra) * 15 * perDegree;
+  let down = (centre.dec - row.dec) * perDegree;
+  return Point(120 + across, 160 + down);
+}
+
+layer('sky').apply {
+  rect(0, 0, 240, 320);
+}
+
+// Each star's place under its name, so the list of lines
+// can find it.
+let spots = {};
+for (row in stars) {
+  spots[row.name] = place(row);
+}
+
+// Each line names two stars. A name the table doesn't have
+// stops here, with a message that says which.
+layer('figure').apply {
+  for (pair in lines) {
+    for (name in pair) {
+      assert(spots.has(name), `lines.json names ${name}, which stars.csv doesn't have`);
+    }
+    let start = spots[pair[0]];
+    let end = spots[pair[1]];
+    M start.x start.y
+    L end.x end.y
+  }
+}
+
+layer('stars').apply {
+  for (row in stars) {
+    let spot = spots[row.name];
+    circle(spot.x, spot.y, 7 - row.mag * 1.6);
+  }
+}
+</code>
+  <img src="/blog/samples/post60/03-figure/main.svg" alt="Orion's figure. The stars come from data/stars.csv, with two more rows than before, and the lines from data/lines.json." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/lines.json","text":"[\n  [\"Meissa\", \"Betelgeuse\"],\n  [\"Meissa\", \"Bellatrix\"],\n  [\"Betelgeuse\", \"Bellatrix\"],\n  [\"Betelgeuse\", \"Alnitak\"],\n  [\"Bellatrix\", \"Mintaka\"],\n  [\"Mintaka\", \"Alnilam\"],\n  [\"Alnilam\", \"Alnitak\"],\n  [\"Alnilam\", \"Hatysa\"],\n  [\"Alnitak\", \"Saiph\"],\n  [\"Mintaka\", \"Rigel\"],\n  [\"Saiph\", \"Rigel\"]\n]\n","kind":"data"},{"path":"data/stars.csv","text":"name,ra,dec,mag,class,hd\nBetelgeuse,5.920,7.41,0.50,M,39801\nRigel,5.242,-8.20,0.12,B,34085\nBellatrix,5.419,6.35,1.64,B,35468\nMintaka,5.533,-0.30,2.23,O,36486\nAlnilam,5.604,-1.20,1.70,B,37128\nAlnitak,5.679,-1.94,2.05,O,37742\nSaiph,5.796,-9.67,2.06,B,38771\nMeissa,5.586,9.93,3.54,O,36861\nHatysa,5.591,-5.91,2.77,O,37043\n","kind":"data"},{"path":"main.pathogen","text":"// Orion's figure: the stars from one file, and which of\n// them to join from another.\nimport stars from \"./data/stars.csv\" with {\n  columns: [\n    { key: \"name\", type: String },\n    { key: \"ra\", type: Number },\n    { key: \"dec\", type: Number },\n    { key: \"mag\", type: Number }\n  ]\n};\nimport lines from \"./data/lines.json\";\n\ndefine ViewBox(0, 0, 240, 320);\n\ndefine PathLayer('sky') #{\n  fill: #0b1026;\n  stroke: none;\n}\ndefine PathLayer('figure') #{\n  fill: none;\n  stroke: #5b6b9a;\n  stroke-width: 1;\n}\ndefine PathLayer('stars') #{\n  fill: #dfe7ff;\n  stroke: none;\n}\n\nlet centre = {\n  ra: 5.58,\n  dec: 0,\n};\nlet perDegree = 13;\n\nfn place(row) {\n  let across = (centre.ra - row.ra) * 15 * perDegree;\n  let down = (centre.dec - row.dec) * perDegree;\n  return Point(120 + across, 160 + down);\n}\n\nlayer('sky').apply {\n  rect(0, 0, 240, 320);\n}\n\n// Each star's place under its name, so the list of lines\n// can find it.\nlet spots = {};\nfor (row in stars) {\n  spots[row.name] = place(row);\n}\n\n// Each line names two stars. A name the table doesn't have\n// stops here, with a message that says which.\nlayer('figure').apply {\n  for (pair in lines) {\n    for (name in pair) {\n      assert(spots.has(name), `lines.json names ${name}, which stars.csv doesn't have`);\n    }\n    let start = spots[pair[0]];\n    let end = spots[pair[1]];\n    M start.x start.y\n    L end.x end.y\n  }\n}\n\nlayer('stars').apply {\n  for (row in stars) {\n    let spot = spots[row.name];\n    circle(spot.x, spot.y, 7 - row.mag * 1.6);\n  }\n}\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post60/03-figure/main.svg"}]}</script>
+</mini-workspace></p>
+<p>Neither file knows about the other. The names are what join them, so the
+program checks each one with
+<a href="/docs#debug-assert"><code>assert</code></a> before it draws the line. Add a pair and
+the figure gains a line. Misspell a name, and the program stops with a
+message that says which:</p>
+<pre><code class="hljs language-text">Error: Line 57, col 7: assertion failed: lines.json names Rigle, which stars.csv doesn&#x27;t have
+</code></pre><p>Without that check, the misspelt name would stop the program a few lines
+later with a message about a missing property, and no mention of either
+file. When two files have to agree, a check that names both is worth its
+two lines.</p>
+<h2>YAML for the settings</h2>
+<p>A chart has settings too: its colours, its scale, which stars get a name.
+Those are for a person to read and change, so they want comments and few
+quote marks. That is YAML.</p>
+<p>Two traps come first, because neither gives an error:</p>
+<ul>
+<li><strong>A colour needs quotes.</strong> In YAML, <code>#</code> after a space starts a comment.
+So <code>sky: #0b1026</code> reads as <code>sky:</code> followed by a comment, and <code>sky</code> is
+<code>null</code>. Write <code>sky: &quot;#0b1026&quot;</code>.</li>
+<li><strong>A leading zero is dropped.</strong> <code>zip: 02134</code> is the number 2134. Write
+<code>&quot;02134&quot;</code>.</li>
+</ul>
+<p>Here is the chart&#39;s file, <code>data/chart.yaml</code>:</p>
+<pre><code class="hljs language-yaml"><span class="hljs-comment"># How the chart looks. Each colour is in quotes: without</span>
+<span class="hljs-comment"># them, the # would start a comment.</span>
+sky: <span class="hljs-string">&quot;#0b1026&quot;</span>
+figure: <span class="hljs-string">&quot;#5b6b9a&quot;</span>
+names: <span class="hljs-string">&quot;#c9d4f0&quot;</span>
+
+<span class="hljs-comment"># Units of the drawing for one degree of sky.</span>
+perDegree: 7
+
+<span class="hljs-comment"># The middle of the chart: right ascension in hours,</span>
+<span class="hljs-comment"># declination in degrees.</span>
+centre:
+  ra: 6.1
+  dec: 0
+
+<span class="hljs-comment"># A star brighter than this gets its name, under it. For</span>
+<span class="hljs-comment"># these, the name sits to the left, clear of the figure.</span>
+nameBelow: 1
+nameToLeft:
+  Betelgeuse: <span class="hljs-literal">true</span>
+
+<span class="hljs-comment"># A star&#x27;s colour, by its class.</span>
+classes:
+  O: <span class="hljs-string">&quot;#7f9dff&quot;</span>
+  B: <span class="hljs-string">&quot;#b9c8ff&quot;</span>
+  A: <span class="hljs-string">&quot;#ffffff&quot;</span>
+  F: <span class="hljs-string">&quot;#fff2d0&quot;</span>
+  G: <span class="hljs-string">&quot;#ffe39a&quot;</span>
+  K: <span class="hljs-string">&quot;#ffc680&quot;</span>
+  M: <span class="hljs-string">&quot;#ff9f5a&quot;</span>
+</code></pre><p><code>import chart from &quot;./data/chart.yaml&quot;;</code> gives an object, and the program
+reads <code>chart.perDegree</code>, <code>chart.centre.ra</code> and <code>chart.classes</code>. Indentation
+is the structure, and it is spaces: a tab is an error.</p>
+<p>Inside a style block, <code>${ }</code> puts a value from the program in a
+property&#39;s place: <code>fill: ${chart.sky};</code>. Inside backticks, the same
+<code>${ }</code> puts one in a string, as the finished chart&#39;s layer names do.</p>
+<h2>A mistake in a data file</h2>
+<p>A mistake in any data file is reported the way the bad cell was: the
+file, the line and the column, then the import that read it. Here a comma
+is missing at the end of a line in <code>lines.json</code>:</p>
+<pre><code class="hljs language-text">Error: data/lines.json line 4, col 3: expected , or ] after an array item
+  imported from main.pathogen line 11
+</code></pre><p>In a workspace the line is underlined in the data file as you type, and
+the preview keeps its last drawing until the file reads again.</p>
+<p>A program can&#39;t change what it imported, either. Add
+<code>stars[0][&quot;mag&quot;] = 0;</code> at the end of the second sample&#39;s program, and it
+stops there:</p>
+<pre><code class="hljs language-text">Error: Line 46, col 1: Cannot change an object inside stars — it comes from data/stars.csv, and imported values are fixed. Make new objects: stars.map {|item| return { ...item }; }
+</code></pre><h2>Orion and its neighbours</h2>
+<p>The finished chart reads all three files. The table has twelve rows now:
+Orion&#39;s nine, and the three bright stars around it.</p>
+<p><mini-workspace code-open caption="Orion with Sirius, Procyon and Aldebaran. The stars come from data/stars.csv, the figure from data/lines.json, and the colours, the scale and which stars are named from data/chart.yaml.">
+  <code>// Orion and its neighbours: the stars from a table, the
+// figure from a list, the look from a settings file.
+import stars from "./data/stars.csv" with {
+  columns: [
+    { key: "name", type: String },
+    { key: "ra", type: Number },
+    { key: "dec", type: Number },
+    { key: "mag", type: Number },
+    { key: "class", type: String }
+  ]
+};
+import lines from "./data/lines.json";
+import chart from "./data/chart.yaml";
+
+define ViewBox(0, 0, 420, 310);
+
+define PathLayer('sky') #{
+  fill: ${chart.sky};
+  stroke: none;
+}
+define PathLayer('figure') #{
+  fill: none;
+  stroke: ${chart.figure};
+  stroke-width: 1;
+}
+define GroupLayer('stars') #{}
+
+// The names are outlined in the sky's colour, so a line
+// passing behind one doesn't run through its letters.
+define TextLayer('names') #{
+  fill: ${chart.names};
+  stroke: ${chart.sky};
+  stroke-width: 3;
+  paint-order: stroke;
+  font-family: Georgia, serif;
+  font-size: 10;
+  text-anchor: middle;
+}
+
+// Where a row's star sits on the page. Right ascension is
+// in hours, 15 degrees each, and grows to the left on a
+// chart of the sky; declination grows upward, and y grows
+// downward. So both are taken away from the middle's.
+fn place(row) {
+  let across = (chart.centre.ra - row.ra) * 15 * chart.perDegree;
+  let down = (chart.centre.dec - row.dec) * chart.perDegree;
+  return Point(210 + across, 150 + down);
+}
+
+// How big to draw it: a brighter star has a smaller
+// magnitude. The faintest still get a dot.
+fn radiusOf(row) {
+  return max(1, 6.5 - row.mag * 1.5);
+}
+
+layer('sky').apply {
+  rect(0, 0, 420, 310);
+}
+
+// Each star's place under its name, so the list of lines
+// can find it. A class the settings have no colour for
+// stops here, with a message that says which.
+let spots = {};
+for (row in stars) {
+  assert(chart.classes.has(row.class), `chart.yaml has no colour for class ${row.class}, which ${row.name} has`);
+  spots[row.name] = place(row);
+}
+
+layer('figure').apply {
+  for (pair in lines) {
+    for (name in pair) {
+      assert(spots.has(name), `lines.json names ${name}, which stars.csv doesn't have`);
+    }
+    let start = spots[pair[0]];
+    let end = spots[pair[1]];
+    M start.x start.y
+    L end.x end.y
+  }
+}
+
+// One layer for each class of star, in its colour.
+for ([letter, colour] in chart.classes) {
+  let ink = PathLayer(`class-${letter}`) #{
+    fill: ${colour};
+    stroke: none;
+  };
+  layer('stars').append(ink);
+  ink.apply {
+    for (row in stars) {
+      if (row.class == letter) {
+        let spot = spots[row.name];
+        circle(spot.x, spot.y, radiusOf(row));
+      }
+    }
+  }
+}
+
+// A name goes under its star, or to its left where the
+// settings say so.
+layer('names').apply {
+  for (row in stars) {
+    if (row.mag &lt; chart.nameBelow) {
+      let spot = spots[row.name];
+      let reach = radiusOf(row);
+      if (chart.nameToLeft.has(row.name)) {
+        text(spot.x - reach - 4, spot.y + 3.5, #{
+          text-anchor: end;
+        })`${row.name}`;
+      } else {
+        text(spot.x, spot.y + reach + 11)`${row.name}`;
+      }
+    }
+  }
+}
+</code>
+  <img src="/blog/samples/post60/04-chart/main.svg" alt="Orion with Sirius, Procyon and Aldebaran. The stars come from data/stars.csv, the figure from data/lines.json, and the colours, the scale and which stars are named from data/chart.yaml." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/chart.yaml","text":"# How the chart looks. Each colour is in quotes: without\n# them, the # would start a comment.\nsky: \"#0b1026\"\nfigure: \"#5b6b9a\"\nnames: \"#c9d4f0\"\n\n# Units of the drawing for one degree of sky.\nperDegree: 7\n\n# The middle of the chart: right ascension in hours,\n# declination in degrees.\ncentre:\n  ra: 6.1\n  dec: 0\n\n# A star brighter than this gets its name, under it. For\n# these, the name sits to the left, clear of the figure.\nnameBelow: 1\nnameToLeft:\n  Betelgeuse: true\n\n# A star's colour, by its class.\nclasses:\n  O: \"#7f9dff\"\n  B: \"#b9c8ff\"\n  A: \"#ffffff\"\n  F: \"#fff2d0\"\n  G: \"#ffe39a\"\n  K: \"#ffc680\"\n  M: \"#ff9f5a\"\n","kind":"data"},{"path":"data/lines.json","text":"[\n  [\"Meissa\", \"Betelgeuse\"],\n  [\"Meissa\", \"Bellatrix\"],\n  [\"Betelgeuse\", \"Bellatrix\"],\n  [\"Betelgeuse\", \"Alnitak\"],\n  [\"Bellatrix\", \"Mintaka\"],\n  [\"Mintaka\", \"Alnilam\"],\n  [\"Alnilam\", \"Alnitak\"],\n  [\"Alnilam\", \"Hatysa\"],\n  [\"Alnitak\", \"Saiph\"],\n  [\"Mintaka\", \"Rigel\"],\n  [\"Saiph\", \"Rigel\"]\n]\n","kind":"data"},{"path":"data/stars.csv","text":"name,ra,dec,mag,class,hd\nBetelgeuse,5.920,7.41,0.50,M,39801\nRigel,5.242,-8.20,0.12,B,34085\nBellatrix,5.419,6.35,1.64,B,35468\nMintaka,5.533,-0.30,2.23,O,36486\nAlnilam,5.604,-1.20,1.70,B,37128\nAlnitak,5.679,-1.94,2.05,O,37742\nSaiph,5.796,-9.67,2.06,B,38771\nMeissa,5.586,9.93,3.54,O,36861\nHatysa,5.591,-5.91,2.77,O,37043\nSirius,6.752,-16.72,-1.46,A,48915\nProcyon,7.655,5.23,0.38,F,61421\nAldebaran,4.599,16.51,0.85,K,29139\n","kind":"data"},{"path":"main.pathogen","text":"// Orion and its neighbours: the stars from a table, the\n// figure from a list, the look from a settings file.\nimport stars from \"./data/stars.csv\" with {\n  columns: [\n    { key: \"name\", type: String },\n    { key: \"ra\", type: Number },\n    { key: \"dec\", type: Number },\n    { key: \"mag\", type: Number },\n    { key: \"class\", type: String }\n  ]\n};\nimport lines from \"./data/lines.json\";\nimport chart from \"./data/chart.yaml\";\n\ndefine ViewBox(0, 0, 420, 310);\n\ndefine PathLayer('sky') #{\n  fill: ${chart.sky};\n  stroke: none;\n}\ndefine PathLayer('figure') #{\n  fill: none;\n  stroke: ${chart.figure};\n  stroke-width: 1;\n}\ndefine GroupLayer('stars') #{}\n\n// The names are outlined in the sky's colour, so a line\n// passing behind one doesn't run through its letters.\ndefine TextLayer('names') #{\n  fill: ${chart.names};\n  stroke: ${chart.sky};\n  stroke-width: 3;\n  paint-order: stroke;\n  font-family: Georgia, serif;\n  font-size: 10;\n  text-anchor: middle;\n}\n\n// Where a row's star sits on the page. Right ascension is\n// in hours, 15 degrees each, and grows to the left on a\n// chart of the sky; declination grows upward, and y grows\n// downward. So both are taken away from the middle's.\nfn place(row) {\n  let across = (chart.centre.ra - row.ra) * 15 * chart.perDegree;\n  let down = (chart.centre.dec - row.dec) * chart.perDegree;\n  return Point(210 + across, 150 + down);\n}\n\n// How big to draw it: a brighter star has a smaller\n// magnitude. The faintest still get a dot.\nfn radiusOf(row) {\n  return max(1, 6.5 - row.mag * 1.5);\n}\n\nlayer('sky').apply {\n  rect(0, 0, 420, 310);\n}\n\n// Each star's place under its name, so the list of lines\n// can find it. A class the settings have no colour for\n// stops here, with a message that says which.\nlet spots = {};\nfor (row in stars) {\n  assert(chart.classes.has(row.class), `chart.yaml has no colour for class ${row.class}, which ${row.name} has`);\n  spots[row.name] = place(row);\n}\n\nlayer('figure').apply {\n  for (pair in lines) {\n    for (name in pair) {\n      assert(spots.has(name), `lines.json names ${name}, which stars.csv doesn't have`);\n    }\n    let start = spots[pair[0]];\n    let end = spots[pair[1]];\n    M start.x start.y\n    L end.x end.y\n  }\n}\n\n// One layer for each class of star, in its colour.\nfor ([letter, colour] in chart.classes) {\n  let ink = PathLayer(`class-${letter}`) #{\n    fill: ${colour};\n    stroke: none;\n  };\n  layer('stars').append(ink);\n  ink.apply {\n    for (row in stars) {\n      if (row.class == letter) {\n        let spot = spots[row.name];\n        circle(spot.x, spot.y, radiusOf(row));\n      }\n    }\n  }\n}\n\n// A name goes under its star, or to its left where the\n// settings say so.\nlayer('names').apply {\n  for (row in stars) {\n    if (row.mag \u003c chart.nameBelow) {\n      let spot = spots[row.name];\n      let reach = radiusOf(row);\n      if (chart.nameToLeft.has(row.name)) {\n        text(spot.x - reach - 4, spot.y + 3.5, #{\n          text-anchor: end;\n        })`${row.name}`;\n      } else {\n        text(spot.x, spot.y + reach + 11)`${row.name}`;\n      }\n    }\n  }\n}\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post60/04-chart/main.svg"}]}</script>
+</mini-workspace></p>
+<p>Each star is coloured by its class, from the settings file: Betelgeuse
+orange, Rigel blue-white. The five brightest are named, because
+<code>nameBelow</code> is 1.</p>
+<p>Three things in the program are worth a look:</p>
+<ul>
+<li><strong>It declares its columns,</strong> <code>class</code> among them this time, since it
+reads that column. A bad cell in a new row is caught at the import.</li>
+<li><strong>It loops over the settings&#39; classes:</strong>
+<code>for ([letter, colour] in chart.classes)</code> gives each key of that part of
+the file with its value. For each, it makes a layer in that colour and
+draws the stars of that class into it.</li>
+<li><strong>It checks that the two files agree.</strong> A row whose class has no colour
+in the settings stops with
+<code>chart.yaml has no colour for class S, which Mira has</code>, where it would
+otherwise have drawn nothing and said nothing.</li>
+<li><strong>A name&#39;s place is a setting too.</strong> Names go under their stars, but
+Betelgeuse&#39;s would sit on the figure, so <code>nameToLeft</code> in the settings
+moves it aside.</li>
+</ul>
+<p>Open it in the playground and change the files, not the program:</p>
+<ul>
+<li><strong>Add a row</strong> to <code>data/stars.csv</code>: <code>Alhena,6.629,16.40,1.93,A,47105</code>.
+A star appears at the top, to the left of Orion.</li>
+<li><strong>Change <code>nameBelow</code></strong> in <code>data/chart.yaml</code> to 0.4, and only Sirius,
+Rigel and Procyon keep their names.</li>
+<li><strong>Change <code>perDegree</code></strong> to 6, and the whole sky is drawn smaller.</li>
+</ul>
+<p>The program is a little over a hundred lines and holds no star, no line
+and no colour.</p>
+<h2>Where to go next</h2>
+<p>The three kinds of file here are ones you write yourself. Other tools
+write data files too: a map is one, and so is an origami crease pattern.
+The next part,
+<a href="/blog/files-other-tools-write">Files Other Tools Write: GeoJSON, TopoJSON and FOLD</a>,
+draws from those.</p>
+<p>A table of your own works the same way: save it as CSV, add it to a
+workspace, and declare the columns your program reads.</p>
+<p><a href="/docs#data-import-data-imports">Data Imports</a> has what this post left
+out: every hint, how each kind of cell is read, a format kept in a module
+for several imports, and the full list of errors.</p>
+
+      </div>
+    </article>
+  </main>
+  <auth-modal></auth-modal>
+  <!-- Eagerly register the <color-input> custom element so the chip and inspector
+       color pickers can mount. Same load pattern as playground/index.html.
+       Without this, <pathogen-color-input> waits on whenDefined('color-input')
+       indefinitely and renders an empty shadow root — the bug was that the
+       inspector chips and mini-workspace glass-bar chips both looked blank and
+       didn't respond to clicks on blog pages. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "hdr-color-input": "/vendor/hdr-color-input.js"
+      }
+    }
+  </script>
+  <script type="module" src="/vendor/hdr-color-input.js"></script>
+  <script src="/components/shared/theme-toggle.js" type="module"></script>
+  <script src="/components/shared/account-menu.js" type="module"></script>
+  <script src="/components/shared/auth-modal.js" type="module"></script>
+  <script src="/components/blog/reactive-svg.js" type="module"></script>
+  <!-- shared pan/zoom controller (window.PathogenPanZoom) — load before mini-preview -->
+  <script src="/dist/pan-zoom.global.js"></script>
+  <script src="/components/blog/mini-workspace.js" type="module"></script>
+  <script src="/components/blog/mini-preview.js" type="module"></script>
+</body>
+</html>

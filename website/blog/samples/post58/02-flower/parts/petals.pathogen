@@ -1,0 +1,13 @@
+// Petals: shapes drawn from the pen.
+module;
+
+// A petal from the pen: out along the heading, and back to where it began.
+// `spread` is how far each side leans away from the middle line.
+export fn petal(length, spread) {
+  let radius = calc(length / (2 * sin(spread)));
+  turn(-spread);
+  tangentArc(radius, spread * 2);
+  turn(180deg - spread * 2);
+  tangentArc(radius, spread * 2);
+  turn(180deg - spread);
+}

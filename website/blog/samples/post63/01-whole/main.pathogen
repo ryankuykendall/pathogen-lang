@@ -1,0 +1,26 @@
+// A bird drawn in another tool, imported as a file.
+import bird from "./art/bird.svg";
+
+// The program's drawing is the size of the file's.
+define ViewBox(0, 0, 230, 150);
+
+define PathLayer('paper') #{
+  fill: #fdf6e3;
+  stroke: none;
+}
+define PathLayer('bird') #{
+  fill: #2f4858;
+  stroke: none;
+}
+
+log(bird.width, bird.height, bird.viewBox);
+
+layer('paper').apply {
+  rect(0, 0, 230, 150);
+}
+
+// Every shape in the file, as one PathBlock, where the
+// file has it.
+layer('bird').apply {
+  bird.toPathBlock().drawTo(0, 0);
+}

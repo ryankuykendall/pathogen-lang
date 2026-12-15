@@ -1,0 +1,68 @@
+// The word as paths: each letter's outline from the font
+// file, and a second line a little way inside it.
+//
+// The font is Baumans, Copyright (c) 2011, Cyreal
+// (www.cyreal.org), with Reserved Font Name "Baumans",
+// under the SIL Open Font License, Version 1.1.
+@font "./fonts/Baumans-Regular.ttf";
+
+define ViewBox(0, 0, 520, 240);
+
+define PathLayer('wall') #{
+  fill: #15111d;
+  stroke: none;
+}
+define PathLayer('outline') #{
+  fill: none;
+  stroke: #6b5a80;
+  stroke-width: 1;
+}
+define PathLayer('inside') #{
+  fill: none;
+  stroke: #ff5fa8;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+// One PathBlock for each character of the word.
+let styles = #{
+  font-family: Baumans-Regular;
+  font-size: 170;
+};
+let letters = PathBlock.fromGlyph('OPEN', styles);
+
+// A letter's advance is how far the next one starts from
+// it. Their sum is the word's width.
+let wordWidth = 0;
+for (letter in letters) {
+  wordWidth = wordWidth + letter.advanceWidth;
+}
+
+// The drawing is 520 wide: half of what's left over goes on
+// each side of the word.
+let left = (520 - wordWidth) / 2;
+let baseline = 180;
+
+layer('wall').apply {
+  rect(0, 0, 520, 240);
+}
+
+// The outlines as the font has them.
+layer('outline').apply {
+  let x = left;
+  for (letter in letters) {
+    letter.drawTo(x, baseline);
+    x = x + letter.advanceWidth;
+  }
+}
+
+// The same outlines moved 3.5 units toward the inside of
+// each stroke. In this font, a negative distance goes
+// inward.
+layer('inside').apply {
+  let x = left;
+  for (letter in letters) {
+    letter.offset(-3.5).drawTo(x, baseline);
+    x = x + letter.advanceWidth;
+  }
+}

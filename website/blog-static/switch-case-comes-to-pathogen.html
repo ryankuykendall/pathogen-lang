@@ -67,6 +67,34 @@
     hr { border: none; border-top: 1px solid var(--border-color, #e2e8f0); margin: 2rem 0; }
     .blog-content a { color: var(--accent-color, #10b981); }
     .blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+    /* A post's screenshots: the docs' figure, with a dark version (playground/utils/doc-image-css.ts). */
+    
+  .doc-figure {
+    margin: 1rem 0 1.25rem;
+  }
+  .doc-image {
+    display: block;
+    /* The border counts inside max-width. The docs panel's shadow root doesn't
+       get the page's border-box reset, so without this it's 2px too wide. */
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+  }
+  .doc-image-light {
+    display: var(--doc-image-light, block);
+  }
+  .doc-image-dark {
+    display: var(--doc-image-dark, none);
+  }
+  .doc-figure figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-secondary, #666);
+  }
+
     .blog-content blockquote { border-left: 3px solid var(--accent-color, #10b981); padding-left: 1rem; margin: 0 0 1rem; color: var(--text-secondary, #64748b); }
     reactive-svg { display: block; margin: 1.5rem 0; }
 
@@ -246,6 +274,7 @@ code.hljs {
 .hljs .kw { color: #ff7b72; }
 .hljs .pr { color: #7ee787; }
 .hljs .fn { color: #d2a8ff; }
+.hljs .mt { color: #f0a8ff; }
 .hljs .tp { color: #ffa657; }
 .hljs .num { color: #79c0ff; }
 .hljs .str { color: #a5d6ff; }
@@ -303,14 +332,14 @@ an <code>if</code> / <code>else if</code> chain that names the value on every br
 has a <code>switch</code>:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">switch</span>(<span class="id">marker</span>) {
   <span class="kw">case</span> <span class="str">"dot"</span>, <span class="str">"bullet"</span> {
-    <span class="id">circle</span>(<span class="id">cx</span>, <span class="id">cy</span>, <span class="num">6</span>);
+    <span class="fn">circle</span>(<span class="id">cx</span>, <span class="id">cy</span>, <span class="num">6</span>);
   }
   <span class="kw">case</span> <span class="str">"ring"</span> {
-    <span class="id">circle</span>(<span class="id">cx</span>, <span class="id">cy</span>, <span class="num">10</span>);
-    <span class="id">circle</span>(<span class="id">cx</span>, <span class="id">cy</span>, <span class="num">5</span>);
+    <span class="fn">circle</span>(<span class="id">cx</span>, <span class="id">cy</span>, <span class="num">10</span>);
+    <span class="fn">circle</span>(<span class="id">cx</span>, <span class="id">cy</span>, <span class="num">5</span>);
   }
   <span class="kw">default</span> {
-    <span class="id">rect</span>(<span class="id">cx</span> - <span class="num">6</span>, <span class="id">cy</span> - <span class="num">6</span>, <span class="num">12</span>, <span class="num">12</span>);
+    <span class="fn">rect</span>(<span class="id">cx</span> - <span class="num">6</span>, <span class="id">cy</span> - <span class="num">6</span>, <span class="num">12</span>, <span class="num">12</span>);
   }
 }
 </code></pre><p>The value in parentheses is evaluated once. Cases are tried in order, the
@@ -386,7 +415,7 @@ define default PathLayer('marks') #{
 
 // After: say the value once. Enum members and string literals both work,
 // and Dot, Spark share one body. No fallthrough, so no break.
-enum Marker {
+enum MarkerShape {
   Dot,
   Ring,
   Box,
@@ -395,18 +424,18 @@ enum Marker {
 
 let rows = [
   [
-    Marker.Dot,
-    Marker.Ring,
-    Marker.Box,
-    Marker.Spark,
-    Marker.Ring,
+    MarkerShape.Dot,
+    MarkerShape.Ring,
+    MarkerShape.Box,
+    MarkerShape.Spark,
+    MarkerShape.Ring,
   ],
   [
-    Marker.Ring,
-    Marker.Box,
-    Marker.Dot,
-    Marker.Dot,
-    Marker.Spark,
+    MarkerShape.Ring,
+    MarkerShape.Box,
+    MarkerShape.Dot,
+    MarkerShape.Dot,
+    MarkerShape.Spark,
   ],
 ];
 
@@ -415,14 +444,14 @@ for ([kinds, row] in rows) {
   for ([kind, index] in kinds) {
     let cx = 40 + index * 60;
     switch(kind) {
-      case Marker.Dot {
+      case MarkerShape.Dot {
         circle(cx, cy, 10);
       }
-      case Marker.Ring {
+      case MarkerShape.Ring {
         circle(cx, cy, 16);
         circle(cx, cy, 8);
       }
-      case Marker.Box {
+      case MarkerShape.Box {
         rect(cx - 12, cy - 12, 24, 24);
       }
       default {
@@ -469,9 +498,9 @@ define default PathLayer('marks') #{
 // adjacent bands never both claim a boundary; open-ended ranges (..&lt;6,
 // 18..) catch everything below or above.
 for (i in 0..&lt;24) {
-  let heading = i * 15deg;
+  let bearing = i * 15deg;
   let len = 0;
-  switch(heading) {
+  switch(bearing) {
     case 0deg..&lt;90deg {
       len = 70;
     }
@@ -485,8 +514,8 @@ for (i in 0..&lt;24) {
       len = 25;
     }
   }
-  M calc(100 + cos(heading) * 8) calc(100 + sin(heading) * 8)
-  L calc(100 + cos(heading) * len) calc(100 + sin(heading) * len)
+  M calc(100 + cos(bearing) * 8) calc(100 + sin(bearing) * 8)
+  L calc(100 + cos(bearing) * len) calc(100 + sin(bearing) * len)
 
   let dotRadius = 0;
   switch(i) {
@@ -503,7 +532,7 @@ for (i in 0..&lt;24) {
       dotRadius = 2;
     }
   }
-  circle(100 + cos(heading) * (len + 8), 100 + sin(heading) * (len + 8), dotRadius);
+  circle(100 + cos(bearing) * (len + 8), 100 + sin(bearing) * (len + 8), dotRadius);
 }
 </code>
   <img src="/blog/samples/post50/03-ranges-and-angles.svg" alt="Twenty-four spokes. Each spoke's length comes from a switch over its heading with half-open angle ranges, so 90deg belongs to exactly one quadrant. The dot at each tip is sized by a second switch over the spoke index, mixing an inclusive range, a half-open one, and two open-ended ones." loading="lazy">
@@ -613,7 +642,7 @@ define default PathLayer('marks') #{
 // The expression form: one expression per arm, default required. The
 // size and the lift are switch expressions that drop straight into a
 // let; the underline's right end is one inside a path argument.
-enum Marker {
+enum MarkerShape {
   Dot,
   Ring,
   Box,
@@ -621,18 +650,18 @@ enum Marker {
 }
 
 let kinds = [
-  Marker.Dot,
-  Marker.Ring,
-  Marker.Box,
-  Marker.Spark,
-  Marker.Ring,
+  MarkerShape.Dot,
+  MarkerShape.Ring,
+  MarkerShape.Box,
+  MarkerShape.Spark,
+  MarkerShape.Ring,
 ];
 
 for ([kind, index] in kinds) {
   let cx = 40 + index * 60;
   let size = switch(kind) {
-    case Marker.Dot { 10 }
-    case Marker.Ring { 16 }
+    case MarkerShape.Dot { 10 }
+    case MarkerShape.Ring { 16 }
     default { 12 }
   };
   let lift = switch(index) {
@@ -642,14 +671,14 @@ for ([kind, index] in kinds) {
   };
   let cy = 52 + lift;
   switch(kind) {
-    case Marker.Dot {
+    case MarkerShape.Dot {
       circle(cx, cy, size);
     }
-    case Marker.Ring {
+    case MarkerShape.Ring {
       circle(cx, cy, size);
       circle(cx, cy, size - 8);
     }
-    case Marker.Box {
+    case MarkerShape.Box {
       rect(cx - size, cy - size, size * 2, size * 2);
     }
     default {
@@ -662,7 +691,7 @@ for ([kind, index] in kinds) {
   }
   M calc(cx - size) calc(78 + lift)
   L calc(cx + switch(kind) {
-    case Marker.Box { size * 2 }
+    case MarkerShape.Box { size * 2 }
     default { size }
   }) calc(78 + lift)
 }

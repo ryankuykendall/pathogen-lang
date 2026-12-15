@@ -1,0 +1,54 @@
+// Iceland's coast, from a GeoJSON file.
+//
+// The coast is Natural Earth's (public domain), by way of
+// world-atlas 2.0.2, Copyright 2013-2019 Michael Bostock,
+// ISC licence: github.com/topojson/world-atlas
+import island from "./data/iceland.geojson";
+
+define ViewBox(0, 0, 350, 250);
+
+define PathLayer('sea') #{
+  fill: #dbeafe;
+  stroke: none;
+}
+define PathLayer('coast') #{
+  fill: none;
+  stroke: #1e3a8a;
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+// The corner of the map, and how many units of the
+// drawing one degree of latitude takes.
+let west = -24.6;
+let north = 66.6;
+let perDegree = 66;
+
+// This far north a degree of longitude is much narrower
+// than a degree of latitude: by the cosine of the latitude.
+let narrow = cos(65deg);
+
+// Where a place sits on the page. GeoJSON gives longitude
+// first, then latitude; north is up, and y grows downward.
+fn place(lonLat) {
+  let across = (lonLat[0] - west) * narrow * perDegree;
+  let down = (north - lonLat[1]) * perDegree;
+  return Point(20 + across, 20 + down);
+}
+
+layer('sea').apply {
+  rect(0, 0, 350, 250);
+}
+
+// The first feature is the coast. Its geometry is a
+// polygon, and a polygon's first ring is its outline.
+layer('coast').apply {
+  let outline = island.features[0].geometry.coordinates[0];
+  let start = place(outline[0]);
+  M start.x start.y
+  for (lonLat in outline) {
+    let spot = place(lonLat);
+    L spot.x spot.y
+  }
+  Z
+}

@@ -67,6 +67,34 @@
     hr { border: none; border-top: 1px solid var(--border-color, #e2e8f0); margin: 2rem 0; }
     .blog-content a { color: var(--accent-color, #10b981); }
     .blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+    /* A post's screenshots: the docs' figure, with a dark version (playground/utils/doc-image-css.ts). */
+    
+  .doc-figure {
+    margin: 1rem 0 1.25rem;
+  }
+  .doc-image {
+    display: block;
+    /* The border counts inside max-width. The docs panel's shadow root doesn't
+       get the page's border-box reset, so without this it's 2px too wide. */
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+  }
+  .doc-image-light {
+    display: var(--doc-image-light, block);
+  }
+  .doc-image-dark {
+    display: var(--doc-image-dark, none);
+  }
+  .doc-figure figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-secondary, #666);
+  }
+
     .blog-content blockquote { border-left: 3px solid var(--accent-color, #10b981); padding-left: 1rem; margin: 0 0 1rem; color: var(--text-secondary, #64748b); }
     reactive-svg { display: block; margin: 1.5rem 0; }
 
@@ -246,6 +274,7 @@ code.hljs {
 .hljs .kw { color: #ff7b72; }
 .hljs .pr { color: #7ee787; }
 .hljs .fn { color: #d2a8ff; }
+.hljs .mt { color: #f0a8ff; }
 .hljs .tp { color: #ffa657; }
 .hljs .num { color: #79c0ff; }
 .hljs .str { color: #a5d6ff; }
@@ -298,7 +327,7 @@ code.hljs {
 <h2>The Annular Sector</h2>
 <p>The fundamental shape in a radial bar chart is the <strong>annular sector</strong> — a ring segment defined by an inner radius, outer radius, and two angles. In Pathogen, the new <code>radialWedge()</code> stdlib function generates this shape with a single call:</p>
 <pre><code class="hljs language-pathogen">M cx cy
-<span class="id">radialWedge</span>(<span class="id">innerR</span>, <span class="id">outerR</span>, <span class="id">fromAngle</span>, <span class="id">toAngle</span>, <span class="id">cornerR</span>)
+<span class="fn">radialWedge</span>(<span class="id">innerR</span>, <span class="id">outerR</span>, <span class="id">fromAngle</span>, <span class="id">toAngle</span>, <span class="id">cornerR</span>);
 </code></pre><p>The center is wherever the cursor is positioned (via <code>M cx cy</code>). The function emits only relative commands (<code>m</code>, <code>a</code>, <code>l</code>, <code>z</code>) — no absolute <code>M</code> — so it composes naturally inside <a href="/blog/pathblock-introduction">PathBlocks</a>. Angles are in radians (use the <code>deg</code> suffix for degrees — e.g., <code>90deg</code>, <code>-45deg</code>), with <code>fromAngle</code> / <code>toAngle</code> following the same convention as <a href="/blog/gradient-conic">conic gradients</a>. The <code>cornerR</code> parameter controls the rounding at all four arc-line junctions.</p>
 <p><mini-workspace code-open caption="radialWedge() — sharp corners (ghost) vs cornerR = 6 (solid), with parameter annotations">
   <code>define ViewBox(0, 0, 560, 400);
@@ -566,19 +595,19 @@ accentLabels.apply {
 <p>The ghost shape shows <code>cornerR = 0</code> (sharp edges). The solid shape uses <code>cornerR = 6</code>, which rounds all four corners where radial lines meet circular arcs.</p>
 <h3>Why a stdlib function?</h3>
 <p>We initially built annular sectors using a <a href="/blog/pathblock-introduction">PathBlock</a> with <a href="/blog/heading-turn"><code>heading</code></a>, <code>tangentArc</code>, <code>turn</code>, and <code>tangentLine</code>:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="id">makeWedge</span>(<span class="id">innerR</span>, <span class="id">outerR</span>, <span class="id">sweep</span>, <span class="id">startAngle</span>, <span class="id">cornerR</span>) {
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">makeWedge</span>(<span class="id">innerR</span>, <span class="id">outerR</span>, <span class="id">sweep</span>, <span class="id">startAngle</span>, <span class="id">cornerR</span>) {
   <span class="kw">let</span> <span class="id">w</span> = @{
-    <span class="id">heading</span>(<span class="kw">calc</span>(<span class="id">startAngle</span> + <span class="num">90deg</span>))
-    <span class="id">tangentArc</span>(<span class="id">innerR</span>, <span class="id">sweep</span>)
-    <span class="id">turn</span>(-<span class="num">90deg</span>)
-    <span class="id">tangentLine</span>(<span class="kw">calc</span>(<span class="id">outerR</span> - <span class="id">innerR</span>))
-    <span class="id">turn</span>(-<span class="num">90deg</span>)
-    <span class="id">tangentArc</span>(<span class="id">outerR</span>, <span class="kw">calc</span>(-<span class="num">1</span> * <span class="id">sweep</span>))
-    <span class="id">turn</span>(-<span class="num">90deg</span>)
-    <span class="id">tangentLine</span>(<span class="kw">calc</span>(<span class="id">outerR</span> - <span class="id">innerR</span>))
+    <span class="fn">heading</span>(<span class="kw">calc</span>(<span class="id">startAngle</span> + <span class="num">90deg</span>));
+    <span class="fn">tangentArc</span>(<span class="id">innerR</span>, <span class="id">sweep</span>);
+    <span class="fn">turn</span>(-<span class="num">90deg</span>);
+    <span class="fn">tangentLine</span>(<span class="kw">calc</span>(<span class="id">outerR</span> - <span class="id">innerR</span>));
+    <span class="fn">turn</span>(-<span class="num">90deg</span>);
+    <span class="fn">tangentArc</span>(<span class="id">outerR</span>, <span class="kw">calc</span>(-<span class="num">1</span> * <span class="id">sweep</span>));
+    <span class="fn">turn</span>(-<span class="num">90deg</span>);
+    <span class="fn">tangentLine</span>(<span class="kw">calc</span>(<span class="id">outerR</span> - <span class="id">innerR</span>));
     z
   };
-  <span class="kw">return</span> <span class="id">w</span>.<span class="id">fillet</span>(<span class="id">cornerR</span>);
+  <span class="kw">return</span> <span class="id">w</span>.<span class="mt">fillet</span>(<span class="id">cornerR</span>);
 }
 </code></pre><p>This approach taught us the <a href="/blog/heading-turn">heading/turn</a> system well, but it hit real problems at chart scale:</p>
 <ol>
@@ -591,7 +620,7 @@ accentLabels.apply {
 <p>A radial bar maps a data value to the outer radius of an annular sector. The inner radius stays constant (forming the center hole), and the bar&#39;s length — its radial extent — encodes the value:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">outerR</span> = <span class="kw">calc</span>(<span class="id">innerR</span> + (<span class="id">maxR</span> - <span class="id">innerR</span>) * <span class="id">d</span>.<span class="id">all</span> / <span class="id">maxVal</span>);
 M cx cy
-<span class="id">radialWedge</span>(<span class="id">innerR</span>, <span class="id">outerR</span>, <span class="id">fromAngle</span>, <span class="id">toAngle</span>, <span class="id">cornerR</span>)
+<span class="fn">radialWedge</span>(<span class="id">innerR</span>, <span class="id">outerR</span>, <span class="id">fromAngle</span>, <span class="id">toAngle</span>, <span class="id">cornerR</span>);
 </code></pre><p>To compare two datasets (all games vs top 100), the Observable chart overlays a narrower dark bar on top of each wider red bar. The dark bar uses 50% of the angular width, centered within the slice:</p>
 <p><mini-workspace code-open caption="Two overlaid bars — red (all BGG games, 15.6%) with dark overlay (top 100, 7.6%)">
   <code>define ViewBox(0, 0, 520, 400);
@@ -933,8 +962,8 @@ g.append(bg, grid, center, barsAll, barsTop, swAll, swTop, legLabels, title);
 <p>Doing this manually requires separate TextLayers for left and right hemispheres, manual <code>cos</code>/<code>sin</code> positioning, angle normalization for hemisphere detection, and a font-size-dependent y-offset for vertical centering. The new <code>.radialProject()</code> method on <a href="/blog/textblock-introduction">TextBlock</a> handles all of this in one call:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">label</span> = &amp;{ <span class="kw">text</span>(<span class="num">0</span>, <span class="num">0</span>)`${<span class="id">d</span>.<span class="id">name</span>}` } &lt;&lt; #{ <span class="pr">font-size</span>: <span class="num">11</span>; };
 <span class="id">catLabels</span>.<span class="kw">apply</span> {
-  <span class="id">label</span>.<span class="id">radialProject</span>(<span class="id">cx</span>, <span class="id">cy</span>, <span class="id">midAngle</span>, <span class="id">labelR</span>,
-    <span class="str">'start'</span>, <span class="num">1</span>, <span class="id">VerticalAnchor</span>.<span class="id">Midline</span>).<span class="id">draw</span>()
+  <span class="id">label</span>.<span class="mt">radialProject</span>(<span class="id">cx</span>, <span class="id">cy</span>, <span class="id">midAngle</span>, <span class="id">labelR</span>,
+    <span class="str">'start'</span>, <span class="num">1</span>, <span class="id">VerticalAnchor</span>.<span class="id">Midline</span>).<span class="mt">draw</span>();
 }
 </code></pre><p>The seven arguments:</p>
 <ol>

@@ -67,6 +67,34 @@
     hr { border: none; border-top: 1px solid var(--border-color, #e2e8f0); margin: 2rem 0; }
     .blog-content a { color: var(--accent-color, #10b981); }
     .blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+    /* A post's screenshots: the docs' figure, with a dark version (playground/utils/doc-image-css.ts). */
+    
+  .doc-figure {
+    margin: 1rem 0 1.25rem;
+  }
+  .doc-image {
+    display: block;
+    /* The border counts inside max-width. The docs panel's shadow root doesn't
+       get the page's border-box reset, so without this it's 2px too wide. */
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+  }
+  .doc-image-light {
+    display: var(--doc-image-light, block);
+  }
+  .doc-image-dark {
+    display: var(--doc-image-dark, none);
+  }
+  .doc-figure figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-secondary, #666);
+  }
+
     .blog-content blockquote { border-left: 3px solid var(--accent-color, #10b981); padding-left: 1rem; margin: 0 0 1rem; color: var(--text-secondary, #64748b); }
     reactive-svg { display: block; margin: 1.5rem 0; }
 
@@ -246,6 +274,7 @@ code.hljs {
 .hljs .kw { color: #ff7b72; }
 .hljs .pr { color: #7ee787; }
 .hljs .fn { color: #d2a8ff; }
+.hljs .mt { color: #f0a8ff; }
 .hljs .tp { color: #ffa657; }
 .hljs .num { color: #79c0ff; }
 .hljs .str { color: #a5d6ff; }
@@ -337,10 +366,10 @@ sample below is the place to try it.</p>
 <p>The form is a labelled path block. Each bar is a relative line, each bar
 is named <code>as segment</code>, and each bar ends at a pivot named <code>as endpoint</code>:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">return</span> @{
-  l toA.x toA.y as <span class="id">segment</span>(<span class="str">'crank'</span>), <span class="id">endpoint</span>(<span class="str">'A'</span>);
-  l toB.x toB.y as <span class="id">segment</span>(<span class="str">'coupler'</span>), <span class="id">endpoint</span>(<span class="str">'B'</span>);
-  l toO4.x toO4.y as <span class="id">segment</span>(<span class="str">'rocker'</span>), <span class="id">endpoint</span>(<span class="str">'O4'</span>);
-  z as <span class="id">segment</span>(<span class="str">'ground'</span>), <span class="id">endpoint</span>(<span class="str">'O2'</span>);
+  l toA.x toA.y <span class="kw">as</span> <span class="fn">segment</span>(<span class="str">'crank'</span>), <span class="fn">endpoint</span>(<span class="str">'A'</span>);
+  l toB.x toB.y <span class="kw">as</span> <span class="fn">segment</span>(<span class="str">'coupler'</span>), <span class="fn">endpoint</span>(<span class="str">'B'</span>);
+  l toO4.x toO4.y <span class="kw">as</span> <span class="fn">segment</span>(<span class="str">'rocker'</span>), <span class="fn">endpoint</span>(<span class="str">'O4'</span>);
+  z <span class="kw">as</span> <span class="fn">segment</span>(<span class="str">'ground'</span>), <span class="fn">endpoint</span>(<span class="str">'O2'</span>);
 };
 </code></pre><p>The pivot positions come from a small solver above it. The crank end is
 trigonometry; the coupler end is where the coupler&#39;s reach from that
@@ -726,8 +755,8 @@ rightBars.subscribe('endpoint') {|pivot|
   rightDots.apply {
     circle(pivot.x, pivot.y, 2.5);
   }
-  let heading = pivot.command.block.tangent(1).angle;
-  let away = heading + pivot.turn.rad / 2 - PI() / 2;
+  let travelAngle = pivot.command.block.tangent(1).angle;
+  let away = travelAngle + pivot.turn.rad / 2 - PI() / 2;
   rightNames.apply {
     text(pivot.x + cos(away) * 12, pivot.y + sin(away) * 12 + 3)`${pivot.label}`;
   }
@@ -768,10 +797,10 @@ a line parallel to the bar, an arrowhead at each end, short <strong>extension
 lines</strong> reaching toward the bar with a small gap, and the value beside
 it. The post writes one function for it, and the function takes a
 <code>Segment</code>, not coordinates:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="id">dimension</span>(<span class="id">link</span>, <span class="id">offset</span>) {
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">dimension</span>(<span class="id">link</span>, <span class="id">offset</span>) {
   <span class="kw">let</span> <span class="id">bar</span> = <span class="id">link</span>.<span class="id">commands</span>[<span class="num">0</span>];
-  <span class="kw">let</span> <span class="id">barNormal</span> = <span class="id">link</span>.<span class="id">block</span>.<span class="id">normal</span>(<span class="num">0.5</span>);
-  ...
+  <span class="kw">let</span> <span class="id">barNormal</span> = <span class="id">link</span>.<span class="id">block</span>.<span class="mt">normal</span>(<span class="num">0.5</span>);
+  <span class="cm">// …</span>
 }
 </code></pre><p>Everything the drawing needs is on that struct. The bar&#39;s <code>start</code> and
 <code>end</code> place the extension lines. Its <code>length</code> is the value. Its <code>label</code>
@@ -1496,20 +1525,20 @@ markPivots(rightBars);
 
 // The crank angle beside each ghost's A, read from the crank that arrives there.
 rightGhosts.subscribe('endpoint(A)') {|pivot|
-  let heading = pivot.command.block.tangent(1).angle;
+  let travelAngle = pivot.command.block.tangent(1).angle;
   // Above A when the crank points up, below it when the crank points down:
   // always on the empty side of the ghost.
   let side = -1;
-  if (sin(heading) &gt; 0) {
+  if (sin(travelAngle) &gt; 0) {
     side = 1;
   }
   // Screen headings wrap at ±180°; a crank angle counts 0..360 the other way.
-  let angle = -deg(heading);
+  let angle = -deg(travelAngle);
   if (angle &lt; 0) {
     angle = angle + 360;
   }
   rightAngles.apply {
-    text(pivot.x + cos(heading) * 4, pivot.y + side * 10 + 2.5)`${round(angle)}°`;
+    text(pivot.x + cos(travelAngle) * 4, pivot.y + side * 10 + 2.5)`${round(angle)}°`;
   }
 };
 
@@ -1876,8 +1905,8 @@ rightBars.subscribe('endpoint') {|pivot|
   rightDots.apply {
     circle(pivot.x, pivot.y, 2.5);
   }
-  let heading = pivot.command.block.tangent(1).angle;
-  let away = heading + pivot.turn.rad / 2 - PI() / 2;
+  let travelAngle = pivot.command.block.tangent(1).angle;
+  let away = travelAngle + pivot.turn.rad / 2 - PI() / 2;
   rightNames.apply {
     text(pivot.x + cos(away) * 11, pivot.y + sin(away) * 11 + 3)`${pivot.label}`;
   }

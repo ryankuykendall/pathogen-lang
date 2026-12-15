@@ -1,0 +1,54 @@
+// The bird taken apart: each part on a layer of its own, in
+// the file's paint, and the wing turned about its shoulder.
+import bird from "./art/bird.svg";
+
+define ViewBox(0, 0, 500, 150);
+
+define PathLayer('paper') #{
+  fill: #fdf6e3;
+  stroke: none;
+}
+define GroupLayer('birds') #{}
+
+layer('paper').apply {
+  rect(0, 0, 500, 150);
+}
+
+// The artist left a hidden circle where the wing joins the
+// body. Its middle is the point the wing turns about.
+let guide = bird.querySelector('#shoulder').boundingBox();
+let shoulder = Point(guide.x + guide.width / 2, guide.y + guide.height / 2);
+
+// Three poses: the wing as drawn, lifted, and lowered.
+let angles = [
+  0deg,
+  28deg,
+  -40deg,
+];
+
+// The parts, by their ids in the file, from the back sheet
+// of paper to the front.
+let names = [
+  'tail',
+  'body',
+  'beak',
+  'wing',
+  'eye',
+];
+
+for (name in names) {
+  let part = bird.querySelector(`#${name}`);
+  let shape = part.toPathBlock();
+
+  // A layer in the part's own fill and stroke.
+  let sheet = PathLayer(name);
+  sheet << part.styles;
+  layer('birds').append(sheet);
+
+  sheet.apply {
+    for ([angle, i] in angles) {
+      let posed = name == 'wing' ? shape.rotate(angle, shoulder) : shape;
+      posed.scale(0.72, 0.72).drawTo(4 + i * 162, 20);
+    }
+  }
+}

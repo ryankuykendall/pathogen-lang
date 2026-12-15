@@ -1,0 +1,36 @@
+// The back of every card: a lattice of small diamonds
+// inside a border.
+import * as card from "../parts/card.pathogen";
+import { diamond } from "../parts/suits.pathogen";
+
+define ViewBox(0, 0, 198, 270);
+
+define PathLayer('paper') card.paper
+define PathLayer('border') #{
+  fill: #1e3a8a;
+  stroke: none;
+}
+define PathLayer('lattice') #{
+  fill: #dbeafe;
+  stroke: none;
+}
+
+layer('paper').apply {
+  card.blank();
+}
+
+layer('border').apply {
+  rect(21, 21, 156, 228);
+}
+
+// Rows of diamonds, every other row half a step across.
+layer('lattice').apply {
+  for (row in 0..<13) {
+    let shift = row % 2 == 0 ? 0 : 9;
+    let count = row % 2 == 0 ? 8 : 7;
+    for (column in 0..<count) {
+      let across = 36 + shift + column * 18;
+      diamond.scale(0.8, 0.8).drawTo(across, 39 + row * 16);
+    }
+  }
+}

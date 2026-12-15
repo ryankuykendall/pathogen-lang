@@ -1,0 +1,29 @@
+// A flower in one file: one petal, eight times around.
+define ViewBox(0, 0, 240, 240);
+
+// A petal from the pen: out along the heading, and back to where it began.
+// `spread` is how far each side leans away from the middle line.
+fn petal(length, spread) {
+  let radius = calc(length / (2 * sin(spread)));
+  turn(-spread);
+  tangentArc(radius, spread * 2);
+  turn(180deg - spread * 2);
+  tangentArc(radius, spread * 2);
+  turn(180deg - spread);
+}
+
+let bloom = PathLayer('bloom') #{
+  stroke: #be185d;
+  stroke-width: 1.5;
+  fill: #f472b6;
+  fill-opacity: 0.35;
+};
+
+bloom.apply {
+  M 120 120
+  heading(-90deg);
+  for (i in 0..<8) {
+    petal(95, 26deg);
+    turn(45deg);
+  }
+}

@@ -67,6 +67,34 @@
     hr { border: none; border-top: 1px solid var(--border-color, #e2e8f0); margin: 2rem 0; }
     .blog-content a { color: var(--accent-color, #10b981); }
     .blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+    /* A post's screenshots: the docs' figure, with a dark version (playground/utils/doc-image-css.ts). */
+    
+  .doc-figure {
+    margin: 1rem 0 1.25rem;
+  }
+  .doc-image {
+    display: block;
+    /* The border counts inside max-width. The docs panel's shadow root doesn't
+       get the page's border-box reset, so without this it's 2px too wide. */
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+  }
+  .doc-image-light {
+    display: var(--doc-image-light, block);
+  }
+  .doc-image-dark {
+    display: var(--doc-image-dark, none);
+  }
+  .doc-figure figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-secondary, #666);
+  }
+
     .blog-content blockquote { border-left: 3px solid var(--accent-color, #10b981); padding-left: 1rem; margin: 0 0 1rem; color: var(--text-secondary, #64748b); }
     reactive-svg { display: block; margin: 1.5rem 0; }
 
@@ -246,6 +274,7 @@ code.hljs {
 .hljs .kw { color: #ff7b72; }
 .hljs .pr { color: #7ee787; }
 .hljs .fn { color: #d2a8ff; }
+.hljs .mt { color: #f0a8ff; }
 .hljs .tp { color: #ffa657; }
 .hljs .num { color: #79c0ff; }
 .hljs .str { color: #a5d6ff; }
@@ -300,7 +329,7 @@ code.hljs {
 <p>Both behaviors meant the same thing: the SPA&#39;s client-side router never got a chance to handle the URL.</p>
 <h2>The First Attempt: <code>_redirects</code> File</h2>
 <p>CloudFlare Pages documentation prominently features the <code>_redirects</code> file as the solution for SPA routing. The syntax seems simple enough:</p>
-<pre><code class="hljs">/svg-path-extended/docs  /svg-path-extended/index.html  200
+<pre><code class="hljs language-text">/svg-path-extended/docs  /svg-path-extended/index.html  200
 /svg-path-extended/preferences  /svg-path-extended/index.html  200
 /svg-path-extended/*  /svg-path-extended/index.html  200
 </code></pre><p>The <code>200</code> status code is supposed to perform a &quot;rewrite&quot;—serve the content of <code>index.html</code> while preserving the URL in the browser. This is exactly what SPAs need.</p>
@@ -308,8 +337,8 @@ code.hljs {
 <p><strong>What actually happened</strong>: Wrangler immediately complained about &quot;infinite loop detected&quot; for most rules and ignored them. The rules that did parse still didn&#39;t work—we got 307 Temporary Redirects instead of 200 rewrites.</p>
 <h3>The Infinite Loop Warning</h3>
 <p>Wrangler produced warnings like:</p>
-<pre><code class="hljs"><span class="hljs-title class_">Infinite</span> loop detected <span class="hljs-keyword">in</span> <span class="hljs-variable language_">this</span> rule and has been ignored. <span class="hljs-title class_">This</span> will cause
-a redirect to strip <span class="hljs-string">`.html`</span> or <span class="hljs-string">`/index`</span> and end up triggering <span class="hljs-variable language_">this</span> rule again.
+<pre><code class="hljs language-text">Infinite loop detected in this rule and has been ignored. This will cause
+a redirect to strip `.html` or `/index` and end up triggering this rule again.
 </code></pre><p>This warning is cryptic. What does &quot;strip <code>.html</code> or <code>/index</code>&quot; mean? Why would rewriting to <code>index.html</code> cause a loop? The documentation doesn&#39;t explain this behavior, leaving developers to guess at what&#39;s happening internally.</p>
 <h2>Searching for Answers</h2>
 <p>At this point, we turned to web searches and community forums. What we found was disheartening:</p>

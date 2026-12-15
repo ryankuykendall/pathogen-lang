@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One Workspace, Several Files — Pathogen Studio</title>
+  <meta name="description" content="A deck of cards as a workspace: the file tree, the tabs and the program list, adding and moving files, and taking the whole project out and back in.">
+  <link rel="canonical" href="https://pathogen.studio/blog/one-workspace-several-files">
+  <meta property="og:title" content="One Workspace, Several Files — Pathogen Studio">
+  <meta property="og:description" content="A deck of cards as a workspace: the file tree, the tabs and the program list, adding and moving files, and taking the whole project out and back in.">
+  <meta property="og:url" content="https://pathogen.studio/blog/one-workspace-several-files">
+  <meta property="og:type" content="article">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baumans&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display:ital@0;1&family=Inconsolata:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/theme.css">
+  <script>
+    // Flash prevention — apply saved theme before paint
+    (function(){var t=localStorage.getItem('pathogen-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-active-theme',t)}else{document.documentElement.setAttribute('data-active-theme',window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}})();
+  </script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"One Workspace, Several Files","description":"A deck of cards as a workspace: the file tree, the tabs and the program list, adding and moving files, and taking the whole project out and back in.","datePublished":"2026-12-15","url":"https://pathogen.studio/blog/one-workspace-several-files","author":{"@type":"Organization","name":"Pedestal Design","url":"https://pathogen.studio"}}</script>
+  <style>
+    /* Reset */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* body styles (font-family, background, color, atmospheric grain) are
+     * defined globally in /styles/theme.css. */
+
+    /* Site header is shared via /styles/site-header.css */
+    .site-header { position: sticky; top: 0; z-index: 50; }
+
+    /* Breadcrumb */
+    .breadcrumb-bar {
+      border-bottom: 1px solid var(--border-color, #e2e8f0);
+      padding: 0.625rem 1rem;
+      min-height: 32px;
+    }
+    .breadcrumb {
+      display: flex; align-items: center;
+      font-size: 0.8125rem; color: var(--text-secondary, #666);
+      max-width: 800px; margin: 0 auto;
+    }
+    .breadcrumb-link {
+      color: var(--text-secondary, #666); text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .breadcrumb-link:hover { color: var(--accent-color, #10b981); text-decoration: underline; }
+    .breadcrumb-current { color: var(--text-primary, #1a1a2e); font-weight: 500; }
+    .breadcrumb .separator { margin: 0 0.5rem; color: var(--text-tertiary, #94a3b8); }
+
+    /* Blog content area */
+    .blog-main { max-width: 800px; margin: 0 auto; padding: 2rem 1rem; }
+
+    /* Content styling — mirrors docs content area */
+    .blog-content h2 { margin: 1.5rem 0 1rem; font-size: 1.25rem; font-weight: 600; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-color, #e2e8f0); }
+    .blog-content h3 { margin: 1.5rem 0 0.75rem; font-size: 1rem; font-weight: 600; }
+    .blog-content h4 { margin: 1rem 0 0.5rem; font-size: 0.9375rem; font-weight: 600; }
+    .blog-content p { margin: 0 0 1rem; line-height: 1.6; }
+    code { font-family: 'Inconsolata', monospace; font-size: 0.875em; background: var(--bg-tertiary, #f0f1f2); padding: 0.125rem 0.375rem; border-radius: 3px; }
+    pre { border-radius: 8px; overflow-x: auto; font-family: monospace; font-size: 0.875rem; line-height: 1.5; margin: 0 0 1rem; }
+    pre code { background: none; padding: 1rem; display: block; font-size: inherit; font-family: inherit; }
+    .blog-content ul, .blog-content ol { margin: 0 0 1rem; padding-left: 1.5rem; }
+    .blog-content li { margin-bottom: 0.5rem; line-height: 1.5; }
+    table { width: 100%; border-collapse: collapse; margin: 0 0 1rem; font-size: 0.875rem; }
+    th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border-color, #e2e8f0); }
+    th { font-weight: 600; background: var(--bg-secondary, #fff); }
+    td code { white-space: nowrap; }
+    hr { border: none; border-top: 1px solid var(--border-color, #e2e8f0); margin: 2rem 0; }
+    .blog-content a { color: var(--accent-color, #10b981); }
+    .blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+    /* A post's screenshots: the docs' figure, with a dark version (playground/utils/doc-image-css.ts). */
+    
+  .doc-figure {
+    margin: 1rem 0 1.25rem;
+  }
+  .doc-image {
+    display: block;
+    /* The border counts inside max-width. The docs panel's shadow root doesn't
+       get the page's border-box reset, so without this it's 2px too wide. */
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+  }
+  .doc-image-light {
+    display: var(--doc-image-light, block);
+  }
+  .doc-image-dark {
+    display: var(--doc-image-dark, none);
+  }
+  .doc-figure figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-secondary, #666);
+  }
+
+    .blog-content blockquote { border-left: 3px solid var(--accent-color, #10b981); padding-left: 1rem; margin: 0 0 1rem; color: var(--text-secondary, #64748b); }
+    reactive-svg { display: block; margin: 1.5rem 0; }
+
+    /* Blog index cards */
+    .blog-cards { display: flex; flex-direction: column; gap: 1.5rem; }
+    .blog-card {
+      display: block; padding: 1.5rem; border-radius: 12px;
+      border: 1px solid var(--border-color, #e2e8f0);
+      background: var(--bg-secondary, #fff);
+      text-decoration: none; color: inherit;
+      transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .blog-card:hover {
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.04);
+      border-color: var(--accent-color, #10b981);
+    }
+    .blog-card h2, .blog-card h3 { margin: 0 0 0.5rem; font-size: 1.125rem; font-weight: 600; border: none; padding: 0; }
+    .blog-card time, .blog-card-part { font-size: 0.8125rem; color: var(--text-tertiary, #94a3b8); }
+    .blog-card p { margin: 0.5rem 0 0; font-size: 0.9375rem; color: var(--text-secondary, #64748b); line-height: 1.5; }
+
+    /* Series grouping on the index */
+    .blog-series {
+      display: flex; flex-direction: column; gap: 1rem;
+      padding: 1.5rem; border-radius: 12px;
+      border: 1px solid var(--border-color, #e2e8f0);
+      background: var(--bg-primary, #f8fafc);
+    }
+    .blog-series-header h2 { margin: 0 0 0.5rem; font-size: 1.25rem; font-weight: 600; border: none; padding: 0; }
+    .blog-series-eyebrow {
+      margin: 0 0 0.375rem; font-size: 0.75rem; font-weight: 600;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      color: var(--accent-color, #10b981);
+    }
+    .blog-series-description { margin: 0; font-size: 0.9375rem; color: var(--text-secondary, #64748b); line-height: 1.5; }
+    .blog-series-spotlight { border-color: var(--accent-color, #10b981); background: var(--bg-secondary, #fff); }
+    .blog-series-pill {
+      display: inline-block; margin-bottom: 0.5rem; padding: 0.1875rem 0.625rem;
+      border-radius: 999px; font-size: 0.6875rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--bg-secondary, #fff); background: var(--accent-color, #10b981);
+    }
+    .blog-series-earlier-label { margin: 0 0 0.375rem; font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary, #64748b); }
+    .blog-series-earlier ol { margin: 0; padding-left: 1.375rem; display: flex; flex-direction: column; gap: 0.375rem; }
+    .blog-series-earlier li { font-size: 0.9375rem; line-height: 1.4; }
+    .blog-series-earlier a { color: inherit; text-decoration: none; }
+    .blog-series-earlier a:hover { color: var(--accent-color, #10b981); text-decoration: underline; }
+    .blog-series-earlier time { font-size: 0.8125rem; color: var(--text-tertiary, #94a3b8); margin-left: 0.375rem; }
+
+    /* Post header */
+    .post-header { margin-bottom: 2rem; }
+    .post-header h1 { font-size: 1.75rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .post-meta { font-size: 0.875rem; color: var(--text-secondary, #64748b); }
+    .back-link { display: inline-block; margin-bottom: 1.5rem; font-size: 0.875rem; color: var(--accent-color, #10b981); text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+
+    /* Syntax highlighting */
+    pre code.hljs {
+  display: block;
+  overflow-x: auto;
+  padding: 1em
+}
+code.hljs {
+  padding: 3px 5px
+}
+/*!
+  Theme: GitHub Dark
+  Description: Dark theme as seen on github.com
+  Author: github.com
+  Maintainer: @Hirse
+  Updated: 2021-05-15
+
+  Outdated base version: https://github.com/primer/github-syntax-dark
+  Current colors taken from GitHub's CSS
+*/
+.hljs {
+  color: #c9d1d9;
+  background: #0d1117
+}
+.hljs-doctag,
+.hljs-keyword,
+.hljs-meta .hljs-keyword,
+.hljs-template-tag,
+.hljs-template-variable,
+.hljs-type,
+.hljs-variable.language_ {
+  /* prettylights-syntax-keyword */
+  color: #ff7b72
+}
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.class_.inherited__,
+.hljs-title.function_ {
+  /* prettylights-syntax-entity */
+  color: #d2a8ff
+}
+.hljs-attr,
+.hljs-attribute,
+.hljs-literal,
+.hljs-meta,
+.hljs-number,
+.hljs-operator,
+.hljs-variable,
+.hljs-selector-attr,
+.hljs-selector-class,
+.hljs-selector-id {
+  /* prettylights-syntax-constant */
+  color: #79c0ff
+}
+.hljs-regexp,
+.hljs-string,
+.hljs-meta .hljs-string {
+  /* prettylights-syntax-string */
+  color: #a5d6ff
+}
+.hljs-built_in,
+.hljs-symbol {
+  /* prettylights-syntax-variable */
+  color: #ffa657
+}
+.hljs-comment,
+.hljs-code,
+.hljs-formula {
+  /* prettylights-syntax-comment */
+  color: #8b949e
+}
+.hljs-name,
+.hljs-quote,
+.hljs-selector-tag,
+.hljs-selector-pseudo {
+  /* prettylights-syntax-entity-tag */
+  color: #7ee787
+}
+.hljs-subst {
+  /* prettylights-syntax-storage-modifier-import */
+  color: #c9d1d9
+}
+.hljs-section {
+  /* prettylights-syntax-markup-heading */
+  color: #1f6feb;
+  font-weight: bold
+}
+.hljs-bullet {
+  /* prettylights-syntax-markup-list */
+  color: #f2cc60
+}
+.hljs-emphasis {
+  /* prettylights-syntax-markup-italic */
+  color: #c9d1d9;
+  font-style: italic
+}
+.hljs-strong {
+  /* prettylights-syntax-markup-bold */
+  color: #c9d1d9;
+  font-weight: bold
+}
+.hljs-addition {
+  /* prettylights-syntax-markup-inserted */
+  color: #aff5b4;
+  background-color: #033a16
+}
+.hljs-deletion {
+  /* prettylights-syntax-markup-deleted */
+  color: #ffdcd7;
+  background-color: #67060c
+}
+.hljs-char.escape_,
+.hljs-link,
+.hljs-params,
+.hljs-property,
+.hljs-punctuation,
+.hljs-tag {
+  /* purposely ignored */
+  
+}
+    
+/* pathogen fence tokens (highlightPathogen classes) */
+.hljs .kw { color: #ff7b72; }
+.hljs .pr { color: #7ee787; }
+.hljs .fn { color: #d2a8ff; }
+.hljs .mt { color: #f0a8ff; }
+.hljs .tp { color: #ffa657; }
+.hljs .num { color: #79c0ff; }
+.hljs .str { color: #a5d6ff; }
+.hljs .cm { color: #8b949e; font-style: italic; }
+.hljs .op { color: #ff7b72; }
+
+
+    @media (max-width: 768px) {
+      .blog-main { padding: 1.5rem 0.75rem; }
+      .blog-content pre { font-size: 0.8125rem; }
+      .blog-content table { display: block; overflow-x: auto; }
+    }
+  </style>
+  <link rel="stylesheet" href="/styles/site-header.css">
+</head>
+<body>
+  <header class="site-header">
+  <div class="site-header-inner">
+    <a class="logo" href="/">
+      <span class="logo-main">Pathogen <em>Studio</em></span>
+      <span class="logo-sub">built on Pathogen v0.8.0</span>
+    </a>
+    <nav class="tabs-wrap" aria-label="Primary">
+          <a class="nav-link" href="/workspaces">Workspaces</a>
+          <a class="nav-link" href="/docs">Docs</a>
+          <a class="nav-link" href="/explore">Explore</a>
+          <a class="nav-link" href="/featured">Featured</a>
+          <a class="nav-link active" href="/blog">Blog</a>
+          <a class="nav-link" href="/preferences">Preferences</a>
+    </nav>
+    <div class="actions">
+      <theme-toggle></theme-toggle>
+      <account-menu></account-menu>
+    </div>
+  </div>
+</header>
+  <div class="breadcrumb-bar"><nav class="breadcrumb" aria-label="Breadcrumb"><a class="breadcrumb-link" href="/">Home</a><span class="separator">/</span><a class="breadcrumb-link" href="/blog">Blog</a><span class="separator">/</span><span class="breadcrumb-current">One Workspace, Several Files</span></nav></div>
+  <main class="blog-main">
+    <article>
+      <header class="post-header">
+        <h1>One Workspace, Several Files</h1>
+        <p class="post-meta"><time datetime="2026-12-15">December 15, 2026</time></p>
+      </header>
+      <div class="blog-content">
+        <!--
+  Screenshots (project-docs/modules-articles/a2/shoot-one-workspace-several-files.ts
+  takes all nine, light and dark, by doing what this post does, in its order; take
+  them again when the workspace's tree, tabs, menus, messages, program list, phone
+  layout, the New Workspace page or the snapshots page change):
+  - images/one-workspace-several-files-three-parts.png: the first sample as a
+    workspace, suits.pathogen in the editor, the ace in the preview.
+  - …-program-list.png: the program chip's list, three programs.
+  - …-add-menu.png: the + menu, "Add at the top".
+  - …-upload.png: the message after Upload folder… brought backs/ in and left
+    notes.txt out.
+  - …-move-menu.png: Move to… for suits.pathogen, parts/ chosen, with the line
+    that names the five files whose imports will change.
+  - …-move-done.png: the ace's import rewritten, and the message with Undo.
+  - …-phone.png: two phone screens side by side, the Files panel closed and open.
+  - …-project-card.png: the New Workspace page listing Deck.zip's files as a tree.
+  - …-snapshot.png: a snapshot's page, its code open beside its file list.
+  The queen's code below is samples/post59/02-deck/queen-of-hearts.pathogen with
+  its two imports written for the modules still at the top. After the sample
+  changes, a2/sync-queen-listing.ts writes it here again, and a2/verify-post.ts
+  compares the two.
+--><p><em>Part 2 of 6 in A Program Is a Set of Files — a tour of the workspace
+that holds the files.</em></p>
+<blockquote>
+<p><strong>Series: A Program Is a Set of Files</strong></p>
+<ol>
+<li><a href="/blog/move-a-function-into-a-module">Move a Function into a Module</a> — a petal, a flower and a wreath</li>
+<li><strong>One Workspace, Several Files</strong> (this post) — a deck of cards</li>
+<li><a href="/blog/the-table-says-where">The Table Says Where: JSON, YAML and CSV Files</a> — a star chart</li>
+<li><a href="/blog/files-other-tools-write">Files Other Tools Write: GeoJSON, TopoJSON and FOLD</a> — a coastline, a world map and a paper crane&#39;s first folds</li>
+<li><a href="/blog/bring-your-own-font-file">Bring Your Own Font File</a> — a neon sign</li>
+<li><a href="/blog/import-an-svg-and-take-it-apart">Import an SVG and Take It Apart</a> — a paper-cut bird and a flock</li>
+</ol>
+</blockquote>
+<blockquote>
+<p><strong>Prerequisites:</strong> This post assumes you know what <code>module;</code>, <code>export</code>
+and <code>import</code> do;
+<a href="/blog/move-a-function-into-a-module">part 1</a> covers all three. This
+one has very little code
+and a lot of pictures. The reference for everything here is
+<a href="/docs#workspace-files-files-in-a-workspace">Files in a Workspace</a>.</p>
+</blockquote>
+<p>A deck of cards is a small project with a familiar shape. Every card has
+the same blank, the same two corners and one of four suits, so those live
+in two modules. Each card is a short program that imports them. One card,
+the ace of spades, is the face the deck is known by.</p>
+<p>Here is the deck as this post begins: three cards, and the two modules
+they share.</p>
+<p><mini-workspace code-open caption="The ace of spades, one of three programs in this sample. card.pathogen holds what every card shares, and suits.pathogen holds the four suits. Press the file's name to see the others; open another card and the preview draws it.">
+  <code>// The ace of spades: one large pip, and its rank in two
+// corners.
+import * as card from "./card.pathogen";
+import { spade } from "./suits.pathogen";
+
+define ViewBox(0, 0, 198, 270);
+
+define PathLayer('paper') card.paper
+define PathLayer('ink') card.blackInk
+define TextLayer('rank') card.blackRank
+
+layer('paper').apply {
+  card.blank();
+}
+
+layer('ink').apply {
+  spade.scale(4.5, 4.5).drawTo(card.center.x, card.center.y);
+  card.corners(spade);
+}
+
+layer('rank').apply {
+  text(card.rankAbove.x, card.rankAbove.y)`A`;
+  text(card.rankBelow.x, card.rankBelow.y, 180deg)`A`;
+}
+</code>
+  <img src="/blog/samples/post59/01-deck/ace-of-spades.svg" alt="The ace of spades, one of three programs in this sample. card.pathogen holds what every card shares, and suits.pathogen holds the four suits. Press the file's name to see the others; open another card and the preview draws it." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"ace-of-spades.pathogen","main":"ace-of-spades.pathogen","files":[{"path":"ace-of-spades.pathogen","text":"// The ace of spades: one large pip, and its rank in two\n// corners.\nimport * as card from \"./card.pathogen\";\nimport { spade } from \"./suits.pathogen\";\n\ndefine ViewBox(0, 0, 198, 270);\n\ndefine PathLayer('paper') card.paper\ndefine PathLayer('ink') card.blackInk\ndefine TextLayer('rank') card.blackRank\n\nlayer('paper').apply {\n  card.blank();\n}\n\nlayer('ink').apply {\n  spade.scale(4.5, 4.5).drawTo(card.center.x, card.center.y);\n  card.corners(spade);\n}\n\nlayer('rank').apply {\n  text(card.rankAbove.x, card.rankAbove.y)`A`;\n  text(card.rankBelow.x, card.rankBelow.y, 180deg)`A`;\n}\n","kind":"program"},{"path":"card.pathogen","text":"// What every card shares: its place, its colours, where\n// the pips go, and the functions that draw it.\nmodule;\n\n// The card sits 9 in from the drawing's edges.\nexport const left = 9;\nexport const top = 9;\nexport const center = Point(99, 135);\n\n// Where the rank is written: near the top left, and near\n// the bottom right, turned upside down.\nexport const rankAbove = Point(27, 38);\nexport const rankBelow = Point(171, 232);\n\nexport const paper = #{\n  fill: #fffdf7;\n  stroke: #a8a29e;\n  stroke-width: 1.5;\n};\nexport const redInk = #{\n  fill: #dc2626;\n  stroke: none;\n};\nexport const blackInk = #{\n  fill: #1c1917;\n  stroke: none;\n};\nexport const redRank = #{\n  fill: #dc2626;\n  font-family: Georgia, serif;\n  font-size: 20;\n  font-weight: bold;\n  text-anchor: middle;\n};\nexport const blackRank = #{\n  fill: #1c1917;\n  font-family: Georgia, serif;\n  font-size: 20;\n  font-weight: bold;\n  text-anchor: middle;\n};\n\n// Where the pips go. A spot's x is its column: -1 left,\n// 0 middle, 1 right. Its y is how far down it sits, from\n// 0 at the top row to 1 at the bottom row.\nexport const seven = [\n  Point(-1, 0),\n  Point(1, 0),\n  Point(0, 0.25),\n  Point(-1, 0.5),\n  Point(1, 0.5),\n  Point(-1, 1),\n  Point(1, 1),\n];\nexport const ten = [\n  Point(-1, 0),\n  Point(1, 0),\n  Point(0, 0.167),\n  Point(-1, 0.333),\n  Point(1, 0.333),\n  Point(-1, 0.667),\n  Point(1, 0.667),\n  Point(0, 0.833),\n  Point(-1, 1),\n  Point(1, 1),\n];\n\n// The card itself, 180 by 252 with rounded corners, in\n// the layer of whoever calls.\nexport fn blank() {\n  let edge = @{\n    h 180\n    v 252\n    h -180\n    z\n  };\n  edge.fillet(12).drawTo(left, top);\n}\n\n// One pip for each spot. Below the middle of the card,\n// a pip is upside down.\nexport fn pips(suit, spots) {\n  for (spot in spots) {\n    let turned = spot.y > 0.5 ? suit.rotate(180deg) : suit;\n    let across = center.x + spot.x * 38;\n    let down = 55 + spot.y * 160;\n    turned.scale(1.5, 1.5).drawTo(across, down);\n  }\n}\n\n// The small pip in two corners, the second upside down.\nexport fn corners(suit) {\n  let small = suit.scale(0.6, 0.6);\n  small.drawTo(27, 53);\n  small.rotate(180deg).drawTo(171, 217);\n}\n","kind":"library"},{"path":"pathogen.json","text":"{\n  \"entryPoints\": [\n    \"ace-of-spades.pathogen\",\n    \"seven-of-diamonds.pathogen\",\n    \"ten-of-clubs.pathogen\"\n  ]\n}\n","kind":"project"},{"path":"seven-of-diamonds.pathogen","text":"// The seven of diamonds.\nimport * as card from \"./card.pathogen\";\nimport { diamond } from \"./suits.pathogen\";\n\ndefine ViewBox(0, 0, 198, 270);\n\ndefine PathLayer('paper') card.paper\ndefine PathLayer('ink') card.redInk\ndefine TextLayer('rank') card.redRank\n\nlayer('paper').apply {\n  card.blank();\n}\n\nlayer('ink').apply {\n  card.pips(diamond, card.seven);\n  card.corners(diamond);\n}\n\nlayer('rank').apply {\n  text(card.rankAbove.x, card.rankAbove.y)`7`;\n  text(card.rankBelow.x, card.rankBelow.y, 180deg)`7`;\n}\n","kind":"program"},{"path":"suits.pathogen","text":"// The four suits. Each is a path block 20 tall, with its\n// middle at its own (0, 0): scale, rotate and drawTo all\n// work from the middle of the pip.\nmodule;\n\nexport const heart = @{\n  m 0 10\n  c -4 -5 -10 -8 -10 -14\n  c 0 -8 8 -8 10 -1\n  c 2 -7 10 -7 10 1\n  c 0 6 -6 9 -10 14\n  z\n};\n\nexport const diamond = @{\n  m 0 -10\n  q 2.5 6 7.5 10\n  q -5 4 -7.5 10\n  q -2.5 -6 -7.5 -10\n  q 5 -4 7.5 -10\n  z\n};\n\nexport const spade = @{\n  m 0 -10\n  c 4 5 10 7 10 12\n  c 0 6 -8 6 -8.8 1\n  q 0 5 2.8 7\n  h -8\n  q 2.8 -2 2.8 -7\n  c -0.8 5 -8.8 5 -8.8 -1\n  c 0 -5 6 -7 10 -12\n  z\n};\n\n// Three rounds and a stem.\nexport const club = @{\n  m -4.6 -5.2\n  a 4.6 4.6 0 1 0 9.2 0\n  a 4.6 4.6 0 1 0 -9.2 0\n  z\n  m -5.2 6.4\n  a 4.6 4.6 0 1 0 9.2 0\n  a 4.6 4.6 0 1 0 -9.2 0\n  z\n  m 10.4 0\n  a 4.6 4.6 0 1 0 9.2 0\n  a 4.6 4.6 0 1 0 -9.2 0\n  z\n  m -0.6 -1.2\n  q 0 7 4 10\n  h -8\n  q 4 -3 4 -10\n  z\n};\n","kind":"library"},{"path":"ten-of-clubs.pathogen","text":"// The ten of clubs.\nimport * as card from \"./card.pathogen\";\nimport { club } from \"./suits.pathogen\";\n\ndefine ViewBox(0, 0, 198, 270);\n\ndefine PathLayer('paper') card.paper\ndefine PathLayer('ink') card.blackInk\ndefine TextLayer('rank') card.blackRank\n\nlayer('paper').apply {\n  card.blank();\n}\n\nlayer('ink').apply {\n  card.pips(club, card.ten);\n  card.corners(club);\n}\n\nlayer('rank').apply {\n  text(card.rankAbove.x, card.rankAbove.y)`10`;\n  text(card.rankBelow.x, card.rankBelow.y, 180deg)`10`;\n}\n","kind":"program"}],"fonts":[],"drawings":[{"program":"ace-of-spades.pathogen","url":"/blog/samples/post59/01-deck/ace-of-spades.svg"},{"program":"seven-of-diamonds.pathogen","url":"/blog/samples/post59/01-deck/seven-of-diamonds.svg"},{"program":"ten-of-clubs.pathogen","url":"/blog/samples/post59/01-deck/ten-of-clubs.svg"}]}</script>
+</mini-workspace></p>
+<p><strong>Open in Playground</strong> makes a workspace of all five files. The rest of
+this post is a tour of that workspace, and you can take it in your own
+copy.</p>
+<h2>What to know first</h2>
+<ul>
+<li><strong>A workspace holds at most 20 files and 50 MB.</strong> A deck with a program
+for each of its 52 cards doesn&#39;t fit: beside the two modules there is
+room for 18. This deck draws four cards and a back.</li>
+<li><strong>The preview shows one program at a time.</strong> Opening a file in the
+editor doesn&#39;t change which one. You choose it, in the program list.</li>
+<li><strong>Moving or renaming a file rewrites the imports that name it,</strong> in
+every other file. Undo in one of those files (Cmd+Z) won&#39;t take the
+rewrite back. The <strong>Undo</strong> on the message that follows the move takes
+all of it back together.</li>
+<li><strong><code>pathogen.json</code> is written for you.</strong> It lists the workspace&#39;s
+programs. You can open it, and you can&#39;t edit it.</li>
+<li><strong>Snapshots and publishing need an account.</strong></li>
+</ul>
+<h2>The tree, the tabs and the preview</h2>
+<p>A workspace has three parts. The <strong>tree</strong> on the left lists the files,
+folders first. The <strong>editor</strong> shows the file you opened, in a tab. The
+<strong>preview</strong> shows one program&#39;s drawing.</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/one-workspace-several-files-three-parts.png" alt="A workspace named Deck: the file tree lists five files and pathogen.json, suits.pathogen is open in the editor beside a tab for ace-of-spades, and the preview shows the ace of spades" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/one-workspace-several-files-three-parts.dark.png" alt="A workspace named Deck: the file tree lists five files and pathogen.json, suits.pathogen is open in the editor beside a tab for ace-of-spades, and the preview shows the ace of spades" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>The module suits.pathogen is in the editor. The preview still shows the ace of spades, which imports it.</figcaption></figure>
+<ul>
+<li><strong>Files</strong>, at the top right beside Console, shows or hides the tree.</li>
+<li><strong>The icons tell the kinds apart.</strong> A page is a program, a file that
+draws. A box is a module.</li>
+<li><strong>Click a file to open it in a tab.</strong> Tabs leave out <code>.pathogen</code>. Every
+tab can be closed, and opening the workspace again opens its main.</li>
+<li><strong>The editor and the preview are independent.</strong> Click <code>suits.pathogen</code>
+and the editor shows the module, while the preview goes on drawing the
+ace. Change a number in the spade, and the ace redraws as you type.</li>
+<li><strong>Cmd+click a name you imported</strong> (Ctrl+click on Windows and Linux) to
+open the file it comes from, at the line that declares it.</li>
+</ul>
+<h2>The main, and the other programs</h2>
+<p>In the tree, <code>ace-of-spades.pathogen</code> carries a <code>main</code> badge. The
+<strong>main</strong> is the program the workspace opens on, the one its thumbnail
+shows, and the one publishing uses. In a new workspace it&#39;s
+<code>main.pathogen</code>. Here it&#39;s the ace, because the ace comes first in
+<code>entryPoints</code>, the list of programs in the project&#39;s <code>pathogen.json</code>:</p>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;entryPoints&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-string">&quot;ace-of-spades.pathogen&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-string">&quot;seven-of-diamonds.pathogen&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-string">&quot;ten-of-clubs.pathogen&quot;</span>
+  <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span>
+</code></pre><p>That file is the last row of the tree, with a lock. The playground
+rewrites it as you add, rename and delete programs. Modules aren&#39;t in it.</p>
+<p>To make another program the main, open its menu in the tree (the ⋮ that
+appears when you point at its row) and choose <strong>Set as main</strong>.</p>
+<p>With more than one program, a chip beside the preview&#39;s zoom controls
+names the one the preview shows. Click it for the <strong>program list</strong>:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/one-workspace-several-files-program-list.png" alt="The program list open above the chip: three programs, each with a small drawing of its card, its name and its path; the ace of spades is checked and has a main badge" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/one-workspace-several-files-program-list.dark.png" alt="The program list open above the chip: three programs, each with a small drawing of its card, its name and its path; the ace of spades is checked and has a main badge" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>The program list. The check marks the program in the preview, and the dot before each name says that program uses the file in the editor.</figcaption></figure>
+<ul>
+<li><strong>Click a program to show it</strong> in the preview. The editor stays where
+it is.</li>
+<li><strong>Point at a program and click Open in the editor</strong> (the <code>&lt;&gt;</code>) to open
+its file without changing the preview.</li>
+<li><strong>A dot before a name</strong> marks a program that uses the file you&#39;re
+editing. With <code>suits.pathogen</code> in the editor, all three cards have one,
+since a change to a suit redraws all three.</li>
+<li><strong>Export, Copy SVG and Snapshot take the program the preview shows,</strong>
+and each says which when there is more than one. To export the seven of
+diamonds, show it first.</li>
+</ul>
+<h2>Adding a file</h2>
+<p>The <strong>+</strong> at the top of the tree opens a menu. Its first line says where
+a new file will go: the folder you last selected in the tree, else the
+folder of the file you&#39;re editing, else the top.</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/one-workspace-several-files-add-menu.png" alt="The + menu open over the tree, headed &quot;Add at the top&quot;: New program, New module, New data file…, New folder, Upload files… and Upload folder…" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/one-workspace-several-files-add-menu.dark.png" alt="The + menu open over the tree, headed &quot;Add at the top&quot;: New program, New module, New data file…, New folder, Upload files… and Upload folder…" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>The + menu. A folder&#39;s own menu has the same items, for that folder.</figcaption></figure>
+<p>The deck needs a queen. Choose <strong>New program</strong>, type <code>queen-of-hearts</code> in
+the field that appears in the tree, and press Enter. The playground adds
+<code>.pathogen</code> for you, and a slash in the name makes a folder on the way:
+<code>court/queen-of-hearts</code> would make <code>court/</code> too.</p>
+<p>The new program opens in a tab, holding what a new workspace holds.
+Replace that with the queen. She is the longest program in the deck,
+because a court card has a picture on it. The picture is drawn once,
+from the waist up, and a small function called <code>twice</code> draws each piece
+again turned half way round the middle of the card:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// The queen of hearts: a queen from the waist up, and the</span>
+<span class="cm">// same again upside down.</span>
+<span class="kw">import</span> * <span class="kw">as</span> <span class="id">card</span> <span class="kw">from</span> <span class="str">"./card.pathogen"</span>;
+<span class="kw">import</span> { <span class="id">heart</span> } <span class="kw">from</span> <span class="str">"./suits.pathogen"</span>;
+
+<span class="kw">define</span> <span class="kw">ViewBox</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">198</span>, <span class="num">270</span>);
+
+<span class="kw">define</span> <span class="tp">PathLayer</span>(<span class="str">'paper'</span>) <span class="id">card</span>.<span class="id">paper</span>
+<span class="kw">define</span> <span class="tp">GroupLayer</span>(<span class="str">'queen'</span>) #{}
+<span class="kw">define</span> <span class="tp">PathLayer</span>(<span class="str">'hair'</span>) <span class="id">card</span>.<span class="id">blackInk</span>
+<span class="kw">define</span> <span class="tp">PathLayer</span>(<span class="str">'gown'</span>) <span class="id">card</span>.<span class="id">redInk</span>
+<span class="kw">define</span> <span class="tp">PathLayer</span>(<span class="str">'skin'</span>) #{
+  <span class="pr">fill</span>: <span class="str">#fbe3cd</span>;
+  <span class="pr">stroke</span>: <span class="str">#1c1917</span>;
+  <span class="pr">stroke-width</span>: <span class="num">0.8</span>;
+}
+<span class="kw">define</span> <span class="tp">PathLayer</span>(<span class="str">'gold'</span>) #{
+  <span class="pr">fill</span>: <span class="str">#facc15</span>;
+  <span class="pr">stroke</span>: <span class="str">#1c1917</span>;
+  <span class="pr">stroke-width</span>: <span class="num">0.8</span>;
+  <span class="pr">stroke-linejoin</span>: <span class="id">round</span>;
+}
+<span class="kw">define</span> <span class="tp">PathLayer</span>(<span class="str">'features'</span>) <span class="id">card</span>.<span class="id">blackInk</span>
+<span class="kw">define</span> <span class="tp">TextLayer</span>(<span class="str">'rank'</span>) <span class="id">card</span>.<span class="id">redRank</span>
+
+<span class="cm">// Back to front: the order the queen is painted in.</span>
+<span class="kw">layer</span>(<span class="str">'queen'</span>).<span class="mt">append</span>(<span class="kw">layer</span>(<span class="str">'hair'</span>), <span class="kw">layer</span>(<span class="str">'gown'</span>), <span class="kw">layer</span>(<span class="str">'skin'</span>));
+<span class="kw">layer</span>(<span class="str">'queen'</span>).<span class="mt">append</span>(<span class="kw">layer</span>(<span class="str">'gold'</span>), <span class="kw">layer</span>(<span class="str">'features'</span>));
+
+<span class="cm">// Every piece is drawn from the middle of the card, its</span>
+<span class="cm">// own (0, 0), so turning it half way round gives the</span>
+<span class="cm">// queen at the other end.</span>
+<span class="kw">fn</span> <span class="fn">twice</span>(<span class="id">piece</span>) {
+  <span class="id">piece</span>.<span class="mt">drawTo</span>(<span class="id">card</span>.<span class="id">center</span>.<span class="id">x</span>, <span class="id">card</span>.<span class="id">center</span>.<span class="id">y</span>);
+  <span class="id">piece</span>.<span class="mt">rotate</span>(<span class="num">180deg</span>).<span class="mt">drawTo</span>(<span class="id">card</span>.<span class="id">center</span>.<span class="id">x</span>, <span class="id">card</span>.<span class="id">center</span>.<span class="id">y</span>);
+}
+
+<span class="cm">// The card, then a panel inside it with a line across</span>
+<span class="cm">// its middle.</span>
+<span class="kw">layer</span>(<span class="str">'paper'</span>).<span class="kw">apply</span> {
+  <span class="id">card</span>.<span class="mt">blank</span>();
+  <span class="fn">rect</span>(<span class="num">51</span>, <span class="num">33</span>, <span class="num">96</span>, <span class="num">204</span>);
+  M 51 135
+  h 96
+}
+
+<span class="kw">layer</span>(<span class="str">'hair'</span>).<span class="kw">apply</span> {
+  <span class="fn">twice</span>(@{
+    m -20 -24
+    c -8 -24 -4 -56 20 -56
+    c 24 0 28 32 20 56
+    z
+  });
+}
+
+<span class="cm">// Shoulders, a neckline that dips in the middle, and a</span>
+<span class="cm">// waist. A small heart sits in the panel's corner.</span>
+<span class="kw">layer</span>(<span class="str">'gown'</span>).<span class="kw">apply</span> {
+  <span class="fn">twice</span>(@{
+    m -22 0
+    l -12 -22
+    q 10 -12 26 -14
+    l 8 10
+    l 8 -10
+    q 16 2 26 14
+    l -12 22
+    z
+  });
+  <span class="fn">twice</span>(<span class="id">heart</span>.<span class="mt">scale</span>(<span class="num">0.7</span>, <span class="num">0.7</span>).<span class="mt">translateCenterPointTo</span>(-<span class="num">36</span>, -<span class="num">90</span>));
+  <span class="id">card</span>.<span class="mt">corners</span>(<span class="id">heart</span>);
+}
+
+<span class="cm">// A neck, its top edge along the chin, then a face.</span>
+<span class="kw">layer</span>(<span class="str">'skin'</span>).<span class="kw">apply</span> {
+  <span class="fn">twice</span>(@{
+    m -5 -43.4
+    v 12.4
+    l 5 5
+    l 5 -5
+    v -12.4
+    a 12 15 0 0 1 -10 0
+    z
+  });
+  <span class="fn">twice</span>(@{
+    m -12 -57
+    a 12 15 0 1 0 24 0
+    a 12 15 0 1 0 -24 0
+    z
+  });
+}
+
+<span class="cm">// A crown, and a belt where the two queens meet.</span>
+<span class="kw">layer</span>(<span class="str">'gold'</span>).<span class="kw">apply</span> {
+  <span class="fn">twice</span>(@{
+    m -14 -68
+    l -3 -17
+    l 8 8
+    l 9 -12
+    l 9 12
+    l 8 -8
+    l -3 17
+    z
+  });
+  <span class="fn">twice</span>(@{
+    m -22 -3
+    h 44
+    v 3
+    h -44
+    z
+  });
+}
+
+<span class="cm">// Two eyes and a mouth.</span>
+<span class="kw">layer</span>(<span class="str">'features'</span>).<span class="kw">apply</span> {
+  <span class="fn">twice</span>(@{
+    m -6 -59
+    a 1.3 1.3 0 1 0 2.6 0
+    a 1.3 1.3 0 1 0 -2.6 0
+    z
+    m 9.4 0
+    a 1.3 1.3 0 1 0 2.6 0
+    a 1.3 1.3 0 1 0 -2.6 0
+    z
+    m -7.4 9
+    q 3 3 6 0
+    q -3 1.2 -6 0
+    z
+  });
+}
+
+<span class="kw">layer</span>(<span class="str">'rank'</span>).<span class="kw">apply</span> {
+  <span class="kw">text</span>(<span class="id">card</span>.<span class="id">rankAbove</span>.<span class="id">x</span>, <span class="id">card</span>.<span class="id">rankAbove</span>.<span class="id">y</span>)`Q`;
+  <span class="kw">text</span>(<span class="id">card</span>.<span class="id">rankBelow</span>.<span class="id">x</span>, <span class="id">card</span>.<span class="id">rankBelow</span>.<span class="id">y</span>, <span class="num">180deg</span>)`Q`;
+}
+</code></pre><p>You don&#39;t need to read it to carry on. The preview hasn&#39;t moved: it still
+shows the ace. A new program joins the end of the program list, so open
+the list and choose the queen to see her.</p>
+<p><strong>New module</strong> works the same way, and its file starts with <code>module;</code>.</p>
+<h2>Uploading files</h2>
+<p>Files that already exist on your computer come in through <strong>Upload
+files…</strong> and <strong>Upload folder…</strong> in the same menu, or by dragging them
+onto the tree.</p>
+<p>Suppose the back of the cards is in a folder called <code>backs</code>, with the
+program <code>back.pathogen</code> and some notes beside it in <code>notes.txt</code>. (You
+won&#39;t have that folder. Any folder holding a <code>.pathogen</code> file gets the
+same kind of message. The pictures from here on have <code>backs/</code> in them and
+your copy won&#39;t; the finished deck at the end of this post has it.)</p>
+<p>Upload the folder, and a message says what happened:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/one-workspace-several-files-upload.png" alt="The workspace after an upload: a backs folder in the tree with back.pathogen inside, that file open in the editor, and a message saying that backs/back.pathogen was added and backs/notes.txt was not, naming the kinds of file a workspace holds, with an Undo button" width="1920" height="1290" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/one-workspace-several-files-upload.dark.png" alt="The workspace after an upload: a backs folder in the tree with back.pathogen inside, that file open in the editor, and a message saying that backs/back.pathogen was added and backs/notes.txt was not, naming the kinds of file a workspace holds, with an Undo button" width="1920" height="1290" loading="lazy" decoding="async"><figcaption>The folder came in with its name. The message lists what was added and what was left out, with the reason, and its Undo takes the upload out again.</figcaption></figure>
+<ul>
+<li><strong>A workspace holds four kinds of file:</strong> <code>.pathogen</code> files, data
+files, SVG files and font files. Parts 3 to 6 of this series cover the
+last three. Anything else is left out, and the message says so.</li>
+<li><strong>A folder keeps its name and the folders inside it.</strong> <code>back.pathogen</code>
+arrived as <code>backs/back.pathogen</code>.</li>
+<li><strong>When a name is taken,</strong> a prompt asks whether to replace the file,
+keep both, or skip it.</li>
+<li><strong>A name a workspace can&#39;t use is changed to fit.</strong> <code>my card.pathogen</code>
+arrives as <code>my-card.pathogen</code>, and the message lists the change.</li>
+<li><strong>A file that is too big is left out and listed,</strong> such as a
+<code>.pathogen</code> file over 1 MB.</li>
+<li><strong>An upload that would pass 20 files or 50 MB adds nothing,</strong> and a
+message headed &quot;Nothing was added&quot; says why.</li>
+</ul>
+<p><code>back.pathogen</code> imports the two modules as <code>../card.pathogen</code> and
+<code>../suits.pathogen</code>. The <code>../</code> climbs out of <code>backs/</code> to the top of the
+workspace, where they are.</p>
+<h2>Moving a file, and every import that names it</h2>
+<p>The two modules sit at the top of the tree among the cards. They would
+read better in a folder of their own.</p>
+<p>First make the folder. Click <code>ace-of-spades.pathogen</code> in the tree, so the</p>
+<ul>
+<li>menu reads <strong>Add at the top</strong>, then choose <strong>New folder</strong> and name it
+<code>parts</code>. Then point at <code>suits.pathogen</code>, click its ⋮ and choose
+<strong>Move to…</strong>. The menu
+lists the places the file can go, and its last line says what the move
+will change:</li>
+</ul>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/one-workspace-several-files-move-menu.png" alt="The Move to… menu for suits.pathogen, listing the top of the workspace, backs/ and parts/; under them: &quot;Moving it to parts/ updates the imports in ace-of-spades.pathogen, seven-of-diamonds.pathogen, ten-of-clubs.pathogen, queen-of-hearts.pathogen and backs/back.pathogen&quot;" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/one-workspace-several-files-move-menu.dark.png" alt="The Move to… menu for suits.pathogen, listing the top of the workspace, backs/ and parts/; under them: &quot;Moving it to parts/ updates the imports in ace-of-spades.pathogen, seven-of-diamonds.pathogen, ten-of-clubs.pathogen, queen-of-hearts.pathogen and backs/back.pathogen&quot;" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>Before anything moves, the menu names every file whose imports will be rewritten.</figcaption></figure>
+<p>In this tour five files import <code>suits.pathogen</code>: the four cards and the
+back. All five would break if the file moved and nothing else changed.
+Click <code>parts/</code>:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/one-workspace-several-files-move-done.png" alt="After the move: suits.pathogen is inside parts/ in the tree, the ace&#39;s fourth line now reads import { spade } from &quot;./parts/suits.pathogen&quot;, and a message names the five files whose imports were updated, with an Undo button" width="1920" height="1290" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/one-workspace-several-files-move-done.dark.png" alt="After the move: suits.pathogen is inside parts/ in the tree, the ace&#39;s fourth line now reads import { spade } from &quot;./parts/suits.pathogen&quot;, and a message names the five files whose imports were updated, with an Undo button" width="1920" height="1290" loading="lazy" decoding="async"><figcaption>Line 4 of the ace now names the module&#39;s new place. The cards never stopped drawing.</figcaption></figure>
+<ul>
+<li><strong>Every import that named the file is rewritten.</strong> The ace&#39;s
+<code>&quot;./suits.pathogen&quot;</code> became <code>&quot;./parts/suits.pathogen&quot;</code>, and the back&#39;s
+<code>&quot;../suits.pathogen&quot;</code> became <code>&quot;../parts/suits.pathogen&quot;</code>.</li>
+<li><strong>A moved file that imports others has its own <code>./</code> and <code>../</code> paths
+rewritten as well,</strong> so they still reach the same files. <code>suits.pathogen</code>
+imports nothing, so here only the five files that import it changed.</li>
+<li><strong>The message&#39;s Undo puts the file and the imports back together.</strong>
+Cmd+Z in the ace undoes only your own typing there: it can&#39;t put back a
+path the module no longer answers to.</li>
+<li><strong>Rename…</strong> is in the same menu and rewrites imports the same way. It
+changes the name only: Move to… changes the folder.</li>
+<li><strong>You can also drag a file</strong> onto a folder in the tree. A label by the
+pointer says what the move will change.</li>
+<li><strong>Delete… asks first.</strong> The files that imported a deleted module show an
+error at their import line until you change them.</li>
+</ul>
+<p>Move <code>card.pathogen</code> into <code>parts/</code> the same way, and the tree is tidy:
+programs at the top, the modules they share in <code>parts/</code>.</p>
+<h2>On a phone or a tablet</h2>
+<p>On a screen 800 pixels wide or less, such as a phone&#39;s, the editor sits
+above the preview, and the tree is out of the way until you ask for it:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/one-workspace-several-files-phone.png" alt="Two phone screens of the Deck workspace. On the left, the editor above the preview. On the right, the Files panel open over both, listing the folders and files, each row with its own menu button" width="1776" height="1730" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/one-workspace-several-files-phone.dark.png" alt="Two phone screens of the Deck workspace. On the left, the editor above the preview. On the right, the Files panel open over both, listing the folders and files, each row with its own menu button" width="1776" height="1730" loading="lazy" decoding="async"><figcaption>Left: the editor above the preview. Right: Files opens the tree as a panel over both, and tapping a file opens it and closes the panel.</figcaption></figure>
+<ul>
+<li><strong>Every row shows its ⋮</strong> without hovering, and the menus open from the
+bottom of the screen.</li>
+<li><strong>Nothing is dragged on a touch screen.</strong> Move to… moves a file, and
+Upload files… adds some. Upload folder… isn&#39;t offered there.</li>
+</ul>
+<h2>Out to a folder, and back in</h2>
+<p><strong>Download workspace</strong>, in the workspace&#39;s own ⋮ menu at the top right,
+downloads every file as a <code>.zip</code> named after the workspace. Inside is one
+folder:</p>
+<pre><code class="hljs language-text">Deck/
+  pathogen.json
+  ace-of-spades.pathogen
+  queen-of-hearts.pathogen
+  seven-of-diamonds.pathogen
+  ten-of-clubs.pathogen
+  backs/
+    back.pathogen
+  parts/
+    card.pathogen
+    suits.pathogen
+</code></pre><p>Unzipped, that is a <a href="/docs#projects-the-project-folder">project folder</a>:
+the files, their folders, and the <code>pathogen.json</code> that says which
+programs there are and which is the main.</p>
+<p>The way back in is the <strong>New Workspace</strong> page. Under <strong>Or import a
+project</strong>, choose a folder or a <code>.zip</code>, or drop one there. (On a touch
+screen, only <strong>Choose .zip…</strong> is offered.) Before it makes anything, the
+page lists what will come in:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/one-workspace-several-files-project-card.png" alt="The New Workspace page&#39;s Import a project section showing Deck.zip, 7 files in 2 folders, as a tree: backs with back.pathogen, parts with card.pathogen and suits.pathogen marked module, then the four cards, the ace marked main" width="996" height="860" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/one-workspace-several-files-project-card.dark.png" alt="The New Workspace page&#39;s Import a project section showing Deck.zip, 7 files in 2 folders, as a tree: backs with back.pathogen, parts with card.pathogen and suits.pathogen marked module, then the four cards, the ace marked main" width="996" height="860" loading="lazy" decoding="async"><figcaption>Deck.zip, about to become a workspace. The tree is in the order the workspace&#39;s own tree will show.</figcaption></figure>
+<ul>
+<li><strong>The main and the order of the programs come from the project&#39;s
+<code>pathogen.json</code>.</strong> A project without one gets one, which the page lists
+before you create the workspace.</li>
+<li><strong>What can&#39;t come in is listed,</strong> each file with its reason, as an
+upload lists it.</li>
+<li><strong>Create Workspace</strong> makes the workspace, which opens on its main.</li>
+</ul>
+<p>This is the page that <strong>Open in Playground</strong> took you through at the top
+of this post. A sample in a post is a project, too.</p>
+<h2>Snapshots, copies and publishing</h2>
+<p>Everything that copies a workspace takes all its files.</p>
+<p>A <strong>snapshot</strong> keeps the picture in the preview with every file as it was
+drawn, and remembers which program drew it. On the snapshot&#39;s page,
+<strong>Code</strong> opens that program beside the list of files:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/one-workspace-several-files-snapshot.png" alt="A snapshot&#39;s page: the list of the deck&#39;s files and folders on the left, the ace&#39;s code in the middle, and the saved picture of the ace on the right, with Start new workspace and Export buttons above" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/one-workspace-several-files-snapshot.dark.png" alt="A snapshot&#39;s page: the list of the deck&#39;s files and folders on the left, the ace&#39;s code in the middle, and the saved picture of the ace on the right, with Start new workspace and Export buttons above" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>A snapshot of the ace. Its page holds the whole deck as it was when the picture was taken. Start new workspace makes a workspace from it, which opens on its main: for a snapshot of another program, choose that program with the chip.</figcaption></figure>
+<p>Copying and publishing take every file too:</p>
+<ul>
+<li><strong>Copy Workspace</strong>, in the workspace&#39;s menu, copies every file with
+your latest edits.</li>
+<li><strong>Make public</strong> checks the main, with the files it imports, and sends
+the workspace for review. Once it&#39;s approved, its public page shows the
+main&#39;s drawing, <strong>View source</strong> shows every file, and <strong>Open as new
+workspace</strong> gives a visitor a copy of their own.</li>
+<li><strong>Every file goes public,</strong> even a module no program imports. Delete
+anything you don&#39;t want seen before you submit.</li>
+</ul>
+<p>There is one exception. A public page doesn&#39;t hand out font files, since
+many fonts&#39; licences allow using them but not passing them on. Part 5
+shows what a visitor sees in their place.</p>
+<h2>The deck, after the tour</h2>
+<p><mini-workspace code-open caption="The queen of hearts, from the deck as the tour leaves it: four cards and the back in backs/, five programs in all, and the two modules in parts/. Open in Playground opens on its main, the ace.">
+  <code>// The queen of hearts: a queen from the waist up, and the
+// same again upside down.
+import * as card from "./parts/card.pathogen";
+import { heart } from "./parts/suits.pathogen";
+
+define ViewBox(0, 0, 198, 270);
+
+define PathLayer('paper') card.paper
+define GroupLayer('queen') #{}
+define PathLayer('hair') card.blackInk
+define PathLayer('gown') card.redInk
+define PathLayer('skin') #{
+  fill: #fbe3cd;
+  stroke: #1c1917;
+  stroke-width: 0.8;
+}
+define PathLayer('gold') #{
+  fill: #facc15;
+  stroke: #1c1917;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+define PathLayer('features') card.blackInk
+define TextLayer('rank') card.redRank
+
+// Back to front: the order the queen is painted in.
+layer('queen').append(layer('hair'), layer('gown'), layer('skin'));
+layer('queen').append(layer('gold'), layer('features'));
+
+// Every piece is drawn from the middle of the card, its
+// own (0, 0), so turning it half way round gives the
+// queen at the other end.
+fn twice(piece) {
+  piece.drawTo(card.center.x, card.center.y);
+  piece.rotate(180deg).drawTo(card.center.x, card.center.y);
+}
+
+// The card, then a panel inside it with a line across
+// its middle.
+layer('paper').apply {
+  card.blank();
+  rect(51, 33, 96, 204);
+  M 51 135
+  h 96
+}
+
+layer('hair').apply {
+  twice(@{
+    m -20 -24
+    c -8 -24 -4 -56 20 -56
+    c 24 0 28 32 20 56
+    z
+  });
+}
+
+// Shoulders, a neckline that dips in the middle, and a
+// waist. A small heart sits in the panel's corner.
+layer('gown').apply {
+  twice(@{
+    m -22 0
+    l -12 -22
+    q 10 -12 26 -14
+    l 8 10
+    l 8 -10
+    q 16 2 26 14
+    l -12 22
+    z
+  });
+  twice(heart.scale(0.7, 0.7).translateCenterPointTo(-36, -90));
+  card.corners(heart);
+}
+
+// A neck, its top edge along the chin, then a face.
+layer('skin').apply {
+  twice(@{
+    m -5 -43.4
+    v 12.4
+    l 5 5
+    l 5 -5
+    v -12.4
+    a 12 15 0 0 1 -10 0
+    z
+  });
+  twice(@{
+    m -12 -57
+    a 12 15 0 1 0 24 0
+    a 12 15 0 1 0 -24 0
+    z
+  });
+}
+
+// A crown, and a belt where the two queens meet.
+layer('gold').apply {
+  twice(@{
+    m -14 -68
+    l -3 -17
+    l 8 8
+    l 9 -12
+    l 9 12
+    l 8 -8
+    l -3 17
+    z
+  });
+  twice(@{
+    m -22 -3
+    h 44
+    v 3
+    h -44
+    z
+  });
+}
+
+// Two eyes and a mouth.
+layer('features').apply {
+  twice(@{
+    m -6 -59
+    a 1.3 1.3 0 1 0 2.6 0
+    a 1.3 1.3 0 1 0 -2.6 0
+    z
+    m 9.4 0
+    a 1.3 1.3 0 1 0 2.6 0
+    a 1.3 1.3 0 1 0 -2.6 0
+    z
+    m -7.4 9
+    q 3 3 6 0
+    q -3 1.2 -6 0
+    z
+  });
+}
+
+layer('rank').apply {
+  text(card.rankAbove.x, card.rankAbove.y)`Q`;
+  text(card.rankBelow.x, card.rankBelow.y, 180deg)`Q`;
+}
+</code>
+  <img src="/blog/samples/post59/02-deck/queen-of-hearts.svg" alt="The queen of hearts, from the deck as the tour leaves it: four cards and the back in backs/, five programs in all, and the two modules in parts/. Open in Playground opens on its main, the ace." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"queen-of-hearts.pathogen","main":"ace-of-spades.pathogen","files":[{"path":"ace-of-spades.pathogen","text":"// The ace of spades: one large pip, and its rank in two\n// corners.\nimport * as card from \"./parts/card.pathogen\";\nimport { spade } from \"./parts/suits.pathogen\";\n\ndefine ViewBox(0, 0, 198, 270);\n\ndefine PathLayer('paper') card.paper\ndefine PathLayer('ink') card.blackInk\ndefine TextLayer('rank') card.blackRank\n\nlayer('paper').apply {\n  card.blank();\n}\n\nlayer('ink').apply {\n  spade.scale(4.5, 4.5).drawTo(card.center.x, card.center.y);\n  card.corners(spade);\n}\n\nlayer('rank').apply {\n  text(card.rankAbove.x, card.rankAbove.y)`A`;\n  text(card.rankBelow.x, card.rankBelow.y, 180deg)`A`;\n}\n","kind":"program"},{"path":"backs/back.pathogen","text":"// The back of every card: a lattice of small diamonds\n// inside a border.\nimport * as card from \"../parts/card.pathogen\";\nimport { diamond } from \"../parts/suits.pathogen\";\n\ndefine ViewBox(0, 0, 198, 270);\n\ndefine PathLayer('paper') card.paper\ndefine PathLayer('border') #{\n  fill: #1e3a8a;\n  stroke: none;\n}\ndefine PathLayer('lattice') #{\n  fill: #dbeafe;\n  stroke: none;\n}\n\nlayer('paper').apply {\n  card.blank();\n}\n\nlayer('border').apply {\n  rect(21, 21, 156, 228);\n}\n\n// Rows of diamonds, every other row half a step across.\nlayer('lattice').apply {\n  for (row in 0..\u003c13) {\n    let shift = row % 2 == 0 ? 0 : 9;\n    let count = row % 2 == 0 ? 8 : 7;\n    for (column in 0..\u003ccount) {\n      let across = 36 + shift + column * 18;\n      diamond.scale(0.8, 0.8).drawTo(across, 39 + row * 16);\n    }\n  }\n}\n","kind":"program"},{"path":"parts/card.pathogen","text":"// What every card shares: its place, its colours, where\n// the pips go, and the functions that draw it.\nmodule;\n\n// The card sits 9 in from the drawing's edges.\nexport const left = 9;\nexport const top = 9;\nexport const center = Point(99, 135);\n\n// Where the rank is written: near the top left, and near\n// the bottom right, turned upside down.\nexport const rankAbove = Point(27, 38);\nexport const rankBelow = Point(171, 232);\n\nexport const paper = #{\n  fill: #fffdf7;\n  stroke: #a8a29e;\n  stroke-width: 1.5;\n};\nexport const redInk = #{\n  fill: #dc2626;\n  stroke: none;\n};\nexport const blackInk = #{\n  fill: #1c1917;\n  stroke: none;\n};\nexport const redRank = #{\n  fill: #dc2626;\n  font-family: Georgia, serif;\n  font-size: 20;\n  font-weight: bold;\n  text-anchor: middle;\n};\nexport const blackRank = #{\n  fill: #1c1917;\n  font-family: Georgia, serif;\n  font-size: 20;\n  font-weight: bold;\n  text-anchor: middle;\n};\n\n// Where the pips go. A spot's x is its column: -1 left,\n// 0 middle, 1 right. Its y is how far down it sits, from\n// 0 at the top row to 1 at the bottom row.\nexport const seven = [\n  Point(-1, 0),\n  Point(1, 0),\n  Point(0, 0.25),\n  Point(-1, 0.5),\n  Point(1, 0.5),\n  Point(-1, 1),\n  Point(1, 1),\n];\nexport const ten = [\n  Point(-1, 0),\n  Point(1, 0),\n  Point(0, 0.167),\n  Point(-1, 0.333),\n  Point(1, 0.333),\n  Point(-1, 0.667),\n  Point(1, 0.667),\n  Point(0, 0.833),\n  Point(-1, 1),\n  Point(1, 1),\n];\n\n// The card itself, 180 by 252 with rounded corners, in\n// the layer of whoever calls.\nexport fn blank() {\n  let edge = @{\n    h 180\n    v 252\n    h -180\n    z\n  };\n  edge.fillet(12).drawTo(left, top);\n}\n\n// One pip for each spot. Below the middle of the card,\n// a pip is upside down.\nexport fn pips(suit, spots) {\n  for (spot in spots) {\n    let turned = spot.y > 0.5 ? suit.rotate(180deg) : suit;\n    let across = center.x + spot.x * 38;\n    let down = 55 + spot.y * 160;\n    turned.scale(1.5, 1.5).drawTo(across, down);\n  }\n}\n\n// The small pip in two corners, the second upside down.\nexport fn corners(suit) {\n  let small = suit.scale(0.6, 0.6);\n  small.drawTo(27, 53);\n  small.rotate(180deg).drawTo(171, 217);\n}\n","kind":"library"},{"path":"parts/suits.pathogen","text":"// The four suits. Each is a path block 20 tall, with its\n// middle at its own (0, 0): scale, rotate and drawTo all\n// work from the middle of the pip.\nmodule;\n\nexport const heart = @{\n  m 0 10\n  c -4 -5 -10 -8 -10 -14\n  c 0 -8 8 -8 10 -1\n  c 2 -7 10 -7 10 1\n  c 0 6 -6 9 -10 14\n  z\n};\n\nexport const diamond = @{\n  m 0 -10\n  q 2.5 6 7.5 10\n  q -5 4 -7.5 10\n  q -2.5 -6 -7.5 -10\n  q 5 -4 7.5 -10\n  z\n};\n\nexport const spade = @{\n  m 0 -10\n  c 4 5 10 7 10 12\n  c 0 6 -8 6 -8.8 1\n  q 0 5 2.8 7\n  h -8\n  q 2.8 -2 2.8 -7\n  c -0.8 5 -8.8 5 -8.8 -1\n  c 0 -5 6 -7 10 -12\n  z\n};\n\n// Three rounds and a stem.\nexport const club = @{\n  m -4.6 -5.2\n  a 4.6 4.6 0 1 0 9.2 0\n  a 4.6 4.6 0 1 0 -9.2 0\n  z\n  m -5.2 6.4\n  a 4.6 4.6 0 1 0 9.2 0\n  a 4.6 4.6 0 1 0 -9.2 0\n  z\n  m 10.4 0\n  a 4.6 4.6 0 1 0 9.2 0\n  a 4.6 4.6 0 1 0 -9.2 0\n  z\n  m -0.6 -1.2\n  q 0 7 4 10\n  h -8\n  q 4 -3 4 -10\n  z\n};\n","kind":"library"},{"path":"pathogen.json","text":"{\n  \"entryPoints\": [\n    \"ace-of-spades.pathogen\",\n    \"seven-of-diamonds.pathogen\",\n    \"ten-of-clubs.pathogen\",\n    \"queen-of-hearts.pathogen\",\n    \"backs/back.pathogen\"\n  ]\n}\n","kind":"project"},{"path":"queen-of-hearts.pathogen","text":"// The queen of hearts: a queen from the waist up, and the\n// same again upside down.\nimport * as card from \"./parts/card.pathogen\";\nimport { heart } from \"./parts/suits.pathogen\";\n\ndefine ViewBox(0, 0, 198, 270);\n\ndefine PathLayer('paper') card.paper\ndefine GroupLayer('queen') #{}\ndefine PathLayer('hair') card.blackInk\ndefine PathLayer('gown') card.redInk\ndefine PathLayer('skin') #{\n  fill: #fbe3cd;\n  stroke: #1c1917;\n  stroke-width: 0.8;\n}\ndefine PathLayer('gold') #{\n  fill: #facc15;\n  stroke: #1c1917;\n  stroke-width: 0.8;\n  stroke-linejoin: round;\n}\ndefine PathLayer('features') card.blackInk\ndefine TextLayer('rank') card.redRank\n\n// Back to front: the order the queen is painted in.\nlayer('queen').append(layer('hair'), layer('gown'), layer('skin'));\nlayer('queen').append(layer('gold'), layer('features'));\n\n// Every piece is drawn from the middle of the card, its\n// own (0, 0), so turning it half way round gives the\n// queen at the other end.\nfn twice(piece) {\n  piece.drawTo(card.center.x, card.center.y);\n  piece.rotate(180deg).drawTo(card.center.x, card.center.y);\n}\n\n// The card, then a panel inside it with a line across\n// its middle.\nlayer('paper').apply {\n  card.blank();\n  rect(51, 33, 96, 204);\n  M 51 135\n  h 96\n}\n\nlayer('hair').apply {\n  twice(@{\n    m -20 -24\n    c -8 -24 -4 -56 20 -56\n    c 24 0 28 32 20 56\n    z\n  });\n}\n\n// Shoulders, a neckline that dips in the middle, and a\n// waist. A small heart sits in the panel's corner.\nlayer('gown').apply {\n  twice(@{\n    m -22 0\n    l -12 -22\n    q 10 -12 26 -14\n    l 8 10\n    l 8 -10\n    q 16 2 26 14\n    l -12 22\n    z\n  });\n  twice(heart.scale(0.7, 0.7).translateCenterPointTo(-36, -90));\n  card.corners(heart);\n}\n\n// A neck, its top edge along the chin, then a face.\nlayer('skin').apply {\n  twice(@{\n    m -5 -43.4\n    v 12.4\n    l 5 5\n    l 5 -5\n    v -12.4\n    a 12 15 0 0 1 -10 0\n    z\n  });\n  twice(@{\n    m -12 -57\n    a 12 15 0 1 0 24 0\n    a 12 15 0 1 0 -24 0\n    z\n  });\n}\n\n// A crown, and a belt where the two queens meet.\nlayer('gold').apply {\n  twice(@{\n    m -14 -68\n    l -3 -17\n    l 8 8\n    l 9 -12\n    l 9 12\n    l 8 -8\n    l -3 17\n    z\n  });\n  twice(@{\n    m -22 -3\n    h 44\n    v 3\n    h -44\n    z\n  });\n}\n\n// Two eyes and a mouth.\nlayer('features').apply {\n  twice(@{\n    m -6 -59\n    a 1.3 1.3 0 1 0 2.6 0\n    a 1.3 1.3 0 1 0 -2.6 0\n    z\n    m 9.4 0\n    a 1.3 1.3 0 1 0 2.6 0\n    a 1.3 1.3 0 1 0 -2.6 0\n    z\n    m -7.4 9\n    q 3 3 6 0\n    q -3 1.2 -6 0\n    z\n  });\n}\n\nlayer('rank').apply {\n  text(card.rankAbove.x, card.rankAbove.y)`Q`;\n  text(card.rankBelow.x, card.rankBelow.y, 180deg)`Q`;\n}\n","kind":"program"},{"path":"seven-of-diamonds.pathogen","text":"// The seven of diamonds.\nimport * as card from \"./parts/card.pathogen\";\nimport { diamond } from \"./parts/suits.pathogen\";\n\ndefine ViewBox(0, 0, 198, 270);\n\ndefine PathLayer('paper') card.paper\ndefine PathLayer('ink') card.redInk\ndefine TextLayer('rank') card.redRank\n\nlayer('paper').apply {\n  card.blank();\n}\n\nlayer('ink').apply {\n  card.pips(diamond, card.seven);\n  card.corners(diamond);\n}\n\nlayer('rank').apply {\n  text(card.rankAbove.x, card.rankAbove.y)`7`;\n  text(card.rankBelow.x, card.rankBelow.y, 180deg)`7`;\n}\n","kind":"program"},{"path":"ten-of-clubs.pathogen","text":"// The ten of clubs.\nimport * as card from \"./parts/card.pathogen\";\nimport { club } from \"./parts/suits.pathogen\";\n\ndefine ViewBox(0, 0, 198, 270);\n\ndefine PathLayer('paper') card.paper\ndefine PathLayer('ink') card.blackInk\ndefine TextLayer('rank') card.blackRank\n\nlayer('paper').apply {\n  card.blank();\n}\n\nlayer('ink').apply {\n  card.pips(club, card.ten);\n  card.corners(club);\n}\n\nlayer('rank').apply {\n  text(card.rankAbove.x, card.rankAbove.y)`10`;\n  text(card.rankBelow.x, card.rankBelow.y, 180deg)`10`;\n}\n","kind":"program"}],"fonts":[],"drawings":[{"program":"ace-of-spades.pathogen","url":"/blog/samples/post59/02-deck/ace-of-spades.svg"},{"program":"backs/back.pathogen","url":"/blog/samples/post59/02-deck/backs/back.svg"},{"program":"queen-of-hearts.pathogen","url":"/blog/samples/post59/02-deck/queen-of-hearts.svg"},{"program":"seven-of-diamonds.pathogen","url":"/blog/samples/post59/02-deck/seven-of-diamonds.svg"},{"program":"ten-of-clubs.pathogen","url":"/blog/samples/post59/02-deck/ten-of-clubs.svg"}]}</script>
+</mini-workspace></p>
+<p>Seven files and a <code>pathogen.json</code>, each where you would look for it. No
+card says how a spade is drawn or how big a card is. Each one names its
+suit and its rank, and imports the rest, down to the spots where its pips
+go.</p>
+<h2>Where to go next</h2>
+<p>Look in <code>parts/card.pathogen</code> for <code>seven</code> and <code>ten</code>: two lists of spots
+that say where the pips go. They are tables, written out as code. The next
+part,
+<a href="/blog/the-table-says-where">The Table Says Where: JSON, YAML and CSV Files</a>,
+moves a table like that into a data file, where a spreadsheet can edit it.</p>
+<p>The reference pages have what this tour left out:</p>
+<ul>
+<li><a href="/docs#workspace-files-files-in-a-workspace">Files in a Workspace</a>: the
+rules for names, every limit, and what the error panel shows when a
+mistake is in another file.</li>
+<li><a href="/docs#snapshots-snapshots">Snapshots</a> and
+<a href="/docs#publishing-publishing-workspaces">Publishing</a>.</li>
+</ul>
+
+      </div>
+    </article>
+  </main>
+  <auth-modal></auth-modal>
+  <!-- Eagerly register the <color-input> custom element so the chip and inspector
+       color pickers can mount. Same load pattern as playground/index.html.
+       Without this, <pathogen-color-input> waits on whenDefined('color-input')
+       indefinitely and renders an empty shadow root — the bug was that the
+       inspector chips and mini-workspace glass-bar chips both looked blank and
+       didn't respond to clicks on blog pages. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "hdr-color-input": "/vendor/hdr-color-input.js"
+      }
+    }
+  </script>
+  <script type="module" src="/vendor/hdr-color-input.js"></script>
+  <script src="/components/shared/theme-toggle.js" type="module"></script>
+  <script src="/components/shared/account-menu.js" type="module"></script>
+  <script src="/components/shared/auth-modal.js" type="module"></script>
+  <script src="/components/blog/reactive-svg.js" type="module"></script>
+  <!-- shared pan/zoom controller (window.PathogenPanZoom) — load before mini-preview -->
+  <script src="/dist/pan-zoom.global.js"></script>
+  <script src="/components/blog/mini-workspace.js" type="module"></script>
+  <script src="/components/blog/mini-preview.js" type="module"></script>
+</body>
+</html>

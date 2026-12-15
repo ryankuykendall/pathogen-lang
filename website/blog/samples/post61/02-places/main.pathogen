@@ -1,0 +1,96 @@
+// Iceland with six towns: each feature's properties say
+// what it is, and that chooses how it is drawn.
+//
+// The coast is Natural Earth's (public domain), by way of
+// world-atlas 2.0.2, Copyright 2013-2019 Michael Bostock,
+// ISC licence: github.com/topojson/world-atlas
+import island from "./data/iceland.geojson";
+
+define ViewBox(0, 0, 350, 250);
+
+define PathLayer('sea') #{
+  fill: #dbeafe;
+  stroke: none;
+}
+define PathLayer('coast') #{
+  fill: none;
+  stroke: #1e3a8a;
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+define GroupLayer('places') #{}
+define PathLayer('towns') #{
+  fill: #b91c1c;
+  stroke: none;
+}
+// The names are outlined in the sea's colour, so the coast
+// doesn't run through their letters.
+define TextLayer('names') #{
+  fill: #1c1917;
+  stroke: #dbeafe;
+  stroke-width: 2.5;
+  paint-order: stroke;
+  font-family: Georgia, serif;
+  font-size: 9;
+}
+
+layer('places').append(layer('towns'), layer('names'));
+
+let west = -24.6;
+let north = 66.6;
+let perDegree = 66;
+let narrow = cos(65deg);
+
+fn place(lonLat) {
+  let across = (lonLat[0] - west) * narrow * perDegree;
+  let down = (north - lonLat[1]) * perDegree;
+  return Point(20 + across, 20 + down);
+}
+
+layer('sea').apply {
+  rect(0, 0, 350, 250);
+}
+
+// A polygon's geometry holds rings of places: draw each.
+layer('coast').apply {
+  for (feature in island.features) {
+    if (feature.properties.kind == 'coast') {
+      for (outline in feature.geometry.coordinates) {
+        let start = place(outline[0]);
+        M start.x start.y
+        for (lonLat in outline) {
+          let spot = place(lonLat);
+          L spot.x spot.y
+        }
+        Z
+      }
+    }
+  }
+}
+
+// A point's geometry holds one place: a dot.
+layer('towns').apply {
+  for (feature in island.features) {
+    if (feature.properties.kind == 'town') {
+      let spot = place(feature.geometry.coordinates);
+      circle(spot.x, spot.y, 2.4);
+    }
+  }
+}
+
+// Its name beside it: to the left for a town in the east,
+// so the name stays on the map.
+layer('names').apply {
+  for (feature in island.features) {
+    if (feature.properties.kind == 'town') {
+      let spot = place(feature.geometry.coordinates);
+      if (feature.geometry.coordinates[0] > -17) {
+        text(spot.x - 5, spot.y + 3, #{
+          text-anchor: end;
+        })`${feature.properties.name}`;
+      } else {
+        text(spot.x + 5, spot.y + 3)`${feature.properties.name}`;
+      }
+    }
+  }
+}

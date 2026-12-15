@@ -1,0 +1,74 @@
+// A reader for TopoJSON. The file keeps every border once,
+// as an arc, and each shape lists the arcs that go round it.
+module;
+
+// Every arc of the file, as points of longitude and
+// latitude. In the file each point is a step from the one
+// before, in whole numbers; `transform` says how to turn
+// those into degrees.
+export fn arcsOf(topology) {
+  assert(topology.has('transform'), 'this reader takes a TopoJSON file whose places are whole numbers, with a transform');
+  let scale = topology.transform.scale;
+  let translate = topology.transform.translate;
+  let arcs = [];
+  for (steps in topology.arcs) {
+    let across = 0;
+    let up = 0;
+    let points = [];
+    for (step in steps) {
+      across = across + step[0];
+      up = up + step[1];
+      points.push(Point(across * scale[0] + translate[0], up * scale[1] + translate[1]));
+    }
+    arcs.push(points);
+  }
+  return arcs;
+}
+
+// One ring: its arcs end to end. A negative number is an
+// arc walked backwards: -1 is arc 0, -2 is arc 1.
+//
+// Longitude starts again at 180 degrees, so a shape that
+// crosses that line (Russia does) would jump from one side
+// of the map to the other. `turns` carries it on past the
+// line instead: 181 degrees, not -179.
+fn ringOf(arcs, numbers) {
+  let ring = [];
+  let turns = 0;
+  for (number in numbers) {
+    let points = number < 0 ? arcs[-number - 1] : arcs[number];
+    for (i in 0..<points.length) {
+      let point = number < 0 ? points[points.length - 1 - i] : points[i];
+      if (ring.length > 0) {
+        let jump = point.x + turns - ring.last.x;
+        if (jump > 180) {
+          turns = turns - 360;
+        }
+        if (jump < -180) {
+          turns = turns + 360;
+        }
+      }
+      ring.push(Point(point.x + turns, point.y));
+    }
+  }
+  return ring;
+}
+
+// Every ring of a shape. A Polygon lists its rings; a
+// MultiPolygon lists several pieces, each with its rings.
+// A shape of another kind, such as a line, has none.
+export fn ringsOf(arcs, shape) {
+  let rings = [];
+  if (shape.type == 'Polygon') {
+    for (numbers in shape.arcs) {
+      rings.push(ringOf(arcs, numbers));
+    }
+  } else if (shape.type == 'MultiPolygon') {
+    for (piece in shape.arcs) {
+      for (numbers in piece) {
+        rings.push(ringOf(arcs, numbers));
+      }
+    }
+  }
+  return rings;
+}

@@ -67,6 +67,34 @@
     hr { border: none; border-top: 1px solid var(--border-color, #e2e8f0); margin: 2rem 0; }
     .blog-content a { color: var(--accent-color, #10b981); }
     .blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+    /* A post's screenshots: the docs' figure, with a dark version (playground/utils/doc-image-css.ts). */
+    
+  .doc-figure {
+    margin: 1rem 0 1.25rem;
+  }
+  .doc-image {
+    display: block;
+    /* The border counts inside max-width. The docs panel's shadow root doesn't
+       get the page's border-box reset, so without this it's 2px too wide. */
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+  }
+  .doc-image-light {
+    display: var(--doc-image-light, block);
+  }
+  .doc-image-dark {
+    display: var(--doc-image-dark, none);
+  }
+  .doc-figure figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-secondary, #666);
+  }
+
     .blog-content blockquote { border-left: 3px solid var(--accent-color, #10b981); padding-left: 1rem; margin: 0 0 1rem; color: var(--text-secondary, #64748b); }
     reactive-svg { display: block; margin: 1.5rem 0; }
 
@@ -246,6 +274,7 @@ code.hljs {
 .hljs .kw { color: #ff7b72; }
 .hljs .pr { color: #7ee787; }
 .hljs .fn { color: #d2a8ff; }
+.hljs .mt { color: #f0a8ff; }
 .hljs .tp { color: #ffa657; }
 .hljs .num { color: #79c0ff; }
 .hljs .str { color: #a5d6ff; }
@@ -308,17 +337,17 @@ code.hljs {
 <h2>Querying Points</h2>
 <p>The simplest query is <a href="/docs#path-blocks-gett-point"><code>.get(t)</code></a>, which returns the <code>Point</code> at arc-length fraction <code>t</code>:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">curve</span> = @{ c 0 -100 200 -100 200 0 };
-<span class="kw">let</span> <span class="id">mid</span> = <span class="id">curve</span>.<span class="id">get</span>(<span class="num">0.5</span>);
-<span class="id">log</span>(<span class="id">mid</span>);  <span class="cm">// Point near the apex of the curve</span>
+<span class="kw">let</span> <span class="id">mid</span> = <span class="id">curve</span>.<span class="mt">get</span>(<span class="num">0.5</span>);
+<span class="fn">log</span>(<span class="id">mid</span>);  <span class="cm">// Point near the apex of the curve</span>
 </code></pre><p>This works on both PathBlocks (relative coordinates from origin) and ProjectedPaths (absolute coordinates). See <a href="/docs#path-blocks-sampling-on-projectedpath">Sampling on ProjectedPath</a> for the coordinate behavior.</p>
 <h2>Tangents and Normals</h2>
 <p><a href="/docs#path-blocks-tangentt-point-angle"><code>.tangent(t)</code></a> returns both a point and the direction of travel at that point:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">curve</span> = @{ c 0 -100 200 -100 200 0 };
-<span class="kw">let</span> <span class="id">tan</span> = <span class="id">curve</span>.<span class="id">tangent</span>(<span class="num">0.0</span>);
-<span class="id">log</span>(<span class="id">tan</span>.<span class="id">point</span>);   <span class="cm">// Point(0, 0) — start of curve</span>
-<span class="id">log</span>(<span class="id">tan</span>.<span class="id">angle</span>);   <span class="cm">// angle in radians — direction of travel</span>
+<span class="kw">let</span> <span class="id">tangent</span> = <span class="id">curve</span>.<span class="mt">tangent</span>(<span class="num">0.0</span>);
+<span class="fn">log</span>(<span class="id">tangent</span>.<span class="id">point</span>);   <span class="cm">// Point(0, 0) — start of curve</span>
+<span class="fn">log</span>(<span class="id">tangent</span>.<span class="id">angle</span>);   <span class="cm">// angle in radians — direction of travel</span>
 </code></pre><p><a href="/docs#path-blocks-normalt-point-angle"><code>.normal(t)</code></a> returns the left-hand perpendicular — the tangent angle minus π/2, wrapped into the same (−π, π] range the tangent uses. This is useful for placing elements that should point &quot;outward&quot; from the curve:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">n</span> = <span class="id">curve</span>.<span class="id">normal</span>(<span class="num">0.5</span>);
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">n</span> = <span class="id">curve</span>.<span class="mt">normal</span>(<span class="num">0.5</span>);
 <span class="cm">// n.angle is tangent angle - π/2, wrapped into (-π, π]</span>
 <span class="cm">// Use with cos/sin to offset perpendicular to the curve</span>
 </code></pre><p>The anatomy diagram below visualizes all three queries at <code>t = 0.4</code> on a cubic Bézier. The red dot is <code>.get(0.4)</code>, the green arrow is <code>.tangent(0.4)</code>, and the yellow arrow is <code>.normal(0.4)</code> — the left-hand perpendicular.</p>
@@ -366,7 +395,7 @@ path.apply {
 
 let proj = curve.project(80, 240);
 let pt = proj.get(0.4);
-let tan = proj.tangent(0.4);
+let tangent = proj.tangent(0.4);
 let norm = proj.normal(0.4);
 
 // --- Sample point dot ---
@@ -382,14 +411,14 @@ sample_dot.apply {
 
 // --- Tangent line ---
 
-let tangent = PathLayer('tangent') #{
+let tangentLayer = PathLayer('tangent') #{
   stroke: Color('#22c55e');
   stroke-width: 1.5;
   fill: none;
 };
-tangent.apply {
-  M calc(pt.x - cos(tan.angle) * 55) calc(pt.y - sin(tan.angle) * 55)
-  L calc(pt.x + cos(tan.angle) * 55) calc(pt.y + sin(tan.angle) * 55)
+tangentLayer.apply {
+  M calc(pt.x - cos(tangent.angle) * 55) calc(pt.y - sin(tangent.angle) * 55)
+  L calc(pt.x + cos(tangent.angle) * 55) calc(pt.y + sin(tangent.angle) * 55)
 }
 
 // Tangent direction arrow
@@ -398,13 +427,13 @@ let tan_arrow = PathLayer('tan-arrow') #{
   stroke: none;
 };
 // Arrow at the positive end of tangent
-let tan_end_x = calc(pt.x + cos(tan.angle) * 55);
-let tan_end_y = calc(pt.y + sin(tan.angle) * 55);
-let tan_perp_x = calc(-sin(tan.angle));
-let tan_perp_y = calc(cos(tan.angle));
+let tan_end_x = calc(pt.x + cos(tangent.angle) * 55);
+let tan_end_y = calc(pt.y + sin(tangent.angle) * 55);
+let tan_perp_x = calc(-sin(tangent.angle));
+let tan_perp_y = calc(cos(tangent.angle));
 tan_arrow.apply {
   M tan_end_x tan_end_y
-  l calc(-cos(tan.angle) * 10 + tan_perp_x * 4) calc(-sin(tan.angle) * 10 + tan_perp_y * 4)
+  l calc(-cos(tangent.angle) * 10 + tan_perp_x * 4) calc(-sin(tangent.angle) * 10 + tan_perp_y * 4)
   l calc(-tan_perp_x * 8) calc(-tan_perp_y * 8)
   z
 }
@@ -455,7 +484,7 @@ let leaders = PathLayer('leaders') #{
 };
 leaders.apply {
   // Tangent label leader
-  M calc(pt.x + cos(tan.angle) * 48) calc(pt.y + sin(tan.angle) * 48)
+  M calc(pt.x + cos(tangent.angle) * 48) calc(pt.y + sin(tangent.angle) * 48)
   L 310 80
   // Normal label leader
   M calc(pt.x + cos(norm.angle) * 44) calc(pt.y + sin(norm.angle) * 44)
@@ -571,11 +600,11 @@ subtitle.apply {
 <h2>Sampling Multiple Points</h2>
 <p>You can sample any number of points by calling <code>.get(t)</code> at specific values. Here&#39;s a curve with four markers at the quarter marks:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">curve</span> = @{ c 0 -80 200 -80 200 0 };
-<span class="id">curve</span>.<span class="id">drawTo</span>(<span class="num">20</span>, <span class="num">60</span>)
-<span class="kw">let</span> <span class="id">proj</span> = <span class="id">curve</span>.<span class="id">project</span>(<span class="num">20</span>, <span class="num">60</span>);
+<span class="id">curve</span>.<span class="mt">drawTo</span>(<span class="num">20</span>, <span class="num">60</span>);
+<span class="kw">let</span> <span class="id">proj</span> = <span class="id">curve</span>.<span class="mt">project</span>(<span class="num">20</span>, <span class="num">60</span>);
 <span class="kw">for</span> (<span class="id">t</span> <span class="kw">in</span> [<span class="num">0.25</span>, <span class="num">0.5</span>, <span class="num">0.75</span>]) {
-  <span class="kw">let</span> <span class="id">p</span> = <span class="id">proj</span>.<span class="id">get</span>(<span class="id">t</span>);
-  @{ a 3 3 0 1 1 6 0  a 3 3 0 1 1 -6 0 }.<span class="id">drawTo</span>(<span class="id">p</span>.<span class="id">x</span> - <span class="num">3</span>, <span class="id">p</span>.<span class="id">y</span>)
+  <span class="kw">let</span> <span class="id">p</span> = <span class="id">proj</span>.<span class="mt">get</span>(<span class="id">t</span>);
+  @{ a 3 3 0 1 1 6 0  a 3 3 0 1 1 -6 0 }.<span class="mt">drawTo</span>(<span class="id">p</span>.<span class="id">x</span> - <span class="num">3</span>, <span class="id">p</span>.<span class="id">y</span>);
 }
 </code></pre><p>This works but is manual — you pick the t-values yourself. For evenly-spaced distributions, <code>partition()</code> automates this pattern.</p>
 <h2>Sampling Points Along a Curve</h2>
@@ -628,10 +657,10 @@ dots.apply {
 tangents.apply {
   for (i in 0..8) {
     let t = calc(i / 8);
-    let tan = proj.tangent(t);
+    let tangent = proj.tangent(t);
     let len = 20;
-    M calc(tan.point.x - cos(tan.angle) * len / 2) calc(tan.point.y - sin(tan.angle) * len / 2)
-    l calc(cos(tan.angle) * len) calc(sin(tan.angle) * len)
+    M calc(tangent.point.x - cos(tangent.angle) * len / 2) calc(tangent.point.y - sin(tangent.angle) * len / 2)
+    l calc(cos(tangent.angle) * len) calc(sin(tangent.angle) * len)
   }
 }
 </code>
@@ -641,7 +670,7 @@ tangents.apply {
 <h2>Even Distribution with <code>partition(n)</code></h2>
 <p><a href="/docs#path-blocks-partitionn-orientedpoint"><code>partition(n)</code></a> is the workhorse for distributing elements along a path. It returns <code>n + 1</code> oriented points (both endpoints included), evenly spaced by arc length:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">path</span> = @{ h 100 };
-<span class="kw">let</span> <span class="id">pts</span> = <span class="id">path</span>.<span class="id">partition</span>(<span class="num">4</span>);
+<span class="kw">let</span> <span class="id">pts</span> = <span class="id">path</span>.<span class="mt">partition</span>(<span class="num">4</span>);
 <span class="cm">// 5 points at t = 0, 0.25, 0.5, 0.75, 1.0</span>
 </code></pre><p>Each oriented point has three properties:</p>
 <table>

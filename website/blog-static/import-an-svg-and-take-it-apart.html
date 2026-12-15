@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Import an SVG and Take It Apart — Pathogen Studio</title>
+  <meta name="description" content="Draw a shape in another tool, keep the SVG file as it was saved, and import it by a name. Find its parts by id, turn each into a PathBlock, pose them, and fill a sky with thirty birds from one drawing.">
+  <link rel="canonical" href="https://pathogen.studio/blog/import-an-svg-and-take-it-apart">
+  <meta property="og:title" content="Import an SVG and Take It Apart — Pathogen Studio">
+  <meta property="og:description" content="Draw a shape in another tool, keep the SVG file as it was saved, and import it by a name. Find its parts by id, turn each into a PathBlock, pose them, and fill a sky with thirty birds from one drawing.">
+  <meta property="og:url" content="https://pathogen.studio/blog/import-an-svg-and-take-it-apart">
+  <meta property="og:type" content="article">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baumans&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display:ital@0;1&family=Inconsolata:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/theme.css">
+  <script>
+    // Flash prevention — apply saved theme before paint
+    (function(){var t=localStorage.getItem('pathogen-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-active-theme',t)}else{document.documentElement.setAttribute('data-active-theme',window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}})();
+  </script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Import an SVG and Take It Apart","description":"Draw a shape in another tool, keep the SVG file as it was saved, and import it by a name. Find its parts by id, turn each into a PathBlock, pose them, and fill a sky with thirty birds from one drawing.","datePublished":"2026-12-19","url":"https://pathogen.studio/blog/import-an-svg-and-take-it-apart","author":{"@type":"Organization","name":"Pedestal Design","url":"https://pathogen.studio"}}</script>
+  <style>
+    /* Reset */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* body styles (font-family, background, color, atmospheric grain) are
+     * defined globally in /styles/theme.css. */
+
+    /* Site header is shared via /styles/site-header.css */
+    .site-header { position: sticky; top: 0; z-index: 50; }
+
+    /* Breadcrumb */
+    .breadcrumb-bar {
+      border-bottom: 1px solid var(--border-color, #e2e8f0);
+      padding: 0.625rem 1rem;
+      min-height: 32px;
+    }
+    .breadcrumb {
+      display: flex; align-items: center;
+      font-size: 0.8125rem; color: var(--text-secondary, #666);
+      max-width: 800px; margin: 0 auto;
+    }
+    .breadcrumb-link {
+      color: var(--text-secondary, #666); text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .breadcrumb-link:hover { color: var(--accent-color, #10b981); text-decoration: underline; }
+    .breadcrumb-current { color: var(--text-primary, #1a1a2e); font-weight: 500; }
+    .breadcrumb .separator { margin: 0 0.5rem; color: var(--text-tertiary, #94a3b8); }
+
+    /* Blog content area */
+    .blog-main { max-width: 800px; margin: 0 auto; padding: 2rem 1rem; }
+
+    /* Content styling — mirrors docs content area */
+    .blog-content h2 { margin: 1.5rem 0 1rem; font-size: 1.25rem; font-weight: 600; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-color, #e2e8f0); }
+    .blog-content h3 { margin: 1.5rem 0 0.75rem; font-size: 1rem; font-weight: 600; }
+    .blog-content h4 { margin: 1rem 0 0.5rem; font-size: 0.9375rem; font-weight: 600; }
+    .blog-content p { margin: 0 0 1rem; line-height: 1.6; }
+    code { font-family: 'Inconsolata', monospace; font-size: 0.875em; background: var(--bg-tertiary, #f0f1f2); padding: 0.125rem 0.375rem; border-radius: 3px; }
+    pre { border-radius: 8px; overflow-x: auto; font-family: monospace; font-size: 0.875rem; line-height: 1.5; margin: 0 0 1rem; }
+    pre code { background: none; padding: 1rem; display: block; font-size: inherit; font-family: inherit; }
+    .blog-content ul, .blog-content ol { margin: 0 0 1rem; padding-left: 1.5rem; }
+    .blog-content li { margin-bottom: 0.5rem; line-height: 1.5; }
+    table { width: 100%; border-collapse: collapse; margin: 0 0 1rem; font-size: 0.875rem; }
+    th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border-color, #e2e8f0); }
+    th { font-weight: 600; background: var(--bg-secondary, #fff); }
+    td code { white-space: nowrap; }
+    hr { border: none; border-top: 1px solid var(--border-color, #e2e8f0); margin: 2rem 0; }
+    .blog-content a { color: var(--accent-color, #10b981); }
+    .blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+    /* A post's screenshots: the docs' figure, with a dark version (playground/utils/doc-image-css.ts). */
+    
+  .doc-figure {
+    margin: 1rem 0 1.25rem;
+  }
+  .doc-image {
+    display: block;
+    /* The border counts inside max-width. The docs panel's shadow root doesn't
+       get the page's border-box reset, so without this it's 2px too wide. */
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+  }
+  .doc-image-light {
+    display: var(--doc-image-light, block);
+  }
+  .doc-image-dark {
+    display: var(--doc-image-dark, none);
+  }
+  .doc-figure figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-secondary, #666);
+  }
+
+    .blog-content blockquote { border-left: 3px solid var(--accent-color, #10b981); padding-left: 1rem; margin: 0 0 1rem; color: var(--text-secondary, #64748b); }
+    reactive-svg { display: block; margin: 1.5rem 0; }
+
+    /* Blog index cards */
+    .blog-cards { display: flex; flex-direction: column; gap: 1.5rem; }
+    .blog-card {
+      display: block; padding: 1.5rem; border-radius: 12px;
+      border: 1px solid var(--border-color, #e2e8f0);
+      background: var(--bg-secondary, #fff);
+      text-decoration: none; color: inherit;
+      transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .blog-card:hover {
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.04);
+      border-color: var(--accent-color, #10b981);
+    }
+    .blog-card h2, .blog-card h3 { margin: 0 0 0.5rem; font-size: 1.125rem; font-weight: 600; border: none; padding: 0; }
+    .blog-card time, .blog-card-part { font-size: 0.8125rem; color: var(--text-tertiary, #94a3b8); }
+    .blog-card p { margin: 0.5rem 0 0; font-size: 0.9375rem; color: var(--text-secondary, #64748b); line-height: 1.5; }
+
+    /* Series grouping on the index */
+    .blog-series {
+      display: flex; flex-direction: column; gap: 1rem;
+      padding: 1.5rem; border-radius: 12px;
+      border: 1px solid var(--border-color, #e2e8f0);
+      background: var(--bg-primary, #f8fafc);
+    }
+    .blog-series-header h2 { margin: 0 0 0.5rem; font-size: 1.25rem; font-weight: 600; border: none; padding: 0; }
+    .blog-series-eyebrow {
+      margin: 0 0 0.375rem; font-size: 0.75rem; font-weight: 600;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      color: var(--accent-color, #10b981);
+    }
+    .blog-series-description { margin: 0; font-size: 0.9375rem; color: var(--text-secondary, #64748b); line-height: 1.5; }
+    .blog-series-spotlight { border-color: var(--accent-color, #10b981); background: var(--bg-secondary, #fff); }
+    .blog-series-pill {
+      display: inline-block; margin-bottom: 0.5rem; padding: 0.1875rem 0.625rem;
+      border-radius: 999px; font-size: 0.6875rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--bg-secondary, #fff); background: var(--accent-color, #10b981);
+    }
+    .blog-series-earlier-label { margin: 0 0 0.375rem; font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary, #64748b); }
+    .blog-series-earlier ol { margin: 0; padding-left: 1.375rem; display: flex; flex-direction: column; gap: 0.375rem; }
+    .blog-series-earlier li { font-size: 0.9375rem; line-height: 1.4; }
+    .blog-series-earlier a { color: inherit; text-decoration: none; }
+    .blog-series-earlier a:hover { color: var(--accent-color, #10b981); text-decoration: underline; }
+    .blog-series-earlier time { font-size: 0.8125rem; color: var(--text-tertiary, #94a3b8); margin-left: 0.375rem; }
+
+    /* Post header */
+    .post-header { margin-bottom: 2rem; }
+    .post-header h1 { font-size: 1.75rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .post-meta { font-size: 0.875rem; color: var(--text-secondary, #64748b); }
+    .back-link { display: inline-block; margin-bottom: 1.5rem; font-size: 0.875rem; color: var(--accent-color, #10b981); text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+
+    /* Syntax highlighting */
+    pre code.hljs {
+  display: block;
+  overflow-x: auto;
+  padding: 1em
+}
+code.hljs {
+  padding: 3px 5px
+}
+/*!
+  Theme: GitHub Dark
+  Description: Dark theme as seen on github.com
+  Author: github.com
+  Maintainer: @Hirse
+  Updated: 2021-05-15
+
+  Outdated base version: https://github.com/primer/github-syntax-dark
+  Current colors taken from GitHub's CSS
+*/
+.hljs {
+  color: #c9d1d9;
+  background: #0d1117
+}
+.hljs-doctag,
+.hljs-keyword,
+.hljs-meta .hljs-keyword,
+.hljs-template-tag,
+.hljs-template-variable,
+.hljs-type,
+.hljs-variable.language_ {
+  /* prettylights-syntax-keyword */
+  color: #ff7b72
+}
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.class_.inherited__,
+.hljs-title.function_ {
+  /* prettylights-syntax-entity */
+  color: #d2a8ff
+}
+.hljs-attr,
+.hljs-attribute,
+.hljs-literal,
+.hljs-meta,
+.hljs-number,
+.hljs-operator,
+.hljs-variable,
+.hljs-selector-attr,
+.hljs-selector-class,
+.hljs-selector-id {
+  /* prettylights-syntax-constant */
+  color: #79c0ff
+}
+.hljs-regexp,
+.hljs-string,
+.hljs-meta .hljs-string {
+  /* prettylights-syntax-string */
+  color: #a5d6ff
+}
+.hljs-built_in,
+.hljs-symbol {
+  /* prettylights-syntax-variable */
+  color: #ffa657
+}
+.hljs-comment,
+.hljs-code,
+.hljs-formula {
+  /* prettylights-syntax-comment */
+  color: #8b949e
+}
+.hljs-name,
+.hljs-quote,
+.hljs-selector-tag,
+.hljs-selector-pseudo {
+  /* prettylights-syntax-entity-tag */
+  color: #7ee787
+}
+.hljs-subst {
+  /* prettylights-syntax-storage-modifier-import */
+  color: #c9d1d9
+}
+.hljs-section {
+  /* prettylights-syntax-markup-heading */
+  color: #1f6feb;
+  font-weight: bold
+}
+.hljs-bullet {
+  /* prettylights-syntax-markup-list */
+  color: #f2cc60
+}
+.hljs-emphasis {
+  /* prettylights-syntax-markup-italic */
+  color: #c9d1d9;
+  font-style: italic
+}
+.hljs-strong {
+  /* prettylights-syntax-markup-bold */
+  color: #c9d1d9;
+  font-weight: bold
+}
+.hljs-addition {
+  /* prettylights-syntax-markup-inserted */
+  color: #aff5b4;
+  background-color: #033a16
+}
+.hljs-deletion {
+  /* prettylights-syntax-markup-deleted */
+  color: #ffdcd7;
+  background-color: #67060c
+}
+.hljs-char.escape_,
+.hljs-link,
+.hljs-params,
+.hljs-property,
+.hljs-punctuation,
+.hljs-tag {
+  /* purposely ignored */
+  
+}
+    
+/* pathogen fence tokens (highlightPathogen classes) */
+.hljs .kw { color: #ff7b72; }
+.hljs .pr { color: #7ee787; }
+.hljs .fn { color: #d2a8ff; }
+.hljs .mt { color: #f0a8ff; }
+.hljs .tp { color: #ffa657; }
+.hljs .num { color: #79c0ff; }
+.hljs .str { color: #a5d6ff; }
+.hljs .cm { color: #8b949e; font-style: italic; }
+.hljs .op { color: #ff7b72; }
+
+
+    @media (max-width: 768px) {
+      .blog-main { padding: 1.5rem 0.75rem; }
+      .blog-content pre { font-size: 0.8125rem; }
+      .blog-content table { display: block; overflow-x: auto; }
+    }
+  </style>
+  <link rel="stylesheet" href="/styles/site-header.css">
+</head>
+<body>
+  <header class="site-header">
+  <div class="site-header-inner">
+    <a class="logo" href="/">
+      <span class="logo-main">Pathogen <em>Studio</em></span>
+      <span class="logo-sub">built on Pathogen v0.8.0</span>
+    </a>
+    <nav class="tabs-wrap" aria-label="Primary">
+          <a class="nav-link" href="/workspaces">Workspaces</a>
+          <a class="nav-link" href="/docs">Docs</a>
+          <a class="nav-link" href="/explore">Explore</a>
+          <a class="nav-link" href="/featured">Featured</a>
+          <a class="nav-link active" href="/blog">Blog</a>
+          <a class="nav-link" href="/preferences">Preferences</a>
+    </nav>
+    <div class="actions">
+      <theme-toggle></theme-toggle>
+      <account-menu></account-menu>
+    </div>
+  </div>
+</header>
+  <div class="breadcrumb-bar"><nav class="breadcrumb" aria-label="Breadcrumb"><a class="breadcrumb-link" href="/">Home</a><span class="separator">/</span><a class="breadcrumb-link" href="/blog">Blog</a><span class="separator">/</span><span class="breadcrumb-current">Import an SVG and Take It Apart</span></nav></div>
+  <main class="blog-main">
+    <article>
+      <header class="post-header">
+        <h1>Import an SVG and Take It Apart</h1>
+        <p class="post-meta"><time datetime="2026-12-19">December 19, 2026</time></p>
+      </header>
+      <div class="blog-content">
+        <!--
+  Screenshots (project-docs/modules-articles/a6/shoot-import-an-svg.ts takes all
+  three, light and dark; take them again when the SVG view, completion inside a
+  selector or the warning's underline and hover change):
+  - images/import-an-svg-and-take-it-apart-svg-view.png: the third sample as a
+    workspace named "Paper bird", art/bird.svg open: the SVG view.
+  - …-completion.png: main.pathogen, a new line typed after the `let guide`
+    line as far as `bird.querySelector('#`, the list of the file's ids open.
+  - …-no-match.png: that line finished with the id misspelt (#wng): the
+    underline, its hover, and the Console's warn row.
+  The drawing, art/bird.svg, is ours: written by hand for this post as a drawing
+  tool would save it, not exported from one (a6/copy-art.ts puts it in each
+  sample). Each compiler message quoted below was produced from the post's
+  samples, changed as the post says: a6/quoted-messages.ts prints them again.
+--><p><em>Part 6 of 6 in A Program Is a Set of Files — a drawing made in another
+tool, imported and taken apart.</em></p>
+<blockquote>
+<p><strong>Series: A Program Is a Set of Files</strong></p>
+<ol>
+<li><a href="/blog/move-a-function-into-a-module">Move a Function into a Module</a> — a petal, a flower and a wreath</li>
+<li><a href="/blog/one-workspace-several-files">One Workspace, Several Files</a> — a deck of cards</li>
+<li><a href="/blog/the-table-says-where">The Table Says Where: JSON, YAML and CSV Files</a> — a star chart</li>
+<li><a href="/blog/files-other-tools-write">Files Other Tools Write: GeoJSON, TopoJSON and FOLD</a> — a coastline, a world map and a paper crane&#39;s first folds</li>
+<li><a href="/blog/bring-your-own-font-file">Bring Your Own Font File</a> — a neon sign</li>
+<li><strong>Import an SVG and Take It Apart</strong> (this post) — a paper-cut bird and a flock</li>
+</ol>
+</blockquote>
+<blockquote>
+<p><strong>Prerequisites:</strong> This post assumes you can write an <code>import</code>
+(<a href="/blog/move-a-function-into-a-module">part 1</a>), know how a file gets
+into a workspace (<a href="/blog/one-workspace-several-files">part 2</a>), and have
+drawn with a <a href="/docs#path-blocks-path-blocks">PathBlock</a> and given a
+<a href="/docs#layers-layers">layer</a> a style. The reference is
+<a href="/docs#svg-import-svg-import">SVG Import</a>.</p>
+</blockquote>
+<p>Some shapes are easier to draw by hand than to describe in numbers: a
+bird, a leaf, a signature. Until now, a drawing made in another tool came
+into a program one way. You opened the SVG file, copied the path data out
+of it, and pasted the numbers into your code. When the drawing changed,
+you did it again.</p>
+<p>This post keeps the file. The program imports it by a name and asks it
+for its parts. When the drawing changes, you upload the new file over
+the old one, and the program draws the new shapes.</p>
+<h2>What to know first</h2>
+<ul>
+<li><strong>An SVG file is imported by a name, without braces:</strong>
+<code>import bird from &quot;./art/bird.svg&quot;;</code>. Braces are for modules.</li>
+<li><strong>Only shapes and their paint are read.</strong> Text, images, gradients,
+filters, masks and clip paths aren&#39;t. A section below lists what
+happens to each.</li>
+<li><strong>A shape lands where the file has it,</strong> and the PathBlock you get
+remembers the file&#39;s (0, 0), its top-left corner here. That matters
+when you scale or turn it, and the poses below depend on it.</li>
+<li><strong>What you import is fixed.</strong> A program reads the file and can&#39;t change
+it.</li>
+<li><strong><code>turn</code> is taken,</strong> as <code>star</code> and <code>polygon</code> were in earlier parts: it
+is a built-in function. The programs below call an angle <code>angle</code>.</li>
+<li><strong>In the playground, a workspace holds SVG files</strong> up to 5 MB each.
+Upload one, or drag it onto the tree, as in
+<a href="/blog/one-workspace-several-files">part 2</a>.</li>
+</ul>
+<h2>The drawing</h2>
+<p>Here is the file this post imports, <code>art/bird.svg</code>: a bird cut from
+coloured paper, as a drawing tool would save it.</p>
+<pre><code class="hljs language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">svg</span> <span class="hljs-attr">xmlns</span>=<span class="hljs-string">&quot;http://www.w3.org/2000/svg&quot;</span> <span class="hljs-attr">width</span>=<span class="hljs-string">&quot;230&quot;</span> <span class="hljs-attr">height</span>=<span class="hljs-string">&quot;150&quot;</span> <span class="hljs-attr">viewBox</span>=<span class="hljs-string">&quot;0 0 230 150&quot;</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>Paper-cut bird<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">g</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;bird&quot;</span> <span class="hljs-attr">transform</span>=<span class="hljs-string">&quot;translate(16 18)&quot;</span> <span class="hljs-attr">fill</span>=<span class="hljs-string">&quot;#2f4858&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">path</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;tail&quot;</span> <span class="hljs-attr">d</span>=<span class="hljs-string">&quot;M 50 80 L 54 94 L 6 110 L 24 88 L 4 62 Z&quot;</span>/&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">path</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;body&quot;</span> <span class="hljs-attr">d</span>=<span class="hljs-string">&quot;M 44 86 C 70 70 104 62 134 62 C 142 52 158 48 168 56 C 178 64 180 74 174 84 C 166 96 146 104 118 106 C 90 108 62 100 44 86 Z&quot;</span>/&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">path</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;beak&quot;</span> <span class="hljs-attr">fill</span>=<span class="hljs-string">&quot;#f6ae2d&quot;</span> <span class="hljs-attr">d</span>=<span class="hljs-string">&quot;M 176 64 L 198 72 L 177 78 Z&quot;</span>/&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">path</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;wing&quot;</span> <span class="hljs-attr">fill</span>=<span class="hljs-string">&quot;#f26419&quot;</span> <span class="hljs-attr">d</span>=<span class="hljs-string">&quot;M 84 80 C 74 72 68 62 74 58 C 64 50 60 42 68 40 C 60 30 62 20 56 4 C 90 20 112 46 118 74 C 110 82 96 84 84 80 Z&quot;</span>/&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">circle</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;eye&quot;</span> <span class="hljs-attr">fill</span>=<span class="hljs-string">&quot;#fdf6e3&quot;</span> <span class="hljs-attr">cx</span>=<span class="hljs-string">&quot;164&quot;</span> <span class="hljs-attr">cy</span>=<span class="hljs-string">&quot;66&quot;</span> <span class="hljs-attr">r</span>=<span class="hljs-string">&quot;3&quot;</span>/&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">circle</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;shoulder&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;guide&quot;</span> <span class="hljs-attr">display</span>=<span class="hljs-string">&quot;none&quot;</span> <span class="hljs-attr">cx</span>=<span class="hljs-string">&quot;106&quot;</span> <span class="hljs-attr">cy</span>=<span class="hljs-string">&quot;76&quot;</span> <span class="hljs-attr">r</span>=<span class="hljs-string">&quot;2&quot;</span>/&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">g</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">svg</span>&gt;</span>
+</code></pre><p>Three things about it are typical of a file from a drawing tool:</p>
+<ul>
+<li><strong>Each part has an <code>id</code>:</strong> <code>tail</code>, <code>body</code>, <code>beak</code>, <code>wing</code>, <code>eye</code>. In a
+drawing tool, you give an object its id; some tools write ids only
+when their export is told to.</li>
+<li><strong>The parts sit in a group that is moved:</strong>
+<code>transform=&quot;translate(16 18)&quot;</code>. The numbers in each path are not where
+the part ends up on the page.</li>
+<li><strong>The paint is in the file too:</strong> the group&#39;s fill, and a fill of its
+own on the beak, the wing and the eye.</li>
+</ul>
+<p>The last circle is hidden (<code>display=&quot;none&quot;</code>). The artist put it where the
+wing joins the body, as a mark for whoever poses the bird. It comes back
+later.</p>
+<h2>The file as a value</h2>
+<p>Import the file, and the name holds the whole document.
+<code>bird.toPathBlock()</code> is every shape in it as one PathBlock, and
+<code>drawTo(0, 0)</code> draws that where the file has it:</p>
+<p><mini-workspace code-open caption="Every shape in art/bird.svg, as one PathBlock in one colour.">
+  <code>// A bird drawn in another tool, imported as a file.
+import bird from "./art/bird.svg";
+
+// The program's drawing is the size of the file's.
+define ViewBox(0, 0, 230, 150);
+
+define PathLayer('paper') #{
+  fill: #fdf6e3;
+  stroke: none;
+}
+define PathLayer('bird') #{
+  fill: #2f4858;
+  stroke: none;
+}
+
+log(bird.width, bird.height, bird.viewBox);
+
+layer('paper').apply {
+  rect(0, 0, 230, 150);
+}
+
+// Every shape in the file, as one PathBlock, where the
+// file has it.
+layer('bird').apply {
+  bird.toPathBlock().drawTo(0, 0);
+}
+</code>
+  <img src="/blog/samples/post63/01-whole/main.svg" alt="Every shape in art/bird.svg, as one PathBlock in one colour." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"art/bird.svg","text":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"230\" height=\"150\" viewBox=\"0 0 230 150\">\n  \u003ctitle>Paper-cut bird\u003c/title>\n  \u003cg id=\"bird\" transform=\"translate(16 18)\" fill=\"#2f4858\">\n    \u003cpath id=\"tail\" d=\"M 50 80 L 54 94 L 6 110 L 24 88 L 4 62 Z\"/>\n    \u003cpath id=\"body\" d=\"M 44 86 C 70 70 104 62 134 62 C 142 52 158 48 168 56 C 178 64 180 74 174 84 C 166 96 146 104 118 106 C 90 108 62 100 44 86 Z\"/>\n    \u003cpath id=\"beak\" fill=\"#f6ae2d\" d=\"M 176 64 L 198 72 L 177 78 Z\"/>\n    \u003cpath id=\"wing\" fill=\"#f26419\" d=\"M 84 80 C 74 72 68 62 74 58 C 64 50 60 42 68 40 C 60 30 62 20 56 4 C 90 20 112 46 118 74 C 110 82 96 84 84 80 Z\"/>\n    \u003ccircle id=\"eye\" fill=\"#fdf6e3\" cx=\"164\" cy=\"66\" r=\"3\"/>\n    \u003ccircle id=\"shoulder\" class=\"guide\" display=\"none\" cx=\"106\" cy=\"76\" r=\"2\"/>\n  \u003c/g>\n\u003c/svg>\n","kind":"svg"},{"path":"main.pathogen","text":"// A bird drawn in another tool, imported as a file.\nimport bird from \"./art/bird.svg\";\n\n// The program's drawing is the size of the file's.\ndefine ViewBox(0, 0, 230, 150);\n\ndefine PathLayer('paper') #{\n  fill: #fdf6e3;\n  stroke: none;\n}\ndefine PathLayer('bird') #{\n  fill: #2f4858;\n  stroke: none;\n}\n\nlog(bird.width, bird.height, bird.viewBox);\n\nlayer('paper').apply {\n  rect(0, 0, 230, 150);\n}\n\n// Every shape in the file, as one PathBlock, where the\n// file has it.\nlayer('bird').apply {\n  bird.toPathBlock().drawTo(0, 0);\n}\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post63/01-whole/main.svg"}]}</script>
+</mini-workspace></p>
+<p>The document also says how large it is. <code>bird.width</code> and <code>bird.height</code>
+are the size as the file writes it, 230 and 150 here. <code>bird.viewBox</code> is
+the area of the file&#39;s coordinates that its picture shows: a box at
+(0, 0), 230 wide and 150 high. The sample&#39;s own <code>ViewBox</code> is written to
+match; a program can also take it from the file:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">import</span> <span class="id">bird</span> <span class="kw">from</span> <span class="str">"./art/bird.svg"</span>;
+
+<span class="kw">define</span> <span class="kw">ViewBox</span>(<span class="id">bird</span>.<span class="id">viewBox</span>.<span class="id">x</span>, <span class="id">bird</span>.<span class="id">viewBox</span>.<span class="id">y</span>, <span class="id">bird</span>.<span class="id">viewBox</span>.<span class="id">width</span>, <span class="id">bird</span>.<span class="id">viewBox</span>.<span class="id">height</span>);
+</code></pre><p>One PathBlock is drawn in one style, so the bird is a silhouette here.
+The hidden circle isn&#39;t in it: the document&#39;s <code>toPathBlock()</code> leaves out
+what the file doesn&#39;t draw.</p>
+<p>In a workspace, clicking the file in the tree opens it:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/import-an-svg-and-take-it-apart-svg-view.png" alt="The SVG view for art/bird.svg: &quot;SVG file · 776 B · can&#39;t be edited here&quot;; the bird&#39;s picture beside its Size (230 × 150), its viewBox (0 0 230 150) and its Shapes (6: 4 paths, 2 circles); under &quot;Import it&quot; the line import bird from &quot;./art/bird.svg&quot;; with a copy button; under &quot;Find its elements&quot; a chip for each selector (#bird group · 6 shapes, #tail path, #body path, #beak path, #wing path, #eye circle, #shoulder circle, .guide 1 circle); then the file&#39;s text, numbered" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/import-an-svg-and-take-it-apart-svg-view.dark.png" alt="The SVG view for art/bird.svg: &quot;SVG file · 776 B · can&#39;t be edited here&quot;; the bird&#39;s picture beside its Size (230 × 150), its viewBox (0 0 230 150) and its Shapes (6: 4 paths, 2 circles); under &quot;Import it&quot; the line import bird from &quot;./art/bird.svg&quot;; with a copy button; under &quot;Find its elements&quot; a chip for each selector (#bird group · 6 shapes, #tail path, #body path, #beak path, #wing path, #eye circle, #shoulder circle, .guide 1 circle); then the file&#39;s text, numbered" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>The SVG view: what the file holds, the import line to copy, and each id and class as a selector. Click a selector to copy it.</figcaption></figure>
+<p>The view can&#39;t change the file. To change a drawing, edit it in the tool
+that made it, upload it again, and choose <strong>Replace</strong> when the workspace
+says the name is taken.</p>
+<h2>Find a part</h2>
+<p>A document is searched the way a web page is, with a selector: a short
+pattern that names the parts you want. <code>querySelector</code> takes one and
+gives the first element it matches:</p>
+<ul>
+<li><code>&quot;#wing&quot;</code> names a part by its id: the element with <code>id=&quot;wing&quot;</code>.</li>
+<li><code>&quot;.guide&quot;</code> names parts by a class, a label several parts can share:
+an element with <code>class=&quot;guide&quot;</code>.</li>
+<li><code>&quot;path&quot;</code> names parts by kind: the first <code>&lt;path&gt;</code>. <code>&quot;g &gt; path&quot;</code> is a
+path directly inside a group.</li>
+</ul>
+<p><code>querySelectorAll</code> gives every match, as an array.</p>
+<p>You don&#39;t have to remember the file&#39;s ids. Inside the quotes, the editor
+lists them:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/import-an-svg-and-take-it-apart-completion.png" alt="The program in the editor, with a new line being typed: let part = bird.querySelector(&#39;#&#39;). A list under the caret offers #bird (group · 6 shapes), #tail, #body, #beak and #wing (each a path), and #eye and #shoulder (each a circle)" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/import-an-svg-and-take-it-apart-completion.dark.png" alt="The program in the editor, with a new line being typed: let part = bird.querySelector(&#39;#&#39;). A list under the caret offers #bird (group · 6 shapes), #tail, #body, #beak and #wing (each a path), and #eye and #shoulder (each a circle)" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>Type # inside a selector&#39;s quotes and the list is the file&#39;s own ids, each with what kind of element it is.</figcaption></figure>
+<p>An element&#39;s <code>toPathBlock()</code> is its shape as a PathBlock, placed where
+the file has it, with the group&#39;s move already applied. From there it is
+any PathBlock. This program draws the wing, and a line 5 units outside
+it with <a href="/docs#path-blocks-offsetdistance-options-pathblock-projectedpath"><code>offset</code></a>:</p>
+<p><mini-workspace code-open caption="The wing, found by its id. The dashed line is the wing's PathBlock, offset by 5.">
+  <code>// One part of the file, found by its id.
+import bird from "./art/bird.svg";
+
+define ViewBox(0, 0, 230, 150);
+
+define PathLayer('paper') #{
+  fill: #fdf6e3;
+  stroke: none;
+}
+define PathLayer('rest') #{
+  fill: #e4dac0;
+  stroke: none;
+}
+define PathLayer('wing') #{
+  fill: #f26419;
+  stroke: none;
+}
+define PathLayer('edge') #{
+  fill: none;
+  stroke: #2f4858;
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+}
+
+define GroupLayer('found') #{}
+layer('found').append(layer('wing'), layer('edge'));
+
+// The element with id="wing", and its shape as a PathBlock.
+let wing = bird.querySelector('#wing').toPathBlock();
+
+layer('paper').apply {
+  rect(0, 0, 230, 150);
+}
+
+// The whole file, pale, to show where the wing sits.
+layer('rest').apply {
+  bird.toPathBlock().drawTo(0, 0);
+}
+
+// The wing where the file has it.
+layer('wing').apply {
+  wing.drawTo(0, 0);
+}
+
+// It is a PathBlock now: here, a line 5 units outside it.
+layer('edge').apply {
+  wing.offset(5).drawTo(0, 0);
+}
+</code>
+  <img src="/blog/samples/post63/02-wing/main.svg" alt="The wing, found by its id. The dashed line is the wing's PathBlock, offset by 5." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"art/bird.svg","text":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"230\" height=\"150\" viewBox=\"0 0 230 150\">\n  \u003ctitle>Paper-cut bird\u003c/title>\n  \u003cg id=\"bird\" transform=\"translate(16 18)\" fill=\"#2f4858\">\n    \u003cpath id=\"tail\" d=\"M 50 80 L 54 94 L 6 110 L 24 88 L 4 62 Z\"/>\n    \u003cpath id=\"body\" d=\"M 44 86 C 70 70 104 62 134 62 C 142 52 158 48 168 56 C 178 64 180 74 174 84 C 166 96 146 104 118 106 C 90 108 62 100 44 86 Z\"/>\n    \u003cpath id=\"beak\" fill=\"#f6ae2d\" d=\"M 176 64 L 198 72 L 177 78 Z\"/>\n    \u003cpath id=\"wing\" fill=\"#f26419\" d=\"M 84 80 C 74 72 68 62 74 58 C 64 50 60 42 68 40 C 60 30 62 20 56 4 C 90 20 112 46 118 74 C 110 82 96 84 84 80 Z\"/>\n    \u003ccircle id=\"eye\" fill=\"#fdf6e3\" cx=\"164\" cy=\"66\" r=\"3\"/>\n    \u003ccircle id=\"shoulder\" class=\"guide\" display=\"none\" cx=\"106\" cy=\"76\" r=\"2\"/>\n  \u003c/g>\n\u003c/svg>\n","kind":"svg"},{"path":"main.pathogen","text":"// One part of the file, found by its id.\nimport bird from \"./art/bird.svg\";\n\ndefine ViewBox(0, 0, 230, 150);\n\ndefine PathLayer('paper') #{\n  fill: #fdf6e3;\n  stroke: none;\n}\ndefine PathLayer('rest') #{\n  fill: #e4dac0;\n  stroke: none;\n}\ndefine PathLayer('wing') #{\n  fill: #f26419;\n  stroke: none;\n}\ndefine PathLayer('edge') #{\n  fill: none;\n  stroke: #2f4858;\n  stroke-width: 1;\n  stroke-dasharray: 3 2;\n}\n\ndefine GroupLayer('found') #{}\nlayer('found').append(layer('wing'), layer('edge'));\n\n// The element with id=\"wing\", and its shape as a PathBlock.\nlet wing = bird.querySelector('#wing').toPathBlock();\n\nlayer('paper').apply {\n  rect(0, 0, 230, 150);\n}\n\n// The whole file, pale, to show where the wing sits.\nlayer('rest').apply {\n  bird.toPathBlock().drawTo(0, 0);\n}\n\n// The wing where the file has it.\nlayer('wing').apply {\n  wing.drawTo(0, 0);\n}\n\n// It is a PathBlock now: here, a line 5 units outside it.\nlayer('edge').apply {\n  wing.offset(5).drawTo(0, 0);\n}\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post63/02-wing/main.svg"}]}</script>
+</mini-workspace></p>
+<p>For comparison, this is the same wing brought in the old way, by pasting
+its path data:</p>
+<pre><code class="hljs language-pathogen">M 100 98
+C 90 90 84 80 90 76
+C 80 68 76 60 84 58
+C 76 48 78 38 72 22
+C 106 38 128 64 134 92
+C 126 100 112 102 100 98
+Z
+</code></pre><p>Those aren&#39;t the numbers in the file. The file&#39;s group moves everything
+by 16 and 18, so each of the 32 numbers had to have one or the other
+added by hand. When the artist reshapes the wing, the paste and the sums
+are done again. With the import, the new file replaces the old one and
+the program doesn&#39;t change.</p>
+<h2>Take it apart</h2>
+<p>The bird&#39;s parts are separate elements, so the program can treat them
+separately. Here the body, tail, beak and eye stay as they are, and the
+wing turns about its shoulder, three times:</p>
+<p><mini-workspace code-open caption="One drawing, three poses. Each part is on its own layer in the file's paint; only the wing turns.">
+  <code>// The bird taken apart: each part on a layer of its own, in
+// the file's paint, and the wing turned about its shoulder.
+import bird from "./art/bird.svg";
+
+define ViewBox(0, 0, 500, 150);
+
+define PathLayer('paper') #{
+  fill: #fdf6e3;
+  stroke: none;
+}
+define GroupLayer('birds') #{}
+
+layer('paper').apply {
+  rect(0, 0, 500, 150);
+}
+
+// The artist left a hidden circle where the wing joins the
+// body. Its middle is the point the wing turns about.
+let guide = bird.querySelector('#shoulder').boundingBox();
+let shoulder = Point(guide.x + guide.width / 2, guide.y + guide.height / 2);
+
+// Three poses: the wing as drawn, lifted, and lowered.
+let angles = [
+  0deg,
+  28deg,
+  -40deg,
+];
+
+// The parts, by their ids in the file, from the back sheet
+// of paper to the front.
+let names = [
+  'tail',
+  'body',
+  'beak',
+  'wing',
+  'eye',
+];
+
+for (name in names) {
+  let part = bird.querySelector(`#${name}`);
+  let shape = part.toPathBlock();
+
+  // A layer in the part's own fill and stroke.
+  let sheet = PathLayer(name);
+  sheet &lt;&lt; part.styles;
+  layer('birds').append(sheet);
+
+  sheet.apply {
+    for ([angle, i] in angles) {
+      let posed = name == 'wing' ? shape.rotate(angle, shoulder) : shape;
+      posed.scale(0.72, 0.72).drawTo(4 + i * 162, 20);
+    }
+  }
+}
+</code>
+  <img src="/blog/samples/post63/03-poses/main.svg" alt="One drawing, three poses. Each part is on its own layer in the file's paint; only the wing turns." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"art/bird.svg","text":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"230\" height=\"150\" viewBox=\"0 0 230 150\">\n  \u003ctitle>Paper-cut bird\u003c/title>\n  \u003cg id=\"bird\" transform=\"translate(16 18)\" fill=\"#2f4858\">\n    \u003cpath id=\"tail\" d=\"M 50 80 L 54 94 L 6 110 L 24 88 L 4 62 Z\"/>\n    \u003cpath id=\"body\" d=\"M 44 86 C 70 70 104 62 134 62 C 142 52 158 48 168 56 C 178 64 180 74 174 84 C 166 96 146 104 118 106 C 90 108 62 100 44 86 Z\"/>\n    \u003cpath id=\"beak\" fill=\"#f6ae2d\" d=\"M 176 64 L 198 72 L 177 78 Z\"/>\n    \u003cpath id=\"wing\" fill=\"#f26419\" d=\"M 84 80 C 74 72 68 62 74 58 C 64 50 60 42 68 40 C 60 30 62 20 56 4 C 90 20 112 46 118 74 C 110 82 96 84 84 80 Z\"/>\n    \u003ccircle id=\"eye\" fill=\"#fdf6e3\" cx=\"164\" cy=\"66\" r=\"3\"/>\n    \u003ccircle id=\"shoulder\" class=\"guide\" display=\"none\" cx=\"106\" cy=\"76\" r=\"2\"/>\n  \u003c/g>\n\u003c/svg>\n","kind":"svg"},{"path":"main.pathogen","text":"// The bird taken apart: each part on a layer of its own, in\n// the file's paint, and the wing turned about its shoulder.\nimport bird from \"./art/bird.svg\";\n\ndefine ViewBox(0, 0, 500, 150);\n\ndefine PathLayer('paper') #{\n  fill: #fdf6e3;\n  stroke: none;\n}\ndefine GroupLayer('birds') #{}\n\nlayer('paper').apply {\n  rect(0, 0, 500, 150);\n}\n\n// The artist left a hidden circle where the wing joins the\n// body. Its middle is the point the wing turns about.\nlet guide = bird.querySelector('#shoulder').boundingBox();\nlet shoulder = Point(guide.x + guide.width / 2, guide.y + guide.height / 2);\n\n// Three poses: the wing as drawn, lifted, and lowered.\nlet angles = [\n  0deg,\n  28deg,\n  -40deg,\n];\n\n// The parts, by their ids in the file, from the back sheet\n// of paper to the front.\nlet names = [\n  'tail',\n  'body',\n  'beak',\n  'wing',\n  'eye',\n];\n\nfor (name in names) {\n  let part = bird.querySelector(`#${name}`);\n  let shape = part.toPathBlock();\n\n  // A layer in the part's own fill and stroke.\n  let sheet = PathLayer(name);\n  sheet \u003c\u003c part.styles;\n  layer('birds').append(sheet);\n\n  sheet.apply {\n    for ([angle, i] in angles) {\n      let posed = name == 'wing' ? shape.rotate(angle, shoulder) : shape;\n      posed.scale(0.72, 0.72).drawTo(4 + i * 162, 20);\n    }\n  }\n}\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post63/03-poses/main.svg"}]}</script>
+</mini-workspace></p>
+<p>Three things make that work.</p>
+<p><strong>The paint comes from the file.</strong> <code>part.styles</code> is an element&#39;s fill
+and stroke as a style, ready to give a layer, so the wing is orange and
+the beak yellow because the file says so. The body has no fill of its
+own; it gets the group&#39;s, as it does in the file. The loop makes a layer
+for each part, in the order the file stacks them.</p>
+<p><strong>The pivot comes from the file too.</strong> The hidden circle with the id
+<code>shoulder</code> is found by a selector like any element, and
+<code>boundingBox()</code> gives the box around it. Its middle is the point the wing
+turns about. The artist can move that mark in the drawing tool, and with
+the new file in the workspace, the wing turns about the new point.</p>
+<p><strong><code>rotate</code> and <code>scale</code> work from the file&#39;s (0, 0) unless you say
+otherwise.</strong> A PathBlock from an SVG file remembers that point, the top
+left corner of this file: that is how <code>drawTo(0, 0)</code> can put it back
+where the file has it. So:</p>
+<ul>
+<li><code>shape.rotate(angle, shoulder)</code> turns the wing about the shoulder,
+because the point is given. Without the point it would swing about the
+file&#39;s corner, far off to the upper left.</li>
+<li><code>posed.scale(0.72, 0.72)</code> shrinks every part toward that same corner,
+which keeps the parts together: the wing stays on the body.</li>
+<li><code>drawTo(x, y)</code> then puts the file&#39;s corner at (x, y).</li>
+</ul>
+<h2>What isn&#39;t read</h2>
+<p>Pathogen reads a file&#39;s shapes and their paint. A real file from a
+drawing tool often holds more, and it&#39;s worth knowing what becomes of
+each before you import one:</p>
+<ul>
+<li><strong>Text and images have no outline.</strong> They are found by a selector, but
+<code>toPathBlock()</code> on one is an error. A group&#39;s or the document&#39;s
+<code>toPathBlock()</code> skips them without a word, so a file&#39;s lettering can
+go missing quietly. In the tool that made the file, convert the text
+to paths.</li>
+<li><strong>A gradient or a pattern reads as no paint.</strong> A shape filled with one
+keeps its outline, and its <code>styles</code> say <code>fill: none</code> until you give it
+a fill. The element&#39;s <code>computedStyles</code> has the paint as the file wrote
+it, such as <code>fill: &quot;url(#fade)&quot;</code>, so a program can find the gradient
+and rebuild it.</li>
+<li><strong>Filters, masks, clip paths and arrowheads aren&#39;t applied.</strong> A clipped
+shape comes out whole, and a line with arrowheads comes out as the line.</li>
+<li><strong>Hidden shapes are left out of a group&#39;s or the document&#39;s
+<code>toPathBlock()</code>,</strong> as the shoulder mark was, though a selector still
+finds them.</li>
+<li><strong>A move or a turn written in CSS is ignored,</strong> and nothing says so.
+A shape is placed by the <code>transform</code> attributes on it and its groups,
+which is how drawing tools write them. A file styled by hand for the
+web may use <code>style=&quot;transform: …&quot;</code> instead, and its shapes then sit
+somewhere else.</li>
+<li><strong>Scripts, and links to other files, are dropped</strong> as the file is read.</li>
+</ul>
+<p>Nothing from the file is copied into your drawing as it stands. A
+PathBlock is numbers, and paint is checked as a style you write is. The
+docs list every case under
+<a href="/docs#svg-import-what-isnt-read">What isn&#39;t read</a>.</p>
+<h2>A selector that matches nothing</h2>
+<p>Misspell an id, and <code>querySelector</code> matches nothing. It doesn&#39;t stop the
+program by itself: it gives <code>null</code>. In the editor the selector is
+underlined, and the warning says what the file doesn&#39;t have and, when a
+real id is close, which one you probably meant:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/import-an-svg-and-take-it-apart-no-match.png" alt="The program with the line let part = bird.querySelector(&#39;#wng&#39;); and a wavy underline under #wng. A box over it reads &quot;art/bird.svg has no element with the id wng. Did you mean wing?&quot;. The Console panel is open with one row marked WARN: &quot;Line 20: [warn] art/bird.svg has no element with the id wng. Did you mean wing?&quot;. The preview still shows the three birds" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/import-an-svg-and-take-it-apart-no-match.dark.png" alt="The program with the line let part = bird.querySelector(&#39;#wng&#39;); and a wavy underline under #wng. A box over it reads &quot;art/bird.svg has no element with the id wng. Did you mean wing?&quot;. The Console panel is open with one row marked WARN: &quot;Line 20: [warn] art/bird.svg has no element with the id wng. Did you mean wing?&quot;. The preview still shows the three birds" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>A selector that matches nothing is a warning, not an error: the program still draws. The same line is in the Console.</figcaption></figure>
+<p>What happens next depends on what the program does with the <code>null</code>.
+Asking it for a shape is an error. Misspell the id in the wing program
+above, where line 29 reads <code>bird.querySelector(&#39;#wing&#39;).toPathBlock()</code>,
+and the compile stops at that line:</p>
+<pre><code class="hljs language-text">Error: Line 29, col 12: querySelector(&quot;#wng&quot;) matched nothing in art/bird.svg, so there&#x27;s no element to read. Did you mean #wing?
+</code></pre><p>A selector Pathogen can&#39;t read is an error too, and the message says
+what a selector can hold:</p>
+<pre><code class="hljs language-text">Error: Line 29, col 12: querySelector(&quot;path:first-child&quot;): :first-child isn&#x27;t supported. Selectors take names, #ids, .classes, [attributes], spaces, &gt; and commas.
+</code></pre><h2>A flock</h2>
+<p>One bird, drawn once, is enough for a sky. The finished program places
+the imported bird thirty times: sixteen far off, ten nearer, four close.
+Each has its wing at its own angle, and the far ones are smaller and
+paler.</p>
+<p><mini-workspace code-open caption="Thirty birds from one drawing. Each band of the sky is a layer of its own colour; each bird's wing has its own angle.">
+  <code>// A flock from one imported bird: thirty placements, each
+// with its wing at its own angle, smaller and paler the
+// farther away it is.
+import bird from "./art/bird.svg";
+
+define ViewBox(0, 0, 640, 400);
+
+define PathLayer('sky') #{
+  fill: #fdf6e3;
+  stroke: none;
+}
+define PathLayer('sun') #{
+  fill: #f6ae2d;
+  stroke: none;
+}
+define PathLayer('far') #{
+  fill: #b9c4c4;
+  stroke: none;
+}
+define PathLayer('middle') #{
+  fill: #6f8791;
+  stroke: none;
+}
+define PathLayer('near') #{
+  fill: #2f4858;
+  stroke: none;
+}
+define GroupLayer('flock') #{}
+layer('flock').append(layer('far'), layer('middle'), layer('near'));
+
+// The parts that don't move, and the one that does.
+let still = [
+  bird.querySelector('#tail').toPathBlock(),
+  bird.querySelector('#body').toPathBlock(),
+  bird.querySelector('#beak').toPathBlock(),
+];
+let wing = bird.querySelector('#wing').toPathBlock();
+let guide = bird.querySelector('#shoulder').boundingBox();
+let shoulder = Point(guide.x + guide.width / 2, guide.y + guide.height / 2);
+
+// One bird: its wing turned about the shoulder, then every
+// part made smaller and put in its place.
+fn fly(x, y, size, angle) {
+  for (part in still) {
+    part.scale(size, size).drawTo(x, y);
+  }
+  let lifted = wing.rotate(angle, shoulder);
+  lifted.scale(size, size).drawTo(x, y);
+}
+
+// A band of the sky: `count` birds of about one size. The
+// places and the wings come from hash01, which gives the
+// same number for the same bird every time.
+fn band(count, size, top, seed) {
+  // The width the band's birds start in: the sky's, less
+  // room for the last bird itself.
+  let span = 600 - size * 270;
+  for (i in 0..&lt;count) {
+    let x = 20 + (i + hash01(i, seed) * 0.4) * span / count;
+    // Every other bird flies lower, so neighbours don't
+    // cover each other.
+    let row = i % 2 * size * 130;
+    let y = top + row + hash01(i, seed + 1) * size * 60;
+    let angle = hashRange(i, -45deg, 30deg, seed + 2);
+    let scaled = size * hashRange(i, 0.85, 1.1, seed + 3);
+    fly(x, y, scaled, angle);
+  }
+}
+
+layer('sky').apply {
+  rect(0, 0, 640, 400);
+}
+layer('sun').apply {
+  circle(500, 110, 46);
+}
+
+layer('far').apply {
+  band(16, 0.16, 36, 10);
+}
+layer('middle').apply {
+  band(10, 0.3, 112, 20);
+}
+layer('near').apply {
+  band(4, 0.58, 196, 30);
+}
+</code>
+  <img src="/blog/samples/post63/04-flock/main.svg" alt="Thirty birds from one drawing. Each band of the sky is a layer of its own colour; each bird's wing has its own angle." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"art/bird.svg","text":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"230\" height=\"150\" viewBox=\"0 0 230 150\">\n  \u003ctitle>Paper-cut bird\u003c/title>\n  \u003cg id=\"bird\" transform=\"translate(16 18)\" fill=\"#2f4858\">\n    \u003cpath id=\"tail\" d=\"M 50 80 L 54 94 L 6 110 L 24 88 L 4 62 Z\"/>\n    \u003cpath id=\"body\" d=\"M 44 86 C 70 70 104 62 134 62 C 142 52 158 48 168 56 C 178 64 180 74 174 84 C 166 96 146 104 118 106 C 90 108 62 100 44 86 Z\"/>\n    \u003cpath id=\"beak\" fill=\"#f6ae2d\" d=\"M 176 64 L 198 72 L 177 78 Z\"/>\n    \u003cpath id=\"wing\" fill=\"#f26419\" d=\"M 84 80 C 74 72 68 62 74 58 C 64 50 60 42 68 40 C 60 30 62 20 56 4 C 90 20 112 46 118 74 C 110 82 96 84 84 80 Z\"/>\n    \u003ccircle id=\"eye\" fill=\"#fdf6e3\" cx=\"164\" cy=\"66\" r=\"3\"/>\n    \u003ccircle id=\"shoulder\" class=\"guide\" display=\"none\" cx=\"106\" cy=\"76\" r=\"2\"/>\n  \u003c/g>\n\u003c/svg>\n","kind":"svg"},{"path":"main.pathogen","text":"// A flock from one imported bird: thirty placements, each\n// with its wing at its own angle, smaller and paler the\n// farther away it is.\nimport bird from \"./art/bird.svg\";\n\ndefine ViewBox(0, 0, 640, 400);\n\ndefine PathLayer('sky') #{\n  fill: #fdf6e3;\n  stroke: none;\n}\ndefine PathLayer('sun') #{\n  fill: #f6ae2d;\n  stroke: none;\n}\ndefine PathLayer('far') #{\n  fill: #b9c4c4;\n  stroke: none;\n}\ndefine PathLayer('middle') #{\n  fill: #6f8791;\n  stroke: none;\n}\ndefine PathLayer('near') #{\n  fill: #2f4858;\n  stroke: none;\n}\ndefine GroupLayer('flock') #{}\nlayer('flock').append(layer('far'), layer('middle'), layer('near'));\n\n// The parts that don't move, and the one that does.\nlet still = [\n  bird.querySelector('#tail').toPathBlock(),\n  bird.querySelector('#body').toPathBlock(),\n  bird.querySelector('#beak').toPathBlock(),\n];\nlet wing = bird.querySelector('#wing').toPathBlock();\nlet guide = bird.querySelector('#shoulder').boundingBox();\nlet shoulder = Point(guide.x + guide.width / 2, guide.y + guide.height / 2);\n\n// One bird: its wing turned about the shoulder, then every\n// part made smaller and put in its place.\nfn fly(x, y, size, angle) {\n  for (part in still) {\n    part.scale(size, size).drawTo(x, y);\n  }\n  let lifted = wing.rotate(angle, shoulder);\n  lifted.scale(size, size).drawTo(x, y);\n}\n\n// A band of the sky: `count` birds of about one size. The\n// places and the wings come from hash01, which gives the\n// same number for the same bird every time.\nfn band(count, size, top, seed) {\n  // The width the band's birds start in: the sky's, less\n  // room for the last bird itself.\n  let span = 600 - size * 270;\n  for (i in 0..\u003ccount) {\n    let x = 20 + (i + hash01(i, seed) * 0.4) * span / count;\n    // Every other bird flies lower, so neighbours don't\n    // cover each other.\n    let row = i % 2 * size * 130;\n    let y = top + row + hash01(i, seed + 1) * size * 60;\n    let angle = hashRange(i, -45deg, 30deg, seed + 2);\n    let scaled = size * hashRange(i, 0.85, 1.1, seed + 3);\n    fly(x, y, scaled, angle);\n  }\n}\n\nlayer('sky').apply {\n  rect(0, 0, 640, 400);\n}\nlayer('sun').apply {\n  circle(500, 110, 46);\n}\n\nlayer('far').apply {\n  band(16, 0.16, 36, 10);\n}\nlayer('middle').apply {\n  band(10, 0.3, 112, 20);\n}\nlayer('near').apply {\n  band(4, 0.58, 196, 30);\n}\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post63/04-flock/main.svg"}]}</script>
+</mini-workspace></p>
+<ul>
+<li><strong><code>fly</code> draws one bird:</strong> the parts that don&#39;t move, then the wing,
+turned about the shoulder. All of it is scaled and put in its place.</li>
+<li><strong><code>band</code> draws a row of them.</strong> A bird&#39;s place, size and wing angle
+come from <a href="/docs#stdlib-hash-noise"><code>hash01</code> and <code>hashRange</code></a>, which
+give the same number for the same bird every time, so the flock
+doesn&#39;t reshuffle when you edit the program.</li>
+<li><strong>Each band is one layer in one colour,</strong> like a sheet of cut paper, so
+here the birds are silhouettes again and the file&#39;s paint isn&#39;t used.</li>
+</ul>
+<p>Change the drawing and every bird changes. Open <code>art/bird.svg</code> in a
+drawing tool, give the bird a longer tail, and upload it over the old
+file: the sky has thirty long-tailed birds.</p>
+<h2>The series, in one paragraph</h2>
+<p>A program began this series as one file. It is now a folder: a
+<a href="/blog/move-a-function-into-a-module">module</a> for the functions several
+programs share, <a href="/blog/one-workspace-several-files">several programs</a>
+side by side, <a href="/blog/the-table-says-where">tables and settings</a> in files
+a person can edit, <a href="/blog/files-other-tools-write">files other tools write</a>,
+a <a href="/blog/bring-your-own-font-file">font</a>, and now a drawing. Each kind of
+file comes in the same way, by an <code>import</code> or an <code>@font</code> at the top of
+the program, and each can be opened, replaced and downloaded with the
+rest of the workspace.</p>
+<p>Next, a second series puts these files to work on real jobs, from a
+laser-cut box to a cross-stitch chart: each one a project of several
+files that opens whole in the playground.</p>
+<p><a href="/docs#svg-import-svg-import">SVG Import</a> has every rule for SVG files,
+and <a href="/docs#workspace-files-files-in-a-workspace">Files in a Workspace</a>
+covers the workspace itself.</p>
+
+      </div>
+    </article>
+  </main>
+  <auth-modal></auth-modal>
+  <!-- Eagerly register the <color-input> custom element so the chip and inspector
+       color pickers can mount. Same load pattern as playground/index.html.
+       Without this, <pathogen-color-input> waits on whenDefined('color-input')
+       indefinitely and renders an empty shadow root — the bug was that the
+       inspector chips and mini-workspace glass-bar chips both looked blank and
+       didn't respond to clicks on blog pages. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "hdr-color-input": "/vendor/hdr-color-input.js"
+      }
+    }
+  </script>
+  <script type="module" src="/vendor/hdr-color-input.js"></script>
+  <script src="/components/shared/theme-toggle.js" type="module"></script>
+  <script src="/components/shared/account-menu.js" type="module"></script>
+  <script src="/components/shared/auth-modal.js" type="module"></script>
+  <script src="/components/blog/reactive-svg.js" type="module"></script>
+  <!-- shared pan/zoom controller (window.PathogenPanZoom) — load before mini-preview -->
+  <script src="/dist/pan-zoom.global.js"></script>
+  <script src="/components/blog/mini-workspace.js" type="module"></script>
+  <script src="/components/blog/mini-preview.js" type="module"></script>
+</body>
+</html>

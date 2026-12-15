@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Move a Function into a Module — Pathogen Studio</title>
+  <meta name="description" content="A petal drawn from the pen moves into a file of its own, and a flower and a wreath both import it.">
+  <link rel="canonical" href="https://pathogen.studio/blog/move-a-function-into-a-module">
+  <meta property="og:title" content="Move a Function into a Module — Pathogen Studio">
+  <meta property="og:description" content="A petal drawn from the pen moves into a file of its own, and a flower and a wreath both import it.">
+  <meta property="og:url" content="https://pathogen.studio/blog/move-a-function-into-a-module">
+  <meta property="og:type" content="article">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baumans&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display:ital@0;1&family=Inconsolata:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/theme.css">
+  <script>
+    // Flash prevention — apply saved theme before paint
+    (function(){var t=localStorage.getItem('pathogen-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-active-theme',t)}else{document.documentElement.setAttribute('data-active-theme',window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}})();
+  </script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Move a Function into a Module","description":"A petal drawn from the pen moves into a file of its own, and a flower and a wreath both import it.","datePublished":"2026-12-14","url":"https://pathogen.studio/blog/move-a-function-into-a-module","author":{"@type":"Organization","name":"Pedestal Design","url":"https://pathogen.studio"}}</script>
+  <style>
+    /* Reset */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* body styles (font-family, background, color, atmospheric grain) are
+     * defined globally in /styles/theme.css. */
+
+    /* Site header is shared via /styles/site-header.css */
+    .site-header { position: sticky; top: 0; z-index: 50; }
+
+    /* Breadcrumb */
+    .breadcrumb-bar {
+      border-bottom: 1px solid var(--border-color, #e2e8f0);
+      padding: 0.625rem 1rem;
+      min-height: 32px;
+    }
+    .breadcrumb {
+      display: flex; align-items: center;
+      font-size: 0.8125rem; color: var(--text-secondary, #666);
+      max-width: 800px; margin: 0 auto;
+    }
+    .breadcrumb-link {
+      color: var(--text-secondary, #666); text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .breadcrumb-link:hover { color: var(--accent-color, #10b981); text-decoration: underline; }
+    .breadcrumb-current { color: var(--text-primary, #1a1a2e); font-weight: 500; }
+    .breadcrumb .separator { margin: 0 0.5rem; color: var(--text-tertiary, #94a3b8); }
+
+    /* Blog content area */
+    .blog-main { max-width: 800px; margin: 0 auto; padding: 2rem 1rem; }
+
+    /* Content styling — mirrors docs content area */
+    .blog-content h2 { margin: 1.5rem 0 1rem; font-size: 1.25rem; font-weight: 600; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-color, #e2e8f0); }
+    .blog-content h3 { margin: 1.5rem 0 0.75rem; font-size: 1rem; font-weight: 600; }
+    .blog-content h4 { margin: 1rem 0 0.5rem; font-size: 0.9375rem; font-weight: 600; }
+    .blog-content p { margin: 0 0 1rem; line-height: 1.6; }
+    code { font-family: 'Inconsolata', monospace; font-size: 0.875em; background: var(--bg-tertiary, #f0f1f2); padding: 0.125rem 0.375rem; border-radius: 3px; }
+    pre { border-radius: 8px; overflow-x: auto; font-family: monospace; font-size: 0.875rem; line-height: 1.5; margin: 0 0 1rem; }
+    pre code { background: none; padding: 1rem; display: block; font-size: inherit; font-family: inherit; }
+    .blog-content ul, .blog-content ol { margin: 0 0 1rem; padding-left: 1.5rem; }
+    .blog-content li { margin-bottom: 0.5rem; line-height: 1.5; }
+    table { width: 100%; border-collapse: collapse; margin: 0 0 1rem; font-size: 0.875rem; }
+    th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border-color, #e2e8f0); }
+    th { font-weight: 600; background: var(--bg-secondary, #fff); }
+    td code { white-space: nowrap; }
+    hr { border: none; border-top: 1px solid var(--border-color, #e2e8f0); margin: 2rem 0; }
+    .blog-content a { color: var(--accent-color, #10b981); }
+    .blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+    /* A post's screenshots: the docs' figure, with a dark version (playground/utils/doc-image-css.ts). */
+    
+  .doc-figure {
+    margin: 1rem 0 1.25rem;
+  }
+  .doc-image {
+    display: block;
+    /* The border counts inside max-width. The docs panel's shadow root doesn't
+       get the page's border-box reset, so without this it's 2px too wide. */
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+  }
+  .doc-image-light {
+    display: var(--doc-image-light, block);
+  }
+  .doc-image-dark {
+    display: var(--doc-image-dark, none);
+  }
+  .doc-figure figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-secondary, #666);
+  }
+
+    .blog-content blockquote { border-left: 3px solid var(--accent-color, #10b981); padding-left: 1rem; margin: 0 0 1rem; color: var(--text-secondary, #64748b); }
+    reactive-svg { display: block; margin: 1.5rem 0; }
+
+    /* Blog index cards */
+    .blog-cards { display: flex; flex-direction: column; gap: 1.5rem; }
+    .blog-card {
+      display: block; padding: 1.5rem; border-radius: 12px;
+      border: 1px solid var(--border-color, #e2e8f0);
+      background: var(--bg-secondary, #fff);
+      text-decoration: none; color: inherit;
+      transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .blog-card:hover {
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.04);
+      border-color: var(--accent-color, #10b981);
+    }
+    .blog-card h2, .blog-card h3 { margin: 0 0 0.5rem; font-size: 1.125rem; font-weight: 600; border: none; padding: 0; }
+    .blog-card time, .blog-card-part { font-size: 0.8125rem; color: var(--text-tertiary, #94a3b8); }
+    .blog-card p { margin: 0.5rem 0 0; font-size: 0.9375rem; color: var(--text-secondary, #64748b); line-height: 1.5; }
+
+    /* Series grouping on the index */
+    .blog-series {
+      display: flex; flex-direction: column; gap: 1rem;
+      padding: 1.5rem; border-radius: 12px;
+      border: 1px solid var(--border-color, #e2e8f0);
+      background: var(--bg-primary, #f8fafc);
+    }
+    .blog-series-header h2 { margin: 0 0 0.5rem; font-size: 1.25rem; font-weight: 600; border: none; padding: 0; }
+    .blog-series-eyebrow {
+      margin: 0 0 0.375rem; font-size: 0.75rem; font-weight: 600;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      color: var(--accent-color, #10b981);
+    }
+    .blog-series-description { margin: 0; font-size: 0.9375rem; color: var(--text-secondary, #64748b); line-height: 1.5; }
+    .blog-series-spotlight { border-color: var(--accent-color, #10b981); background: var(--bg-secondary, #fff); }
+    .blog-series-pill {
+      display: inline-block; margin-bottom: 0.5rem; padding: 0.1875rem 0.625rem;
+      border-radius: 999px; font-size: 0.6875rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--bg-secondary, #fff); background: var(--accent-color, #10b981);
+    }
+    .blog-series-earlier-label { margin: 0 0 0.375rem; font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary, #64748b); }
+    .blog-series-earlier ol { margin: 0; padding-left: 1.375rem; display: flex; flex-direction: column; gap: 0.375rem; }
+    .blog-series-earlier li { font-size: 0.9375rem; line-height: 1.4; }
+    .blog-series-earlier a { color: inherit; text-decoration: none; }
+    .blog-series-earlier a:hover { color: var(--accent-color, #10b981); text-decoration: underline; }
+    .blog-series-earlier time { font-size: 0.8125rem; color: var(--text-tertiary, #94a3b8); margin-left: 0.375rem; }
+
+    /* Post header */
+    .post-header { margin-bottom: 2rem; }
+    .post-header h1 { font-size: 1.75rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .post-meta { font-size: 0.875rem; color: var(--text-secondary, #64748b); }
+    .back-link { display: inline-block; margin-bottom: 1.5rem; font-size: 0.875rem; color: var(--accent-color, #10b981); text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+
+    /* Syntax highlighting */
+    pre code.hljs {
+  display: block;
+  overflow-x: auto;
+  padding: 1em
+}
+code.hljs {
+  padding: 3px 5px
+}
+/*!
+  Theme: GitHub Dark
+  Description: Dark theme as seen on github.com
+  Author: github.com
+  Maintainer: @Hirse
+  Updated: 2021-05-15
+
+  Outdated base version: https://github.com/primer/github-syntax-dark
+  Current colors taken from GitHub's CSS
+*/
+.hljs {
+  color: #c9d1d9;
+  background: #0d1117
+}
+.hljs-doctag,
+.hljs-keyword,
+.hljs-meta .hljs-keyword,
+.hljs-template-tag,
+.hljs-template-variable,
+.hljs-type,
+.hljs-variable.language_ {
+  /* prettylights-syntax-keyword */
+  color: #ff7b72
+}
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.class_.inherited__,
+.hljs-title.function_ {
+  /* prettylights-syntax-entity */
+  color: #d2a8ff
+}
+.hljs-attr,
+.hljs-attribute,
+.hljs-literal,
+.hljs-meta,
+.hljs-number,
+.hljs-operator,
+.hljs-variable,
+.hljs-selector-attr,
+.hljs-selector-class,
+.hljs-selector-id {
+  /* prettylights-syntax-constant */
+  color: #79c0ff
+}
+.hljs-regexp,
+.hljs-string,
+.hljs-meta .hljs-string {
+  /* prettylights-syntax-string */
+  color: #a5d6ff
+}
+.hljs-built_in,
+.hljs-symbol {
+  /* prettylights-syntax-variable */
+  color: #ffa657
+}
+.hljs-comment,
+.hljs-code,
+.hljs-formula {
+  /* prettylights-syntax-comment */
+  color: #8b949e
+}
+.hljs-name,
+.hljs-quote,
+.hljs-selector-tag,
+.hljs-selector-pseudo {
+  /* prettylights-syntax-entity-tag */
+  color: #7ee787
+}
+.hljs-subst {
+  /* prettylights-syntax-storage-modifier-import */
+  color: #c9d1d9
+}
+.hljs-section {
+  /* prettylights-syntax-markup-heading */
+  color: #1f6feb;
+  font-weight: bold
+}
+.hljs-bullet {
+  /* prettylights-syntax-markup-list */
+  color: #f2cc60
+}
+.hljs-emphasis {
+  /* prettylights-syntax-markup-italic */
+  color: #c9d1d9;
+  font-style: italic
+}
+.hljs-strong {
+  /* prettylights-syntax-markup-bold */
+  color: #c9d1d9;
+  font-weight: bold
+}
+.hljs-addition {
+  /* prettylights-syntax-markup-inserted */
+  color: #aff5b4;
+  background-color: #033a16
+}
+.hljs-deletion {
+  /* prettylights-syntax-markup-deleted */
+  color: #ffdcd7;
+  background-color: #67060c
+}
+.hljs-char.escape_,
+.hljs-link,
+.hljs-params,
+.hljs-property,
+.hljs-punctuation,
+.hljs-tag {
+  /* purposely ignored */
+  
+}
+    
+/* pathogen fence tokens (highlightPathogen classes) */
+.hljs .kw { color: #ff7b72; }
+.hljs .pr { color: #7ee787; }
+.hljs .fn { color: #d2a8ff; }
+.hljs .mt { color: #f0a8ff; }
+.hljs .tp { color: #ffa657; }
+.hljs .num { color: #79c0ff; }
+.hljs .str { color: #a5d6ff; }
+.hljs .cm { color: #8b949e; font-style: italic; }
+.hljs .op { color: #ff7b72; }
+
+
+    @media (max-width: 768px) {
+      .blog-main { padding: 1.5rem 0.75rem; }
+      .blog-content pre { font-size: 0.8125rem; }
+      .blog-content table { display: block; overflow-x: auto; }
+    }
+  </style>
+  <link rel="stylesheet" href="/styles/site-header.css">
+</head>
+<body>
+  <header class="site-header">
+  <div class="site-header-inner">
+    <a class="logo" href="/">
+      <span class="logo-main">Pathogen <em>Studio</em></span>
+      <span class="logo-sub">built on Pathogen v0.8.0</span>
+    </a>
+    <nav class="tabs-wrap" aria-label="Primary">
+          <a class="nav-link" href="/workspaces">Workspaces</a>
+          <a class="nav-link" href="/docs">Docs</a>
+          <a class="nav-link" href="/explore">Explore</a>
+          <a class="nav-link" href="/featured">Featured</a>
+          <a class="nav-link active" href="/blog">Blog</a>
+          <a class="nav-link" href="/preferences">Preferences</a>
+    </nav>
+    <div class="actions">
+      <theme-toggle></theme-toggle>
+      <account-menu></account-menu>
+    </div>
+  </div>
+</header>
+  <div class="breadcrumb-bar"><nav class="breadcrumb" aria-label="Breadcrumb"><a class="breadcrumb-link" href="/">Home</a><span class="separator">/</span><a class="breadcrumb-link" href="/blog">Blog</a><span class="separator">/</span><span class="breadcrumb-current">Move a Function into a Module</span></nav></div>
+  <main class="blog-main">
+    <article>
+      <header class="post-header">
+        <h1>Move a Function into a Module</h1>
+        <p class="post-meta"><time datetime="2026-12-14">December 14, 2026</time></p>
+      </header>
+      <div class="blog-content">
+        <!--
+  Screenshots (project-docs/modules-articles/a1/shoot-move-a-function-into-a-module.ts
+  takes both, light and dark; take them again when the workspace's tree, tabs or
+  error panel change):
+  - images/move-a-function-into-a-module-module-open.png: the second sample as a
+    workspace, parts/petals.pathogen open in the editor, the flower in the preview.
+  - images/move-a-function-into-a-module-error-other-file.png: the fourth sample with
+    `long` given spread: 120deg; the error panel names parts/petals.pathogen
+    line 17, called from main.pathogen line 30.
+--><p><em>Part 1 of 6 in A Program Is a Set of Files — what changes when a
+drawing&#39;s code stops fitting in one file.</em></p>
+<blockquote>
+<p><strong>Series: A Program Is a Set of Files</strong></p>
+<ol>
+<li><strong>Move a Function into a Module</strong> (this post) — a petal, a flower and a wreath</li>
+<li><a href="/blog/one-workspace-several-files">One Workspace, Several Files</a> — a deck of cards</li>
+<li><a href="/blog/the-table-says-where">The Table Says Where: JSON, YAML and CSV Files</a> — a star chart</li>
+<li><a href="/blog/files-other-tools-write">Files Other Tools Write: GeoJSON, TopoJSON and FOLD</a> — a coastline, a world map and a paper crane&#39;s first folds</li>
+<li><a href="/blog/bring-your-own-font-file">Bring Your Own Font File</a> — a neon sign</li>
+<li><a href="/blog/import-an-svg-and-take-it-apart">Import an SVG and Take It Apart</a> — a paper-cut bird and a flock</li>
+</ol>
+</blockquote>
+<blockquote>
+<p><strong>Prerequisites:</strong> This post assumes you have written a
+<a href="/docs#syntax-functions">function</a> and drawn into a
+<a href="/docs#layers-layers">layer</a>. The petal below is drawn with
+<a href="/docs#stdlib-heading-control"><code>heading</code>, <code>turn</code></a> and
+<a href="/docs#stdlib-tangent-functions"><code>tangentArc</code></a>; the post explains what it
+needs of them. The reference for everything here is the
+<a href="/docs#modules-modules">Modules</a> page.</p>
+</blockquote>
+<p>A flower is one petal, drawn eight times around a centre. The petal is
+the part worth getting right: two arcs that leave a point, meet at a tip,
+and come back.</p>
+<p>The next drawing wants the same petal. It gets a copy, because a copy is
+the fastest way to have one. Now there are two petals. The one you improve
+next week is whichever file you happen to have open, and the other keeps
+its old shape.</p>
+<p>A <strong>module</strong> is a file that holds the petal once, for every drawing in the
+same workspace or project folder. This post moves the petal into one, and
+ends with two drawings that share it.</p>
+<h2>What to know first</h2>
+<ul>
+<li><strong>A module doesn&#39;t draw.</strong> It defines
+<a href="/docs#syntax-defining-functions">functions</a>, which Pathogen writes with
+the keyword <code>fn</code>, and values for other files to use. Its shapes appear
+only when a program calls one of its functions.</li>
+<li><strong>What you import is fixed.</strong> A program can use an imported value, but
+can&#39;t change it. <em>What you import is fixed</em>, below, shows the message
+and the way round it.</li>
+<li><strong>A module is shared within one project:</strong> one workspace in the
+playground, one folder on disk. A drawing in another workspace can&#39;t
+import it, which is why the wreath at the end is a second program in the
+flower&#39;s workspace.</li>
+<li><strong>Imports need a place for files to live.</strong> Code opened from a link and
+not yet saved is one file with nothing beside it, so <code>import</code> is an error
+there. Each sample below opens as a workspace with all its files.</li>
+</ul>
+<h2>One file</h2>
+<p>Here is the flower as most programs start, with everything in one file.</p>
+<p><mini-workspace code-open caption="Eight petals around a centre. The function at the top draws one; the loop at the bottom turns an eighth of the way round between each.">
+  <code>// A flower in one file: one petal, eight times around.
+define ViewBox(0, 0, 240, 240);
+
+// A petal from the pen: out along the heading, and back to where it began.
+// `spread` is how far each side leans away from the middle line.
+fn petal(length, spread) {
+  let radius = calc(length / (2 * sin(spread)));
+  turn(-spread);
+  tangentArc(radius, spread * 2);
+  turn(180deg - spread * 2);
+  tangentArc(radius, spread * 2);
+  turn(180deg - spread);
+}
+
+let bloom = PathLayer('bloom') #{
+  stroke: #be185d;
+  stroke-width: 1.5;
+  fill: #f472b6;
+  fill-opacity: 0.35;
+};
+
+bloom.apply {
+  M 120 120
+  heading(-90deg);
+  for (i in 0..&lt;8) {
+    petal(95, 26deg);
+    turn(45deg);
+  }
+}
+</code>
+  <img src="/blog/samples/post58/01-flower.svg" alt="Eight petals around a centre. The function at the top draws one; the loop at the bottom turns an eighth of the way round between each." loading="lazy">
+</mini-workspace></p>
+<p><code>petal</code> never says where it is. It starts at the pen, wherever the program
+left it, and draws along the <strong>heading</strong>, the direction the pen is facing.
+<code>turn</code> swings the heading (a positive angle turns clockwise), and
+<code>tangentArc(radius, sweep)</code> draws an arc of that radius, through that
+angle, carrying on from the heading.</p>
+<p>Read the function&#39;s five lines against that. It leans to one side
+(<code>turn(-spread)</code>), arcs out to the tip, swings round, arcs back, and
+squares up again with the last <code>turn</code>. The line before them picks the
+circle the arcs are cut from, so that the tip lands exactly <code>length</code> from
+the start. You can take that line as a recipe.</p>
+<p>The function ends where it began, facing the way it began, and that is what
+makes the loop so short. The program turns 45 degrees and calls <code>petal</code>
+again, and the next petal comes out at the new angle. <code>heading(-90deg)</code>
+points the pen straight up to start, since y grows downward in SVG.</p>
+<h2>The petal gets a file of its own</h2>
+<p>Two changes make the petal a module. The function moves to a new file that
+starts with <code>module;</code>, and it gets <code>export</code> in front. Think of the module
+as a toolbox: <code>export</code> puts a tool in it for other files to use.</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/petals.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">petal</span>(<span class="id">length</span>, <span class="id">spread</span>) {
+  <span class="kw">let</span> <span class="id">radius</span> = <span class="kw">calc</span>(<span class="id">length</span> / (<span class="num">2</span> * <span class="fn">sin</span>(<span class="id">spread</span>)));
+  <span class="fn">turn</span>(-<span class="id">spread</span>);
+  <span class="fn">tangentArc</span>(<span class="id">radius</span>, <span class="id">spread</span> * <span class="num">2</span>);
+  <span class="fn">turn</span>(<span class="num">180deg</span> - <span class="id">spread</span> * <span class="num">2</span>);
+  <span class="fn">tangentArc</span>(<span class="id">radius</span>, <span class="id">spread</span> * <span class="num">2</span>);
+  <span class="fn">turn</span>(<span class="num">180deg</span> - <span class="id">spread</span>);
+}
+</code></pre><p>The program takes it by name, in braces, with the path to the file:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">import</span> { <span class="id">petal</span> } <span class="kw">from</span> <span class="str">"./parts/petals.pathogen"</span>;
+</code></pre><p><mini-workspace code-open caption="The same flower from two files. The panel shows main.pathogen; press its name to see parts/petals.pathogen.">
+  <code>// The same flower. Its petal now lives in parts/petals.pathogen.
+import { petal } from "./parts/petals.pathogen";
+
+define ViewBox(0, 0, 240, 240);
+
+let bloom = PathLayer('bloom') #{
+  stroke: #be185d;
+  stroke-width: 1.5;
+  fill: #f472b6;
+  fill-opacity: 0.35;
+};
+
+bloom.apply {
+  M 120 120
+  heading(-90deg);
+  for (i in 0..&lt;8) {
+    petal(95, 26deg);
+    turn(45deg);
+  }
+}
+</code>
+  <img src="/blog/samples/post58/02-flower/main.svg" alt="The same flower from two files. The panel shows main.pathogen; press its name to see parts/petals.pathogen." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"main.pathogen","text":"// The same flower. Its petal now lives in parts/petals.pathogen.\nimport { petal } from \"./parts/petals.pathogen\";\n\ndefine ViewBox(0, 0, 240, 240);\n\nlet bloom = PathLayer('bloom') #{\n  stroke: #be185d;\n  stroke-width: 1.5;\n  fill: #f472b6;\n  fill-opacity: 0.35;\n};\n\nbloom.apply {\n  M 120 120\n  heading(-90deg);\n  for (i in 0..\u003c8) {\n    petal(95, 26deg);\n    turn(45deg);\n  }\n}\n","kind":"program"},{"path":"parts/petals.pathogen","text":"// Petals: shapes drawn from the pen.\nmodule;\n\n// A petal from the pen: out along the heading, and back to where it began.\n// `spread` is how far each side leans away from the middle line.\nexport fn petal(length, spread) {\n  let radius = calc(length / (2 * sin(spread)));\n  turn(-spread);\n  tangentArc(radius, spread * 2);\n  turn(180deg - spread * 2);\n  tangentArc(radius, spread * 2);\n  turn(180deg - spread);\n}\n","kind":"library"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post58/02-flower/main.svg"}]}</script>
+</mini-workspace></p>
+<p>The drawing is the same, line for line. Three rules are worth knowing
+before you write your own:</p>
+<ul>
+<li><strong>Imports go first,</strong> before <code>define ViewBox</code> and everything else.</li>
+<li><strong>The path is written in full,</strong> with <code>.pathogen</code> at the end. <code>./</code> starts
+at the folder of the file you&#39;re writing in.</li>
+<li><strong>Only <code>fn</code>, <code>const</code> and <code>enum</code> can be exported.</strong> A module&#39;s <code>let</code> is
+for the module&#39;s own use.</li>
+</ul>
+<p>In a workspace, the module is a second file in the tree. You can open it
+in the editor while the preview keeps drawing the program that uses it:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/move-a-function-into-a-module-module-open.png" alt="A workspace with the files tree on the left, parts/petals.pathogen open in the editor, and the eight-petal flower in the preview" width="2200" height="1400" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/move-a-function-into-a-module-module-open.dark.png" alt="A workspace with the files tree on the left, parts/petals.pathogen open in the editor, and the eight-petal flower in the preview" width="2200" height="1400" loading="lazy" decoding="async"><figcaption>The module is open in the editor. The preview still shows main, the program that imports it, and redraws as the module changes.</figcaption></figure>
+<h2>Your pen, not the module&#39;s</h2>
+<p>The module never draws anything itself. It has no pen, no layers and no
+ViewBox. Its functions draw where your program calls them, with your pen.
+An imported function answers two questions, in two places:</p>
+<ul>
+<li><strong>What its words mean</strong> is settled in the module. Any function or
+constant it names is the one in <code>parts/petals.pathogen</code>. It can&#39;t see your program&#39;s
+variables, so whatever it needs from you comes in as an argument. That is
+why <code>length</code> and <code>spread</code> are parameters.</li>
+<li><strong>Where it draws</strong> is settled by your program: at your pen, along your
+heading, in your layer, however many of the module&#39;s functions the call passes
+through.</li>
+</ul>
+<p>Here one petal is called from two layers. Each call lands in the layer it
+was made from, with that layer&#39;s colours, at that layer&#39;s pen:</p>
+<p><mini-workspace code-open caption="One imported function, two layers. The outer ring is drawn in a pink layer and the inner in a gold one; the inner ring's heading starts half a step round.">
+  <code>// One imported petal, called from two layers.
+// Each call draws in the layer, at the pen and along the heading of its caller.
+import { petal } from "./parts/petals.pathogen";
+
+define ViewBox(0, 0, 240, 240);
+
+let outer = PathLayer('outer') #{
+  stroke: #be185d;
+  stroke-width: 1.5;
+  fill: #f472b6;
+  fill-opacity: 0.35;
+};
+
+let inner = PathLayer('inner') #{
+  stroke: #b45309;
+  stroke-width: 1.5;
+  fill: #fbbf24;
+  fill-opacity: 0.6;
+};
+
+outer.apply {
+  M 120 120
+  heading(-90deg);
+  for (i in 0..&lt;8) {
+    petal(95, 26deg);
+    turn(45deg);
+  }
+}
+
+// The inner ring starts half a step round, so its petals sit between the outer ones.
+inner.apply {
+  M 120 120
+  heading(-67.5deg);
+  for (i in 0..&lt;8) {
+    petal(48, 40deg);
+    turn(45deg);
+  }
+}
+</code>
+  <img src="/blog/samples/post58/03-two-layers/main.svg" alt="One imported function, two layers. The outer ring is drawn in a pink layer and the inner in a gold one; the inner ring's heading starts half a step round." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"main.pathogen","text":"// One imported petal, called from two layers.\n// Each call draws in the layer, at the pen and along the heading of its caller.\nimport { petal } from \"./parts/petals.pathogen\";\n\ndefine ViewBox(0, 0, 240, 240);\n\nlet outer = PathLayer('outer') #{\n  stroke: #be185d;\n  stroke-width: 1.5;\n  fill: #f472b6;\n  fill-opacity: 0.35;\n};\n\nlet inner = PathLayer('inner') #{\n  stroke: #b45309;\n  stroke-width: 1.5;\n  fill: #fbbf24;\n  fill-opacity: 0.6;\n};\n\nouter.apply {\n  M 120 120\n  heading(-90deg);\n  for (i in 0..\u003c8) {\n    petal(95, 26deg);\n    turn(45deg);\n  }\n}\n\n// The inner ring starts half a step round, so its petals sit between the outer ones.\ninner.apply {\n  M 120 120\n  heading(-67.5deg);\n  for (i in 0..\u003c8) {\n    petal(48, 40deg);\n    turn(45deg);\n  }\n}\n","kind":"program"},{"path":"parts/petals.pathogen","text":"// Petals: shapes drawn from the pen.\nmodule;\n\n// A petal from the pen: out along the heading, and back to where it began.\n// `spread` is how far each side leans away from the middle line.\nexport fn petal(length, spread) {\n  let radius = calc(length / (2 * sin(spread)));\n  turn(-spread);\n  tangentArc(radius, spread * 2);\n  turn(180deg - spread * 2);\n  tangentArc(radius, spread * 2);\n  turn(180deg - spread);\n}\n","kind":"library"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post58/03-two-layers/main.svg"}]}</script>
+</mini-workspace></p>
+<p>This is why a module of pen-drawn parts works at all. The module supplies
+the shape, and the program decides where it goes, which way it faces and
+what it looks like.</p>
+<p>The same rule has a sharp edge. While a module loads, nothing in it can
+draw or move a pen, and it can&#39;t define a layer at its top level. So the
+first thing most people try, calling <code>petal(95, 26deg);</code> at the bottom of
+the module to see it, is an error:</p>
+<pre><code class="hljs language-text">Error: parts/petals.pathogen line 6, col 3: A module has no pen while it loads, so turn can&#x27;t be called here. Call it inside a path block (@{ … }), which has its own pen, or in an exported fn, which uses the pen of the place that calls it.
+  imported from main.pathogen line 1
+</code></pre><p>To see a petal, call it from a program.</p>
+<h2>What you import is fixed</h2>
+<p>A module can export values as well as functions. This version keeps two petal
+shapes worth reusing. <code>petal</code> now takes one shape, a size and a spread
+together, and a new function, <code>ring</code>, draws a whole ring by calling <code>petal</code> and
+turning between each:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/petals.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">const</span> <span class="id">narrow</span> = { <span class="id">size</span>: <span class="num">95</span>, <span class="id">spread</span>: <span class="num">18deg</span> };
+<span class="kw">export</span> <span class="kw">const</span> <span class="id">wide</span> = { <span class="id">size</span>: <span class="num">48</span>, <span class="id">spread</span>: <span class="num">40deg</span> };
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">petal</span>(<span class="id">shape</span>) {
+  <span class="cm">// …the same two arcs, from shape.size and shape.spread.</span>
+}
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">ring</span>(<span class="id">count</span>, <span class="id">shape</span>) {
+  <span class="kw">for</span> (<span class="id">i</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..&lt;</span><span class="id">count</span>) {
+    <span class="fn">petal</span>(<span class="id">shape</span>);
+    <span class="fn">turn</span>(<span class="num">360deg</span> / <span class="id">count</span>);
+  }
+}
+</code></pre><p>Suppose the program wants a longer narrow petal, and reaches in to change
+the one it imported:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">import</span> { <span class="id">narrow</span> } <span class="kw">from</span> <span class="str">"./parts/petals.pathogen"</span>;
+
+<span class="id">narrow</span>.<span class="id">size</span> = <span class="num">100</span>;
+</code></pre><pre><code class="hljs language-text">Error: Line 3, col 1: Cannot change narrow — it comes from parts/petals.pathogen, and imported values are fixed. Copy it first: { ...narrow }
+</code></pre><p>When a program compiles, the module runs once, and every file that imports
+<code>narrow</code> shares that one object. If your program could stretch it, another
+file in the same drawing that reads <code>narrow</code> would get the long petal or
+the short one, depending on which ran first. So an imported value can be
+read and can&#39;t be changed. The message gives the way round it, which is to
+make a copy and change that:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">import</span> { <span class="id">narrow</span> } <span class="kw">from</span> <span class="str">"./parts/petals.pathogen"</span>;
+
+<span class="kw">let</span> <span class="id">long</span> = { ...<span class="id">narrow</span>, <span class="id">size</span>: <span class="num">100</span> };
+</code></pre><p>The copy goes one level deep. That is enough for a flat value like this
+one; the <a href="/docs#modules-what-you-import-is-fixed">docs</a> cover values
+nested inside values.</p>
+<h2>Everything under one name</h2>
+<p>The program now uses three of the module&#39;s four exports. Instead of
+listing them, <code>* as</code> brings in everything a module exports under one name,
+and a dot reaches each one. Each use then says where it comes from:</p>
+<p><mini-workspace code-open caption="Twelve long petals and twelve wide ones. petals.ring draws a ring of any count, petals.wide is the module's own shape, and long is the program's copy of petals.narrow.">
+  <code>// Everything the module exports, under one name.
+import * as petals from "./parts/petals.pathogen";
+
+define ViewBox(0, 0, 240, 240);
+
+let outer = PathLayer('outer') #{
+  stroke: #be185d;
+  stroke-width: 1.5;
+  fill: #f472b6;
+  fill-opacity: 0.35;
+};
+
+let inner = PathLayer('inner') #{
+  stroke: #b45309;
+  stroke-width: 1.5;
+  fill: #fbbf24;
+  fill-opacity: 0.6;
+};
+
+// An imported shape is fixed, so a longer petal is a copy with one value changed.
+let long = {
+  ...petals.narrow,
+  size: 100,
+};
+
+outer.apply {
+  M 120 120
+  heading(-90deg);
+  petals.ring(12, long);
+}
+
+inner.apply {
+  M 120 120
+  heading(-75deg);
+  petals.ring(12, petals.wide);
+}
+</code>
+  <img src="/blog/samples/post58/04-shapes/main.svg" alt="Twelve long petals and twelve wide ones. petals.ring draws a ring of any count, petals.wide is the module's own shape, and long is the program's copy of petals.narrow." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"main.pathogen","text":"// Everything the module exports, under one name.\nimport * as petals from \"./parts/petals.pathogen\";\n\ndefine ViewBox(0, 0, 240, 240);\n\nlet outer = PathLayer('outer') #{\n  stroke: #be185d;\n  stroke-width: 1.5;\n  fill: #f472b6;\n  fill-opacity: 0.35;\n};\n\nlet inner = PathLayer('inner') #{\n  stroke: #b45309;\n  stroke-width: 1.5;\n  fill: #fbbf24;\n  fill-opacity: 0.6;\n};\n\n// An imported shape is fixed, so a longer petal is a copy with one value changed.\nlet long = {\n  ...petals.narrow,\n  size: 100,\n};\n\nouter.apply {\n  M 120 120\n  heading(-90deg);\n  petals.ring(12, long);\n}\n\ninner.apply {\n  M 120 120\n  heading(-75deg);\n  petals.ring(12, petals.wide);\n}\n","kind":"program"},{"path":"parts/petals.pathogen","text":"// Petals: shapes drawn from the pen, and a few sizes worth keeping.\nmodule;\n\n// Two petals to reach for. `size` is from base to tip, and `spread` is how far\n// each side leans away from the middle line.\nexport const narrow = {\n  size: 95,\n  spread: 18deg,\n};\nexport const wide = {\n  size: 48,\n  spread: 40deg,\n};\n\n// A petal from the pen: out along the heading, and back to where it began.\nexport fn petal(shape) {\n  assert(shape.spread \u003c 90deg, 'a petal spreads less than 90deg to a side');\n  let radius = calc(shape.size / (2 * sin(shape.spread)));\n  turn(-shape.spread);\n  tangentArc(radius, shape.spread * 2);\n  turn(180deg - shape.spread * 2);\n  tangentArc(radius, shape.spread * 2);\n  turn(180deg - shape.spread);\n}\n\n// A whole ring of them, turning between each.\nexport fn ring(count, shape) {\n  for (i in 0..\u003ccount) {\n    petal(shape);\n    turn(360deg / count);\n  }\n}\n","kind":"library"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post58/04-shapes/main.svg"}]}</script>
+</mini-workspace></p>
+<p><code>petals.ring(12, long)</code> reads as the module&#39;s function and the program&#39;s shape.</p>
+<p>Look inside <code>ring</code>, in the module. It calls <code>petal</code> by its bare name,
+though <code>main.pathogen</code> has no <code>petal</code>, only <code>petals.petal</code>. <code>ring</code> finds
+<code>petal</code> in its own file, and a <code>fn petal</code> of your own in <code>main.pathogen</code>
+wouldn&#39;t change which one it calls. It still draws with your pen. That is
+both halves of the last section in one function.</p>
+<p>Pick a name that isn&#39;t already taken. A built-in&#39;s name can&#39;t be declared
+anywhere: <code>import * as Color</code> is an error in your program, and a shape
+called <code>round</code> is an error in the module itself, since <code>round</code> is already
+Pathogen&#39;s rounding function. Putting it behind <code>petals.</code> doesn&#39;t help,
+because the module can&#39;t declare the name in the first place.</p>
+<h2>A mistake in the other file</h2>
+<p>Sooner or later a call goes wrong inside the module. The petal&#39;s arcs only
+make sense when each side leans less than a right angle, so the module in
+the sample above checks this, in a line this post hasn&#39;t shown yet.
+<a href="/docs#debug-assert"><code>assert(condition, message)</code></a> stops the compile with
+that message when the condition is false:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/petals.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">petal</span>(<span class="id">shape</span>) {
+  <span class="fn">assert</span>(<span class="id">shape</span>.<span class="id">spread</span> &lt; <span class="num">90deg</span>, <span class="str">'a petal spreads less than 90deg to a side'</span>);
+  <span class="cm">// …then the two arcs, as before.</span>
+}
+</code></pre><p>Open that sample in the playground and give <code>long</code> a spread it can&#39;t have:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">long</span> = {
+  ...<span class="id">petals</span>.<span class="id">narrow</span>,
+  <span class="id">size</span>: <span class="num">100</span>,
+  <span class="id">spread</span>: <span class="num">120deg</span>,
+};
+</code></pre><p>The error names both places: the line in the module where the check
+failed, then the line in your program that started it.</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/move-a-function-into-a-module-error-other-file.png" alt="The workspace&#39;s error panel over the foot of the editor: under the heading parts/petals.pathogen, &quot;Line 17: assertion failed: a petal spreads less than 90deg to a side&quot;, then &quot;called from main.pathogen line 30&quot;" width="2200" height="1400" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/move-a-function-into-a-module-error-other-file.dark.png" alt="The workspace&#39;s error panel over the foot of the editor: under the heading parts/petals.pathogen, &quot;Line 17: assertion failed: a petal spreads less than 90deg to a side&quot;, then &quot;called from main.pathogen line 30&quot;" width="2200" height="1400" loading="lazy" decoding="async"><figcaption>The error sits under the module&#39;s name. Each line number opens that file at that line.</figcaption></figure>
+<p>The command line prints the same two lines:</p>
+<pre><code class="hljs language-text">Error: parts/petals.pathogen line 17, col 3: assertion failed: a petal spreads less than 90deg to a side
+  called from main.pathogen line 30
+</code></pre><p>Line 30 is the program&#39;s call to <code>petals.ring</code>. The call from <code>ring</code> to
+<code>petal</code> isn&#39;t listed, because calls inside one file never are. In the
+tree, both files carry a red dot: the module, where the check is, and the
+program, which can&#39;t draw until it&#39;s fixed.</p>
+<h2>Two drawings, one petal</h2>
+<p>The wreath is the second drawing, the one that would have had a copy. At
+each of twenty stops round a ring, the pen faces along the ring, leans 35
+degrees to one side for a leaf, then turns 70 degrees to lean 35 the other
+way for a second. Four small flowers sit on top, each a ring of six.</p>
+<p><mini-workspace code-open caption="A wreath from the flower's petal. The sample holds two programs, main.pathogen and flower.pathogen, and the one module they both import.">
+  <code>// A wreath: the flower's petal again, as a leaf, twice at each stop round a ring.
+import * as petals from "./parts/petals.pathogen";
+
+define ViewBox(0, 0, 260, 260);
+
+let leaves = PathLayer('leaves') #{
+  stroke: #15803d;
+  stroke-width: 1.2;
+  fill: #4ade80;
+  fill-opacity: 0.4;
+};
+
+let blooms = PathLayer('blooms') #{
+  stroke: #be185d;
+  stroke-width: 1.2;
+  fill: #f472b6;
+  fill-opacity: 0.6;
+};
+
+let middle = Point(130, 130);
+let ringRadius = 88;
+let leaf = {
+  size: 36,
+  spread: 24deg,
+};
+let blossom = {
+  ...petals.wide,
+  size: 15,
+};
+let stops = 20;
+let lean = 35deg;
+
+// `around + 90deg` faces along the ring. Each leaf leans 35deg off it:
+// the first to one side, the second to the other.
+leaves.apply {
+  for (i in 0..&lt;stops) {
+    let around = i * 360deg / stops;
+    let stem = middle.polarTranslate(around, ringRadius);
+    M stem.x stem.y
+    heading(around + 90deg - lean);
+    petals.petal(leaf);
+    turn(lean * 2);
+    petals.petal(leaf);
+  }
+}
+
+// Four small flowers on the ring, each a ring of six.
+blooms.apply {
+  for (i in 0..&lt;4) {
+    let around = 45deg + i * 90deg;
+    let spot = middle.polarTranslate(around, ringRadius);
+    M spot.x spot.y
+    heading(around);
+    petals.ring(6, blossom);
+  }
+}
+</code>
+  <img src="/blog/samples/post58/05-wreath/main.svg" alt="A wreath from the flower's petal. The sample holds two programs, main.pathogen and flower.pathogen, and the one module they both import." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"flower.pathogen","text":"// The flower, from the same module the wreath uses.\nimport * as petals from \"./parts/petals.pathogen\";\n\ndefine ViewBox(0, 0, 240, 240);\n\nlet outer = PathLayer('outer') #{\n  stroke: #be185d;\n  stroke-width: 1.5;\n  fill: #f472b6;\n  fill-opacity: 0.35;\n};\n\nlet inner = PathLayer('inner') #{\n  stroke: #b45309;\n  stroke-width: 1.5;\n  fill: #fbbf24;\n  fill-opacity: 0.6;\n};\n\nlet long = {\n  ...petals.narrow,\n  size: 100,\n};\n\nouter.apply {\n  M 120 120\n  heading(-90deg);\n  petals.ring(12, long);\n}\n\ninner.apply {\n  M 120 120\n  heading(-75deg);\n  petals.ring(12, petals.wide);\n}\n","kind":"program"},{"path":"main.pathogen","text":"// A wreath: the flower's petal again, as a leaf, twice at each stop round a ring.\nimport * as petals from \"./parts/petals.pathogen\";\n\ndefine ViewBox(0, 0, 260, 260);\n\nlet leaves = PathLayer('leaves') #{\n  stroke: #15803d;\n  stroke-width: 1.2;\n  fill: #4ade80;\n  fill-opacity: 0.4;\n};\n\nlet blooms = PathLayer('blooms') #{\n  stroke: #be185d;\n  stroke-width: 1.2;\n  fill: #f472b6;\n  fill-opacity: 0.6;\n};\n\nlet middle = Point(130, 130);\nlet ringRadius = 88;\nlet leaf = {\n  size: 36,\n  spread: 24deg,\n};\nlet blossom = {\n  ...petals.wide,\n  size: 15,\n};\nlet stops = 20;\nlet lean = 35deg;\n\n// `around + 90deg` faces along the ring. Each leaf leans 35deg off it:\n// the first to one side, the second to the other.\nleaves.apply {\n  for (i in 0..\u003cstops) {\n    let around = i * 360deg / stops;\n    let stem = middle.polarTranslate(around, ringRadius);\n    M stem.x stem.y\n    heading(around + 90deg - lean);\n    petals.petal(leaf);\n    turn(lean * 2);\n    petals.petal(leaf);\n  }\n}\n\n// Four small flowers on the ring, each a ring of six.\nblooms.apply {\n  for (i in 0..\u003c4) {\n    let around = 45deg + i * 90deg;\n    let spot = middle.polarTranslate(around, ringRadius);\n    M spot.x spot.y\n    heading(around);\n    petals.ring(6, blossom);\n  }\n}\n","kind":"program"},{"path":"parts/petals.pathogen","text":"// Petals: shapes drawn from the pen, and a few sizes worth keeping.\nmodule;\n\n// Two petals to reach for. `size` is from base to tip, and `spread` is how far\n// each side leans away from the middle line.\nexport const narrow = {\n  size: 95,\n  spread: 18deg,\n};\nexport const wide = {\n  size: 48,\n  spread: 40deg,\n};\n\n// A petal from the pen: out along the heading, and back to where it began.\nexport fn petal(shape) {\n  assert(shape.spread \u003c 90deg, 'a petal spreads less than 90deg to a side');\n  let radius = calc(shape.size / (2 * sin(shape.spread)));\n  turn(-shape.spread);\n  tangentArc(radius, shape.spread * 2);\n  turn(180deg - shape.spread * 2);\n  tangentArc(radius, shape.spread * 2);\n  turn(180deg - shape.spread);\n}\n\n// A whole ring of them, turning between each.\nexport fn ring(count, shape) {\n  for (i in 0..\u003ccount) {\n    petal(shape);\n    turn(360deg / count);\n  }\n}\n","kind":"library"},{"path":"pathogen.json","text":"{\n  \"entryPoints\": [\"main.pathogen\", \"flower.pathogen\"]\n}\n","kind":"project"}],"fonts":[],"drawings":[{"program":"flower.pathogen","url":"/blog/samples/post58/05-wreath/flower.svg"},{"program":"main.pathogen","url":"/blog/samples/post58/05-wreath/main.svg"}]}</script>
+</mini-workspace></p>
+<p>Open this one in the playground and it arrives as a workspace with both
+programs. In <code>parts/petals.pathogen</code>, change <code>wide</code>&#39;s <code>spread</code> from
+<code>40deg</code> to <code>50deg</code>. The preview redraws the wreath, and its four flowers
+open up. (<code>wide</code>&#39;s <code>size</code> won&#39;t reach the wreath, which sets its own.)</p>
+<p>The preview shows one program at a time. Click the <code>main</code> chip beside the
+zoom controls for the program list: a dot marks each program that uses
+the file you&#39;re editing, and both are marked. Choose <code>flower</code>, and its
+inner ring has opened the same way. There is one petal now.</p>
+<h2>Where to go next</h2>
+<p>The wreath&#39;s workspace has four files in it, and this post has said very
+little about how they got there. The next part,
+<a href="/blog/one-workspace-several-files">One Workspace, Several Files</a>, is the
+tour: the tree, the tabs, which program the preview shows,
+and what happens to an import when its file moves.</p>
+<p>The <a href="/docs#modules-modules">Modules</a> page has the full rules, including
+what this post skipped: ids for gradients and masks made in a module,
+fonts a module loads, and the list of every error with its message.</p>
+
+      </div>
+    </article>
+  </main>
+  <auth-modal></auth-modal>
+  <!-- Eagerly register the <color-input> custom element so the chip and inspector
+       color pickers can mount. Same load pattern as playground/index.html.
+       Without this, <pathogen-color-input> waits on whenDefined('color-input')
+       indefinitely and renders an empty shadow root — the bug was that the
+       inspector chips and mini-workspace glass-bar chips both looked blank and
+       didn't respond to clicks on blog pages. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "hdr-color-input": "/vendor/hdr-color-input.js"
+      }
+    }
+  </script>
+  <script type="module" src="/vendor/hdr-color-input.js"></script>
+  <script src="/components/shared/theme-toggle.js" type="module"></script>
+  <script src="/components/shared/account-menu.js" type="module"></script>
+  <script src="/components/shared/auth-modal.js" type="module"></script>
+  <script src="/components/blog/reactive-svg.js" type="module"></script>
+  <!-- shared pan/zoom controller (window.PathogenPanZoom) — load before mini-preview -->
+  <script src="/dist/pan-zoom.global.js"></script>
+  <script src="/components/blog/mini-workspace.js" type="module"></script>
+  <script src="/components/blog/mini-preview.js" type="module"></script>
+</body>
+</html>

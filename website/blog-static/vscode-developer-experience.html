@@ -67,6 +67,34 @@
     hr { border: none; border-top: 1px solid var(--border-color, #e2e8f0); margin: 2rem 0; }
     .blog-content a { color: var(--accent-color, #10b981); }
     .blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+    /* A post's screenshots: the docs' figure, with a dark version (playground/utils/doc-image-css.ts). */
+    
+  .doc-figure {
+    margin: 1rem 0 1.25rem;
+  }
+  .doc-image {
+    display: block;
+    /* The border counts inside max-width. The docs panel's shadow root doesn't
+       get the page's border-box reset, so without this it's 2px too wide. */
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+  }
+  .doc-image-light {
+    display: var(--doc-image-light, block);
+  }
+  .doc-image-dark {
+    display: var(--doc-image-dark, none);
+  }
+  .doc-figure figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-secondary, #666);
+  }
+
     .blog-content blockquote { border-left: 3px solid var(--accent-color, #10b981); padding-left: 1rem; margin: 0 0 1rem; color: var(--text-secondary, #64748b); }
     reactive-svg { display: block; margin: 1.5rem 0; }
 
@@ -246,6 +274,7 @@ code.hljs {
 .hljs .kw { color: #ff7b72; }
 .hljs .pr { color: #7ee787; }
 .hljs .fn { color: #d2a8ff; }
+.hljs .mt { color: #f0a8ff; }
 .hljs .tp { color: #ffa657; }
 .hljs .num { color: #79c0ff; }
 .hljs .str { color: #a5d6ff; }
@@ -359,7 +388,7 @@ code.hljs {
 <p>Rather than building VS Code-specific intelligence, we built a <strong>language services layer</strong> that&#39;s editor-agnostic. It exports pure functions that take a <code>TextDocument</code> interface and return plain objects — no VS Code types, no Node.js dependencies, no editor assumptions:</p>
 <p><mini-workspace caption="The shared language services architecture — one intelligence layer, three consumers.">
   <code>define ViewBox(0, 0, 560, 320);
-@font "../../../../fonts/Inconsolata/Inconsolata-Regular.ttf"
+@font "Inconsolata";
 
 let bgColor = Color('#f8f9fa');
 let boxBg = Color('#ffffff');
@@ -389,7 +418,11 @@ let centerBox = PathLayer('center-box') #{
   stroke: none;
 };
 centerBox.apply {
-  roundRect(140, 30, 280, 120, 8);
+  roundRect(140,
+      30,
+      280,
+      120,
+      8);
 }
 
 let centerLabels = TextLayer('center-labels') #{
@@ -464,7 +497,11 @@ let vscodeBorder = PathLayer('vscode-border') #{
   stroke-width: 2;
 };
 vscodeBorder.apply {
-  roundRect(30, 220, 155, 70, 6);
+  roundRect(30,
+      220,
+      155,
+      70,
+      6);
 }
 
 let playgroundBorder = PathLayer('playground-border') #{
@@ -473,7 +510,11 @@ let playgroundBorder = PathLayer('playground-border') #{
   stroke-width: 2;
 };
 playgroundBorder.apply {
-  roundRect(202, 220, 155, 70, 6);
+  roundRect(202,
+      220,
+      155,
+      70,
+      6);
 }
 
 let cliBorder = PathLayer('cli-border') #{
@@ -482,7 +523,11 @@ let cliBorder = PathLayer('cli-border') #{
   stroke-width: 2;
 };
 cliBorder.apply {
-  roundRect(374, 220, 155, 70, 6);
+  roundRect(374,
+      220,
+      155,
+      70,
+      6);
 }
 
 // Consumer labels
@@ -528,7 +573,7 @@ consumerSubs.apply {
   <span class="id">d</span>.  <span class="cm">// completions: x, y, name</span>
 }
 
-<span class="id">data</span>.<span class="id">map</span>() {|<span class="id">item</span>|
+<span class="id">data</span>.<span class="mt">map</span>() {|<span class="id">item</span>|
   <span class="id">item</span>.  <span class="cm">// completions: x, y, name</span>
 };
 </code></pre><p>The engine traces the array element type through <code>for</code> loops and <code>.map()</code> callbacks, then extracts property names from the first object literal in the array initializer.</p>

@@ -1,0 +1,7 @@
+{
+  "entryPoints": [
+    "ace-of-spades.pathogen",
+    "seven-of-diamonds.pathogen",
+    "ten-of-clubs.pathogen"
+  ]
+}

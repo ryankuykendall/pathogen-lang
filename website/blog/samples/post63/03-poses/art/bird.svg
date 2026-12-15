@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="230" height="150" viewBox="0 0 230 150">
+  <title>Paper-cut bird</title>
+  <g id="bird" transform="translate(16 18)" fill="#2f4858">
+    <path id="tail" d="M 50 80 L 54 94 L 6 110 L 24 88 L 4 62 Z"/>
+    <path id="body" d="M 44 86 C 70 70 104 62 134 62 C 142 52 158 48 168 56 C 178 64 180 74 174 84 C 166 96 146 104 118 106 C 90 108 62 100 44 86 Z"/>
+    <path id="beak" fill="#f6ae2d" d="M 176 64 L 198 72 L 177 78 Z"/>
+    <path id="wing" fill="#f26419" d="M 84 80 C 74 72 68 62 74 58 C 64 50 60 42 68 40 C 60 30 62 20 56 4 C 90 20 112 46 118 74 C 110 82 96 84 84 80 Z"/>
+    <circle id="eye" fill="#fdf6e3" cx="164" cy="66" r="3"/>
+    <circle id="shoulder" class="guide" display="none" cx="106" cy="76" r="2"/>
+  </g>
+</svg>

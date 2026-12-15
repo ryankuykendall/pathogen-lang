@@ -3,6 +3,55 @@
 
 export const blogIndex = [
   {
+    "slug": "import-an-svg-and-take-it-apart",
+    "title": "Import an SVG and Take It Apart",
+    "date": "2026-12-19",
+    "description": "Draw a shape in another tool, keep the SVG file as it was saved, and import it by a name. Find its parts by id, turn each into a PathBlock, pose them, and fill a sky with thirty birds from one drawing.",
+    "series": "A Program Is a Set of Files",
+    "seriesPart": 6
+  },
+  {
+    "slug": "bring-your-own-font-file",
+    "title": "Bring Your Own Font File",
+    "date": "2026-12-18",
+    "description": "A font file in a workspace gives every tool the same letters. Upload one, load it by its path, read what the font view says about it, and turn its letters into the tubes of a neon sign.",
+    "series": "A Program Is a Set of Files",
+    "seriesPart": 5
+  },
+  {
+    "slug": "files-other-tools-write",
+    "title": "Files Other Tools Write: GeoJSON, TopoJSON and FOLD",
+    "date": "2026-12-17",
+    "description": "Three data formats that other tools write, each imported as it is: a coastline from a GeoJSON file, the world's countries from a TopoJSON file, and the crease pattern a paper crane starts from, out of a FOLD file.",
+    "series": "A Program Is a Set of Files",
+    "seriesPart": 4
+  },
+  {
+    "slug": "the-table-says-where",
+    "title": "The Table Says Where: JSON, YAML and CSV Files",
+    "date": "2026-12-16",
+    "description": "A star chart drawn from files: the stars in a table a spreadsheet can open, the constellation's lines in a list, and the chart's look in a settings file.",
+    "series": "A Program Is a Set of Files",
+    "seriesPart": 3
+  },
+  {
+    "slug": "one-workspace-several-files",
+    "title": "One Workspace, Several Files",
+    "date": "2026-12-15",
+    "description": "A deck of cards as a workspace: the file tree, the tabs and the program list, adding and moving files, and taking the whole project out and back in.",
+    "series": "A Program Is a Set of Files",
+    "seriesPart": 2
+  },
+  {
+    "slug": "move-a-function-into-a-module",
+    "title": "Move a Function into a Module",
+    "date": "2026-12-14",
+    "description": "A petal drawn from the pen moves into a file of its own, and a flower and a wreath both import it.",
+    "series": "A Program Is a Set of Files",
+    "seriesPart": 1,
+    "seriesDescription": "How a Pathogen program grows past one file: modules, a workspace with several files, data files, font files and SVG files."
+  },
+  {
     "slug": "whats-in-the-font",
     "title": "What's in the Font? Reading the Packing List",
     "date": "2026-10-20",
@@ -433,10 +482,10 @@ sample below is the place to try it.</p>
 <p>The form is a labelled path block. Each bar is a relative line, each bar
 is named <code>as segment</code>, and each bar ends at a pivot named <code>as endpoint</code>:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">return</span> @{
-  l toA.x toA.y as <span class="id">segment</span>(<span class="str">'crank'</span>), <span class="id">endpoint</span>(<span class="str">'A'</span>);
-  l toB.x toB.y as <span class="id">segment</span>(<span class="str">'coupler'</span>), <span class="id">endpoint</span>(<span class="str">'B'</span>);
-  l toO4.x toO4.y as <span class="id">segment</span>(<span class="str">'rocker'</span>), <span class="id">endpoint</span>(<span class="str">'O4'</span>);
-  z as <span class="id">segment</span>(<span class="str">'ground'</span>), <span class="id">endpoint</span>(<span class="str">'O2'</span>);
+  l toA.x toA.y <span class="kw">as</span> <span class="fn">segment</span>(<span class="str">'crank'</span>), <span class="fn">endpoint</span>(<span class="str">'A'</span>);
+  l toB.x toB.y <span class="kw">as</span> <span class="fn">segment</span>(<span class="str">'coupler'</span>), <span class="fn">endpoint</span>(<span class="str">'B'</span>);
+  l toO4.x toO4.y <span class="kw">as</span> <span class="fn">segment</span>(<span class="str">'rocker'</span>), <span class="fn">endpoint</span>(<span class="str">'O4'</span>);
+  z <span class="kw">as</span> <span class="fn">segment</span>(<span class="str">'ground'</span>), <span class="fn">endpoint</span>(<span class="str">'O2'</span>);
 };
 </code></pre><p>The pivot positions come from a small solver above it. The crank end is
 trigonometry; the coupler end is where the coupler&#39;s reach from that
@@ -822,8 +871,8 @@ rightBars.subscribe('endpoint') {|pivot|
   rightDots.apply {
     circle(pivot.x, pivot.y, 2.5);
   }
-  let heading = pivot.command.block.tangent(1).angle;
-  let away = heading + pivot.turn.rad / 2 - PI() / 2;
+  let travelAngle = pivot.command.block.tangent(1).angle;
+  let away = travelAngle + pivot.turn.rad / 2 - PI() / 2;
   rightNames.apply {
     text(pivot.x + cos(away) * 12, pivot.y + sin(away) * 12 + 3)\`\${pivot.label}\`;
   }
@@ -864,10 +913,10 @@ a line parallel to the bar, an arrowhead at each end, short <strong>extension
 lines</strong> reaching toward the bar with a small gap, and the value beside
 it. The post writes one function for it, and the function takes a
 <code>Segment</code>, not coordinates:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="id">dimension</span>(<span class="id">link</span>, <span class="id">offset</span>) {
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">dimension</span>(<span class="id">link</span>, <span class="id">offset</span>) {
   <span class="kw">let</span> <span class="id">bar</span> = <span class="id">link</span>.<span class="id">commands</span>[<span class="num">0</span>];
-  <span class="kw">let</span> <span class="id">barNormal</span> = <span class="id">link</span>.<span class="id">block</span>.<span class="id">normal</span>(<span class="num">0.5</span>);
-  ...
+  <span class="kw">let</span> <span class="id">barNormal</span> = <span class="id">link</span>.<span class="id">block</span>.<span class="mt">normal</span>(<span class="num">0.5</span>);
+  <span class="cm">// …</span>
 }
 </code></pre><p>Everything the drawing needs is on that struct. The bar&#39;s <code>start</code> and
 <code>end</code> place the extension lines. Its <code>length</code> is the value. Its <code>label</code>
@@ -1592,20 +1641,20 @@ markPivots(rightBars);
 
 // The crank angle beside each ghost's A, read from the crank that arrives there.
 rightGhosts.subscribe('endpoint(A)') {|pivot|
-  let heading = pivot.command.block.tangent(1).angle;
+  let travelAngle = pivot.command.block.tangent(1).angle;
   // Above A when the crank points up, below it when the crank points down:
   // always on the empty side of the ghost.
   let side = -1;
-  if (sin(heading) &gt; 0) {
+  if (sin(travelAngle) &gt; 0) {
     side = 1;
   }
   // Screen headings wrap at ±180°; a crank angle counts 0..360 the other way.
-  let angle = -deg(heading);
+  let angle = -deg(travelAngle);
   if (angle &lt; 0) {
     angle = angle + 360;
   }
   rightAngles.apply {
-    text(pivot.x + cos(heading) * 4, pivot.y + side * 10 + 2.5)\`\${round(angle)}°\`;
+    text(pivot.x + cos(travelAngle) * 4, pivot.y + side * 10 + 2.5)\`\${round(angle)}°\`;
   }
 };
 
@@ -1972,8 +2021,8 @@ rightBars.subscribe('endpoint') {|pivot|
   rightDots.apply {
     circle(pivot.x, pivot.y, 2.5);
   }
-  let heading = pivot.command.block.tangent(1).angle;
-  let away = heading + pivot.turn.rad / 2 - PI() / 2;
+  let travelAngle = pivot.command.block.tangent(1).angle;
+  let away = travelAngle + pivot.turn.rad / 2 - PI() / 2;
   rightNames.apply {
     text(pivot.x + cos(away) * 11, pivot.y + sin(away) * 11 + 3)\`\${pivot.label}\`;
   }
@@ -2136,8 +2185,8 @@ the form, it asked for.</p>
 on every corner. The left panel types six coordinates a second time. The
 right panel asks:</p>
 <pre><code class="hljs language-pathogen"><span class="id">rightDots</span>.<span class="kw">apply</span> {
-  <span class="kw">for</span> (<span class="id">corner</span> <span class="kw">in</span> <span class="id">rightForm</span>.<span class="id">queryAll</span>(<span class="str">'endpoint'</span>)) {
-    <span class="id">circle</span>(<span class="id">corner</span>.<span class="id">x</span>, <span class="id">corner</span>.<span class="id">y</span>, <span class="num">3</span>);
+  <span class="kw">for</span> (<span class="id">corner</span> <span class="kw">in</span> <span class="id">rightForm</span>.<span class="mt">queryAll</span>(<span class="str">'endpoint'</span>)) {
+    <span class="fn">circle</span>(<span class="id">corner</span>.<span class="id">x</span>, <span class="id">corner</span>.<span class="id">y</span>, <span class="num">3</span>);
   }
 }
 </code></pre><p><mini-workspace code-open caption="Left: six circles, six coordinates copied by hand. Right: one queryAll('endpoint') — change the tab and the dots follow.">
@@ -2450,17 +2499,17 @@ drawForm(rightForm);
 // the circle stay countable even though they share one centre.
 let arcs = rightForm.queryAll('command(a)');
 spokes.apply {
-  for (arc in arcs) {
-    let mid = arc.block.get(0.5);
-    let hub = arc.center;
+  for (arcCommand in arcs) {
+    let mid = arcCommand.block.get(0.5);
+    let hub = arcCommand.center;
     M mid.x mid.y
     L hub.x hub.y
   }
 }
 centres.apply {
-  for (arc in arcs) {
-    let mid = arc.block.get(0.5);
-    let hub = arc.center;
+  for (arcCommand in arcs) {
+    let mid = arcCommand.block.get(0.5);
+    let hub = arcCommand.center;
     circle(mid.x, mid.y, 1.6);
     circle(hub.x, hub.y, 2.2);
   }
@@ -3315,6 +3364,469 @@ sample above is live in one step: the code panel is read-only, but the
 can add a command, move a corner, change a radius, and watch the twin
 follow. Or start from a blank one in the <a href="/">playground</a>.</p>
 `,
+  'bring-your-own-font-file': `<!--
+  Screenshots (project-docs/modules-articles/a5/shoot-bring-your-own-font-file.ts
+  takes all four, light and dark; take them again when the upload message, the
+  font view, the Aa picker or a public page's View source change):
+  - images/bring-your-own-font-file-upload.png: a workspace whose program names
+    the font by family; New folder "fonts", then Upload files… with the real
+    Baumans-Regular.ttf and a copy cut to 2,000 bytes named Baumans-Bold.ttf; the
+    message, and the added font open by itself.
+  - …-font-view.png: fonts/Baumans-Regular.ttf open: the font view.
+  - …-aa-picker.png: main.pathogen as the second sample has it, the Aa on its
+    text layer pressed, the picker's box emptied so the whole list shows.
+  - …-view-source.png: the workspace published and approved on the dev stack,
+    its public page signed out, View source with the font file chosen.
+  The font is Baumans Regular (Cyreal, SIL Open Font License 1.1), the repository's
+  own copy in fonts/Baumans/; a5/copy-font.ts puts it, with its licence, into each
+  sample that loads it. The Raleway counts (936 and 856 characters) are docs/fonts.md's.
+--><p><em>Part 5 of 6 in A Program Is a Set of Files — a font file in the
+workspace, and the letters it holds.</em></p>
+<blockquote>
+<p><strong>Series: A Program Is a Set of Files</strong></p>
+<ol>
+<li><a href="/blog/move-a-function-into-a-module">Move a Function into a Module</a> — a petal, a flower and a wreath</li>
+<li><a href="/blog/one-workspace-several-files">One Workspace, Several Files</a> — a deck of cards</li>
+<li><a href="/blog/the-table-says-where">The Table Says Where: JSON, YAML and CSV Files</a> — a star chart</li>
+<li><a href="/blog/files-other-tools-write">Files Other Tools Write: GeoJSON, TopoJSON and FOLD</a> — a coastline, a world map and a paper crane&#39;s first folds</li>
+<li><strong>Bring Your Own Font File</strong> (this post) — a neon sign</li>
+<li><a href="/blog/import-an-svg-and-take-it-apart">Import an SVG and Take It Apart</a> — a paper-cut bird and a flock</li>
+</ol>
+</blockquote>
+<blockquote>
+<p><strong>Prerequisites:</strong> This post assumes you have set text with a
+<a href="/docs#layers-textlayer">text layer</a>, have drawn a PathBlock
+(<a href="/blog/pathblock-introduction">Introduction to PathBlocks</a>), and know
+how a file gets into a workspace
+(<a href="/blog/one-workspace-several-files">part 2</a>). The reference is
+<a href="/docs#workspace-files-font-files">Font files</a>.</p>
+</blockquote>
+<p>A neon sign is lettering bent out of glass tube. To draw one, a program
+needs each letter as a path it can follow, and it needs the same letter
+in every tool that draws the sign. Naming a font doesn&#39;t promise that.
+A font file in the workspace does. It is also how a workspace uses a
+font that Google Fonts doesn&#39;t have: one you bought, or one made for you.</p>
+<p>Every file so far in this series has been text. A font file isn&#39;t: a
+program can&#39;t read it as characters, and the editor can&#39;t open it as
+code. This post adds one to a workspace, sets a word in it, and then
+takes the word&#39;s letters out of it as paths.</p>
+<h2>What to know first</h2>
+<ul>
+<li><strong>A font file is added, never made.</strong> There&#39;s no &quot;new font file&quot;.
+Upload one, or drag it onto the workspace&#39;s tree. <code>.ttf</code>, <code>.otf</code>,
+<code>.woff</code> and <code>.woff2</code> files all work. A font collection (<code>.ttc</code>), the
+kind macOS keeps many of its own fonts in, doesn&#39;t.</li>
+<li><strong>Your styles name the font by its file&#39;s name,</strong> not by the name
+inside the font. <code>Baumans-Regular.ttf</code> is
+<code>font-family: Baumans-Regular</code>.</li>
+<li><strong>An SVG doesn&#39;t carry the font.</strong> Text from a text layer asks for the
+font by name, and shows in another font wherever that name isn&#39;t
+installed. A PNG or a PDF keeps the font, and so does text drawn as
+paths, which is how this post ends.</li>
+<li><strong>On a public page, a font file stays with its owner.</strong> A reader sees
+the file&#39;s name and size, and a copy of the workspace comes without
+it. The last section shows what that looks like.</li>
+<li><strong>Size.</strong> A font file can be up to 20 MB, and it counts as one of a
+workspace&#39;s 20 files.</li>
+</ul>
+<h2>A font by its family name</h2>
+<p>Posts so far have set type the short way: name a family (the name a font
+goes by, such as Baumans), and let the tool find it.</p>
+<pre><code class="hljs language-pathogen">@font <span class="str">"Baumans"</span>;
+
+<span class="kw">define</span> <span class="tp">TextLayer</span>(<span class="str">'word'</span>) #{
+  <span class="pr">font-family</span>: <span class="id">Baumans</span>;
+  <span class="pr">font-size</span>: <span class="num">170</span>;
+}
+</code></pre><p>That works, and it hides a difference between tools. Given a family name,
+the playground asks Google Fonts, which sends a web browser the font cut
+into slices, with some characters left out. The command line loads a
+complete file: a copy on your computer if there is one, or the one
+Google Fonts sends it. For Raleway Bold the docs count 936 characters in the
+complete file and 856 in the slices. A word in capital letters comes out
+the same either way. A program that asks the font what it holds, or sets
+text in another alphabet, can get different answers in different tools.</p>
+<p>A font file in the workspace is read whole, as you added it. The file
+is the font, wherever the program runs.</p>
+<h2>The same font, as a file</h2>
+<p>In a workspace, make a folder for it first: <strong>New folder</strong> in the + menu
+above the tree, named <code>fonts</code>. Select the folder, then choose
+<strong>Upload files…</strong> from the same menu, or drag the file from your computer
+onto the folder. The menu&#39;s first line says where an upload will go: the
+folder you last selected, or else the folder of the file you&#39;re editing.</p>
+<p>A font file is checked as it comes in. One that is damaged, or isn&#39;t a
+font at all, is left out, and the message says why. Here two files were
+uploaded, and one of them was cut short:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/bring-your-own-font-file-upload.png" alt="A workspace after an upload. A message at the top right reads &quot;Added Baumans-Regular.ttf to fonts/. Not added: Baumans-Bold.ttf is damaged or incomplete: its tables run past the end of the file.&quot; with an Undo button. The tree shows fonts/Baumans-Regular.ttf, main.pathogen and pathogen.json; the font file is open where the editor would be, and the preview shows the word OPEN in pink on a dark wall" width="1920" height="1440" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/bring-your-own-font-file-upload.dark.png" alt="A workspace after an upload. A message at the top right reads &quot;Added Baumans-Regular.ttf to fonts/. Not added: Baumans-Bold.ttf is damaged or incomplete: its tables run past the end of the file.&quot; with an Undo button. The tree shows fonts/Baumans-Regular.ttf, main.pathogen and pathogen.json; the font file is open where the editor would be, and the preview shows the word OPEN in pink on a dark wall" width="1920" height="1440" loading="lazy" decoding="async"><figcaption>Two files uploaded, one added. The file that was added opens by itself.</figcaption></figure>
+<p>Then change two lines in the program. The <code>@font</code> line names the file&#39;s
+path instead of a family. Here are the two side by side, the old line
+and the new:</p>
+<pre><code class="hljs language-pathogen">@font <span class="str">"Baumans"</span>;
+@font <span class="str">"./fonts/Baumans-Regular.ttf"</span>;
+</code></pre><p>And in the style, <code>font-family: Baumans</code> becomes
+<code>font-family: Baumans-Regular</code>: the file&#39;s name, without its extension.</p>
+<p><mini-workspace code-open caption="The word, set in the font file fonts/Baumans-Regular.ttf.">
+  <code>// A sign's word, set in a font file.
+//
+// The font is Baumans, Copyright (c) 2011, Cyreal
+// (www.cyreal.org), with Reserved Font Name "Baumans",
+// under the SIL Open Font License, Version 1.1.
+@font "./fonts/Baumans-Regular.ttf";
+
+define ViewBox(0, 0, 520, 240);
+
+define PathLayer('wall') #{
+  fill: #15111d;
+  stroke: none;
+}
+
+// The font is named by its file's name, not its own.
+define TextLayer('word') #{
+  font-family: Baumans-Regular;
+  font-size: 170;
+  fill: #ff5fa8;
+  text-anchor: middle;
+}
+
+layer('wall').apply {
+  rect(0, 0, 520, 240);
+}
+
+layer('word').apply {
+  text(260, 180)\`OPEN\`;
+}
+</code>
+  <img src="/blog/samples/post62/02-font-file/main.svg" alt="The word, set in the font file fonts/Baumans-Regular.ttf." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"main.pathogen","text":"// A sign's word, set in a font file.\\n//\\n// The font is Baumans, Copyright (c) 2011, Cyreal\\n// (www.cyreal.org), with Reserved Font Name \\"Baumans\\",\\n// under the SIL Open Font License, Version 1.1.\\n@font \\"./fonts/Baumans-Regular.ttf\\";\\n\\ndefine ViewBox(0, 0, 520, 240);\\n\\ndefine PathLayer('wall') #{\\n  fill: #15111d;\\n  stroke: none;\\n}\\n\\n// The font is named by its file's name, not its own.\\ndefine TextLayer('word') #{\\n  font-family: Baumans-Regular;\\n  font-size: 170;\\n  fill: #ff5fa8;\\n  text-anchor: middle;\\n}\\n\\nlayer('wall').apply {\\n  rect(0, 0, 520, 240);\\n}\\n\\nlayer('word').apply {\\n  text(260, 180)\`OPEN\`;\\n}\\n","kind":"program"}],"fonts":[{"path":"fonts/Baumans-Regular.ttf","url":"/blog/samples/post62/02-font-file/fonts/Baumans-Regular.ttf","size":49024}],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post62/02-font-file/main.svg"}]}</script>
+</mini-workspace></p>
+<ul>
+<li><strong>The path starts at the file the line is written in,</strong> as an
+<code>import</code>&#39;s does: <code>./fonts/…</code> from a program at the top of the
+workspace, <code>../fonts/…</code> from a file in a folder.</li>
+<li><strong>A weight after the path labels the file.</strong> A weight is how heavy the
+strokes are, as a number: 400 is regular and 700 is bold. For a bold
+file, write the weight it really is:
+<code>@font &quot;./fonts/Raleway-Bold.ttf&quot; 700;</code>, and then <code>font-weight: 700</code> in
+the style. With no number, the weight is 400.</li>
+<li><strong>The font&#39;s own name doesn&#39;t use your file.</strong> With the file loaded,
+<code>font-family: Baumans</code> asks for a font called Baumans, and the
+playground can find one on Google Fonts that looks the same in the
+preview. A warning at that line says which name to write.</li>
+<li><strong>Each font file is a family of its own.</strong> With a regular and a bold
+file, a style picks one by its <code>font-family</code>, not by <code>font-weight</code>.</li>
+</ul>
+<h2>What the file says about itself</h2>
+<p>A font file can&#39;t be edited, but it can be opened. Click it in the tree
+and the font view takes the editor&#39;s place:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/bring-your-own-font-file-font-view.png" alt="The font view for fonts/Baumans-Regular.ttf: &quot;TrueType font · 49 KB · can&#39;t be edited&quot;; a sample set in the font (&quot;Gear Works&quot;, &quot;The quick brown fox jumps over the lazy dog&quot;, the alphabet and the digits); under &quot;Load it&quot; the line @font &quot;./fonts/Baumans-Regular.ttf&quot; 400; with a copy button; under &quot;Use it in a style&quot; the line font-family: Baumans-Regular; font-weight: 400; with a copy button; then Family: Baumans, Style: Regular, weight 400, Characters: 215: Latin, Version: 001.002 and a License link" width="1920" height="1361" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/bring-your-own-font-file-font-view.dark.png" alt="The font view for fonts/Baumans-Regular.ttf: &quot;TrueType font · 49 KB · can&#39;t be edited&quot;; a sample set in the font (&quot;Gear Works&quot;, &quot;The quick brown fox jumps over the lazy dog&quot;, the alphabet and the digits); under &quot;Load it&quot; the line @font &quot;./fonts/Baumans-Regular.ttf&quot; 400; with a copy button; under &quot;Use it in a style&quot; the line font-family: Baumans-Regular; font-weight: 400; with a copy button; then Family: Baumans, Style: Regular, weight 400, Characters: 215: Latin, Version: 001.002 and a License link" width="1920" height="1361" loading="lazy" decoding="async"><figcaption>The font view. Its two lines to copy are the ones the last section wrote by hand, with the weight spelt out.</figcaption></figure>
+<p>The view answers the questions you would otherwise guess at:</p>
+<ul>
+<li><strong>Load it</strong> is the <code>@font</code> line for this file, with the weight the font
+gives itself, ready to copy.</li>
+<li><strong>Use it in a style</strong> is the name and weight your styles should say.</li>
+<li><strong>Family</strong> is the font&#39;s own name, Baumans here, which is <em>not</em> the
+name your styles use. The sentence above it says so.</li>
+<li><strong>Characters</strong> is how many the file has, and in which alphabets: 215,
+all Latin. This font has no Greek, so a Greek word wouldn&#39;t be set in
+it.</li>
+</ul>
+<h2>Choosing a font from the editor</h2>
+<p>You don&#39;t have to type the name. On the line that defines a text layer,
+and on an <code>@font</code> line, the editor shows a small <strong>Aa</strong>. Press it and the
+font picker opens, with the workspace&#39;s font files first:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/bring-your-own-font-file-aa-picker.png" alt="The program in the editor with the Aa on the line &quot;define TextLayer(&#39;word&#39;)&quot; pressed. A panel under it has a Font Family box and a list: under &quot;In this workspace&quot;, the row &quot;Baumans-Regular&quot; with &quot;./fonts/Baumans-Regular.ttf · weight 400&quot; under it, marked as chosen; under &quot;By family name&quot;, sans-serif, serif, monospace, cursive, Roboto and Open Sans. The preview shows OPEN set in Baumans" width="1920" height="1361" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/bring-your-own-font-file-aa-picker.dark.png" alt="The program in the editor with the Aa on the line &quot;define TextLayer(&#39;word&#39;)&quot; pressed. A panel under it has a Font Family box and a list: under &quot;In this workspace&quot;, the row &quot;Baumans-Regular&quot; with &quot;./fonts/Baumans-Regular.ttf · weight 400&quot; under it, marked as chosen; under &quot;By family name&quot;, sans-serif, serif, monospace, cursive, Roboto and Open Sans. The preview shows OPEN set in Baumans" width="1920" height="1361" loading="lazy" decoding="async"><figcaption>The font picker on a text layer. A workspace&#39;s own font files come first, each with its path and weight.</figcaption></figure>
+<ul>
+<li><strong>On a text layer&#39;s line,</strong> choosing a file writes its name and weight
+into the style. When no line loads the font yet, it adds the <code>@font</code>
+line to the program too.</li>
+<li><strong>On an <code>@font</code> line,</strong> choosing a file writes its path, from the file
+the line is in, and the weight the font gives itself.</li>
+</ul>
+<p>The large &quot;Aa&quot; at the top of the picker is a sample, and for a font file
+it is drawn in a stand-in font today. The preview shows the real one.</p>
+<h2>Letters as paths</h2>
+<p>A text layer draws text. To bend a tube around a letter, the program
+needs the letter&#39;s outline as a path. A font keeps one for every
+character it has, called a glyph: the drawn shape of the character.
+<a href="/docs#path-blocks-pathblockfromglyphtext-styles"><code>PathBlock.fromGlyph</code></a>
+hands them over: a PathBlock for each character of a string, in the font
+and at the size a style names.
+<a href="/blog/pathblock-glyph-extraction">From Fonts to Paths</a> is a whole post
+about it.</p>
+<p><mini-workspace code-open caption="Each letter's outline in grey, and the same outline moved 3.5 units inward in pink.">
+  <code>// The word as paths: each letter's outline from the font
+// file, and a second line a little way inside it.
+//
+// The font is Baumans, Copyright (c) 2011, Cyreal
+// (www.cyreal.org), with Reserved Font Name "Baumans",
+// under the SIL Open Font License, Version 1.1.
+@font "./fonts/Baumans-Regular.ttf";
+
+define ViewBox(0, 0, 520, 240);
+
+define PathLayer('wall') #{
+  fill: #15111d;
+  stroke: none;
+}
+define PathLayer('outline') #{
+  fill: none;
+  stroke: #6b5a80;
+  stroke-width: 1;
+}
+define PathLayer('inside') #{
+  fill: none;
+  stroke: #ff5fa8;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+// One PathBlock for each character of the word.
+let styles = #{
+  font-family: Baumans-Regular;
+  font-size: 170;
+};
+let letters = PathBlock.fromGlyph('OPEN', styles);
+
+// A letter's advance is how far the next one starts from
+// it. Their sum is the word's width.
+let wordWidth = 0;
+for (letter in letters) {
+  wordWidth = wordWidth + letter.advanceWidth;
+}
+
+// The drawing is 520 wide: half of what's left over goes on
+// each side of the word.
+let left = (520 - wordWidth) / 2;
+let baseline = 180;
+
+layer('wall').apply {
+  rect(0, 0, 520, 240);
+}
+
+// The outlines as the font has them.
+layer('outline').apply {
+  let x = left;
+  for (letter in letters) {
+    letter.drawTo(x, baseline);
+    x = x + letter.advanceWidth;
+  }
+}
+
+// The same outlines moved 3.5 units toward the inside of
+// each stroke. In this font, a negative distance goes
+// inward.
+layer('inside').apply {
+  let x = left;
+  for (letter in letters) {
+    letter.offset(-3.5).drawTo(x, baseline);
+    x = x + letter.advanceWidth;
+  }
+}
+</code>
+  <img src="/blog/samples/post62/03-letters/main.svg" alt="Each letter's outline in grey, and the same outline moved 3.5 units inward in pink." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"main.pathogen","text":"// The word as paths: each letter's outline from the font\\n// file, and a second line a little way inside it.\\n//\\n// The font is Baumans, Copyright (c) 2011, Cyreal\\n// (www.cyreal.org), with Reserved Font Name \\"Baumans\\",\\n// under the SIL Open Font License, Version 1.1.\\n@font \\"./fonts/Baumans-Regular.ttf\\";\\n\\ndefine ViewBox(0, 0, 520, 240);\\n\\ndefine PathLayer('wall') #{\\n  fill: #15111d;\\n  stroke: none;\\n}\\ndefine PathLayer('outline') #{\\n  fill: none;\\n  stroke: #6b5a80;\\n  stroke-width: 1;\\n}\\ndefine PathLayer('inside') #{\\n  fill: none;\\n  stroke: #ff5fa8;\\n  stroke-width: 1.5;\\n  stroke-linejoin: round;\\n}\\n\\n// One PathBlock for each character of the word.\\nlet styles = #{\\n  font-family: Baumans-Regular;\\n  font-size: 170;\\n};\\nlet letters = PathBlock.fromGlyph('OPEN', styles);\\n\\n// A letter's advance is how far the next one starts from\\n// it. Their sum is the word's width.\\nlet wordWidth = 0;\\nfor (letter in letters) {\\n  wordWidth = wordWidth + letter.advanceWidth;\\n}\\n\\n// The drawing is 520 wide: half of what's left over goes on\\n// each side of the word.\\nlet left = (520 - wordWidth) / 2;\\nlet baseline = 180;\\n\\nlayer('wall').apply {\\n  rect(0, 0, 520, 240);\\n}\\n\\n// The outlines as the font has them.\\nlayer('outline').apply {\\n  let x = left;\\n  for (letter in letters) {\\n    letter.drawTo(x, baseline);\\n    x = x + letter.advanceWidth;\\n  }\\n}\\n\\n// The same outlines moved 3.5 units toward the inside of\\n// each stroke. In this font, a negative distance goes\\n// inward.\\nlayer('inside').apply {\\n  let x = left;\\n  for (letter in letters) {\\n    letter.offset(-3.5).drawTo(x, baseline);\\n    x = x + letter.advanceWidth;\\n  }\\n}\\n","kind":"program"}],"fonts":[{"path":"fonts/Baumans-Regular.ttf","url":"/blog/samples/post62/03-letters/fonts/Baumans-Regular.ttf","size":49024}],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post62/03-letters/main.svg"}]}</script>
+</mini-workspace></p>
+<p>Three things in that program are new:</p>
+<ul>
+<li><strong><code>letter.advanceWidth</code></strong> is how far the next letter starts from this
+one. The font decides it, letter by letter, and the sum is the word&#39;s
+width. The program uses the sum to centre the word.</li>
+<li><strong><code>letter.drawTo(x, baseline)</code></strong> puts the letter on its baseline, the
+line the letters sit on, starting at <code>x</code>. Most letters leave a little
+space before their ink.</li>
+<li><strong><a href="/docs#path-blocks-offsetdistance-options-pathblock-projectedpath"><code>letter.offset(-3.5)</code></a></strong>
+is the outline moved 3.5 units sideways. In Baumans a negative
+distance moves every outline toward the inside of its stroke: the O
+has two outlines, an outer one and the hole, and both move into the
+stroke between them. Fonts don&#39;t all draw their outlines the same way
+round, so with another font, if the line lands outside the letter, use
+a positive distance.</li>
+</ul>
+<p>The letters are paths now, not text. The drawing no longer asks anyone
+for a font: an SVG of it looks the same on a computer that has never
+heard of Baumans.</p>
+<h2>The sign</h2>
+<p>A glowing tube is one path stroked three times: a wide, faint stroke for
+the glow on the wall, a narrower and brighter one around the glass, and
+a thin pale one for the tube itself. The sign draws the letters&#39; inner
+line that way in pink, and a frame around them in blue.</p>
+<p><mini-workspace code-open caption="The finished sign. Each tube is one path, stroked three times.">
+  <code>// A neon sign. Each letter's outline comes from the font
+// file; the tube of light runs a little way inside it.
+//
+// The font is Baumans, Copyright (c) 2011, Cyreal
+// (www.cyreal.org), with Reserved Font Name "Baumans",
+// under the SIL Open Font License, Version 1.1.
+@font "./fonts/Baumans-Regular.ttf";
+
+define ViewBox(0, 0, 520, 260);
+
+define PathLayer('wall') #{
+  fill: #15111d;
+  stroke: none;
+}
+
+// A tube is three strokes of one path: a wide faint one, a
+// narrower brighter one, and a thin pale one on top.
+define PathLayer('word-glow') #{
+  fill: none;
+  stroke: #ff3d9a;
+  stroke-width: 12;
+  stroke-opacity: 0.16;
+  stroke-linejoin: round;
+}
+define PathLayer('word-halo') #{
+  fill: none;
+  stroke: #ff3d9a;
+  stroke-width: 6;
+  stroke-opacity: 0.45;
+  stroke-linejoin: round;
+}
+define PathLayer('word-tube') #{
+  fill: none;
+  stroke: #ffd9ec;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+define PathLayer('frame-glow') #{
+  fill: none;
+  stroke: #3dd6ff;
+  stroke-width: 12;
+  stroke-opacity: 0.14;
+}
+define PathLayer('frame-halo') #{
+  fill: none;
+  stroke: #3dd6ff;
+  stroke-width: 6;
+  stroke-opacity: 0.4;
+}
+define PathLayer('frame-tube') #{
+  fill: none;
+  stroke: #dff8ff;
+  stroke-width: 2.2;
+}
+define GroupLayer('frame') #{}
+define GroupLayer('word') #{}
+layer('frame').append(layer('frame-glow'), layer('frame-halo'), layer('frame-tube'));
+layer('word').append(layer('word-glow'), layer('word-halo'), layer('word-tube'));
+
+let styles = #{
+  font-family: Baumans-Regular;
+  font-size: 170;
+};
+let letters = PathBlock.fromGlyph('OPEN', styles);
+
+// The word's width is the sum of its letters' advances.
+let wordWidth = 0;
+for (letter in letters) {
+  wordWidth = wordWidth + letter.advanceWidth;
+}
+
+// The drawing is 520 wide: half of what's left over goes on
+// each side of the word.
+let left = (520 - wordWidth) / 2;
+let baseline = 190;
+
+// The word's tube: every letter's outline, moved 3.5 units
+// toward the inside of its strokes. In this font, a
+// negative distance goes inward.
+fn wordTube() {
+  let x = left;
+  for (letter in letters) {
+    letter.offset(-3.5).drawTo(x, baseline);
+    x = x + letter.advanceWidth;
+  }
+}
+
+// The frame's tube: a rectangle with its corners rounded.
+let border = @{
+  h 472
+  v 212
+  h -472
+  z
+};
+fn frameTube() {
+  border.fillet(26).drawTo(24, 24);
+}
+
+layer('wall').apply {
+  rect(0, 0, 520, 260);
+}
+
+layer('frame-glow').apply {
+  frameTube();
+}
+layer('frame-halo').apply {
+  frameTube();
+}
+layer('frame-tube').apply {
+  frameTube();
+}
+
+layer('word-glow').apply {
+  wordTube();
+}
+layer('word-halo').apply {
+  wordTube();
+}
+layer('word-tube').apply {
+  wordTube();
+}
+</code>
+  <img src="/blog/samples/post62/04-sign/main.svg" alt="The finished sign. Each tube is one path, stroked three times." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"main.pathogen","text":"// A neon sign. Each letter's outline comes from the font\\n// file; the tube of light runs a little way inside it.\\n//\\n// The font is Baumans, Copyright (c) 2011, Cyreal\\n// (www.cyreal.org), with Reserved Font Name \\"Baumans\\",\\n// under the SIL Open Font License, Version 1.1.\\n@font \\"./fonts/Baumans-Regular.ttf\\";\\n\\ndefine ViewBox(0, 0, 520, 260);\\n\\ndefine PathLayer('wall') #{\\n  fill: #15111d;\\n  stroke: none;\\n}\\n\\n// A tube is three strokes of one path: a wide faint one, a\\n// narrower brighter one, and a thin pale one on top.\\ndefine PathLayer('word-glow') #{\\n  fill: none;\\n  stroke: #ff3d9a;\\n  stroke-width: 12;\\n  stroke-opacity: 0.16;\\n  stroke-linejoin: round;\\n}\\ndefine PathLayer('word-halo') #{\\n  fill: none;\\n  stroke: #ff3d9a;\\n  stroke-width: 6;\\n  stroke-opacity: 0.45;\\n  stroke-linejoin: round;\\n}\\ndefine PathLayer('word-tube') #{\\n  fill: none;\\n  stroke: #ffd9ec;\\n  stroke-width: 2.2;\\n  stroke-linejoin: round;\\n}\\ndefine PathLayer('frame-glow') #{\\n  fill: none;\\n  stroke: #3dd6ff;\\n  stroke-width: 12;\\n  stroke-opacity: 0.14;\\n}\\ndefine PathLayer('frame-halo') #{\\n  fill: none;\\n  stroke: #3dd6ff;\\n  stroke-width: 6;\\n  stroke-opacity: 0.4;\\n}\\ndefine PathLayer('frame-tube') #{\\n  fill: none;\\n  stroke: #dff8ff;\\n  stroke-width: 2.2;\\n}\\ndefine GroupLayer('frame') #{}\\ndefine GroupLayer('word') #{}\\nlayer('frame').append(layer('frame-glow'), layer('frame-halo'), layer('frame-tube'));\\nlayer('word').append(layer('word-glow'), layer('word-halo'), layer('word-tube'));\\n\\nlet styles = #{\\n  font-family: Baumans-Regular;\\n  font-size: 170;\\n};\\nlet letters = PathBlock.fromGlyph('OPEN', styles);\\n\\n// The word's width is the sum of its letters' advances.\\nlet wordWidth = 0;\\nfor (letter in letters) {\\n  wordWidth = wordWidth + letter.advanceWidth;\\n}\\n\\n// The drawing is 520 wide: half of what's left over goes on\\n// each side of the word.\\nlet left = (520 - wordWidth) / 2;\\nlet baseline = 190;\\n\\n// The word's tube: every letter's outline, moved 3.5 units\\n// toward the inside of its strokes. In this font, a\\n// negative distance goes inward.\\nfn wordTube() {\\n  let x = left;\\n  for (letter in letters) {\\n    letter.offset(-3.5).drawTo(x, baseline);\\n    x = x + letter.advanceWidth;\\n  }\\n}\\n\\n// The frame's tube: a rectangle with its corners rounded.\\nlet border = @{\\n  h 472\\n  v 212\\n  h -472\\n  z\\n};\\nfn frameTube() {\\n  border.fillet(26).drawTo(24, 24);\\n}\\n\\nlayer('wall').apply {\\n  rect(0, 0, 520, 260);\\n}\\n\\nlayer('frame-glow').apply {\\n  frameTube();\\n}\\nlayer('frame-halo').apply {\\n  frameTube();\\n}\\nlayer('frame-tube').apply {\\n  frameTube();\\n}\\n\\nlayer('word-glow').apply {\\n  wordTube();\\n}\\nlayer('word-halo').apply {\\n  wordTube();\\n}\\nlayer('word-tube').apply {\\n  wordTube();\\n}\\n","kind":"program"}],"fonts":[{"path":"fonts/Baumans-Regular.ttf","url":"/blog/samples/post62/04-sign/fonts/Baumans-Regular.ttf","size":49024}],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post62/04-sign/main.svg"}]}</script>
+</mini-workspace></p>
+<p>The function <code>wordTube</code> draws the word&#39;s path, and each of the three
+layers calls it. A function draws on the layer it&#39;s called from, so one
+function serves all three.</p>
+<p>Export the sign as a PNG, a PDF or an SVG and it looks as it does in the
+preview: it holds no text, so nothing asks for a font.</p>
+<p>To change the sign, change the string given to <code>fromGlyph</code>, or the size
+in its style. The word is centred again from its new letters. The frame
+is a fixed size, so a longer word needs a smaller size or a wider frame.</p>
+<h2>Renaming the file</h2>
+<p>A font file&#39;s name is also the name your styles use, so renaming one
+could break every program that sets text in it. It doesn&#39;t. Choose
+<strong>Rename…</strong> from the file&#39;s menu in the tree, and before you confirm, the
+workspace says what it will change, such as
+<code>Updates the @font lines and font-family names in 2 files</code>. It rewrites
+the <code>@font</code> lines that load the file and the <code>font-family</code> names that
+say the old name. Moving the file to another folder rewrites the paths.</p>
+<p>One case is yours to fix: a name the program builds, such as
+<code>font-family: \${family};</code>, isn&#39;t text the workspace can find.</p>
+<h2>A public page keeps the font with you</h2>
+<p>A font is somebody&#39;s work, and many fonts are sold under a licence that
+doesn&#39;t let you pass the file on. So when you publish a workspace, its
+font files stay with you.</p>
+<p>On the public page, <strong>View source</strong> shows every other file, and lists a
+font file by its name and size, without its contents:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/bring-your-own-font-file-view-source.png" alt="A public page&#39;s View source: the file list shows fonts/Baumans-Regular.ttf, main.pathogen and pathogen.json; with the font file chosen, the panel reads &quot;Baumans-Regular.ttf · 49 KB&quot; and &quot;Font files stay with the workspace&#39;s owner: many fonts&#39; licenses allow using them, but not handing them out. Open as new workspace leaves this file out, and its programs stop at their @font line until you add your own copy at the same path.&quot;" width="1896" height="1151" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/bring-your-own-font-file-view-source.dark.png" alt="A public page&#39;s View source: the file list shows fonts/Baumans-Regular.ttf, main.pathogen and pathogen.json; with the font file chosen, the panel reads &quot;Baumans-Regular.ttf · 49 KB&quot; and &quot;Font files stay with the workspace&#39;s owner: many fonts&#39; licenses allow using them, but not handing them out. Open as new workspace leaves this file out, and its programs stop at their @font line until you add your own copy at the same path.&quot;" width="1896" height="1151" loading="lazy" decoding="async"><figcaption>View source on a public page. The font file is named, and not handed out.</figcaption></figure>
+<p><strong>Open as new workspace</strong> makes the reader a copy without the font
+files, and says which were left out. In the copy, a program that loads
+one stops at its <code>@font</code> line until the reader adds their own copy of
+the font at the same path.</p>
+<p>The drawing on the public page is an SVG, so the first gotcha applies
+there too: a text layer&#39;s words ask for <code>Baumans-Regular</code> by name, and
+show in another font wherever no font of that name is installed. Letters
+drawn as paths, like the sign&#39;s, look the same for everyone.</p>
+<p>The samples in this post do carry their font, because its licence allows
+it. Baumans is published by <a href="https://www.cyreal.org">Cyreal</a> under the
+<a href="https://openfontlicense.org">SIL Open Font License</a>, which lets anyone
+use, copy and pass on the font file, as long as its notice goes with it:</p>
+<pre><code class="hljs language-text">Copyright (c) 2011, Cyreal (www.cyreal.org),
+with Reserved Font Name &quot;Baumans&quot;.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+</code></pre><p>Each sample&#39;s program repeats that notice in its first comment, and the
+licence&#39;s full text is beside the font in the sample&#39;s folder.</p>
+<h2>Where to go next</h2>
+<p>A font file is a set of drawings that a program asks for by character.
+The last part, <a href="/blog/import-an-svg-and-take-it-apart">Import an SVG and Take It Apart</a>, imports a drawing made
+in another tool and asks for its shapes by name.</p>
+<p><a href="/docs#workspace-files-font-files">Font files</a> has every rule for a font
+file in a workspace, and <a href="/docs#fonts-fonts">Fonts</a> covers asking a font
+what it holds.</p>
+`,
   'broken-lines-leathercraft': `<p><em>Part 3 of 5 in Broken Lines — projects that treat the stroke not as
 paint, but as geometry you can hold.</em></p>
 <blockquote>
@@ -4043,10 +4555,10 @@ labels.apply {
 </mini-workspace></p>
 <p>The <code>sew</code> helper is the post&#39;s whole engine — dash the seam, keep the
 dashes, place them at the line&#39;s anchor:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="id">sew</span>(<span class="id">seam</span>, <span class="id">anchorX</span>, <span class="id">anchorY</span>, <span class="id">bit</span>) {
-  <span class="kw">let</span> <span class="id">stitches</span> = <span class="id">seam</span>.<span class="id">dash</span>(#{
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">sew</span>(<span class="id">seam</span>, <span class="id">anchorX</span>, <span class="id">anchorY</span>, <span class="id">bit</span>) {
+  <span class="kw">let</span> <span class="id">stitches</span> = <span class="id">seam</span>.<span class="mt">dash</span>(#{
     <span class="pr">stroke-dasharray</span>: <span class="str">\${cell}</span> <span class="str">\${cell}</span>;
-    <span class="pr">stroke-dashoffset</span>: <span class="id">calc</span>(<span class="id">bit</span> * <span class="id">cell</span>);
+    <span class="pr">stroke-dashoffset</span>: <span class="fn">calc</span>(<span class="id">bit</span> * <span class="id">cell</span>);
   });
   <span class="kw">for</span> (<span class="id">stitch</span> <span class="kw">in</span> <span class="id">stitches</span>) {
     <span class="kw">if</span> (<span class="id">stitch</span>.<span class="id">kind</span> == <span class="str">'dash'</span>) {
@@ -4282,12 +4794,12 @@ stencil maker argues about — band width, bridge width, bridge count,
 and (through the dash offset) where the bridges land — while
 guaranteeing the geometry stays cuttable:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">cutLength</span> = <span class="kw">calc</span>(<span class="id">centerline</span>.<span class="id">length</span> / <span class="id">bridgeCount</span> - <span class="id">bridgeWidth</span>);
-<span class="kw">let</span> <span class="id">pieces</span> = <span class="id">centerline</span>.<span class="id">dash</span>(#{
+<span class="kw">let</span> <span class="id">pieces</span> = <span class="id">centerline</span>.<span class="mt">dash</span>(#{
   <span class="pr">stroke-dasharray</span>: <span class="str">\${cutLength}</span> <span class="str">\${bridgeWidth}</span>;
   <span class="pr">dash-seam</span>: <span class="id">merge</span>;
 });
-<span class="kw">for</span> (<span class="id">segment</span> <span class="kw">in</span> <span class="id">pieces</span>.<span class="id">filter</span> {|<span class="id">piece</span>| <span class="id">piece</span>.<span class="id">kind</span> == <span class="str">'dash'</span>}) {
-  <span class="id">stencil</span> = <span class="id">stencil</span>.<span class="id">difference</span>(<span class="id">segment</span>.<span class="id">path</span>.<span class="id">outline</span>(#{
+<span class="kw">for</span> (<span class="id">segment</span> <span class="kw">in</span> <span class="id">pieces</span>.<span class="mt">filter</span> {|<span class="id">piece</span>| <span class="id">piece</span>.<span class="id">kind</span> == <span class="str">'dash'</span>}) {
+  <span class="id">stencil</span> = <span class="id">stencil</span>.<span class="mt">difference</span>(<span class="id">segment</span>.<span class="id">path</span>.<span class="mt">outline</span>(#{
     <span class="pr">stroke-width</span>: <span class="str">\${bandWidth}</span>;
   }));
 }
@@ -4870,7 +5382,7 @@ turn that paint back into geometry.</p>
 partitions a path using the same properties CSS uses, and hands back
 every piece — the inked dashes <em>and</em> the spaces between them — as real
 paths:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">pieces</span> = <span class="id">wave</span>.<span class="id">dash</span>(#{
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">pieces</span> = <span class="id">wave</span>.<span class="mt">dash</span>(#{
   <span class="pr">stroke-dasharray</span>: <span class="num">26</span> <span class="num">14</span>;
 });
 <span class="cm">// [{ path, kind: 'dash' | 'gap', t0, t1 }, ...]</span>
@@ -5467,18 +5979,18 @@ worth more than a quietly absorbed workaround.</p>
 keep the dashes, drop the gaps. The first time it was written, it
 didn&#39;t parse:</p>
 <pre><code class="hljs language-pathogen"><span class="cm">// before the fix — Parse error … Missing ';'</span>
-<span class="kw">let</span> <span class="id">inked</span> = <span class="id">pieces</span>.<span class="id">filter</span> {|<span class="id">piece</span>| <span class="id">piece</span>.<span class="id">kind</span> == <span class="str">'dash'</span>};
+<span class="kw">let</span> <span class="id">inked</span> = <span class="id">pieces</span>.<span class="mt">filter</span> {|<span class="id">piece</span>| <span class="id">piece</span>.<span class="id">kind</span> == <span class="str">'dash'</span>};
 </code></pre><p>The language required a full statement body — <code>return</code>, semicolon,
 braces earning their keep — for what is always a one-expression
 predicate:</p>
 <pre><code class="hljs language-pathogen"><span class="cm">// the form that worked, pre-fix</span>
-<span class="kw">let</span> <span class="id">inked</span> = <span class="id">pieces</span>.<span class="id">filter</span> {|<span class="id">piece</span>| <span class="kw">return</span> <span class="id">piece</span>.<span class="id">kind</span> == <span class="str">'dash'</span>; };
+<span class="kw">let</span> <span class="id">inked</span> = <span class="id">pieces</span>.<span class="mt">filter</span> {|<span class="id">piece</span>| <span class="kw">return</span> <span class="id">piece</span>.<span class="id">kind</span> == <span class="str">'dash'</span>; };
 </code></pre><p>The parse error was the deciding vote: it said <em>missing semicolon</em>
 and nothing about what was actually missing. So the sugar shipped.
 Today, a lambda whose whole body is one expression returns it, no
 ceremony — the first fence above is now valid code:</p>
 <pre><code class="hljs language-pathogen"><span class="cm">// today — three shapes of the same sugar:</span>
-<span class="kw">let</span> <span class="id">inked</span> = <span class="id">pieces</span>.<span class="id">filter</span> {|<span class="id">piece</span>| <span class="id">piece</span>.<span class="id">kind</span> == <span class="str">'dash'</span>};  <span class="cm">// an inline predicate</span>
+<span class="kw">let</span> <span class="id">inked</span> = <span class="id">pieces</span>.<span class="mt">filter</span> {|<span class="id">piece</span>| <span class="id">piece</span>.<span class="id">kind</span> == <span class="str">'dash'</span>};  <span class="cm">// an inline predicate</span>
 <span class="kw">let</span> <span class="id">doubler</span> = {|<span class="id">v</span>| <span class="kw">calc</span>(<span class="id">v</span> * <span class="num">2</span>)};                           <span class="cm">// a reusable worker</span>
 <span class="kw">let</span> <span class="id">five</span> = {|| <span class="num">5</span>};                                         <span class="cm">// a zero-parameter constant</span>
 </code></pre><p>The bare expression is an implicit <code>return</code> — the two earlier forms
@@ -5494,9 +6006,9 @@ exists to apply a worker defined elsewhere, reusable across callback
 builtins; the inline spelling <em>is</em> the trailing block. Two ways to
 say the same thing is how cruft accumulates, so the language now has
 exactly one of each:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">inked</span> = <span class="id">pieces</span>.<span class="id">filter</span> {|<span class="id">piece</span>| <span class="id">piece</span>.<span class="id">kind</span> == <span class="str">'dash'</span>};  <span class="cm">// inline: trailing block</span>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">inked</span> = <span class="id">pieces</span>.<span class="mt">filter</span> {|<span class="id">piece</span>| <span class="id">piece</span>.<span class="id">kind</span> == <span class="str">'dash'</span>};  <span class="cm">// inline: trailing block</span>
 <span class="kw">let</span> <span class="id">isDash</span> = {|<span class="id">piece</span>| <span class="id">piece</span>.<span class="id">kind</span> == <span class="str">'dash'</span>};
-<span class="kw">let</span> <span class="id">alsoInked</span> = <span class="id">pieces</span>.<span class="id">filter</span>() &lt;&lt; <span class="id">isDash</span>;                 <span class="cm">// reusable: &lt;&lt; a name</span>
+<span class="kw">let</span> <span class="id">alsoInked</span> = <span class="id">pieces</span>.<span class="mt">filter</span>() &lt;&lt; <span class="id">isDash</span>;                 <span class="cm">// reusable: &lt;&lt; a name</span>
 </code></pre><h2>Fixed: the drifting hole</h2>
 <p>The stencil post&#39;s island demo tried a perfectly reasonable
 construction — subtract an annulus (a ring with a hole) from a sheet
@@ -5625,9 +6137,11 @@ value parser treats their insides as expression territory, and both
 evaluators splice them through the exact same path as the backtick
 form. So today, the bare form just works — whole values, list
 tokens, even fused to a unit inside a function argument:</p>
-<pre><code class="hljs language-pathogen"><span class="id">stroke</span>-<span class="id">linecap</span>: \${<span class="id">capName</span>};
-<span class="id">stroke</span>-<span class="id">dasharray</span>: \${<span class="id">cell</span>} \${<span class="id">cell</span>};
-<span class="id">filter</span>: <span class="id">blur</span>(\${<span class="id">softness</span>}<span class="id">px</span>);
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">stitch</span> = #{
+  <span class="pr">stroke-linecap</span>: <span class="str">\${capName}</span>;
+  <span class="pr">stroke-dasharray</span>: <span class="str">\${cell}</span> <span class="str">\${cell}</span>;
+  <span class="pr">filter</span>: <span class="fn">blur</span>(<span class="str">\${softness}</span><span class="id">px</span>);
+};
 </code></pre><p>The backtick form remains equivalent; every sample in this series
 now uses the bare one. (One souvenir of the tokenizer&#39;s size limits:
 inside a style value, a <em>template&#39;s</em> interpolation still can&#39;t nest
@@ -5638,18 +6152,27 @@ spelling as well as the shorter one.)</p>
 the same line — and would mislead even if it could, because stdlib
 shapes position themselves through their arguments and ignore the
 current position:</p>
-<pre><code class="hljs language-pathogen">M 85 52 <span class="id">roundRect</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">320</span>, <span class="num">220</span>, <span class="num">14</span>)     <span class="cm">// parse error today</span>
-<span class="id">roundRect</span>(<span class="num">85</span>, <span class="num">52</span>, <span class="num">320</span>, <span class="num">220</span>, <span class="num">14</span>);          <span class="cm">// the working idiom: fold the anchor in</span>
+<pre><code class="hljs language-pathogen">M 85 52 <span class="fn">roundRect</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">320</span>, <span class="num">220</span>, <span class="num">14</span>)     <span class="cm">// parse error today</span>
+<span class="fn">roundRect</span>(<span class="num">85</span>, <span class="num">52</span>, <span class="num">320</span>, <span class="num">220</span>, <span class="num">14</span>);          <span class="cm">// the working idiom: fold the anchor in</span>
 </code></pre><p>Method-call draws (<code>M x y piece.path.draw()</code>) work inline, which makes
 the inconsistency feel arbitrary. The planned fix is a contextual
 diagnostic that says the true rule out loud.</p>
+<blockquote>
+<p><strong>Editor&#39;s note, October 2026:</strong> The parse error is gone, and the
+planned diagnostic shipped. With a <code>;</code> at the end,
+<code>M 85 52 roundRect(0, 0, 320, 220, 14);</code> now parses and draws just as
+predicted — the rectangle lands at its own coordinates and the move has
+no effect — and the compiler says so, with an <code>ignored-move</code>
+<a href="/docs#debug-a-move-a-shape-ignores">warning</a>. This entry is closed;
+the block above is left as it was first written.</p>
+</blockquote>
 <p><strong>Dashing an inset line by the edge it came from.</strong> The leather
 post&#39;s deepest want. Stitch lines run <em>inside</em> the edge, but
 <code>offset()</code> changes a curve&#39;s length, so dashing two inset lines
 separately can disagree on hole counts — the exact error the craft
 forbids:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">flapHoles</span> = <span class="id">seamEdge</span>.<span class="id">offset</span>(<span class="num">3</span>).<span class="id">dash</span>(<span class="id">holePattern</span>);   <span class="cm">// 17 holes…</span>
-<span class="kw">let</span> <span class="id">bodyHoles</span> = <span class="id">seamEdge</span>.<span class="id">offset</span>(-<span class="num">3</span>).<span class="id">dash</span>(<span class="id">holePattern</span>);  <span class="cm">// …or maybe 18</span>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">flapHoles</span> = <span class="id">seamEdge</span>.<span class="mt">offset</span>(<span class="num">3</span>).<span class="mt">dash</span>(<span class="id">holePattern</span>);   <span class="cm">// 17 holes…</span>
+<span class="kw">let</span> <span class="id">bodyHoles</span> = <span class="id">seamEdge</span>.<span class="mt">offset</span>(-<span class="num">3</span>).<span class="mt">dash</span>(<span class="id">holePattern</span>);  <span class="cm">// …or maybe 18</span>
 </code></pre><p>What the domain wants is an offset-aware dash: partition the shared
 edge once, then carry each piece to the inset line at the matching
 position along the curve. That&#39;s a real feature, not a fix, and it&#39;s
@@ -5690,12 +6213,12 @@ C 115.8 144.9  120 54.5  180 50
 C 233.1 45.9  255 137.5  320 140
 C 367.6 141.7  410.9 72.6  470 70
 </code></pre><p>In practice, getting those control points right means calculating sines and cosines, enforcing collinearity constraints, and adjusting handles by trial and error. Pathogen&#39;s new <a href="/docs#stdlib-cubicsplinepoints">spline functions</a> replace all of that with a declarative description of what you actually care about — waypoints, tangent angles, and handle lengths:</p>
-<pre><code class="hljs language-pathogen"><span class="id">cubicSpline</span>([
+<pre><code class="hljs language-pathogen"><span class="fn">cubicSpline</span>([
   { <span class="id">x</span>: <span class="num">50</span>, <span class="id">y</span>: <span class="num">150</span>, <span class="id">angle</span>: -<span class="num">20deg</span>, <span class="id">exit</span>: <span class="num">70</span> },
   { <span class="id">x</span>: <span class="num">180</span>, <span class="id">y</span>: <span class="num">50</span>,  <span class="id">angle</span>: <span class="num">15deg</span>,  <span class="id">entry</span>: <span class="num">60</span>, <span class="id">exit</span>: <span class="num">55</span> },
   { <span class="id">x</span>: <span class="num">320</span>, <span class="id">y</span>: <span class="num">140</span>, <span class="id">angle</span>: -<span class="num">30deg</span>, <span class="id">entry</span>: <span class="num">65</span>, <span class="id">exit</span>: <span class="num">55</span> },
   { <span class="id">x</span>: <span class="num">455</span>, <span class="id">y</span>: <span class="num">65</span>,  <span class="id">angle</span>: <span class="num">10deg</span>,  <span class="id">entry</span>: <span class="num">60</span> }
-])
+]);
 </code></pre><p>Four waypoints, guaranteed smooth, and the intent is readable. The compiler handles all control point placement — you describe where the curve should go and how it should enter and leave each waypoint.</p>
 <p>Whether you&#39;re building animation paths, smooth data visualization curves, decorative borders, or logo outlines, chained Bézier splines turn what was tedious manual calculation into a declarative, readable specification.</p>
 <p>Three functions cover different tradeoffs between control and convenience:</p>
@@ -6084,7 +6607,7 @@ layer('loop').apply {
 <td>Final waypoint</td>
 </tr>
 </tbody></table>
-<pre><code class="hljs language-pathogen"><span class="id">quadSpline</span>(
+<pre><code class="hljs language-pathogen"><span class="fn">quadSpline</span>(
   { <span class="id">x</span>: <span class="num">50</span>, <span class="id">y</span>: <span class="num">140</span>, <span class="id">angle</span>: -<span class="num">30deg</span>, <span class="id">exit</span>: <span class="num">65</span> },   <span class="cm">// start: explicit angle</span>
   [
     { <span class="id">x</span>: <span class="num">170</span>, <span class="id">y</span>: <span class="num">50</span>,  <span class="id">exit</span>: <span class="num">60</span> },                <span class="cm">// intermediates: angle derived</span>
@@ -6092,7 +6615,7 @@ layer('loop').apply {
     { <span class="id">x</span>: <span class="num">420</span>, <span class="id">y</span>: <span class="num">45</span>,  <span class="id">exit</span>: <span class="num">50</span> }
   ],
   { <span class="id">x</span>: <span class="num">500</span>, <span class="id">y</span>: <span class="num">120</span> }                              <span class="cm">// end: no angle needed</span>
-)
+);
 </code></pre><p><mini-workspace code-open caption="quadSpline anatomy — cyan arrows show derived direction, orange shows tangent extension">
   <code>define ViewBox(0, 0, 540, 350);
 // quadSpline anatomy — implicit angle derivation from previous CP
@@ -6322,11 +6845,11 @@ layer('zigzag').apply {
 <td>Final waypoint with time fraction</td>
 </tr>
 </tbody></table>
-<pre><code class="hljs language-pathogen"><span class="id">clippedQuadSpline</span>(
+<pre><code class="hljs language-pathogen"><span class="fn">clippedQuadSpline</span>(
   { <span class="id">x</span>: <span class="num">50</span>, <span class="id">y</span>: <span class="num">150</span>, <span class="id">angle</span>: -<span class="num">40deg</span>, <span class="id">exit</span>: <span class="num">80</span>, <span class="id">exitTime</span>: <span class="num">0.5</span> },
   [{ <span class="id">x</span>: <span class="num">180</span>, <span class="id">y</span>: <span class="num">30</span>, <span class="id">exit</span>: <span class="num">70</span>, <span class="id">exitTime</span>: <span class="num">0.5</span>, <span class="id">entryTime</span>: <span class="num">0.5</span> }],
   { <span class="id">x</span>: <span class="num">310</span>, <span class="id">y</span>: <span class="num">150</span>, <span class="id">entryTime</span>: <span class="num">0.5</span> }
-)
+);
 </code></pre><p>The time values range from 0 to 1:</p>
 <ul>
 <li><strong>t = 1.0</strong> — control points at the virtual shared position (equivalent to quadratic, maximum bulge)</li>
@@ -6564,7 +7087,7 @@ layer('note').apply {
 <p>Pathogen turns out to be a surprisingly capable tool for this kind of work. If you&#39;ve built attractors in Processing or p5.js, you&#39;ll recognize the core loop — the Pathogen-specific parts are the layer system and SVG output. Its trig functions, variable mutation in loops, and multi-layer system handle the core algorithm cleanly. But the exercise also reveals friction — places where the language&#39;s design, optimized for geometry construction, bumps against the needs of iterative generative art. We&#39;ll build the attractor first, then talk honestly about what could be better.</p>
 <h2>The Math</h2>
 <p>The Clifford attractor is defined by two equations:</p>
-<pre><code class="hljs">xₙ₊₁ = sin(a · yₙ) + c · cos(a · xₙ)
+<pre><code class="hljs language-text">xₙ₊₁ = sin(a · yₙ) + c · cos(a · xₙ)
 yₙ₊₁ = sin(b · xₙ) + d · cos(b · yₙ)
 </code></pre><p>Four parameters — <code>a</code>, <code>b</code>, <code>c</code>, <code>d</code> — control the shape. Starting from a seed point <code>(x₀, y₀)</code>, each iteration produces a new point. The trajectory doesn&#39;t converge to a fixed point or diverge to infinity — it&#39;s trapped in a bounded region, orbiting forever without repeating. That region is the attractor.</p>
 <p><mini-workspace caption="Iteration trajectory — each point maps to the next through the Clifford equations">
@@ -6690,9 +7213,9 @@ g.append(bg, trail, dots, labels, formula);
 <span class="kw">let</span> <span class="id">y</span> = <span class="num">0.1</span>;
 
 <span class="kw">for</span> (<span class="id">i</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..</span><span class="num">99</span>) {
-  <span class="kw">let</span> <span class="id">nx</span> = <span class="kw">calc</span>(<span class="id">sin</span>(<span class="id">a</span> * <span class="id">y</span>) + <span class="id">c</span> * <span class="id">cos</span>(<span class="id">a</span> * <span class="id">x</span>));
-  <span class="kw">let</span> <span class="id">ny</span> = <span class="kw">calc</span>(<span class="id">sin</span>(<span class="id">b</span> * <span class="id">x</span>) + <span class="id">d</span> * <span class="id">cos</span>(<span class="id">b</span> * <span class="id">y</span>));
-  <span class="id">circle</span>(<span class="kw">calc</span>(<span class="id">cx</span> + <span class="id">nx</span> * <span class="id">scale</span>), <span class="kw">calc</span>(<span class="id">cy</span> + <span class="id">ny</span> * <span class="id">scale</span>), <span class="num">3</span>);
+  <span class="kw">let</span> <span class="id">nx</span> = <span class="kw">calc</span>(<span class="fn">sin</span>(<span class="id">a</span> * <span class="id">y</span>) + <span class="id">c</span> * <span class="fn">cos</span>(<span class="id">a</span> * <span class="id">x</span>));
+  <span class="kw">let</span> <span class="id">ny</span> = <span class="kw">calc</span>(<span class="fn">sin</span>(<span class="id">b</span> * <span class="id">x</span>) + <span class="id">d</span> * <span class="fn">cos</span>(<span class="id">b</span> * <span class="id">y</span>));
+  <span class="fn">circle</span>(<span class="kw">calc</span>(<span class="id">cx</span> + <span class="id">nx</span> * <span class="id">scale</span>), <span class="kw">calc</span>(<span class="id">cy</span> + <span class="id">ny</span> * <span class="id">scale</span>), <span class="num">3</span>);
   <span class="id">x</span> = <span class="id">nx</span>;
   <span class="id">y</span> = <span class="id">ny</span>;
 }
@@ -6737,7 +7260,7 @@ for (i in 0..99) {
 <p>Pathogen&#39;s <code>for</code> loop supports up to 32,000 iterations per loop (a safety limit to prevent runaway programs). For our first full render, 10,000 points is plenty to reveal the attractor&#39;s structure.</p>
 <p>But first, an optimization. Each <code>circle()</code> call generates two SVG arc commands — for 10,000 circles, that&#39;s 30,000 path commands and roughly 800KB of SVG data. Instead, we can render each point as a zero-length line segment: <code>M x y l 0 0</code>. With <code>stroke-linecap: round</code> set on the layer, SVG renders this as a circular dot. Two commands per point instead of three, cutting the SVG output nearly in half.</p>
 <pre><code class="hljs language-pathogen"><span class="kw">define</span> <span class="kw">default</span> <span class="tp">PathLayer</span>(<span class="str">'attractor'</span>) #{
-  <span class="pr">stroke</span>: <span class="id">oklch</span>(<span class="num">0.55</span> <span class="num">0.18</span> <span class="num">260</span>);
+  <span class="pr">stroke</span>: <span class="fn">oklch</span>(<span class="num">0.55</span> <span class="num">0.18</span> <span class="num">260</span>);
   <span class="pr">stroke-width</span>: <span class="num">1.0</span>;
   <span class="pr">stroke-linecap</span>: <span class="id">round</span>;
   <span class="pr">fill</span>: <span class="id">none</span>;
@@ -6748,8 +7271,8 @@ M calc(cx + x * scale) calc(cy + y * scale)
 
 <span class="cm">// Iterations 1–9,999</span>
 <span class="kw">for</span> (<span class="id">i</span> <span class="kw">in</span> <span class="num">1</span><span class="op">..</span><span class="num">9999</span>) {
-  <span class="kw">let</span> <span class="id">nx</span> = <span class="kw">calc</span>(<span class="id">sin</span>(<span class="id">a</span> * <span class="id">y</span>) + <span class="id">c</span> * <span class="id">cos</span>(<span class="id">a</span> * <span class="id">x</span>));
-  <span class="kw">let</span> <span class="id">ny</span> = <span class="kw">calc</span>(<span class="id">sin</span>(<span class="id">b</span> * <span class="id">x</span>) + <span class="id">d</span> * <span class="id">cos</span>(<span class="id">b</span> * <span class="id">y</span>));
+  <span class="kw">let</span> <span class="id">nx</span> = <span class="kw">calc</span>(<span class="fn">sin</span>(<span class="id">a</span> * <span class="id">y</span>) + <span class="id">c</span> * <span class="fn">cos</span>(<span class="id">a</span> * <span class="id">x</span>));
+  <span class="kw">let</span> <span class="id">ny</span> = <span class="kw">calc</span>(<span class="fn">sin</span>(<span class="id">b</span> * <span class="id">x</span>) + <span class="id">d</span> * <span class="fn">cos</span>(<span class="id">b</span> * <span class="id">y</span>));
   <span class="id">x</span> = <span class="id">nx</span>;
   <span class="id">y</span> = <span class="id">ny</span>;
   M calc(cx + nx * scale) calc(cy + ny * scale) l 0 0
@@ -6801,16 +7324,16 @@ for (i in 1..9999) {
   <span class="pr">stroke-linecap</span>: <span class="id">round</span>;
   <span class="pr">fill</span>: <span class="id">none</span>;
 };
-<span class="kw">let</span> <span class="id">colors</span> = <span class="id">Color</span>.<span class="id">palette</span>(<span class="id">Color</span>(<span class="str">'#1e40af'</span>), <span class="id">Color</span>(<span class="str">'#f97316'</span>), <span class="num">5</span>);
-<span class="kw">let</span> <span class="id">layers</span> = <span class="id">colors</span>.<span class="id">map</span> {|<span class="id">c</span>, <span class="id">i</span>|
+<span class="kw">let</span> <span class="id">colors</span> = <span class="id">Color</span>.<span class="mt">palette</span>(<span class="fn">Color</span>(<span class="str">'#1e40af'</span>), <span class="fn">Color</span>(<span class="str">'#f97316'</span>), <span class="num">5</span>);
+<span class="kw">let</span> <span class="id">layers</span> = <span class="id">colors</span>.<span class="mt">map</span> {|<span class="id">c</span>, <span class="id">i</span>|
   <span class="kw">return</span> <span class="tp">PathLayer</span>(\`color-\${<span class="id">i</span>}\`) #{ <span class="pr">stroke</span>: <span class="id">c</span>; } &lt;&lt; <span class="id">baseStyles</span>;
 };
 </code></pre><p><code>Color.palette()</code> generates 5 evenly interpolated colors between blue and orange. <code>.map</code> iterates over them, creating a <code>PathLayer</code> for each — the <code>&lt;&lt;</code> operator merges the per-layer stroke color with the shared base styles. No repetition, and the layer count is driven by the palette size.</p>
 <p>The nested loop handles iteration and color dispatch:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">for</span> ([<span class="id">colorLayer</span>, <span class="id">chunk</span>] <span class="kw">in</span> <span class="id">layers</span>) {
   <span class="kw">for</span> (<span class="id">i</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..</span><span class="num">1999</span>) {
-    <span class="kw">let</span> <span class="id">nx</span> = <span class="kw">calc</span>(<span class="id">sin</span>(<span class="id">a</span> * <span class="id">y</span>) + <span class="id">c</span> * <span class="id">cos</span>(<span class="id">a</span> * <span class="id">x</span>));
-    <span class="kw">let</span> <span class="id">ny</span> = <span class="kw">calc</span>(<span class="id">sin</span>(<span class="id">b</span> * <span class="id">x</span>) + <span class="id">d</span> * <span class="id">cos</span>(<span class="id">b</span> * <span class="id">y</span>));
+    <span class="kw">let</span> <span class="id">nx</span> = <span class="kw">calc</span>(<span class="fn">sin</span>(<span class="id">a</span> * <span class="id">y</span>) + <span class="id">c</span> * <span class="fn">cos</span>(<span class="id">a</span> * <span class="id">x</span>));
+    <span class="kw">let</span> <span class="id">ny</span> = <span class="kw">calc</span>(<span class="fn">sin</span>(<span class="id">b</span> * <span class="id">x</span>) + <span class="id">d</span> * <span class="fn">cos</span>(<span class="id">b</span> * <span class="id">y</span>));
     <span class="id">x</span> = <span class="id">nx</span>;
     <span class="id">y</span> = <span class="id">ny</span>;
     <span class="id">colorLayer</span>.<span class="kw">apply</span> {
@@ -6958,10 +7481,10 @@ g.append(p1, p2, p3, names, params);
 </mini-workspace></p>
 <p>The <strong>Classic</strong> set produces overlapping leaf forms with clearly defined filaments. The <strong>Swirl</strong> set creates an angular, dispersed figure with sharper trajectories. The <strong>Organic</strong> set forms a denser, moon-like structure where the trajectories pack tightly together. All three emerge from the same two equations — only the four parameters differ.</p>
 <p>The implementation extracts the Clifford step into a reusable function:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="id">cliffordStep</span>(<span class="id">x</span>, <span class="id">y</span>, <span class="id">a</span>, <span class="id">b</span>, <span class="id">c</span>, <span class="id">d</span>) {
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">cliffordStep</span>(<span class="id">x</span>, <span class="id">y</span>, <span class="id">a</span>, <span class="id">b</span>, <span class="id">c</span>, <span class="id">d</span>) {
   <span class="kw">return</span> {
-    <span class="id">x</span>: <span class="kw">calc</span>(<span class="id">sin</span>(<span class="id">a</span> * <span class="id">y</span>) + <span class="id">c</span> * <span class="id">cos</span>(<span class="id">a</span> * <span class="id">x</span>)),
-    <span class="id">y</span>: <span class="kw">calc</span>(<span class="id">sin</span>(<span class="id">b</span> * <span class="id">x</span>) + <span class="id">d</span> * <span class="id">cos</span>(<span class="id">b</span> * <span class="id">y</span>))
+    <span class="id">x</span>: <span class="kw">calc</span>(<span class="fn">sin</span>(<span class="id">a</span> * <span class="id">y</span>) + <span class="id">c</span> * <span class="fn">cos</span>(<span class="id">a</span> * <span class="id">x</span>)),
+    <span class="id">y</span>: <span class="kw">calc</span>(<span class="fn">sin</span>(<span class="id">b</span> * <span class="id">x</span>) + <span class="id">d</span> * <span class="fn">cos</span>(<span class="id">b</span> * <span class="id">y</span>))
   };
 }
 </code></pre><p>The function returns an object with <code>x</code> and <code>y</code> properties, which the caller destructures. This pattern — packaging both return values in an object — avoids the temporary-variable dance when the computation is factored out of the loop.</p>
@@ -7048,7 +7571,7 @@ g.append(layers[0], layers[1], layers[2], layers[3], layers[4]);
 <p>Both behaviors meant the same thing: the SPA&#39;s client-side router never got a chance to handle the URL.</p>
 <h2>The First Attempt: <code>_redirects</code> File</h2>
 <p>CloudFlare Pages documentation prominently features the <code>_redirects</code> file as the solution for SPA routing. The syntax seems simple enough:</p>
-<pre><code class="hljs">/svg-path-extended/docs  /svg-path-extended/index.html  200
+<pre><code class="hljs language-text">/svg-path-extended/docs  /svg-path-extended/index.html  200
 /svg-path-extended/preferences  /svg-path-extended/index.html  200
 /svg-path-extended/*  /svg-path-extended/index.html  200
 </code></pre><p>The <code>200</code> status code is supposed to perform a &quot;rewrite&quot;—serve the content of <code>index.html</code> while preserving the URL in the browser. This is exactly what SPAs need.</p>
@@ -7056,8 +7579,8 @@ g.append(layers[0], layers[1], layers[2], layers[3], layers[4]);
 <p><strong>What actually happened</strong>: Wrangler immediately complained about &quot;infinite loop detected&quot; for most rules and ignored them. The rules that did parse still didn&#39;t work—we got 307 Temporary Redirects instead of 200 rewrites.</p>
 <h3>The Infinite Loop Warning</h3>
 <p>Wrangler produced warnings like:</p>
-<pre><code class="hljs"><span class="hljs-title class_">Infinite</span> loop detected <span class="hljs-keyword">in</span> <span class="hljs-variable language_">this</span> rule and has been ignored. <span class="hljs-title class_">This</span> will cause
-a redirect to strip <span class="hljs-string">\`.html\`</span> or <span class="hljs-string">\`/index\`</span> and end up triggering <span class="hljs-variable language_">this</span> rule again.
+<pre><code class="hljs language-text">Infinite loop detected in this rule and has been ignored. This will cause
+a redirect to strip \`.html\` or \`/index\` and end up triggering this rule again.
 </code></pre><p>This warning is cryptic. What does &quot;strip <code>.html</code> or <code>/index</code>&quot; mean? Why would rewriting to <code>index.html</code> cause a loop? The documentation doesn&#39;t explain this behavior, leaving developers to guess at what&#39;s happening internally.</p>
 <h2>Searching for Answers</h2>
 <p>At this point, we turned to web searches and community forums. What we found was disheartening:</p>
@@ -7380,8 +7903,8 @@ equals.apply {
 <span class="kw">let</span> <span class="id">c</span> = <span class="str">#cc000080</span>;          <span class="cm">// 8-digit with alpha</span>
 <span class="kw">let</span> <span class="id">c</span> = <span class="str">#f008</span>;              <span class="cm">// 4-digit with alpha</span>
 </code></pre><p>Wrap in parentheses for method chaining:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">lighter</span> = (<span class="str">#cc0000</span>).<span class="id">lighten</span>(<span class="num">20%</span>);
-<span class="kw">let</span> <span class="id">shifted</span> = (<span class="str">#0066ff</span>).<span class="id">hueShift</span>(<span class="num">60</span>);
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">lighter</span> = (<span class="str">#cc0000</span>).<span class="mt">lighten</span>(<span class="num">20%</span>);
+<span class="kw">let</span> <span class="id">shifted</span> = (<span class="str">#0066ff</span>).<span class="mt">hueShift</span>(<span class="num">60</span>);
 </code></pre><p>From a single hex literal you can build full color palettes — lighten, darken, shift hue, adjust saturation, set alpha. The demo below starts from <code>#0066ff</code> and derives an entire palette using method chaining and the percent suffix:</p>
 <p><mini-workspace code-open caption="Lightness, hue, and saturation ramps derived from a single hex literal">
   <code>define ViewBox(0, 0, 520, 320);
@@ -7584,8 +8107,8 @@ base_line.apply {
 <span class="kw">let</span> <span class="id">c</span> = <span class="str">lch(50 64 30)</span>;
 <span class="kw">let</span> <span class="id">c</span> = <span class="str">oklab(0.6 -0.1 0.15)</span>;
 </code></pre><p>Method chaining works directly — no wrapper needed:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">lighter</span> = <span class="str">rgb(255, 0, 0)</span>.<span class="id">lighten</span>(<span class="num">20%</span>);
-<span class="kw">let</span> <span class="id">muted</span> = <span class="str">hsl(210, 80%, 50%)</span>.<span class="id">desaturate</span>(<span class="num">50%</span>);
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">lighter</span> = <span class="str">rgb(255, 0, 0)</span>.<span class="mt">lighten</span>(<span class="num">20%</span>);
+<span class="kw">let</span> <span class="id">muted</span> = <span class="str">hsl(210, 80%, 50%)</span>.<span class="mt">desaturate</span>(<span class="num">50%</span>);
 </code></pre><p>The demo below expresses the same red in seven different color spaces. Every format converts to <a href="/docs#stdlib-color">OKLCH</a> internally, so the swatches are near-identical — minor rounding differences between color spaces are invisible at screen resolution:</p>
 <p><mini-workspace code-open caption="The same red expressed via seven CSS color function syntaxes — all converge to OKLCH internally">
   <code>define ViewBox(0, 0, 560, 340);
@@ -7719,10 +8242,10 @@ arrow_line.apply {
 <h2>The Percent Suffix</h2>
 <p>The <code>%</code> suffix converts a number to its decimal form: <code>20%</code> becomes <code>0.2</code>, <code>50%</code> becomes <code>0.5</code>. This reads naturally with color methods — &quot;lighten by 20%&quot; instead of &quot;lighten by 0.2&quot;:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">c</span> = <span class="str">#e63946</span>;
-<span class="kw">let</span> <span class="id">tint</span>  = <span class="id">c</span>.<span class="id">lighten</span>(<span class="num">20%</span>);      <span class="cm">// 20% → 0.2</span>
-<span class="kw">let</span> <span class="id">shade</span> = <span class="id">c</span>.<span class="id">darken</span>(<span class="num">15%</span>);       <span class="cm">// 15% → 0.15</span>
-<span class="kw">let</span> <span class="id">faded</span> = <span class="id">c</span>.<span class="id">alpha</span>(<span class="num">50%</span>);        <span class="cm">// 50% → 0.5</span>
-<span class="kw">let</span> <span class="id">muted</span> = <span class="id">c</span>.<span class="id">desaturate</span>(<span class="num">40%</span>);   <span class="cm">// 40% → 0.4</span>
+<span class="kw">let</span> <span class="id">tint</span>  = <span class="id">c</span>.<span class="mt">lighten</span>(<span class="num">20%</span>);      <span class="cm">// 20% → 0.2</span>
+<span class="kw">let</span> <span class="id">shade</span> = <span class="id">c</span>.<span class="mt">darken</span>(<span class="num">15%</span>);       <span class="cm">// 15% → 0.15</span>
+<span class="kw">let</span> <span class="id">faded</span> = <span class="id">c</span>.<span class="mt">alpha</span>(<span class="num">50%</span>);        <span class="cm">// 50% → 0.5</span>
+<span class="kw">let</span> <span class="id">muted</span> = <span class="id">c</span>.<span class="mt">desaturate</span>(<span class="num">40%</span>);   <span class="cm">// 40% → 0.4</span>
 </code></pre><p>The percent suffix isn&#39;t limited to color methods — it works anywhere a number is expected. <code>50%</code> is <code>0.5</code> whether it&#39;s a color alpha, a mix ratio, or a variable assignment.</p>
 <p><strong>Disambiguation:</strong> <code>20%</code> (no space) is a percent literal. <code>20 % 5</code> (with spaces) is the <a href="/docs#syntax-percent-suffix">modulus operator</a>. Existing code that uses modulus with spaces continues to work unchanged.</p>
 <p><mini-workspace code-open caption="Tint, shade, and alpha scales using the percent suffix">
@@ -7907,10 +8430,10 @@ base_ind.apply {
 </mini-workspace></p>
 <h2>Reactive Colors</h2>
 <p>Color literals compose naturally with Pathogen&#39;s <a href="/blog/reactive-color-svg">CSSVar-backed reactive colors</a>. Use a bare hex as the fallback value in <code>Color(CSSVar(...))</code> to create colors that update at runtime when the CSS custom property changes:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">base</span> = <span class="id">Color</span>(<span class="id">CSSVar</span>(<span class="str">'--base-color'</span>, <span class="str">#0066ff</span>));
-<span class="kw">let</span> <span class="id">light</span> = <span class="id">base</span>.<span class="id">lighten</span>(<span class="num">20%</span>);
-<span class="kw">let</span> <span class="id">comp</span> = <span class="id">base</span>.<span class="id">complement</span>();
-<span class="kw">let</span> <span class="id">triad</span> = <span class="id">base</span>.<span class="id">triadic</span>();
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">base</span> = <span class="fn">Color</span>(<span class="fn">CSSVar</span>(<span class="str">'--base-color'</span>, <span class="str">#0066ff</span>));
+<span class="kw">let</span> <span class="id">light</span> = <span class="id">base</span>.<span class="mt">lighten</span>(<span class="num">20%</span>);
+<span class="kw">let</span> <span class="id">comp</span> = <span class="id">base</span>.<span class="mt">complement</span>();
+<span class="kw">let</span> <span class="id">triad</span> = <span class="id">base</span>.<span class="mt">triadic</span>();
 </code></pre><p>Change <code>--base-color</code> and every derived value recalculates — lighten, complement, triadic harmony, everything. The compiler emits <code>@property</code> declarations so the browser knows these are interpolatable <code>&lt;color&gt;</code> values.</p>
 <p>The first demo below shows a full reactive palette — lightness ramp, color transformations, and triadic harmony, all driven by a single CSS variable. Use the color picker to change <code>--base-color</code> and watch every swatch update:</p>
 <p><mini-workspace code-open caption="Reactive palette — change --base-color to update all swatches">
@@ -10927,8 +11450,8 @@ notches tell you which edge meets which. Pattern drafting software is,
 to a first approximation, software for <em>remembering which edge is
 which</em> — and that is precisely what <code>as segment(&#39;name&#39;)</code> does:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">bodice</span> = @{
-  c 16 18 34 20 46 6 as <span class="id">segment</span>(<span class="str">'neck'</span>)
-  l 22 8 as <span class="id">segment</span>(<span class="str">'shoulder'</span>)
+  c 16 18 34 20 46 6 <span class="kw">as</span> <span class="fn">segment</span>(<span class="str">'neck'</span>)
+  l 22 8 <span class="kw">as</span> <span class="fn">segment</span>(<span class="str">'shoulder'</span>)
   <span class="cm">// ...armhole, side, hem — Example 1 has the full draft</span>
 };
 </code></pre><p>Name the edges once, at drafting time, and every downstream operation —
@@ -10948,7 +11471,7 @@ the edges answer by name, grading and decorating survive redesigns:
 re-draft the armhole deeper, and the same queries still find the same
 jobs. The identification idiom this post adds to the kit:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">name</span> = <span class="str">'body'</span>;
-<span class="kw">if</span> (<span class="id">piece</span>.<span class="id">segmentAll</span>(<span class="str">'neck'</span>).<span class="id">length</span> &gt; <span class="num">0</span>) {
+<span class="kw">if</span> (<span class="id">piece</span>.<span class="mt">segmentAll</span>(<span class="str">'neck'</span>).<span class="id">length</span> &gt; <span class="num">0</span>) {
   <span class="id">name</span> = <span class="str">'yoke'</span>;    <span class="cm">// whoever kept the neckline is the yoke</span>
 }
 </code></pre><h2>Example 1 — The draft speaks</h2>
@@ -11630,11 +12153,11 @@ above: both pieces ringed, the neck scoop&#39;s allowance a constant
 seven units along its whole length, no caveat required.</p>
 <pre><code class="hljs language-pathogen"><span class="cm">// before: the yoke's allowance came out spiked and distorted —</span>
 <span class="cm">// the sheet shipped without it</span>
-<span class="kw">let</span> <span class="id">allow</span> = <span class="id">placed</span>.<span class="id">offset</span>(<span class="num">7</span>);      <span class="cm">// body panel only, by guard</span>
+<span class="kw">let</span> <span class="id">allow</span> = <span class="id">placed</span>.<span class="mt">offset</span>(<span class="num">7</span>);      <span class="cm">// body panel only, by guard</span>
 
 <span class="cm">// after: every piece gets its cutting line, curves and all</span>
-<span class="kw">let</span> <span class="id">allow</span> = <span class="id">placed</span>.<span class="id">offset</span>(<span class="num">7</span>);      <span class="cm">// any piece — or</span>
-<span class="kw">let</span> <span class="id">round</span> = <span class="id">placed</span>.<span class="id">offset</span>(<span class="num">7</span>, { <span class="id">join</span>: <span class="str">'round'</span> });
+<span class="kw">let</span> <span class="id">allow</span> = <span class="id">placed</span>.<span class="mt">offset</span>(<span class="num">7</span>);      <span class="cm">// any piece — or</span>
+<span class="kw">let</span> <span class="id">rounded</span> = <span class="id">placed</span>.<span class="mt">offset</span>(<span class="num">7</span>, { <span class="id">join</span>: <span class="str">'round'</span> });
 </code></pre><p>A lesson worth keeping from the diagnosis: the bug we <em>logged</em> — &quot;the
 offset flips to the wrong side&quot; — was not the bug that existed.
 Direction was always correct; the joins were at fault. Friction logs
@@ -11653,10 +12176,10 @@ anchors on the first command by definition; the sheet above uses it,
 and the <code>drawTo</code> anchor contract is documented where it can&#39;t surprise
 the next person.</p>
 <pre><code class="hljs language-pathogen"><span class="cm">// before: correct for seam runs, silently wrong for cut pieces</span>
-<span class="id">placed</span>.<span class="id">drawTo</span>(<span class="id">placed</span>.<span class="id">startPoint</span>.<span class="id">x</span>, <span class="id">placed</span>.<span class="id">startPoint</span>.<span class="id">y</span>);
+<span class="id">placed</span>.<span class="mt">drawTo</span>(<span class="id">placed</span>.<span class="id">startPoint</span>.<span class="id">x</span>, <span class="id">placed</span>.<span class="id">startPoint</span>.<span class="id">y</span>);
 
 <span class="cm">// after: correct for both, and says what it means</span>
-<span class="id">placed</span>.<span class="id">draw</span>();
+<span class="id">placed</span>.<span class="mt">draw</span>();
 </code></pre><p><em>Epilogue:</em> the trap itself is now gone at the root. <code>startPoint</code>
 had been hardcoded to the frame origin since the language&#39;s first
 commit — the original spec comment even described the correct
@@ -11724,7 +12247,7 @@ construct by intersection math, trivial to draw once as a stroke. Cut
 geometry you author once multiplies across every piece, and the seams
 come back queryable, so the decoration (registration marks, sorting,
 scattering) is a loop, not a spreadsheet. The classification idiom:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">if</span> (<span class="id">piece</span>.<span class="id">segmentAll</span>(<span class="str">'rim'</span>).<span class="id">length</span> &gt; <span class="num">0</span>) {
+<pre><code class="hljs language-pathogen"><span class="kw">if</span> (<span class="id">piece</span>.<span class="mt">segmentAll</span>(<span class="str">'rim'</span>).<span class="id">length</span> &gt; <span class="num">0</span>) {
   <span class="cm">// this piece kept some of the plate's labeled border</span>
 }
 </code></pre><h2>Example 1 — The knife is a path</h2>
@@ -12366,9 +12889,9 @@ shut — and every healed edge remembers that it used to be a wound. (An
 open subject severs into open fragments instead; the healing is for
 closed material.) Each seam carries the automatic segment label <code>cut</code>,
 so a piece can be asked, after the fact, <em>where was I cut?</em></p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">pieces</span> = <span class="id">plate</span>.<span class="id">cut</span>(<span class="id">knife</span>);
-<span class="kw">let</span> <span class="id">placed</span> = <span class="id">pieces</span>[<span class="num">0</span>].<span class="id">project</span>(<span class="num">20</span>, <span class="num">30</span>);
-<span class="id">placed</span>.<span class="id">segmentAll</span>(<span class="str">'cut'</span>);   <span class="cm">// every healed edge, as drawable runs</span>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">pieces</span> = <span class="id">plate</span>.<span class="mt">cut</span>(<span class="id">knife</span>);
+<span class="kw">let</span> <span class="id">placed</span> = <span class="id">pieces</span>[<span class="num">0</span>].<span class="mt">project</span>(<span class="num">20</span>, <span class="num">30</span>);
+<span class="id">placed</span>.<span class="mt">segmentAll</span>(<span class="str">'cut'</span>);   <span class="cm">// every healed edge, as drawable runs</span>
 </code></pre><p>Two things to know before the pictures, because everything below leans
 on them:</p>
 <ul>
@@ -12398,8 +12921,8 @@ dashed lines to fold, tabs to glue. Before seam labels, decorating a
 cut meant re-deriving where the knife went — intersecting lines by
 hand, tracking which piece got which fragment. Now the pieces carry the
 answer. The idiom the whole series leans on:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">for</span> (<span class="id">seam</span> <span class="kw">in</span> <span class="id">placed</span>.<span class="id">segmentAll</span>(<span class="str">'cut'</span>)) {
-  <span class="id">seam</span>.<span class="id">draw</span>();
+<pre><code class="hljs language-pathogen"><span class="kw">for</span> (<span class="id">seam</span> <span class="kw">in</span> <span class="id">placed</span>.<span class="mt">segmentAll</span>(<span class="str">'cut'</span>)) {
+  <span class="id">seam</span>.<span class="mt">draw</span>();
 }
 </code></pre><p>A projected value knows where it lives, so <code>draw()</code> draws it exactly
 there — into whatever layer is active, with whatever stroke style that
@@ -13151,10 +13674,10 @@ an in-place
 anchors on the value&#39;s first command by definition, so the misplacement
 cannot be written at all and the idiom is one self-evident line.</p>
 <pre><code class="hljs language-pathogen"><span class="cm">// before</span>
-<span class="id">seam</span>.<span class="id">drawTo</span>(<span class="id">seam</span>.<span class="id">startPoint</span>.<span class="id">x</span>, <span class="id">seam</span>.<span class="id">startPoint</span>.<span class="id">y</span>);
+<span class="id">seam</span>.<span class="mt">drawTo</span>(<span class="id">seam</span>.<span class="id">startPoint</span>.<span class="id">x</span>, <span class="id">seam</span>.<span class="id">startPoint</span>.<span class="id">y</span>);
 
 <span class="cm">// after</span>
-<span class="id">seam</span>.<span class="id">draw</span>();
+<span class="id">seam</span>.<span class="mt">draw</span>();
 </code></pre><p><strong>Example 2 grew up twice.</strong> The fold lines you see above are the
 result of two rounds of the loop. First, dedup: the original sample
 kept shared folds from double-drawing with an ownership rule — each
@@ -13173,22 +13696,22 @@ authored <code>as segment(&#39;mountain&#39;)</code> heals into seams labeled
 <code>cut.mountain</code>, the umbrella <code>segmentAll(&#39;cut&#39;)</code> still answers
 everything, and sub-label queries answer one knife at a time.</p>
 <pre><code class="hljs language-pathogen"><span class="cm">// original: per-panel ownership rule (~10 lines)</span>
-<span class="kw">for</span> (<span class="id">seam</span> <span class="kw">in</span> <span class="id">placed</span>.<span class="id">segmentAll</span>(<span class="str">'cut'</span>)) {
-  <span class="kw">let</span> <span class="id">mid</span> = <span class="id">seam</span>.<span class="id">get</span>(<span class="num">0.5</span>);
+<span class="kw">for</span> (<span class="id">seam</span> <span class="kw">in</span> <span class="id">placed</span>.<span class="mt">segmentAll</span>(<span class="str">'cut'</span>)) {
+  <span class="kw">let</span> <span class="id">mid</span> = <span class="id">seam</span>.<span class="mt">get</span>(<span class="num">0.5</span>);
   <span class="kw">if</span> (<span class="id">mid</span>.<span class="id">x</span> &gt; <span class="id">panelCenterX</span>) {
-    <span class="id">seam</span>.<span class="id">draw</span>();
+    <span class="id">seam</span>.<span class="mt">draw</span>();
   }
 }
 
 <span class="cm">// today: each physical seam once, routed by the knife that made it</span>
-<span class="kw">for</span> (<span class="id">seam</span> <span class="kw">in</span> <span class="id">panels</span>.<span class="id">seams</span>()) {
-  <span class="kw">if</span> (<span class="id">seam</span>.<span class="id">segmentAll</span>(<span class="str">'cut.mountain'</span>).<span class="id">length</span> &gt; <span class="num">0</span>) {
+<span class="kw">for</span> (<span class="id">seam</span> <span class="kw">in</span> <span class="id">panels</span>.<span class="mt">seams</span>()) {
+  <span class="kw">if</span> (<span class="id">seam</span>.<span class="mt">segmentAll</span>(<span class="str">'cut.mountain'</span>).<span class="id">length</span> &gt; <span class="num">0</span>) {
     <span class="id">mountainLayer</span>.<span class="kw">apply</span> {
-      <span class="id">seam</span>.<span class="id">project</span>(<span class="id">originX</span>, <span class="id">originY</span>).<span class="id">draw</span>();
+      <span class="id">seam</span>.<span class="mt">project</span>(<span class="id">originX</span>, <span class="id">originY</span>).<span class="mt">draw</span>();
     }
   } <span class="kw">else</span> {
     <span class="id">valleyLayer</span>.<span class="kw">apply</span> {
-      <span class="id">seam</span>.<span class="id">project</span>(<span class="id">originX</span>, <span class="id">originY</span>).<span class="id">draw</span>();
+      <span class="id">seam</span>.<span class="mt">project</span>(<span class="id">originX</span>, <span class="id">originY</span>).<span class="mt">draw</span>();
     }
   }
 }
@@ -13209,12 +13732,12 @@ output, the strongest proof the code was dead. The purest friction-log
 lesson in the series: the feature existed all along; the fix was a
 sentence, and the sentence was the feature.</p>
 <pre><code class="hljs language-pathogen"><span class="cm">// before: probe, dot product, conditional flip</span>
-<span class="kw">let</span> <span class="id">n</span> = <span class="id">seam</span>.<span class="id">normal</span>(<span class="id">tabMid</span>);
-<span class="kw">let</span> <span class="id">toCenter</span> = <span class="kw">calc</span>(<span class="id">cos</span>(<span class="id">n</span>.<span class="id">angle</span>) * (<span class="id">cx</span> - <span class="id">n</span>.<span class="id">point</span>.<span class="id">x</span>) + <span class="id">sin</span>(<span class="id">n</span>.<span class="id">angle</span>) * (<span class="id">cy</span> - <span class="id">n</span>.<span class="id">point</span>.<span class="id">y</span>));
-<span class="kw">let</span> <span class="id">outwardAngle</span> = <span class="kw">calc</span>(<span class="id">toCenter</span> &gt; <span class="num">0</span> ? <span class="id">n</span>.<span class="id">angle</span> + <span class="id">PI</span>() : <span class="id">n</span>.<span class="id">angle</span>);
+<span class="kw">let</span> <span class="id">n</span> = <span class="id">seam</span>.<span class="mt">normal</span>(<span class="id">tabMid</span>);
+<span class="kw">let</span> <span class="id">toCenter</span> = <span class="kw">calc</span>(<span class="fn">cos</span>(<span class="id">n</span>.<span class="id">angle</span>) * (<span class="id">cx</span> - <span class="id">n</span>.<span class="id">point</span>.<span class="id">x</span>) + <span class="fn">sin</span>(<span class="id">n</span>.<span class="id">angle</span>) * (<span class="id">cy</span> - <span class="id">n</span>.<span class="id">point</span>.<span class="id">y</span>));
+<span class="kw">let</span> <span class="id">outwardAngle</span> = <span class="kw">calc</span>(<span class="id">toCenter</span> &gt; <span class="num">0</span> ? <span class="id">n</span>.<span class="id">angle</span> + <span class="fn">PI</span>() : <span class="id">n</span>.<span class="id">angle</span>);
 
 <span class="cm">// after: the normal already faces out of the material</span>
-<span class="kw">let</span> <span class="id">outwardAngle</span> = <span class="id">seam</span>.<span class="id">normal</span>(<span class="id">tabMid</span>).<span class="id">angle</span>;
+<span class="kw">let</span> <span class="id">outwardAngle</span> = <span class="id">seam</span>.<span class="mt">normal</span>(<span class="id">tabMid</span>).<span class="id">angle</span>;
 </code></pre><p><strong>The medallion&#39;s knives stopped doing arithmetic.</strong> Example 6&#39;s three
 knives were originally one cutter block whose strokes chained together
 with hand-computed relative moves — and one of those moves shipped
@@ -13237,11 +13760,11 @@ dissolved the case that demanded an escape hatch — which is exactly why
 they shipped as query syntax rather than yet another method: the
 grammar was already paid for.</p>
 <pre><code class="hljs language-pathogen"><span class="cm">// before: recover an individual edge by fraction guessing</span>
-<span class="kw">let</span> <span class="id">firstArc</span> = <span class="id">run</span>.<span class="id">subPath</span>(<span class="num">0</span>, <span class="num">0.5</span>);
+<span class="kw">let</span> <span class="id">firstArc</span> = <span class="id">run</span>.<span class="mt">subPath</span>(<span class="num">0</span>, <span class="num">0.5</span>);
 
 <span class="cm">// after: ask for it</span>
-<span class="kw">let</span> <span class="id">arcs</span> = <span class="id">wheel</span>.<span class="id">segmentAll</span>(<span class="str">'rim:atomic'</span>);
-<span class="kw">let</span> <span class="id">lastTooth</span> = <span class="id">comb</span>.<span class="id">segment</span>(<span class="str">'tooth:last'</span>);
+<span class="kw">let</span> <span class="id">arcs</span> = <span class="id">wheel</span>.<span class="mt">segmentAll</span>(<span class="str">'rim:atomic'</span>);
+<span class="kw">let</span> <span class="id">lastTooth</span> = <span class="id">comb</span>.<span class="mt">segment</span>(<span class="str">'tooth:last'</span>);
 </code></pre><p><strong>The traps got fences.</strong> Two hazards this series stepped on
 never bit the published samples only because a style guideline banned
 the ammunition. Both are now language rules instead of etiquette.
@@ -13304,8 +13827,8 @@ answers for the outer shape&#39;s names <em>and</em> the opening&#39;s.</p>
 queryable, and an evening of coordinate surgery when they are not.
 The whole aesthetic rests on the idiom from part 1 — this time as the
 main event rather than the annotation:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">for</span> (<span class="id">seam</span> <span class="kw">in</span> <span class="id">placed</span>.<span class="id">segmentAll</span>(<span class="str">'cut'</span>)) {
-  <span class="id">seam</span>.<span class="id">draw</span>();    <span class="cm">// stroked wide, this IS the leading</span>
+<pre><code class="hljs language-pathogen"><span class="kw">for</span> (<span class="id">seam</span> <span class="kw">in</span> <span class="id">placed</span>.<span class="mt">segmentAll</span>(<span class="str">'cut'</span>)) {
+  <span class="id">seam</span>.<span class="mt">draw</span>();    <span class="cm">// stroked wide, this IS the leading</span>
 }
 </code></pre><h2>Example 1 — Seams as the artwork</h2>
 <p>A glass disc, four straight knives through the center, eight panes.
@@ -13891,13 +14414,13 @@ l calc(76 * cos45) calc(76 * cos45)
 
 <span class="cm">// after: one knife per spoke, built in a loop</span>
 <span class="kw">for</span> (<span class="id">k</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..</span><span class="num">7</span>) {
-  <span class="kw">let</span> <span class="id">spokeAngle</span> = <span class="kw">calc</span>(<span class="id">k</span> * <span class="id">PI</span>() / <span class="num">4</span>);
-  <span class="id">knives</span>.<span class="id">push</span>(@{
+  <span class="kw">let</span> <span class="id">spokeAngle</span> = <span class="kw">calc</span>(<span class="id">k</span> * <span class="fn">PI</span>() / <span class="num">4</span>);
+  <span class="id">knives</span>.<span class="mt">push</span>(@{
     m calc(36 * cos(spokeAngle)) calc(36 * sin(spokeAngle))
     l calc(76 * cos(spokeAngle)) calc(76 * sin(spokeAngle))
   });
 }
-<span class="kw">let</span> <span class="id">panes</span> = <span class="id">disc</span>.<span class="id">cut</span>(<span class="id">knives</span>);
+<span class="kw">let</span> <span class="id">panes</span> = <span class="id">disc</span>.<span class="mt">cut</span>(<span class="id">knives</span>);
 </code></pre><p><strong>Example 2&#39;s trick became a contract.</strong> The rim-joins-the-came
 demo originally leaned on an accident: <code>cut</code> was an ordinary label, so
 naming your own geometry <code>&#39;cut&#39;</code> happened to merge it with the seams —
@@ -13941,8 +14464,8 @@ last value, and the cam decides where the twelfth dot lands, how wide the
 stroke is at its midpoint, which color a strip gets. The same handle
 numbers you would give a transition end up describing a still picture.</p>
 <p>In Pathogen a cam is a lambda:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">smooth</span> = {|<span class="id">t</span>| <span class="id">cubicBezier</span>(<span class="num">0.42</span>, <span class="num">0</span>, <span class="num">0.58</span>, <span class="num">1</span>, <span class="id">t</span>)};
-<span class="kw">let</span> <span class="id">bounce</span> = {|<span class="id">t</span>| <span class="id">ease</span>(<span class="id">Easing</span>.<span class="id">BounceOut</span>, <span class="id">t</span>)};
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">smooth</span> = {|<span class="id">t</span>| <span class="fn">cubicBezier</span>(<span class="num">0.42</span>, <span class="num">0</span>, <span class="num">0.58</span>, <span class="num">1</span>, <span class="id">t</span>)};
+<span class="kw">let</span> <span class="id">bounce</span> = {|<span class="id">t</span>| <span class="fn">ease</span>(<span class="id">Easing</span>.<span class="id">BounceOut</span>, <span class="id">t</span>)};
 </code></pre><p>Two functions make the cams. <code>cubicBezier</code> takes the same four handle
 numbers a CSS <code>cubic-bezier()</code> takes — paste them from a stylesheet or a
 curve tool — and then <code>t</code>. <code>ease</code> takes a named curve from the <code>Easing</code>
@@ -14420,6 +14943,13 @@ it is <em>called</em>; a lambda captures them where it is <em>made</em>, which i
 lets <code>amplitude</code> and <code>halfCycles</code> travel inside the returned value. The
 <a href="/blog/lambdas-come-to-pathogen">lambdas post</a> covers that difference in
 detail.</p>
+<blockquote>
+<p><strong>Editor&#39;s note, October 2026:</strong> named <code>fn</code>s now look up names where they
+are written too, so a named <code>fn</code> written inside the factory and returned
+from it would carry <code>amplitude</code> and <code>halfCycles</code> as well. A lambda is still
+the shorter way to write one. See
+<a href="/docs#syntax-scoping-functions-vs-lambdas">Scoping</a>.</p>
+</blockquote>
 <h2>Example 6 — A plume</h2>
 <p>Everything at once. Twelve strands fan out from one point. The fan&#39;s
 spread is <code>ease(Easing.BackInOut, strandT)</code>, which bunches the strands
@@ -14503,18 +15033,693 @@ handy when an envelope should peak somewhere specific.</li>
 closure rules that make the factories in Example 5 work.</li>
 </ul>
 `,
+  'files-other-tools-write': `<!--
+  Screenshots (project-docs/modules-articles/a4/shoot-files-other-tools-write.ts
+  takes both, light and dark; take them again when the editor's hover or the New
+  data file… dialog change):
+  - images/files-other-tools-write-new-data-file.png: the first sample as a
+    workspace; New data file…, "towns" typed, its list of kinds open.
+  - …-hover-fold.png: the last sample as a workspace, the pointer on \`pattern\`.
+  The data (project-docs/modules-articles/a4/build-data.ts builds all three
+  files, and says where each came from):
+  - iceland.geojson: Iceland's main island from Natural Earth's 1:50m countries,
+    as world-atlas 2.0.2 publishes them, written out as GeoJSON; six towns added.
+  - countries.topojson: world-atlas 2.0.2's countries-110m.json, byte for byte
+    (ISC licence, kept beside it in the sample's folder; Natural Earth's data is
+    in the public domain).
+  - bird-base.fold: worked out in build-data.ts, which checks its folds against
+    Maekawa's and Kawasaki's rules at every vertex.
+--><p><em>Part 4 of 6 in A Program Is a Set of Files — data files that other
+tools write, imported as they are.</em></p>
+<blockquote>
+<p><strong>Series: A Program Is a Set of Files</strong></p>
+<ol>
+<li><a href="/blog/move-a-function-into-a-module">Move a Function into a Module</a> — a petal, a flower and a wreath</li>
+<li><a href="/blog/one-workspace-several-files">One Workspace, Several Files</a> — a deck of cards</li>
+<li><a href="/blog/the-table-says-where">The Table Says Where: JSON, YAML and CSV Files</a> — a star chart</li>
+<li><strong>Files Other Tools Write: GeoJSON, TopoJSON and FOLD</strong> (this post) — a coastline, a world map and a paper crane&#39;s first folds</li>
+<li><a href="/blog/bring-your-own-font-file">Bring Your Own Font File</a> — a neon sign</li>
+<li><a href="/blog/import-an-svg-and-take-it-apart">Import an SVG and Take It Apart</a> — a paper-cut bird and a flock</li>
+</ol>
+</blockquote>
+<blockquote>
+<p><strong>Prerequisites:</strong> This post assumes you have imported a data file by a
+name and looped over it (<a href="/blog/the-table-says-where">part 3</a>), and
+written a module (<a href="/blog/move-a-function-into-a-module">part 1</a>). The
+reference is <a href="/docs#data-import-json">Data Imports</a>.</p>
+</blockquote>
+<p>Part 3&#39;s files were ones you would write yourself: a table, a list, some
+settings. Many of the best data files are written by other tools. A
+mapping tool saves a coastline. An atlas project publishes the borders of
+every country. An origami program saves a crease pattern.</p>
+<p>Three of those formats are JSON under another extension: <code>.geojson</code>,
+<code>.topojson</code> and <code>.fold</code>. Pathogen imports each one by a name, as it is.
+This post draws from all three.</p>
+<h2>What to know first</h2>
+<ul>
+<li><strong>Pathogen reads the file, and nothing more.</strong> It knows these three
+extensions hold JSON. It doesn&#39;t know what a coastline or a crease is,
+and it has no map projections. Each drawing below is a few lines that
+walk the format&#39;s own structure.</li>
+<li><strong>The file keeps its own name.</strong> No renaming to <code>.json</code>:
+<code>import island from &quot;./data/iceland.geojson&quot;;</code>.</li>
+<li><strong>The numbers come as the file has them.</strong> A map file gives longitude
+and latitude in degrees, longitude first, with north up. A drawing&#39;s y
+grows downward, so every program here flips it.</li>
+<li><strong><code>polygon</code> and <code>arc</code> are taken,</strong> as <code>star</code> was in part 3: both are
+built-in functions. A program that walks a map file wants those names,
+and has to call its variables something else.</li>
+<li><strong>A TopoJSON file needs a reader</strong> before it can be drawn. This post
+writes one, as a module of about seventy-five lines that you can copy.</li>
+<li><strong>Size.</strong> A workspace takes a data file up to 5 MB. The world map here
+is a coarse one, 108 KB.</li>
+</ul>
+<p>In a workspace, <strong>New data file…</strong> offers all three kinds, after the ones
+from part 3:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/files-other-tools-write-new-data-file.png" alt="The New data file… dialog with &quot;towns&quot; typed, and its list of kinds open: .json, .csv, .tsv, .yaml, then .geojson &quot;places and shapes on a map&quot;, .topojson &quot;maps with shared borders&quot; and .fold &quot;origami crease patterns&quot;" width="1920" height="1440" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/files-other-tools-write-new-data-file.dark.png" alt="The New data file… dialog with &quot;towns&quot; typed, and its list of kinds open: .json, .csv, .tsv, .yaml, then .geojson &quot;places and shapes on a map&quot;, .topojson &quot;maps with shared borders&quot; and .fold &quot;origami crease patterns&quot;" width="1920" height="1440" loading="lazy" decoding="async"><figcaption>New data file…. The last three kinds are this post&#39;s.</figcaption></figure>
+<p>More often you won&#39;t make one of these files. You&#39;ll upload one that a
+tool saved, by dragging it onto the workspace&#39;s tree.</p>
+<h2>GeoJSON: a coastline</h2>
+<p>GeoJSON is how mapping tools pass shapes around. This file holds the
+coast of Iceland&#39;s main island, from <a href="https://www.naturalearthdata.com">Natural Earth</a>,
+a public-domain map of the world. With its 453 places cut to three, it
+looks like this:</p>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;FeatureCollection&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;features&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Feature&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;properties&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Iceland&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;kind&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;coast&quot;</span>
+      <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;geometry&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Polygon&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;coordinates&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+          <span class="hljs-punctuation">[</span>
+            <span class="hljs-punctuation">[</span><span class="hljs-number">-15.543</span><span class="hljs-punctuation">,</span> <span class="hljs-number">66.229</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-punctuation">[</span><span class="hljs-number">-15.428</span><span class="hljs-punctuation">,</span> <span class="hljs-number">66.224</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-punctuation">[</span><span class="hljs-number">-15.241</span><span class="hljs-punctuation">,</span> <span class="hljs-number">66.259</span><span class="hljs-punctuation">]</span>
+          <span class="hljs-punctuation">]</span>
+        <span class="hljs-punctuation">]</span>
+      <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span>
+</code></pre><p>Read it from the outside in:</p>
+<ul>
+<li><strong>A <code>FeatureCollection</code></strong> holds a list of <strong>features</strong>: things on the
+map.</li>
+<li><strong>A feature</strong> has <code>properties</code>, which say what it is, and a <code>geometry</code>,
+which says where.</li>
+<li><strong>A geometry</strong> has a <code>type</code> and its <code>coordinates</code>. For a <code>Polygon</code>, the
+coordinates are a list of rings: the outline first, then any holes.</li>
+<li><strong>A ring</strong> is a list of places, each a pair: longitude, then latitude.
+This one has 453 of them.</li>
+<li><strong>A country with islands is a <code>MultiPolygon</code>:</strong> a list of polygons, each
+a list of rings, so one level deeper. This file keeps only the main
+island, as one <code>Polygon</code>. A map file of your own will likely have both
+kinds, and the world map below reads both.</li>
+</ul>
+<p>So the coast is <code>island.features[0].geometry.coordinates[0]</code>, and drawing
+it is one loop:</p>
+<p><mini-workspace code-open caption="Iceland's coast: 453 places from data/iceland.geojson, joined in order.">
+  <code>// Iceland's coast, from a GeoJSON file.
+//
+// The coast is Natural Earth's (public domain), by way of
+// world-atlas 2.0.2, Copyright 2013-2019 Michael Bostock,
+// ISC licence: github.com/topojson/world-atlas
+import island from "./data/iceland.geojson";
+
+define ViewBox(0, 0, 350, 250);
+
+define PathLayer('sea') #{
+  fill: #dbeafe;
+  stroke: none;
+}
+define PathLayer('coast') #{
+  fill: none;
+  stroke: #1e3a8a;
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+// The corner of the map, and how many units of the
+// drawing one degree of latitude takes.
+let west = -24.6;
+let north = 66.6;
+let perDegree = 66;
+
+// This far north a degree of longitude is much narrower
+// than a degree of latitude: by the cosine of the latitude.
+let narrow = cos(65deg);
+
+// Where a place sits on the page. GeoJSON gives longitude
+// first, then latitude; north is up, and y grows downward.
+fn place(lonLat) {
+  let across = (lonLat[0] - west) * narrow * perDegree;
+  let down = (north - lonLat[1]) * perDegree;
+  return Point(20 + across, 20 + down);
+}
+
+layer('sea').apply {
+  rect(0, 0, 350, 250);
+}
+
+// The first feature is the coast. Its geometry is a
+// polygon, and a polygon's first ring is its outline.
+layer('coast').apply {
+  let outline = island.features[0].geometry.coordinates[0];
+  let start = place(outline[0]);
+  M start.x start.y
+  for (lonLat in outline) {
+    let spot = place(lonLat);
+    L spot.x spot.y
+  }
+  Z
+}
+</code>
+  <img src="/blog/samples/post61/01-coast/main.svg" alt="Iceland's coast: 453 places from data/iceland.geojson, joined in order." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/iceland.geojson","text":"{\\n  \\"type\\": \\"FeatureCollection\\",\\n  \\"features\\": [\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Iceland\\",\\n        \\"kind\\": \\"coast\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Polygon\\",\\n        \\"coordinates\\": [\\n          [\\n            [-15.543, 66.229],\\n            [-15.428, 66.224],\\n            [-15.241, 66.259],\\n            [-15.162, 66.281],\\n            [-14.971, 66.359],\\n            [-14.856, 66.382],\\n            [-14.679, 66.377],\\n            [-14.596, 66.382],\\n            [-14.593, 66.373],\\n            [-14.701, 66.342],\\n            [-14.787, 66.332],\\n            [-14.913, 66.285],\\n            [-15.028, 66.177],\\n            [-15.118, 66.125],\\n            [-15.115, 66.102],\\n            [-15.01, 66.061],\\n            [-14.895, 66.038],\\n            [-14.787, 66.059],\\n            [-14.74, 66.05],\\n            [-14.697, 66.021],\\n            [-14.676, 65.99],\\n            [-14.668, 65.96],\\n            [-14.69, 65.898],\\n            [-14.751, 65.833],\\n            [-14.838, 65.781],\\n            [-14.827, 65.764],\\n            [-14.758, 65.755],\\n            [-14.427, 65.79],\\n            [-14.391, 65.788],\\n            [-14.373, 65.771],\\n            [-14.37, 65.738],\\n            [-14.352, 65.71],\\n            [-14.319, 65.684],\\n            [-14.33, 65.658],\\n            [-14.474, 65.575],\\n            [-14.301, 65.627],\\n            [-14.168, 65.642],\\n            [-13.934, 65.616],\\n            [-13.84, 65.585],\\n            [-13.786, 65.533],\\n            [-13.704, 65.55],\\n            [-13.671, 65.549],\\n            [-13.617, 65.519],\\n            [-13.617, 65.488],\\n            [-13.653, 65.441],\\n            [-13.668, 65.399],\\n            [-13.707, 65.382],\\n            [-13.783, 65.37],\\n            [-13.804, 65.354],\\n            [-13.772, 65.323],\\n            [-13.722, 65.292],\\n            [-13.653, 65.29],\\n            [-13.642, 65.274],\\n            [-13.639, 65.257],\\n            [-13.65, 65.236],\\n            [-13.671, 65.222],\\n            [-13.707, 65.215],\\n            [-13.754, 65.193],\\n            [-13.581, 65.142],\\n            [-13.56, 65.125],\\n            [-13.556, 65.097],\\n            [-13.57, 65.068],\\n            [-13.599, 65.037],\\n            [-13.653, 65.017],\\n            [-13.776, 65.014],\\n            [-13.855, 64.993],\\n            [-13.83, 64.958],\\n            [-13.83, 64.913],\\n            [-13.851, 64.863],\\n            [-13.952, 64.783],\\n            [-14.046, 64.741],\\n            [-14.136, 64.715],\\n            [-14.298, 64.724],\\n            [-14.384, 64.745],\\n            [-14.377, 64.677],\\n            [-14.467, 64.636],\\n            [-14.449, 64.601],\\n            [-14.416, 64.583],\\n            [-14.434, 64.538],\\n            [-14.474, 64.493],\\n            [-14.546, 64.446],\\n            [-14.629, 64.417],\\n            [-14.791, 64.38],\\n            [-14.928, 64.32],\\n            [-15.021, 64.295],\\n            [-15.255, 64.297],\\n            [-15.496, 64.259],\\n            [-15.831, 64.177],\\n            [-16.062, 64.111],\\n            [-16.234, 64.037],\\n            [-16.468, 63.917],\\n            [-16.641, 63.865],\\n            [-16.738, 63.853],\\n            [-16.933, 63.84],\\n            [-17.095, 63.807],\\n            [-17.635, 63.747],\\n            [-17.815, 63.714],\\n            [-17.84, 63.682],\\n            [-17.916, 63.636],\\n            [-17.919, 63.62],\\n            [-17.887, 63.606],\\n            [-17.88, 63.59],\\n            [-17.948, 63.535],\\n            [-18.081, 63.497],\\n            [-18.142, 63.497],\\n            [-18.218, 63.531],\\n            [-18.254, 63.53],\\n            [-18.265, 63.524],\\n            [-18.265, 63.514],\\n            [-18.222, 63.472],\\n            [-18.304, 63.455],\\n            [-18.654, 63.406],\\n            [-19.251, 63.441],\\n            [-19.485, 63.479],\\n            [-19.777, 63.537],\\n            [-19.953, 63.552],\\n            [-20.198, 63.556],\\n            [-20.4, 63.637],\\n            [-20.493, 63.688],\\n            [-20.5, 63.708],\\n            [-20.49, 63.733],\\n            [-20.472, 63.748],\\n            [-20.439, 63.757],\\n            [-20.371, 63.757],\\n            [-20.364, 63.766],\\n            [-20.414, 63.806],\\n            [-20.464, 63.792],\\n            [-20.594, 63.735],\\n            [-20.652, 63.738],\\n            [-20.727, 63.766],\\n            [-20.731, 63.794],\\n            [-20.878, 63.804],\\n            [-21.008, 63.839],\\n            [-21.138, 63.887],\\n            [-21.156, 63.906],\\n            [-21.094, 63.934],\\n            [-21.105, 63.939],\\n            [-21.152, 63.945],\\n            [-21.246, 63.936],\\n            [-21.386, 63.873],\\n            [-21.447, 63.858],\\n            [-22.372, 63.844],\\n            [-22.606, 63.837],\\n            [-22.653, 63.828],\\n            [-22.693, 63.868],\\n            [-22.729, 63.96],\\n            [-22.743, 64.019],\\n            [-22.732, 64.049],\\n            [-22.7, 64.083],\\n            [-22.65, 64.077],\\n            [-22.603, 64.05],\\n            [-22.56, 64.011],\\n            [-22.509, 63.991],\\n            [-22.189, 64.04],\\n            [-22.056, 64.071],\\n            [-22.002, 64.103],\\n            [-21.937, 64.153],\\n            [-21.865, 64.181],\\n            [-21.832, 64.205],\\n            [-21.768, 64.285],\\n            [-21.721, 64.321],\\n            [-21.67, 64.349],\\n            [-21.606, 64.366],\\n            [-21.462, 64.379],\\n            [-21.559, 64.398],\\n            [-21.645, 64.398],\\n            [-21.951, 64.314],\\n            [-22.052, 64.314],\\n            [-22.048, 64.326],\\n            [-22.005, 64.351],\\n            [-21.901, 64.392],\\n            [-21.973, 64.394],\\n            [-22.002, 64.413],\\n            [-22.005, 64.451],\\n            [-21.951, 64.516],\\n            [-21.703, 64.597],\\n            [-21.616, 64.609],\\n            [-21.591, 64.627],\\n            [-21.624, 64.639],\\n            [-21.674, 64.648],\\n            [-21.926, 64.563],\\n            [-22.106, 64.533],\\n            [-22.16, 64.538],\\n            [-22.254, 64.571],\\n            [-22.282, 64.587],\\n            [-22.326, 64.625],\\n            [-22.318, 64.648],\\n            [-22.232, 64.714],\\n            [-22.246, 64.728],\\n            [-22.308, 64.733],\\n            [-22.466, 64.795],\\n            [-22.722, 64.788],\\n            [-23.348, 64.825],\\n            [-23.478, 64.809],\\n            [-23.69, 64.757],\\n            [-23.82, 64.74],\\n            [-23.877, 64.75],\\n            [-23.931, 64.778],\\n            [-23.982, 64.816],\\n            [-24.025, 64.863],\\n            [-24.007, 64.896],\\n            [-23.924, 64.915],\\n            [-23.863, 64.924],\\n            [-23.694, 64.913],\\n            [-23.485, 64.946],\\n            [-23.352, 64.953],\\n            [-23.316, 64.958],\\n            [-23.236, 64.993],\\n            [-23.197, 65.002],\\n            [-23.139, 64.99],\\n            [-23.11, 64.965],\\n            [-22.898, 65.004],\\n            [-22.826, 65.021],\\n            [-22.819, 65.033],\\n            [-22.786, 65.047],\\n            [-22.686, 65.026],\\n            [-22.599, 65.026],\\n            [-22.495, 65.04],\\n            [-22.308, 65.045],\\n            [-21.894, 65.049],\\n            [-21.829, 65.08],\\n            [-21.8, 65.106],\\n            [-21.764, 65.174],\\n            [-21.778, 65.188],\\n            [-22.041, 65.125],\\n            [-22.099, 65.127],\\n            [-22.401, 65.16],\\n            [-22.509, 65.196],\\n            [-22.473, 65.227],\\n            [-22.315, 65.292],\\n            [-22.149, 65.344],\\n            [-21.908, 65.399],\\n            [-21.85, 65.422],\\n            [-21.843, 65.448],\\n            [-22.005, 65.493],\\n            [-22.311, 65.481],\\n            [-22.39, 65.535],\\n            [-22.642, 65.568],\\n            [-22.812, 65.547],\\n            [-22.902, 65.58],\\n            [-23.121, 65.535],\\n            [-23.604, 65.469],\\n            [-23.798, 65.422],\\n            [-23.899, 65.408],\\n            [-24.018, 65.444],\\n            [-24.223, 65.488],\\n            [-24.453, 65.5],\\n            [-24.475, 65.524],\\n            [-24.342, 65.601],\\n            [-24.248, 65.615],\\n            [-24.154, 65.608],\\n            [-23.978, 65.556],\\n            [-23.856, 65.538],\\n            [-24.01, 65.616],\\n            [-24.007, 65.646],\\n            [-24.018, 65.691],\\n            [-24.064, 65.71],\\n            [-24.111, 65.76],\\n            [-24.093, 65.776],\\n            [-24.032, 65.783],\\n            [-23.91, 65.766],\\n            [-23.614, 65.679],\\n            [-23.47, 65.694],\\n            [-23.391, 65.726],\\n            [-23.287, 65.75],\\n            [-23.316, 65.762],\\n            [-23.568, 65.764],\\n            [-23.704, 65.781],\\n            [-23.773, 65.806],\\n            [-23.834, 65.849],\\n            [-23.812, 65.868],\\n            [-23.74, 65.885],\\n            [-23.524, 65.88],\\n            [-23.668, 65.955],\\n            [-23.766, 65.997],\\n            [-23.776, 66.017],\\n            [-23.769, 66.043],\\n            [-23.758, 66.061],\\n            [-23.737, 66.069],\\n            [-23.488, 66.026],\\n            [-23.434, 66.024],\\n            [-23.485, 66.052],\\n            [-23.593, 66.094],\\n            [-23.6, 66.109],\\n            [-23.553, 66.122],\\n            [-23.532, 66.146],\\n            [-23.528, 66.165],\\n            [-23.452, 66.181],\\n            [-23.377, 66.182],\\n            [-23.301, 66.167],\\n            [-23.064, 66.087],\\n            [-23.028, 66.064],\\n            [-23.017, 66.035],\\n            [-23.028, 65.997],\\n            [-23.02, 65.983],\\n            [-22.927, 65.995],\\n            [-22.851, 65.979],\\n            [-22.815, 65.983],\\n            [-22.722, 66.038],\\n            [-22.66, 66.026],\\n            [-22.621, 66],\\n            [-22.61, 65.976],\\n            [-22.603, 65.944],\\n            [-22.621, 65.877],\\n            [-22.617, 65.868],\\n            [-22.552, 65.906],\\n            [-22.441, 65.908],\\n            [-22.426, 65.927],\\n            [-22.423, 65.998],\\n            [-22.434, 66.057],\\n            [-22.444, 66.069],\\n            [-22.808, 66.153],\\n            [-22.869, 66.172],\\n            [-22.948, 66.214],\\n            [-22.93, 66.233],\\n            [-22.862, 66.252],\\n            [-22.754, 66.259],\\n            [-22.509, 66.257],\\n            [-22.484, 66.266],\\n            [-22.531, 66.288],\\n            [-22.646, 66.302],\\n            [-22.671, 66.314],\\n            [-22.686, 66.339],\\n            [-22.822, 66.325],\\n            [-22.974, 66.325],\\n            [-23.118, 66.339],\\n            [-23.121, 66.358],\\n            [-23.064, 66.384],\\n            [-22.945, 66.429],\\n            [-22.891, 66.441],\\n            [-22.725, 66.432],\\n            [-22.56, 66.446],\\n            [-22.426, 66.431],\\n            [-22.322, 66.385],\\n            [-22.171, 66.307],\\n            [-21.966, 66.257],\\n            [-21.948, 66.241],\\n            [-21.84, 66.2],\\n            [-21.624, 66.09],\\n            [-21.408, 66.026],\\n            [-21.397, 66.009],\\n            [-21.433, 65.99],\\n            [-21.516, 65.967],\\n            [-21.498, 65.955],\\n            [-21.386, 65.939],\\n            [-21.31, 65.896],\\n            [-21.303, 65.877],\\n            [-21.375, 65.741],\\n            [-21.411, 65.714],\\n            [-21.458, 65.698],\\n            [-21.66, 65.724],\\n            [-21.609, 65.681],\\n            [-21.465, 65.635],\\n            [-21.433, 65.609],\\n            [-21.454, 65.585],\\n            [-21.44, 65.578],\\n            [-21.386, 65.592],\\n            [-21.364, 65.578],\\n            [-21.375, 65.536],\\n            [-21.397, 65.502],\\n            [-21.433, 65.474],\\n            [-21.422, 65.462],\\n            [-21.364, 65.465],\\n            [-21.314, 65.458],\\n            [-21.231, 65.42],\\n            [-21.163, 65.304],\\n            [-21.13, 65.267],\\n            [-21.105, 65.3],\\n            [-21.076, 65.385],\\n            [-21.048, 65.429],\\n            [-21.022, 65.431],\\n            [-20.997, 65.444],\\n            [-20.979, 65.471],\\n            [-20.94, 65.566],\\n            [-20.803, 65.637],\\n            [-20.738, 65.658],\\n            [-20.68, 65.663],\\n            [-20.648, 65.655],\\n            [-20.547, 65.58],\\n            [-20.486, 65.568],\\n            [-20.454, 65.571],\\n            [-20.41, 65.622],\\n            [-20.356, 65.719],\\n            [-20.346, 65.828],\\n            [-20.374, 65.948],\\n            [-20.356, 66.033],\\n            [-20.292, 66.085],\\n            [-20.209, 66.101],\\n            [-20.104, 66.08],\\n            [-20.025, 66.049],\\n            [-19.874, 65.931],\\n            [-19.752, 65.868],\\n            [-19.647, 65.8],\\n            [-19.593, 65.78],\\n            [-19.489, 65.767],\\n            [-19.464, 65.773],\\n            [-19.442, 65.788],\\n            [-19.435, 65.814],\\n            [-19.456, 65.984],\\n            [-19.428, 66.038],\\n            [-19.384, 66.076],\\n            [-19.194, 66.097],\\n            [-19.093, 66.122],\\n            [-18.992, 66.16],\\n            [-18.913, 66.181],\\n            [-18.844, 66.184],\\n            [-18.776, 66.168],\\n            [-18.708, 66.135],\\n            [-18.596, 66.071],\\n            [-18.456, 65.965],\\n            [-18.276, 65.885],\\n            [-18.182, 65.759],\\n            [-18.164, 65.736],\\n            [-18.142, 65.734],\\n            [-18.117, 65.75],\\n            [-18.103, 65.774],\\n            [-18.099, 65.83],\\n            [-18.15, 65.905],\\n            [-18.315, 66.094],\\n            [-18.319, 66.128],\\n            [-18.297, 66.158],\\n            [-18.178, 66.16],\\n            [-17.908, 66.144],\\n            [-17.818, 66.115],\\n            [-17.635, 66],\\n            [-17.581, 65.972],\\n            [-17.552, 65.964],\\n            [-17.538, 65.979],\\n            [-17.466, 66],\\n            [-17.419, 66.026],\\n            [-17.336, 66.089],\\n            [-17.152, 66.203],\\n            [-17.116, 66.207],\\n            [-17.062, 66.198],\\n            [-16.969, 66.167],\\n            [-16.926, 66.144],\\n            [-16.839, 66.125],\\n            [-16.749, 66.132],\\n            [-16.623, 66.172],\\n            [-16.486, 66.196],\\n            [-16.436, 66.252],\\n            [-16.429, 66.278],\\n            [-16.54, 66.446],\\n            [-16.494, 66.481],\\n            [-16.249, 66.523],\\n            [-16.036, 66.526],\\n            [-15.986, 66.514],\\n            [-15.849, 66.432],\\n            [-15.759, 66.392],\\n            [-15.712, 66.359],\\n            [-15.702, 66.286],\\n            [-15.648, 66.259],\\n            [-15.543, 66.229]\\n          ]\\n        ]\\n      }\\n    }\\n  ]\\n}\\n","kind":"data"},{"path":"main.pathogen","text":"// Iceland's coast, from a GeoJSON file.\\n//\\n// The coast is Natural Earth's (public domain), by way of\\n// world-atlas 2.0.2, Copyright 2013-2019 Michael Bostock,\\n// ISC licence: github.com/topojson/world-atlas\\nimport island from \\"./data/iceland.geojson\\";\\n\\ndefine ViewBox(0, 0, 350, 250);\\n\\ndefine PathLayer('sea') #{\\n  fill: #dbeafe;\\n  stroke: none;\\n}\\ndefine PathLayer('coast') #{\\n  fill: none;\\n  stroke: #1e3a8a;\\n  stroke-width: 1;\\n  stroke-linejoin: round;\\n}\\n\\n// The corner of the map, and how many units of the\\n// drawing one degree of latitude takes.\\nlet west = -24.6;\\nlet north = 66.6;\\nlet perDegree = 66;\\n\\n// This far north a degree of longitude is much narrower\\n// than a degree of latitude: by the cosine of the latitude.\\nlet narrow = cos(65deg);\\n\\n// Where a place sits on the page. GeoJSON gives longitude\\n// first, then latitude; north is up, and y grows downward.\\nfn place(lonLat) {\\n  let across = (lonLat[0] - west) * narrow * perDegree;\\n  let down = (north - lonLat[1]) * perDegree;\\n  return Point(20 + across, 20 + down);\\n}\\n\\nlayer('sea').apply {\\n  rect(0, 0, 350, 250);\\n}\\n\\n// The first feature is the coast. Its geometry is a\\n// polygon, and a polygon's first ring is its outline.\\nlayer('coast').apply {\\n  let outline = island.features[0].geometry.coordinates[0];\\n  let start = place(outline[0]);\\n  M start.x start.y\\n  for (lonLat in outline) {\\n    let spot = place(lonLat);\\n    L spot.x spot.y\\n  }\\n  Z\\n}\\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post61/01-coast/main.svg"}]}</script>
+</mini-workspace></p>
+<p>The function <code>place</code> does what Pathogen won&#39;t do for you. It takes a
+longitude and a latitude and says where on the page they go:</p>
+<ul>
+<li><strong>North is up,</strong> so it takes the latitude away from the map&#39;s top edge.</li>
+<li><strong>A degree of longitude isn&#39;t as wide as a degree of latitude,</strong> except
+at the equator. At Iceland, 65 degrees north, it is less than half as
+wide: <code>cos(65deg)</code> is 0.42. Without that line the island comes out
+stretched to more than twice its width.</li>
+</ul>
+<p>That is a map projection, the simplest there is: mapmakers call it
+equirectangular. It&#39;s good for one island. A map of a continent needs a
+better one, which is more than this post covers.</p>
+<h2>A feature&#39;s properties are data too</h2>
+<p>The same file can hold more than one kind of thing. This copy has six
+more features, each a town: a <code>Point</code>, whose coordinates are one place.</p>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Feature&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;properties&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Reykjavík&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;kind&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;town&quot;</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;geometry&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Point&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;coordinates&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-number">-21.94</span><span class="hljs-punctuation">,</span> <span class="hljs-number">64.15</span><span class="hljs-punctuation">]</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span>
+</code></pre><p>The program reads each feature&#39;s <code>properties.kind</code> and lets it choose how
+the feature is drawn: a line for the coast, a dot and a name for a town.</p>
+<p><mini-workspace code-open caption="The coast and six towns from one file. Each feature's kind chooses its layer; a town's name is its label.">
+  <code>// Iceland with six towns: each feature's properties say
+// what it is, and that chooses how it is drawn.
+//
+// The coast is Natural Earth's (public domain), by way of
+// world-atlas 2.0.2, Copyright 2013-2019 Michael Bostock,
+// ISC licence: github.com/topojson/world-atlas
+import island from "./data/iceland.geojson";
+
+define ViewBox(0, 0, 350, 250);
+
+define PathLayer('sea') #{
+  fill: #dbeafe;
+  stroke: none;
+}
+define PathLayer('coast') #{
+  fill: none;
+  stroke: #1e3a8a;
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+define GroupLayer('places') #{}
+define PathLayer('towns') #{
+  fill: #b91c1c;
+  stroke: none;
+}
+// The names are outlined in the sea's colour, so the coast
+// doesn't run through their letters.
+define TextLayer('names') #{
+  fill: #1c1917;
+  stroke: #dbeafe;
+  stroke-width: 2.5;
+  paint-order: stroke;
+  font-family: Georgia, serif;
+  font-size: 9;
+}
+
+layer('places').append(layer('towns'), layer('names'));
+
+let west = -24.6;
+let north = 66.6;
+let perDegree = 66;
+let narrow = cos(65deg);
+
+fn place(lonLat) {
+  let across = (lonLat[0] - west) * narrow * perDegree;
+  let down = (north - lonLat[1]) * perDegree;
+  return Point(20 + across, 20 + down);
+}
+
+layer('sea').apply {
+  rect(0, 0, 350, 250);
+}
+
+// A polygon's geometry holds rings of places: draw each.
+layer('coast').apply {
+  for (feature in island.features) {
+    if (feature.properties.kind == 'coast') {
+      for (outline in feature.geometry.coordinates) {
+        let start = place(outline[0]);
+        M start.x start.y
+        for (lonLat in outline) {
+          let spot = place(lonLat);
+          L spot.x spot.y
+        }
+        Z
+      }
+    }
+  }
+}
+
+// A point's geometry holds one place: a dot.
+layer('towns').apply {
+  for (feature in island.features) {
+    if (feature.properties.kind == 'town') {
+      let spot = place(feature.geometry.coordinates);
+      circle(spot.x, spot.y, 2.4);
+    }
+  }
+}
+
+// Its name beside it: to the left for a town in the east,
+// so the name stays on the map.
+layer('names').apply {
+  for (feature in island.features) {
+    if (feature.properties.kind == 'town') {
+      let spot = place(feature.geometry.coordinates);
+      if (feature.geometry.coordinates[0] &gt; -17) {
+        text(spot.x - 5, spot.y + 3, #{
+          text-anchor: end;
+        })\`\${feature.properties.name}\`;
+      } else {
+        text(spot.x + 5, spot.y + 3)\`\${feature.properties.name}\`;
+      }
+    }
+  }
+}
+</code>
+  <img src="/blog/samples/post61/02-places/main.svg" alt="The coast and six towns from one file. Each feature's kind chooses its layer; a town's name is its label." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/iceland.geojson","text":"{\\n  \\"type\\": \\"FeatureCollection\\",\\n  \\"features\\": [\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Iceland\\",\\n        \\"kind\\": \\"coast\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Polygon\\",\\n        \\"coordinates\\": [\\n          [\\n            [-15.543, 66.229],\\n            [-15.428, 66.224],\\n            [-15.241, 66.259],\\n            [-15.162, 66.281],\\n            [-14.971, 66.359],\\n            [-14.856, 66.382],\\n            [-14.679, 66.377],\\n            [-14.596, 66.382],\\n            [-14.593, 66.373],\\n            [-14.701, 66.342],\\n            [-14.787, 66.332],\\n            [-14.913, 66.285],\\n            [-15.028, 66.177],\\n            [-15.118, 66.125],\\n            [-15.115, 66.102],\\n            [-15.01, 66.061],\\n            [-14.895, 66.038],\\n            [-14.787, 66.059],\\n            [-14.74, 66.05],\\n            [-14.697, 66.021],\\n            [-14.676, 65.99],\\n            [-14.668, 65.96],\\n            [-14.69, 65.898],\\n            [-14.751, 65.833],\\n            [-14.838, 65.781],\\n            [-14.827, 65.764],\\n            [-14.758, 65.755],\\n            [-14.427, 65.79],\\n            [-14.391, 65.788],\\n            [-14.373, 65.771],\\n            [-14.37, 65.738],\\n            [-14.352, 65.71],\\n            [-14.319, 65.684],\\n            [-14.33, 65.658],\\n            [-14.474, 65.575],\\n            [-14.301, 65.627],\\n            [-14.168, 65.642],\\n            [-13.934, 65.616],\\n            [-13.84, 65.585],\\n            [-13.786, 65.533],\\n            [-13.704, 65.55],\\n            [-13.671, 65.549],\\n            [-13.617, 65.519],\\n            [-13.617, 65.488],\\n            [-13.653, 65.441],\\n            [-13.668, 65.399],\\n            [-13.707, 65.382],\\n            [-13.783, 65.37],\\n            [-13.804, 65.354],\\n            [-13.772, 65.323],\\n            [-13.722, 65.292],\\n            [-13.653, 65.29],\\n            [-13.642, 65.274],\\n            [-13.639, 65.257],\\n            [-13.65, 65.236],\\n            [-13.671, 65.222],\\n            [-13.707, 65.215],\\n            [-13.754, 65.193],\\n            [-13.581, 65.142],\\n            [-13.56, 65.125],\\n            [-13.556, 65.097],\\n            [-13.57, 65.068],\\n            [-13.599, 65.037],\\n            [-13.653, 65.017],\\n            [-13.776, 65.014],\\n            [-13.855, 64.993],\\n            [-13.83, 64.958],\\n            [-13.83, 64.913],\\n            [-13.851, 64.863],\\n            [-13.952, 64.783],\\n            [-14.046, 64.741],\\n            [-14.136, 64.715],\\n            [-14.298, 64.724],\\n            [-14.384, 64.745],\\n            [-14.377, 64.677],\\n            [-14.467, 64.636],\\n            [-14.449, 64.601],\\n            [-14.416, 64.583],\\n            [-14.434, 64.538],\\n            [-14.474, 64.493],\\n            [-14.546, 64.446],\\n            [-14.629, 64.417],\\n            [-14.791, 64.38],\\n            [-14.928, 64.32],\\n            [-15.021, 64.295],\\n            [-15.255, 64.297],\\n            [-15.496, 64.259],\\n            [-15.831, 64.177],\\n            [-16.062, 64.111],\\n            [-16.234, 64.037],\\n            [-16.468, 63.917],\\n            [-16.641, 63.865],\\n            [-16.738, 63.853],\\n            [-16.933, 63.84],\\n            [-17.095, 63.807],\\n            [-17.635, 63.747],\\n            [-17.815, 63.714],\\n            [-17.84, 63.682],\\n            [-17.916, 63.636],\\n            [-17.919, 63.62],\\n            [-17.887, 63.606],\\n            [-17.88, 63.59],\\n            [-17.948, 63.535],\\n            [-18.081, 63.497],\\n            [-18.142, 63.497],\\n            [-18.218, 63.531],\\n            [-18.254, 63.53],\\n            [-18.265, 63.524],\\n            [-18.265, 63.514],\\n            [-18.222, 63.472],\\n            [-18.304, 63.455],\\n            [-18.654, 63.406],\\n            [-19.251, 63.441],\\n            [-19.485, 63.479],\\n            [-19.777, 63.537],\\n            [-19.953, 63.552],\\n            [-20.198, 63.556],\\n            [-20.4, 63.637],\\n            [-20.493, 63.688],\\n            [-20.5, 63.708],\\n            [-20.49, 63.733],\\n            [-20.472, 63.748],\\n            [-20.439, 63.757],\\n            [-20.371, 63.757],\\n            [-20.364, 63.766],\\n            [-20.414, 63.806],\\n            [-20.464, 63.792],\\n            [-20.594, 63.735],\\n            [-20.652, 63.738],\\n            [-20.727, 63.766],\\n            [-20.731, 63.794],\\n            [-20.878, 63.804],\\n            [-21.008, 63.839],\\n            [-21.138, 63.887],\\n            [-21.156, 63.906],\\n            [-21.094, 63.934],\\n            [-21.105, 63.939],\\n            [-21.152, 63.945],\\n            [-21.246, 63.936],\\n            [-21.386, 63.873],\\n            [-21.447, 63.858],\\n            [-22.372, 63.844],\\n            [-22.606, 63.837],\\n            [-22.653, 63.828],\\n            [-22.693, 63.868],\\n            [-22.729, 63.96],\\n            [-22.743, 64.019],\\n            [-22.732, 64.049],\\n            [-22.7, 64.083],\\n            [-22.65, 64.077],\\n            [-22.603, 64.05],\\n            [-22.56, 64.011],\\n            [-22.509, 63.991],\\n            [-22.189, 64.04],\\n            [-22.056, 64.071],\\n            [-22.002, 64.103],\\n            [-21.937, 64.153],\\n            [-21.865, 64.181],\\n            [-21.832, 64.205],\\n            [-21.768, 64.285],\\n            [-21.721, 64.321],\\n            [-21.67, 64.349],\\n            [-21.606, 64.366],\\n            [-21.462, 64.379],\\n            [-21.559, 64.398],\\n            [-21.645, 64.398],\\n            [-21.951, 64.314],\\n            [-22.052, 64.314],\\n            [-22.048, 64.326],\\n            [-22.005, 64.351],\\n            [-21.901, 64.392],\\n            [-21.973, 64.394],\\n            [-22.002, 64.413],\\n            [-22.005, 64.451],\\n            [-21.951, 64.516],\\n            [-21.703, 64.597],\\n            [-21.616, 64.609],\\n            [-21.591, 64.627],\\n            [-21.624, 64.639],\\n            [-21.674, 64.648],\\n            [-21.926, 64.563],\\n            [-22.106, 64.533],\\n            [-22.16, 64.538],\\n            [-22.254, 64.571],\\n            [-22.282, 64.587],\\n            [-22.326, 64.625],\\n            [-22.318, 64.648],\\n            [-22.232, 64.714],\\n            [-22.246, 64.728],\\n            [-22.308, 64.733],\\n            [-22.466, 64.795],\\n            [-22.722, 64.788],\\n            [-23.348, 64.825],\\n            [-23.478, 64.809],\\n            [-23.69, 64.757],\\n            [-23.82, 64.74],\\n            [-23.877, 64.75],\\n            [-23.931, 64.778],\\n            [-23.982, 64.816],\\n            [-24.025, 64.863],\\n            [-24.007, 64.896],\\n            [-23.924, 64.915],\\n            [-23.863, 64.924],\\n            [-23.694, 64.913],\\n            [-23.485, 64.946],\\n            [-23.352, 64.953],\\n            [-23.316, 64.958],\\n            [-23.236, 64.993],\\n            [-23.197, 65.002],\\n            [-23.139, 64.99],\\n            [-23.11, 64.965],\\n            [-22.898, 65.004],\\n            [-22.826, 65.021],\\n            [-22.819, 65.033],\\n            [-22.786, 65.047],\\n            [-22.686, 65.026],\\n            [-22.599, 65.026],\\n            [-22.495, 65.04],\\n            [-22.308, 65.045],\\n            [-21.894, 65.049],\\n            [-21.829, 65.08],\\n            [-21.8, 65.106],\\n            [-21.764, 65.174],\\n            [-21.778, 65.188],\\n            [-22.041, 65.125],\\n            [-22.099, 65.127],\\n            [-22.401, 65.16],\\n            [-22.509, 65.196],\\n            [-22.473, 65.227],\\n            [-22.315, 65.292],\\n            [-22.149, 65.344],\\n            [-21.908, 65.399],\\n            [-21.85, 65.422],\\n            [-21.843, 65.448],\\n            [-22.005, 65.493],\\n            [-22.311, 65.481],\\n            [-22.39, 65.535],\\n            [-22.642, 65.568],\\n            [-22.812, 65.547],\\n            [-22.902, 65.58],\\n            [-23.121, 65.535],\\n            [-23.604, 65.469],\\n            [-23.798, 65.422],\\n            [-23.899, 65.408],\\n            [-24.018, 65.444],\\n            [-24.223, 65.488],\\n            [-24.453, 65.5],\\n            [-24.475, 65.524],\\n            [-24.342, 65.601],\\n            [-24.248, 65.615],\\n            [-24.154, 65.608],\\n            [-23.978, 65.556],\\n            [-23.856, 65.538],\\n            [-24.01, 65.616],\\n            [-24.007, 65.646],\\n            [-24.018, 65.691],\\n            [-24.064, 65.71],\\n            [-24.111, 65.76],\\n            [-24.093, 65.776],\\n            [-24.032, 65.783],\\n            [-23.91, 65.766],\\n            [-23.614, 65.679],\\n            [-23.47, 65.694],\\n            [-23.391, 65.726],\\n            [-23.287, 65.75],\\n            [-23.316, 65.762],\\n            [-23.568, 65.764],\\n            [-23.704, 65.781],\\n            [-23.773, 65.806],\\n            [-23.834, 65.849],\\n            [-23.812, 65.868],\\n            [-23.74, 65.885],\\n            [-23.524, 65.88],\\n            [-23.668, 65.955],\\n            [-23.766, 65.997],\\n            [-23.776, 66.017],\\n            [-23.769, 66.043],\\n            [-23.758, 66.061],\\n            [-23.737, 66.069],\\n            [-23.488, 66.026],\\n            [-23.434, 66.024],\\n            [-23.485, 66.052],\\n            [-23.593, 66.094],\\n            [-23.6, 66.109],\\n            [-23.553, 66.122],\\n            [-23.532, 66.146],\\n            [-23.528, 66.165],\\n            [-23.452, 66.181],\\n            [-23.377, 66.182],\\n            [-23.301, 66.167],\\n            [-23.064, 66.087],\\n            [-23.028, 66.064],\\n            [-23.017, 66.035],\\n            [-23.028, 65.997],\\n            [-23.02, 65.983],\\n            [-22.927, 65.995],\\n            [-22.851, 65.979],\\n            [-22.815, 65.983],\\n            [-22.722, 66.038],\\n            [-22.66, 66.026],\\n            [-22.621, 66],\\n            [-22.61, 65.976],\\n            [-22.603, 65.944],\\n            [-22.621, 65.877],\\n            [-22.617, 65.868],\\n            [-22.552, 65.906],\\n            [-22.441, 65.908],\\n            [-22.426, 65.927],\\n            [-22.423, 65.998],\\n            [-22.434, 66.057],\\n            [-22.444, 66.069],\\n            [-22.808, 66.153],\\n            [-22.869, 66.172],\\n            [-22.948, 66.214],\\n            [-22.93, 66.233],\\n            [-22.862, 66.252],\\n            [-22.754, 66.259],\\n            [-22.509, 66.257],\\n            [-22.484, 66.266],\\n            [-22.531, 66.288],\\n            [-22.646, 66.302],\\n            [-22.671, 66.314],\\n            [-22.686, 66.339],\\n            [-22.822, 66.325],\\n            [-22.974, 66.325],\\n            [-23.118, 66.339],\\n            [-23.121, 66.358],\\n            [-23.064, 66.384],\\n            [-22.945, 66.429],\\n            [-22.891, 66.441],\\n            [-22.725, 66.432],\\n            [-22.56, 66.446],\\n            [-22.426, 66.431],\\n            [-22.322, 66.385],\\n            [-22.171, 66.307],\\n            [-21.966, 66.257],\\n            [-21.948, 66.241],\\n            [-21.84, 66.2],\\n            [-21.624, 66.09],\\n            [-21.408, 66.026],\\n            [-21.397, 66.009],\\n            [-21.433, 65.99],\\n            [-21.516, 65.967],\\n            [-21.498, 65.955],\\n            [-21.386, 65.939],\\n            [-21.31, 65.896],\\n            [-21.303, 65.877],\\n            [-21.375, 65.741],\\n            [-21.411, 65.714],\\n            [-21.458, 65.698],\\n            [-21.66, 65.724],\\n            [-21.609, 65.681],\\n            [-21.465, 65.635],\\n            [-21.433, 65.609],\\n            [-21.454, 65.585],\\n            [-21.44, 65.578],\\n            [-21.386, 65.592],\\n            [-21.364, 65.578],\\n            [-21.375, 65.536],\\n            [-21.397, 65.502],\\n            [-21.433, 65.474],\\n            [-21.422, 65.462],\\n            [-21.364, 65.465],\\n            [-21.314, 65.458],\\n            [-21.231, 65.42],\\n            [-21.163, 65.304],\\n            [-21.13, 65.267],\\n            [-21.105, 65.3],\\n            [-21.076, 65.385],\\n            [-21.048, 65.429],\\n            [-21.022, 65.431],\\n            [-20.997, 65.444],\\n            [-20.979, 65.471],\\n            [-20.94, 65.566],\\n            [-20.803, 65.637],\\n            [-20.738, 65.658],\\n            [-20.68, 65.663],\\n            [-20.648, 65.655],\\n            [-20.547, 65.58],\\n            [-20.486, 65.568],\\n            [-20.454, 65.571],\\n            [-20.41, 65.622],\\n            [-20.356, 65.719],\\n            [-20.346, 65.828],\\n            [-20.374, 65.948],\\n            [-20.356, 66.033],\\n            [-20.292, 66.085],\\n            [-20.209, 66.101],\\n            [-20.104, 66.08],\\n            [-20.025, 66.049],\\n            [-19.874, 65.931],\\n            [-19.752, 65.868],\\n            [-19.647, 65.8],\\n            [-19.593, 65.78],\\n            [-19.489, 65.767],\\n            [-19.464, 65.773],\\n            [-19.442, 65.788],\\n            [-19.435, 65.814],\\n            [-19.456, 65.984],\\n            [-19.428, 66.038],\\n            [-19.384, 66.076],\\n            [-19.194, 66.097],\\n            [-19.093, 66.122],\\n            [-18.992, 66.16],\\n            [-18.913, 66.181],\\n            [-18.844, 66.184],\\n            [-18.776, 66.168],\\n            [-18.708, 66.135],\\n            [-18.596, 66.071],\\n            [-18.456, 65.965],\\n            [-18.276, 65.885],\\n            [-18.182, 65.759],\\n            [-18.164, 65.736],\\n            [-18.142, 65.734],\\n            [-18.117, 65.75],\\n            [-18.103, 65.774],\\n            [-18.099, 65.83],\\n            [-18.15, 65.905],\\n            [-18.315, 66.094],\\n            [-18.319, 66.128],\\n            [-18.297, 66.158],\\n            [-18.178, 66.16],\\n            [-17.908, 66.144],\\n            [-17.818, 66.115],\\n            [-17.635, 66],\\n            [-17.581, 65.972],\\n            [-17.552, 65.964],\\n            [-17.538, 65.979],\\n            [-17.466, 66],\\n            [-17.419, 66.026],\\n            [-17.336, 66.089],\\n            [-17.152, 66.203],\\n            [-17.116, 66.207],\\n            [-17.062, 66.198],\\n            [-16.969, 66.167],\\n            [-16.926, 66.144],\\n            [-16.839, 66.125],\\n            [-16.749, 66.132],\\n            [-16.623, 66.172],\\n            [-16.486, 66.196],\\n            [-16.436, 66.252],\\n            [-16.429, 66.278],\\n            [-16.54, 66.446],\\n            [-16.494, 66.481],\\n            [-16.249, 66.523],\\n            [-16.036, 66.526],\\n            [-15.986, 66.514],\\n            [-15.849, 66.432],\\n            [-15.759, 66.392],\\n            [-15.712, 66.359],\\n            [-15.702, 66.286],\\n            [-15.648, 66.259],\\n            [-15.543, 66.229]\\n          ]\\n        ]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Reykjavík\\",\\n        \\"kind\\": \\"town\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-21.94, 64.15]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Akureyri\\",\\n        \\"kind\\": \\"town\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-18.1, 65.68]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Ísafjörður\\",\\n        \\"kind\\": \\"town\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-23.13, 66.08]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Egilsstaðir\\",\\n        \\"kind\\": \\"town\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-14.38, 65.28]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Höfn\\",\\n        \\"kind\\": \\"town\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-15.21, 64.25]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Vík\\",\\n        \\"kind\\": \\"town\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-19.01, 63.42]\\n      }\\n    }\\n  ]\\n}\\n","kind":"data"},{"path":"main.pathogen","text":"// Iceland with six towns: each feature's properties say\\n// what it is, and that chooses how it is drawn.\\n//\\n// The coast is Natural Earth's (public domain), by way of\\n// world-atlas 2.0.2, Copyright 2013-2019 Michael Bostock,\\n// ISC licence: github.com/topojson/world-atlas\\nimport island from \\"./data/iceland.geojson\\";\\n\\ndefine ViewBox(0, 0, 350, 250);\\n\\ndefine PathLayer('sea') #{\\n  fill: #dbeafe;\\n  stroke: none;\\n}\\ndefine PathLayer('coast') #{\\n  fill: none;\\n  stroke: #1e3a8a;\\n  stroke-width: 1;\\n  stroke-linejoin: round;\\n}\\ndefine GroupLayer('places') #{}\\ndefine PathLayer('towns') #{\\n  fill: #b91c1c;\\n  stroke: none;\\n}\\n// The names are outlined in the sea's colour, so the coast\\n// doesn't run through their letters.\\ndefine TextLayer('names') #{\\n  fill: #1c1917;\\n  stroke: #dbeafe;\\n  stroke-width: 2.5;\\n  paint-order: stroke;\\n  font-family: Georgia, serif;\\n  font-size: 9;\\n}\\n\\nlayer('places').append(layer('towns'), layer('names'));\\n\\nlet west = -24.6;\\nlet north = 66.6;\\nlet perDegree = 66;\\nlet narrow = cos(65deg);\\n\\nfn place(lonLat) {\\n  let across = (lonLat[0] - west) * narrow * perDegree;\\n  let down = (north - lonLat[1]) * perDegree;\\n  return Point(20 + across, 20 + down);\\n}\\n\\nlayer('sea').apply {\\n  rect(0, 0, 350, 250);\\n}\\n\\n// A polygon's geometry holds rings of places: draw each.\\nlayer('coast').apply {\\n  for (feature in island.features) {\\n    if (feature.properties.kind == 'coast') {\\n      for (outline in feature.geometry.coordinates) {\\n        let start = place(outline[0]);\\n        M start.x start.y\\n        for (lonLat in outline) {\\n          let spot = place(lonLat);\\n          L spot.x spot.y\\n        }\\n        Z\\n      }\\n    }\\n  }\\n}\\n\\n// A point's geometry holds one place: a dot.\\nlayer('towns').apply {\\n  for (feature in island.features) {\\n    if (feature.properties.kind == 'town') {\\n      let spot = place(feature.geometry.coordinates);\\n      circle(spot.x, spot.y, 2.4);\\n    }\\n  }\\n}\\n\\n// Its name beside it: to the left for a town in the east,\\n// so the name stays on the map.\\nlayer('names').apply {\\n  for (feature in island.features) {\\n    if (feature.properties.kind == 'town') {\\n      let spot = place(feature.geometry.coordinates);\\n      if (feature.geometry.coordinates[0] > -17) {\\n        text(spot.x - 5, spot.y + 3, #{\\n          text-anchor: end;\\n        })\`\${feature.properties.name}\`;\\n      } else {\\n        text(spot.x + 5, spot.y + 3)\`\${feature.properties.name}\`;\\n      }\\n    }\\n  }\\n}\\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post61/02-places/main.svg"}]}</script>
+</mini-workspace></p>
+<p><code>kind</code> isn&#39;t part of GeoJSON. The format leaves <code>properties</code> to whoever
+makes the file, so open yours in the editor and see what its features
+carry before you write the loop.</p>
+<h2>TopoJSON: every border once</h2>
+<p>Draw two neighbouring countries from a GeoJSON file and their shared
+border is in the file twice, once for each. TopoJSON stores it once. The
+file keeps a list of <strong>arcs</strong>, stretches of border, and each country lists
+the numbers of the arcs that go round it.</p>
+<p>That, and the whole numbers described below, make the file small. The
+world&#39;s 177 countries, with 8,246 places on their borders, fit in 108 KB.
+It also means the file can&#39;t be drawn as it is. Three things stand between
+the file and a line:</p>
+<ul>
+<li><strong>The places are whole numbers, not degrees,</strong> in most published files,
+this one among them. The file&#39;s <code>transform</code> says how to turn them back:
+multiply by <code>scale</code>, add <code>translate</code>. The reader below expects a file
+with a <code>transform</code>, and says so if it&#39;s given one without.</li>
+<li><strong>Each place is a step from the one before,</strong> not a position of its
+own. To find where an arc goes, add its steps up.</li>
+<li><strong>A negative arc number means the arc walked backwards.</strong> A border runs
+one way for the country on its left and the other way for the country on
+its right. <code>-1</code> is arc 0 backwards, <code>-2</code> is arc 1.</li>
+</ul>
+<p>Pathogen reads the file without complaint. Turning it into rings is your
+program&#39;s job, and this is what a module is for. Here is the reader,
+<code>parts/topojson.pathogen</code>, and the world drawn with it:</p>
+<p><mini-workspace code-open caption="177 countries from data/countries.topojson, read by the module parts/topojson.pathogen. Iceland, found by its name, is in red. Press the file's name to see the module and the second program.">
+  <code>// The world's countries, from one TopoJSON file, read by
+// a module.
+//
+// The file is world-atlas 2.0.2's countries-110m.json,
+// Copyright 2013-2019 Michael Bostock, ISC licence:
+// github.com/topojson/world-atlas. Its borders are Natural
+// Earth's, which is in the public domain.
+import * as topojson from "./parts/topojson.pathogen";
+import world from "./data/countries.topojson";
+
+define ViewBox(0, 0, 800, 400);
+
+define PathLayer('sea') #{
+  fill: #dbeafe;
+  stroke: none;
+}
+define PathLayer('land') #{
+  fill: #f5f1e6;
+  stroke: #78716c;
+  stroke-width: 0.4;
+  stroke-linejoin: round;
+}
+define PathLayer('found') #{
+  fill: #b91c1c;
+  stroke: none;
+}
+
+// Two units of the drawing to a degree, from the top left:
+// longitude -180 on the left, latitude 90 at the top. The
+// far east of Russia runs past 180, so the map has room on
+// the right.
+fn place(point) {
+  let across = round((point.x + 180) * 20) / 10;
+  let down = round((90 - point.y) * 20) / 10;
+  return Point(30 + across, 20 + down);
+}
+
+fn outline(ring) {
+  let start = place(ring[0]);
+  M start.x start.y
+  for (point in ring) {
+    let spot = place(point);
+    L spot.x spot.y
+  }
+  Z
+}
+
+layer('sea').apply {
+  rect(0, 0, 800, 400);
+}
+
+// The arcs are worked out once, then every country draws
+// its rings from them.
+let arcs = topojson.arcsOf(world);
+let countries = world.objects.countries.geometries;
+
+layer('land').apply {
+  for (country in countries) {
+    for (ring in topojson.ringsOf(arcs, country)) {
+      outline(ring);
+    }
+  }
+}
+
+// A shape's properties are data too: find one by its name.
+layer('found').apply {
+  for (country in countries) {
+    if (country.properties.name == 'Iceland') {
+      for (ring in topojson.ringsOf(arcs, country)) {
+        outline(ring);
+      }
+    }
+  }
+}
+</code>
+  <img src="/blog/samples/post61/03-world/main.svg" alt="177 countries from data/countries.topojson, read by the module parts/topojson.pathogen. Iceland, found by its name, is in red. Press the file's name to see the module and the second program." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/countries.topojson","text":"{\\"type\\":\\"Topology\\",\\"objects\\":{\\"countries\\":{\\"type\\":\\"GeometryCollection\\",\\"geometries\\":[{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[0]],[[1]]],\\"id\\":\\"242\\",\\"properties\\":{\\"name\\":\\"Fiji\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[2,3,4,5,6,7,8,9,10]],\\"id\\":\\"834\\",\\"properties\\":{\\"name\\":\\"Tanzania\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[11,12,13,14]],\\"id\\":\\"732\\",\\"properties\\":{\\"name\\":\\"W. Sahara\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[15,16,17,18]],[[19]],[[20]],[[21]],[[22]],[[23]],[[24]],[[25]],[[26]],[[27]],[[28]],[[29]],[[30]],[[31]],[[32]],[[33]],[[34]],[[35]],[[36]],[[37]],[[38]],[[39]],[[40]],[[41]],[[42]],[[43]],[[44]],[[45]],[[46]],[[47]]],\\"id\\":\\"124\\",\\"properties\\":{\\"name\\":\\"Canada\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[-19,48,49,50]],[[51]],[[52]],[[53]],[[54]],[[55]],[[56]],[[57]],[[-17,58]],[[59]]],\\"id\\":\\"840\\",\\"properties\\":{\\"name\\":\\"United States of America\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[60,61,62,63,64,65]],\\"id\\":\\"398\\",\\"properties\\":{\\"name\\":\\"Kazakhstan\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-63,66,67,68,69]],\\"id\\":\\"860\\",\\"properties\\":{\\"name\\":\\"Uzbekistan\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[70,71]],[[72]],[[73]],[[74]]],\\"id\\":\\"598\\",\\"properties\\":{\\"name\\":\\"Papua New Guinea\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[-72,75]],[[76,77]],[[78]],[[79,80]],[[81]],[[82]],[[83]],[[84]],[[85]],[[86]],[[87]],[[88]],[[89]]],\\"id\\":\\"360\\",\\"properties\\":{\\"name\\":\\"Indonesia\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[90,91]],[[92,93,94,95,96,97]]],\\"id\\":\\"032\\",\\"properties\\":{\\"name\\":\\"Argentina\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[-92,98]],[[99,-95,100,101]]],\\"id\\":\\"152\\",\\"properties\\":{\\"name\\":\\"Chile\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-8,102,103,104,105,106,107,108,109,110,111]],\\"id\\":\\"180\\",\\"properties\\":{\\"name\\":\\"Dem. Rep. Congo\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[112,113,114,115]],\\"id\\":\\"706\\",\\"properties\\":{\\"name\\":\\"Somalia\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-3,116,117,118,-113,119]],\\"id\\":\\"404\\",\\"properties\\":{\\"name\\":\\"Kenya\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[120,121,122,123,124,125,126,127]],\\"id\\":\\"729\\",\\"properties\\":{\\"name\\":\\"Sudan\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-122,128,129,130,131]],\\"id\\":\\"148\\",\\"properties\\":{\\"name\\":\\"Chad\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[132,133]],\\"id\\":\\"332\\",\\"properties\\":{\\"name\\":\\"Haiti\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-133,134]],\\"id\\":\\"214\\",\\"properties\\":{\\"name\\":\\"Dominican Rep.\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[135]],[[136]],[[137]],[[138]],[[139]],[[140]],[[141,142,143]],[[144]],[[145]],[[146,147,148,149,-66,150,151,152,153,154,155,156,157,158,159,160,161]],[[162]],[[163,164]]],\\"id\\":\\"643\\",\\"properties\\":{\\"name\\":\\"Russia\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[165]],[[166]],[[167]]],\\"id\\":\\"044\\",\\"properties\\":{\\"name\\":\\"Bahamas\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[168]],\\"id\\":\\"238\\",\\"properties\\":{\\"name\\":\\"Falkland Is.\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[169]],[[-161,170,171,172]],[[173]],[[174]]],\\"id\\":\\"578\\",\\"properties\\":{\\"name\\":\\"Norway\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[175]],\\"id\\":\\"304\\",\\"properties\\":{\\"name\\":\\"Greenland\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[176]],\\"id\\":\\"260\\",\\"properties\\":{\\"name\\":\\"Fr. S. Antarctic Lands\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[177,-77]],\\"id\\":\\"626\\",\\"properties\\":{\\"name\\":\\"Timor-Leste\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[178,179,180,181,182,183,184],[185]],\\"id\\":\\"710\\",\\"properties\\":{\\"name\\":\\"South Africa\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-186]],\\"id\\":\\"426\\",\\"properties\\":{\\"name\\":\\"Lesotho\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-50,186,187,188,189]],\\"id\\":\\"484\\",\\"properties\\":{\\"name\\":\\"Mexico\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[190,191,-93]],\\"id\\":\\"858\\",\\"properties\\":{\\"name\\":\\"Uruguay\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-191,-98,192,193,194,195,196,197,198,199,200]],\\"id\\":\\"076\\",\\"properties\\":{\\"name\\":\\"Brazil\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-194,201,-96,-100,202]],\\"id\\":\\"068\\",\\"properties\\":{\\"name\\":\\"Bolivia\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-195,-203,-102,203,204,205]],\\"id\\":\\"604\\",\\"properties\\":{\\"name\\":\\"Peru\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-196,-206,206,207,208,209,210]],\\"id\\":\\"170\\",\\"properties\\":{\\"name\\":\\"Colombia\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-209,211,212,213]],\\"id\\":\\"591\\",\\"properties\\":{\\"name\\":\\"Panama\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-213,214,215,216]],\\"id\\":\\"188\\",\\"properties\\":{\\"name\\":\\"Costa Rica\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-216,217,218,219]],\\"id\\":\\"558\\",\\"properties\\":{\\"name\\":\\"Nicaragua\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-219,220,221,222,223]],\\"id\\":\\"340\\",\\"properties\\":{\\"name\\":\\"Honduras\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-222,224,225]],\\"id\\":\\"222\\",\\"properties\\":{\\"name\\":\\"El Salvador\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-189,226,227,-223,-226,228]],\\"id\\":\\"320\\",\\"properties\\":{\\"name\\":\\"Guatemala\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-188,229,-227]],\\"id\\":\\"084\\",\\"properties\\":{\\"name\\":\\"Belize\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-197,-211,230,231]],\\"id\\":\\"862\\",\\"properties\\":{\\"name\\":\\"Venezuela\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-198,-232,232,233]],\\"id\\":\\"328\\",\\"properties\\":{\\"name\\":\\"Guyana\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-199,-234,234,235]],\\"id\\":\\"740\\",\\"properties\\":{\\"name\\":\\"Suriname\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[-200,-236,236]],[[237,238,239,240,241,242,243,244]],[[245]]],\\"id\\":\\"250\\",\\"properties\\":{\\"name\\":\\"France\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-205,246,-207]],\\"id\\":\\"218\\",\\"properties\\":{\\"name\\":\\"Ecuador\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[247]],\\"id\\":\\"630\\",\\"properties\\":{\\"name\\":\\"Puerto Rico\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[248]],\\"id\\":\\"388\\",\\"properties\\":{\\"name\\":\\"Jamaica\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[249]],\\"id\\":\\"192\\",\\"properties\\":{\\"name\\":\\"Cuba\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-181,250,251,252]],\\"id\\":\\"716\\",\\"properties\\":{\\"name\\":\\"Zimbabwe\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-180,253,254,-251]],\\"id\\":\\"072\\",\\"properties\\":{\\"name\\":\\"Botswana\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-179,255,256,257,-254]],\\"id\\":\\"516\\",\\"properties\\":{\\"name\\":\\"Namibia\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[258,259,260,261,262,263,264]],\\"id\\":\\"686\\",\\"properties\\":{\\"name\\":\\"Senegal\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-261,265,266,267,268,269,270]],\\"id\\":\\"466\\",\\"properties\\":{\\"name\\":\\"Mali\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-13,271,-266,-260,272]],\\"id\\":\\"478\\",\\"properties\\":{\\"name\\":\\"Mauritania\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[273,274,275,276,277]],\\"id\\":\\"204\\",\\"properties\\":{\\"name\\":\\"Benin\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-131,278,279,-277,280,-268,281,282]],\\"id\\":\\"562\\",\\"properties\\":{\\"name\\":\\"Niger\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-278,-280,283,284]],\\"id\\":\\"566\\",\\"properties\\":{\\"name\\":\\"Nigeria\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-130,285,286,287,288,289,-284,-279]],\\"id\\":\\"120\\",\\"properties\\":{\\"name\\":\\"Cameroon\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-275,290,291,292]],\\"id\\":\\"768\\",\\"properties\\":{\\"name\\":\\"Togo\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-292,293,294,295]],\\"id\\":\\"288\\",\\"properties\\":{\\"name\\":\\"Ghana\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-270,296,-295,297,298,299]],\\"id\\":\\"384\\",\\"properties\\":{\\"name\\":\\"Côte d'Ivoire\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-262,-271,-300,300,301,302,303]],\\"id\\":\\"324\\",\\"properties\\":{\\"name\\":\\"Guinea\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-263,-304,304]],\\"id\\":\\"624\\",\\"properties\\":{\\"name\\":\\"Guinea-Bissau\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-299,305,306,-301]],\\"id\\":\\"430\\",\\"properties\\":{\\"name\\":\\"Liberia\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-302,-307,307]],\\"id\\":\\"694\\",\\"properties\\":{\\"name\\":\\"Sierra Leone\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-269,-281,-276,-293,-296,-297]],\\"id\\":\\"854\\",\\"properties\\":{\\"name\\":\\"Burkina Faso\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-108,308,-286,-129,-121,309]],\\"id\\":\\"140\\",\\"properties\\":{\\"name\\":\\"Central African Rep.\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-107,310,311,312,-287,-309]],\\"id\\":\\"178\\",\\"properties\\":{\\"name\\":\\"Congo\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-288,-313,313,314]],\\"id\\":\\"266\\",\\"properties\\":{\\"name\\":\\"Gabon\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-289,-315,315]],\\"id\\":\\"226\\",\\"properties\\":{\\"name\\":\\"Eq. Guinea\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-7,316,317,-252,-255,-258,318,-103]],\\"id\\":\\"894\\",\\"properties\\":{\\"name\\":\\"Zambia\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-6,319,-317]],\\"id\\":\\"454\\",\\"properties\\":{\\"name\\":\\"Malawi\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-5,320,-184,321,-182,-253,-318,-320]],\\"id\\":\\"508\\",\\"properties\\":{\\"name\\":\\"Mozambique\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-183,-322]],\\"id\\":\\"748\\",\\"properties\\":{\\"name\\":\\"eSwatini\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[-106,322,-311]],[[-104,-319,-257,323]]],\\"id\\":\\"024\\",\\"properties\\":{\\"name\\":\\"Angola\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-9,-112,324]],\\"id\\":\\"108\\",\\"properties\\":{\\"name\\":\\"Burundi\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[325,326,327,328,329,330,331]],\\"id\\":\\"376\\",\\"properties\\":{\\"name\\":\\"Israel\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-331,332,333]],\\"id\\":\\"422\\",\\"properties\\":{\\"name\\":\\"Lebanon\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[334]],\\"id\\":\\"450\\",\\"properties\\":{\\"name\\":\\"Madagascar\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-327,335]],\\"id\\":\\"275\\",\\"properties\\":{\\"name\\":\\"Palestine\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-265,336]],\\"id\\":\\"270\\",\\"properties\\":{\\"name\\":\\"Gambia\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[337,338,339]],\\"id\\":\\"788\\",\\"properties\\":{\\"name\\":\\"Tunisia\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-12,340,341,-338,342,-282,-267,-272]],\\"id\\":\\"012\\",\\"properties\\":{\\"name\\":\\"Algeria\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-326,343,344,345,346,-328,-336]],\\"id\\":\\"400\\",\\"properties\\":{\\"name\\":\\"Jordan\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[347,348,349,350,351]],\\"id\\":\\"784\\",\\"properties\\":{\\"name\\":\\"United Arab Emirates\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[352,353]],\\"id\\":\\"634\\",\\"properties\\":{\\"name\\":\\"Qatar\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[354,355,356]],\\"id\\":\\"414\\",\\"properties\\":{\\"name\\":\\"Kuwait\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-345,357,358,359,360,-357,361]],\\"id\\":\\"368\\",\\"properties\\":{\\"name\\":\\"Iraq\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[-351,362,363,364]],[[-349,365]]],\\"id\\":\\"512\\",\\"properties\\":{\\"name\\":\\"Oman\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[366]],[[367]]],\\"id\\":\\"548\\",\\"properties\\":{\\"name\\":\\"Vanuatu\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[368,369,370,371]],\\"id\\":\\"116\\",\\"properties\\":{\\"name\\":\\"Cambodia\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-369,372,373,374,375,376]],\\"id\\":\\"764\\",\\"properties\\":{\\"name\\":\\"Thailand\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-370,-377,377,378,379]],\\"id\\":\\"418\\",\\"properties\\":{\\"name\\":\\"Laos\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-376,380,381,382,383,-378]],\\"id\\":\\"104\\",\\"properties\\":{\\"name\\":\\"Myanmar\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-371,-380,384,385]],\\"id\\":\\"704\\",\\"properties\\":{\\"name\\":\\"Vietnam\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[386,386,386]],[[-147,387,388,389,390]]],\\"id\\":\\"408\\",\\"properties\\":{\\"name\\":\\"North Korea\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-389,391]],\\"id\\":\\"410\\",\\"properties\\":{\\"name\\":\\"South Korea\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-149,392]],\\"id\\":\\"496\\",\\"properties\\":{\\"name\\":\\"Mongolia\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-383,393,394,395,396,397,398,399,400]],\\"id\\":\\"356\\",\\"properties\\":{\\"name\\":\\"India\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-382,401,-394]],\\"id\\":\\"050\\",\\"properties\\":{\\"name\\":\\"Bangladesh\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-400,402]],\\"id\\":\\"064\\",\\"properties\\":{\\"name\\":\\"Bhutan\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-398,403]],\\"id\\":\\"524\\",\\"properties\\":{\\"name\\":\\"Nepal\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-396,404,405,406,407]],\\"id\\":\\"586\\",\\"properties\\":{\\"name\\":\\"Pakistan\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-69,408,409,-407,410,411]],\\"id\\":\\"004\\",\\"properties\\":{\\"name\\":\\"Afghanistan\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-68,412,413,-409]],\\"id\\":\\"762\\",\\"properties\\":{\\"name\\":\\"Tajikistan\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-62,414,-413,-67]],\\"id\\":\\"417\\",\\"properties\\":{\\"name\\":\\"Kyrgyzstan\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-64,-70,-412,415,416]],\\"id\\":\\"795\\",\\"properties\\":{\\"name\\":\\"Turkmenistan\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-360,417,418,419,420,421,-416,-411,-406,422]],\\"id\\":\\"364\\",\\"properties\\":{\\"name\\":\\"Iran\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-332,-334,423,424,-358,-344]],\\"id\\":\\"760\\",\\"properties\\":{\\"name\\":\\"Syria\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-420,425,426,427,428]],\\"id\\":\\"051\\",\\"properties\\":{\\"name\\":\\"Armenia\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-172,429,430]],\\"id\\":\\"752\\",\\"properties\\":{\\"name\\":\\"Sweden\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-156,431,432,433,434]],\\"id\\":\\"112\\",\\"properties\\":{\\"name\\":\\"Belarus\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-155,435,-164,436,437,438,439,440,441,442,-432]],\\"id\\":\\"804\\",\\"properties\\":{\\"name\\":\\"Ukraine\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-433,-443,443,444,445,446,-142,447]],\\"id\\":\\"616\\",\\"properties\\":{\\"name\\":\\"Poland\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[448,449,450,451,452,453,454]],\\"id\\":\\"040\\",\\"properties\\":{\\"name\\":\\"Austria\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-441,455,456,457,458,-449,459]],\\"id\\":\\"348\\",\\"properties\\":{\\"name\\":\\"Hungary\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-439,460]],\\"id\\":\\"498\\",\\"properties\\":{\\"name\\":\\"Moldova\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-438,461,462,463,-456,-440,-461]],\\"id\\":\\"642\\",\\"properties\\":{\\"name\\":\\"Romania\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-434,-448,-144,464,465]],\\"id\\":\\"440\\",\\"properties\\":{\\"name\\":\\"Lithuania\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-157,-435,-466,466,467]],\\"id\\":\\"428\\",\\"properties\\":{\\"name\\":\\"Latvia\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-158,-468,468]],\\"id\\":\\"233\\",\\"properties\\":{\\"name\\":\\"Estonia\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-446,469,-453,470,-238,471,472,473,474,475,476]],\\"id\\":\\"276\\",\\"properties\\":{\\"name\\":\\"Germany\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-463,477,478,479,480,481]],\\"id\\":\\"100\\",\\"properties\\":{\\"name\\":\\"Bulgaria\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[482]],[[-480,483,484,485,486]]],\\"id\\":\\"300\\",\\"properties\\":{\\"name\\":\\"Greece\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[-359,-425,487,488,-427,-418]],[[-479,489,-484]]],\\"id\\":\\"792\\",\\"properties\\":{\\"name\\":\\"Turkey\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-486,490,491,492,493]],\\"id\\":\\"008\\",\\"properties\\":{\\"name\\":\\"Albania\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-458,494,495,496,497,498]],\\"id\\":\\"191\\",\\"properties\\":{\\"name\\":\\"Croatia\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-452,499,-239,-471]],\\"id\\":\\"756\\",\\"properties\\":{\\"name\\":\\"Switzerland\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-472,-245,500]],\\"id\\":\\"442\\",\\"properties\\":{\\"name\\":\\"Luxembourg\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-473,-501,-244,501,502]],\\"id\\":\\"056\\",\\"properties\\":{\\"name\\":\\"Belgium\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-474,-503,503]],\\"id\\":\\"528\\",\\"properties\\":{\\"name\\":\\"Netherlands\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[504,505]],\\"id\\":\\"620\\",\\"properties\\":{\\"name\\":\\"Portugal\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-505,506,-242,507]],\\"id\\":\\"724\\",\\"properties\\":{\\"name\\":\\"Spain\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[508,509]],\\"id\\":\\"372\\",\\"properties\\":{\\"name\\":\\"Ireland\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[510]],\\"id\\":\\"540\\",\\"properties\\":{\\"name\\":\\"New Caledonia\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[511]],[[512]],[[513]],[[514]],[[515]]],\\"id\\":\\"090\\",\\"properties\\":{\\"name\\":\\"Solomon Is.\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[516]],[[517]]],\\"id\\":\\"554\\",\\"properties\\":{\\"name\\":\\"New Zealand\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[518]],[[519]]],\\"id\\":\\"036\\",\\"properties\\":{\\"name\\":\\"Australia\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[520]],\\"id\\":\\"144\\",\\"properties\\":{\\"name\\":\\"Sri Lanka\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[521]],[[-61,-150,-393,-148,-391,522,-385,-379,-384,-401,-403,-399,-404,-397,-408,-410,-414,-415]]],\\"id\\":\\"156\\",\\"properties\\":{\\"name\\":\\"China\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[523]],\\"id\\":\\"158\\",\\"properties\\":{\\"name\\":\\"Taiwan\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[-451,524,525,-240,-500]],[[526]],[[527]]],\\"id\\":\\"380\\",\\"properties\\":{\\"name\\":\\"Italy\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[-476,528]],[[529]]],\\"id\\":\\"208\\",\\"properties\\":{\\"name\\":\\"Denmark\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[-510,530]],[[531]]],\\"id\\":\\"826\\",\\"properties\\":{\\"name\\":\\"United Kingdom\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[532]],\\"id\\":\\"352\\",\\"properties\\":{\\"name\\":\\"Iceland\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[-152,533,-421,-429,534]],[[-419,-426]]],\\"id\\":\\"031\\",\\"properties\\":{\\"name\\":\\"Azerbaijan\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-153,-535,-428,-489,535]],\\"id\\":\\"268\\",\\"properties\\":{\\"name\\":\\"Georgia\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[536]],[[537]],[[538]],[[539]],[[540]],[[541]],[[542]]],\\"id\\":\\"608\\",\\"properties\\":{\\"name\\":\\"Philippines\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[-374,543]],[[-81,544,545,546]]],\\"id\\":\\"458\\",\\"properties\\":{\\"name\\":\\"Malaysia\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-546,547]],\\"id\\":\\"096\\",\\"properties\\":{\\"name\\":\\"Brunei\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-450,-459,-499,548,-525]],\\"id\\":\\"705\\",\\"properties\\":{\\"name\\":\\"Slovenia\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-160,549,-430,-171]],\\"id\\":\\"246\\",\\"properties\\":{\\"name\\":\\"Finland\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-442,-460,-455,550,-444]],\\"id\\":\\"703\\",\\"properties\\":{\\"name\\":\\"Slovakia\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-445,-551,-454,-470]],\\"id\\":\\"203\\",\\"properties\\":{\\"name\\":\\"Czechia\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-126,551,552,553]],\\"id\\":\\"232\\",\\"properties\\":{\\"name\\":\\"Eritrea\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[554]],[[555]],[[556]]],\\"id\\":\\"392\\",\\"properties\\":{\\"name\\":\\"Japan\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-193,-97,-202]],\\"id\\":\\"600\\",\\"properties\\":{\\"name\\":\\"Paraguay\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-364,557,558]],\\"id\\":\\"887\\",\\"properties\\":{\\"name\\":\\"Yemen\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-346,-362,-356,559,-354,560,-352,-365,-559,561]],\\"id\\":\\"682\\",\\"properties\\":{\\"name\\":\\"Saudi Arabia\\"}},{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[562]],[[563]],[[564]],[[565]],[[566]],[[567]],[[568]],[[569]]],\\"id\\":\\"010\\",\\"properties\\":{\\"name\\":\\"Antarctica\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[570,571]],\\"properties\\":{\\"name\\":\\"N. Cyprus\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-572,572]],\\"id\\":\\"196\\",\\"properties\\":{\\"name\\":\\"Cyprus\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-341,-15,573]],\\"id\\":\\"504\\",\\"properties\\":{\\"name\\":\\"Morocco\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-124,574,575,-329,576]],\\"id\\":\\"818\\",\\"properties\\":{\\"name\\":\\"Egypt\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-123,-132,-283,-343,-340,577,-575]],\\"id\\":\\"434\\",\\"properties\\":{\\"name\\":\\"Libya\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-114,-119,578,-127,-554,579,580]],\\"id\\":\\"231\\",\\"properties\\":{\\"name\\":\\"Ethiopia\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-553,581,582,-580]],\\"id\\":\\"262\\",\\"properties\\":{\\"name\\":\\"Djibouti\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-115,-581,-583,583]],\\"properties\\":{\\"name\\":\\"Somaliland\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-11,584,-110,585,-117]],\\"id\\":\\"800\\",\\"properties\\":{\\"name\\":\\"Uganda\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-10,-325,-111,-585]],\\"id\\":\\"646\\",\\"properties\\":{\\"name\\":\\"Rwanda\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-496,586,587]],\\"id\\":\\"070\\",\\"properties\\":{\\"name\\":\\"Bosnia and Herz.\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-481,-487,-494,588,589]],\\"id\\":\\"807\\",\\"properties\\":{\\"name\\":\\"Macedonia\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-457,-464,-482,-590,590,591,-587,-495]],\\"id\\":\\"688\\",\\"properties\\":{\\"name\\":\\"Serbia\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-492,592,-497,-588,-592,593]],\\"id\\":\\"499\\",\\"properties\\":{\\"name\\":\\"Montenegro\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-493,-594,-591,-589]],\\"properties\\":{\\"name\\":\\"Kosovo\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[594]],\\"id\\":\\"780\\",\\"properties\\":{\\"name\\":\\"Trinidad and Tobago\\"}},{\\"type\\":\\"Polygon\\",\\"arcs\\":[[-109,-310,-128,-579,-118,-586]],\\"id\\":\\"728\\",\\"properties\\":{\\"name\\":\\"S. Sudan\\"}}]},\\"land\\":{\\"type\\":\\"GeometryCollection\\",\\"geometries\\":[{\\"type\\":\\"MultiPolygon\\",\\"arcs\\":[[[0]],[[1]],[[3,320,184,255,323,104,322,311,313,315,289,284,273,290,293,297,305,307,302,304,263,336,258,272,13,573,341,338,577,575,329,332,423,487,535,153,435,164,436,461,477,489,484,490,592,497,548,525,240,507,505,506,242,501,503,474,528,476,446,142,464,466,468,158,549,430,172,161,387,391,389,522,385,371,372,543,374,380,401,394,404,422,360,354,559,352,560,347,365,349,362,557,561,346,576,124,551,581,583,115,119],[421,416,64,150,533]],[[17,48,186,229,227,223,219,216,213,209,230,232,234,236,200,191,93,100,203,246,207,211,214,217,220,224,228,189,50,15,58]],[[19]],[[20]],[[21]],[[22]],[[23]],[[24]],[[25]],[[26]],[[27]],[[28]],[[29]],[[30]],[[31]],[[32]],[[33]],[[34]],[[35]],[[36]],[[37]],[[38]],[[39]],[[40]],[[41]],[[42]],[[43]],[[44]],[[45]],[[46]],[[47]],[[51]],[[52]],[[53]],[[54]],[[55]],[[56]],[[57]],[[59]],[[70,75]],[[72]],[[73]],[[74]],[[77,177]],[[78]],[[546,79,544,547]],[[81]],[[82]],[[83]],[[84]],[[85]],[[86]],[[87]],[[88]],[[89]],[[90,98]],[[133,134]],[[135]],[[136]],[[137]],[[138]],[[139]],[[140]],[[144]],[[145]],[[162]],[[165]],[[166]],[[167]],[[168]],[[169]],[[173]],[[174]],[[175]],[[176]],[[245]],[[247]],[[248]],[[249]],[[334]],[[366]],[[367]],[[482]],[[508,530]],[[510]],[[511]],[[512]],[[513]],[[514]],[[515]],[[516]],[[517]],[[518]],[[519]],[[520]],[[521]],[[523]],[[526]],[[527]],[[529]],[[531]],[[532]],[[536]],[[537]],[[538]],[[539]],[[540]],[[541]],[[542]],[[554]],[[555]],[[556]],[[562]],[[563]],[[564]],[[565]],[[566]],[[567]],[[568]],[[569]],[[570,572]],[[594]]]}]}},\\"arcs\\":[[[99478,40237],[69,98],[96,-171],[-46,-308],[-172,-81],[-153,73],[-27,260],[107,203],[126,-74]],[[0,41087],[57,27],[-34,-284],[-23,-32],[99822,-145],[-177,-124],[-36,220],[139,121],[88,33],[163,184],[-99999,0]],[[59417,50018],[47,-65],[1007,-1203],[19,-343],[399,-590]],[[60889,47817],[-128,-728],[16,-335],[178,-216],[8,-153],[-76,-357],[16,-180],[-18,-282],[97,-370],[115,-583],[101,-129]],[[61198,44484],[-221,-342],[-303,-230],[-167,10],[-99,-177],[-193,-16],[-73,-74],[-334,166],[-209,-48]],[[59599,43773],[-77,804],[-95,275],[-55,164],[-273,110]],[[59099,45126],[-157,177],[-177,100],[-111,99],[-116,150]],[[58538,45652],[-150,745],[-161,330],[-55,343],[27,307],[-50,544]],[[58149,47921],[115,28],[101,214],[108,308],[69,124],[-3,192],[-60,134],[-16,233]],[[58463,49154],[80,74],[16,348],[-110,333]],[[58449,49909],[98,71],[304,-7],[566,45]],[[47592,66920],[1,-40],[-6,-114]],[[47587,66766],[-1,-895],[-911,31],[9,-1512],[-261,-53],[-68,-304],[53,-853],[-1088,4],[-60,-197]],[[45260,62987],[12,249]],[[45272,63236],[5,-1],[625,48],[33,213],[114,265],[92,816],[386,637],[131,745],[86,44],[91,460],[234,63],[100,-76],[126,0],[90,134],[172,19],[-7,317],[42,0]],[[15878,79530],[-38,1],[-537,581],[-199,255],[-503,244],[-155,523],[40,363],[-356,252],[-48,476],[-336,429],[-6,304]],[[13740,82958],[154,285],[-7,373],[-473,376],[-284,674],[-173,424],[-255,266],[-187,242],[-147,306],[-279,-192],[-270,-330],[-247,388],[-194,259],[-271,164],[-273,17],[1,3364],[2,2193]],[[10837,91767],[518,-142],[438,-285],[289,-54],[244,247],[336,184],[413,-72],[416,259],[455,148],[191,-245],[207,138],[62,278],[192,-63],[470,-530],[369,401],[38,-449],[341,97],[105,173],[337,-34],[424,-248],[650,-217],[383,-100],[272,38],[374,-300],[-390,-293],[502,-127],[750,70],[236,103],[296,-354],[302,299],[-283,251],[179,202],[338,27],[223,59],[224,-141],[279,-321],[310,47],[491,-266],[431,94],[405,-14],[-32,367],[247,103],[431,-200],[-2,-559],[177,471],[223,-16],[126,594],[-298,364],[-324,239],[22,653],[329,429],[366,-95],[281,-261],[378,-666],[-247,-290],[517,-120],[-1,-604],[371,463],[332,-380],[-83,-438],[269,-399],[290,427],[202,510],[16,649],[394,-46],[411,-87],[373,-293],[17,-293],[-207,-315],[196,-316],[-36,-288],[-544,-413],[-386,-91],[-287,178],[-83,-297],[-268,-498],[-81,-259],[-322,-399],[-397,-39],[-220,-250],[-18,-384],[-323,-74],[-340,-479],[-301,-665],[-108,-466],[-16,-686],[409,-99],[125,-553],[130,-448],[388,117],[517,-256],[277,-225],[199,-279],[348,-163],[294,-248],[459,-34],[302,-58],[-45,-511],[86,-594],[201,-661],[414,-561],[214,192],[150,607],[-145,934],[-196,311],[445,276],[314,415],[154,411],[-23,395],[-188,502],[-338,445],[328,619],[-121,535],[-93,922],[194,137],[476,-161],[286,-57],[230,155],[258,-200],[342,-343],[85,-229],[495,-45],[-8,-496],[92,-747],[254,-92],[201,-348],[402,328],[266,652],[184,274],[216,-527],[362,-754],[307,-709],[-112,-371],[370,-333],[250,-338],[442,-152],[179,-189],[110,-500],[216,-78],[112,-223],[20,-664],[-202,-222],[-199,-207],[-458,-210],[-349,-486],[-470,-96],[-594,125],[-417,4],[-287,-41],[-233,-424],[-354,-262],[-401,-782],[-320,-545],[236,97],[446,776],[583,493],[415,58],[246,-289],[-262,-397],[88,-637],[91,-446],[361,-295],[459,86],[278,664],[19,-429],[180,-214],[-344,-387],[-615,-351],[-276,-239],[-310,-426],[-211,44],[-11,500],[483,488],[-445,-19],[-309,-72]],[[31350,77248],[-181,334],[0,805],[-123,171],[-187,-100],[-92,155],[-212,-446],[-84,-460],[-99,-269],[-118,-91],[-89,-30],[-28,-146],[-512,0],[-422,-4],[-125,-109],[-294,-425],[-34,-46],[-89,-231],[-255,1],[-273,-3],[-125,-93],[44,-116],[25,-181],[-5,-60],[-363,-293],[-286,-93],[-323,-316],[-70,0],[-94,93],[-31,85],[6,61],[61,207],[131,325],[81,349],[-56,514],[-59,536],[-290,277],[35,105],[-41,73],[-76,0],[-56,93],[-14,140],[-54,-61],[-75,18],[17,59],[-65,58],[-27,155],[-216,189],[-224,197],[-272,229],[-261,214],[-248,-167],[-91,-6],[-342,154],[-225,-77],[-269,183],[-284,94],[-194,36],[-86,100],[-49,325],[-94,-3],[-1,-227],[-575,0],[-951,0],[-944,0],[-833,0],[-834,0],[-819,0],[-847,0],[-273,0],[-824,0],[-789,0]],[[26668,87478],[207,273],[381,-6],[-6,-114],[-325,-326],[-196,13],[-61,160]],[[27840,93593],[-306,313],[12,213],[133,39],[636,-63],[479,-325],[25,-163],[-296,17],[-299,13],[-304,-80],[-80,36]],[[27690,87261],[107,177],[114,-13],[70,-121],[-108,-310],[-123,50],[-73,176],[13,41]],[[23996,94879],[-151,-229],[-403,44],[-337,155],[148,266],[399,159],[243,-208],[101,-187]],[[23933,96380],[-126,-17],[-521,38],[-74,165],[559,-9],[195,-109],[-33,-68]],[[23124,97116],[332,-205],[-76,-214],[-411,-122],[-226,138],[-119,221],[-22,245],[360,-24],[162,-39]],[[25514,94532],[-449,73],[-738,190],[-96,325],[-34,293],[-279,258],[-574,72],[-322,183],[104,242],[573,-37],[308,-190],[547,1],[240,-194],[-64,-222],[319,-134],[177,-140],[374,-26],[406,-50],[441,128],[566,51],[451,-42],[298,-223],[62,-244],[-174,-157],[-414,-127],[-355,72],[-797,-91],[-570,-11]],[[19093,96754],[392,-92],[-93,-177],[-518,-170],[-411,191],[224,188],[406,60]],[[19177,97139],[361,-120],[-339,-115],[-461,1],[5,84],[285,177],[149,-27]],[[34555,80899],[-148,-372],[-184,-517],[181,199],[187,-126],[-98,-206],[247,-162],[128,144],[277,-182],[-86,-433],[194,101],[36,-313],[86,-367],[-117,-520],[-125,-22],[-183,111],[60,484],[-77,75],[-322,-513],[-166,21],[196,277],[-267,144],[-298,-35],[-539,18],[-43,175],[173,208],[-121,160],[234,356],[287,941],[172,336],[241,204],[129,-26],[-54,-160]],[[26699,89048],[304,-203],[318,-184],[25,-281],[204,46],[199,-196],[-247,-186],[-432,142],[-156,266],[-275,-314],[-396,-306],[-95,346],[-377,-57],[242,292],[35,465],[95,542],[201,-49],[51,-259],[143,91],[161,-155]],[[28119,93327],[263,235],[616,-299],[383,-282],[36,-258],[515,134],[290,-376],[670,-234],[242,-238],[263,-553],[-510,-275],[654,-386],[441,-130],[400,-543],[437,-39],[-87,-414],[-487,-687],[-342,253],[-437,568],[-359,-74],[-35,-338],[292,-344],[377,-272],[114,-157],[181,-584],[-96,-425],[-350,160],[-697,473],[393,-509],[289,-357],[45,-206],[-753,236],[-596,343],[-337,287],[97,167],[-414,304],[-405,286],[5,-171],[-803,-94],[-235,203],[183,435],[522,10],[571,76],[-92,211],[96,294],[360,576],[-77,261],[-107,203],[-425,286],[-563,201],[178,150],[-294,367],[-245,34],[-219,201],[-149,-175],[-503,-76],[-1011,132],[-588,174],[-450,89],[-231,207],[290,270],[-394,2],[-88,599],[213,528],[286,241],[717,158],[-204,-382],[219,-369],[256,477],[704,242],[477,-611],[-42,-387],[550,172]],[[23749,94380],[579,-20],[530,-144],[-415,-526],[-331,-115],[-298,-442],[-317,22],[-173,519],[4,294],[145,251],[276,161]],[[15873,95551],[472,442],[570,383],[426,-9],[381,87],[-38,-454],[-214,-205],[-259,-29],[-517,-252],[-444,-91],[-377,128]],[[13136,82508],[267,47],[-84,-671],[242,-475],[-111,1],[-167,270],[-103,272],[-140,184],[-51,260],[16,188],[131,-76]],[[20696,97433],[546,-81],[751,-215],[212,-281],[108,-247],[-453,66],[-457,192],[-619,21],[268,176],[-335,142],[-21,227]],[[15692,79240],[-140,-82],[-456,269],[-84,209],[-248,207],[-50,168],[-286,107],[-107,321],[24,137],[291,-129],[171,-89],[261,-63],[94,-204],[138,-280],[277,-244],[115,-327]],[[16239,94566],[397,-123],[709,-33],[270,-171],[298,-249],[-349,-149],[-681,-415],[-344,-414],[0,-257],[-731,-285],[-147,259],[-641,312],[119,250],[192,432],[241,388],[-272,362],[939,93]],[[20050,95391],[247,99],[291,-26],[49,-289],[-169,-281],[-940,-91],[-701,-256],[-423,-14],[-35,193],[577,261],[-1255,-70],[-389,106],[379,577],[262,165],[782,-199],[493,-350],[485,-45],[-397,565],[255,215],[286,-68],[94,-282],[109,-210]],[[20410,93755],[311,-239],[175,-575],[86,-417],[466,-293],[502,-279],[-31,-260],[-456,-48],[178,-227],[-94,-217],[-503,93],[-478,160],[-322,-36],[-522,-201],[-704,-88],[-494,-56],[-151,279],[-379,161],[-246,-66],[-343,468],[185,62],[429,101],[392,-26],[362,103],[-537,138],[-594,-47],[-394,12],[-146,217],[644,237],[-428,-9],[-485,156],[233,443],[193,235],[744,359],[284,-114],[-139,-277],[618,179],[386,-298],[314,302],[254,-194],[227,-580],[140,244],[-197,606],[244,86],[276,-94]],[[22100,93536],[-306,386],[329,286],[331,-124],[496,75],[72,-172],[-259,-283],[420,-254],[-50,-532],[-455,-229],[-268,50],[-192,225],[-690,456],[5,189],[567,-73]],[[20389,94064],[372,24],[211,-130],[-244,-390],[-434,413],[95,83]],[[22639,95907],[212,-273],[9,-303],[-127,-440],[-458,-60],[-298,94],[5,345],[-455,-46],[-18,457],[299,-18],[419,201],[390,-34],[22,77]],[[23329,98201],[192,180],[285,42],[-122,135],[646,30],[355,-315],[468,-127],[455,-112],[220,-390],[334,-190],[-381,-176],[-513,-445],[-492,-42],[-575,76],[-299,240],[4,215],[220,157],[-508,-4],[-306,196],[-176,268],[193,262]],[[24559,98965],[413,112],[324,19],[545,96],[409,220],[344,-30],[300,-166],[211,319],[367,95],[498,65],[849,24],[148,-63],[802,100],[601,-38],[602,-37],[742,-47],[597,-75],[508,-161],[-12,-157],[-678,-257],[-672,-119],[-251,-133],[605,3],[-656,-358],[-452,-167],[-476,-483],[-573,-98],[-177,-120],[-841,-64],[383,-74],[-192,-105],[230,-292],[-264,-202],[-429,-167],[-132,-232],[-388,-176],[39,-134],[475,23],[6,-144],[-742,-355],[-726,163],[-816,-91],[-414,71],[-525,31],[-35,284],[514,133],[-137,427],[170,41],[742,-255],[-379,379],[-450,113],[225,229],[492,141],[79,206],[-392,231],[-118,304],[759,-26],[220,-64],[433,216],[-625,68],[-972,-38],[-491,201],[-232,239],[-324,173],[-61,202]],[[29106,90427],[-180,-174],[-312,-30],[-69,289],[118,331],[255,82],[217,-163],[3,-253],[-32,-82]],[[23262,91636],[169,-226],[-173,-207],[-374,179],[-226,-65],[-380,266],[245,183],[194,256],[295,-168],[166,-106],[84,-112]],[[32078,80046],[96,49],[365,-148],[284,-247],[8,-108],[-135,-11],[-360,186],[-258,279]],[[32218,78370],[97,-288],[202,-79],[257,16],[-137,-242],[-102,-38],[-353,250],[-69,198],[105,183]],[[31350,77248],[48,-194],[-296,-286],[-286,-204],[-293,-175],[-147,-351],[-47,-133],[-3,-313],[92,-313],[115,-15],[-29,216],[83,-131],[-22,-169],[-188,-96],[-133,11],[-205,-103],[-121,-29],[-162,-29],[-231,-171],[408,111],[82,-112],[-389,-177],[-177,-1],[8,72],[-84,-164],[82,-27],[-60,-424],[-203,-455],[-20,152],[-61,30],[-91,148],[57,-318],[69,-105],[5,-223],[-89,-230],[-157,-472],[-25,24],[86,402],[-142,225],[-33,491],[-53,-255],[59,-375],[-183,93],[191,-191],[12,-562],[79,-41],[29,-204],[39,-591],[-176,-439],[-288,-175],[-182,-346],[-139,-38],[-141,-217],[-39,-199],[-305,-383],[-157,-281],[-131,-351],[-43,-419],[50,-411],[92,-505],[124,-418],[1,-256],[132,-685],[-9,-398],[-12,-230],[-69,-361],[-83,-75],[-137,72],[-44,259],[-105,136],[-148,508],[-129,452],[-42,231],[57,393],[-77,325],[-217,494],[-108,90],[-281,-268],[-49,30],[-135,275],[-174,147],[-314,-75],[-247,66],[-212,-41],[-114,-92],[50,-157],[-5,-240],[59,-117],[-53,-77],[-103,87],[-104,-112],[-202,18],[-207,312],[-242,-73],[-202,137],[-173,-42],[-234,-138],[-253,-438],[-276,-255],[-152,-282],[-63,-266],[-3,-407],[14,-284],[52,-201]],[[23016,65864],[-108,-18],[-197,130],[-217,184],[-78,277],[-61,414],[-164,337],[-96,346],[-139,404],[-196,236],[-227,-11],[-175,-467],[-230,177],[-144,178],[-69,325],[-92,309],[-165,260],[-142,186],[-102,210],[-481,0],[0,-244],[-221,0],[-552,-4],[-634,416],[-419,287],[26,116],[-353,-64],[-316,-46]],[[17464,69802],[-46,302],[-180,340],[-130,71],[-30,169],[-156,30],[-100,159],[-258,59],[-71,95],[-33,324],[-270,594],[-231,821],[10,137],[-123,195],[-215,495],[-38,482],[-148,323],[61,489],[-10,507],[-89,453],[109,557],[34,536],[33,536],[-50,792],[-88,506],[-80,274],[33,115],[402,-200],[148,-558],[69,156],[-45,484],[-94,485]],[[6833,62443],[49,-51],[45,-79],[71,-207],[-7,-33],[-108,-126],[-89,-92],[-41,-99],[-69,84],[8,165],[-46,216],[14,65],[48,97],[-19,116],[16,55],[21,-11],[107,-100]],[[6668,62848],[-23,-71],[-94,-43],[-47,125],[-32,48],[-3,37],[27,50],[99,-56],[73,-90]],[[6456,63091],[-9,-63],[-149,17],[21,72],[137,-26]],[[6104,63411],[23,-38],[80,-196],[-15,-34],[-19,8],[-97,21],[-35,133],[-11,24],[74,82]],[[5732,63705],[5,-138],[-33,-58],[-93,107],[14,43],[43,58],[64,-12]],[[3759,86256],[220,-54],[27,-226],[-171,-92],[-182,110],[-168,161],[274,101]],[[7436,84829],[185,-40],[117,-183],[-240,-281],[-277,-225],[-142,152],[-43,277],[252,210],[148,90]],[[13740,82958],[-153,223],[-245,188],[-78,515],[-358,478],[-150,558],[-267,38],[-441,15],[-326,170],[-574,613],[-266,112],[-486,211],[-385,-51],[-546,272],[-330,252],[-309,-125],[58,-411],[-154,-38],[-321,-123],[-245,-199],[-308,-126],[-39,348],[125,580],[295,182],[-76,148],[-354,-329],[-190,-394],[-400,-420],[203,-287],[-262,-424],[-299,-248],[-278,-180],[-69,-261],[-434,-305],[-87,-278],[-325,-252],[-191,45],[-259,-165],[-282,-201],[-231,-197],[-477,-169],[-43,99],[304,276],[271,182],[296,324],[345,66],[137,243],[385,353],[62,119],[205,208],[48,448],[141,349],[-320,-179],[-90,102],[-150,-215],[-181,300],[-75,-212],[-104,294],[-278,-236],[-170,0],[-24,352],[50,216],[-179,211],[-361,-113],[-235,277],[-190,142],[-1,334],[-214,252],[108,340],[226,330],[99,303],[225,43],[191,-94],[224,285],[201,-51],[212,183],[-52,270],[-155,106],[205,228],[-170,-7],[-295,-128],[-85,-131],[-219,131],[-392,-67],[-407,142],[-117,238],[-351,343],[390,247],[620,289],[228,0],[-38,-296],[586,23],[-225,366],[-342,225],[-197,296],[-267,252],[-381,187],[155,309],[493,19],[350,270],[66,287],[284,281],[271,68],[526,262],[256,-40],[427,315],[421,-124],[201,-266],[123,114],[469,-35],[-16,-136],[425,-101],[283,59],[585,-186],[534,-56],[214,-77],[370,96],[421,-177],[302,-83]],[[2297,88264],[171,-113],[173,61],[225,-156],[276,-79],[-23,-64],[-211,-125],[-211,128],[-106,107],[-245,-34],[-66,52],[17,223]],[[74266,79657],[-212,-393],[-230,-56],[-13,-592],[-155,-267],[-551,194],[-200,-1058],[-143,-131],[-550,-236],[250,-1026],[-190,-154],[22,-337]],[[72294,75601],[-171,87],[-140,212],[-412,62],[-461,16],[-100,-65],[-396,248],[-158,-122],[-43,-349],[-457,204],[-183,-84],[-62,-259]],[[69711,75551],[-159,-109],[-367,-412],[-121,-422],[-104,-4],[-76,280],[-353,19],[-57,484],[-135,4],[21,593],[-333,431],[-476,-46],[-326,-86],[-265,533],[-227,223],[-431,423],[-52,51],[-715,-349],[11,-2178]],[[65546,74986],[-142,-29],[-195,463],[-188,166],[-315,-123],[-123,-197]],[[64583,75266],[-15,144],[68,246],[-53,206],[-322,202],[-125,530],[-154,150],[-9,192],[270,-56],[11,432],[236,96],[243,-88],[50,576],[-50,365],[-278,-28],[-236,144],[-321,-260],[-259,-124]],[[63639,77993],[-142,96],[29,304],[-177,395],[-207,-17],[-235,401],[160,448],[-81,120],[222,649],[285,-342],[35,431],[573,643],[434,15],[612,-409],[329,-239],[295,249],[440,12],[356,-306],[80,175],[391,-25],[69,280],[-450,406],[267,288],[-52,161],[266,153],[-200,405],[127,202],[1039,205],[136,146],[695,218],[250,245],[499,-127],[88,-612],[290,144],[356,-202],[-23,-322],[267,33],[696,558],[-102,-185],[355,-457],[620,-1500],[148,309],[383,-340],[399,151],[154,-106],[133,-341],[194,-115],[119,-251],[358,79],[147,-361]],[[69711,75551],[83,-58],[-234,-382],[205,-223],[198,147],[329,-311],[-355,-425],[-212,58]],[[69725,74357],[-114,-15],[-40,164],[58,274],[-371,-137],[-89,-380],[-132,-326],[-232,28],[-72,-261],[204,-140],[60,-440],[-156,-598]],[[68841,72526],[-210,124],[-154,4]],[[68477,72654],[7,362],[-369,253],[-291,289],[-181,278],[-317,408],[-137,609],[-93,108],[-301,-27],[-106,121],[-30,471],[-374,312],[-234,-343],[-237,-204],[45,-297],[-313,-8]],[[89166,49043],[482,-407],[513,-338],[192,-302],[154,-297],[43,-349],[462,-365],[68,-313],[-256,-64],[62,-393],[248,-388],[180,-627],[159,20],[-11,-262],[215,-100],[-84,-111],[295,-249],[-30,-171],[-184,-41],[-69,153],[-238,66],[-281,89],[-216,377],[-158,325],[-144,517],[-362,259],[-235,-169],[-170,-195],[35,-436],[-218,-203],[-155,99],[-288,25]],[[89175,45193],[-4,1925],[-5,1925]],[[92399,48417],[106,-189],[33,-307],[-87,-157],[-52,348],[-65,229],[-126,193],[-158,252],[-200,174],[77,143],[150,-166],[94,-130],[117,-142],[111,-248]],[[92027,47129],[-152,-144],[-142,-138],[-148,1],[-228,171],[-158,165],[23,183],[249,-86],[152,46],[42,283],[40,15],[27,-314],[158,45],[78,202],[155,211],[-30,348],[166,11],[56,-97],[-5,-327],[-93,-361],[-146,-48],[-44,-166]],[[92988,47425],[84,-134],[135,-375],[131,-200],[-39,-166],[-78,-59],[-120,227],[-122,375],[-59,450],[38,57],[30,-175]],[[89175,45193],[-247,485],[-282,118],[-69,-168],[-352,-18],[118,481],[175,164],[-72,642],[-134,496],[-538,500],[-229,50],[-417,546],[-82,-287],[-107,-52],[-63,216],[-1,257],[-212,290],[299,213],[198,-11],[-23,156],[-407,1],[-110,352],[-248,109],[-117,293],[374,143],[142,192],[446,-242],[44,-220],[78,-955],[287,-354],[232,627],[319,356],[247,1],[238,-206],[206,-212],[298,-113]],[[84713,45326],[28,-117],[5,-179]],[[84746,45030],[-181,-441],[-238,-130],[-33,71],[25,201],[119,360],[275,235]],[[87280,46506],[-27,445],[49,212],[58,200],[63,-173],[0,-282],[-143,-402]],[[82744,53024],[-158,-533],[204,-560],[-48,-272],[312,-546],[-329,-70],[-93,-403],[12,-535],[-267,-404],[-7,-589],[-107,-903],[-41,210],[-316,-266],[-110,361],[-198,34],[-139,189],[-330,-212],[-101,285],[-182,-32],[-229,68],[-43,793],[-138,164],[-134,505],[-38,517],[32,548],[165,392]],[[80461,51765],[47,-395],[190,-334],[179,121],[177,-43],[162,299],[133,52],[263,-166],[226,126],[143,822],[107,205],[96,672],[319,0],[241,-100]],[[85936,48924],[305,-172],[101,-452],[-234,244],[-232,49],[-157,-39],[-192,21],[65,325],[344,24]],[[85242,48340],[-192,108],[-54,254],[281,29],[69,-195],[-104,-196]],[[85536,51864],[20,-322],[164,-52],[26,-241],[-15,-517],[-143,58],[-42,-359],[114,-312],[-78,-71],[-112,374],[-82,755],[56,472],[92,215]],[[84146,51097],[319,25],[275,429],[48,-132],[-223,-587],[-209,-113],[-267,115],[-463,-29],[-243,-85],[-39,-447],[248,-526],[150,268],[518,201],[-22,-272],[-121,86],[-121,-347],[-245,-229],[263,-757],[-50,-203],[249,-682],[-2,-388],[-148,-173],[-109,207],[134,484],[-273,-229],[-69,164],[36,228],[-200,346],[21,576],[-186,-179],[24,-689],[11,-846],[-176,-85],[-119,173],[79,544],[-43,570],[-117,4],[-86,405],[115,387],[40,469],[139,891],[58,243],[237,439],[217,-174],[350,-82]],[[83414,44519],[-368,414],[259,116],[146,-180],[97,-180],[-17,-159],[-117,-11]],[[83705,45536],[185,45],[249,216],[-41,-328],[-417,-168],[-370,73],[0,216],[220,123],[174,-177]],[[82849,45639],[172,48],[69,-251],[-321,-119],[-193,-79],[-149,5],[95,340],[153,5],[74,209],[100,-158]],[[80134,46785],[38,-210],[533,-59],[61,244],[515,-284],[101,-383],[417,-108],[341,-351],[-317,-225],[-306,238],[-251,-16],[-288,44],[-260,106],[-322,225],[-204,59],[-116,-74],[-506,243],[-48,254],[-255,44],[191,564],[337,-35],[224,-231],[115,-45]],[[78991,49939],[47,-412],[97,-330],[204,-52],[135,-374],[-70,-735],[-11,-914],[-308,-12],[-234,494],[-356,482],[-119,358],[-210,481],[-138,443],[-212,827],[-244,493],[-81,508],[-103,461],[-250,372],[-145,506],[-209,330],[-290,652],[-24,300],[178,-24],[430,-114],[246,-577],[215,-401],[153,-246],[263,-635],[283,-9],[233,-405],[161,-495],[211,-270],[-111,-482],[159,-205],[100,-15]],[[30935,19481],[106,-274],[139,-443],[361,-355],[389,-147],[-125,-296],[-264,-29],[-141,208]],[[31400,18145],[-168,16],[-297,1],[0,1319]],[[33993,32727],[-70,-473],[-74,-607],[3,-588],[-61,-132],[-21,-382]],[[33770,30545],[-19,-308],[353,-506],[-38,-408],[173,-257],[-14,-289],[-267,-757],[-412,-317],[-557,-123],[-305,59],[59,-352],[-57,-442],[51,-298],[-167,-208],[-284,-82],[-267,216],[-108,-155],[39,-587],[188,-178],[152,186],[82,-307],[-255,-183],[-223,-367],[-41,-595],[-66,-316],[-262,-2],[-218,-302],[-80,-443],[273,-433],[266,-119],[-96,-531],[-328,-333],[-180,-692],[-254,-234],[-113,-276],[89,-614],[185,-342],[-117,30]],[[30952,19680],[-257,93],[-672,79],[-115,344],[6,443],[-185,-38],[-98,214],[-24,626],[213,260],[88,375],[-33,299],[148,504],[101,782],[-30,347],[122,112],[-30,223],[-129,118],[92,248],[-126,224],[-65,682],[112,120],[-47,720],[65,605],[75,527],[166,215],[-84,576],[-1,543],[210,386],[-7,494],[159,576],[1,544],[-72,108],[-128,1020],[171,607],[-27,572],[100,537],[182,555],[196,367],[-83,232],[58,190],[-9,985],[302,291],[96,614],[-34,148]],[[31359,37147],[231,534],[364,-144],[163,-427],[109,475],[316,-24],[45,-127]],[[32587,37434],[511,-964],[227,-89],[339,-437],[286,-231],[40,-261],[-273,-898],[280,-160],[312,-91],[220,95],[252,453],[45,521]],[[34826,35372],[138,114],[139,-341],[-6,-472],[-234,-326],[-186,-241],[-314,-573],[-370,-806]],[[31400,18145],[-92,-239],[-238,-183],[-137,19],[-164,48],[-202,177],[-291,86],[-350,330],[-283,317],[-383,662],[229,-124],[390,-395],[369,-212],[143,271],[90,405],[256,244],[198,-70]],[[30669,40193],[136,-402],[37,-426],[146,-250],[-88,-572],[150,-663],[109,-814],[200,81]],[[30952,19680],[-247,4],[-134,-145],[-250,-213],[-45,-552],[-118,-14],[-313,192],[-318,412],[-346,338],[-87,374],[79,346],[-140,393],[-36,1007],[119,568],[293,457],[-422,172],[265,522],[94,982],[309,-208],[145,1224],[-186,157],[-87,-738],[-175,83],[87,845],[95,1095],[127,404],[-80,576],[-22,666],[117,19],[170,954],[192,945],[118,881],[-64,885],[83,487],[-34,730],[163,721],[50,1143],[89,1227],[87,1321],[-20,967],[-58,832]],[[30452,39739],[143,151],[74,303]],[[58538,45652],[-109,60],[-373,-99],[-75,-71],[-79,-377],[62,-261],[-49,-699],[-34,-593],[75,-105],[194,-230],[76,107],[23,-637],[-212,5],[-114,325],[-103,252],[-213,82],[-62,310],[-170,-187],[-222,83],[-93,268],[-176,55],[-131,-15],[-15,184],[-96,15]],[[56642,44124],[-127,35],[-172,-89],[-121,15],[-68,-54],[15,703],[-93,219],[-21,363],[41,356],[-56,228],[-5,372],[-337,-5],[24,213],[-142,-2],[-15,-103],[-172,-23],[-69,-344],[-42,-148],[-154,83],[-91,-83],[-184,-47],[-106,309],[-64,191],[-80,354],[-68,440],[-820,8],[-98,-71],[-80,11],[-115,-79]],[[53422,46976],[-39,183]],[[53383,47159],[71,62],[9,258],[45,152],[101,124]],[[53609,47755],[73,-60],[95,226],[152,-6],[17,-167],[104,-105],[164,370],[161,289],[71,189],[-10,486],[121,574],[127,304],[183,285],[32,189],[7,216],[45,205],[-14,335],[34,524],[55,368],[83,316],[16,357]],[[55125,52650],[25,412],[108,300],[149,190],[229,-200],[177,-218],[203,-59],[207,-115],[83,357],[38,46],[127,-60],[309,295],[110,-125],[90,18],[41,143],[104,51],[209,-62],[178,-14],[91,63]],[[57603,53672],[169,-488],[124,-71],[75,99],[128,-39],[155,125],[66,-252],[244,-393]],[[58564,52653],[-16,-691],[111,-80],[-89,-210],[-107,-157],[-106,-308],[-59,-274],[-15,-475],[-65,-225],[-2,-446]],[[58216,49787],[-80,-165],[-10,-351],[-38,-46],[-26,-323]],[[58062,48902],[70,-268],[17,-713]],[[61551,49585],[-165,488],[-3,2152],[243,670]],[[61626,52895],[76,186],[178,11],[247,417],[362,26],[785,1773]],[[63274,55308],[194,493],[125,363],[0,308],[0,596],[1,244],[2,9]],[[63596,57321],[89,12],[128,88],[147,59],[132,202],[105,2],[6,-163],[-25,-344],[1,-310],[-59,-214],[-78,-639],[-134,-659],[-172,-755],[-238,-866],[-237,-661],[-327,-806],[-278,-479],[-415,-586],[-259,-450],[-304,-715],[-64,-312],[-63,-140]],[[59417,50018],[-3,627],[80,239],[137,391],[101,431],[-123,678],[-32,296],[-132,411]],[[59445,53091],[171,352],[188,390]],[[59804,53833],[145,-99],[0,-332],[95,-194],[193,0],[352,-502],[87,-6],[65,16],[62,-68],[185,-47],[82,247],[254,247],[112,-200],[190,0]],[[61551,49585],[-195,-236],[-68,-246],[-104,-44],[-40,-416],[-89,-238],[-54,-393],[-112,-195]],[[56824,55442],[-212,258],[-96,170],[-18,184],[45,246],[-1,241],[-160,369],[-31,253]],[[56351,57163],[3,143],[-102,174],[-3,343],[-58,228],[-98,-34],[28,217],[72,246],[-32,245],[92,181],[-58,138],[73,365],[127,435],[240,-41],[-14,2345]],[[56621,62148],[3,248],[320,2],[0,1180]],[[56944,63578],[1117,0],[1077,0],[1102,0]],[[60240,63578],[90,-580],[-61,-107],[40,-608],[102,-706],[106,-145],[152,-219]],[[60669,61213],[-141,-337],[-204,-97],[-88,-181],[-27,-393],[-120,-868],[30,-236]],[[60119,59101],[-45,-508],[-112,-582],[-168,-293],[-119,-451],[-28,-241],[-132,-166],[-82,-618],[4,-531]],[[59437,55711],[-3,460],[-39,12],[5,294],[-33,203],[-143,233],[-34,426],[34,436],[-129,41],[-19,-132],[-167,-30],[67,-173],[23,-355],[-152,-324],[-138,-426],[-144,-61],[-233,345],[-105,-122],[-29,-172],[-143,-112],[-9,-122],[-277,0],[-38,122],[-200,20],[-100,-101],[-77,51],[-143,344],[-48,163],[-200,-81],[-76,-274],[-72,-528],[-95,-111],[-85,-65],[189,-230]],[[56351,57163],[-176,-101],[-141,-239],[-201,-645],[-261,-273],[-269,36],[-78,-54],[28,-208],[-145,-207],[-118,-230],[-350,-226],[-69,134],[-46,11],[-52,-152],[-229,-44]],[[54244,54965],[43,160],[-87,407],[-39,245],[-121,100],[-164,345],[60,279],[127,-60],[78,42],[155,-6],[-151,537],[10,393],[-18,392],[-111,378]],[[54026,58177],[28,279],[-178,13],[0,380],[-115,219],[120,778],[354,557],[15,769],[107,1199],[60,254],[-116,203],[-4,188],[-104,153],[-68,919]],[[54125,64088],[280,323],[1108,-1132],[1108,-1131]],[[30080,62227],[24,-321],[-21,-228],[-68,-99],[71,-177],[-5,-161]],[[30081,61241],[-185,100],[-131,-41],[-169,43],[-130,-110],[-149,184],[24,190],[256,-82],[210,-47],[100,131],[-127,256],[2,226],[-175,92],[62,163],[170,-26],[241,-93]],[[30080,62227],[34,101],[217,-3],[165,-152],[73,15],[50,-209],[152,11],[-9,-176],[124,-21],[136,-217],[-103,-240],[-132,128],[-127,-25],[-92,28],[-50,-107],[-106,-37],[-43,144],[-92,-85],[-111,-405],[-71,94],[-14,170]],[[76049,98451],[600,133],[540,-297],[640,-572],[-69,-531],[-606,-73],[-773,170],[-462,226],[-213,423],[-379,117],[722,404]],[[78565,97421],[704,-336],[-82,-240],[-1566,-228],[507,776],[229,66],[208,-38]],[[88563,95563],[734,-26],[1004,-313],[-219,-439],[-1023,16],[-461,-139],[-550,384],[149,406],[366,111]],[[91172,95096],[697,-155],[-321,-234],[-444,53],[-516,233],[66,192],[518,-89]],[[88850,93928],[263,234],[348,54],[394,-226],[34,-155],[-421,-4],[-569,66],[-49,31]],[[62457,98194],[542,107],[422,8],[57,-160],[159,142],[262,97],[412,-129],[-107,-90],[-373,-78],[-250,-45],[-39,-97],[-324,-98],[-301,140],[158,185],[-618,18]],[[56314,82678],[-511,-9],[-342,67]],[[55461,82736],[63,260],[383,191]],[[55907,83187],[291,-103],[123,-94],[-30,-162],[23,-150]],[[64863,94153],[665,518],[-75,268],[621,312],[917,380],[925,110],[475,220],[541,76],[193,-233],[-187,-184],[-984,-293],[-848,-282],[-863,-562],[-414,-577],[-435,-568],[56,-491],[531,-484],[-164,-52],[-907,77],[-74,262],[-503,158],[-40,320],[284,126],[-10,323],[551,503],[-255,73]],[[89698,82309],[96,-569],[-7,-581],[114,-597],[280,-1046],[-411,195],[-171,-854],[271,-605],[-8,-413],[-211,356],[-182,-457],[-51,496],[31,575],[-32,638],[64,446],[13,790],[-163,581],[24,808],[257,271],[-110,274],[123,83],[73,-391]],[[86327,75524],[-39,104]],[[86288,75628],[-2,300],[142,16],[40,698],[-73,506],[238,208],[338,-104],[186,575],[96,647],[107,216],[146,532],[-459,-175],[-240,-233],[-423,1],[-112,555],[-329,420],[-483,189],[-103,579],[-97,363],[-104,254],[-172,596],[-244,217],[-415,176],[-369,-16],[-345,-106],[-229,-294],[152,-141],[4,-326],[-155,-189],[-251,-627],[3,-260],[-392,-373],[-333,223]],[[82410,80055],[-331,-49],[-146,198],[-166,63],[-407,-416],[-366,-98],[-255,-146],[-350,96],[-258,-6],[-168,302],[-272,284],[-279,78],[-351,-78],[-263,-109],[-394,248],[-53,443],[-327,152],[-252,69],[-311,244],[-288,-612],[113,-348],[-270,-411],[-402,148],[-277,22],[-186,276],[-289,8],[-242,182],[-423,-278],[-530,-509],[-292,-102]],[[74375,79706],[-109,-49]],[[63639,77993],[-127,-350],[-269,-97],[-276,-610],[252,-561],[-27,-398],[303,-696]],[[63495,75281],[-166,-238],[-48,-150],[-122,40],[-191,359],[-78,20]],[[62890,75312],[-175,137],[-85,242],[-259,124],[-169,-93],[-48,110],[-378,283],[-409,96],[-235,101],[-34,-70]],[[61098,76242],[-354,499],[-317,223],[-240,347],[202,95],[231,494],[-156,234],[410,241],[-8,129],[-249,-95]],[[60617,78409],[9,262],[143,165],[269,43],[44,197],[-62,326],[113,310],[-3,173],[-410,192],[-162,-6],[-172,277],[-213,-94],[-352,208],[6,116],[-99,256],[-222,29],[-23,183],[70,120],[-178,334],[-288,-57],[-84,30],[-70,-134],[-104,23]],[[58829,81362],[-68,379],[-66,196],[54,55],[224,-20],[108,129],[-80,157],[-187,104],[16,107],[-113,108],[-174,387],[60,159],[-27,277],[-272,141],[-146,-70],[-39,146],[-293,149]],[[57826,83766],[-89,348],[-24,287],[-134,136]],[[57579,84537],[120,187],[-83,551],[198,341],[-42,103]],[[57772,85719],[316,327],[-291,280]],[[57797,86326],[594,755],[258,341],[105,301],[-411,405],[113,385],[-250,440],[187,506],[-323,673],[256,445],[-425,394],[41,414]],[[57942,91385],[224,54],[473,237]],[[58639,91676],[286,206],[456,-358],[761,-140],[1050,-668],[213,-281],[18,-393],[-308,-311],[-454,-157],[-1240,449],[-204,-75],[453,-433],[18,-274],[18,-604],[358,-180],[217,-153],[36,286],[-168,254],[177,224],[672,-368],[233,144],[-186,433],[647,578],[256,-34],[260,-206],[161,406],[-231,352],[136,353],[-204,367],[777,-190],[158,-331],[-351,-73],[1,-328],[219,-203],[429,128],[68,377],[580,282],[970,507],[209,-29],[-273,-359],[344,-61],[199,202],[521,16],[412,245],[317,-356],[315,391],[-291,343],[145,195],[820,-179],[385,-185],[1006,-675],[186,309],[-282,313],[-8,125],[-335,58],[92,280],[-149,461],[-8,189],[512,535],[183,537],[206,116],[736,-156],[57,-328],[-263,-479],[173,-189],[89,-413],[-63,-809],[307,-362],[-120,-395],[-544,-839],[318,-87],[110,213],[306,151],[74,293],[240,281],[-162,336],[130,390],[-304,49],[-67,328],[222,593],[-361,482],[497,398],[-64,421],[139,13],[145,-328],[-109,-570],[297,-108],[-127,426],[465,233],[577,31],[513,-337],[-247,492],[-28,630],[483,119],[669,-26],[602,77],[-226,309],[321,388],[319,16],[540,293],[734,79],[93,162],[729,55],[227,-133],[624,314],[510,-10],[77,255],[265,252],[656,242],[476,-191],[-378,-146],[629,-90],[75,-292],[254,143],[812,-7],[626,-289],[223,-221],[-69,-307],[-307,-175],[-730,-328],[-209,-175],[345,-83],[410,-149],[251,112],[141,-379],[122,153],[444,93],[892,-97],[67,-276],[1162,-88],[15,451],[590,-104],[443,4],[449,-312],[128,-378],[-165,-247],[349,-465],[437,-240],[268,620],[446,-266],[473,159],[538,-182],[204,166],[455,-83],[-201,549],[367,256],[2509,-384],[236,-351],[727,-451],[1122,112],[553,-98],[231,-244],[-33,-432],[342,-168],[372,121],[492,15],[525,-116],[526,66],[484,-526],[344,189],[-224,378],[123,262],[886,-165],[578,36],[799,-282],[-99610,-258],[681,-451],[728,-588],[-24,-367],[187,-147],[-64,429],[754,-88],[544,-553],[-276,-257],[-455,-61],[-7,-578],[-111,-122],[-260,17],[-212,206],[-369,172],[-62,257],[-283,96],[-315,-76],[-151,207],[60,219],[-333,-140],[126,-278],[-158,-251],[99997,-3],[-357,-260],[-360,44],[250,-315],[166,-487],[128,-159],[32,-244],[-71,-157],[-518,129],[-777,-445],[-247,-69],[-425,-415],[-403,-362],[-102,-269],[-397,409],[-724,-464],[-126,219],[-268,-253],[-371,81],[-90,-388],[-333,-572],[10,-239],[316,-132],[-37,-860],[-258,-22],[-119,-494],[116,-255],[-486,-302],[-96,-674],[-415,-144],[-83,-600],[-400,-551],[-103,407],[-119,862],[-155,1313],[134,819],[234,353],[14,276],[432,132],[496,744],[479,608],[499,471],[223,833],[-337,-50],[-167,-487],[-705,-649],[-227,727],[-717,-201],[-696,-990],[230,-362],[-620,-154],[-430,-61],[20,427],[-431,90],[-344,-291],[-850,102],[-914,-175],[-899,-1153],[-1065,-1394],[438,-74],[136,-370],[270,-132],[178,295],[305,-38],[401,-650],[9,-503],[-217,-590],[-23,-705],[-126,-945],[-418,-855],[-94,-409],[-377,-688],[-374,-682],[-179,-349],[-370,-346],[-175,-8],[-175,287],[-373,-432],[-43,-197]],[[0,92833],[36,24],[235,-1],[402,-169],[-24,-81],[-286,-141],[-363,-36],[99694,-30],[-49,187],[-99645,247]],[[59287,77741],[73,146],[198,-127],[89,-23],[36,-117],[42,-18]],[[59725,77602],[2,-51],[136,-142],[284,35],[-55,-210],[-304,-103],[-377,-342],[-154,121],[61,277],[-304,173],[50,113],[265,197],[-42,71]],[[28061,66408],[130,47],[184,-18],[8,-153],[-303,-95],[-19,219]],[[28391,66555],[220,-265],[-48,-420],[-51,75],[4,309],[-124,234],[-1,67]],[[28280,65474],[84,-23],[97,-491],[1,-343],[-68,-29],[-70,340],[-104,171],[60,375]],[[33000,19946],[333,354],[236,-148],[167,237],[222,-266],[-83,-207],[-375,-177],[-125,207],[-236,-266],[-139,266]],[[54206,97653],[105,202],[408,20],[350,-206],[915,-440],[-699,-233],[-155,-435],[-243,-111],[-132,-490],[-335,-23],[-598,361],[252,210],[-416,170],[-541,499],[-216,463],[757,212],[152,-207],[396,8]],[[57942,91385],[117,414],[-356,235],[-431,-200],[-137,-433],[-265,-262],[-298,143],[-362,-29],[-309,312],[-167,-156]],[[55734,91409],[-172,-24],[-41,-389],[-523,95],[-74,-329],[-267,2],[-183,-421],[-278,-655],[-431,-831],[101,-202],[-97,-234],[-275,10],[-180,-554],[17,-784],[177,-300],[-92,-694],[-231,-405],[-122,-341]],[[53063,85353],[-187,363],[-548,-684],[-371,-138],[-384,301],[-99,635],[-88,1363],[256,381],[733,496],[549,609],[508,824],[668,1141],[465,444],[763,741],[610,259],[457,-31],[423,489],[506,-26],[499,118],[869,-433],[-358,-158],[305,-371]],[[57613,97879],[-412,-318],[-806,-70],[-819,98],[-50,163],[-398,11],[-304,271],[858,165],[403,-142],[281,177],[702,-148],[545,-207]],[[56867,96577],[-620,-241],[-490,137],[191,152],[-167,189],[575,119],[110,-222],[401,-134]],[[37010,99398],[932,353],[975,-27],[354,218],[982,57],[2219,-74],[1737,-469],[-513,-227],[-1062,-26],[-1496,-58],[140,-105],[984,65],[836,-204],[540,181],[231,-212],[-305,-344],[707,220],[1348,229],[833,-114],[156,-253],[-1132,-420],[-157,-136],[-888,-102],[643,-28],[-324,-431],[-224,-383],[9,-658],[333,-386],[-434,-24],[-457,-187],[513,-313],[65,-502],[-297,-55],[360,-508],[-617,-42],[322,-241],[-91,-208],[-391,-91],[-388,-2],[348,-400],[4,-263],[-549,244],[-143,-158],[375,-148],[364,-361],[105,-476],[-495,-114],[-214,228],[-344,340],[95,-401],[-322,-311],[732,-25],[383,-32],[-745,-515],[-755,-466],[-813,-204],[-306,-2],[-288,-228],[-386,-624],[-597,-414],[-192,-24],[-370,-145],[-399,-138],[-238,-365],[-4,-415],[-141,-388],[-453,-472],[112,-462],[-125,-488],[-142,-577],[-391,-36],[-410,482],[-556,3],[-269,324],[-186,577],[-481,735],[-141,385],[-38,530],[-384,546],[100,435],[-186,208],[275,691],[418,220],[110,247],[58,461],[-318,-209],[-151,-88],[-249,-84],[-341,193],[-19,401],[109,314],[258,9],[567,-157],[-478,375],[-249,202],[-276,-83],[-232,147],[310,550],[-169,220],[-220,409],[-335,626],[-353,230],[3,247],[-745,346],[-590,43],[-743,-24],[-677,-44],[-323,188],[-482,372],[729,186],[559,31],[-1188,154],[-627,241],[39,229],[1051,285],[1018,284],[107,214],[-750,213],[243,235],[961,413],[404,63],[-115,265],[658,156],[854,93],[853,5],[303,-184],[737,325],[663,-221],[390,-46],[577,-192],[-660,318],[38,253]],[[69148,21851],[179,-186],[263,-74],[9,-112],[-77,-269],[-427,-38],[-7,314],[41,244],[19,121]],[[84713,45326],[32,139],[239,133],[194,20],[87,74],[105,-74],[-102,-160],[-289,-258],[-233,-170]],[[54540,33696],[133,292],[109,-162],[47,-252],[125,-43],[175,-112],[149,43],[248,302],[0,2182]],[[55526,35946],[75,-88],[165,-562],[-26,-360],[62,-207],[199,60],[139,264],[132,177],[68,283],[135,137],[117,-71],[133,-166],[226,-29],[178,138],[28,184],[48,283],[152,47],[83,222],[93,393],[249,442],[393,435]],[[58175,37528],[113,-7],[134,-100],[94,71],[148,-59]],[[58664,37433],[133,-832],[72,-419],[-49,-659],[23,-212]],[[58843,35311],[-140,108],[-80,-42],[-26,-172],[-76,-222],[2,-204],[166,-320],[163,63],[56,263]],[[58908,34785],[211,-5]],[[59119,34780],[-70,-430],[-32,-491],[-72,-267],[-190,-298],[-54,-86],[-118,-300],[-77,-303],[-158,-424],[-314,-609],[-196,-355],[-210,-269],[-290,-229],[-141,-31],[-36,-164],[-169,88],[-138,-113],[-301,114],[-168,-72],[-115,31],[-286,-233],[-238,-94],[-171,-223],[-127,-14],[-117,210],[-94,11],[-120,264],[-13,-82],[-37,159],[2,346],[-90,396],[89,108],[-7,453],[-182,553],[-139,501],[-1,1],[-199,768]],[[58049,33472],[-121,182],[-130,-120],[-151,-232],[-148,-374],[209,-454],[99,59],[51,188],[155,93],[47,192],[85,288],[-96,178]],[[23016,65864],[-107,-518],[-49,-426],[-20,-791],[-27,-289],[48,-322],[86,-288],[56,-458],[184,-440],[65,-337],[109,-291],[295,-157],[114,-247],[244,165],[212,60],[208,106],[175,101],[176,241],[67,345],[22,496],[48,173],[188,155],[294,137],[246,-21],[169,50],[66,-125],[-9,-285],[-149,-351],[-66,-360],[51,-103],[-42,-255],[-69,-461],[-71,152],[-58,-10]],[[25472,61510],[-53,-8],[-99,-357],[-51,70],[-33,-27],[2,-87]],[[25238,61101],[-257,7],[-259,-1],[-1,-333],[-125,-1],[103,-198],[103,-136],[31,-128],[45,-36],[-7,-201],[-357,-2],[-133,-481],[39,-111],[-32,-138],[-7,-172]],[[24381,59170],[-314,636],[-144,191],[-226,155],[-156,-43],[-223,-223],[-140,-58],[-196,156],[-208,112],[-260,271],[-208,83],[-314,275],[-233,282],[-70,158],[-155,35],[-284,187],[-116,270],[-299,335],[-139,373],[-66,288],[93,57],[-29,169],[64,153],[1,204],[-93,266],[-25,235],[-94,298],[-244,587],[-280,462],[-135,368],[-238,241],[-51,145],[42,365],[-142,138],[-164,287],[-69,412],[-149,48],[-162,311],[-130,288],[-12,184],[-149,446],[-99,452],[5,227],[-201,234],[-93,-25],[-159,163],[-44,-240],[46,-284],[27,-444],[95,-243],[206,-407],[46,-139],[42,-42],[37,-203],[49,8],[56,-381],[85,-150],[59,-210],[174,-300],[92,-550],[83,-259],[77,-277],[15,-311],[134,-20],[112,-268],[100,-264],[-6,-106],[-117,-217],[-49,3],[-74,359],[-181,337],[-201,286],[-142,150],[9,432],[-42,320],[-132,183],[-191,264],[-37,-76],[-70,154],[-171,143],[-164,343],[20,44],[115,-33],[103,221],[10,266],[-214,422],[-163,163],[-102,369],[-103,388],[-129,472],[-113,531]],[[33993,32727],[180,63],[279,-457],[103,18],[286,-379],[218,-327],[160,-402],[-122,-280],[77,-334]],[[35174,30629],[-121,-372],[-313,-328],[-205,118],[-151,-63],[-256,253],[-189,-19],[-169,327]],[[34826,35372],[54,341],[38,350],[0,325],[-100,107],[-104,-96],[-103,26],[-33,228],[-26,541],[-52,177],[-187,160],[-114,-116],[-293,113],[18,802],[-82,329]],[[33842,38659],[87,122],[-27,337],[77,259],[49,465],[-66,367],[-151,166],[-30,233],[41,342],[-533,24],[-107,688],[81,10],[-3,255],[-55,172],[-12,342],[-161,175],[-175,-6],[-115,172],[-188,117],[-109,220],[-311,98],[-302,529],[23,396],[-34,227],[29,443],[-363,-100],[-147,-222],[-243,-239],[-62,-179],[-143,-13],[-206,50]],[[30686,44109],[-157,-102],[-126,68],[18,898],[-228,-348],[-245,15],[-105,315],[-184,34],[59,254],[-155,359],[-115,532],[73,108],[0,250],[168,171],[-28,319],[71,206],[20,275],[318,402],[227,114],[37,89],[251,-28]],[[30585,48040],[125,1620],[6,256],[-43,339],[-123,215],[1,430],[156,97],[56,-61],[9,226],[-162,61],[-4,370],[541,-13],[92,203],[77,-187],[55,-349],[52,73]],[[31423,51320],[153,-312],[216,38],[54,181],[206,138],[115,97],[32,250],[198,168],[-15,124],[-235,51],[-39,372],[12,396],[-125,153],[52,55],[206,-76],[221,-148],[80,140],[200,92],[310,221],[102,225],[-37,167]],[[33129,53652],[145,26],[64,-136],[-36,-259],[96,-90],[63,-274],[-77,-209],[-44,-502],[71,-299],[20,-274],[171,-277],[137,-29],[30,116],[88,25],[126,104],[90,157],[154,-50],[67,21]],[[34294,51702],[151,-48],[25,120],[-46,118],[28,171],[112,-53],[131,61],[159,-125]],[[34854,51946],[121,-122],[86,160],[62,-25],[38,-166],[133,42],[107,224],[85,436],[164,540]],[[35650,53035],[95,28],[69,-327],[155,-1033],[149,-97],[7,-408],[-208,-487],[86,-178],[491,-92],[10,-593],[211,388],[349,-212],[462,-361],[135,-346],[-45,-327],[323,182],[540,-313],[415,23],[411,-489],[355,-662],[214,-170],[237,-24],[101,-186],[94,-752],[46,-358],[-110,-977],[-142,-385],[-391,-822],[-177,-668],[-206,-513],[-69,-11],[-78,-435],[20,-1107],[-77,-910],[-30,-390],[-88,-233],[-49,-790],[-282,-771],[-47,-610],[-225,-256],[-65,-355],[-302,2],[-437,-227],[-195,-263],[-311,-173],[-327,-470],[-235,-586],[-41,-441],[46,-326],[-51,-597],[-63,-289],[-195,-325],[-308,-1040],[-244,-468],[-189,-277],[-127,-562],[-183,-337]],[[33842,38659],[-4,182],[-259,302],[-258,9],[-484,-172],[-133,-520],[-7,-318],[-110,-708]],[[30669,40193],[175,638],[-119,496],[63,199],[-49,219],[108,295],[6,503],[13,415],[60,200],[-240,951]],[[30452,39739],[-279,340],[-24,242],[-551,593],[-498,646],[-214,365],[-115,488],[46,170],[-236,775],[-274,1090],[-262,1177],[-114,269],[-87,435],[-216,386],[-198,239],[90,264],[-134,563],[86,414],[221,373]],[[27693,48568],[33,-246],[-79,-141],[8,-216],[114,47],[113,-64],[116,-298],[157,243],[53,398],[170,514],[334,233],[303,619],[86,384],[-38,449]],[[29063,50490],[74,56],[184,-280],[89,-279],[129,-152],[163,-620],[207,-74],[153,157],[101,-103],[166,51],[213,-276],[-179,-602],[83,-14],[139,-314]],[[29063,50490],[-119,140],[-137,195],[-79,-94],[-235,82],[-68,255],[-52,-10],[-278,338]],[[28095,51396],[-37,183],[103,44],[-12,296],[65,214],[138,40],[117,371],[106,310],[-102,141],[52,343],[-62,540],[59,155],[-44,500],[-112,315]],[[28366,54848],[36,287],[89,-43],[52,176],[-64,348],[34,86]],[[28513,55702],[143,-18],[209,412],[114,63],[3,195],[51,500],[159,274],[175,11],[22,123],[218,-49],[218,298],[109,132],[134,285],[98,-36],[73,-156],[-54,-199]],[[30185,57537],[-178,-99],[-71,-295],[-107,-169],[-81,-220],[-34,-422],[-77,-345],[144,-40],[35,-271],[62,-130],[21,-238],[-33,-219],[10,-123],[69,-49],[66,-207],[357,57],[161,-75],[196,-508],[112,63],[200,-32],[158,68],[99,-102],[-50,-318],[-62,-199],[-22,-423],[56,-393],[79,-175],[9,-133],[-140,-294],[100,-130],[74,-207],[85,-589]],[[28366,54848],[-93,170],[-59,319],[68,158],[-70,40],[-52,196],[-138,164],[-122,-38],[-56,-205],[-112,-149],[-61,-20],[-27,-123],[132,-321],[-75,-76],[-40,-87],[-130,-30],[-48,353],[-36,-101],[-92,35],[-56,238],[-114,39],[-72,69],[-119,-1],[-8,-128],[-32,89]],[[26954,55439],[14,117],[23,120],[-10,107],[41,70],[-58,88],[-1,238],[107,53]],[[27070,56232],[100,-212],[-6,-126],[111,-26],[26,48],[77,-145],[136,42],[119,150],[168,119],[95,176],[153,-34],[-10,-58],[155,-21],[124,-102],[90,-177],[105,-164]],[[26954,55439],[-151,131],[-56,124],[32,103],[-11,130],[-77,142],[-109,116],[-95,76],[-19,173],[-73,105],[18,-172],[-55,-141],[-64,164],[-89,58],[-38,120],[2,179],[36,187],[-78,83],[64,114]],[[26191,57131],[42,76],[183,-156],[63,77],[89,-50],[46,-121],[82,-40],[66,126]],[[26762,57043],[70,-321],[108,-238],[130,-252]],[[26191,57131],[-96,186],[-130,238],[-61,200],[-117,185],[-140,267],[31,91],[46,-88],[21,41]],[[25745,58251],[86,25],[35,135],[41,5],[-6,290],[65,14],[58,-4],[60,158],[82,-120],[29,74],[51,70],[97,163],[4,121],[27,-5],[36,141],[29,17],[47,-90],[56,-27],[61,76],[70,0],[97,77],[38,81],[95,-12]],[[26903,59440],[-24,-57],[-14,-132],[29,-216],[-64,-202],[-30,-237],[-9,-261],[15,-152],[7,-266],[-43,-58],[-26,-253],[19,-156],[-56,-151],[12,-159],[43,-97]],[[25745,58251],[-48,185],[-84,51]],[[25613,58487],[19,237],[-38,64],[-57,42],[-122,-70],[-10,79],[-84,95],[-60,118],[-82,50]],[[25179,59102],[58,150],[-22,116],[20,113],[131,166],[127,225]],[[25493,59872],[29,-23],[61,104],[79,8],[26,-48],[43,29],[129,-53],[128,15],[90,66],[32,66],[89,-31],[66,-40],[73,14],[55,51],[127,-82],[44,-13],[85,-110],[80,-132],[101,-91],[73,-162]],[[25613,58487],[-31,-139],[-161,9],[-100,57],[-115,117],[-154,37],[-79,127]],[[24973,58695],[9,86],[95,149],[52,66],[-15,69],[65,37]],[[25238,61101],[-2,-468],[-22,-667],[83,0]],[[25297,59966],[90,-107],[24,88],[82,-75]],[[24973,58695],[-142,103],[-174,11],[-127,117],[-149,244]],[[25472,61510],[1,-87],[53,-3],[-5,-160],[-45,-256],[24,-91],[-29,-212],[18,-56],[-32,-299],[-55,-156],[-50,-19],[-55,-205]],[[30185,57537],[-8,-139],[-163,-69],[91,-268],[-3,-309],[-123,-344],[105,-468],[120,38],[62,427],[-86,208],[-14,447],[346,241],[-38,278],[97,186],[100,-415],[195,-9],[180,-330],[11,-195],[249,-6],[297,61],[159,-264],[213,-74],[155,185],[4,149],[344,35],[333,9],[-236,-175],[95,-279],[222,-44],[210,-291],[45,-473],[144,13],[109,-139]],[[33400,55523],[-220,-347],[-24,-215],[95,-220],[-69,-110],[-171,-95],[5,-273],[-75,-163],[188,-448]],[[33400,55523],[183,-217],[171,-385],[8,-304],[105,-14],[149,-289],[109,-205]],[[34125,54109],[-44,-532],[-169,-154],[15,-139],[-51,-305],[123,-429],[89,-1],[37,-333],[169,-514]],[[34125,54109],[333,-119],[30,107],[225,43],[298,-159]],[[35011,53981],[-144,-508],[22,-404],[109,-351],[-49,-254],[-24,-270],[-71,-248]],[[35011,53981],[95,-65],[204,-140],[294,-499],[46,-242]],[[51718,79804],[131,-155],[400,-109],[-140,-404],[-35,-421]],[[52074,78715],[-77,-101],[-126,54],[9,-150],[-203,-332],[-5,-267],[133,92],[95,-259]],[[51900,77752],[-11,-167],[82,-222],[-97,-180],[72,-457],[151,-75],[-32,-256]],[[52065,76395],[-252,-334],[-548,160],[-404,-192],[-32,-355]],[[50829,75674],[-322,-77],[-313,267],[-101,-127],[-511,268],[-111,230]],[[49471,76235],[144,354],[53,1177],[-287,620],[-205,299],[-424,227],[-28,431],[360,129],[466,-152],[-88,669],[263,-254],[646,461],[84,484],[243,119]],[[50698,80799],[40,-207],[129,-10],[129,-237],[194,-279],[143,46],[243,-269]],[[51576,79843],[62,-52],[80,13]],[[52429,75765],[179,226],[47,-507],[-92,-456],[-126,120],[-64,398],[56,219]],[[27693,48568],[148,442],[-60,258],[-106,-275],[-166,259],[56,167],[-47,536],[97,89],[52,368],[105,381],[-20,241],[153,126],[190,236]],[[31588,61519],[142,-52],[50,-118],[-71,-149],[-209,4],[-163,-21],[-16,253],[40,86],[227,-3]],[[28453,61504],[187,-53],[147,-142],[46,-161],[-195,-11],[-84,-99],[-156,95],[-159,215],[34,135],[116,41],[64,-20]],[[27147,64280],[240,-42],[219,-7],[261,-201],[110,-216],[260,66],[98,-138],[235,-366],[173,-267],[92,8],[165,-120],[-20,-167],[205,-24],[210,-242],[-33,-138],[-185,-75],[-187,-29],[-191,46],[-398,-57],[186,329],[-113,154],[-179,39],[-96,171],[-66,336],[-157,-23],[-259,159],[-83,124],[-362,91],[-97,115],[104,148],[-273,30],[-199,-307],[-115,-8],[-40,-144],[-138,-65],[-118,56],[146,183],[60,213],[126,131],[142,116],[210,56],[67,65]],[[58175,37528],[-177,267],[-215,90],[-82,375],[0,208],[-119,64],[-315,649],[-87,342],[-56,105],[-107,473]],[[57017,40101],[311,-65],[90,-68],[94,13],[154,383],[241,486],[100,46],[33,205],[159,235],[210,81]],[[58409,41417],[18,-220],[232,12],[128,-125],[60,-146],[132,-43],[145,-190],[0,-748],[-54,-409],[-12,-442],[45,-175],[-31,-348],[-42,-53],[-74,-426],[-292,-671]],[[55526,35946],[0,1725],[274,20],[8,2105],[207,19],[428,207],[106,-243],[177,231],[85,2],[156,133]],[[56967,40145],[50,-44]],[[54540,33696],[-207,446],[-108,432],[-62,575],[-68,428],[-93,910],[-7,707],[-35,322],[-108,243],[-144,489],[-146,708],[-60,371],[-226,577],[-17,453]],[[53259,40357],[134,113],[166,100],[180,-17],[166,-267],[42,41],[1126,26],[192,-284],[673,-83],[510,241]],[[56448,40227],[228,134],[180,-34],[109,-133],[2,-49]],[[45357,58612],[-115,460],[-138,210],[122,112],[134,415],[66,304]],[[45426,60113],[96,189],[138,-51],[135,129],[155,6],[133,-173],[184,-157],[168,-435],[184,-405]],[[46619,59216],[13,-368],[54,-338],[104,-166],[24,-229],[-13,-184]],[[46801,57931],[-40,-33],[-151,47],[-21,-66],[-61,-13],[-200,144],[-134,6]],[[46194,58016],[-513,25],[-75,-67],[-92,19],[-147,-96]],[[45367,57897],[-46,453]],[[45321,58350],[253,-13],[67,83],[50,5],[103,136],[119,-124],[121,-11],[120,133],[-56,170],[-92,-99],[-86,3],[-110,145],[-88,-9],[-63,-140],[-302,-17]],[[46619,59216],[93,107],[47,348],[88,14],[194,-165],[157,117],[107,-39],[42,131],[1114,9],[62,414],[-48,73],[-134,2550],[-134,2550],[425,10]],[[48632,65335],[937,-1289],[937,-1289],[66,-277],[173,-169],[129,-96],[3,-376],[308,58]],[[51185,61897],[1,-1361],[-152,-394],[-24,-364],[-247,-94],[-379,-51],[-102,-210],[-178,-23]],[[50104,59400],[-178,-3],[-70,114],[-153,-84],[-259,-246],[-53,-184],[-216,-265],[-38,-152],[-116,-120],[-134,79],[-76,-144],[-41,-405],[-221,-490],[7,-200],[-76,-250],[18,-343]],[[48498,56707],[-114,-88],[-65,-74],[-43,253],[-80,-67],[-48,11],[-51,-172],[-215,5],[-77,89],[-36,-54]],[[47769,56610],[-85,170],[15,176],[-35,69],[-59,-58],[11,192],[57,152],[-114,248],[-33,163],[-62,130],[-55,15],[-67,-83],[-90,-79],[-76,-128],[-119,48],[-77,150],[-46,19],[-73,-78],[-44,-1],[-16,216]],[[47587,66766],[1045,-1431]],[[45426,60113],[-24,318],[78,291],[34,557],[-30,583],[-34,294],[28,295],[-72,281],[-146,255]],[[50747,54278],[-229,-69]],[[50518,54209],[-69,407],[13,1357],[-56,122],[-11,290],[-96,207],[-85,174],[35,311]],[[50249,57077],[96,67],[56,258],[136,56],[61,176]],[[50598,57634],[93,173],[100,2],[212,-340]],[[51003,57469],[-11,-197],[62,-350],[-54,-238],[29,-159],[-135,-366],[-86,-181],[-52,-372],[7,-376],[-16,-952]],[[54026,58177],[-78,-34],[-9,-188]],[[53939,57955],[-52,-13],[-188,647],[-65,24],[-217,-331],[-215,173],[-150,34],[-80,-83],[-163,18],[-164,-252],[-141,-14],[-337,305],[-131,-145],[-142,10],[-104,223],[-279,221],[-298,-70],[-72,-128],[-39,-340],[-80,-238],[-19,-527]],[[50598,57634],[6,405],[-320,134],[-9,286],[-156,386],[-37,269],[22,286]],[[51185,61897],[392,263],[804,1161],[952,1126]],[[53333,64447],[439,-255],[156,-324],[197,220]],[[53939,57955],[110,-235],[-31,-107],[-14,-196],[-234,-457],[-74,-377],[-39,-307],[-59,-132],[-56,-414],[-148,-243],[-43,-299],[-63,-238],[-26,-246],[-191,-199],[-156,243],[-105,-10],[-165,-345],[-81,-6],[-132,-570],[-71,-418]],[[52361,53399],[-289,-213],[-105,31],[-107,-132],[-222,13],[-149,370],[-91,427],[-197,389],[-209,-7],[-245,1]],[[54244,54965],[-140,-599],[-67,-107],[-21,-458],[28,-249],[-23,-176],[132,-309],[23,-212],[103,-305],[127,-190],[12,-269],[29,-172]],[[54447,51919],[-20,-319],[-220,140],[-225,156],[-350,23]],[[53632,51919],[-35,32],[-164,-76],[-169,79],[-132,-38]],[[53132,51916],[-452,13]],[[52680,51929],[40,466],[-108,391],[-127,100],[-56,265],[-72,85],[4,163]],[[50518,54209],[-224,-126]],[[50294,54083],[-62,207],[-74,375],[-22,294],[61,532],[-69,215],[-27,466],[1,429],[-116,305],[20,184]],[[50006,57090],[243,-13]],[[50294,54083],[-436,-346],[-154,-203],[-250,-171],[-248,168]],[[49206,53531],[13,233],[-121,509],[73,667],[117,496],[-74,841]],[[49214,56277],[-38,444],[7,336],[482,27],[123,-43],[90,96],[128,-47]],[[48498,56707],[125,-129],[49,-195],[125,-125],[97,149],[130,22],[190,-152]],[[49206,53531],[-126,-7],[-194,116],[-178,-7],[-329,-103],[-193,-170],[-275,-217],[-54,15]],[[47857,53158],[22,487],[26,74],[-8,233],[-118,247],[-88,40],[-81,162],[60,262],[-28,286],[13,172]],[[47655,55121],[44,0],[17,258],[-22,114],[27,82],[103,71],[-69,473],[-64,245],[23,200],[55,46]],[[47655,55121],[-78,15],[-57,-238],[-78,3],[-55,126],[19,237],[-116,362],[-73,-67],[-59,-13]],[[47158,55546],[-77,-34],[3,217],[-44,155],[9,171],[-60,249],[-78,211],[-222,1],[-65,-112],[-76,-13],[-48,-128],[-32,-163],[-148,-260]],[[46320,55840],[-122,349],[-108,232],[-71,76],[-69,118],[-32,261],[-41,130],[-80,97]],[[45797,57103],[123,288],[84,-11],[73,99],[61,1],[44,78],[-24,196],[31,62],[5,200]],[[45797,57103],[-149,247],[-117,39],[-63,166],[1,90],[-84,125],[-18,127]],[[47857,53158],[-73,-5],[-286,282],[-252,449],[-237,324],[-187,381]],[[46822,54589],[66,189],[15,172],[126,320],[129,276]],[[46822,54589],[-75,44],[-200,238],[-144,316],[-49,216],[-34,437]],[[55125,52650],[-178,33],[-188,99],[-166,-313],[-146,-550]],[[56824,55442],[152,-239],[2,-192],[187,-308],[116,-255],[70,-355],[208,-234],[44,-187]],[[53609,47755],[-104,203],[-84,-100],[-112,-255]],[[53309,47603],[-228,626]],[[53081,48229],[212,326],[-105,391],[95,148],[187,73],[23,261],[148,-283],[245,-25],[85,279],[36,393],[-31,461],[-131,350],[120,684],[-69,117],[-207,-48],[-78,305],[21,258]],[[53081,48229],[-285,596],[-184,488],[-169,610],[9,196],[61,189],[67,430],[56,438]],[[52636,51176],[94,35],[404,-6],[-2,711]],[[52636,51176],[-52,90],[96,663]],[[59099,45126],[131,-264],[71,-501],[-47,-160],[-56,-479],[53,-490],[-87,-205],[-85,-549],[147,-153]],[[59226,42325],[-843,-487],[26,-421]],[[56448,40227],[-181,369],[-188,483],[13,1880],[579,-7],[-24,203],[41,222],[-49,277],[32,286],[-29,184]],[[59599,43773],[-77,-449],[77,-768],[97,9],[100,-191],[116,-427],[24,-760],[-120,-124],[-85,-410],[-181,365],[-21,417],[59,274],[-16,237],[-110,149],[-77,-54],[-159,284]],[[61198,44484],[45,-265],[-11,-588],[34,-519],[11,-923],[49,-290],[-83,-422],[-108,-410],[-177,-366],[-254,-225],[-313,-287],[-313,-634],[-107,-108],[-194,-420],[-115,-136],[-23,-421],[132,-448],[54,-346],[4,-177],[49,29],[-8,-579],[-45,-275],[65,-101],[-41,-245],[-116,-211],[-229,-199],[-334,-320],[-122,-219],[24,-248],[71,-40],[-24,-311]],[[58908,34785],[-24,261],[-41,265]],[[53383,47159],[-74,444]],[[53259,40357],[-26,372],[38,519],[96,541],[15,254],[90,532],[66,243],[159,386],[90,263],[29,438],[-15,335],[-83,211],[-74,358],[-68,355],[15,122],[85,235],[-84,570],[-57,396],[-139,374],[26,115]],[[58062,48902],[169,-46],[85,336],[147,-38]],[[59922,69905],[-49,-186]],[[59873,69719],[-100,82],[-58,-394],[69,-66],[-71,-81],[-12,-156],[131,80]],[[59832,69184],[7,-230],[-139,-944]],[[59700,68010],[-27,153],[-155,862]],[[59518,69025],[80,194],[-19,34],[74,276],[56,446],[40,149],[8,6]],[[59757,70130],[93,-1],[25,104],[75,8]],[[59950,70241],[4,-242],[-38,-90],[6,-4]],[[59757,70130],[99,482],[138,416],[5,21]],[[59999,71049],[125,-31],[45,-231],[-151,-223],[-68,-323]],[[63761,43212],[74,-251],[69,-390],[45,-711],[72,-276],[-28,-284],[-49,-174],[-94,347],[-53,-175],[53,-438],[-24,-250],[-77,-137],[-18,-500],[-109,-689],[-137,-814],[-172,-1120],[-106,-821],[-125,-685],[-226,-140],[-243,-250],[-160,151],[-220,211],[-77,312],[-18,524],[-98,471],[-26,425],[50,426],[128,102],[1,197],[133,447],[25,377],[-65,280],[-52,372],[-23,544],[97,331],[38,375],[138,22],[155,121],[103,107],[122,7],[158,337],[229,364],[83,297],[-38,253],[118,-71],[153,410],[6,356],[92,264],[96,-254]],[[59873,69719],[0,-362],[-41,-173]],[[45321,58350],[36,262]],[[52633,68486],[-118,1061],[-171,238],[-3,143],[-227,352],[-24,445],[171,330],[65,487],[-44,563],[57,303]],[[52339,72408],[302,239],[195,-71],[-9,-299],[236,217],[20,-113],[-139,-290],[-2,-273],[96,-147],[-36,-511],[-183,-297],[53,-322],[143,-10],[70,-281],[106,-92]],[[53191,70158],[-16,-454],[-135,-170],[-86,-189],[-191,-228],[30,-244],[-24,-250],[-136,-137]],[[47592,66920],[-2,700],[449,436],[277,90],[227,159],[107,295],[324,234],[12,438],[161,51],[126,219],[363,99],[51,230],[-73,125],[-96,624],[-17,359],[-104,379]],[[49397,71358],[267,323],[300,102],[175,244],[268,180],[471,105],[459,48],[140,-87],[262,232],[297,5],[113,-137],[190,35]],[[52633,68486],[90,-522],[15,-274],[-49,-482],[21,-270],[-36,-323],[24,-371],[-110,-247],[164,-431],[11,-253],[99,-330],[130,109],[219,-275],[122,-370]],[[59922,69905],[309,-234],[544,630]],[[60775,70301],[112,-720]],[[60887,69581],[-53,-89],[-556,-296],[277,-591],[-92,-101],[-46,-197],[-212,-82],[-66,-213],[-120,-182],[-310,94]],[[59709,67924],[-9,86]],[[64327,64904],[49,29],[11,-162],[217,93],[230,-15],[168,-18],[190,400],[207,379],[176,364]],[[65575,65974],[52,-202]],[[65627,65772],[38,-466]],[[65665,65306],[-142,-3],[-23,-384],[50,-82],[-126,-117],[-1,-241],[-81,-245],[-7,-238]],[[65335,63996],[-56,-125],[-835,298],[-106,599],[-11,136]],[[64113,65205],[-18,430],[75,310],[76,64],[84,-185],[5,-346],[-61,-348]],[[64274,65130],[-77,-42],[-84,117]],[[63326,68290],[58,-261],[-25,-135],[89,-445]],[[63448,67449],[-196,-16],[-69,282],[-248,57]],[[62935,67772],[204,567],[187,-49]],[[60775,70301],[615,614],[105,715],[-26,431],[152,146],[142,369]],[[61763,72576],[119,92],[324,-77],[97,-150],[133,100]],[[62436,72541],[180,-705],[182,-177],[21,-345],[-139,-204],[-65,-461],[193,-562],[340,-324],[143,-449],[-46,-428],[89,0],[3,-314],[153,-311]],[[63490,68261],[-164,29]],[[62935,67772],[-516,47],[-784,1188],[-413,414],[-335,160]],[[65665,65306],[125,-404],[155,-214],[203,-78],[165,-107],[125,-339],[75,-196],[100,-75],[-1,-132],[-101,-352],[-44,-166],[-117,-189],[-104,-404],[-126,31],[-58,-141],[-44,-300],[34,-395],[-26,-72],[-128,2],[-174,-221],[-27,-288],[-63,-125],[-173,5],[-109,-149],[1,-238],[-134,-165],[-153,56],[-186,-199],[-128,-34]],[[64752,60417],[-91,413],[-217,975]],[[64444,61805],[833,591],[185,1182],[-127,418]],[[65575,65974],[80,201],[35,-51],[-26,-244],[-37,-108]],[[96448,41190],[175,-339],[-92,-78],[-93,259],[10,158]],[[96330,41322],[-39,163],[-6,453],[133,-182],[45,-476],[-75,74],[-58,-32]],[[78495,57780],[-66,713],[178,492],[359,112],[261,-84]],[[79227,59013],[229,-232],[126,407],[246,-217]],[[79828,58971],[64,-394],[-34,-708],[-467,-455],[122,-358],[-292,-43],[-240,-238]],[[78981,56775],[-233,87],[-112,307],[-141,611]],[[78495,57780],[-249,271],[-238,-11],[41,464],[-245,-3],[-22,-650],[-150,-863],[-90,-522],[19,-428],[181,-18],[113,-539],[50,-512],[155,-338],[168,-69],[144,-306]],[[78372,54256],[-91,-243],[-183,-71],[-22,304],[-227,258],[-48,-105]],[[77801,54399],[-110,227],[-47,292],[-148,334],[-135,280],[-45,-347],[-53,328],[30,369],[82,566]],[[77375,56448],[135,607],[152,551],[-108,539],[4,274],[-32,330],[-185,470],[-66,296],[96,109],[101,514],[-113,390],[-177,431],[-134,519],[117,107],[127,639],[196,26],[162,256],[159,137]],[[77809,62643],[120,-182],[16,-355],[188,-27],[-68,-623],[6,-530],[293,353],[83,-104],[163,17],[56,205],[210,-40],[211,-480],[18,-583],[224,-515],[-12,-500],[-90,-266]],[[77809,62643],[59,218],[237,384]],[[78105,63245],[25,-139],[148,-16],[-42,676],[144,86]],[[78380,63852],[162,-466],[125,-537],[342,-5],[108,-515],[-178,-155],[-80,-212],[333,-353],[231,-699],[175,-520],[210,-411],[70,-418],[-50,-590]],[[77375,56448],[-27,439],[86,452],[-94,350],[23,644],[-113,306],[-90,707],[-50,746],[-121,490],[-183,-297],[-315,-421],[-156,53],[-172,138],[96,732],[-58,554],[-218,681],[34,213],[-163,76],[-197,481]],[[75657,62792],[-18,476],[97,-90],[6,424]],[[75742,63602],[137,140],[-30,251],[63,201],[11,612],[217,-135],[124,487],[14,288],[153,496],[-8,338],[359,408],[199,-107],[-23,364],[97,108],[-20,224]],[[77035,67277],[162,44],[93,-348],[121,-141],[8,-452],[-11,-487],[-263,-493],[-33,-701],[293,98],[66,-544],[176,-115],[-81,-490],[206,-222],[121,-109],[203,172],[9,-244]],[[78380,63852],[149,145],[221,-3],[271,68],[236,315],[134,-222],[254,-108],[-44,-340],[132,-240],[280,-154]],[[80013,63313],[-371,-505],[-231,-558],[-61,-410],[212,-623],[260,-772],[252,-365],[169,-475],[127,-1093],[-37,-1039],[-232,-389],[-318,-381],[-227,-492],[-346,-550],[-101,378],[78,401],[-206,335]],[[86327,75524],[0,0]],[[86327,75524],[-106,36],[-120,-200],[-83,-202],[10,-424],[-143,-130],[-50,-105],[-104,-174],[-185,-97],[-121,-159],[-9,-256],[-32,-65],[111,-96],[157,-259]],[[85652,73393],[-40,-143],[-118,-39],[-197,-29],[-108,-266],[-124,21],[-17,-54]],[[85048,72883],[-135,112],[-34,-111],[-81,-49],[-10,112],[-72,54],[-75,94],[76,260],[66,69],[-25,108],[71,319],[-18,96],[-163,65],[-131,158]],[[84517,74170],[227,379],[306,318],[191,419],[131,-185],[241,-22],[-44,312],[429,254],[111,331],[179,-348]],[[85652,73393],[240,-697],[68,-383],[3,-681],[-105,-325],[-252,-113],[-222,-245],[-250,-51],[-31,322],[51,443],[-122,615],[206,99],[-190,506]],[[82410,80055],[-135,-446],[-197,-590],[72,-241],[157,74],[274,-92],[214,219],[223,-189],[251,-413],[-30,-210],[-219,66],[-404,-78],[-195,-168],[-204,-391],[-423,-229],[-277,-313],[-286,120],[-156,53],[-146,-381],[89,-227],[45,-195],[-194,-199],[-200,-316],[-324,-208],[-417,-22],[-448,-205],[-324,-318],[-123,184],[-336,-1],[-411,359],[-274,88],[-369,-82],[-574,133],[-306,-14],[-163,351],[-127,544],[-171,66],[-336,368],[-374,83],[-330,101],[-100,256],[107,690],[-192,476],[-396,222],[-233,313],[-73,413]],[[75742,63602],[-147,937],[-76,-2],[-46,-377],[-152,306],[86,336],[124,34],[128,500],[-160,101],[-257,-8],[-265,81],[-24,410],[-133,30],[-220,255],[-98,-401],[200,-313],[-173,-220],[-62,-215],[171,-159],[-47,-356],[96,-444],[43,-486]],[[74730,63611],[-39,-216],[-189,7],[-343,-122],[16,-445],[-148,-349],[-400,-398],[-311,-695],[-209,-373],[-276,-387],[-1,-271],[-138,-146],[-251,-212],[-129,-31],[-84,-450],[58,-769],[15,-490],[-118,-561],[-1,-1004],[-144,-29],[-126,-450],[84,-195],[-253,-168],[-93,-401],[-112,-170],[-263,552],[-128,827],[-107,596],[-97,279],[-148,568],[-69,739],[-48,369],[-253,811],[-115,1145],[-83,756],[1,716],[-54,553],[-404,-353],[-196,70],[-362,716],[133,214],[-82,232],[-326,501]],[[68937,64577],[185,395],[612,-2],[-56,507],[-156,300],[-31,455],[-182,265],[306,619],[323,-45],[290,620],[174,599],[270,593],[-4,421],[236,342],[-224,292],[-96,400],[-99,517],[137,255],[421,-144],[310,88],[268,496]],[[71621,71550],[298,-692],[-28,-482],[111,-303],[-9,-301],[-200,79],[78,-651],[273,-374],[386,-413]],[[72530,68413],[-176,-268],[-108,-553],[269,-224],[262,-289],[362,-332],[381,-76],[160,-301],[215,-56],[334,-138],[231,10],[32,234],[-36,375],[21,255]],[[74477,67050],[170,124],[23,-465]],[[74670,66709],[6,-119],[252,-224],[175,92],[234,-39],[227,17],[20,363],[-113,189]],[[75471,66988],[224,74],[252,439],[321,376],[233,-145],[198,249],[130,-367],[-94,-248],[300,-89]],[[75657,62792],[-79,308],[-16,301],[-53,285],[-116,344],[-256,23],[25,-243],[-87,-329],[-118,120],[-41,-108],[-78,65],[-108,53]],[[74670,66709],[184,439],[150,150],[198,-137],[147,-14],[122,-159]],[[72530,68413],[115,141],[223,-182],[280,-385],[157,-84],[93,-284],[216,-117],[225,-259],[314,-136],[324,-57]],[[68937,64577],[-203,150],[-83,424],[-215,450],[-512,-111],[-451,-11],[-391,-83]],[[67082,65396],[105,687],[400,305],[-23,272],[-133,96],[-7,520],[-266,260],[-112,357],[-137,310]],[[66909,68203],[465,-301],[278,88],[166,-75],[56,129],[194,-52],[361,246],[10,503],[154,334],[207,-1],[31,166],[212,77],[103,-55],[108,166],[-15,355],[118,356],[177,150],[-110,390],[265,-18],[76,213],[-12,227],[139,248],[-32,294],[-66,250],[163,258],[298,124],[319,68],[141,109],[162,67]],[[70877,72519],[205,-276],[82,-454],[457,-239]],[[68841,72526],[85,-72],[201,189],[93,-114],[90,271],[166,-12],[43,86],[29,239],[120,205],[150,-134],[-30,-181],[84,-28],[-26,-496],[110,-194],[97,125],[123,58],[173,265],[192,-44],[286,-1]],[[70827,72688],[50,-169]],[[66909,68203],[252,536],[-23,380],[-210,100],[-22,375],[-91,472],[119,323],[-121,87],[76,430],[113,736]],[[67002,71642],[284,-224],[209,79],[58,268],[219,89],[157,180],[55,472],[234,114],[44,211],[131,-158],[84,-19]],[[69725,74357],[-101,-182],[-303,98],[-26,-340],[301,46],[343,-192],[526,89]],[[70465,73876],[70,-546],[91,59],[169,-134],[-10,-230],[42,-337]],[[72294,75601],[-39,-134],[-438,-320],[-99,-234],[-356,-70],[-105,-378],[-294,80],[-192,-116],[-266,-279],[39,-138],[-79,-136]],[[67002,71642],[-24,498],[-207,21],[-318,523],[-221,65],[-308,299],[-197,55],[-122,-110],[-186,17],[-197,-338],[-244,-114]],[[64978,72558],[-52,417],[40,618],[-216,200],[71,405],[-184,34],[61,498],[262,-145],[244,189],[-202,355],[-80,338],[-224,-151],[-28,-433],[-87,383]],[[62436,72541],[-152,473],[55,183],[-87,678],[190,168]],[[62442,74043],[44,-223],[141,-273],[190,-78]],[[62817,73469],[101,17]],[[62918,73486],[327,436],[104,44],[82,-174],[-95,-292],[173,-309],[69,29]],[[63578,73220],[88,-436],[263,-123],[193,-296],[395,-102],[434,156],[27,139]],[[67082,65396],[-523,179],[-303,136],[-313,76],[-118,725],[-133,105],[-214,-106],[-280,-286],[-339,196],[-281,454],[-267,168],[-186,561],[-205,788],[-149,-96],[-177,196],[-104,-231]],[[59999,71049],[-26,452],[68,243]],[[60041,71744],[74,129],[75,130],[15,329],[91,-115],[306,165],[147,-112],[229,2],[320,222],[149,-10],[316,92]],[[62817,73469],[-113,342],[1,91],[-123,-2],[-82,159],[-58,-16]],[[62442,74043],[-109,172],[-207,147],[27,288],[-47,208]],[[62106,74858],[386,92]],[[62492,74950],[57,-155],[106,-103],[-56,-148],[148,-202],[-78,-189],[118,-160],[124,-97],[7,-410]],[[55734,91409],[371,-289],[433,-402],[8,-910],[93,-230]],[[56639,89578],[-478,-167],[-269,-413],[43,-361],[-441,-475],[-537,-509],[-202,-832],[198,-416],[265,-328],[-255,-666],[-289,-138],[-106,-992],[-157,-554],[-337,57],[-158,-468],[-321,-27],[-89,558],[-232,671],[-211,835]],[[58829,81362],[-239,-35],[-85,-129],[-18,-298],[-111,57],[-250,-28],[-73,138],[-104,-103],[-105,86],[-218,12],[-310,141],[-281,47],[-215,-14],[-152,-160],[-133,-23]],[[56535,81053],[-6,263],[-85,274],[166,121],[2,235],[-77,225],[-12,261]],[[56523,82432],[268,-4],[302,223],[64,333],[228,190],[-26,264]],[[57359,83438],[169,100],[298,228]],[[60617,78409],[-222,-48],[-185,-191],[-260,-31],[-239,-220],[14,-317]],[[59287,77741],[-38,64],[-432,149],[-19,221],[-257,-73],[-103,-325],[-215,-437]],[[58223,77340],[-126,101],[-131,-95],[-124,109]],[[57842,77455],[70,64],[49,203],[76,188],[-20,106],[58,47],[27,-81],[164,-18],[74,44],[-52,60],[19,88],[-97,150],[-40,247],[-101,97],[20,200],[-125,159],[-115,22],[-204,184],[-185,-58],[-66,-87]],[[57394,79070],[-118,0],[-69,-139],[-205,-56],[-95,-91],[-129,144],[-178,3],[-172,65],[-120,-127]],[[56308,78869],[-19,159],[-155,161]],[[56134,79189],[55,238],[77,154]],[[56266,79581],[60,-35],[-71,266],[252,491],[138,69],[29,166],[-139,515]],[[56266,79581],[-264,227],[-200,-84],[-131,61],[-165,-127],[-140,210],[-114,-81],[-16,36]],[[55236,79823],[-127,291],[-207,36],[-26,185],[-191,66],[-41,-153],[-151,122],[17,163],[-207,51],[-132,191]],[[54171,80775],[-114,377],[22,204],[-69,316],[-101,210],[77,158],[-64,300]],[[53922,82340],[189,174],[434,273],[350,200],[277,-100],[21,-144],[268,-7]],[[56314,82678],[142,-64],[67,-182]],[[54716,79012],[-21,-241],[-156,-2],[53,-128],[-92,-380]],[[54500,78261],[-53,-100],[-243,-14],[-140,-134],[-229,45]],[[53835,78058],[-398,153],[-62,205],[-274,-102],[-32,-113],[-169,84]],[[52900,78285],[-142,16],[-125,108],[42,145],[-10,104]],[[52665,78658],[83,33],[141,-164],[39,156],[245,-25],[199,106],[133,-18],[87,-121],[26,100],[-40,385],[100,75],[98,272]],[[53776,79457],[206,-190],[157,242],[98,44],[215,-180],[131,30],[128,-111]],[[54711,79292],[-23,-75],[28,-205]],[[56308,78869],[-170,-123],[-131,-401],[-168,-401],[-223,-111]],[[55616,77833],[-173,26],[-213,-155]],[[55230,77704],[-104,-89],[-229,114],[-208,253],[-88,73]],[[54601,78055],[-54,200],[-47,6]],[[54716,79012],[141,-151],[103,-65],[233,73],[22,118],[111,18],[135,92],[30,-38],[130,74],[66,139],[91,36],[297,-180],[59,61]],[[57842,77455],[-50,270],[30,252],[-9,259],[-160,352],[-89,249],[-86,175],[-84,58]],[[58223,77340],[6,-152],[-135,-128],[-84,56],[-78,-713]],[[57932,76403],[-163,62],[-202,215],[-327,-138],[-138,-150],[-408,31],[-213,92],[-108,-43],[-80,243]],[[56293,76715],[-51,103],[65,99],[-69,74],[-87,-133],[-162,172],[-22,244],[-169,139],[-31,188],[-151,232]],[[55907,83187],[-59,497]],[[55848,83684],[318,181],[466,-38],[273,59],[39,-123],[148,-38],[267,-287]],[[55848,83684],[10,445],[136,371],[262,202],[221,-442],[223,12],[53,453]],[[56753,84725],[237,105],[121,-73],[239,-219],[229,-1]],[[56753,84725],[32,349],[-102,-75],[-176,210],[-24,340],[351,164],[350,86],[301,-97],[287,17]],[[54171,80775],[-124,-62],[-73,68],[-70,-113],[-200,-114],[-103,-147],[-202,-129],[49,-176],[30,-249],[141,-142],[157,-254]],[[52665,78658],[-298,181],[-57,-128],[-236,4]],[[51718,79804],[16,259],[-56,133]],[[51678,80196],[32,400]],[[51710,80596],[-47,619],[167,0],[70,222],[69,541],[-51,200]],[[51918,82178],[54,125],[232,32],[52,-130],[188,291],[-63,222],[-13,335]],[[52368,83053],[210,-78],[178,90]],[[52756,83065],[4,-228],[281,-138],[-3,-210],[283,111],[156,162],[313,-233],[132,-189]],[[57932,76403],[-144,-245],[-101,-422],[89,-337]],[[57776,75399],[-239,79],[-283,-186]],[[57254,75292],[-3,-294],[-252,-56],[-196,206],[-222,-162],[-206,17]],[[56375,75003],[-20,391],[-139,189]],[[56216,75583],[46,84],[-30,70],[47,188],[105,185],[-135,255],[-24,216],[68,134]],[[57302,71436],[-35,-175],[-400,-50],[3,98],[-339,115],[52,251],[152,-199],[216,34],[207,-42],[-7,-103],[151,71]],[[57254,75292],[135,-157],[-86,-369],[-66,-67]],[[57237,74699],[-169,17],[-145,56],[-336,-154],[192,-332],[-141,-96],[-154,-1],[-147,305],[-52,-130],[62,-353],[139,-277],[-105,-129],[155,-273],[137,-171],[4,-334],[-257,157],[82,-302],[-176,-62],[105,-521],[-184,-8],[-228,257],[-104,473],[-49,393],[-108,272],[-143,337],[-18,168]],[[55597,73991],[129,287],[16,192],[91,85],[5,155]],[[55838,74710],[182,53],[106,129],[150,-12],[46,103],[53,20]],[[60041,71744],[-102,268],[105,222],[-169,-51],[-233,136],[-191,-340],[-421,-66],[-225,317],[-300,20],[-64,-245],[-192,-70],[-268,314],[-303,-11],[-165,588],[-203,328],[135,459],[-176,283],[308,565],[428,23],[117,449],[529,-78],[334,383],[324,167],[459,13],[485,-417],[399,-228],[323,91],[239,-53],[328,309]],[[61542,75120],[296,28],[268,-290]],[[57776,75399],[33,-228],[243,-190],[-51,-145],[-330,-33],[-118,-182],[-232,-319],[-87,276],[3,121]],[[55597,73991],[-48,41],[-5,130],[-154,199],[-24,281],[23,403],[38,184],[-47,93]],[[55380,75322],[-18,188],[120,291],[18,-111],[75,52]],[[55575,75742],[59,-159],[66,-60],[19,-214]],[[55719,75309],[-35,-201],[39,-254],[115,-144]],[[55230,77704],[67,-229],[89,-169],[-107,-222]],[[55279,77084],[-126,131],[-192,-8],[-239,98],[-130,-13],[-60,-123],[-99,136],[-59,-245],[136,-277],[61,-183],[127,-221],[106,-130],[105,-247],[246,-224]],[[55155,75778],[-31,-100]],[[55124,75678],[-261,218],[-161,213],[-254,176],[-233,434],[56,45],[-127,248],[-5,200],[-179,93],[-85,-255],[-82,198],[6,205],[10,9]],[[53809,77462],[194,-20],[51,100],[94,-97],[109,-11],[-1,165],[97,60],[27,239],[221,157]],[[52900,78285],[-22,-242],[-122,-100],[-206,75],[-60,-239],[-132,-19],[-48,94],[-156,-200],[-134,-28],[-120,126]],[[51576,79843],[30,331],[72,22]],[[50698,80799],[222,117]],[[50920,80916],[204,-47],[257,123],[176,-258],[153,-138]],[[50920,80916],[143,162],[244,869],[380,248],[231,-17]],[[47490,75324],[101,150],[113,86],[70,-289],[164,0],[47,75],[162,-21],[78,-296],[-129,-160],[-3,-461],[-45,-86],[-11,-280],[-120,-48],[111,-355],[-77,-388],[96,-175],[-38,-161],[-103,-222],[23,-195]],[[47929,72498],[-112,-153],[-146,83],[-143,-65],[42,462],[-26,363],[-124,55],[-67,224],[22,386],[111,215],[20,239],[58,355],[-6,250],[-56,212],[-12,200]],[[47490,75324],[14,420],[-114,257],[393,426],[340,-106],[373,3],[296,-101],[230,31],[449,-19]],[[50829,75674],[15,-344],[-263,-393],[-356,-125],[-25,-199],[-171,-327],[-107,-481],[108,-338],[-160,-263],[-60,-384],[-210,-118],[-197,-454],[-352,-9],[-265,11],[-174,-209],[-106,-223],[-136,49],[-103,199],[-79,340],[-259,92]],[[48278,82406],[46,-422],[-210,-528],[-493,-349],[-393,89],[225,617],[-145,601],[378,463],[210,276]],[[47896,83153],[57,-317],[-57,-317],[172,9],[210,-122]],[[96049,38125],[228,-366],[144,-272],[-105,-142],[-153,160],[-199,266],[-179,313],[-184,416],[-38,201],[119,-9],[156,-201],[122,-200],[89,-166]],[[95032,44386],[78,-203],[-194,4],[-106,363],[166,-142],[56,-22]],[[94910,44908],[-42,-109],[-206,512],[-57,353],[94,0],[100,-473],[111,-283]],[[94680,44747],[-108,-14],[-170,60],[-58,91],[17,235],[183,-93],[91,-124],[45,-155]],[[94344,45841],[65,-187],[12,-119],[-218,251],[-152,212],[-104,197],[41,60],[128,-142],[228,-272]],[[93649,46431],[111,-193],[-56,-33],[-121,134],[-114,243],[14,99],[166,-250]],[[99134,26908],[-105,-319],[-138,-404],[-214,-236],[-48,155],[-116,85],[160,486],[-91,326],[-299,236],[8,214],[201,206],[47,455],[-13,382],[-113,396],[8,104],[-133,244],[-218,523],[-117,418],[104,46],[151,-328],[216,-153],[78,-526],[202,-622],[5,403],[126,-161],[41,-447],[224,-192],[188,-48],[158,226],[141,-69],[-67,-524],[-85,-345],[-212,12],[-74,-179],[26,-254],[-41,-110]],[[97129,24846],[238,310],[167,306],[123,441],[106,149],[41,330],[195,273],[61,-251],[63,-244],[198,239],[80,-249],[0,-249],[-103,-274],[-182,-435],[-142,-238],[103,-284],[-214,-7],[-238,-223],[-75,-387],[-157,-597],[-219,-264],[-138,-169],[-256,13],[-180,194],[-302,42],[-46,217],[149,438],[349,583],[179,111],[200,225]],[[91024,26469],[166,-39],[20,-702],[-95,-203],[-29,-476],[-97,162],[-193,-412],[-57,32],[-171,19],[-171,505],[-38,390],[-160,515],[7,271],[181,-52],[269,-204],[151,81],[217,113]],[[85040,31546],[-294,-303],[-241,-137],[-53,-309],[-103,-240],[-236,-15],[-174,-52],[-246,107],[-199,-64],[-191,-27],[-165,-315],[-81,26],[-140,-167],[-133,-187],[-203,23],[-186,0],[-295,377],[-149,113],[6,338],[138,81],[47,134],[-10,212],[34,411],[-31,350],[-147,598],[-45,337],[12,336],[-111,385],[-7,174],[-123,235],[-35,463],[-158,467],[-39,252],[122,-255],[-93,548],[137,-171],[83,-229],[-5,303],[-138,465],[-26,186],[-65,177],[31,341],[56,146],[38,295],[-29,346],[114,425],[21,-450],[118,406],[225,198],[136,252],[212,217],[126,46],[77,-73],[219,220],[168,66],[42,129],[74,54],[153,-14],[292,173],[151,262],[71,316],[163,300],[13,236],[7,321],[194,502],[117,-510],[119,118],[-99,279],[87,287],[122,-128],[34,449],[152,291],[67,233],[140,101],[4,165],[122,-69],[5,148],[122,85],[134,80],[205,-271],[155,-350],[173,-4],[177,-56],[-59,325],[133,473],[126,155],[-44,147],[121,338],[168,208],[142,-70],[234,111],[-5,302],[-204,195],[148,86],[184,-147],[148,-242],[234,-151],[79,60],[172,-182],[162,169],[105,-51],[65,113],[127,-292],[-74,-316],[-105,-239],[-96,-20],[32,-236],[-81,-295],[-99,-291],[20,-166],[221,-327],[214,-189],[143,-204],[201,-350],[78,1],[145,-151],[43,-183],[265,-200],[183,202],[55,317],[56,262],[34,324],[85,470],[-39,286],[20,171],[-32,339],[37,445],[53,120],[-43,197],[67,313],[52,325],[7,168],[104,222],[78,-289],[19,-371],[70,-71],[11,-249],[101,-300],[21,-335],[-10,-214],[100,-464],[179,223],[92,-250],[133,-231],[-29,-262],[60,-506],[42,-295],[70,-72],[75,-505],[-27,-307],[90,-400],[301,-309],[197,-281],[186,-257],[-37,-143],[159,-371],[108,-639],[111,130],[113,-256],[68,91],[48,-626],[197,-363],[129,-226],[217,-478],[78,-475],[7,-337],[-19,-365],[132,-502],[-16,-523],[-48,-274],[-75,-527],[6,-339],[-55,-423],[-123,-538],[-205,-290],[-102,-458],[-93,-292],[-82,-510],[-107,-294],[-70,-442],[-36,-407],[14,-187],[-159,-205],[-311,-22],[-257,-242],[-127,-229],[-168,-254],[-230,262],[-170,104],[43,308],[-152,-112],[-243,-428],[-240,160],[-158,94],[-159,42],[-269,171],[-179,364],[-52,449],[-64,298],[-137,240],[-267,71],[91,287],[-67,438],[-136,-408],[-247,-109],[146,327],[42,341],[107,289],[-22,438],[-226,-504],[-174,-202],[-106,-470],[-217,243],[9,313],[-174,429],[-147,221],[52,137],[-356,358],[-195,17],[-267,287],[-498,-56],[-359,-211],[-317,-197],[-265,39]],[[72718,55024],[-42,-615],[-116,-168],[-242,-135],[-132,470],[-49,849],[126,959],[192,-328],[129,-416],[134,-616]],[[80409,61331],[-228,183],[-8,509],[137,267],[304,166],[159,-14],[62,-226],[-122,-260],[-64,-341],[-240,-284]],[[84517,74170],[-388,-171],[-204,-277],[-300,-161],[148,274],[-58,230],[220,397],[-147,310],[-242,-209],[-314,-411],[-171,-381],[-272,-29],[-142,-275],[147,-400],[227,-97],[9,-265],[220,-173],[311,422],[247,-230],[179,-15],[45,-310],[-393,-165],[-130,-319],[-270,-296],[-142,-414],[299,-325],[109,-581],[169,-541],[189,-454],[-5,-439],[-174,-161],[66,-315],[164,-184],[-43,-481],[-71,-468],[-155,-53],[-203,-640],[-225,-775],[-258,-705],[-382,-545],[-386,-498],[-313,-68],[-170,-262],[-96,192],[-157,-294],[-388,-296],[-294,-90],[-95,-624],[-154,-35],[-73,429],[66,228],[-373,189],[-131,-96]],[[83826,64992],[-167,-947],[-119,-485],[-146,499],[-32,438],[163,581],[223,447],[127,-176],[-49,-357]],[[53835,78058],[-31,-291],[67,-251]],[[53871,77516],[-221,86],[-226,-210],[15,-293],[-34,-168],[91,-301],[261,-298],[140,-488],[309,-476],[217,3],[68,-130],[-78,-118],[249,-214],[204,-178],[238,-308],[29,-111],[-52,-211],[-154,276],[-242,97],[-116,-382],[200,-219],[-33,-309],[-116,-35],[-148,-506],[-116,-46],[1,181],[57,317],[60,126],[-108,342],[-85,298],[-115,74],[-82,255],[-179,107],[-120,238],[-206,38],[-217,267],[-254,384],[-189,340],[-86,585],[-138,68],[-226,195],[-128,-80],[-161,-274],[-115,-43]],[[54100,73116],[211,51],[-100,-465],[41,-183],[-58,-303],[-213,222],[-141,64],[-387,300],[38,304],[325,-54],[284,64]],[[52419,74744],[139,183],[166,-419],[-39,-782],[-126,38],[-113,-197],[-105,156],[-11,713],[-64,338],[153,-30]],[[52368,83053],[-113,328],[-8,604],[46,159],[80,177],[244,37],[98,163],[223,167],[-9,-304],[-82,-192],[33,-166],[151,-89],[-68,-223],[-83,64],[-200,-425],[76,-288]],[[53436,83731],[88,-296],[-166,-478],[-291,333],[-39,246],[408,195]],[[47896,83153],[233,24],[298,-365],[-149,-406]],[[49140,82132],[1,0],[40,343],[-186,364],[-4,8],[-337,104],[-66,160],[101,264],[-92,163],[-149,-279],[-17,569],[-140,301],[101,611],[216,480],[222,-47],[335,49],[-297,-639],[283,81],[304,-3],[-72,-481],[-250,-530],[287,-38],[22,-62],[248,-697],[190,-95],[171,-673],[79,-233],[337,-113],[-34,-378],[-142,-173],[111,-305],[-250,-310],[-371,6],[-473,-163],[-130,116],[-183,-276],[-257,67],[-195,-226],[-148,118],[407,621],[249,127],[-2,1],[-434,98],[-79,235],[291,183],[-152,319],[52,387],[413,-54]],[[45969,89843],[-64,-382],[314,-403],[-361,-451],[-801,-405],[-240,-107],[-365,87],[-775,187],[273,261],[-605,289],[492,114],[-12,174],[-583,137],[188,385],[421,87],[433,-400],[422,321],[349,-167],[453,315],[461,-42]],[[63495,75281],[146,-311],[141,-419],[130,-28],[85,-159],[-228,-47],[-49,-459],[-48,-207],[-101,-138],[7,-293]],[[62492,74950],[68,96],[207,-169],[149,-36],[38,70],[-136,319],[72,82]],[[61542,75120],[42,252],[-70,403],[-160,218],[-154,68],[-102,181]],[[83564,58086],[-142,450],[238,-22],[97,-213],[-74,-510],[-119,295]],[[84051,56477],[70,165],[30,367],[153,35],[-44,-398],[205,570],[-26,-563],[-100,-195],[-87,-373],[-87,-175],[-171,409],[57,158]],[[85104,55551],[28,-392],[16,-332],[-94,-540],[-102,602],[-130,-300],[89,-435],[-79,-277],[-327,343],[-78,428],[84,280],[-176,280],[-87,-245],[-131,23],[-205,-330],[-46,173],[109,498],[175,166],[151,223],[98,-268],[212,162],[45,264],[196,15],[-16,457],[225,-280],[23,-297],[20,-218]],[[82917,56084],[-369,-561],[136,414],[200,364],[167,409],[146,587],[49,-482],[-183,-325],[-146,-406]],[[83982,61347],[-46,-245],[95,-423],[-73,-491],[-164,-196],[-43,-476],[62,-471],[147,-65],[123,70],[347,-328],[-27,-321],[91,-142],[-29,-272],[-216,290],[-103,310],[-71,-217],[-177,354],[-253,-87],[-138,130],[14,244],[87,151],[-83,136],[-36,-213],[-137,340],[-41,257],[-11,566],[112,-195],[29,925],[90,535],[169,-1],[171,-168],[85,153],[26,-150]],[[83899,57324],[-43,282],[166,-183],[177,1],[-5,-247],[-129,-251],[-176,-178],[-10,275],[20,301]],[[84861,57766],[78,-660],[-214,157],[5,-199],[68,-364],[-132,-133],[-11,416],[-84,31],[-43,357],[163,-47],[-4,224],[-169,451],[266,-13],[77,-220]],[[78372,54256],[64,-56],[164,-356],[116,-396],[16,-398],[-29,-269],[27,-203],[20,-349],[98,-163],[109,-523],[-5,-199],[-197,-40],[-263,438],[-329,469],[-32,301],[-161,395],[-38,489],[-100,322],[30,431],[-61,250]],[[80461,51765],[204,-202],[214,110],[56,500],[119,112],[333,128],[199,467],[137,374]],[[81723,53254],[126,-307],[58,202],[133,-19],[16,377],[13,291]],[[82069,53798],[214,411],[140,462],[112,2],[143,-299],[13,-257],[183,-165],[231,-177],[-20,-232],[-186,-29],[50,-289],[-205,-201]],[[81723,53254],[110,221],[236,323]],[[53809,77462],[62,54]],[[57797,86326],[-504,-47],[-489,-216],[-452,-125],[-161,323],[-269,193],[62,582],[-135,533],[133,345],[252,371],[635,640],[185,124],[-28,250],[-387,279]],[[54711,79292],[39,130],[123,-10],[95,61],[7,55],[54,28],[18,134],[64,26],[43,106],[82,1]],[[60669,61213],[161,-684],[77,-542],[152,-288],[379,-558],[154,-336],[151,-341],[87,-203],[136,-178]],[[61966,58083],[-83,-144],[-119,51]],[[61764,57990],[-95,191],[-114,346],[-124,190],[-71,204],[-242,237],[-191,7],[-67,124],[-163,-139],[-168,268],[-87,-441],[-323,124]],[[89411,73729],[-256,-595],[4,-610],[-104,-472],[48,-296],[-145,-416],[-355,-278],[-488,-36],[-396,-675],[-186,227],[-12,442],[-483,-130],[-329,-279],[-325,-11],[282,-435],[-186,-1004],[-179,-248],[-135,229],[69,533],[-176,172],[-113,405],[263,182],[145,371],[280,306],[203,403],[553,177],[297,-121],[291,1050],[185,-282],[408,591],[158,229],[174,723],[-47,664],[117,374],[295,108],[152,-819],[-9,-479]],[[90169,76553],[197,250],[62,-663],[-412,-162],[-244,-587],[-436,404],[-152,-646],[-308,-9],[-39,587],[138,455],[296,33],[81,817],[83,460],[326,-615],[213,-198],[195,-126]],[[86769,70351],[154,352],[158,-68],[114,248],[204,-127],[35,-203],[-156,-357],[-114,189],[-143,-137],[-73,-346],[-181,168],[2,281]],[[64752,60417],[-201,-158],[-54,-263],[-6,-201],[-277,-249],[-444,-276],[-249,-417],[-122,-33],[-83,35],[-163,-245],[-177,-114],[-233,-30],[-70,-34],[-61,-156],[-73,-43],[-43,-150],[-137,13],[-89,-80],[-192,30],[-72,345],[8,323],[-46,174],[-54,437],[-80,243],[56,29],[-29,270],[34,114],[-12,257]],[[61883,60238],[121,189],[-28,249],[74,290],[114,-153],[75,53],[321,14],[50,-59],[269,-60],[106,30],[70,-197],[130,99],[199,620],[259,266],[801,226]],[[63448,67449],[109,-510],[137,-135],[47,-207],[190,-249],[16,-243],[-27,-197],[35,-199],[80,-165],[37,-194],[41,-145]],[[64274,65130],[53,-226]],[[61883,60238],[-37,252],[-83,178],[-22,236],[-143,212],[-148,495],[-79,482],[-192,406],[-124,97],[-184,563],[-32,411],[12,350],[-159,655],[-130,231],[-150,122],[-92,339],[15,133],[-77,306],[-81,132],[-108,440],[-170,476],[-141,406],[-139,-3],[44,325],[12,206],[34,236]],[[36483,4468],[141,0],[414,127],[419,-127],[342,-255],[120,-359],[33,-254],[11,-301],[-430,-186],[-452,-150],[-522,-139],[-582,-116],[-658,35],[-365,197],[49,243],[593,162],[239,197],[174,254],[126,220],[168,209],[180,243]],[[31586,3163],[625,-23],[599,-58],[207,243],[147,208],[288,-243],[-82,-301],[-81,-266],[-582,81],[-621,-35],[-348,197],[0,23],[-152,174]],[[29468,8472],[190,70],[321,-23],[82,301],[16,219],[-6,475],[158,278],[256,93],[147,-220],[65,-220],[120,-267],[92,-254],[76,-267],[33,-266],[-49,-231],[-76,-220],[-326,-81],[-311,-116],[-364,11],[136,232],[-327,-81],[-310,-81],[-212,174],[-16,243],[305,231]],[[21575,8103],[174,104],[353,-81],[403,-46],[305,-81],[304,69],[163,-335],[-217,46],[-337,-23],[-343,23],[-376,-35],[-283,116],[-146,243]],[[15938,7061],[60,197],[332,-104],[359,-93],[332,104],[-158,-208],[-261,-151],[-386,47],[-278,208]],[[14643,7177],[202,127],[277,-139],[425,-231],[-164,23],[-359,58],[-381,162]],[[4524,4144],[169,220],[517,-93],[277,-185],[212,-209],[76,-266],[-533,-81],[-364,208],[-163,209],[-11,35],[-180,162]],[[0,529],[16,-5],[245,344],[501,-185],[32,21],[294,188],[38,-7],[32,-4],[402,-246],[352,246],[63,34],[816,104],[265,-138],[130,-71],[419,-196],[789,-151],[625,-185],[1072,-139],[800,162],[1181,-116],[669,-185],[734,174],[773,162],[60,278],[-1094,23],[-898,139],[-234,231],[-745,128],[49,266],[103,243],[104,220],[-55,243],[-462,162],[-212,209],[-430,185],[675,-35],[642,93],[402,-197],[495,173],[457,220],[223,197],[-98,243],[-359,162],[-408,174],[-571,35],[-500,81],[-539,58],[-180,220],[-359,185],[-217,208],[-87,672],[136,-58],[250,-185],[457,58],[441,81],[228,-255],[441,58],[370,127],[348,162],[315,197],[419,58],[-11,220],[-97,220],[81,208],[359,104],[163,-196],[425,115],[321,151],[397,12],[375,57],[376,139],[299,128],[337,127],[218,-35],[190,-46],[414,81],[370,-104],[381,11],[364,81],[375,-57],[414,-58],[386,23],[403,-12],[413,-11],[381,23],[283,174],[337,92],[349,-127],[331,104],[300,208],[179,-185],[98,-208],[180,-197],[288,174],[332,-220],[375,-70],[321,-162],[392,35],[354,104],[418,-23],[376,-81],[381,-104],[147,254],[-180,197],[-136,209],[-359,46],[-158,220],[-60,220],[-98,440],[213,-81],[364,-35],[359,35],[327,-93],[283,-174],[119,-208],[376,-35],[359,81],[381,116],[342,70],[283,-139],[370,46],[239,451],[224,-266],[321,-104],[348,58],[228,-232],[365,-23],[337,-69],[332,-128],[218,220],[108,209],[278,-232],[381,58],[283,-127],[190,-197],[370,58],[288,127],[283,151],[337,81],[392,69],[354,81],[272,127],[163,186],[65,254],[-32,244],[-87,231],[-98,232],[-87,231],[-71,209],[-16,231],[27,232],[130,220],[109,243],[44,231],[-55,255],[-32,232],[136,266],[152,173],[180,220],[190,186],[223,173],[109,255],[152,162],[174,151],[267,34],[174,186],[196,115],[228,70],[202,150],[157,186],[218,69],[163,-151],[-103,-196],[-283,-174],[-120,-127],[-206,92],[-229,-58],[-190,-139],[-202,-150],[-136,-174],[-38,-231],[17,-220],[130,-197],[-190,-139],[-261,-46],[-153,-197],[-163,-185],[-174,-255],[-44,-220],[98,-243],[147,-185],[229,-139],[212,-185],[114,-232],[60,-220],[82,-232],[130,-196],[82,-220],[38,-544],[81,-220],[22,-232],[87,-231],[-38,-313],[-152,-243],[-163,-197],[-370,-81],[-125,-208],[-169,-197],[-419,-220],[-370,-93],[-348,-127],[-376,-128],[-223,-243],[-446,-23],[-489,23],[-441,-46],[-468,0],[87,-232],[424,-104],[311,-162],[174,-208],[-310,-185],[-479,58],[-397,-151],[-17,-243],[-11,-232],[327,-196],[60,-220],[353,-220],[588,-93],[500,-162],[398,-185],[506,-186],[690,-92],[681,-162],[473,-174],[517,-197],[272,-278],[136,-220],[337,209],[457,173],[484,186],[577,150],[495,162],[691,12],[680,-81],[560,-139],[180,255],[386,173],[702,12],[550,127],[522,128],[577,81],[614,104],[430,150],[-196,209],[-119,208],[0,220],[-539,-23],[-571,-93],[-544,0],[-77,220],[39,440],[125,128],[397,138],[468,139],[337,174],[337,174],[251,231],[380,104],[376,81],[190,47],[430,23],[408,81],[343,116],[337,139],[305,139],[386,185],[245,197],[261,173],[82,232],[-294,139],[98,243],[185,185],[288,116],[305,139],[283,185],[217,232],[136,277],[202,163],[331,-35],[136,-197],[332,-23],[11,220],[142,231],[299,-58],[71,-220],[331,-34],[360,104],[348,69],[315,-34],[120,-243],[305,196],[283,105],[315,81],[310,81],[283,139],[310,92],[240,128],[168,208],[207,-151],[288,81],[202,-277],[157,-209],[316,116],[125,232],[283,162],[365,-35],[108,-220],[229,220],[299,69],[326,23],[294,-11],[310,-70],[300,-34],[130,-197],[180,-174],[304,104],[327,24],[315,0],[310,11],[278,81],[294,70],[245,162],[261,104],[283,58],[212,162],[152,324],[158,197],[288,-93],[109,-208],[239,-139],[289,46],[196,-208],[206,-151],[283,139],[98,255],[250,104],[289,197],[272,81],[326,116],[218,127],[228,139],[218,127],[261,-69],[250,208],[180,162],[261,-11],[229,139],[54,208],[234,162],[228,116],[278,93],[256,46],[244,-35],[262,-58],[223,-162],[27,-254],[245,-197],[168,-162],[332,-70],[185,-162],[229,-162],[266,-35],[223,116],[240,243],[261,-127],[272,-70],[261,-69],[272,-46],[277,0],[229,-614],[-11,-150],[-33,-267],[-266,-150],[-218,-220],[38,-232],[310,12],[-38,-232],[-141,-220],[-131,-243],[212,-185],[321,-58],[321,104],[153,232],[92,220],[153,185],[174,174],[70,208],[147,289],[174,58],[316,24],[277,69],[283,93],[136,231],[82,220],[190,220],[272,151],[234,115],[153,197],[157,104],[202,93],[277,-58],[250,58],[272,69],[305,-34],[201,162],[142,393],[103,-162],[131,-278],[234,-115],[266,-47],[267,70],[283,-46],[261,-12],[174,58],[234,-35],[212,-127],[250,81],[300,0],[255,81],[289,-81],[185,197],[141,196],[191,163],[348,439],[179,-81],[212,-162],[185,-208],[354,-359],[272,-12],[256,0],[299,70],[299,81],[229,162],[190,174],[310,23],[207,127],[218,-116],[141,-185],[196,-185],[305,23],[190,-150],[332,-151],[348,-58],[288,47],[218,185],[185,185],[250,46],[251,-81],[288,-58],[261,93],[250,0],[245,-58],[256,-58],[250,104],[299,93],[283,23],[316,0],[255,58],[251,46],[76,290],[11,243],[174,-162],[49,-266],[92,-244],[115,-196],[234,-105],[315,35],[365,12],[250,35],[364,0],[262,11],[364,-23],[310,-46],[196,-186],[-54,-220],[179,-173],[299,-139],[310,-151],[360,-104],[375,-92],[283,-93],[315,-12],[180,197],[245,-162],[212,-185],[245,-139],[337,-58],[321,-69],[136,-232],[316,-139],[212,-208],[310,-93],[321,12],[299,-35],[332,12],[332,-47],[310,-81],[288,-139],[289,-116],[195,-173],[-32,-232],[-147,-208],[-125,-266],[-98,-209],[-131,-243],[-364,-93],[-163,-208],[-360,-127],[-125,-232],[-190,-220],[-201,-185],[-115,-243],[-70,-220],[-28,-266],[6,-220],[158,-232],[60,-220],[130,-208],[517,-81],[109,-255],[-501,-93],[-424,-127],[-528,-23],[-234,-336],[-49,-278],[-119,-220],[-147,-220],[370,-196],[141,-244],[239,-219],[338,-197],[386,-186],[419,-185],[636,-185],[142,-289],[800,-128],[53,-45],[208,-175],[767,151],[636,-186],[479,-142],[-99999,0]],[[59092,71341],[19,3],[40,143],[200,-8],[253,176],[-188,-251],[21,-111]],[[59437,71293],[-30,21],[-53,-45],[-42,12],[-14,-22],[-5,59],[-20,37],[-54,6],[-75,-51],[-52,31]],[[59437,71293],[8,-48],[-285,-240],[-136,77],[-64,237],[132,22]],[[45272,63236],[13,274],[106,161],[91,308],[-18,200],[96,417],[155,376],[93,95],[74,344],[6,315],[100,365],[185,216],[177,603],[5,8],[139,227],[259,65],[218,404],[140,158],[232,493],[-70,735],[106,508],[37,312],[179,399],[278,270],[206,244],[186,612],[87,362],[205,-2],[167,-251],[264,41],[288,-131],[121,-6]],[[56944,63578],[0,2175],[0,2101],[-83,476],[71,365],[-43,253],[101,283]],[[56990,69231],[369,10],[268,-156],[275,-175],[129,-92],[214,188],[114,169],[245,49],[198,-75],[75,-293],[65,193],[222,-140],[217,-33],[137,149]],[[59700,68010],[-78,-238],[-60,-446],[-75,-308],[-65,-103],[-93,191],[-125,263],[-198,847],[-29,-53],[115,-624],[171,-594],[210,-920],[102,-321],[90,-334],[249,-654],[-55,-103],[9,-384],[323,-530],[49,-121]],[[53191,70158],[326,-204],[117,51],[232,-98],[368,-264],[130,-526],[250,-114],[391,-248],[296,-293],[136,153],[133,272],[-65,452],[87,288],[200,277],[192,80],[375,-121],[95,-264],[104,-2],[88,-101],[276,-70],[68,-195]],[[59804,53833],[-164,643],[-127,137],[-48,236],[-141,288],[-171,42],[95,337],[147,14],[42,181]],[[61764,57990],[-98,-261],[-94,-277],[22,-163],[4,-180],[155,-10],[67,42],[62,-106]],[[61882,57035],[-61,-209],[103,-325],[102,-285],[106,-210],[909,-702],[233,4]],[[61966,58083],[66,-183],[-9,-245],[-158,-142],[119,-161]],[[61984,57352],[-102,-317]],[[61984,57352],[91,-109],[54,-245],[125,-247],[138,-2],[262,151],[302,70],[245,184],[138,39],[99,108],[158,20]],[[58449,49909],[-166,-182],[-67,60]],[[58564,52653],[115,161],[176,-132],[224,138],[195,-1],[171,272]],[[55279,77084],[100,2],[-69,-260],[134,-227],[-41,-278],[-65,-27]],[[55338,76294],[-52,-53],[-90,-138],[-41,-325]],[[55719,75309],[35,-5],[13,121],[164,91],[62,23]],[[55993,75539],[95,35],[128,9]],[[55993,75539],[-9,44],[33,71],[31,144],[-39,-4],[-54,110],[-46,28],[-36,94],[-52,36],[-40,84],[-50,-33],[-38,-196],[-66,-43]],[[55627,75874],[22,51],[-106,123],[-91,63],[-40,82],[-74,101]],[[55380,75322],[-58,46],[-78,192],[-120,118]],[[55627,75874],[-52,-132]],[[32866,56937],[160,77],[58,-21],[-11,-440],[-232,-65],[-50,53],[81,163],[-6,233]]],\\"bbox\\":[-180,-85.60903777459771,180,83.64513000000001],\\"transform\\":{\\"scale\\":[0.0036000360003600037,0.0016925586033320105],\\"translate\\":[-180,-85.60903777459771]}}\\n","kind":"data"},{"path":"iceland.pathogen","text":"// One country out of the world's file, drawn large: the\\n// same reader, a second program. main.pathogen says whose\\n// the file is.\\nimport * as topojson from \\"./parts/topojson.pathogen\\";\\nimport world from \\"./data/countries.topojson\\";\\n\\ndefine ViewBox(0, 0, 350, 250);\\n\\ndefine PathLayer('sea') #{\\n  fill: #dbeafe;\\n  stroke: none;\\n}\\ndefine PathLayer('land') #{\\n  fill: #f5f1e6;\\n  stroke: #78716c;\\n  stroke-width: 0.8;\\n  stroke-linejoin: round;\\n}\\n\\n// The same corner, scale and narrowing as the coast drawn\\n// from the GeoJSON file.\\nlet west = -24.6;\\nlet north = 66.6;\\nlet perDegree = 66;\\nlet narrow = cos(65deg);\\n\\nfn place(point) {\\n  let across = (point.x - west) * narrow * perDegree;\\n  let down = (north - point.y) * perDegree;\\n  return Point(20 + across, 20 + down);\\n}\\n\\nlayer('sea').apply {\\n  rect(0, 0, 350, 250);\\n}\\n\\nlet arcs = topojson.arcsOf(world);\\n\\nlayer('land').apply {\\n  for (country in world.objects.countries.geometries) {\\n    if (country.properties.name == 'Iceland') {\\n      for (ring in topojson.ringsOf(arcs, country)) {\\n        let start = place(ring[0]);\\n        M start.x start.y\\n        for (point in ring) {\\n          let spot = place(point);\\n          L spot.x spot.y\\n        }\\n        Z\\n      }\\n    }\\n  }\\n}\\n","kind":"program"},{"path":"main.pathogen","text":"// The world's countries, from one TopoJSON file, read by\\n// a module.\\n//\\n// The file is world-atlas 2.0.2's countries-110m.json,\\n// Copyright 2013-2019 Michael Bostock, ISC licence:\\n// github.com/topojson/world-atlas. Its borders are Natural\\n// Earth's, which is in the public domain.\\nimport * as topojson from \\"./parts/topojson.pathogen\\";\\nimport world from \\"./data/countries.topojson\\";\\n\\ndefine ViewBox(0, 0, 800, 400);\\n\\ndefine PathLayer('sea') #{\\n  fill: #dbeafe;\\n  stroke: none;\\n}\\ndefine PathLayer('land') #{\\n  fill: #f5f1e6;\\n  stroke: #78716c;\\n  stroke-width: 0.4;\\n  stroke-linejoin: round;\\n}\\ndefine PathLayer('found') #{\\n  fill: #b91c1c;\\n  stroke: none;\\n}\\n\\n// Two units of the drawing to a degree, from the top left:\\n// longitude -180 on the left, latitude 90 at the top. The\\n// far east of Russia runs past 180, so the map has room on\\n// the right.\\nfn place(point) {\\n  let across = round((point.x + 180) * 20) / 10;\\n  let down = round((90 - point.y) * 20) / 10;\\n  return Point(30 + across, 20 + down);\\n}\\n\\nfn outline(ring) {\\n  let start = place(ring[0]);\\n  M start.x start.y\\n  for (point in ring) {\\n    let spot = place(point);\\n    L spot.x spot.y\\n  }\\n  Z\\n}\\n\\nlayer('sea').apply {\\n  rect(0, 0, 800, 400);\\n}\\n\\n// The arcs are worked out once, then every country draws\\n// its rings from them.\\nlet arcs = topojson.arcsOf(world);\\nlet countries = world.objects.countries.geometries;\\n\\nlayer('land').apply {\\n  for (country in countries) {\\n    for (ring in topojson.ringsOf(arcs, country)) {\\n      outline(ring);\\n    }\\n  }\\n}\\n\\n// A shape's properties are data too: find one by its name.\\nlayer('found').apply {\\n  for (country in countries) {\\n    if (country.properties.name == 'Iceland') {\\n      for (ring in topojson.ringsOf(arcs, country)) {\\n        outline(ring);\\n      }\\n    }\\n  }\\n}\\n","kind":"program"},{"path":"parts/topojson.pathogen","text":"// A reader for TopoJSON. The file keeps every border once,\\n// as an arc, and each shape lists the arcs that go round it.\\nmodule;\\n\\n// Every arc of the file, as points of longitude and\\n// latitude. In the file each point is a step from the one\\n// before, in whole numbers; \`transform\` says how to turn\\n// those into degrees.\\nexport fn arcsOf(topology) {\\n  assert(topology.has('transform'), 'this reader takes a TopoJSON file whose places are whole numbers, with a transform');\\n  let scale = topology.transform.scale;\\n  let translate = topology.transform.translate;\\n  let arcs = [];\\n  for (steps in topology.arcs) {\\n    let across = 0;\\n    let up = 0;\\n    let points = [];\\n    for (step in steps) {\\n      across = across + step[0];\\n      up = up + step[1];\\n      points.push(Point(across * scale[0] + translate[0], up * scale[1] + translate[1]));\\n    }\\n    arcs.push(points);\\n  }\\n  return arcs;\\n}\\n\\n// One ring: its arcs end to end. A negative number is an\\n// arc walked backwards: -1 is arc 0, -2 is arc 1.\\n//\\n// Longitude starts again at 180 degrees, so a shape that\\n// crosses that line (Russia does) would jump from one side\\n// of the map to the other. \`turns\` carries it on past the\\n// line instead: 181 degrees, not -179.\\nfn ringOf(arcs, numbers) {\\n  let ring = [];\\n  let turns = 0;\\n  for (number in numbers) {\\n    let points = number \\u003c 0 ? arcs[-number - 1] : arcs[number];\\n    for (i in 0..\\u003cpoints.length) {\\n      let point = number \\u003c 0 ? points[points.length - 1 - i] : points[i];\\n      if (ring.length > 0) {\\n        let jump = point.x + turns - ring.last.x;\\n        if (jump > 180) {\\n          turns = turns - 360;\\n        }\\n        if (jump \\u003c -180) {\\n          turns = turns + 360;\\n        }\\n      }\\n      ring.push(Point(point.x + turns, point.y));\\n    }\\n  }\\n  return ring;\\n}\\n\\n// Every ring of a shape. A Polygon lists its rings; a\\n// MultiPolygon lists several pieces, each with its rings.\\n// A shape of another kind, such as a line, has none.\\nexport fn ringsOf(arcs, shape) {\\n  let rings = [];\\n  if (shape.type == 'Polygon') {\\n    for (numbers in shape.arcs) {\\n      rings.push(ringOf(arcs, numbers));\\n    }\\n  } else if (shape.type == 'MultiPolygon') {\\n    for (piece in shape.arcs) {\\n      for (numbers in piece) {\\n        rings.push(ringOf(arcs, numbers));\\n      }\\n    }\\n  }\\n  return rings;\\n}\\n","kind":"library"},{"path":"pathogen.json","text":"{\\n  \\"entryPoints\\": [\\"main.pathogen\\", \\"iceland.pathogen\\"]\\n}\\n","kind":"project"}],"fonts":[],"drawings":[{"program":"iceland.pathogen","url":"/blog/samples/post61/03-world/iceland.svg"},{"program":"main.pathogen","url":"/blog/samples/post61/03-world/main.svg"}]}</script>
+</mini-workspace></p>
+<p>The module exports two functions:</p>
+<ul>
+<li><strong><code>arcsOf(topology)</code></strong> works every arc out once, as places in degrees.</li>
+<li><strong><code>ringsOf(arcs, shape)</code></strong> gives the rings of one country, each a list
+of places, ready for the same loop that drew Iceland.</li>
+</ul>
+<p>One more thing in it is about the world, not the format. Longitude starts
+again at 180 degrees, and Russia crosses that line. Drawn naively, its
+eastern tip jumps to the other side of the map and drags a streak across
+the whole sheet. The module carries such a shape on past the line
+instead, which is why the map has room on its right.</p>
+<p>The program that uses the module is short, and it never mentions steps,
+scales or backwards arcs.</p>
+<p>The sample has a second program, <code>iceland.pathogen</code>, which imports the
+same reader and draws one country out of the world&#39;s file, at the size of
+the first map in this post. Open it from the file list above and the
+preview draws it. Iceland is about twenty places here, where the first
+file had 453. That is what &quot;coarse&quot; means: a map of the whole world has
+no room for fjords.</p>
+<p>The data is <a href="https://github.com/topojson/world-atlas">world-atlas</a>, which
+packages Natural Earth as TopoJSON, at its coarsest scale. The file is in
+the sample as the project publishes it, not a byte changed. Its licence
+is at the end of this post, under &quot;The map data&quot;.</p>
+<h2>FOLD: a crease pattern</h2>
+<p>A crease pattern is the map of an origami model: every fold, drawn on the
+flat sheet. <a href="https://github.com/edemaine/fold">FOLD</a> is the format
+origami software saves one in. This is the whole file for the <strong>bird
+base</strong>, the folded shape every paper crane starts from:</p>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;file_spec&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1.1</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;file_creator&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;pathogen.studio blog&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;file_title&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Bird base&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;file_classes&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;singleModel&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;frame_classes&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;creasePattern&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;frame_unit&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;mm&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;vertices_coords&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">400</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">400</span><span class="hljs-punctuation">,</span> <span class="hljs-number">400</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">400</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">200</span><span class="hljs-punctuation">,</span> <span class="hljs-number">200</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">200</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">400</span><span class="hljs-punctuation">,</span> <span class="hljs-number">200</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">200</span><span class="hljs-punctuation">,</span> <span class="hljs-number">400</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">200</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">200</span><span class="hljs-punctuation">,</span> <span class="hljs-number">82.843</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">317.157</span><span class="hljs-punctuation">,</span> <span class="hljs-number">200</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">200</span><span class="hljs-punctuation">,</span> <span class="hljs-number">317.157</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">82.843</span><span class="hljs-punctuation">,</span> <span class="hljs-number">200</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">141.421</span><span class="hljs-punctuation">,</span> <span class="hljs-number">141.421</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">258.579</span><span class="hljs-punctuation">,</span> <span class="hljs-number">258.579</span><span class="hljs-punctuation">]</span>
+  <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;edges_vertices&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">5</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">5</span><span class="hljs-punctuation">,</span> <span class="hljs-number">1</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span> <span class="hljs-number">6</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">6</span><span class="hljs-punctuation">,</span> <span class="hljs-number">2</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">2</span><span class="hljs-punctuation">,</span> <span class="hljs-number">7</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">7</span><span class="hljs-punctuation">,</span> <span class="hljs-number">3</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">3</span><span class="hljs-punctuation">,</span> <span class="hljs-number">8</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">8</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">4</span><span class="hljs-punctuation">,</span> <span class="hljs-number">9</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">4</span><span class="hljs-punctuation">,</span> <span class="hljs-number">10</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">4</span><span class="hljs-punctuation">,</span> <span class="hljs-number">11</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">4</span><span class="hljs-punctuation">,</span> <span class="hljs-number">12</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span> <span class="hljs-number">4</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">4</span><span class="hljs-punctuation">,</span> <span class="hljs-number">3</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">9</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">12</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span> <span class="hljs-number">9</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span> <span class="hljs-number">10</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">2</span><span class="hljs-punctuation">,</span> <span class="hljs-number">10</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">2</span><span class="hljs-punctuation">,</span> <span class="hljs-number">11</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">3</span><span class="hljs-punctuation">,</span> <span class="hljs-number">11</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">3</span><span class="hljs-punctuation">,</span> <span class="hljs-number">12</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">9</span><span class="hljs-punctuation">,</span> <span class="hljs-number">13</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">13</span><span class="hljs-punctuation">,</span> <span class="hljs-number">12</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">10</span><span class="hljs-punctuation">,</span> <span class="hljs-number">14</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">14</span><span class="hljs-punctuation">,</span> <span class="hljs-number">11</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">13</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">13</span><span class="hljs-punctuation">,</span> <span class="hljs-number">4</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">4</span><span class="hljs-punctuation">,</span> <span class="hljs-number">14</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">14</span><span class="hljs-punctuation">,</span> <span class="hljs-number">2</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">5</span><span class="hljs-punctuation">,</span> <span class="hljs-number">9</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">6</span><span class="hljs-punctuation">,</span> <span class="hljs-number">10</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">7</span><span class="hljs-punctuation">,</span> <span class="hljs-number">11</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">[</span><span class="hljs-number">8</span><span class="hljs-punctuation">,</span> <span class="hljs-number">12</span><span class="hljs-punctuation">]</span>
+  <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;edges_assignment&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-string">&quot;B&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;B&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;B&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;B&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;B&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;B&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;B&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;B&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;M&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;M&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;M&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;M&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;V&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;V&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;M&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-string">&quot;M&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;M&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;M&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;M&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;M&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;M&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;M&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;V&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;V&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;V&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;V&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;F&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;F&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;F&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;F&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-string">&quot;F&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;F&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;F&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;F&quot;</span>
+  <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span>
+</code></pre><p>Three lists carry the pattern:</p>
+<ul>
+<li><strong><code>vertices_coords</code></strong>: where each point is. Fifteen points.</li>
+<li><strong><code>edges_vertices</code></strong>: each crease, as two numbers, each a point&#39;s place
+in <code>vertices_coords</code>. <code>[0, 5]</code> runs from point 0 to point 5.</li>
+<li><strong><code>edges_assignment</code></strong>: what each crease is. It lines up with
+<code>edges_vertices</code> by position: the first letter is the first crease&#39;s.<ul>
+<li><code>V</code> is a <strong>valley fold</strong>: the paper folds toward you, and the crease
+sinks like a valley.</li>
+<li><code>M</code> is a <strong>mountain fold</strong>: the paper folds away from you, and the
+crease stands up as a ridge.</li>
+<li><code>B</code> is the paper&#39;s edge.</li>
+<li><code>F</code> is a crease that lies flat. In this file those are creases made on
+the way and opened out again.</li>
+</ul>
+</li>
+</ul>
+<p>A file from another tool may also have <code>U</code>, a crease whose direction
+isn&#39;t decided. The program below draws the four letters above and leaves
+any other out.</p>
+<p>The editor shows what the file holds, as for any data file:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/files-other-tools-write-hover-fold.png" alt="A workspace with main.pathogen open and a box over its import line: &quot;pattern — imported data&quot; and, under it, &quot;data/bird-base.fold · an object with 9 keys: file_spec, file_creator, file_title, file_classes, frame_classes, frame_unit, vertices_coords, edges_vertices, edges_assignment&quot;; the preview shows the crease pattern" width="1920" height="1091" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/files-other-tools-write-hover-fold.dark.png" alt="A workspace with main.pathogen open and a box over its import line: &quot;pattern — imported data&quot; and, under it, &quot;data/bird-base.fold · an object with 9 keys: file_spec, file_creator, file_title, file_classes, frame_classes, frame_unit, vertices_coords, edges_vertices, edges_assignment&quot;; the preview shows the crease pattern" width="1920" height="1091" loading="lazy" decoding="async"><figcaption>Hover on the imported name. The keys are the file&#39;s own, underscores and all.</figcaption></figure>
+<p>Drawing it is one loop over the edges, run once for each kind of line:</p>
+<p><mini-workspace code-open caption="The bird base as a sheet to print. Mountain folds are red dash-dot-dot lines and valley folds blue dashes, as many folders draw them; the grey lines are creases that end up flat.">
+  <code>// The bird base, which every paper crane starts from, as a
+// sheet to print: its crease pattern from a FOLD file.
+import pattern from "./data/bird-base.fold";
+
+define ViewBox(0, 0, 460, 560);
+
+define PathLayer('sheet') #{
+  fill: #ffffff;
+  stroke: none;
+}
+define GroupLayer('creases') #{}
+define PathLayer('flat') #{
+  fill: none;
+  stroke: #a8a29e;
+  stroke-width: 0.6;
+}
+define PathLayer('valley') #{
+  fill: none;
+  stroke: #2563eb;
+  stroke-width: 1.2;
+  stroke-dasharray: 8 5;
+}
+define PathLayer('mountain') #{
+  fill: none;
+  stroke: #dc2626;
+  stroke-width: 1.2;
+  stroke-dasharray: 10 3 2 3 2 3;
+}
+define PathLayer('edge') #{
+  fill: none;
+  stroke: #1c1917;
+  stroke-width: 1.4;
+  stroke-linecap: square;
+}
+define TextLayer('key') #{
+  fill: #1c1917;
+  font-family: Georgia, serif;
+  font-size: 11;
+}
+
+// Back to front: the flat creases under the folds, and the
+// paper's edge over all of them.
+layer('creases').append(layer('flat'), layer('valley'));
+layer('creases').append(layer('mountain'), layer('edge'));
+
+// Where a vertex sits on the sheet. The file's y grows
+// upward and the drawing's grows downward.
+fn place(vertex) {
+  return Point(30 + vertex[0], 430 - vertex[1]);
+}
+
+// Every edge with this letter: B for the paper's edge, M
+// for a mountain fold, V for a valley fold, F for a crease
+// that lies flat. An edge is two numbers, each the place of
+// a vertex in the file's list.
+fn edgesMarked(letter) {
+  for ([edge, index] in pattern.edges_vertices) {
+    if (pattern.edges_assignment[index] == letter) {
+      let start = place(pattern.vertices_coords[edge[0]]);
+      let end = place(pattern.vertices_coords[edge[1]]);
+      M start.x start.y
+      L end.x end.y
+    }
+  }
+}
+
+layer('sheet').apply {
+  rect(0, 0, 460, 560);
+}
+layer('flat').apply {
+  edgesMarked('F');
+  M 40 532
+  h 44
+}
+layer('valley').apply {
+  edgesMarked('V');
+  M 40 496
+  h 44
+}
+layer('mountain').apply {
+  edgesMarked('M');
+  M 40 478
+  h 44
+}
+layer('edge').apply {
+  edgesMarked('B');
+  M 40 514
+  h 44
+}
+
+layer('key').apply {
+  text(30, 458)\`\${pattern.file_title}, seen from the coloured side\`;
+  text(94, 482)\`mountain fold\`;
+  text(94, 500)\`valley fold\`;
+  text(94, 518)\`the paper's edge\`;
+  text(94, 536)\`creased on the way, flat in the base\`;
+}
+</code>
+  <img src="/blog/samples/post61/04-crease-pattern/main.svg" alt="The bird base as a sheet to print. Mountain folds are red dash-dot-dot lines and valley folds blue dashes, as many folders draw them; the grey lines are creases that end up flat." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/bird-base.fold","text":"{\\n  \\"file_spec\\": 1.1,\\n  \\"file_creator\\": \\"pathogen.studio blog\\",\\n  \\"file_title\\": \\"Bird base\\",\\n  \\"file_classes\\": [\\"singleModel\\"],\\n  \\"frame_classes\\": [\\"creasePattern\\"],\\n  \\"frame_unit\\": \\"mm\\",\\n  \\"vertices_coords\\": [\\n    [0, 0],\\n    [400, 0],\\n    [400, 400],\\n    [0, 400],\\n    [200, 200],\\n    [200, 0],\\n    [400, 200],\\n    [200, 400],\\n    [0, 200],\\n    [200, 82.843],\\n    [317.157, 200],\\n    [200, 317.157],\\n    [82.843, 200],\\n    [141.421, 141.421],\\n    [258.579, 258.579]\\n  ],\\n  \\"edges_vertices\\": [\\n    [0, 5],\\n    [5, 1],\\n    [1, 6],\\n    [6, 2],\\n    [2, 7],\\n    [7, 3],\\n    [3, 8],\\n    [8, 0],\\n    [4, 9],\\n    [4, 10],\\n    [4, 11],\\n    [4, 12],\\n    [1, 4],\\n    [4, 3],\\n    [0, 9],\\n    [0, 12],\\n    [1, 9],\\n    [1, 10],\\n    [2, 10],\\n    [2, 11],\\n    [3, 11],\\n    [3, 12],\\n    [9, 13],\\n    [13, 12],\\n    [10, 14],\\n    [14, 11],\\n    [0, 13],\\n    [13, 4],\\n    [4, 14],\\n    [14, 2],\\n    [5, 9],\\n    [6, 10],\\n    [7, 11],\\n    [8, 12]\\n  ],\\n  \\"edges_assignment\\": [\\n    \\"B\\", \\"B\\", \\"B\\", \\"B\\", \\"B\\", \\"B\\", \\"B\\", \\"B\\", \\"M\\", \\"M\\", \\"M\\", \\"M\\", \\"V\\", \\"V\\", \\"M\\",\\n    \\"M\\", \\"M\\", \\"M\\", \\"M\\", \\"M\\", \\"M\\", \\"M\\", \\"V\\", \\"V\\", \\"V\\", \\"V\\", \\"F\\", \\"F\\", \\"F\\", \\"F\\",\\n    \\"F\\", \\"F\\", \\"F\\", \\"F\\"\\n  ]\\n}\\n","kind":"data"},{"path":"main.pathogen","text":"// The bird base, which every paper crane starts from, as a\\n// sheet to print: its crease pattern from a FOLD file.\\nimport pattern from \\"./data/bird-base.fold\\";\\n\\ndefine ViewBox(0, 0, 460, 560);\\n\\ndefine PathLayer('sheet') #{\\n  fill: #ffffff;\\n  stroke: none;\\n}\\ndefine GroupLayer('creases') #{}\\ndefine PathLayer('flat') #{\\n  fill: none;\\n  stroke: #a8a29e;\\n  stroke-width: 0.6;\\n}\\ndefine PathLayer('valley') #{\\n  fill: none;\\n  stroke: #2563eb;\\n  stroke-width: 1.2;\\n  stroke-dasharray: 8 5;\\n}\\ndefine PathLayer('mountain') #{\\n  fill: none;\\n  stroke: #dc2626;\\n  stroke-width: 1.2;\\n  stroke-dasharray: 10 3 2 3 2 3;\\n}\\ndefine PathLayer('edge') #{\\n  fill: none;\\n  stroke: #1c1917;\\n  stroke-width: 1.4;\\n  stroke-linecap: square;\\n}\\ndefine TextLayer('key') #{\\n  fill: #1c1917;\\n  font-family: Georgia, serif;\\n  font-size: 11;\\n}\\n\\n// Back to front: the flat creases under the folds, and the\\n// paper's edge over all of them.\\nlayer('creases').append(layer('flat'), layer('valley'));\\nlayer('creases').append(layer('mountain'), layer('edge'));\\n\\n// Where a vertex sits on the sheet. The file's y grows\\n// upward and the drawing's grows downward.\\nfn place(vertex) {\\n  return Point(30 + vertex[0], 430 - vertex[1]);\\n}\\n\\n// Every edge with this letter: B for the paper's edge, M\\n// for a mountain fold, V for a valley fold, F for a crease\\n// that lies flat. An edge is two numbers, each the place of\\n// a vertex in the file's list.\\nfn edgesMarked(letter) {\\n  for ([edge, index] in pattern.edges_vertices) {\\n    if (pattern.edges_assignment[index] == letter) {\\n      let start = place(pattern.vertices_coords[edge[0]]);\\n      let end = place(pattern.vertices_coords[edge[1]]);\\n      M start.x start.y\\n      L end.x end.y\\n    }\\n  }\\n}\\n\\nlayer('sheet').apply {\\n  rect(0, 0, 460, 560);\\n}\\nlayer('flat').apply {\\n  edgesMarked('F');\\n  M 40 532\\n  h 44\\n}\\nlayer('valley').apply {\\n  edgesMarked('V');\\n  M 40 496\\n  h 44\\n}\\nlayer('mountain').apply {\\n  edgesMarked('M');\\n  M 40 478\\n  h 44\\n}\\nlayer('edge').apply {\\n  edgesMarked('B');\\n  M 40 514\\n  h 44\\n}\\n\\nlayer('key').apply {\\n  text(30, 458)\`\${pattern.file_title}, seen from the coloured side\`;\\n  text(94, 482)\`mountain fold\`;\\n  text(94, 500)\`valley fold\`;\\n  text(94, 518)\`the paper's edge\`;\\n  text(94, 536)\`creased on the way, flat in the base\`;\\n}\\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post61/04-crease-pattern/main.svg"}]}</script>
+</mini-workspace></p>
+<p><code>for ([edge, index] in pattern.edges_vertices)</code> gives each edge with its
+position in the list, and that position finds its letter in
+<code>edges_assignment</code>. A key with an underscore in it reads with a dot like
+any other.</p>
+<p>The file says its unit is millimetres, but a drawing has no unit of its
+own: the square is 400 of the sheet&#39;s 460 units across. To print it at
+the size of your paper, <a href="/docs#exporting-page-sizing">export a PDF</a> with
+<strong>Page size</strong> set to <strong>Match artwork</strong>, and type the width you want. For a
+15 cm square, make the artwork 17.25 cm wide.</p>
+<h2>What the three have in common</h2>
+<p>None of these files was written for Pathogen, and none had to be changed.
+Each time the work was the same:</p>
+<ol>
+<li><strong>Find out how the file is laid out.</strong> Hover on the imported name, or
+open the file in the editor.</li>
+<li><strong>Write the few lines that walk it.</strong> One loop for a ring of places or
+a list of edges.</li>
+<li><strong>Say where a place goes on the page.</strong> A function that turns the
+file&#39;s numbers into a point: <code>place</code>, in every program here.</li>
+<li><strong>If the walking is more than a few lines, put it in a module.</strong> The
+TopoJSON reader is one file, and the program that draws the world never
+looks inside it.</li>
+</ol>
+<h2>Where to go next</h2>
+<p>Every file so far has been text. The next part,
+<a href="/blog/bring-your-own-font-file">Bring Your Own Font File</a>, adds a kind of file a program can&#39;t read as
+text at all, and uses it to set a sign in neon.</p>
+<p><a href="/docs#data-import-json">Data Imports</a> has the rules for JSON files,
+these three kinds among them.</p>
+<h2>The map data</h2>
+<p>The coastline and the borders in this post&#39;s samples are
+<a href="https://www.naturalearthdata.com">Natural Earth</a>&#39;s, which is in the
+public domain. They come by way of
+<a href="https://github.com/topojson/world-atlas">world-atlas</a> 2.0.2:
+<code>countries.topojson</code> is its <code>countries-110m.json</code> unchanged, and
+<code>iceland.geojson</code> is Iceland&#39;s main island taken from its
+<code>countries-50m.json</code>. The six towns&#39; positions are the ones their
+Wikipedia articles give, to two places. world-atlas is published under
+the ISC licence:</p>
+<pre><code class="hljs language-text">Copyright 2013-2019 Michael Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot; AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+</code></pre>`,
   'gradient-conic': `<p>CSS has <code>conic-gradient()</code>. SVG does not. This is not an oversight — the SVG spec simply never included angular gradients. If you want a color wheel, a gauge, or a pie chart rendered as an SVG gradient, you are out of luck. You can fake it with dozens of wedge-shaped paths, or you can embed a rasterized image and lose the vector benefits.</p>
 <p>Pathogen takes a different approach. <code>ConicGradient</code> is a first-class gradient type that compiles to a base64-encoded <code>&lt;pattern&gt;</code> element. The rasterization happens at compile time via WebGPU (or Canvas 2D as a fallback), producing a pixel-perfect image embedded directly in the SVG. The author writes gradient code. The viewer sees a standard SVG.</p>
 <h2>The Color Wheel</h2>
 <p>The simplest conic gradient is a full 360-degree sweep. <code>ConicGradient</code> takes an ID and a center point in absolute coordinates (not <code>objectBoundingBox</code> — conic gradients are rasterized at a fixed resolution, so pixel coordinates make more sense).</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">wheel</span> = <span class="id">ConicGradient</span>(<span class="str">'wheel'</span>, <span class="num">200</span>, <span class="num">200</span>) {|<span class="id">g</span>|
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">0</span>,    <span class="id">Color</span>(<span class="str">'#e63946'</span>));
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">0.17</span>, <span class="id">Color</span>(<span class="str">'#f9c74f'</span>));
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">0.33</span>, <span class="id">Color</span>(<span class="str">'#43aa8b'</span>));
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">0.50</span>, <span class="id">Color</span>(<span class="str">'#277da1'</span>));
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">0.67</span>, <span class="id">Color</span>(<span class="str">'#5e60ce'</span>));
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">0.83</span>, <span class="id">Color</span>(<span class="str">'#9b5de5'</span>));
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">1</span>,    <span class="id">Color</span>(<span class="str">'#e63946'</span>));
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">wheel</span> = <span class="fn">ConicGradient</span>(<span class="str">'wheel'</span>, <span class="num">200</span>, <span class="num">200</span>) {|<span class="id">g</span>|
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">0</span>,    <span class="fn">Color</span>(<span class="str">'#e63946'</span>));
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">0.17</span>, <span class="fn">Color</span>(<span class="str">'#f9c74f'</span>));
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">0.33</span>, <span class="fn">Color</span>(<span class="str">'#43aa8b'</span>));
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">0.50</span>, <span class="fn">Color</span>(<span class="str">'#277da1'</span>));
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">0.67</span>, <span class="fn">Color</span>(<span class="str">'#5e60ce'</span>));
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">0.83</span>, <span class="fn">Color</span>(<span class="str">'#9b5de5'</span>));
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">1</span>,    <span class="fn">Color</span>(<span class="str">'#e63946'</span>));
 };
 <span class="id">wheel</span>.<span class="id">interpolation</span> = <span class="str">'oklch'</span>;
 </code></pre><p>Stops at 0 and 1 should match to avoid a hard seam at the join. With OKLCH interpolation enabled, the transitions stay vibrant across the entire hue wheel — no desaturated dead zones between complementary colors.</p>
@@ -14588,10 +15793,10 @@ scene.append(bg, ring, disc, frame, inner_frame, title);
 </mini-workspace></p>
 <h2>Partial Sweeps</h2>
 <p>Not every conic gradient needs to go all the way around. The <code>from</code> and <code>to</code> properties define the angular range of the sweep, in degrees. A gauge that covers 270 degrees (from 135 to 405) leaves a gap at the bottom — a natural fit for speedometers, progress rings, and dial indicators.</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">gauge</span> = <span class="id">ConicGradient</span>(<span class="str">'speed'</span>, <span class="num">120</span>, <span class="num">150</span>) {|<span class="id">g</span>|
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">0</span>,   <span class="id">Color</span>(<span class="str">'#43aa8b'</span>));
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">0.5</span>, <span class="id">Color</span>(<span class="str">'#f9c74f'</span>));
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">1</span>,   <span class="id">Color</span>(<span class="str">'#e63946'</span>));
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">gauge</span> = <span class="fn">ConicGradient</span>(<span class="str">'speed'</span>, <span class="num">120</span>, <span class="num">150</span>) {|<span class="id">g</span>|
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">0</span>,   <span class="fn">Color</span>(<span class="str">'#43aa8b'</span>));
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">0.5</span>, <span class="fn">Color</span>(<span class="str">'#f9c74f'</span>));
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">1</span>,   <span class="fn">Color</span>(<span class="str">'#e63946'</span>));
 };
 <span class="id">gauge</span>.<span class="id">from</span> = <span class="num">135deg</span>;
 <span class="id">gauge</span>.<span class="id">to</span> = <span class="num">405deg</span>;
@@ -14836,11 +16041,11 @@ scene.append(bg, speed_group, temp_group, fuel_group, rims, speed_vals, temp_val
 </mini-workspace></p>
 <h2>Direction: CW and CCW</h2>
 <p>By default, conic gradients sweep clockwise. Setting <code>.direction = &#39;ccw&#39;</code> reverses the sweep direction. The color stops stay in the same order, but the angular progression runs counter-clockwise. This is useful when mirroring UI elements or creating paired visual effects.</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">grad</span> = <span class="id">ConicGradient</span>(<span class="str">'grad'</span>, <span class="num">200</span>, <span class="num">200</span>) {|<span class="id">g</span>|
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">0</span>,    <span class="id">Color</span>(<span class="str">'#e07a5f'</span>));
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">0.33</span>, <span class="id">Color</span>(<span class="str">'#f2cc8f'</span>));
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">0.66</span>, <span class="id">Color</span>(<span class="str">'#3d85c6'</span>));
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">1</span>,    <span class="id">Color</span>(<span class="str">'#264653'</span>));
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">grad</span> = <span class="fn">ConicGradient</span>(<span class="str">'grad'</span>, <span class="num">200</span>, <span class="num">200</span>) {|<span class="id">g</span>|
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">0</span>,    <span class="fn">Color</span>(<span class="str">'#e07a5f'</span>));
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">0.33</span>, <span class="fn">Color</span>(<span class="str">'#f2cc8f'</span>));
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">0.66</span>, <span class="fn">Color</span>(<span class="str">'#3d85c6'</span>));
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">1</span>,    <span class="fn">Color</span>(<span class="str">'#264653'</span>));
 };
 <span class="id">grad</span>.<span class="id">direction</span> = <span class="str">'ccw'</span>;
 </code></pre><p><mini-workspace caption="Same four stops — clockwise vs counter-clockwise">
@@ -14946,9 +16151,9 @@ scene.append(bg, left, right, labels, note);
 <li><strong>center</strong>: The first color stop extends inward, filling the center with a solid disc.</li>
 <li><strong>Color(...)</strong>: A custom color fills the center.</li>
 </ul>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">grad</span> = <span class="id">ConicGradient</span>(<span class="str">'grad'</span>, <span class="num">200</span>, <span class="num">200</span>) {|<span class="id">g</span>|
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">0</span>, <span class="id">Color</span>(<span class="str">'#7c3aed'</span>));
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">1</span>, <span class="id">Color</span>(<span class="str">'#7c3aed'</span>));
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">grad</span> = <span class="fn">ConicGradient</span>(<span class="str">'grad'</span>, <span class="num">200</span>, <span class="num">200</span>) {|<span class="id">g</span>|
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">0</span>, <span class="fn">Color</span>(<span class="str">'#7c3aed'</span>));
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">1</span>, <span class="fn">Color</span>(<span class="str">'#7c3aed'</span>));
 };
 <span class="id">grad</span>.<span class="id">innerRadius</span> = <span class="num">35</span>;
 <span class="id">grad</span>.<span class="id">innerFill</span> = <span class="str">'transparent-blend'</span>;
@@ -15228,15 +16433,15 @@ scene.append(bg, top_row, bottom_row, headers, row_labels, notes, footer);
 <p>This post builds up from a single linear gradient to a full themed palette using inheritance and OKLCH color interpolation. Every demo below is interactive — click &quot;Open in Playground&quot; to experiment with the source.</p>
 <h2>The Gradient Model</h2>
 <p>A <code>LinearGradient</code> maps color stops onto a line defined by two points in <code>objectBoundingBox</code> coordinates. The coordinate space is normalized: <code>(0, 0)</code> is the top-left of the bounding box, <code>(1, 1)</code> is the bottom-right. This means a gradient defined once works at any scale — it stretches to fit whatever shape you fill with it.</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">sky</span> = <span class="id">LinearGradient</span>(<span class="str">'sky'</span>, <span class="num">0</span>, <span class="num">0</span>, <span class="num">0</span>, <span class="num">1</span>) {|<span class="id">g</span>|
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">0</span>,    <span class="id">Color</span>(<span class="str">'#0d1b2a'</span>));
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">0.45</span>, <span class="id">Color</span>(<span class="str">'#1b4965'</span>));
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">0.75</span>, <span class="id">Color</span>(<span class="str">'#c56b5a'</span>));
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">1</span>,    <span class="id">Color</span>(<span class="str">'#f4a261'</span>));
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">sky</span> = <span class="fn">LinearGradient</span>(<span class="str">'sky'</span>, <span class="num">0</span>, <span class="num">0</span>, <span class="num">0</span>, <span class="num">1</span>) {|<span class="id">g</span>|
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">0</span>,    <span class="fn">Color</span>(<span class="str">'#0d1b2a'</span>));
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">0.45</span>, <span class="fn">Color</span>(<span class="str">'#1b4965'</span>));
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">0.75</span>, <span class="fn">Color</span>(<span class="str">'#c56b5a'</span>));
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">1</span>,    <span class="fn">Color</span>(<span class="str">'#f4a261'</span>));
 };
 </code></pre><p>The constructor takes an ID string and four coordinates: <code>x1, y1, x2, y2</code>. Color stops are added inside the initialization block using <code>g.stop(position, color)</code>, where position is a value between 0 and 1. Once defined, assign the gradient to a layer&#39;s <code>fill</code> property:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">sky_layer</span> = <span class="tp">PathLayer</span>(<span class="str">'sky-fill'</span>) #{ <span class="pr">fill</span>: <span class="id">sky</span>; <span class="pr">stroke</span>: <span class="id">none</span>; };
-<span class="id">sky_layer</span>.<span class="kw">apply</span> { <span class="id">rect</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">400</span>, <span class="num">300</span>) }
+<span class="id">sky_layer</span>.<span class="kw">apply</span> { <span class="fn">rect</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">400</span>, <span class="num">300</span>); }
 </code></pre><p>The landscape below uses four linear gradients — a vertical sky, a diagonal mountain range, a horizontal sun streak, and a vertical ground fill — layered with Pathogen&#39;s <code>GroupLayer</code> to compose the scene.</p>
 <p><mini-workspace code-open caption="Four linear gradients composing a layered landscape">
   <code>define ViewBox(0, 0, 400, 300);
@@ -15422,10 +16627,10 @@ fan.append(bg, sw1, sw2, sw3, sw4, sw5, sw6, labels, title, connector);
 </mini-workspace></p>
 <h2>RadialGradient</h2>
 <p><code>RadialGradient</code> works the same way, but radiates outward from a center point. The constructor takes <code>(id, cx, cy, r)</code>, where <code>cx</code> and <code>cy</code> are the center coordinates (again in <code>objectBoundingBox</code> space) and <code>r</code> is the radius as a fraction of the bounding box.</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">glow</span> = <span class="id">RadialGradient</span>(<span class="str">'glow'</span>, <span class="num">0.5</span>, <span class="num">0.5</span>, <span class="num">0.6</span>) {|<span class="id">g</span>|
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">0</span>,   <span class="id">Color</span>(<span class="str">'#f4a261'</span>));
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">0.4</span>, <span class="id">Color</span>(<span class="str">'#c56b5a'</span>));
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">1</span>,   <span class="id">Color</span>(<span class="str">'#0d1b2a'</span>));
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">glow</span> = <span class="fn">RadialGradient</span>(<span class="str">'glow'</span>, <span class="num">0.5</span>, <span class="num">0.5</span>, <span class="num">0.6</span>) {|<span class="id">g</span>|
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">0</span>,   <span class="fn">Color</span>(<span class="str">'#f4a261'</span>));
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">0.4</span>, <span class="fn">Color</span>(<span class="str">'#c56b5a'</span>));
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">1</span>,   <span class="fn">Color</span>(<span class="str">'#0d1b2a'</span>));
 };
 </code></pre><p>Radial gradients are natural fits for glows, spotlights, and vignettes. The scene below composes four radial gradients — a nebula background, two star types, and a planet with an off-center highlight — to build a cosmic scene entirely from radial falloffs and transparent stops.</p>
 <p><mini-workspace code-open caption="Four radial gradients — nebula, stars, and a ringed planet">
@@ -15525,10 +16730,10 @@ scene.append(bg, nebula, stars, planet);
 <h3>Focal Points</h3>
 <p>The basic constructor centers the gradient&#39;s falloff at <code>(cx, cy)</code>. But <code>RadialGradient</code> also accepts two extra arguments — <code>fx</code> and <code>fy</code> — that shift the <em>focal point</em> away from the geometric center. The gradient still fills the same circle, but the highlight moves, creating the illusion of directional light on a 3D surface.</p>
 <pre><code class="hljs language-pathogen"><span class="cm">// Same radius, different highlight positions</span>
-<span class="kw">let</span> <span class="id">sphere</span> = <span class="id">RadialGradient</span>(<span class="str">'s'</span>, <span class="num">0.5</span>, <span class="num">0.5</span>, <span class="num">0.5</span>, <span class="num">0.3</span>, <span class="num">0.3</span>) {|<span class="id">g</span>|
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">0</span>,   <span class="id">Color</span>(<span class="str">'#ffffff'</span>));
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">0.5</span>, <span class="id">Color</span>(<span class="str">'#2563eb'</span>));
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">1</span>,   <span class="id">Color</span>(<span class="str">'#0a1428'</span>));
+<span class="kw">let</span> <span class="id">sphere</span> = <span class="fn">RadialGradient</span>(<span class="str">'s'</span>, <span class="num">0.5</span>, <span class="num">0.5</span>, <span class="num">0.5</span>, <span class="num">0.3</span>, <span class="num">0.3</span>) {|<span class="id">g</span>|
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">0</span>,   <span class="fn">Color</span>(<span class="str">'#ffffff'</span>));
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">0.5</span>, <span class="fn">Color</span>(<span class="str">'#2563eb'</span>));
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">1</span>,   <span class="fn">Color</span>(<span class="str">'#0a1428'</span>));
 };
 </code></pre><p>The three spheres below use identical color stops. Only <code>fx</code> and <code>fy</code> differ — the highlight shifts from top-left to center to top-right.</p>
 <p><mini-workspace caption="Same gradient stops, three focal points — the highlight shifts with fx, fy">
@@ -15605,9 +16810,9 @@ scene.append(bg, s1, s2, s3, labels);
 <h2>OKLCH Interpolation</h2>
 <p>By default, SVG gradients interpolate in sRGB. This is the web platform default, and it produces muddy midpoints when transitioning between colors that are far apart on the hue wheel. Blue to yellow passes through gray. Red to cyan desaturates through brown.</p>
 <p>OKLCH interpolation solves this. OKLCH (Okay Lightness, Chroma, Hue) is a perceptually uniform color space where interpolation follows a natural arc through the hue wheel instead of cutting through the middle of the RGB cube. Setting <code>.interpolation = &#39;oklch&#39;</code> on any gradient enables this.</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">grad</span> = <span class="id">LinearGradient</span>(<span class="str">'grad'</span>, <span class="num">0</span>, <span class="num">0</span>, <span class="num">1</span>, <span class="num">0</span>) {|<span class="id">g</span>|
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">0</span>, <span class="id">Color</span>(<span class="str">'#2563eb'</span>));
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">1</span>, <span class="id">Color</span>(<span class="str">'#eab308'</span>));
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">grad</span> = <span class="fn">LinearGradient</span>(<span class="str">'grad'</span>, <span class="num">0</span>, <span class="num">0</span>, <span class="num">1</span>, <span class="num">0</span>) {|<span class="id">g</span>|
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">0</span>, <span class="fn">Color</span>(<span class="str">'#2563eb'</span>));
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">1</span>, <span class="fn">Color</span>(<span class="str">'#eab308'</span>));
 };
 <span class="id">grad</span>.<span class="id">interpolation</span> = <span class="str">'oklch'</span>;
 </code></pre><p>The comparison below shows three color pairs — blue/yellow, red/cyan, magenta/green — in both sRGB and OKLCH. The difference is dramatic: sRGB midpoints are desaturated and dull, while OKLCH transitions stay vibrant and chromatic.</p>
@@ -15731,11 +16936,11 @@ comparison.append(bg, by_srgb, by_oklch, rc_srgb, rc_oklch, mg_srgb, mg_oklch, m
 <li><strong>reflect</strong>: The gradient reverses direction and plays back, creating a mirror effect.</li>
 <li><strong>repeat</strong>: The gradient tiles, repeating its pattern continuously.</li>
 </ul>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">grad</span> = <span class="id">LinearGradient</span>(<span class="str">'grad'</span>, <span class="num">0</span>, <span class="num">0</span>, <span class="num">0.3</span>, <span class="num">0</span>) {|<span class="id">g</span>|
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">0</span>,    <span class="id">Color</span>(<span class="str">'#e63946'</span>));
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">0.33</span>, <span class="id">Color</span>(<span class="str">'#f4a261'</span>));
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">0.66</span>, <span class="id">Color</span>(<span class="str">'#2a9d8f'</span>));
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">1</span>,    <span class="id">Color</span>(<span class="str">'#264653'</span>));
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">grad</span> = <span class="fn">LinearGradient</span>(<span class="str">'grad'</span>, <span class="num">0</span>, <span class="num">0</span>, <span class="num">0.3</span>, <span class="num">0</span>) {|<span class="id">g</span>|
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">0</span>,    <span class="fn">Color</span>(<span class="str">'#e63946'</span>));
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">0.33</span>, <span class="fn">Color</span>(<span class="str">'#f4a261'</span>));
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">0.66</span>, <span class="fn">Color</span>(<span class="str">'#2a9d8f'</span>));
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">1</span>,    <span class="fn">Color</span>(<span class="str">'#264653'</span>));
 };
 <span class="id">grad</span>.<span class="id">spreadMethod</span> = <span class="str">'reflect'</span>;
 </code></pre><p>The three strips below use the same gradient that covers only the first 30% of each element. The vertical lines mark the gradient&#39;s defined range. Beyond that boundary, each spread method produces a different visual pattern.</p>
@@ -15840,17 +17045,17 @@ scene.append(bg, strip_pad, strip_reflect, strip_repeat, indicator, range_label,
 </mini-workspace></p>
 <h2>Gradient Inheritance</h2>
 <p>When you need variations of a gradient — reversed, rotated, desaturated — copying and modifying the stop list is fragile. Pathogen&#39;s <code>.inherit()</code> method creates a new gradient that shares the parent&#39;s stop definitions but can override any property.</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">base</span> = <span class="id">LinearGradient</span>(<span class="str">'warm-base'</span>, <span class="num">0</span>, <span class="num">0</span>, <span class="num">1</span>, <span class="num">0</span>) {|<span class="id">g</span>|
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">0</span>,    <span class="id">Color</span>(<span class="str">'#e63946'</span>));
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">0.35</span>, <span class="id">Color</span>(<span class="str">'#f4a261'</span>));
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">0.65</span>, <span class="id">Color</span>(<span class="str">'#e9c46a'</span>));
-  <span class="id">g</span>.<span class="id">stop</span>(<span class="num">1</span>,    <span class="id">Color</span>(<span class="str">'#2a9d8f'</span>));
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">base</span> = <span class="fn">LinearGradient</span>(<span class="str">'warm-base'</span>, <span class="num">0</span>, <span class="num">0</span>, <span class="num">1</span>, <span class="num">0</span>) {|<span class="id">g</span>|
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">0</span>,    <span class="fn">Color</span>(<span class="str">'#e63946'</span>));
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">0.35</span>, <span class="fn">Color</span>(<span class="str">'#f4a261'</span>));
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">0.65</span>, <span class="fn">Color</span>(<span class="str">'#e9c46a'</span>));
+  <span class="id">g</span>.<span class="mt">stop</span>(<span class="num">1</span>,    <span class="fn">Color</span>(<span class="str">'#2a9d8f'</span>));
 };
 
-<span class="kw">let</span> <span class="id">cool</span> = <span class="id">base</span>.<span class="id">inherit</span>(<span class="str">'cool-variant'</span>);
+<span class="kw">let</span> <span class="id">cool</span> = <span class="id">base</span>.<span class="mt">inherit</span>(<span class="str">'cool-variant'</span>);
 <span class="id">cool</span>.<span class="id">gradientTransform</span> = <span class="str">'rotate(180, 0.5, 0.5)'</span>;
 
-<span class="kw">let</span> <span class="id">vertical</span> = <span class="id">base</span>.<span class="id">inherit</span>(<span class="str">'vertical-variant'</span>);
+<span class="kw">let</span> <span class="id">vertical</span> = <span class="id">base</span>.<span class="mt">inherit</span>(<span class="str">'vertical-variant'</span>);
 <span class="id">vertical</span>.<span class="id">gradientTransform</span> = <span class="str">'rotate(90, 0.5, 0.5)'</span>;
 </code></pre><p>One base gradient, three variants. Change the base and all inherited gradients update. This is the foundation of a themeable gradient system — define your palette once, derive everything else.</p>
 <p><mini-workspace code-open caption="One base gradient spawns a family of variants via inherit()">
@@ -16028,11 +17233,11 @@ scene.append(bg, la, lb, lc);
 <p>Pathogen brings it back, along with a second model that was never even proposed: freeform gradients where color points are placed at arbitrary positions and blended using inverse-distance weighting. Both types are GPU-rendered at compile time, producing base64-encoded <code>&lt;pattern&gt;</code> elements identical to conic gradients.</p>
 <h2>MeshGradient: The Grid Model</h2>
 <p>A <code>MeshGradient</code> defines a rectangular grid of control points, each with an assigned color. Between the points, colors are interpolated bilinearly — smoothly blending across rows and columns. The constructor takes an ID, pixel dimensions, and the grid size:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">mesh</span> = <span class="id">MeshGradient</span>(<span class="str">'corners'</span>, <span class="num">400</span>, <span class="num">400</span>, <span class="num">2</span>, <span class="num">2</span>) {|<span class="id">g</span>|
-  <span class="id">g</span>.<span class="id">getPoint</span>(<span class="num">0</span>, <span class="num">0</span>).<span class="id">color</span> = <span class="id">Color</span>(<span class="str">'#e63946'</span>);
-  <span class="id">g</span>.<span class="id">getPoint</span>(<span class="num">0</span>, <span class="num">1</span>).<span class="id">color</span> = <span class="id">Color</span>(<span class="str">'#f4a261'</span>);
-  <span class="id">g</span>.<span class="id">getPoint</span>(<span class="num">1</span>, <span class="num">0</span>).<span class="id">color</span> = <span class="id">Color</span>(<span class="str">'#264653'</span>);
-  <span class="id">g</span>.<span class="id">getPoint</span>(<span class="num">1</span>, <span class="num">1</span>).<span class="id">color</span> = <span class="id">Color</span>(<span class="str">'#2a9d8f'</span>);
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">mesh</span> = <span class="fn">MeshGradient</span>(<span class="str">'corners'</span>, <span class="num">400</span>, <span class="num">400</span>, <span class="num">2</span>, <span class="num">2</span>) {|<span class="id">g</span>|
+  <span class="id">g</span>.<span class="mt">getPoint</span>(<span class="num">0</span>, <span class="num">0</span>).<span class="id">color</span> = <span class="fn">Color</span>(<span class="str">'#e63946'</span>);
+  <span class="id">g</span>.<span class="mt">getPoint</span>(<span class="num">0</span>, <span class="num">1</span>).<span class="id">color</span> = <span class="fn">Color</span>(<span class="str">'#f4a261'</span>);
+  <span class="id">g</span>.<span class="mt">getPoint</span>(<span class="num">1</span>, <span class="num">0</span>).<span class="id">color</span> = <span class="fn">Color</span>(<span class="str">'#264653'</span>);
+  <span class="id">g</span>.<span class="mt">getPoint</span>(<span class="num">1</span>, <span class="num">1</span>).<span class="id">color</span> = <span class="fn">Color</span>(<span class="str">'#2a9d8f'</span>);
 };
 <span class="id">mesh</span>.<span class="id">interpolation</span> = <span class="str">'oklch'</span>;
 </code></pre><p>A 2x2 grid is the simplest case — four corners, each a different color, with smooth blending across the surface. The result looks like what you might get from a CSS four-corner gradient, except it is rendered as a high-resolution image embedded in SVG.</p>
@@ -16096,12 +17301,12 @@ scene.append(bg, patch, labels, title);
 <h2>Working with the Grid</h2>
 <p>Larger grids give more control. A 3x3 grid has 9 control points, allowing you to define a center color distinct from the edges. The <code>getPoint(row, col)</code> method returns a point object whose <code>.color</code> property you set.</p>
 <p>Beyond color assignment, mesh points support <code>.translate(dx, dy)</code> to shift their position away from the uniform grid. This breaks the regularity, creating organic warps and distortions. The bilinear interpolation follows the deformed grid, producing gradient shapes that would be impossible with uniform blending.</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">deformed</span> = <span class="id">MeshGradient</span>(<span class="str">'deformed'</span>, <span class="num">200</span>, <span class="num">280</span>, <span class="num">3</span>, <span class="num">3</span>) {|<span class="id">g</span>|
-  <span class="id">g</span>.<span class="id">getPoint</span>(<span class="num">0</span>, <span class="num">0</span>).<span class="id">color</span> = <span class="id">Color</span>(<span class="str">'#7c3aed'</span>);
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">deformed</span> = <span class="fn">MeshGradient</span>(<span class="str">'deformed'</span>, <span class="num">200</span>, <span class="num">280</span>, <span class="num">3</span>, <span class="num">3</span>) {|<span class="id">g</span>|
+  <span class="id">g</span>.<span class="mt">getPoint</span>(<span class="num">0</span>, <span class="num">0</span>).<span class="id">color</span> = <span class="fn">Color</span>(<span class="str">'#7c3aed'</span>);
   <span class="cm">// ... assign all 9 colors ...</span>
 
-  <span class="id">g</span>.<span class="id">getPoint</span>(<span class="num">1</span>, <span class="num">1</span>).<span class="id">translate</span>(<span class="num">40</span>, -<span class="num">30</span>);  <span class="cm">// shift center</span>
-  <span class="id">g</span>.<span class="id">getPoint</span>(<span class="num">0</span>, <span class="num">1</span>).<span class="id">translate</span>(<span class="num">0</span>, <span class="num">20</span>);    <span class="cm">// warp top edge</span>
+  <span class="id">g</span>.<span class="mt">getPoint</span>(<span class="num">1</span>, <span class="num">1</span>).<span class="mt">translate</span>(<span class="num">40</span>, -<span class="num">30</span>);  <span class="cm">// shift center</span>
+  <span class="id">g</span>.<span class="mt">getPoint</span>(<span class="num">0</span>, <span class="num">1</span>).<span class="mt">translate</span>(<span class="num">0</span>, <span class="num">20</span>);    <span class="cm">// warp top edge</span>
 };
 </code></pre><p><mini-workspace caption="Uniform grid vs deformed grid — same colors, different point positions">
   <code>define ViewBox(0, 0, 500, 400);
@@ -16210,13 +17415,13 @@ scene.append(bg, left_group, right_group, labels, desc, title);
 <p>The <code>getRow(n)</code> method returns all points in a row, useful for applying consistent colors across a horizontal band. For more complex scenes, higher-resolution grids (4x4, 5x5) with translated points can simulate terrain, fabric folds, or atmospheric effects. The <code>mesh-landscape</code> sample demonstrates a 4x3 grid producing a stylized landscape.</p>
 <h2>FreeformGradient: The Scatter Model</h2>
 <p>Where <code>MeshGradient</code> constrains colors to a grid, <code>FreeformGradient</code> places them anywhere. You specify color points at arbitrary pixel coordinates, and the renderer blends them using inverse-distance weighting (IDW). Each pixel&#39;s color is a weighted average of all points, with closer points contributing more.</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">nebula</span> = <span class="id">FreeformGradient</span>(<span class="str">'nebula'</span>, <span class="num">400</span>, <span class="num">400</span>) {|<span class="id">g</span>|
-  <span class="id">g</span>.<span class="id">point</span>(<span class="num">60</span>,  <span class="num">70</span>,  <span class="id">Color</span>(<span class="str">'#e63946'</span>));
-  <span class="id">g</span>.<span class="id">point</span>(<span class="num">340</span>, <span class="num">60</span>,  <span class="id">Color</span>(<span class="str">'#f4a261'</span>));
-  <span class="id">g</span>.<span class="id">point</span>(<span class="num">200</span>, <span class="num">200</span>, <span class="id">Color</span>(<span class="str">'#9b5de5'</span>));
-  <span class="id">g</span>.<span class="id">point</span>(<span class="num">80</span>,  <span class="num">340</span>, <span class="id">Color</span>(<span class="str">'#2a9d8f'</span>));
-  <span class="id">g</span>.<span class="id">point</span>(<span class="num">330</span>, <span class="num">320</span>, <span class="id">Color</span>(<span class="str">'#f72585'</span>));
-  <span class="id">g</span>.<span class="id">point</span>(<span class="num">200</span>, <span class="num">80</span>,  <span class="id">Color</span>(<span class="str">'#4cc9f0'</span>));
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">nebula</span> = <span class="fn">FreeformGradient</span>(<span class="str">'nebula'</span>, <span class="num">400</span>, <span class="num">400</span>) {|<span class="id">g</span>|
+  <span class="id">g</span>.<span class="mt">point</span>(<span class="num">60</span>,  <span class="num">70</span>,  <span class="fn">Color</span>(<span class="str">'#e63946'</span>));
+  <span class="id">g</span>.<span class="mt">point</span>(<span class="num">340</span>, <span class="num">60</span>,  <span class="fn">Color</span>(<span class="str">'#f4a261'</span>));
+  <span class="id">g</span>.<span class="mt">point</span>(<span class="num">200</span>, <span class="num">200</span>, <span class="fn">Color</span>(<span class="str">'#9b5de5'</span>));
+  <span class="id">g</span>.<span class="mt">point</span>(<span class="num">80</span>,  <span class="num">340</span>, <span class="fn">Color</span>(<span class="str">'#2a9d8f'</span>));
+  <span class="id">g</span>.<span class="mt">point</span>(<span class="num">330</span>, <span class="num">320</span>, <span class="fn">Color</span>(<span class="str">'#f72585'</span>));
+  <span class="id">g</span>.<span class="mt">point</span>(<span class="num">200</span>, <span class="num">80</span>,  <span class="fn">Color</span>(<span class="str">'#4cc9f0'</span>));
 };
 <span class="id">nebula</span>.<span class="id">falloff</span> = <span class="num">2.0</span>;
 <span class="id">nebula</span>.<span class="id">interpolation</span> = <span class="str">'oklch'</span>;
@@ -16671,7 +17876,7 @@ scene.append(bg, box1, box2, box3, box4, box5, arrows, heads, box_labels, detail
   <span class="pr">translate-x</span>: <span class="num">20</span>;
   <span class="pr">translate-y</span>: <span class="num">25</span>;
 };
-<span class="id">card</span>.<span class="id">append</span>(<span class="id">fill_layer</span>, <span class="id">label_layer</span>, <span class="id">tag_layer</span>)
+<span class="id">card</span>.<span class="mt">append</span>(<span class="id">fill_layer</span>, <span class="id">label_layer</span>, <span class="id">tag_layer</span>);
 </code></pre><p>The <code>translate-x</code>, <code>translate-y</code>, <code>rotate</code>, and <code>scale</code> convenience properties in the style block compile to a <code>transform</code> attribute on the <code>&lt;g&gt;</code> element. This is simpler than writing raw <code>transform: translate(20, 25)</code> and composes correctly when multiple transforms are needed (the order is always translate, rotate, scale).</p>
 <p>The <code>.append()</code> method adds child layers to the group. Children render in append order. When a layer is appended to a new group, it is automatically removed from any previous group — no duplicate references.</p>
 <p><mini-workspace code-open caption="Three cards positioned with GroupLayer translate — mixing native and GPU gradients">
@@ -17056,12 +18261,12 @@ scene.append(bg, p1, p2, p3, p4, p5, p6, names, tags, title);
   z
 };
 
-<span class="kw">let</span> <span class="id">topo</span> = <span class="id">TopoGradient</span>(<span class="str">'terrain'</span>, <span class="num">400</span>, <span class="num">400</span>) {|<span class="id">g</span>|
-  <span class="id">g</span>.<span class="id">contour</span>(<span class="id">outer</span>.<span class="id">project</span>(<span class="num">60</span>, <span class="num">60</span>), <span class="num">0.25</span>, <span class="id">Color</span>(<span class="str">'#f9e79f'</span>))
-  <span class="id">g</span>.<span class="id">contour</span>(<span class="id">mid</span>.<span class="id">project</span>(<span class="num">90</span>, <span class="num">90</span>),   <span class="num">0.5</span>,  <span class="id">Color</span>(<span class="str">'#27ae60'</span>))
-  <span class="id">g</span>.<span class="id">contour</span>(<span class="id">peak</span>.<span class="id">project</span>(<span class="num">180</span>, <span class="num">170</span>), <span class="num">0.8</span>, <span class="id">Color</span>(<span class="str">'#6e2c00'</span>))
+<span class="kw">let</span> <span class="id">topo</span> = <span class="fn">TopoGradient</span>(<span class="str">'terrain'</span>, <span class="num">400</span>, <span class="num">400</span>) {|<span class="id">g</span>|
+  <span class="id">g</span>.<span class="mt">contour</span>(<span class="id">outer</span>.<span class="mt">project</span>(<span class="num">60</span>, <span class="num">60</span>), <span class="num">0.25</span>, <span class="fn">Color</span>(<span class="str">'#f9e79f'</span>));
+  <span class="id">g</span>.<span class="mt">contour</span>(<span class="id">mid</span>.<span class="mt">project</span>(<span class="num">90</span>, <span class="num">90</span>),   <span class="num">0.5</span>,  <span class="fn">Color</span>(<span class="str">'#27ae60'</span>));
+  <span class="id">g</span>.<span class="mt">contour</span>(<span class="id">peak</span>.<span class="mt">project</span>(<span class="num">180</span>, <span class="num">170</span>), <span class="num">0.8</span>, <span class="fn">Color</span>(<span class="str">'#6e2c00'</span>))
 };
-<span class="id">topo</span>.<span class="id">baseColor</span> = <span class="id">Color</span>(<span class="str">'#1a5276'</span>);
+<span class="id">topo</span>.<span class="id">baseColor</span> = <span class="fn">Color</span>(<span class="str">'#1a5276'</span>);
 <span class="id">topo</span>.<span class="id">easing</span> = <span class="str">'smoothstep'</span>;
 <span class="id">topo</span>.<span class="id">interpolation</span> = <span class="str">'oklch'</span>;
 </code></pre><p>Contour paths are defined as path variables using the <code>@{ ... }</code> syntax and positioned using <code>.project(x, y)</code>. The <code>.contour()</code> method takes three arguments: a projected path, an elevation scalar, and a <code>Color</code>. The path must be closed (ending with <code>z</code>).</p>
@@ -17139,14 +18344,14 @@ scene.append(bg, labels, title);
 </mini-workspace></p>
 <h2>Multiple Peaks</h2>
 <p>Contours do not need to be nested. Two separate closed paths at the same elevation create independent features — like two islands in an ocean. The distance field solver treats each contour independently, producing smooth gradients around each shape that merge naturally in the shared base region.</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">topo</span> = <span class="id">TopoGradient</span>(<span class="str">'twins'</span>, <span class="num">500</span>, <span class="num">350</span>) {|<span class="id">g</span>|
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">topo</span> = <span class="fn">TopoGradient</span>(<span class="str">'twins'</span>, <span class="num">500</span>, <span class="num">350</span>) {|<span class="id">g</span>|
   <span class="cm">// Left peak — warm tones</span>
-  <span class="id">g</span>.<span class="id">contour</span>(<span class="id">island</span>.<span class="id">project</span>(<span class="num">30</span>, <span class="num">60</span>),  <span class="num">0.3</span>, <span class="id">Color</span>(<span class="str">'#f9e79f'</span>))
-  <span class="id">g</span>.<span class="id">contour</span>(<span class="id">summit</span>.<span class="id">project</span>(<span class="num">130</span>, <span class="num">120</span>), <span class="num">0.7</span>, <span class="id">Color</span>(<span class="str">'#e74c3c'</span>))
+  <span class="id">g</span>.<span class="mt">contour</span>(<span class="id">island</span>.<span class="mt">project</span>(<span class="num">30</span>, <span class="num">60</span>),  <span class="num">0.3</span>, <span class="fn">Color</span>(<span class="str">'#f9e79f'</span>));
+  <span class="id">g</span>.<span class="mt">contour</span>(<span class="id">summit</span>.<span class="mt">project</span>(<span class="num">130</span>, <span class="num">120</span>), <span class="num">0.7</span>, <span class="fn">Color</span>(<span class="str">'#e74c3c'</span>));
 
   <span class="cm">// Right peak — cool tones</span>
-  <span class="id">g</span>.<span class="id">contour</span>(<span class="id">island</span>.<span class="id">project</span>(<span class="num">260</span>, <span class="num">80</span>),  <span class="num">0.3</span>, <span class="id">Color</span>(<span class="str">'#aed9e0'</span>))
-  <span class="id">g</span>.<span class="id">contour</span>(<span class="id">summit</span>.<span class="id">project</span>(<span class="num">360</span>, <span class="num">140</span>), <span class="num">0.7</span>, <span class="id">Color</span>(<span class="str">'#5e60ce'</span>))
+  <span class="id">g</span>.<span class="mt">contour</span>(<span class="id">island</span>.<span class="mt">project</span>(<span class="num">260</span>, <span class="num">80</span>),  <span class="num">0.3</span>, <span class="fn">Color</span>(<span class="str">'#aed9e0'</span>));
+  <span class="id">g</span>.<span class="mt">contour</span>(<span class="id">summit</span>.<span class="mt">project</span>(<span class="num">360</span>, <span class="num">140</span>), <span class="num">0.7</span>, <span class="fn">Color</span>(<span class="str">'#5e60ce'</span>))
 };
 </code></pre><p>The twin peaks below use the same base shape (an organic blob) projected to two different positions. Each peak has its own color palette — warm tones on the left, cool on the right — but shares the same dark ocean base color.</p>
 <p><mini-workspace caption="Two independent peaks at the same elevation — warm and cool palettes">
@@ -18249,7 +19454,7 @@ scene.append(bg, left_group, center_group, schema_border, o_coast, o_mesa, o_spi
   'grid-functions': `<p>Grid patterns show up everywhere — engineering overlays, graph paper, game boards, architectural plans, generative art backgrounds. Building one from scratch means nested loops, coordinate math, and careful edge deduplication for triangles and hexagons. Pathogen&#39;s three new grid functions collapse all of that into a single call.</p>
 <p><code>squareGrid</code>, <code>triangleGrid</code>, and <code>hexagonGrid</code> each generate complete path geometry within a bounding rectangle. A <a href="/docs#stdlib-grid-functions"><code>GridPatternType</code></a> enum selects the visual style — <strong>Shape</strong>, <strong>Dot</strong>, <strong>Intersection</strong>, or <strong>Partial</strong> — and all three return <code>PathSegment</code> values, so they compose with <a href="/docs#layers-defining-layers">layers</a>, transforms, and clip paths just like <code>circle()</code> or <code>polygon()</code>.</p>
 <h2>Square Grids</h2>
-<pre><code class="hljs language-pathogen"><span class="id">squareGrid</span>(<span class="id">type</span>, <span class="id">x</span>, <span class="id">y</span>, <span class="id">width</span>, <span class="id">height</span>, <span class="id">cellSize</span>)
+<pre><code class="hljs language-text">squareGrid(type, x, y, width, height, cellSize)
 </code></pre><table>
 <thead>
 <tr>
@@ -18339,7 +19544,7 @@ labels.apply {
   <img src="/blog/samples/post15/square-grid-patterns.svg" alt="squareGrid — four pattern types with reactive colors" loading="lazy">
 </mini-workspace></p>
 <h2>Triangle Grids</h2>
-<pre><code class="hljs language-pathogen"><span class="id">triangleGrid</span>(<span class="id">type</span>, <span class="id">x</span>, <span class="id">y</span>, <span class="id">width</span>, <span class="id">height</span>, <span class="id">cellSize</span>)
+<pre><code class="hljs language-text">triangleGrid(type, x, y, width, height, cellSize)
 </code></pre><p>Same parameters as <code>squareGrid</code>, but <code>cellSize</code> is the triangle <strong>height</strong> (altitude of the equilateral triangle). The side length is derived: <code>side = 2 × cellSize / √3</code>. Triangles alternate between point-up and point-down orientations, with odd rows offset by half a side length to form a seamless tessellation.</p>
 <p>The intersection marks on triangle grids are edge-aligned — six arms at 60° intervals (three bidirectional lines), matching the grid&#39;s natural symmetry where six edges meet at each interior vertex.</p>
 <p><mini-workspace code-open caption="triangleGrid — equilateral triangle tessellation in four pattern types">
@@ -18406,7 +19611,7 @@ labels.apply {
   <img src="/blog/samples/post15/triangle-grid-patterns.svg" alt="triangleGrid — equilateral triangle tessellation in four pattern types" loading="lazy">
 </mini-workspace></p>
 <h2>Hexagon Grids</h2>
-<pre><code class="hljs language-pathogen"><span class="id">hexagonGrid</span>(<span class="id">type</span>, <span class="id">x</span>, <span class="id">y</span>, <span class="id">width</span>, <span class="id">height</span>, <span class="id">cellSize</span>, <span class="id">orientation</span>?)
+<pre><code class="hljs language-text">hexagonGrid(type, x, y, width, height, cellSize, orientation?)
 </code></pre><p>The hexagon function adds a seventh parameter: <code>orientation</code>. It accepts the <code>HexagonOrientation</code> enum — <code>.Edge</code> for flat-top hexagons (an edge faces up) or <code>.Vertex</code> for pointy-top (a vertex faces up). When omitted, it defaults to <code>.Edge</code>.</p>
 <table>
 <thead>
@@ -18633,25 +19838,25 @@ labels.apply {
 <p>The old workaround was a dummy segment:</p>
 <pre><code class="hljs language-pathogen">M 50 100
 h 0.01            <span class="cm">// invisible line to set heading rightward</span>
-<span class="id">tangentArc</span>(<span class="num">20</span>, <span class="num">90deg</span>)
+<span class="fn">tangentArc</span>(<span class="num">20</span>, <span class="num">90deg</span>);
 </code></pre><p>This sets the heading, but the 0.01px offset accumulates. When you close a path with <code>z</code>, it draws a line back to <code>(50.01, 100)</code> instead of <code>(50, 100)</code> — a tiny but visible artifact.</p>
 <h2>heading(angle)</h2>
 <p><a href="/docs#stdlib-heading-control"><code>heading(angle)</code></a> sets the tangent direction without emitting any command or moving the cursor. No offset, no artifact:</p>
 <pre><code class="hljs language-pathogen">M 50 100
-<span class="id">heading</span>(<span class="num">0</span>)           <span class="cm">// set heading rightward — nothing drawn</span>
-<span class="id">tangentArc</span>(<span class="num">20</span>, <span class="num">90deg</span>) <span class="cm">// works immediately</span>
+<span class="fn">heading</span>(<span class="num">0</span>);           <span class="cm">// set heading rightward — nothing drawn</span>
+<span class="fn">tangentArc</span>(<span class="num">20</span>, <span class="num">90deg</span>); <span class="cm">// works immediately</span>
 </code></pre><p>Angles follow SVG&#39;s coordinate conventions: 0 is rightward, positive angles rotate clockwise (downward in SVG&#39;s y-down coordinate system). Use the <code>deg</code> suffix for degrees.</p>
 <h2>turn(delta)</h2>
 <p><a href="/docs#stdlib-heading-control"><code>turn(delta)</code></a> rotates the current heading by a relative amount. It requires an existing heading — either from <code>heading()</code> or from a prior drawing command:</p>
 <pre><code class="hljs language-pathogen">M 50 100
-<span class="id">heading</span>(<span class="num">0</span>)          <span class="cm">// start rightward</span>
-<span class="id">turn</span>(<span class="num">90deg</span>)         <span class="cm">// now downward</span>
-<span class="id">tangentLine</span>(<span class="num">30</span>)     <span class="cm">// draws 30px down</span>
+<span class="fn">heading</span>(<span class="num">0</span>);          <span class="cm">// start rightward</span>
+<span class="fn">turn</span>(<span class="num">90deg</span>);         <span class="cm">// now downward</span>
+<span class="fn">tangentLine</span>(<span class="num">30</span>);     <span class="cm">// draws 30px down</span>
 </code></pre><p>Negative deltas turn counter-clockwise. Multiple <code>turn()</code> calls accumulate:</p>
-<pre><code class="hljs language-pathogen"><span class="id">heading</span>(<span class="num">0</span>)
-<span class="id">turn</span>(<span class="num">45deg</span>)         <span class="cm">// 45°</span>
-<span class="id">turn</span>(<span class="num">45deg</span>)         <span class="cm">// 90°</span>
-<span class="id">tangentLine</span>(<span class="num">20</span>)     <span class="cm">// draws at 90°</span>
+<pre><code class="hljs language-pathogen"><span class="fn">heading</span>(<span class="num">0</span>);
+<span class="fn">turn</span>(<span class="num">45deg</span>);         <span class="cm">// 45°</span>
+<span class="fn">turn</span>(<span class="num">45deg</span>);         <span class="cm">// 90°</span>
+<span class="fn">tangentLine</span>(<span class="num">20</span>);     <span class="cm">// draws at 90°</span>
 </code></pre><h2>Shapes Without Dummy Segments</h2>
 <p>The demo below shows four shapes built entirely with <code>heading</code>, <code>turn</code>, <code>tangentLine</code>, and <code>tangentArc</code> — no dummy segments needed. Each shape includes the code used to construct it.</p>
 <p><mini-workspace code-open caption="heading() and turn() — C-shape, S-curve, zigzag, and spiral">
@@ -18783,22 +19988,22 @@ for ([shape, idx] in shapes) {
 </mini-workspace></p>
 <h2>Building Regular Polygons</h2>
 <p><code>heading</code>, <code>turn</code>, and <code>tangentLine</code> are all you need to draw any regular polygon. Set an initial heading at half the exterior angle (this orients the first edge so the polygon sits upright), then loop: draw a side with <code>tangentLine</code>, turn by the exterior angle. Replace <code>tangentLine</code> with <code>tangentArc</code> on the turns and the corners become rounded:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="id">sharpPoly</span>(<span class="id">sides</span>, <span class="id">sideLen</span>) {
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">sharpPoly</span>(<span class="id">sides</span>, <span class="id">sideLen</span>) {
   <span class="kw">let</span> <span class="id">ext</span> = <span class="kw">calc</span>(<span class="num">360</span> / <span class="id">sides</span>);
-  <span class="id">heading</span>(<span class="kw">calc</span>(<span class="id">ext</span> / <span class="num">2</span> * <span class="id">PI</span>() / <span class="num">180</span>))
+  <span class="fn">heading</span>(<span class="kw">calc</span>(<span class="id">ext</span> / <span class="num">2</span> * <span class="fn">PI</span>() / <span class="num">180</span>));
   <span class="kw">for</span> (<span class="id">i</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..</span><span class="id">sides</span>) {
-    <span class="id">tangentLine</span>(<span class="id">sideLen</span>)
-    <span class="id">turn</span>(<span class="kw">calc</span>(<span class="id">ext</span> * <span class="id">PI</span>() / <span class="num">180</span>))
+    <span class="fn">tangentLine</span>(<span class="id">sideLen</span>);
+    <span class="fn">turn</span>(<span class="kw">calc</span>(<span class="id">ext</span> * <span class="fn">PI</span>() / <span class="num">180</span>));
   }
 }
 
-<span class="kw">fn</span> <span class="id">roundedPoly</span>(<span class="id">sides</span>, <span class="id">sideLen</span>, <span class="id">r</span>) {
+<span class="kw">fn</span> <span class="fn">roundedPoly</span>(<span class="id">sides</span>, <span class="id">sideLen</span>, <span class="id">r</span>) {
   <span class="kw">let</span> <span class="id">ext</span> = <span class="kw">calc</span>(<span class="num">360</span> / <span class="id">sides</span>);
-  <span class="kw">let</span> <span class="id">straight</span> = <span class="kw">calc</span>(<span class="id">sideLen</span> - <span class="num">2</span> * <span class="id">r</span> * <span class="id">tan</span>(<span class="id">ext</span> / <span class="num">2</span> * <span class="id">PI</span>() / <span class="num">180</span>));
-  <span class="id">heading</span>(<span class="kw">calc</span>(<span class="id">ext</span> / <span class="num">2</span> * <span class="id">PI</span>() / <span class="num">180</span>))
+  <span class="kw">let</span> <span class="id">straight</span> = <span class="kw">calc</span>(<span class="id">sideLen</span> - <span class="num">2</span> * <span class="id">r</span> * <span class="fn">tan</span>(<span class="id">ext</span> / <span class="num">2</span> * <span class="fn">PI</span>() / <span class="num">180</span>));
+  <span class="fn">heading</span>(<span class="kw">calc</span>(<span class="id">ext</span> / <span class="num">2</span> * <span class="fn">PI</span>() / <span class="num">180</span>));
   <span class="kw">for</span> (<span class="id">i</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..</span><span class="id">sides</span>) {
-    <span class="id">tangentLine</span>(<span class="id">straight</span>)
-    <span class="id">tangentArc</span>(<span class="id">r</span>, <span class="kw">calc</span>(<span class="id">ext</span> * <span class="id">PI</span>() / <span class="num">180</span>))
+    <span class="fn">tangentLine</span>(<span class="id">straight</span>);
+    <span class="fn">tangentArc</span>(<span class="id">r</span>, <span class="kw">calc</span>(<span class="id">ext</span> * <span class="fn">PI</span>() / <span class="num">180</span>));
   }
 }
 </code></pre><p>The showcase below draws triangles through decagons — eight polygons in each row, sharp and rounded. One function, one loop, any number of sides.</p>
@@ -18945,27 +20150,509 @@ layer('caption').apply {
 <pre><code class="hljs language-pathogen"><span class="cm">// With h 0.01 — z closes to (0.01, 0), leaving a gap</span>
 <span class="kw">let</span> <span class="id">old</span> = @{
   h 0.01
-  <span class="id">tangentArc</span>(<span class="num">20</span>, <span class="num">270deg</span>)
+  <span class="fn">tangentArc</span>(<span class="num">20</span>, <span class="num">270deg</span>);
   z
 };
 
 <span class="cm">// With heading — z closes cleanly to (0, 0)</span>
 <span class="kw">let</span> <span class="id">clean</span> = @{
-  <span class="id">heading</span>(<span class="num">0</span>)
-  <span class="id">tangentArc</span>(<span class="num">20</span>, <span class="num">270deg</span>)
+  <span class="fn">heading</span>(<span class="num">0</span>);
+  <span class="fn">tangentArc</span>(<span class="num">20</span>, <span class="num">270deg</span>);
   z
 };
 </code></pre><h2>Reading the Current Heading</h2>
-<p>The current heading is available via <code>ctx.heading</code> — a read-only property that returns the tangent angle in radians, or <code>undefined</code> after an <code>M</code> (since moves don&#39;t establish direction):</p>
+<p>The current heading is available via <code>ctx.heading</code> — a read-only property that returns the tangent angle in radians, or <code>null</code> at the start and after an <code>M</code> (since moves don&#39;t establish direction):</p>
 <pre><code class="hljs language-pathogen">M 0 0  L 50 0
-<span class="id">log</span>(<span class="id">ctx</span>.<span class="id">heading</span>)   <span class="cm">// 0 (rightward)</span>
-<span class="id">heading</span>(<span class="num">90deg</span>)
-<span class="id">log</span>(<span class="id">ctx</span>.<span class="id">heading</span>)   <span class="cm">// 1.5708 (π/2, downward)</span>
+<span class="fn">log</span>(<span class="id">ctx</span>.<span class="id">heading</span>);   <span class="cm">// 0 (rightward)</span>
+<span class="fn">heading</span>(<span class="num">90deg</span>);
+<span class="fn">log</span>(<span class="id">ctx</span>.<span class="id">heading</span>);   <span class="cm">// 1.5708 (π/2, downward)</span>
 M 200 200
-<span class="id">log</span>(<span class="id">ctx</span>.<span class="id">heading</span>)   <span class="cm">// undefined (M clears heading)</span>
-</code></pre><p>Any drawing command that establishes a direction — <code>L</code>, <code>H</code>, <code>V</code>, <code>C</code>, <code>S</code>, <code>Q</code>, <code>T</code>, <code>A</code>, <code>Z</code>, and stdlib path functions — sets the heading automatically. <code>heading()</code> and <code>turn()</code> let you set it explicitly when no drawing command has run yet.</p>
+<span class="fn">log</span>(<span class="id">ctx</span>.<span class="id">heading</span>);   <span class="cm">// null (M clears the heading)</span>
+</code></pre><p>Any drawing command that establishes a direction — <code>L</code>, <code>H</code>, <code>V</code>, <code>C</code>, <code>S</code>, <code>Q</code>, <code>T</code>, <code>A</code>, <code>Z</code>, and stdlib path functions — sets the heading automatically. <code>heading()</code> sets it explicitly at any point — including after an <code>M</code>, when there is none — and <code>turn()</code> rotates whatever heading is current.</p>
 <p>Together, these two functions eliminate the dummy-segment workaround, enable clean <code>z</code> closure in path blocks, and unlock procedural shape construction — from simple arcs to regular polygons with any number of sides. They pair naturally with <code>tangentLine</code> and <code>tangentArc</code> to build complex shapes from simple, composable operations.</p>
 <p>For more on tangent-dependent functions, see the <a href="/docs#stdlib-tangent-functions">stdlib reference</a>. For path blocks, see the <a href="/blog/pathblock-introduction">PathBlock introduction</a>. For multi-segment smooth curves that benefit from <code>heading()</code>, see the <a href="/blog/chained-bezier-splines">chained Bézier splines post</a>.</p>
+`,
+  'import-an-svg-and-take-it-apart': `<!--
+  Screenshots (project-docs/modules-articles/a6/shoot-import-an-svg.ts takes all
+  three, light and dark; take them again when the SVG view, completion inside a
+  selector or the warning's underline and hover change):
+  - images/import-an-svg-and-take-it-apart-svg-view.png: the third sample as a
+    workspace named "Paper bird", art/bird.svg open: the SVG view.
+  - …-completion.png: main.pathogen, a new line typed after the \`let guide\`
+    line as far as \`bird.querySelector('#\`, the list of the file's ids open.
+  - …-no-match.png: that line finished with the id misspelt (#wng): the
+    underline, its hover, and the Console's warn row.
+  The drawing, art/bird.svg, is ours: written by hand for this post as a drawing
+  tool would save it, not exported from one (a6/copy-art.ts puts it in each
+  sample). Each compiler message quoted below was produced from the post's
+  samples, changed as the post says: a6/quoted-messages.ts prints them again.
+--><p><em>Part 6 of 6 in A Program Is a Set of Files — a drawing made in another
+tool, imported and taken apart.</em></p>
+<blockquote>
+<p><strong>Series: A Program Is a Set of Files</strong></p>
+<ol>
+<li><a href="/blog/move-a-function-into-a-module">Move a Function into a Module</a> — a petal, a flower and a wreath</li>
+<li><a href="/blog/one-workspace-several-files">One Workspace, Several Files</a> — a deck of cards</li>
+<li><a href="/blog/the-table-says-where">The Table Says Where: JSON, YAML and CSV Files</a> — a star chart</li>
+<li><a href="/blog/files-other-tools-write">Files Other Tools Write: GeoJSON, TopoJSON and FOLD</a> — a coastline, a world map and a paper crane&#39;s first folds</li>
+<li><a href="/blog/bring-your-own-font-file">Bring Your Own Font File</a> — a neon sign</li>
+<li><strong>Import an SVG and Take It Apart</strong> (this post) — a paper-cut bird and a flock</li>
+</ol>
+</blockquote>
+<blockquote>
+<p><strong>Prerequisites:</strong> This post assumes you can write an <code>import</code>
+(<a href="/blog/move-a-function-into-a-module">part 1</a>), know how a file gets
+into a workspace (<a href="/blog/one-workspace-several-files">part 2</a>), and have
+drawn with a <a href="/docs#path-blocks-path-blocks">PathBlock</a> and given a
+<a href="/docs#layers-layers">layer</a> a style. The reference is
+<a href="/docs#svg-import-svg-import">SVG Import</a>.</p>
+</blockquote>
+<p>Some shapes are easier to draw by hand than to describe in numbers: a
+bird, a leaf, a signature. Until now, a drawing made in another tool came
+into a program one way. You opened the SVG file, copied the path data out
+of it, and pasted the numbers into your code. When the drawing changed,
+you did it again.</p>
+<p>This post keeps the file. The program imports it by a name and asks it
+for its parts. When the drawing changes, you upload the new file over
+the old one, and the program draws the new shapes.</p>
+<h2>What to know first</h2>
+<ul>
+<li><strong>An SVG file is imported by a name, without braces:</strong>
+<code>import bird from &quot;./art/bird.svg&quot;;</code>. Braces are for modules.</li>
+<li><strong>Only shapes and their paint are read.</strong> Text, images, gradients,
+filters, masks and clip paths aren&#39;t. A section below lists what
+happens to each.</li>
+<li><strong>A shape lands where the file has it,</strong> and the PathBlock you get
+remembers the file&#39;s (0, 0), its top-left corner here. That matters
+when you scale or turn it, and the poses below depend on it.</li>
+<li><strong>What you import is fixed.</strong> A program reads the file and can&#39;t change
+it.</li>
+<li><strong><code>turn</code> is taken,</strong> as <code>star</code> and <code>polygon</code> were in earlier parts: it
+is a built-in function. The programs below call an angle <code>angle</code>.</li>
+<li><strong>In the playground, a workspace holds SVG files</strong> up to 5 MB each.
+Upload one, or drag it onto the tree, as in
+<a href="/blog/one-workspace-several-files">part 2</a>.</li>
+</ul>
+<h2>The drawing</h2>
+<p>Here is the file this post imports, <code>art/bird.svg</code>: a bird cut from
+coloured paper, as a drawing tool would save it.</p>
+<pre><code class="hljs language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">svg</span> <span class="hljs-attr">xmlns</span>=<span class="hljs-string">&quot;http://www.w3.org/2000/svg&quot;</span> <span class="hljs-attr">width</span>=<span class="hljs-string">&quot;230&quot;</span> <span class="hljs-attr">height</span>=<span class="hljs-string">&quot;150&quot;</span> <span class="hljs-attr">viewBox</span>=<span class="hljs-string">&quot;0 0 230 150&quot;</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>Paper-cut bird<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">g</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;bird&quot;</span> <span class="hljs-attr">transform</span>=<span class="hljs-string">&quot;translate(16 18)&quot;</span> <span class="hljs-attr">fill</span>=<span class="hljs-string">&quot;#2f4858&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">path</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;tail&quot;</span> <span class="hljs-attr">d</span>=<span class="hljs-string">&quot;M 50 80 L 54 94 L 6 110 L 24 88 L 4 62 Z&quot;</span>/&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">path</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;body&quot;</span> <span class="hljs-attr">d</span>=<span class="hljs-string">&quot;M 44 86 C 70 70 104 62 134 62 C 142 52 158 48 168 56 C 178 64 180 74 174 84 C 166 96 146 104 118 106 C 90 108 62 100 44 86 Z&quot;</span>/&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">path</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;beak&quot;</span> <span class="hljs-attr">fill</span>=<span class="hljs-string">&quot;#f6ae2d&quot;</span> <span class="hljs-attr">d</span>=<span class="hljs-string">&quot;M 176 64 L 198 72 L 177 78 Z&quot;</span>/&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">path</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;wing&quot;</span> <span class="hljs-attr">fill</span>=<span class="hljs-string">&quot;#f26419&quot;</span> <span class="hljs-attr">d</span>=<span class="hljs-string">&quot;M 84 80 C 74 72 68 62 74 58 C 64 50 60 42 68 40 C 60 30 62 20 56 4 C 90 20 112 46 118 74 C 110 82 96 84 84 80 Z&quot;</span>/&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">circle</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;eye&quot;</span> <span class="hljs-attr">fill</span>=<span class="hljs-string">&quot;#fdf6e3&quot;</span> <span class="hljs-attr">cx</span>=<span class="hljs-string">&quot;164&quot;</span> <span class="hljs-attr">cy</span>=<span class="hljs-string">&quot;66&quot;</span> <span class="hljs-attr">r</span>=<span class="hljs-string">&quot;3&quot;</span>/&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">circle</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;shoulder&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;guide&quot;</span> <span class="hljs-attr">display</span>=<span class="hljs-string">&quot;none&quot;</span> <span class="hljs-attr">cx</span>=<span class="hljs-string">&quot;106&quot;</span> <span class="hljs-attr">cy</span>=<span class="hljs-string">&quot;76&quot;</span> <span class="hljs-attr">r</span>=<span class="hljs-string">&quot;2&quot;</span>/&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">g</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">svg</span>&gt;</span>
+</code></pre><p>Three things about it are typical of a file from a drawing tool:</p>
+<ul>
+<li><strong>Each part has an <code>id</code>:</strong> <code>tail</code>, <code>body</code>, <code>beak</code>, <code>wing</code>, <code>eye</code>. In a
+drawing tool, you give an object its id; some tools write ids only
+when their export is told to.</li>
+<li><strong>The parts sit in a group that is moved:</strong>
+<code>transform=&quot;translate(16 18)&quot;</code>. The numbers in each path are not where
+the part ends up on the page.</li>
+<li><strong>The paint is in the file too:</strong> the group&#39;s fill, and a fill of its
+own on the beak, the wing and the eye.</li>
+</ul>
+<p>The last circle is hidden (<code>display=&quot;none&quot;</code>). The artist put it where the
+wing joins the body, as a mark for whoever poses the bird. It comes back
+later.</p>
+<h2>The file as a value</h2>
+<p>Import the file, and the name holds the whole document.
+<code>bird.toPathBlock()</code> is every shape in it as one PathBlock, and
+<code>drawTo(0, 0)</code> draws that where the file has it:</p>
+<p><mini-workspace code-open caption="Every shape in art/bird.svg, as one PathBlock in one colour.">
+  <code>// A bird drawn in another tool, imported as a file.
+import bird from "./art/bird.svg";
+
+// The program's drawing is the size of the file's.
+define ViewBox(0, 0, 230, 150);
+
+define PathLayer('paper') #{
+  fill: #fdf6e3;
+  stroke: none;
+}
+define PathLayer('bird') #{
+  fill: #2f4858;
+  stroke: none;
+}
+
+log(bird.width, bird.height, bird.viewBox);
+
+layer('paper').apply {
+  rect(0, 0, 230, 150);
+}
+
+// Every shape in the file, as one PathBlock, where the
+// file has it.
+layer('bird').apply {
+  bird.toPathBlock().drawTo(0, 0);
+}
+</code>
+  <img src="/blog/samples/post63/01-whole/main.svg" alt="Every shape in art/bird.svg, as one PathBlock in one colour." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"art/bird.svg","text":"\\u003csvg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"230\\" height=\\"150\\" viewBox=\\"0 0 230 150\\">\\n  \\u003ctitle>Paper-cut bird\\u003c/title>\\n  \\u003cg id=\\"bird\\" transform=\\"translate(16 18)\\" fill=\\"#2f4858\\">\\n    \\u003cpath id=\\"tail\\" d=\\"M 50 80 L 54 94 L 6 110 L 24 88 L 4 62 Z\\"/>\\n    \\u003cpath id=\\"body\\" d=\\"M 44 86 C 70 70 104 62 134 62 C 142 52 158 48 168 56 C 178 64 180 74 174 84 C 166 96 146 104 118 106 C 90 108 62 100 44 86 Z\\"/>\\n    \\u003cpath id=\\"beak\\" fill=\\"#f6ae2d\\" d=\\"M 176 64 L 198 72 L 177 78 Z\\"/>\\n    \\u003cpath id=\\"wing\\" fill=\\"#f26419\\" d=\\"M 84 80 C 74 72 68 62 74 58 C 64 50 60 42 68 40 C 60 30 62 20 56 4 C 90 20 112 46 118 74 C 110 82 96 84 84 80 Z\\"/>\\n    \\u003ccircle id=\\"eye\\" fill=\\"#fdf6e3\\" cx=\\"164\\" cy=\\"66\\" r=\\"3\\"/>\\n    \\u003ccircle id=\\"shoulder\\" class=\\"guide\\" display=\\"none\\" cx=\\"106\\" cy=\\"76\\" r=\\"2\\"/>\\n  \\u003c/g>\\n\\u003c/svg>\\n","kind":"svg"},{"path":"main.pathogen","text":"// A bird drawn in another tool, imported as a file.\\nimport bird from \\"./art/bird.svg\\";\\n\\n// The program's drawing is the size of the file's.\\ndefine ViewBox(0, 0, 230, 150);\\n\\ndefine PathLayer('paper') #{\\n  fill: #fdf6e3;\\n  stroke: none;\\n}\\ndefine PathLayer('bird') #{\\n  fill: #2f4858;\\n  stroke: none;\\n}\\n\\nlog(bird.width, bird.height, bird.viewBox);\\n\\nlayer('paper').apply {\\n  rect(0, 0, 230, 150);\\n}\\n\\n// Every shape in the file, as one PathBlock, where the\\n// file has it.\\nlayer('bird').apply {\\n  bird.toPathBlock().drawTo(0, 0);\\n}\\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post63/01-whole/main.svg"}]}</script>
+</mini-workspace></p>
+<p>The document also says how large it is. <code>bird.width</code> and <code>bird.height</code>
+are the size as the file writes it, 230 and 150 here. <code>bird.viewBox</code> is
+the area of the file&#39;s coordinates that its picture shows: a box at
+(0, 0), 230 wide and 150 high. The sample&#39;s own <code>ViewBox</code> is written to
+match; a program can also take it from the file:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">import</span> <span class="id">bird</span> <span class="kw">from</span> <span class="str">"./art/bird.svg"</span>;
+
+<span class="kw">define</span> <span class="kw">ViewBox</span>(<span class="id">bird</span>.<span class="id">viewBox</span>.<span class="id">x</span>, <span class="id">bird</span>.<span class="id">viewBox</span>.<span class="id">y</span>, <span class="id">bird</span>.<span class="id">viewBox</span>.<span class="id">width</span>, <span class="id">bird</span>.<span class="id">viewBox</span>.<span class="id">height</span>);
+</code></pre><p>One PathBlock is drawn in one style, so the bird is a silhouette here.
+The hidden circle isn&#39;t in it: the document&#39;s <code>toPathBlock()</code> leaves out
+what the file doesn&#39;t draw.</p>
+<p>In a workspace, clicking the file in the tree opens it:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/import-an-svg-and-take-it-apart-svg-view.png" alt="The SVG view for art/bird.svg: &quot;SVG file · 776 B · can&#39;t be edited here&quot;; the bird&#39;s picture beside its Size (230 × 150), its viewBox (0 0 230 150) and its Shapes (6: 4 paths, 2 circles); under &quot;Import it&quot; the line import bird from &quot;./art/bird.svg&quot;; with a copy button; under &quot;Find its elements&quot; a chip for each selector (#bird group · 6 shapes, #tail path, #body path, #beak path, #wing path, #eye circle, #shoulder circle, .guide 1 circle); then the file&#39;s text, numbered" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/import-an-svg-and-take-it-apart-svg-view.dark.png" alt="The SVG view for art/bird.svg: &quot;SVG file · 776 B · can&#39;t be edited here&quot;; the bird&#39;s picture beside its Size (230 × 150), its viewBox (0 0 230 150) and its Shapes (6: 4 paths, 2 circles); under &quot;Import it&quot; the line import bird from &quot;./art/bird.svg&quot;; with a copy button; under &quot;Find its elements&quot; a chip for each selector (#bird group · 6 shapes, #tail path, #body path, #beak path, #wing path, #eye circle, #shoulder circle, .guide 1 circle); then the file&#39;s text, numbered" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>The SVG view: what the file holds, the import line to copy, and each id and class as a selector. Click a selector to copy it.</figcaption></figure>
+<p>The view can&#39;t change the file. To change a drawing, edit it in the tool
+that made it, upload it again, and choose <strong>Replace</strong> when the workspace
+says the name is taken.</p>
+<h2>Find a part</h2>
+<p>A document is searched the way a web page is, with a selector: a short
+pattern that names the parts you want. <code>querySelector</code> takes one and
+gives the first element it matches:</p>
+<ul>
+<li><code>&quot;#wing&quot;</code> names a part by its id: the element with <code>id=&quot;wing&quot;</code>.</li>
+<li><code>&quot;.guide&quot;</code> names parts by a class, a label several parts can share:
+an element with <code>class=&quot;guide&quot;</code>.</li>
+<li><code>&quot;path&quot;</code> names parts by kind: the first <code>&lt;path&gt;</code>. <code>&quot;g &gt; path&quot;</code> is a
+path directly inside a group.</li>
+</ul>
+<p><code>querySelectorAll</code> gives every match, as an array.</p>
+<p>You don&#39;t have to remember the file&#39;s ids. Inside the quotes, the editor
+lists them:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/import-an-svg-and-take-it-apart-completion.png" alt="The program in the editor, with a new line being typed: let part = bird.querySelector(&#39;#&#39;). A list under the caret offers #bird (group · 6 shapes), #tail, #body, #beak and #wing (each a path), and #eye and #shoulder (each a circle)" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/import-an-svg-and-take-it-apart-completion.dark.png" alt="The program in the editor, with a new line being typed: let part = bird.querySelector(&#39;#&#39;). A list under the caret offers #bird (group · 6 shapes), #tail, #body, #beak and #wing (each a path), and #eye and #shoulder (each a circle)" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>Type # inside a selector&#39;s quotes and the list is the file&#39;s own ids, each with what kind of element it is.</figcaption></figure>
+<p>An element&#39;s <code>toPathBlock()</code> is its shape as a PathBlock, placed where
+the file has it, with the group&#39;s move already applied. From there it is
+any PathBlock. This program draws the wing, and a line 5 units outside
+it with <a href="/docs#path-blocks-offsetdistance-options-pathblock-projectedpath"><code>offset</code></a>:</p>
+<p><mini-workspace code-open caption="The wing, found by its id. The dashed line is the wing's PathBlock, offset by 5.">
+  <code>// One part of the file, found by its id.
+import bird from "./art/bird.svg";
+
+define ViewBox(0, 0, 230, 150);
+
+define PathLayer('paper') #{
+  fill: #fdf6e3;
+  stroke: none;
+}
+define PathLayer('rest') #{
+  fill: #e4dac0;
+  stroke: none;
+}
+define PathLayer('wing') #{
+  fill: #f26419;
+  stroke: none;
+}
+define PathLayer('edge') #{
+  fill: none;
+  stroke: #2f4858;
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+}
+
+define GroupLayer('found') #{}
+layer('found').append(layer('wing'), layer('edge'));
+
+// The element with id="wing", and its shape as a PathBlock.
+let wing = bird.querySelector('#wing').toPathBlock();
+
+layer('paper').apply {
+  rect(0, 0, 230, 150);
+}
+
+// The whole file, pale, to show where the wing sits.
+layer('rest').apply {
+  bird.toPathBlock().drawTo(0, 0);
+}
+
+// The wing where the file has it.
+layer('wing').apply {
+  wing.drawTo(0, 0);
+}
+
+// It is a PathBlock now: here, a line 5 units outside it.
+layer('edge').apply {
+  wing.offset(5).drawTo(0, 0);
+}
+</code>
+  <img src="/blog/samples/post63/02-wing/main.svg" alt="The wing, found by its id. The dashed line is the wing's PathBlock, offset by 5." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"art/bird.svg","text":"\\u003csvg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"230\\" height=\\"150\\" viewBox=\\"0 0 230 150\\">\\n  \\u003ctitle>Paper-cut bird\\u003c/title>\\n  \\u003cg id=\\"bird\\" transform=\\"translate(16 18)\\" fill=\\"#2f4858\\">\\n    \\u003cpath id=\\"tail\\" d=\\"M 50 80 L 54 94 L 6 110 L 24 88 L 4 62 Z\\"/>\\n    \\u003cpath id=\\"body\\" d=\\"M 44 86 C 70 70 104 62 134 62 C 142 52 158 48 168 56 C 178 64 180 74 174 84 C 166 96 146 104 118 106 C 90 108 62 100 44 86 Z\\"/>\\n    \\u003cpath id=\\"beak\\" fill=\\"#f6ae2d\\" d=\\"M 176 64 L 198 72 L 177 78 Z\\"/>\\n    \\u003cpath id=\\"wing\\" fill=\\"#f26419\\" d=\\"M 84 80 C 74 72 68 62 74 58 C 64 50 60 42 68 40 C 60 30 62 20 56 4 C 90 20 112 46 118 74 C 110 82 96 84 84 80 Z\\"/>\\n    \\u003ccircle id=\\"eye\\" fill=\\"#fdf6e3\\" cx=\\"164\\" cy=\\"66\\" r=\\"3\\"/>\\n    \\u003ccircle id=\\"shoulder\\" class=\\"guide\\" display=\\"none\\" cx=\\"106\\" cy=\\"76\\" r=\\"2\\"/>\\n  \\u003c/g>\\n\\u003c/svg>\\n","kind":"svg"},{"path":"main.pathogen","text":"// One part of the file, found by its id.\\nimport bird from \\"./art/bird.svg\\";\\n\\ndefine ViewBox(0, 0, 230, 150);\\n\\ndefine PathLayer('paper') #{\\n  fill: #fdf6e3;\\n  stroke: none;\\n}\\ndefine PathLayer('rest') #{\\n  fill: #e4dac0;\\n  stroke: none;\\n}\\ndefine PathLayer('wing') #{\\n  fill: #f26419;\\n  stroke: none;\\n}\\ndefine PathLayer('edge') #{\\n  fill: none;\\n  stroke: #2f4858;\\n  stroke-width: 1;\\n  stroke-dasharray: 3 2;\\n}\\n\\ndefine GroupLayer('found') #{}\\nlayer('found').append(layer('wing'), layer('edge'));\\n\\n// The element with id=\\"wing\\", and its shape as a PathBlock.\\nlet wing = bird.querySelector('#wing').toPathBlock();\\n\\nlayer('paper').apply {\\n  rect(0, 0, 230, 150);\\n}\\n\\n// The whole file, pale, to show where the wing sits.\\nlayer('rest').apply {\\n  bird.toPathBlock().drawTo(0, 0);\\n}\\n\\n// The wing where the file has it.\\nlayer('wing').apply {\\n  wing.drawTo(0, 0);\\n}\\n\\n// It is a PathBlock now: here, a line 5 units outside it.\\nlayer('edge').apply {\\n  wing.offset(5).drawTo(0, 0);\\n}\\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post63/02-wing/main.svg"}]}</script>
+</mini-workspace></p>
+<p>For comparison, this is the same wing brought in the old way, by pasting
+its path data:</p>
+<pre><code class="hljs language-pathogen">M 100 98
+C 90 90 84 80 90 76
+C 80 68 76 60 84 58
+C 76 48 78 38 72 22
+C 106 38 128 64 134 92
+C 126 100 112 102 100 98
+Z
+</code></pre><p>Those aren&#39;t the numbers in the file. The file&#39;s group moves everything
+by 16 and 18, so each of the 32 numbers had to have one or the other
+added by hand. When the artist reshapes the wing, the paste and the sums
+are done again. With the import, the new file replaces the old one and
+the program doesn&#39;t change.</p>
+<h2>Take it apart</h2>
+<p>The bird&#39;s parts are separate elements, so the program can treat them
+separately. Here the body, tail, beak and eye stay as they are, and the
+wing turns about its shoulder, three times:</p>
+<p><mini-workspace code-open caption="One drawing, three poses. Each part is on its own layer in the file's paint; only the wing turns.">
+  <code>// The bird taken apart: each part on a layer of its own, in
+// the file's paint, and the wing turned about its shoulder.
+import bird from "./art/bird.svg";
+
+define ViewBox(0, 0, 500, 150);
+
+define PathLayer('paper') #{
+  fill: #fdf6e3;
+  stroke: none;
+}
+define GroupLayer('birds') #{}
+
+layer('paper').apply {
+  rect(0, 0, 500, 150);
+}
+
+// The artist left a hidden circle where the wing joins the
+// body. Its middle is the point the wing turns about.
+let guide = bird.querySelector('#shoulder').boundingBox();
+let shoulder = Point(guide.x + guide.width / 2, guide.y + guide.height / 2);
+
+// Three poses: the wing as drawn, lifted, and lowered.
+let angles = [
+  0deg,
+  28deg,
+  -40deg,
+];
+
+// The parts, by their ids in the file, from the back sheet
+// of paper to the front.
+let names = [
+  'tail',
+  'body',
+  'beak',
+  'wing',
+  'eye',
+];
+
+for (name in names) {
+  let part = bird.querySelector(\`#\${name}\`);
+  let shape = part.toPathBlock();
+
+  // A layer in the part's own fill and stroke.
+  let sheet = PathLayer(name);
+  sheet &lt;&lt; part.styles;
+  layer('birds').append(sheet);
+
+  sheet.apply {
+    for ([angle, i] in angles) {
+      let posed = name == 'wing' ? shape.rotate(angle, shoulder) : shape;
+      posed.scale(0.72, 0.72).drawTo(4 + i * 162, 20);
+    }
+  }
+}
+</code>
+  <img src="/blog/samples/post63/03-poses/main.svg" alt="One drawing, three poses. Each part is on its own layer in the file's paint; only the wing turns." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"art/bird.svg","text":"\\u003csvg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"230\\" height=\\"150\\" viewBox=\\"0 0 230 150\\">\\n  \\u003ctitle>Paper-cut bird\\u003c/title>\\n  \\u003cg id=\\"bird\\" transform=\\"translate(16 18)\\" fill=\\"#2f4858\\">\\n    \\u003cpath id=\\"tail\\" d=\\"M 50 80 L 54 94 L 6 110 L 24 88 L 4 62 Z\\"/>\\n    \\u003cpath id=\\"body\\" d=\\"M 44 86 C 70 70 104 62 134 62 C 142 52 158 48 168 56 C 178 64 180 74 174 84 C 166 96 146 104 118 106 C 90 108 62 100 44 86 Z\\"/>\\n    \\u003cpath id=\\"beak\\" fill=\\"#f6ae2d\\" d=\\"M 176 64 L 198 72 L 177 78 Z\\"/>\\n    \\u003cpath id=\\"wing\\" fill=\\"#f26419\\" d=\\"M 84 80 C 74 72 68 62 74 58 C 64 50 60 42 68 40 C 60 30 62 20 56 4 C 90 20 112 46 118 74 C 110 82 96 84 84 80 Z\\"/>\\n    \\u003ccircle id=\\"eye\\" fill=\\"#fdf6e3\\" cx=\\"164\\" cy=\\"66\\" r=\\"3\\"/>\\n    \\u003ccircle id=\\"shoulder\\" class=\\"guide\\" display=\\"none\\" cx=\\"106\\" cy=\\"76\\" r=\\"2\\"/>\\n  \\u003c/g>\\n\\u003c/svg>\\n","kind":"svg"},{"path":"main.pathogen","text":"// The bird taken apart: each part on a layer of its own, in\\n// the file's paint, and the wing turned about its shoulder.\\nimport bird from \\"./art/bird.svg\\";\\n\\ndefine ViewBox(0, 0, 500, 150);\\n\\ndefine PathLayer('paper') #{\\n  fill: #fdf6e3;\\n  stroke: none;\\n}\\ndefine GroupLayer('birds') #{}\\n\\nlayer('paper').apply {\\n  rect(0, 0, 500, 150);\\n}\\n\\n// The artist left a hidden circle where the wing joins the\\n// body. Its middle is the point the wing turns about.\\nlet guide = bird.querySelector('#shoulder').boundingBox();\\nlet shoulder = Point(guide.x + guide.width / 2, guide.y + guide.height / 2);\\n\\n// Three poses: the wing as drawn, lifted, and lowered.\\nlet angles = [\\n  0deg,\\n  28deg,\\n  -40deg,\\n];\\n\\n// The parts, by their ids in the file, from the back sheet\\n// of paper to the front.\\nlet names = [\\n  'tail',\\n  'body',\\n  'beak',\\n  'wing',\\n  'eye',\\n];\\n\\nfor (name in names) {\\n  let part = bird.querySelector(\`#\${name}\`);\\n  let shape = part.toPathBlock();\\n\\n  // A layer in the part's own fill and stroke.\\n  let sheet = PathLayer(name);\\n  sheet \\u003c\\u003c part.styles;\\n  layer('birds').append(sheet);\\n\\n  sheet.apply {\\n    for ([angle, i] in angles) {\\n      let posed = name == 'wing' ? shape.rotate(angle, shoulder) : shape;\\n      posed.scale(0.72, 0.72).drawTo(4 + i * 162, 20);\\n    }\\n  }\\n}\\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post63/03-poses/main.svg"}]}</script>
+</mini-workspace></p>
+<p>Three things make that work.</p>
+<p><strong>The paint comes from the file.</strong> <code>part.styles</code> is an element&#39;s fill
+and stroke as a style, ready to give a layer, so the wing is orange and
+the beak yellow because the file says so. The body has no fill of its
+own; it gets the group&#39;s, as it does in the file. The loop makes a layer
+for each part, in the order the file stacks them.</p>
+<p><strong>The pivot comes from the file too.</strong> The hidden circle with the id
+<code>shoulder</code> is found by a selector like any element, and
+<code>boundingBox()</code> gives the box around it. Its middle is the point the wing
+turns about. The artist can move that mark in the drawing tool, and with
+the new file in the workspace, the wing turns about the new point.</p>
+<p><strong><code>rotate</code> and <code>scale</code> work from the file&#39;s (0, 0) unless you say
+otherwise.</strong> A PathBlock from an SVG file remembers that point, the top
+left corner of this file: that is how <code>drawTo(0, 0)</code> can put it back
+where the file has it. So:</p>
+<ul>
+<li><code>shape.rotate(angle, shoulder)</code> turns the wing about the shoulder,
+because the point is given. Without the point it would swing about the
+file&#39;s corner, far off to the upper left.</li>
+<li><code>posed.scale(0.72, 0.72)</code> shrinks every part toward that same corner,
+which keeps the parts together: the wing stays on the body.</li>
+<li><code>drawTo(x, y)</code> then puts the file&#39;s corner at (x, y).</li>
+</ul>
+<h2>What isn&#39;t read</h2>
+<p>Pathogen reads a file&#39;s shapes and their paint. A real file from a
+drawing tool often holds more, and it&#39;s worth knowing what becomes of
+each before you import one:</p>
+<ul>
+<li><strong>Text and images have no outline.</strong> They are found by a selector, but
+<code>toPathBlock()</code> on one is an error. A group&#39;s or the document&#39;s
+<code>toPathBlock()</code> skips them without a word, so a file&#39;s lettering can
+go missing quietly. In the tool that made the file, convert the text
+to paths.</li>
+<li><strong>A gradient or a pattern reads as no paint.</strong> A shape filled with one
+keeps its outline, and its <code>styles</code> say <code>fill: none</code> until you give it
+a fill. The element&#39;s <code>computedStyles</code> has the paint as the file wrote
+it, such as <code>fill: &quot;url(#fade)&quot;</code>, so a program can find the gradient
+and rebuild it.</li>
+<li><strong>Filters, masks, clip paths and arrowheads aren&#39;t applied.</strong> A clipped
+shape comes out whole, and a line with arrowheads comes out as the line.</li>
+<li><strong>Hidden shapes are left out of a group&#39;s or the document&#39;s
+<code>toPathBlock()</code>,</strong> as the shoulder mark was, though a selector still
+finds them.</li>
+<li><strong>A move or a turn written in CSS is ignored,</strong> and nothing says so.
+A shape is placed by the <code>transform</code> attributes on it and its groups,
+which is how drawing tools write them. A file styled by hand for the
+web may use <code>style=&quot;transform: …&quot;</code> instead, and its shapes then sit
+somewhere else.</li>
+<li><strong>Scripts, and links to other files, are dropped</strong> as the file is read.</li>
+</ul>
+<p>Nothing from the file is copied into your drawing as it stands. A
+PathBlock is numbers, and paint is checked as a style you write is. The
+docs list every case under
+<a href="/docs#svg-import-what-isnt-read">What isn&#39;t read</a>.</p>
+<h2>A selector that matches nothing</h2>
+<p>Misspell an id, and <code>querySelector</code> matches nothing. It doesn&#39;t stop the
+program by itself: it gives <code>null</code>. In the editor the selector is
+underlined, and the warning says what the file doesn&#39;t have and, when a
+real id is close, which one you probably meant:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/import-an-svg-and-take-it-apart-no-match.png" alt="The program with the line let part = bird.querySelector(&#39;#wng&#39;); and a wavy underline under #wng. A box over it reads &quot;art/bird.svg has no element with the id wng. Did you mean wing?&quot;. The Console panel is open with one row marked WARN: &quot;Line 20: [warn] art/bird.svg has no element with the id wng. Did you mean wing?&quot;. The preview still shows the three birds" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/import-an-svg-and-take-it-apart-no-match.dark.png" alt="The program with the line let part = bird.querySelector(&#39;#wng&#39;); and a wavy underline under #wng. A box over it reads &quot;art/bird.svg has no element with the id wng. Did you mean wing?&quot;. The Console panel is open with one row marked WARN: &quot;Line 20: [warn] art/bird.svg has no element with the id wng. Did you mean wing?&quot;. The preview still shows the three birds" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>A selector that matches nothing is a warning, not an error: the program still draws. The same line is in the Console.</figcaption></figure>
+<p>What happens next depends on what the program does with the <code>null</code>.
+Asking it for a shape is an error. Misspell the id in the wing program
+above, where line 29 reads <code>bird.querySelector(&#39;#wing&#39;).toPathBlock()</code>,
+and the compile stops at that line:</p>
+<pre><code class="hljs language-text">Error: Line 29, col 12: querySelector(&quot;#wng&quot;) matched nothing in art/bird.svg, so there&#x27;s no element to read. Did you mean #wing?
+</code></pre><p>A selector Pathogen can&#39;t read is an error too, and the message says
+what a selector can hold:</p>
+<pre><code class="hljs language-text">Error: Line 29, col 12: querySelector(&quot;path:first-child&quot;): :first-child isn&#x27;t supported. Selectors take names, #ids, .classes, [attributes], spaces, &gt; and commas.
+</code></pre><h2>A flock</h2>
+<p>One bird, drawn once, is enough for a sky. The finished program places
+the imported bird thirty times: sixteen far off, ten nearer, four close.
+Each has its wing at its own angle, and the far ones are smaller and
+paler.</p>
+<p><mini-workspace code-open caption="Thirty birds from one drawing. Each band of the sky is a layer of its own colour; each bird's wing has its own angle.">
+  <code>// A flock from one imported bird: thirty placements, each
+// with its wing at its own angle, smaller and paler the
+// farther away it is.
+import bird from "./art/bird.svg";
+
+define ViewBox(0, 0, 640, 400);
+
+define PathLayer('sky') #{
+  fill: #fdf6e3;
+  stroke: none;
+}
+define PathLayer('sun') #{
+  fill: #f6ae2d;
+  stroke: none;
+}
+define PathLayer('far') #{
+  fill: #b9c4c4;
+  stroke: none;
+}
+define PathLayer('middle') #{
+  fill: #6f8791;
+  stroke: none;
+}
+define PathLayer('near') #{
+  fill: #2f4858;
+  stroke: none;
+}
+define GroupLayer('flock') #{}
+layer('flock').append(layer('far'), layer('middle'), layer('near'));
+
+// The parts that don't move, and the one that does.
+let still = [
+  bird.querySelector('#tail').toPathBlock(),
+  bird.querySelector('#body').toPathBlock(),
+  bird.querySelector('#beak').toPathBlock(),
+];
+let wing = bird.querySelector('#wing').toPathBlock();
+let guide = bird.querySelector('#shoulder').boundingBox();
+let shoulder = Point(guide.x + guide.width / 2, guide.y + guide.height / 2);
+
+// One bird: its wing turned about the shoulder, then every
+// part made smaller and put in its place.
+fn fly(x, y, size, angle) {
+  for (part in still) {
+    part.scale(size, size).drawTo(x, y);
+  }
+  let lifted = wing.rotate(angle, shoulder);
+  lifted.scale(size, size).drawTo(x, y);
+}
+
+// A band of the sky: \`count\` birds of about one size. The
+// places and the wings come from hash01, which gives the
+// same number for the same bird every time.
+fn band(count, size, top, seed) {
+  // The width the band's birds start in: the sky's, less
+  // room for the last bird itself.
+  let span = 600 - size * 270;
+  for (i in 0..&lt;count) {
+    let x = 20 + (i + hash01(i, seed) * 0.4) * span / count;
+    // Every other bird flies lower, so neighbours don't
+    // cover each other.
+    let row = i % 2 * size * 130;
+    let y = top + row + hash01(i, seed + 1) * size * 60;
+    let angle = hashRange(i, -45deg, 30deg, seed + 2);
+    let scaled = size * hashRange(i, 0.85, 1.1, seed + 3);
+    fly(x, y, scaled, angle);
+  }
+}
+
+layer('sky').apply {
+  rect(0, 0, 640, 400);
+}
+layer('sun').apply {
+  circle(500, 110, 46);
+}
+
+layer('far').apply {
+  band(16, 0.16, 36, 10);
+}
+layer('middle').apply {
+  band(10, 0.3, 112, 20);
+}
+layer('near').apply {
+  band(4, 0.58, 196, 30);
+}
+</code>
+  <img src="/blog/samples/post63/04-flock/main.svg" alt="Thirty birds from one drawing. Each band of the sky is a layer of its own colour; each bird's wing has its own angle." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"art/bird.svg","text":"\\u003csvg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"230\\" height=\\"150\\" viewBox=\\"0 0 230 150\\">\\n  \\u003ctitle>Paper-cut bird\\u003c/title>\\n  \\u003cg id=\\"bird\\" transform=\\"translate(16 18)\\" fill=\\"#2f4858\\">\\n    \\u003cpath id=\\"tail\\" d=\\"M 50 80 L 54 94 L 6 110 L 24 88 L 4 62 Z\\"/>\\n    \\u003cpath id=\\"body\\" d=\\"M 44 86 C 70 70 104 62 134 62 C 142 52 158 48 168 56 C 178 64 180 74 174 84 C 166 96 146 104 118 106 C 90 108 62 100 44 86 Z\\"/>\\n    \\u003cpath id=\\"beak\\" fill=\\"#f6ae2d\\" d=\\"M 176 64 L 198 72 L 177 78 Z\\"/>\\n    \\u003cpath id=\\"wing\\" fill=\\"#f26419\\" d=\\"M 84 80 C 74 72 68 62 74 58 C 64 50 60 42 68 40 C 60 30 62 20 56 4 C 90 20 112 46 118 74 C 110 82 96 84 84 80 Z\\"/>\\n    \\u003ccircle id=\\"eye\\" fill=\\"#fdf6e3\\" cx=\\"164\\" cy=\\"66\\" r=\\"3\\"/>\\n    \\u003ccircle id=\\"shoulder\\" class=\\"guide\\" display=\\"none\\" cx=\\"106\\" cy=\\"76\\" r=\\"2\\"/>\\n  \\u003c/g>\\n\\u003c/svg>\\n","kind":"svg"},{"path":"main.pathogen","text":"// A flock from one imported bird: thirty placements, each\\n// with its wing at its own angle, smaller and paler the\\n// farther away it is.\\nimport bird from \\"./art/bird.svg\\";\\n\\ndefine ViewBox(0, 0, 640, 400);\\n\\ndefine PathLayer('sky') #{\\n  fill: #fdf6e3;\\n  stroke: none;\\n}\\ndefine PathLayer('sun') #{\\n  fill: #f6ae2d;\\n  stroke: none;\\n}\\ndefine PathLayer('far') #{\\n  fill: #b9c4c4;\\n  stroke: none;\\n}\\ndefine PathLayer('middle') #{\\n  fill: #6f8791;\\n  stroke: none;\\n}\\ndefine PathLayer('near') #{\\n  fill: #2f4858;\\n  stroke: none;\\n}\\ndefine GroupLayer('flock') #{}\\nlayer('flock').append(layer('far'), layer('middle'), layer('near'));\\n\\n// The parts that don't move, and the one that does.\\nlet still = [\\n  bird.querySelector('#tail').toPathBlock(),\\n  bird.querySelector('#body').toPathBlock(),\\n  bird.querySelector('#beak').toPathBlock(),\\n];\\nlet wing = bird.querySelector('#wing').toPathBlock();\\nlet guide = bird.querySelector('#shoulder').boundingBox();\\nlet shoulder = Point(guide.x + guide.width / 2, guide.y + guide.height / 2);\\n\\n// One bird: its wing turned about the shoulder, then every\\n// part made smaller and put in its place.\\nfn fly(x, y, size, angle) {\\n  for (part in still) {\\n    part.scale(size, size).drawTo(x, y);\\n  }\\n  let lifted = wing.rotate(angle, shoulder);\\n  lifted.scale(size, size).drawTo(x, y);\\n}\\n\\n// A band of the sky: \`count\` birds of about one size. The\\n// places and the wings come from hash01, which gives the\\n// same number for the same bird every time.\\nfn band(count, size, top, seed) {\\n  // The width the band's birds start in: the sky's, less\\n  // room for the last bird itself.\\n  let span = 600 - size * 270;\\n  for (i in 0..\\u003ccount) {\\n    let x = 20 + (i + hash01(i, seed) * 0.4) * span / count;\\n    // Every other bird flies lower, so neighbours don't\\n    // cover each other.\\n    let row = i % 2 * size * 130;\\n    let y = top + row + hash01(i, seed + 1) * size * 60;\\n    let angle = hashRange(i, -45deg, 30deg, seed + 2);\\n    let scaled = size * hashRange(i, 0.85, 1.1, seed + 3);\\n    fly(x, y, scaled, angle);\\n  }\\n}\\n\\nlayer('sky').apply {\\n  rect(0, 0, 640, 400);\\n}\\nlayer('sun').apply {\\n  circle(500, 110, 46);\\n}\\n\\nlayer('far').apply {\\n  band(16, 0.16, 36, 10);\\n}\\nlayer('middle').apply {\\n  band(10, 0.3, 112, 20);\\n}\\nlayer('near').apply {\\n  band(4, 0.58, 196, 30);\\n}\\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post63/04-flock/main.svg"}]}</script>
+</mini-workspace></p>
+<ul>
+<li><strong><code>fly</code> draws one bird:</strong> the parts that don&#39;t move, then the wing,
+turned about the shoulder. All of it is scaled and put in its place.</li>
+<li><strong><code>band</code> draws a row of them.</strong> A bird&#39;s place, size and wing angle
+come from <a href="/docs#stdlib-hash-noise"><code>hash01</code> and <code>hashRange</code></a>, which
+give the same number for the same bird every time, so the flock
+doesn&#39;t reshuffle when you edit the program.</li>
+<li><strong>Each band is one layer in one colour,</strong> like a sheet of cut paper, so
+here the birds are silhouettes again and the file&#39;s paint isn&#39;t used.</li>
+</ul>
+<p>Change the drawing and every bird changes. Open <code>art/bird.svg</code> in a
+drawing tool, give the bird a longer tail, and upload it over the old
+file: the sky has thirty long-tailed birds.</p>
+<h2>The series, in one paragraph</h2>
+<p>A program began this series as one file. It is now a folder: a
+<a href="/blog/move-a-function-into-a-module">module</a> for the functions several
+programs share, <a href="/blog/one-workspace-several-files">several programs</a>
+side by side, <a href="/blog/the-table-says-where">tables and settings</a> in files
+a person can edit, <a href="/blog/files-other-tools-write">files other tools write</a>,
+a <a href="/blog/bring-your-own-font-file">font</a>, and now a drawing. Each kind of
+file comes in the same way, by an <code>import</code> or an <code>@font</code> at the top of
+the program, and each can be opened, replaced and downloaded with the
+rest of the workspace.</p>
+<p>Next, a second series puts these files to work on real jobs, from a
+laser-cut box to a cross-stitch chart: each one a project of several
+files that opens whole in the playground.</p>
+<p><a href="/docs#svg-import-svg-import">SVG Import</a> has every rule for SVG files,
+and <a href="/docs#workspace-files-files-in-a-workspace">Files in a Workspace</a>
+covers the workspace itself.</p>
 `,
   'lambdas-come-to-pathogen': `<p><em>Part 2 of 3 in our series on variable-width strokes.</em></p>
 <blockquote>
@@ -18986,7 +20673,7 @@ a function of position</strong>. Climbing that ladder is what this post is about
 near the top it required growing the language itself. Pathogen now has lambda
 expressions:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">f</span> = {|<span class="id">a</span>, <span class="id">b</span>| <span class="kw">return</span> <span class="id">a</span> + <span class="id">b</span>; };
-<span class="kw">let</span> <span class="id">three</span> = <span class="id">f</span>(<span class="num">1</span>, <span class="num">2</span>);
+<span class="kw">let</span> <span class="id">three</span> = <span class="fn">f</span>(<span class="num">1</span>, <span class="num">2</span>);
 </code></pre><p>The same <code>{|...|}</code> block syntax you already know from <code>map</code> and the gradient
 builders, promoted to a first-class value — with true lexical capture. Here&#39;s
 the stroke that earns it.</p>
@@ -19048,9 +20735,9 @@ isn&#39;t a number. It&#39;s a <strong>shape</strong>.</p>
 spine. The first envelope worth designing is a <strong>bulge</strong>: a chosen spot where
 the stroke swells, entered and left smoothly. A raised cosine does it in four
 lines:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="id">bulge</span>(<span class="id">t</span>, <span class="id">center</span>, <span class="id">spread</span>) {
-  <span class="kw">let</span> <span class="id">d</span> = <span class="id">clamp</span>(<span class="id">abs</span>(<span class="id">t</span> - <span class="id">center</span>) / <span class="id">spread</span>, <span class="num">0</span>, <span class="num">1</span>);
-  <span class="kw">return</span> <span class="num">0.5</span> * (<span class="num">1</span> + <span class="id">cos</span>(<span class="id">mpi</span>(<span class="id">d</span>)));
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">bulge</span>(<span class="id">t</span>, <span class="id">center</span>, <span class="id">spread</span>) {
+  <span class="kw">let</span> <span class="id">d</span> = <span class="fn">clamp</span>(<span class="fn">abs</span>(<span class="id">t</span> - <span class="id">center</span>) / <span class="id">spread</span>, <span class="num">0</span>, <span class="num">1</span>);
+  <span class="kw">return</span> <span class="num">0.5</span> * (<span class="num">1</span> + <span class="fn">cos</span>(<span class="fn">mpi</span>(<span class="id">d</span>)));
 }
 </code></pre><p><code>d</code> is normalized distance from the bulge center; <code>0.5·(1 + cos(πd))</code> is
 easeInOutSine wearing its trig clothes. The property that matters: its
@@ -19298,8 +20985,9 @@ envelope you invent next. But look at the envelopes themselves. Every one is a
 <strong>named, top-level function with its constants baked in</strong>. <code>bulged1</code>
 hard-codes its center and peak, because until now there was no way to write &quot;a
 bulge envelope <em>for these particular</em> parameters&quot; as a value. Pathogen&#39;s named
-functions are dynamically scoped — free names resolve in the <em>caller&#39;s</em> scope
-at call time — so a function couldn&#39;t carry values from where it was written.
+functions were dynamically scoped (see the note below) — free names resolved in
+the <em>caller&#39;s</em> scope at call time — so a function couldn&#39;t carry values from
+where it was written.
 The workarounds are all familiar and all unsatisfying: top-level <code>let</code>s you
 hope nobody shadows, spec-object arrays interpreted by a helper, or parameter
 lists that grow a slot for every knob.</p>
@@ -19310,15 +20998,16 @@ scope where it was written.</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">scale</span> = <span class="num">3</span>;
 <span class="kw">let</span> <span class="id">times</span> = {|<span class="id">x</span>| <span class="kw">return</span> <span class="kw">calc</span>(<span class="id">x</span> * <span class="id">scale</span>); };
 
-<span class="kw">fn</span> <span class="id">caller</span>() {
+<span class="kw">fn</span> <span class="fn">caller</span>() {
   <span class="kw">let</span> <span class="id">scale</span> = <span class="num">100</span>;    <span class="cm">// does NOT affect the lambda</span>
-  <span class="kw">return</span> <span class="id">times</span>(<span class="num">2</span>);
+  <span class="kw">return</span> <span class="fn">times</span>(<span class="num">2</span>);
 }
-<span class="kw">let</span> <span class="id">six</span> = <span class="id">caller</span>();   <span class="cm">// 6 — lexical capture, not the caller's scale</span>
+<span class="kw">let</span> <span class="id">six</span> = <span class="fn">caller</span>();   <span class="cm">// 6 — lexical capture, not the caller's scale</span>
 </code></pre><p>Three design decisions worth spelling out:</p>
 <ul>
-<li><strong>Lambdas are lexical; named <code>fn</code>s stay dynamic.</strong> Changing <code>fn</code> scoping
-would silently alter existing programs, so it doesn&#39;t. Both behaviors are
+<li><strong>Lambdas are lexical; named <code>fn</code>s stay dynamic</strong> (since changed; see the
+note below). Changing <code>fn</code> scoping would silently alter existing programs,
+so it doesn&#39;t. Both behaviors are
 now <a href="/docs#syntax-scoping-functions-vs-lambdas">documented</a> — and if you&#39;ve
 ever been surprised by a named function picking up a caller&#39;s variable,
 that section is worth two minutes.</li>
@@ -19328,6 +21017,15 @@ classic capture trap from other languages resolves the friendly way here.</li>
 <li><strong>Zero parameters is <code>{|| ... }</code></strong> — one grammar wrinkle, since two bare
 pipes otherwise lex as logical-or.</li>
 </ul>
+<blockquote>
+<p><strong>Editor&#39;s note, October 2026:</strong> named <code>fn</code>s are lexical now too. A function
+of either kind sees the variables where it is written, which the planned
+module system needs: an imported function must find its own file&#39;s names.
+A program that relied on a caller&#39;s variable now stops with an error that
+names the variable and shows the fix, unless a variable with the same name
+also exists where the function is written: then the function quietly uses
+that one instead. See <a href="/docs#syntax-scoping-functions-vs-lambdas">Scoping</a>.</p>
+</blockquote>
 <p>And the part that makes the feature feel native: <strong>a builtin can take a
 lambda you already built, applied with the <code>&lt;&lt;</code> operator</strong> — the operator
 you already use to merge objects and apply style blocks, here wearing a
@@ -19450,7 +21148,7 @@ fn bulge(t, center, spread) {
   return 0.5 * (1 + cos(mpi(d)));
 }
 
-fn hash01(i) {
+fn sinFract(i) {
   let s = sin(i * 12.9898) * 43758.5453;
   return s - floor(s);
 }
@@ -19464,7 +21162,7 @@ let base = oklch(0.72 0.14 20);
 
 for (haloIndex in 16..1) {
   //-- Everything below closes over THIS iteration's haloIndex.
-  let jitter = {|i| return 1 + (hash01(i * 7 + haloIndex * 1013) * 2 - 1) * 0.2; };
+  let jitter = {|i| return 1 + (sinFract(i * 7 + haloIndex * 1013) * 2 - 1) * 0.2; };
   let width1 = {|t|
     return 0.15 * haloIndex
          + 0.6 * haloIndex * bulge(t, 0.35, 0.3)
@@ -19533,9 +21231,1028 @@ the parameters that make each instance <em>this</em> instance.</p>
 <p>Every sample on this page is live — open the code pane, change a captured
 <code>center</code> or <code>peak</code>, and watch the closure carry it into the stroke. The full
 reference is in the <a href="/docs#syntax-lambdas">Lambdas docs</a>, the scoping rules in
-<a href="/docs#syntax-scoping-functions-vs-lambdas">Functions vs lambdas</a>, and the
+<a href="/docs#syntax-scoping-functions-vs-lambdas">Scoping</a>, and the
 stroke machinery in the <a href="/docs#variable-offset-variable-offset">Variable Offset docs</a>.</p>
 <p>The stroke was always a function. Now the language lets you treat it like one.</p>
+`,
+  'move-a-function-into-a-module': `<!--
+  Screenshots (project-docs/modules-articles/a1/shoot-move-a-function-into-a-module.ts
+  takes both, light and dark; take them again when the workspace's tree, tabs or
+  error panel change):
+  - images/move-a-function-into-a-module-module-open.png: the second sample as a
+    workspace, parts/petals.pathogen open in the editor, the flower in the preview.
+  - images/move-a-function-into-a-module-error-other-file.png: the fourth sample with
+    \`long\` given spread: 120deg; the error panel names parts/petals.pathogen
+    line 17, called from main.pathogen line 30.
+--><p><em>Part 1 of 6 in A Program Is a Set of Files — what changes when a
+drawing&#39;s code stops fitting in one file.</em></p>
+<blockquote>
+<p><strong>Series: A Program Is a Set of Files</strong></p>
+<ol>
+<li><strong>Move a Function into a Module</strong> (this post) — a petal, a flower and a wreath</li>
+<li><a href="/blog/one-workspace-several-files">One Workspace, Several Files</a> — a deck of cards</li>
+<li><a href="/blog/the-table-says-where">The Table Says Where: JSON, YAML and CSV Files</a> — a star chart</li>
+<li><a href="/blog/files-other-tools-write">Files Other Tools Write: GeoJSON, TopoJSON and FOLD</a> — a coastline, a world map and a paper crane&#39;s first folds</li>
+<li><a href="/blog/bring-your-own-font-file">Bring Your Own Font File</a> — a neon sign</li>
+<li><a href="/blog/import-an-svg-and-take-it-apart">Import an SVG and Take It Apart</a> — a paper-cut bird and a flock</li>
+</ol>
+</blockquote>
+<blockquote>
+<p><strong>Prerequisites:</strong> This post assumes you have written a
+<a href="/docs#syntax-functions">function</a> and drawn into a
+<a href="/docs#layers-layers">layer</a>. The petal below is drawn with
+<a href="/docs#stdlib-heading-control"><code>heading</code>, <code>turn</code></a> and
+<a href="/docs#stdlib-tangent-functions"><code>tangentArc</code></a>; the post explains what it
+needs of them. The reference for everything here is the
+<a href="/docs#modules-modules">Modules</a> page.</p>
+</blockquote>
+<p>A flower is one petal, drawn eight times around a centre. The petal is
+the part worth getting right: two arcs that leave a point, meet at a tip,
+and come back.</p>
+<p>The next drawing wants the same petal. It gets a copy, because a copy is
+the fastest way to have one. Now there are two petals. The one you improve
+next week is whichever file you happen to have open, and the other keeps
+its old shape.</p>
+<p>A <strong>module</strong> is a file that holds the petal once, for every drawing in the
+same workspace or project folder. This post moves the petal into one, and
+ends with two drawings that share it.</p>
+<h2>What to know first</h2>
+<ul>
+<li><strong>A module doesn&#39;t draw.</strong> It defines
+<a href="/docs#syntax-defining-functions">functions</a>, which Pathogen writes with
+the keyword <code>fn</code>, and values for other files to use. Its shapes appear
+only when a program calls one of its functions.</li>
+<li><strong>What you import is fixed.</strong> A program can use an imported value, but
+can&#39;t change it. <em>What you import is fixed</em>, below, shows the message
+and the way round it.</li>
+<li><strong>A module is shared within one project:</strong> one workspace in the
+playground, one folder on disk. A drawing in another workspace can&#39;t
+import it, which is why the wreath at the end is a second program in the
+flower&#39;s workspace.</li>
+<li><strong>Imports need a place for files to live.</strong> Code opened from a link and
+not yet saved is one file with nothing beside it, so <code>import</code> is an error
+there. Each sample below opens as a workspace with all its files.</li>
+</ul>
+<h2>One file</h2>
+<p>Here is the flower as most programs start, with everything in one file.</p>
+<p><mini-workspace code-open caption="Eight petals around a centre. The function at the top draws one; the loop at the bottom turns an eighth of the way round between each.">
+  <code>// A flower in one file: one petal, eight times around.
+define ViewBox(0, 0, 240, 240);
+
+// A petal from the pen: out along the heading, and back to where it began.
+// \`spread\` is how far each side leans away from the middle line.
+fn petal(length, spread) {
+  let radius = calc(length / (2 * sin(spread)));
+  turn(-spread);
+  tangentArc(radius, spread * 2);
+  turn(180deg - spread * 2);
+  tangentArc(radius, spread * 2);
+  turn(180deg - spread);
+}
+
+let bloom = PathLayer('bloom') #{
+  stroke: #be185d;
+  stroke-width: 1.5;
+  fill: #f472b6;
+  fill-opacity: 0.35;
+};
+
+bloom.apply {
+  M 120 120
+  heading(-90deg);
+  for (i in 0..&lt;8) {
+    petal(95, 26deg);
+    turn(45deg);
+  }
+}
+</code>
+  <img src="/blog/samples/post58/01-flower.svg" alt="Eight petals around a centre. The function at the top draws one; the loop at the bottom turns an eighth of the way round between each." loading="lazy">
+</mini-workspace></p>
+<p><code>petal</code> never says where it is. It starts at the pen, wherever the program
+left it, and draws along the <strong>heading</strong>, the direction the pen is facing.
+<code>turn</code> swings the heading (a positive angle turns clockwise), and
+<code>tangentArc(radius, sweep)</code> draws an arc of that radius, through that
+angle, carrying on from the heading.</p>
+<p>Read the function&#39;s five lines against that. It leans to one side
+(<code>turn(-spread)</code>), arcs out to the tip, swings round, arcs back, and
+squares up again with the last <code>turn</code>. The line before them picks the
+circle the arcs are cut from, so that the tip lands exactly <code>length</code> from
+the start. You can take that line as a recipe.</p>
+<p>The function ends where it began, facing the way it began, and that is what
+makes the loop so short. The program turns 45 degrees and calls <code>petal</code>
+again, and the next petal comes out at the new angle. <code>heading(-90deg)</code>
+points the pen straight up to start, since y grows downward in SVG.</p>
+<h2>The petal gets a file of its own</h2>
+<p>Two changes make the petal a module. The function moves to a new file that
+starts with <code>module;</code>, and it gets <code>export</code> in front. Think of the module
+as a toolbox: <code>export</code> puts a tool in it for other files to use.</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/petals.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">petal</span>(<span class="id">length</span>, <span class="id">spread</span>) {
+  <span class="kw">let</span> <span class="id">radius</span> = <span class="kw">calc</span>(<span class="id">length</span> / (<span class="num">2</span> * <span class="fn">sin</span>(<span class="id">spread</span>)));
+  <span class="fn">turn</span>(-<span class="id">spread</span>);
+  <span class="fn">tangentArc</span>(<span class="id">radius</span>, <span class="id">spread</span> * <span class="num">2</span>);
+  <span class="fn">turn</span>(<span class="num">180deg</span> - <span class="id">spread</span> * <span class="num">2</span>);
+  <span class="fn">tangentArc</span>(<span class="id">radius</span>, <span class="id">spread</span> * <span class="num">2</span>);
+  <span class="fn">turn</span>(<span class="num">180deg</span> - <span class="id">spread</span>);
+}
+</code></pre><p>The program takes it by name, in braces, with the path to the file:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">import</span> { <span class="id">petal</span> } <span class="kw">from</span> <span class="str">"./parts/petals.pathogen"</span>;
+</code></pre><p><mini-workspace code-open caption="The same flower from two files. The panel shows main.pathogen; press its name to see parts/petals.pathogen.">
+  <code>// The same flower. Its petal now lives in parts/petals.pathogen.
+import { petal } from "./parts/petals.pathogen";
+
+define ViewBox(0, 0, 240, 240);
+
+let bloom = PathLayer('bloom') #{
+  stroke: #be185d;
+  stroke-width: 1.5;
+  fill: #f472b6;
+  fill-opacity: 0.35;
+};
+
+bloom.apply {
+  M 120 120
+  heading(-90deg);
+  for (i in 0..&lt;8) {
+    petal(95, 26deg);
+    turn(45deg);
+  }
+}
+</code>
+  <img src="/blog/samples/post58/02-flower/main.svg" alt="The same flower from two files. The panel shows main.pathogen; press its name to see parts/petals.pathogen." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"main.pathogen","text":"// The same flower. Its petal now lives in parts/petals.pathogen.\\nimport { petal } from \\"./parts/petals.pathogen\\";\\n\\ndefine ViewBox(0, 0, 240, 240);\\n\\nlet bloom = PathLayer('bloom') #{\\n  stroke: #be185d;\\n  stroke-width: 1.5;\\n  fill: #f472b6;\\n  fill-opacity: 0.35;\\n};\\n\\nbloom.apply {\\n  M 120 120\\n  heading(-90deg);\\n  for (i in 0..\\u003c8) {\\n    petal(95, 26deg);\\n    turn(45deg);\\n  }\\n}\\n","kind":"program"},{"path":"parts/petals.pathogen","text":"// Petals: shapes drawn from the pen.\\nmodule;\\n\\n// A petal from the pen: out along the heading, and back to where it began.\\n// \`spread\` is how far each side leans away from the middle line.\\nexport fn petal(length, spread) {\\n  let radius = calc(length / (2 * sin(spread)));\\n  turn(-spread);\\n  tangentArc(radius, spread * 2);\\n  turn(180deg - spread * 2);\\n  tangentArc(radius, spread * 2);\\n  turn(180deg - spread);\\n}\\n","kind":"library"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post58/02-flower/main.svg"}]}</script>
+</mini-workspace></p>
+<p>The drawing is the same, line for line. Three rules are worth knowing
+before you write your own:</p>
+<ul>
+<li><strong>Imports go first,</strong> before <code>define ViewBox</code> and everything else.</li>
+<li><strong>The path is written in full,</strong> with <code>.pathogen</code> at the end. <code>./</code> starts
+at the folder of the file you&#39;re writing in.</li>
+<li><strong>Only <code>fn</code>, <code>const</code> and <code>enum</code> can be exported.</strong> A module&#39;s <code>let</code> is
+for the module&#39;s own use.</li>
+</ul>
+<p>In a workspace, the module is a second file in the tree. You can open it
+in the editor while the preview keeps drawing the program that uses it:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/move-a-function-into-a-module-module-open.png" alt="A workspace with the files tree on the left, parts/petals.pathogen open in the editor, and the eight-petal flower in the preview" width="2200" height="1400" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/move-a-function-into-a-module-module-open.dark.png" alt="A workspace with the files tree on the left, parts/petals.pathogen open in the editor, and the eight-petal flower in the preview" width="2200" height="1400" loading="lazy" decoding="async"><figcaption>The module is open in the editor. The preview still shows main, the program that imports it, and redraws as the module changes.</figcaption></figure>
+<h2>Your pen, not the module&#39;s</h2>
+<p>The module never draws anything itself. It has no pen, no layers and no
+ViewBox. Its functions draw where your program calls them, with your pen.
+An imported function answers two questions, in two places:</p>
+<ul>
+<li><strong>What its words mean</strong> is settled in the module. Any function or
+constant it names is the one in <code>parts/petals.pathogen</code>. It can&#39;t see your program&#39;s
+variables, so whatever it needs from you comes in as an argument. That is
+why <code>length</code> and <code>spread</code> are parameters.</li>
+<li><strong>Where it draws</strong> is settled by your program: at your pen, along your
+heading, in your layer, however many of the module&#39;s functions the call passes
+through.</li>
+</ul>
+<p>Here one petal is called from two layers. Each call lands in the layer it
+was made from, with that layer&#39;s colours, at that layer&#39;s pen:</p>
+<p><mini-workspace code-open caption="One imported function, two layers. The outer ring is drawn in a pink layer and the inner in a gold one; the inner ring's heading starts half a step round.">
+  <code>// One imported petal, called from two layers.
+// Each call draws in the layer, at the pen and along the heading of its caller.
+import { petal } from "./parts/petals.pathogen";
+
+define ViewBox(0, 0, 240, 240);
+
+let outer = PathLayer('outer') #{
+  stroke: #be185d;
+  stroke-width: 1.5;
+  fill: #f472b6;
+  fill-opacity: 0.35;
+};
+
+let inner = PathLayer('inner') #{
+  stroke: #b45309;
+  stroke-width: 1.5;
+  fill: #fbbf24;
+  fill-opacity: 0.6;
+};
+
+outer.apply {
+  M 120 120
+  heading(-90deg);
+  for (i in 0..&lt;8) {
+    petal(95, 26deg);
+    turn(45deg);
+  }
+}
+
+// The inner ring starts half a step round, so its petals sit between the outer ones.
+inner.apply {
+  M 120 120
+  heading(-67.5deg);
+  for (i in 0..&lt;8) {
+    petal(48, 40deg);
+    turn(45deg);
+  }
+}
+</code>
+  <img src="/blog/samples/post58/03-two-layers/main.svg" alt="One imported function, two layers. The outer ring is drawn in a pink layer and the inner in a gold one; the inner ring's heading starts half a step round." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"main.pathogen","text":"// One imported petal, called from two layers.\\n// Each call draws in the layer, at the pen and along the heading of its caller.\\nimport { petal } from \\"./parts/petals.pathogen\\";\\n\\ndefine ViewBox(0, 0, 240, 240);\\n\\nlet outer = PathLayer('outer') #{\\n  stroke: #be185d;\\n  stroke-width: 1.5;\\n  fill: #f472b6;\\n  fill-opacity: 0.35;\\n};\\n\\nlet inner = PathLayer('inner') #{\\n  stroke: #b45309;\\n  stroke-width: 1.5;\\n  fill: #fbbf24;\\n  fill-opacity: 0.6;\\n};\\n\\nouter.apply {\\n  M 120 120\\n  heading(-90deg);\\n  for (i in 0..\\u003c8) {\\n    petal(95, 26deg);\\n    turn(45deg);\\n  }\\n}\\n\\n// The inner ring starts half a step round, so its petals sit between the outer ones.\\ninner.apply {\\n  M 120 120\\n  heading(-67.5deg);\\n  for (i in 0..\\u003c8) {\\n    petal(48, 40deg);\\n    turn(45deg);\\n  }\\n}\\n","kind":"program"},{"path":"parts/petals.pathogen","text":"// Petals: shapes drawn from the pen.\\nmodule;\\n\\n// A petal from the pen: out along the heading, and back to where it began.\\n// \`spread\` is how far each side leans away from the middle line.\\nexport fn petal(length, spread) {\\n  let radius = calc(length / (2 * sin(spread)));\\n  turn(-spread);\\n  tangentArc(radius, spread * 2);\\n  turn(180deg - spread * 2);\\n  tangentArc(radius, spread * 2);\\n  turn(180deg - spread);\\n}\\n","kind":"library"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post58/03-two-layers/main.svg"}]}</script>
+</mini-workspace></p>
+<p>This is why a module of pen-drawn parts works at all. The module supplies
+the shape, and the program decides where it goes, which way it faces and
+what it looks like.</p>
+<p>The same rule has a sharp edge. While a module loads, nothing in it can
+draw or move a pen, and it can&#39;t define a layer at its top level. So the
+first thing most people try, calling <code>petal(95, 26deg);</code> at the bottom of
+the module to see it, is an error:</p>
+<pre><code class="hljs language-text">Error: parts/petals.pathogen line 6, col 3: A module has no pen while it loads, so turn can&#x27;t be called here. Call it inside a path block (@{ … }), which has its own pen, or in an exported fn, which uses the pen of the place that calls it.
+  imported from main.pathogen line 1
+</code></pre><p>To see a petal, call it from a program.</p>
+<h2>What you import is fixed</h2>
+<p>A module can export values as well as functions. This version keeps two petal
+shapes worth reusing. <code>petal</code> now takes one shape, a size and a spread
+together, and a new function, <code>ring</code>, draws a whole ring by calling <code>petal</code> and
+turning between each:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/petals.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">const</span> <span class="id">narrow</span> = { <span class="id">size</span>: <span class="num">95</span>, <span class="id">spread</span>: <span class="num">18deg</span> };
+<span class="kw">export</span> <span class="kw">const</span> <span class="id">wide</span> = { <span class="id">size</span>: <span class="num">48</span>, <span class="id">spread</span>: <span class="num">40deg</span> };
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">petal</span>(<span class="id">shape</span>) {
+  <span class="cm">// …the same two arcs, from shape.size and shape.spread.</span>
+}
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">ring</span>(<span class="id">count</span>, <span class="id">shape</span>) {
+  <span class="kw">for</span> (<span class="id">i</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..&lt;</span><span class="id">count</span>) {
+    <span class="fn">petal</span>(<span class="id">shape</span>);
+    <span class="fn">turn</span>(<span class="num">360deg</span> / <span class="id">count</span>);
+  }
+}
+</code></pre><p>Suppose the program wants a longer narrow petal, and reaches in to change
+the one it imported:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">import</span> { <span class="id">narrow</span> } <span class="kw">from</span> <span class="str">"./parts/petals.pathogen"</span>;
+
+<span class="id">narrow</span>.<span class="id">size</span> = <span class="num">100</span>;
+</code></pre><pre><code class="hljs language-text">Error: Line 3, col 1: Cannot change narrow — it comes from parts/petals.pathogen, and imported values are fixed. Copy it first: { ...narrow }
+</code></pre><p>When a program compiles, the module runs once, and every file that imports
+<code>narrow</code> shares that one object. If your program could stretch it, another
+file in the same drawing that reads <code>narrow</code> would get the long petal or
+the short one, depending on which ran first. So an imported value can be
+read and can&#39;t be changed. The message gives the way round it, which is to
+make a copy and change that:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">import</span> { <span class="id">narrow</span> } <span class="kw">from</span> <span class="str">"./parts/petals.pathogen"</span>;
+
+<span class="kw">let</span> <span class="id">long</span> = { ...<span class="id">narrow</span>, <span class="id">size</span>: <span class="num">100</span> };
+</code></pre><p>The copy goes one level deep. That is enough for a flat value like this
+one; the <a href="/docs#modules-what-you-import-is-fixed">docs</a> cover values
+nested inside values.</p>
+<h2>Everything under one name</h2>
+<p>The program now uses three of the module&#39;s four exports. Instead of
+listing them, <code>* as</code> brings in everything a module exports under one name,
+and a dot reaches each one. Each use then says where it comes from:</p>
+<p><mini-workspace code-open caption="Twelve long petals and twelve wide ones. petals.ring draws a ring of any count, petals.wide is the module's own shape, and long is the program's copy of petals.narrow.">
+  <code>// Everything the module exports, under one name.
+import * as petals from "./parts/petals.pathogen";
+
+define ViewBox(0, 0, 240, 240);
+
+let outer = PathLayer('outer') #{
+  stroke: #be185d;
+  stroke-width: 1.5;
+  fill: #f472b6;
+  fill-opacity: 0.35;
+};
+
+let inner = PathLayer('inner') #{
+  stroke: #b45309;
+  stroke-width: 1.5;
+  fill: #fbbf24;
+  fill-opacity: 0.6;
+};
+
+// An imported shape is fixed, so a longer petal is a copy with one value changed.
+let long = {
+  ...petals.narrow,
+  size: 100,
+};
+
+outer.apply {
+  M 120 120
+  heading(-90deg);
+  petals.ring(12, long);
+}
+
+inner.apply {
+  M 120 120
+  heading(-75deg);
+  petals.ring(12, petals.wide);
+}
+</code>
+  <img src="/blog/samples/post58/04-shapes/main.svg" alt="Twelve long petals and twelve wide ones. petals.ring draws a ring of any count, petals.wide is the module's own shape, and long is the program's copy of petals.narrow." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"main.pathogen","text":"// Everything the module exports, under one name.\\nimport * as petals from \\"./parts/petals.pathogen\\";\\n\\ndefine ViewBox(0, 0, 240, 240);\\n\\nlet outer = PathLayer('outer') #{\\n  stroke: #be185d;\\n  stroke-width: 1.5;\\n  fill: #f472b6;\\n  fill-opacity: 0.35;\\n};\\n\\nlet inner = PathLayer('inner') #{\\n  stroke: #b45309;\\n  stroke-width: 1.5;\\n  fill: #fbbf24;\\n  fill-opacity: 0.6;\\n};\\n\\n// An imported shape is fixed, so a longer petal is a copy with one value changed.\\nlet long = {\\n  ...petals.narrow,\\n  size: 100,\\n};\\n\\nouter.apply {\\n  M 120 120\\n  heading(-90deg);\\n  petals.ring(12, long);\\n}\\n\\ninner.apply {\\n  M 120 120\\n  heading(-75deg);\\n  petals.ring(12, petals.wide);\\n}\\n","kind":"program"},{"path":"parts/petals.pathogen","text":"// Petals: shapes drawn from the pen, and a few sizes worth keeping.\\nmodule;\\n\\n// Two petals to reach for. \`size\` is from base to tip, and \`spread\` is how far\\n// each side leans away from the middle line.\\nexport const narrow = {\\n  size: 95,\\n  spread: 18deg,\\n};\\nexport const wide = {\\n  size: 48,\\n  spread: 40deg,\\n};\\n\\n// A petal from the pen: out along the heading, and back to where it began.\\nexport fn petal(shape) {\\n  assert(shape.spread \\u003c 90deg, 'a petal spreads less than 90deg to a side');\\n  let radius = calc(shape.size / (2 * sin(shape.spread)));\\n  turn(-shape.spread);\\n  tangentArc(radius, shape.spread * 2);\\n  turn(180deg - shape.spread * 2);\\n  tangentArc(radius, shape.spread * 2);\\n  turn(180deg - shape.spread);\\n}\\n\\n// A whole ring of them, turning between each.\\nexport fn ring(count, shape) {\\n  for (i in 0..\\u003ccount) {\\n    petal(shape);\\n    turn(360deg / count);\\n  }\\n}\\n","kind":"library"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post58/04-shapes/main.svg"}]}</script>
+</mini-workspace></p>
+<p><code>petals.ring(12, long)</code> reads as the module&#39;s function and the program&#39;s shape.</p>
+<p>Look inside <code>ring</code>, in the module. It calls <code>petal</code> by its bare name,
+though <code>main.pathogen</code> has no <code>petal</code>, only <code>petals.petal</code>. <code>ring</code> finds
+<code>petal</code> in its own file, and a <code>fn petal</code> of your own in <code>main.pathogen</code>
+wouldn&#39;t change which one it calls. It still draws with your pen. That is
+both halves of the last section in one function.</p>
+<p>Pick a name that isn&#39;t already taken. A built-in&#39;s name can&#39;t be declared
+anywhere: <code>import * as Color</code> is an error in your program, and a shape
+called <code>round</code> is an error in the module itself, since <code>round</code> is already
+Pathogen&#39;s rounding function. Putting it behind <code>petals.</code> doesn&#39;t help,
+because the module can&#39;t declare the name in the first place.</p>
+<h2>A mistake in the other file</h2>
+<p>Sooner or later a call goes wrong inside the module. The petal&#39;s arcs only
+make sense when each side leans less than a right angle, so the module in
+the sample above checks this, in a line this post hasn&#39;t shown yet.
+<a href="/docs#debug-assert"><code>assert(condition, message)</code></a> stops the compile with
+that message when the condition is false:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/petals.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">petal</span>(<span class="id">shape</span>) {
+  <span class="fn">assert</span>(<span class="id">shape</span>.<span class="id">spread</span> &lt; <span class="num">90deg</span>, <span class="str">'a petal spreads less than 90deg to a side'</span>);
+  <span class="cm">// …then the two arcs, as before.</span>
+}
+</code></pre><p>Open that sample in the playground and give <code>long</code> a spread it can&#39;t have:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">long</span> = {
+  ...<span class="id">petals</span>.<span class="id">narrow</span>,
+  <span class="id">size</span>: <span class="num">100</span>,
+  <span class="id">spread</span>: <span class="num">120deg</span>,
+};
+</code></pre><p>The error names both places: the line in the module where the check
+failed, then the line in your program that started it.</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/move-a-function-into-a-module-error-other-file.png" alt="The workspace&#39;s error panel over the foot of the editor: under the heading parts/petals.pathogen, &quot;Line 17: assertion failed: a petal spreads less than 90deg to a side&quot;, then &quot;called from main.pathogen line 30&quot;" width="2200" height="1400" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/move-a-function-into-a-module-error-other-file.dark.png" alt="The workspace&#39;s error panel over the foot of the editor: under the heading parts/petals.pathogen, &quot;Line 17: assertion failed: a petal spreads less than 90deg to a side&quot;, then &quot;called from main.pathogen line 30&quot;" width="2200" height="1400" loading="lazy" decoding="async"><figcaption>The error sits under the module&#39;s name. Each line number opens that file at that line.</figcaption></figure>
+<p>The command line prints the same two lines:</p>
+<pre><code class="hljs language-text">Error: parts/petals.pathogen line 17, col 3: assertion failed: a petal spreads less than 90deg to a side
+  called from main.pathogen line 30
+</code></pre><p>Line 30 is the program&#39;s call to <code>petals.ring</code>. The call from <code>ring</code> to
+<code>petal</code> isn&#39;t listed, because calls inside one file never are. In the
+tree, both files carry a red dot: the module, where the check is, and the
+program, which can&#39;t draw until it&#39;s fixed.</p>
+<h2>Two drawings, one petal</h2>
+<p>The wreath is the second drawing, the one that would have had a copy. At
+each of twenty stops round a ring, the pen faces along the ring, leans 35
+degrees to one side for a leaf, then turns 70 degrees to lean 35 the other
+way for a second. Four small flowers sit on top, each a ring of six.</p>
+<p><mini-workspace code-open caption="A wreath from the flower's petal. The sample holds two programs, main.pathogen and flower.pathogen, and the one module they both import.">
+  <code>// A wreath: the flower's petal again, as a leaf, twice at each stop round a ring.
+import * as petals from "./parts/petals.pathogen";
+
+define ViewBox(0, 0, 260, 260);
+
+let leaves = PathLayer('leaves') #{
+  stroke: #15803d;
+  stroke-width: 1.2;
+  fill: #4ade80;
+  fill-opacity: 0.4;
+};
+
+let blooms = PathLayer('blooms') #{
+  stroke: #be185d;
+  stroke-width: 1.2;
+  fill: #f472b6;
+  fill-opacity: 0.6;
+};
+
+let middle = Point(130, 130);
+let ringRadius = 88;
+let leaf = {
+  size: 36,
+  spread: 24deg,
+};
+let blossom = {
+  ...petals.wide,
+  size: 15,
+};
+let stops = 20;
+let lean = 35deg;
+
+// \`around + 90deg\` faces along the ring. Each leaf leans 35deg off it:
+// the first to one side, the second to the other.
+leaves.apply {
+  for (i in 0..&lt;stops) {
+    let around = i * 360deg / stops;
+    let stem = middle.polarTranslate(around, ringRadius);
+    M stem.x stem.y
+    heading(around + 90deg - lean);
+    petals.petal(leaf);
+    turn(lean * 2);
+    petals.petal(leaf);
+  }
+}
+
+// Four small flowers on the ring, each a ring of six.
+blooms.apply {
+  for (i in 0..&lt;4) {
+    let around = 45deg + i * 90deg;
+    let spot = middle.polarTranslate(around, ringRadius);
+    M spot.x spot.y
+    heading(around);
+    petals.ring(6, blossom);
+  }
+}
+</code>
+  <img src="/blog/samples/post58/05-wreath/main.svg" alt="A wreath from the flower's petal. The sample holds two programs, main.pathogen and flower.pathogen, and the one module they both import." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"flower.pathogen","text":"// The flower, from the same module the wreath uses.\\nimport * as petals from \\"./parts/petals.pathogen\\";\\n\\ndefine ViewBox(0, 0, 240, 240);\\n\\nlet outer = PathLayer('outer') #{\\n  stroke: #be185d;\\n  stroke-width: 1.5;\\n  fill: #f472b6;\\n  fill-opacity: 0.35;\\n};\\n\\nlet inner = PathLayer('inner') #{\\n  stroke: #b45309;\\n  stroke-width: 1.5;\\n  fill: #fbbf24;\\n  fill-opacity: 0.6;\\n};\\n\\nlet long = {\\n  ...petals.narrow,\\n  size: 100,\\n};\\n\\nouter.apply {\\n  M 120 120\\n  heading(-90deg);\\n  petals.ring(12, long);\\n}\\n\\ninner.apply {\\n  M 120 120\\n  heading(-75deg);\\n  petals.ring(12, petals.wide);\\n}\\n","kind":"program"},{"path":"main.pathogen","text":"// A wreath: the flower's petal again, as a leaf, twice at each stop round a ring.\\nimport * as petals from \\"./parts/petals.pathogen\\";\\n\\ndefine ViewBox(0, 0, 260, 260);\\n\\nlet leaves = PathLayer('leaves') #{\\n  stroke: #15803d;\\n  stroke-width: 1.2;\\n  fill: #4ade80;\\n  fill-opacity: 0.4;\\n};\\n\\nlet blooms = PathLayer('blooms') #{\\n  stroke: #be185d;\\n  stroke-width: 1.2;\\n  fill: #f472b6;\\n  fill-opacity: 0.6;\\n};\\n\\nlet middle = Point(130, 130);\\nlet ringRadius = 88;\\nlet leaf = {\\n  size: 36,\\n  spread: 24deg,\\n};\\nlet blossom = {\\n  ...petals.wide,\\n  size: 15,\\n};\\nlet stops = 20;\\nlet lean = 35deg;\\n\\n// \`around + 90deg\` faces along the ring. Each leaf leans 35deg off it:\\n// the first to one side, the second to the other.\\nleaves.apply {\\n  for (i in 0..\\u003cstops) {\\n    let around = i * 360deg / stops;\\n    let stem = middle.polarTranslate(around, ringRadius);\\n    M stem.x stem.y\\n    heading(around + 90deg - lean);\\n    petals.petal(leaf);\\n    turn(lean * 2);\\n    petals.petal(leaf);\\n  }\\n}\\n\\n// Four small flowers on the ring, each a ring of six.\\nblooms.apply {\\n  for (i in 0..\\u003c4) {\\n    let around = 45deg + i * 90deg;\\n    let spot = middle.polarTranslate(around, ringRadius);\\n    M spot.x spot.y\\n    heading(around);\\n    petals.ring(6, blossom);\\n  }\\n}\\n","kind":"program"},{"path":"parts/petals.pathogen","text":"// Petals: shapes drawn from the pen, and a few sizes worth keeping.\\nmodule;\\n\\n// Two petals to reach for. \`size\` is from base to tip, and \`spread\` is how far\\n// each side leans away from the middle line.\\nexport const narrow = {\\n  size: 95,\\n  spread: 18deg,\\n};\\nexport const wide = {\\n  size: 48,\\n  spread: 40deg,\\n};\\n\\n// A petal from the pen: out along the heading, and back to where it began.\\nexport fn petal(shape) {\\n  assert(shape.spread \\u003c 90deg, 'a petal spreads less than 90deg to a side');\\n  let radius = calc(shape.size / (2 * sin(shape.spread)));\\n  turn(-shape.spread);\\n  tangentArc(radius, shape.spread * 2);\\n  turn(180deg - shape.spread * 2);\\n  tangentArc(radius, shape.spread * 2);\\n  turn(180deg - shape.spread);\\n}\\n\\n// A whole ring of them, turning between each.\\nexport fn ring(count, shape) {\\n  for (i in 0..\\u003ccount) {\\n    petal(shape);\\n    turn(360deg / count);\\n  }\\n}\\n","kind":"library"},{"path":"pathogen.json","text":"{\\n  \\"entryPoints\\": [\\"main.pathogen\\", \\"flower.pathogen\\"]\\n}\\n","kind":"project"}],"fonts":[],"drawings":[{"program":"flower.pathogen","url":"/blog/samples/post58/05-wreath/flower.svg"},{"program":"main.pathogen","url":"/blog/samples/post58/05-wreath/main.svg"}]}</script>
+</mini-workspace></p>
+<p>Open this one in the playground and it arrives as a workspace with both
+programs. In <code>parts/petals.pathogen</code>, change <code>wide</code>&#39;s <code>spread</code> from
+<code>40deg</code> to <code>50deg</code>. The preview redraws the wreath, and its four flowers
+open up. (<code>wide</code>&#39;s <code>size</code> won&#39;t reach the wreath, which sets its own.)</p>
+<p>The preview shows one program at a time. Click the <code>main</code> chip beside the
+zoom controls for the program list: a dot marks each program that uses
+the file you&#39;re editing, and both are marked. Choose <code>flower</code>, and its
+inner ring has opened the same way. There is one petal now.</p>
+<h2>Where to go next</h2>
+<p>The wreath&#39;s workspace has four files in it, and this post has said very
+little about how they got there. The next part,
+<a href="/blog/one-workspace-several-files">One Workspace, Several Files</a>, is the
+tour: the tree, the tabs, which program the preview shows,
+and what happens to an import when its file moves.</p>
+<p>The <a href="/docs#modules-modules">Modules</a> page has the full rules, including
+what this post skipped: ids for gradients and masks made in a module,
+fonts a module loads, and the list of every error with its message.</p>
+`,
+  'one-workspace-several-files': `<!--
+  Screenshots (project-docs/modules-articles/a2/shoot-one-workspace-several-files.ts
+  takes all nine, light and dark, by doing what this post does, in its order; take
+  them again when the workspace's tree, tabs, menus, messages, program list, phone
+  layout, the New Workspace page or the snapshots page change):
+  - images/one-workspace-several-files-three-parts.png: the first sample as a
+    workspace, suits.pathogen in the editor, the ace in the preview.
+  - …-program-list.png: the program chip's list, three programs.
+  - …-add-menu.png: the + menu, "Add at the top".
+  - …-upload.png: the message after Upload folder… brought backs/ in and left
+    notes.txt out.
+  - …-move-menu.png: Move to… for suits.pathogen, parts/ chosen, with the line
+    that names the five files whose imports will change.
+  - …-move-done.png: the ace's import rewritten, and the message with Undo.
+  - …-phone.png: two phone screens side by side, the Files panel closed and open.
+  - …-project-card.png: the New Workspace page listing Deck.zip's files as a tree.
+  - …-snapshot.png: a snapshot's page, its code open beside its file list.
+  The queen's code below is samples/post59/02-deck/queen-of-hearts.pathogen with
+  its two imports written for the modules still at the top. After the sample
+  changes, a2/sync-queen-listing.ts writes it here again, and a2/verify-post.ts
+  compares the two.
+--><p><em>Part 2 of 6 in A Program Is a Set of Files — a tour of the workspace
+that holds the files.</em></p>
+<blockquote>
+<p><strong>Series: A Program Is a Set of Files</strong></p>
+<ol>
+<li><a href="/blog/move-a-function-into-a-module">Move a Function into a Module</a> — a petal, a flower and a wreath</li>
+<li><strong>One Workspace, Several Files</strong> (this post) — a deck of cards</li>
+<li><a href="/blog/the-table-says-where">The Table Says Where: JSON, YAML and CSV Files</a> — a star chart</li>
+<li><a href="/blog/files-other-tools-write">Files Other Tools Write: GeoJSON, TopoJSON and FOLD</a> — a coastline, a world map and a paper crane&#39;s first folds</li>
+<li><a href="/blog/bring-your-own-font-file">Bring Your Own Font File</a> — a neon sign</li>
+<li><a href="/blog/import-an-svg-and-take-it-apart">Import an SVG and Take It Apart</a> — a paper-cut bird and a flock</li>
+</ol>
+</blockquote>
+<blockquote>
+<p><strong>Prerequisites:</strong> This post assumes you know what <code>module;</code>, <code>export</code>
+and <code>import</code> do;
+<a href="/blog/move-a-function-into-a-module">part 1</a> covers all three. This
+one has very little code
+and a lot of pictures. The reference for everything here is
+<a href="/docs#workspace-files-files-in-a-workspace">Files in a Workspace</a>.</p>
+</blockquote>
+<p>A deck of cards is a small project with a familiar shape. Every card has
+the same blank, the same two corners and one of four suits, so those live
+in two modules. Each card is a short program that imports them. One card,
+the ace of spades, is the face the deck is known by.</p>
+<p>Here is the deck as this post begins: three cards, and the two modules
+they share.</p>
+<p><mini-workspace code-open caption="The ace of spades, one of three programs in this sample. card.pathogen holds what every card shares, and suits.pathogen holds the four suits. Press the file's name to see the others; open another card and the preview draws it.">
+  <code>// The ace of spades: one large pip, and its rank in two
+// corners.
+import * as card from "./card.pathogen";
+import { spade } from "./suits.pathogen";
+
+define ViewBox(0, 0, 198, 270);
+
+define PathLayer('paper') card.paper
+define PathLayer('ink') card.blackInk
+define TextLayer('rank') card.blackRank
+
+layer('paper').apply {
+  card.blank();
+}
+
+layer('ink').apply {
+  spade.scale(4.5, 4.5).drawTo(card.center.x, card.center.y);
+  card.corners(spade);
+}
+
+layer('rank').apply {
+  text(card.rankAbove.x, card.rankAbove.y)\`A\`;
+  text(card.rankBelow.x, card.rankBelow.y, 180deg)\`A\`;
+}
+</code>
+  <img src="/blog/samples/post59/01-deck/ace-of-spades.svg" alt="The ace of spades, one of three programs in this sample. card.pathogen holds what every card shares, and suits.pathogen holds the four suits. Press the file's name to see the others; open another card and the preview draws it." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"ace-of-spades.pathogen","main":"ace-of-spades.pathogen","files":[{"path":"ace-of-spades.pathogen","text":"// The ace of spades: one large pip, and its rank in two\\n// corners.\\nimport * as card from \\"./card.pathogen\\";\\nimport { spade } from \\"./suits.pathogen\\";\\n\\ndefine ViewBox(0, 0, 198, 270);\\n\\ndefine PathLayer('paper') card.paper\\ndefine PathLayer('ink') card.blackInk\\ndefine TextLayer('rank') card.blackRank\\n\\nlayer('paper').apply {\\n  card.blank();\\n}\\n\\nlayer('ink').apply {\\n  spade.scale(4.5, 4.5).drawTo(card.center.x, card.center.y);\\n  card.corners(spade);\\n}\\n\\nlayer('rank').apply {\\n  text(card.rankAbove.x, card.rankAbove.y)\`A\`;\\n  text(card.rankBelow.x, card.rankBelow.y, 180deg)\`A\`;\\n}\\n","kind":"program"},{"path":"card.pathogen","text":"// What every card shares: its place, its colours, where\\n// the pips go, and the functions that draw it.\\nmodule;\\n\\n// The card sits 9 in from the drawing's edges.\\nexport const left = 9;\\nexport const top = 9;\\nexport const center = Point(99, 135);\\n\\n// Where the rank is written: near the top left, and near\\n// the bottom right, turned upside down.\\nexport const rankAbove = Point(27, 38);\\nexport const rankBelow = Point(171, 232);\\n\\nexport const paper = #{\\n  fill: #fffdf7;\\n  stroke: #a8a29e;\\n  stroke-width: 1.5;\\n};\\nexport const redInk = #{\\n  fill: #dc2626;\\n  stroke: none;\\n};\\nexport const blackInk = #{\\n  fill: #1c1917;\\n  stroke: none;\\n};\\nexport const redRank = #{\\n  fill: #dc2626;\\n  font-family: Georgia, serif;\\n  font-size: 20;\\n  font-weight: bold;\\n  text-anchor: middle;\\n};\\nexport const blackRank = #{\\n  fill: #1c1917;\\n  font-family: Georgia, serif;\\n  font-size: 20;\\n  font-weight: bold;\\n  text-anchor: middle;\\n};\\n\\n// Where the pips go. A spot's x is its column: -1 left,\\n// 0 middle, 1 right. Its y is how far down it sits, from\\n// 0 at the top row to 1 at the bottom row.\\nexport const seven = [\\n  Point(-1, 0),\\n  Point(1, 0),\\n  Point(0, 0.25),\\n  Point(-1, 0.5),\\n  Point(1, 0.5),\\n  Point(-1, 1),\\n  Point(1, 1),\\n];\\nexport const ten = [\\n  Point(-1, 0),\\n  Point(1, 0),\\n  Point(0, 0.167),\\n  Point(-1, 0.333),\\n  Point(1, 0.333),\\n  Point(-1, 0.667),\\n  Point(1, 0.667),\\n  Point(0, 0.833),\\n  Point(-1, 1),\\n  Point(1, 1),\\n];\\n\\n// The card itself, 180 by 252 with rounded corners, in\\n// the layer of whoever calls.\\nexport fn blank() {\\n  let edge = @{\\n    h 180\\n    v 252\\n    h -180\\n    z\\n  };\\n  edge.fillet(12).drawTo(left, top);\\n}\\n\\n// One pip for each spot. Below the middle of the card,\\n// a pip is upside down.\\nexport fn pips(suit, spots) {\\n  for (spot in spots) {\\n    let turned = spot.y > 0.5 ? suit.rotate(180deg) : suit;\\n    let across = center.x + spot.x * 38;\\n    let down = 55 + spot.y * 160;\\n    turned.scale(1.5, 1.5).drawTo(across, down);\\n  }\\n}\\n\\n// The small pip in two corners, the second upside down.\\nexport fn corners(suit) {\\n  let small = suit.scale(0.6, 0.6);\\n  small.drawTo(27, 53);\\n  small.rotate(180deg).drawTo(171, 217);\\n}\\n","kind":"library"},{"path":"pathogen.json","text":"{\\n  \\"entryPoints\\": [\\n    \\"ace-of-spades.pathogen\\",\\n    \\"seven-of-diamonds.pathogen\\",\\n    \\"ten-of-clubs.pathogen\\"\\n  ]\\n}\\n","kind":"project"},{"path":"seven-of-diamonds.pathogen","text":"// The seven of diamonds.\\nimport * as card from \\"./card.pathogen\\";\\nimport { diamond } from \\"./suits.pathogen\\";\\n\\ndefine ViewBox(0, 0, 198, 270);\\n\\ndefine PathLayer('paper') card.paper\\ndefine PathLayer('ink') card.redInk\\ndefine TextLayer('rank') card.redRank\\n\\nlayer('paper').apply {\\n  card.blank();\\n}\\n\\nlayer('ink').apply {\\n  card.pips(diamond, card.seven);\\n  card.corners(diamond);\\n}\\n\\nlayer('rank').apply {\\n  text(card.rankAbove.x, card.rankAbove.y)\`7\`;\\n  text(card.rankBelow.x, card.rankBelow.y, 180deg)\`7\`;\\n}\\n","kind":"program"},{"path":"suits.pathogen","text":"// The four suits. Each is a path block 20 tall, with its\\n// middle at its own (0, 0): scale, rotate and drawTo all\\n// work from the middle of the pip.\\nmodule;\\n\\nexport const heart = @{\\n  m 0 10\\n  c -4 -5 -10 -8 -10 -14\\n  c 0 -8 8 -8 10 -1\\n  c 2 -7 10 -7 10 1\\n  c 0 6 -6 9 -10 14\\n  z\\n};\\n\\nexport const diamond = @{\\n  m 0 -10\\n  q 2.5 6 7.5 10\\n  q -5 4 -7.5 10\\n  q -2.5 -6 -7.5 -10\\n  q 5 -4 7.5 -10\\n  z\\n};\\n\\nexport const spade = @{\\n  m 0 -10\\n  c 4 5 10 7 10 12\\n  c 0 6 -8 6 -8.8 1\\n  q 0 5 2.8 7\\n  h -8\\n  q 2.8 -2 2.8 -7\\n  c -0.8 5 -8.8 5 -8.8 -1\\n  c 0 -5 6 -7 10 -12\\n  z\\n};\\n\\n// Three rounds and a stem.\\nexport const club = @{\\n  m -4.6 -5.2\\n  a 4.6 4.6 0 1 0 9.2 0\\n  a 4.6 4.6 0 1 0 -9.2 0\\n  z\\n  m -5.2 6.4\\n  a 4.6 4.6 0 1 0 9.2 0\\n  a 4.6 4.6 0 1 0 -9.2 0\\n  z\\n  m 10.4 0\\n  a 4.6 4.6 0 1 0 9.2 0\\n  a 4.6 4.6 0 1 0 -9.2 0\\n  z\\n  m -0.6 -1.2\\n  q 0 7 4 10\\n  h -8\\n  q 4 -3 4 -10\\n  z\\n};\\n","kind":"library"},{"path":"ten-of-clubs.pathogen","text":"// The ten of clubs.\\nimport * as card from \\"./card.pathogen\\";\\nimport { club } from \\"./suits.pathogen\\";\\n\\ndefine ViewBox(0, 0, 198, 270);\\n\\ndefine PathLayer('paper') card.paper\\ndefine PathLayer('ink') card.blackInk\\ndefine TextLayer('rank') card.blackRank\\n\\nlayer('paper').apply {\\n  card.blank();\\n}\\n\\nlayer('ink').apply {\\n  card.pips(club, card.ten);\\n  card.corners(club);\\n}\\n\\nlayer('rank').apply {\\n  text(card.rankAbove.x, card.rankAbove.y)\`10\`;\\n  text(card.rankBelow.x, card.rankBelow.y, 180deg)\`10\`;\\n}\\n","kind":"program"}],"fonts":[],"drawings":[{"program":"ace-of-spades.pathogen","url":"/blog/samples/post59/01-deck/ace-of-spades.svg"},{"program":"seven-of-diamonds.pathogen","url":"/blog/samples/post59/01-deck/seven-of-diamonds.svg"},{"program":"ten-of-clubs.pathogen","url":"/blog/samples/post59/01-deck/ten-of-clubs.svg"}]}</script>
+</mini-workspace></p>
+<p><strong>Open in Playground</strong> makes a workspace of all five files. The rest of
+this post is a tour of that workspace, and you can take it in your own
+copy.</p>
+<h2>What to know first</h2>
+<ul>
+<li><strong>A workspace holds at most 20 files and 50 MB.</strong> A deck with a program
+for each of its 52 cards doesn&#39;t fit: beside the two modules there is
+room for 18. This deck draws four cards and a back.</li>
+<li><strong>The preview shows one program at a time.</strong> Opening a file in the
+editor doesn&#39;t change which one. You choose it, in the program list.</li>
+<li><strong>Moving or renaming a file rewrites the imports that name it,</strong> in
+every other file. Undo in one of those files (Cmd+Z) won&#39;t take the
+rewrite back. The <strong>Undo</strong> on the message that follows the move takes
+all of it back together.</li>
+<li><strong><code>pathogen.json</code> is written for you.</strong> It lists the workspace&#39;s
+programs. You can open it, and you can&#39;t edit it.</li>
+<li><strong>Snapshots and publishing need an account.</strong></li>
+</ul>
+<h2>The tree, the tabs and the preview</h2>
+<p>A workspace has three parts. The <strong>tree</strong> on the left lists the files,
+folders first. The <strong>editor</strong> shows the file you opened, in a tab. The
+<strong>preview</strong> shows one program&#39;s drawing.</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/one-workspace-several-files-three-parts.png" alt="A workspace named Deck: the file tree lists five files and pathogen.json, suits.pathogen is open in the editor beside a tab for ace-of-spades, and the preview shows the ace of spades" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/one-workspace-several-files-three-parts.dark.png" alt="A workspace named Deck: the file tree lists five files and pathogen.json, suits.pathogen is open in the editor beside a tab for ace-of-spades, and the preview shows the ace of spades" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>The module suits.pathogen is in the editor. The preview still shows the ace of spades, which imports it.</figcaption></figure>
+<ul>
+<li><strong>Files</strong>, at the top right beside Console, shows or hides the tree.</li>
+<li><strong>The icons tell the kinds apart.</strong> A page is a program, a file that
+draws. A box is a module.</li>
+<li><strong>Click a file to open it in a tab.</strong> Tabs leave out <code>.pathogen</code>. Every
+tab can be closed, and opening the workspace again opens its main.</li>
+<li><strong>The editor and the preview are independent.</strong> Click <code>suits.pathogen</code>
+and the editor shows the module, while the preview goes on drawing the
+ace. Change a number in the spade, and the ace redraws as you type.</li>
+<li><strong>Cmd+click a name you imported</strong> (Ctrl+click on Windows and Linux) to
+open the file it comes from, at the line that declares it.</li>
+</ul>
+<h2>The main, and the other programs</h2>
+<p>In the tree, <code>ace-of-spades.pathogen</code> carries a <code>main</code> badge. The
+<strong>main</strong> is the program the workspace opens on, the one its thumbnail
+shows, and the one publishing uses. In a new workspace it&#39;s
+<code>main.pathogen</code>. Here it&#39;s the ace, because the ace comes first in
+<code>entryPoints</code>, the list of programs in the project&#39;s <code>pathogen.json</code>:</p>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;entryPoints&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-string">&quot;ace-of-spades.pathogen&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-string">&quot;seven-of-diamonds.pathogen&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-string">&quot;ten-of-clubs.pathogen&quot;</span>
+  <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span>
+</code></pre><p>That file is the last row of the tree, with a lock. The playground
+rewrites it as you add, rename and delete programs. Modules aren&#39;t in it.</p>
+<p>To make another program the main, open its menu in the tree (the ⋮ that
+appears when you point at its row) and choose <strong>Set as main</strong>.</p>
+<p>With more than one program, a chip beside the preview&#39;s zoom controls
+names the one the preview shows. Click it for the <strong>program list</strong>:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/one-workspace-several-files-program-list.png" alt="The program list open above the chip: three programs, each with a small drawing of its card, its name and its path; the ace of spades is checked and has a main badge" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/one-workspace-several-files-program-list.dark.png" alt="The program list open above the chip: three programs, each with a small drawing of its card, its name and its path; the ace of spades is checked and has a main badge" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>The program list. The check marks the program in the preview, and the dot before each name says that program uses the file in the editor.</figcaption></figure>
+<ul>
+<li><strong>Click a program to show it</strong> in the preview. The editor stays where
+it is.</li>
+<li><strong>Point at a program and click Open in the editor</strong> (the <code>&lt;&gt;</code>) to open
+its file without changing the preview.</li>
+<li><strong>A dot before a name</strong> marks a program that uses the file you&#39;re
+editing. With <code>suits.pathogen</code> in the editor, all three cards have one,
+since a change to a suit redraws all three.</li>
+<li><strong>Export, Copy SVG and Snapshot take the program the preview shows,</strong>
+and each says which when there is more than one. To export the seven of
+diamonds, show it first.</li>
+</ul>
+<h2>Adding a file</h2>
+<p>The <strong>+</strong> at the top of the tree opens a menu. Its first line says where
+a new file will go: the folder you last selected in the tree, else the
+folder of the file you&#39;re editing, else the top.</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/one-workspace-several-files-add-menu.png" alt="The + menu open over the tree, headed &quot;Add at the top&quot;: New program, New module, New data file…, New folder, Upload files… and Upload folder…" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/one-workspace-several-files-add-menu.dark.png" alt="The + menu open over the tree, headed &quot;Add at the top&quot;: New program, New module, New data file…, New folder, Upload files… and Upload folder…" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>The + menu. A folder&#39;s own menu has the same items, for that folder.</figcaption></figure>
+<p>The deck needs a queen. Choose <strong>New program</strong>, type <code>queen-of-hearts</code> in
+the field that appears in the tree, and press Enter. The playground adds
+<code>.pathogen</code> for you, and a slash in the name makes a folder on the way:
+<code>court/queen-of-hearts</code> would make <code>court/</code> too.</p>
+<p>The new program opens in a tab, holding what a new workspace holds.
+Replace that with the queen. She is the longest program in the deck,
+because a court card has a picture on it. The picture is drawn once,
+from the waist up, and a small function called <code>twice</code> draws each piece
+again turned half way round the middle of the card:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// The queen of hearts: a queen from the waist up, and the</span>
+<span class="cm">// same again upside down.</span>
+<span class="kw">import</span> * <span class="kw">as</span> <span class="id">card</span> <span class="kw">from</span> <span class="str">"./card.pathogen"</span>;
+<span class="kw">import</span> { <span class="id">heart</span> } <span class="kw">from</span> <span class="str">"./suits.pathogen"</span>;
+
+<span class="kw">define</span> <span class="kw">ViewBox</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">198</span>, <span class="num">270</span>);
+
+<span class="kw">define</span> <span class="tp">PathLayer</span>(<span class="str">'paper'</span>) <span class="id">card</span>.<span class="id">paper</span>
+<span class="kw">define</span> <span class="tp">GroupLayer</span>(<span class="str">'queen'</span>) #{}
+<span class="kw">define</span> <span class="tp">PathLayer</span>(<span class="str">'hair'</span>) <span class="id">card</span>.<span class="id">blackInk</span>
+<span class="kw">define</span> <span class="tp">PathLayer</span>(<span class="str">'gown'</span>) <span class="id">card</span>.<span class="id">redInk</span>
+<span class="kw">define</span> <span class="tp">PathLayer</span>(<span class="str">'skin'</span>) #{
+  <span class="pr">fill</span>: <span class="str">#fbe3cd</span>;
+  <span class="pr">stroke</span>: <span class="str">#1c1917</span>;
+  <span class="pr">stroke-width</span>: <span class="num">0.8</span>;
+}
+<span class="kw">define</span> <span class="tp">PathLayer</span>(<span class="str">'gold'</span>) #{
+  <span class="pr">fill</span>: <span class="str">#facc15</span>;
+  <span class="pr">stroke</span>: <span class="str">#1c1917</span>;
+  <span class="pr">stroke-width</span>: <span class="num">0.8</span>;
+  <span class="pr">stroke-linejoin</span>: <span class="id">round</span>;
+}
+<span class="kw">define</span> <span class="tp">PathLayer</span>(<span class="str">'features'</span>) <span class="id">card</span>.<span class="id">blackInk</span>
+<span class="kw">define</span> <span class="tp">TextLayer</span>(<span class="str">'rank'</span>) <span class="id">card</span>.<span class="id">redRank</span>
+
+<span class="cm">// Back to front: the order the queen is painted in.</span>
+<span class="kw">layer</span>(<span class="str">'queen'</span>).<span class="mt">append</span>(<span class="kw">layer</span>(<span class="str">'hair'</span>), <span class="kw">layer</span>(<span class="str">'gown'</span>), <span class="kw">layer</span>(<span class="str">'skin'</span>));
+<span class="kw">layer</span>(<span class="str">'queen'</span>).<span class="mt">append</span>(<span class="kw">layer</span>(<span class="str">'gold'</span>), <span class="kw">layer</span>(<span class="str">'features'</span>));
+
+<span class="cm">// Every piece is drawn from the middle of the card, its</span>
+<span class="cm">// own (0, 0), so turning it half way round gives the</span>
+<span class="cm">// queen at the other end.</span>
+<span class="kw">fn</span> <span class="fn">twice</span>(<span class="id">piece</span>) {
+  <span class="id">piece</span>.<span class="mt">drawTo</span>(<span class="id">card</span>.<span class="id">center</span>.<span class="id">x</span>, <span class="id">card</span>.<span class="id">center</span>.<span class="id">y</span>);
+  <span class="id">piece</span>.<span class="mt">rotate</span>(<span class="num">180deg</span>).<span class="mt">drawTo</span>(<span class="id">card</span>.<span class="id">center</span>.<span class="id">x</span>, <span class="id">card</span>.<span class="id">center</span>.<span class="id">y</span>);
+}
+
+<span class="cm">// The card, then a panel inside it with a line across</span>
+<span class="cm">// its middle.</span>
+<span class="kw">layer</span>(<span class="str">'paper'</span>).<span class="kw">apply</span> {
+  <span class="id">card</span>.<span class="mt">blank</span>();
+  <span class="fn">rect</span>(<span class="num">51</span>, <span class="num">33</span>, <span class="num">96</span>, <span class="num">204</span>);
+  M 51 135
+  h 96
+}
+
+<span class="kw">layer</span>(<span class="str">'hair'</span>).<span class="kw">apply</span> {
+  <span class="fn">twice</span>(@{
+    m -20 -24
+    c -8 -24 -4 -56 20 -56
+    c 24 0 28 32 20 56
+    z
+  });
+}
+
+<span class="cm">// Shoulders, a neckline that dips in the middle, and a</span>
+<span class="cm">// waist. A small heart sits in the panel's corner.</span>
+<span class="kw">layer</span>(<span class="str">'gown'</span>).<span class="kw">apply</span> {
+  <span class="fn">twice</span>(@{
+    m -22 0
+    l -12 -22
+    q 10 -12 26 -14
+    l 8 10
+    l 8 -10
+    q 16 2 26 14
+    l -12 22
+    z
+  });
+  <span class="fn">twice</span>(<span class="id">heart</span>.<span class="mt">scale</span>(<span class="num">0.7</span>, <span class="num">0.7</span>).<span class="mt">translateCenterPointTo</span>(-<span class="num">36</span>, -<span class="num">90</span>));
+  <span class="id">card</span>.<span class="mt">corners</span>(<span class="id">heart</span>);
+}
+
+<span class="cm">// A neck, its top edge along the chin, then a face.</span>
+<span class="kw">layer</span>(<span class="str">'skin'</span>).<span class="kw">apply</span> {
+  <span class="fn">twice</span>(@{
+    m -5 -43.4
+    v 12.4
+    l 5 5
+    l 5 -5
+    v -12.4
+    a 12 15 0 0 1 -10 0
+    z
+  });
+  <span class="fn">twice</span>(@{
+    m -12 -57
+    a 12 15 0 1 0 24 0
+    a 12 15 0 1 0 -24 0
+    z
+  });
+}
+
+<span class="cm">// A crown, and a belt where the two queens meet.</span>
+<span class="kw">layer</span>(<span class="str">'gold'</span>).<span class="kw">apply</span> {
+  <span class="fn">twice</span>(@{
+    m -14 -68
+    l -3 -17
+    l 8 8
+    l 9 -12
+    l 9 12
+    l 8 -8
+    l -3 17
+    z
+  });
+  <span class="fn">twice</span>(@{
+    m -22 -3
+    h 44
+    v 3
+    h -44
+    z
+  });
+}
+
+<span class="cm">// Two eyes and a mouth.</span>
+<span class="kw">layer</span>(<span class="str">'features'</span>).<span class="kw">apply</span> {
+  <span class="fn">twice</span>(@{
+    m -6 -59
+    a 1.3 1.3 0 1 0 2.6 0
+    a 1.3 1.3 0 1 0 -2.6 0
+    z
+    m 9.4 0
+    a 1.3 1.3 0 1 0 2.6 0
+    a 1.3 1.3 0 1 0 -2.6 0
+    z
+    m -7.4 9
+    q 3 3 6 0
+    q -3 1.2 -6 0
+    z
+  });
+}
+
+<span class="kw">layer</span>(<span class="str">'rank'</span>).<span class="kw">apply</span> {
+  <span class="kw">text</span>(<span class="id">card</span>.<span class="id">rankAbove</span>.<span class="id">x</span>, <span class="id">card</span>.<span class="id">rankAbove</span>.<span class="id">y</span>)\`Q\`;
+  <span class="kw">text</span>(<span class="id">card</span>.<span class="id">rankBelow</span>.<span class="id">x</span>, <span class="id">card</span>.<span class="id">rankBelow</span>.<span class="id">y</span>, <span class="num">180deg</span>)\`Q\`;
+}
+</code></pre><p>You don&#39;t need to read it to carry on. The preview hasn&#39;t moved: it still
+shows the ace. A new program joins the end of the program list, so open
+the list and choose the queen to see her.</p>
+<p><strong>New module</strong> works the same way, and its file starts with <code>module;</code>.</p>
+<h2>Uploading files</h2>
+<p>Files that already exist on your computer come in through <strong>Upload
+files…</strong> and <strong>Upload folder…</strong> in the same menu, or by dragging them
+onto the tree.</p>
+<p>Suppose the back of the cards is in a folder called <code>backs</code>, with the
+program <code>back.pathogen</code> and some notes beside it in <code>notes.txt</code>. (You
+won&#39;t have that folder. Any folder holding a <code>.pathogen</code> file gets the
+same kind of message. The pictures from here on have <code>backs/</code> in them and
+your copy won&#39;t; the finished deck at the end of this post has it.)</p>
+<p>Upload the folder, and a message says what happened:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/one-workspace-several-files-upload.png" alt="The workspace after an upload: a backs folder in the tree with back.pathogen inside, that file open in the editor, and a message saying that backs/back.pathogen was added and backs/notes.txt was not, naming the kinds of file a workspace holds, with an Undo button" width="1920" height="1290" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/one-workspace-several-files-upload.dark.png" alt="The workspace after an upload: a backs folder in the tree with back.pathogen inside, that file open in the editor, and a message saying that backs/back.pathogen was added and backs/notes.txt was not, naming the kinds of file a workspace holds, with an Undo button" width="1920" height="1290" loading="lazy" decoding="async"><figcaption>The folder came in with its name. The message lists what was added and what was left out, with the reason, and its Undo takes the upload out again.</figcaption></figure>
+<ul>
+<li><strong>A workspace holds four kinds of file:</strong> <code>.pathogen</code> files, data
+files, SVG files and font files. Parts 3 to 6 of this series cover the
+last three. Anything else is left out, and the message says so.</li>
+<li><strong>A folder keeps its name and the folders inside it.</strong> <code>back.pathogen</code>
+arrived as <code>backs/back.pathogen</code>.</li>
+<li><strong>When a name is taken,</strong> a prompt asks whether to replace the file,
+keep both, or skip it.</li>
+<li><strong>A name a workspace can&#39;t use is changed to fit.</strong> <code>my card.pathogen</code>
+arrives as <code>my-card.pathogen</code>, and the message lists the change.</li>
+<li><strong>A file that is too big is left out and listed,</strong> such as a
+<code>.pathogen</code> file over 1 MB.</li>
+<li><strong>An upload that would pass 20 files or 50 MB adds nothing,</strong> and a
+message headed &quot;Nothing was added&quot; says why.</li>
+</ul>
+<p><code>back.pathogen</code> imports the two modules as <code>../card.pathogen</code> and
+<code>../suits.pathogen</code>. The <code>../</code> climbs out of <code>backs/</code> to the top of the
+workspace, where they are.</p>
+<h2>Moving a file, and every import that names it</h2>
+<p>The two modules sit at the top of the tree among the cards. They would
+read better in a folder of their own.</p>
+<p>First make the folder. Click <code>ace-of-spades.pathogen</code> in the tree, so the</p>
+<ul>
+<li>menu reads <strong>Add at the top</strong>, then choose <strong>New folder</strong> and name it
+<code>parts</code>. Then point at <code>suits.pathogen</code>, click its ⋮ and choose
+<strong>Move to…</strong>. The menu
+lists the places the file can go, and its last line says what the move
+will change:</li>
+</ul>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/one-workspace-several-files-move-menu.png" alt="The Move to… menu for suits.pathogen, listing the top of the workspace, backs/ and parts/; under them: &quot;Moving it to parts/ updates the imports in ace-of-spades.pathogen, seven-of-diamonds.pathogen, ten-of-clubs.pathogen, queen-of-hearts.pathogen and backs/back.pathogen&quot;" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/one-workspace-several-files-move-menu.dark.png" alt="The Move to… menu for suits.pathogen, listing the top of the workspace, backs/ and parts/; under them: &quot;Moving it to parts/ updates the imports in ace-of-spades.pathogen, seven-of-diamonds.pathogen, ten-of-clubs.pathogen, queen-of-hearts.pathogen and backs/back.pathogen&quot;" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>Before anything moves, the menu names every file whose imports will be rewritten.</figcaption></figure>
+<p>In this tour five files import <code>suits.pathogen</code>: the four cards and the
+back. All five would break if the file moved and nothing else changed.
+Click <code>parts/</code>:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/one-workspace-several-files-move-done.png" alt="After the move: suits.pathogen is inside parts/ in the tree, the ace&#39;s fourth line now reads import { spade } from &quot;./parts/suits.pathogen&quot;, and a message names the five files whose imports were updated, with an Undo button" width="1920" height="1290" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/one-workspace-several-files-move-done.dark.png" alt="After the move: suits.pathogen is inside parts/ in the tree, the ace&#39;s fourth line now reads import { spade } from &quot;./parts/suits.pathogen&quot;, and a message names the five files whose imports were updated, with an Undo button" width="1920" height="1290" loading="lazy" decoding="async"><figcaption>Line 4 of the ace now names the module&#39;s new place. The cards never stopped drawing.</figcaption></figure>
+<ul>
+<li><strong>Every import that named the file is rewritten.</strong> The ace&#39;s
+<code>&quot;./suits.pathogen&quot;</code> became <code>&quot;./parts/suits.pathogen&quot;</code>, and the back&#39;s
+<code>&quot;../suits.pathogen&quot;</code> became <code>&quot;../parts/suits.pathogen&quot;</code>.</li>
+<li><strong>A moved file that imports others has its own <code>./</code> and <code>../</code> paths
+rewritten as well,</strong> so they still reach the same files. <code>suits.pathogen</code>
+imports nothing, so here only the five files that import it changed.</li>
+<li><strong>The message&#39;s Undo puts the file and the imports back together.</strong>
+Cmd+Z in the ace undoes only your own typing there: it can&#39;t put back a
+path the module no longer answers to.</li>
+<li><strong>Rename…</strong> is in the same menu and rewrites imports the same way. It
+changes the name only: Move to… changes the folder.</li>
+<li><strong>You can also drag a file</strong> onto a folder in the tree. A label by the
+pointer says what the move will change.</li>
+<li><strong>Delete… asks first.</strong> The files that imported a deleted module show an
+error at their import line until you change them.</li>
+</ul>
+<p>Move <code>card.pathogen</code> into <code>parts/</code> the same way, and the tree is tidy:
+programs at the top, the modules they share in <code>parts/</code>.</p>
+<h2>On a phone or a tablet</h2>
+<p>On a screen 800 pixels wide or less, such as a phone&#39;s, the editor sits
+above the preview, and the tree is out of the way until you ask for it:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/one-workspace-several-files-phone.png" alt="Two phone screens of the Deck workspace. On the left, the editor above the preview. On the right, the Files panel open over both, listing the folders and files, each row with its own menu button" width="1776" height="1730" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/one-workspace-several-files-phone.dark.png" alt="Two phone screens of the Deck workspace. On the left, the editor above the preview. On the right, the Files panel open over both, listing the folders and files, each row with its own menu button" width="1776" height="1730" loading="lazy" decoding="async"><figcaption>Left: the editor above the preview. Right: Files opens the tree as a panel over both, and tapping a file opens it and closes the panel.</figcaption></figure>
+<ul>
+<li><strong>Every row shows its ⋮</strong> without hovering, and the menus open from the
+bottom of the screen.</li>
+<li><strong>Nothing is dragged on a touch screen.</strong> Move to… moves a file, and
+Upload files… adds some. Upload folder… isn&#39;t offered there.</li>
+</ul>
+<h2>Out to a folder, and back in</h2>
+<p><strong>Download workspace</strong>, in the workspace&#39;s own ⋮ menu at the top right,
+downloads every file as a <code>.zip</code> named after the workspace. Inside is one
+folder:</p>
+<pre><code class="hljs language-text">Deck/
+  pathogen.json
+  ace-of-spades.pathogen
+  queen-of-hearts.pathogen
+  seven-of-diamonds.pathogen
+  ten-of-clubs.pathogen
+  backs/
+    back.pathogen
+  parts/
+    card.pathogen
+    suits.pathogen
+</code></pre><p>Unzipped, that is a <a href="/docs#projects-the-project-folder">project folder</a>:
+the files, their folders, and the <code>pathogen.json</code> that says which
+programs there are and which is the main.</p>
+<p>The way back in is the <strong>New Workspace</strong> page. Under <strong>Or import a
+project</strong>, choose a folder or a <code>.zip</code>, or drop one there. (On a touch
+screen, only <strong>Choose .zip…</strong> is offered.) Before it makes anything, the
+page lists what will come in:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/one-workspace-several-files-project-card.png" alt="The New Workspace page&#39;s Import a project section showing Deck.zip, 7 files in 2 folders, as a tree: backs with back.pathogen, parts with card.pathogen and suits.pathogen marked module, then the four cards, the ace marked main" width="996" height="860" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/one-workspace-several-files-project-card.dark.png" alt="The New Workspace page&#39;s Import a project section showing Deck.zip, 7 files in 2 folders, as a tree: backs with back.pathogen, parts with card.pathogen and suits.pathogen marked module, then the four cards, the ace marked main" width="996" height="860" loading="lazy" decoding="async"><figcaption>Deck.zip, about to become a workspace. The tree is in the order the workspace&#39;s own tree will show.</figcaption></figure>
+<ul>
+<li><strong>The main and the order of the programs come from the project&#39;s
+<code>pathogen.json</code>.</strong> A project without one gets one, which the page lists
+before you create the workspace.</li>
+<li><strong>What can&#39;t come in is listed,</strong> each file with its reason, as an
+upload lists it.</li>
+<li><strong>Create Workspace</strong> makes the workspace, which opens on its main.</li>
+</ul>
+<p>This is the page that <strong>Open in Playground</strong> took you through at the top
+of this post. A sample in a post is a project, too.</p>
+<h2>Snapshots, copies and publishing</h2>
+<p>Everything that copies a workspace takes all its files.</p>
+<p>A <strong>snapshot</strong> keeps the picture in the preview with every file as it was
+drawn, and remembers which program drew it. On the snapshot&#39;s page,
+<strong>Code</strong> opens that program beside the list of files:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/one-workspace-several-files-snapshot.png" alt="A snapshot&#39;s page: the list of the deck&#39;s files and folders on the left, the ace&#39;s code in the middle, and the saved picture of the ace on the right, with Start new workspace and Export buttons above" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/one-workspace-several-files-snapshot.dark.png" alt="A snapshot&#39;s page: the list of the deck&#39;s files and folders on the left, the ace&#39;s code in the middle, and the saved picture of the ace on the right, with Start new workspace and Export buttons above" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>A snapshot of the ace. Its page holds the whole deck as it was when the picture was taken. Start new workspace makes a workspace from it, which opens on its main: for a snapshot of another program, choose that program with the chip.</figcaption></figure>
+<p>Copying and publishing take every file too:</p>
+<ul>
+<li><strong>Copy Workspace</strong>, in the workspace&#39;s menu, copies every file with
+your latest edits.</li>
+<li><strong>Make public</strong> checks the main, with the files it imports, and sends
+the workspace for review. Once it&#39;s approved, its public page shows the
+main&#39;s drawing, <strong>View source</strong> shows every file, and <strong>Open as new
+workspace</strong> gives a visitor a copy of their own.</li>
+<li><strong>Every file goes public,</strong> even a module no program imports. Delete
+anything you don&#39;t want seen before you submit.</li>
+</ul>
+<p>There is one exception. A public page doesn&#39;t hand out font files, since
+many fonts&#39; licences allow using them but not passing them on. Part 5
+shows what a visitor sees in their place.</p>
+<h2>The deck, after the tour</h2>
+<p><mini-workspace code-open caption="The queen of hearts, from the deck as the tour leaves it: four cards and the back in backs/, five programs in all, and the two modules in parts/. Open in Playground opens on its main, the ace.">
+  <code>// The queen of hearts: a queen from the waist up, and the
+// same again upside down.
+import * as card from "./parts/card.pathogen";
+import { heart } from "./parts/suits.pathogen";
+
+define ViewBox(0, 0, 198, 270);
+
+define PathLayer('paper') card.paper
+define GroupLayer('queen') #{}
+define PathLayer('hair') card.blackInk
+define PathLayer('gown') card.redInk
+define PathLayer('skin') #{
+  fill: #fbe3cd;
+  stroke: #1c1917;
+  stroke-width: 0.8;
+}
+define PathLayer('gold') #{
+  fill: #facc15;
+  stroke: #1c1917;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+define PathLayer('features') card.blackInk
+define TextLayer('rank') card.redRank
+
+// Back to front: the order the queen is painted in.
+layer('queen').append(layer('hair'), layer('gown'), layer('skin'));
+layer('queen').append(layer('gold'), layer('features'));
+
+// Every piece is drawn from the middle of the card, its
+// own (0, 0), so turning it half way round gives the
+// queen at the other end.
+fn twice(piece) {
+  piece.drawTo(card.center.x, card.center.y);
+  piece.rotate(180deg).drawTo(card.center.x, card.center.y);
+}
+
+// The card, then a panel inside it with a line across
+// its middle.
+layer('paper').apply {
+  card.blank();
+  rect(51, 33, 96, 204);
+  M 51 135
+  h 96
+}
+
+layer('hair').apply {
+  twice(@{
+    m -20 -24
+    c -8 -24 -4 -56 20 -56
+    c 24 0 28 32 20 56
+    z
+  });
+}
+
+// Shoulders, a neckline that dips in the middle, and a
+// waist. A small heart sits in the panel's corner.
+layer('gown').apply {
+  twice(@{
+    m -22 0
+    l -12 -22
+    q 10 -12 26 -14
+    l 8 10
+    l 8 -10
+    q 16 2 26 14
+    l -12 22
+    z
+  });
+  twice(heart.scale(0.7, 0.7).translateCenterPointTo(-36, -90));
+  card.corners(heart);
+}
+
+// A neck, its top edge along the chin, then a face.
+layer('skin').apply {
+  twice(@{
+    m -5 -43.4
+    v 12.4
+    l 5 5
+    l 5 -5
+    v -12.4
+    a 12 15 0 0 1 -10 0
+    z
+  });
+  twice(@{
+    m -12 -57
+    a 12 15 0 1 0 24 0
+    a 12 15 0 1 0 -24 0
+    z
+  });
+}
+
+// A crown, and a belt where the two queens meet.
+layer('gold').apply {
+  twice(@{
+    m -14 -68
+    l -3 -17
+    l 8 8
+    l 9 -12
+    l 9 12
+    l 8 -8
+    l -3 17
+    z
+  });
+  twice(@{
+    m -22 -3
+    h 44
+    v 3
+    h -44
+    z
+  });
+}
+
+// Two eyes and a mouth.
+layer('features').apply {
+  twice(@{
+    m -6 -59
+    a 1.3 1.3 0 1 0 2.6 0
+    a 1.3 1.3 0 1 0 -2.6 0
+    z
+    m 9.4 0
+    a 1.3 1.3 0 1 0 2.6 0
+    a 1.3 1.3 0 1 0 -2.6 0
+    z
+    m -7.4 9
+    q 3 3 6 0
+    q -3 1.2 -6 0
+    z
+  });
+}
+
+layer('rank').apply {
+  text(card.rankAbove.x, card.rankAbove.y)\`Q\`;
+  text(card.rankBelow.x, card.rankBelow.y, 180deg)\`Q\`;
+}
+</code>
+  <img src="/blog/samples/post59/02-deck/queen-of-hearts.svg" alt="The queen of hearts, from the deck as the tour leaves it: four cards and the back in backs/, five programs in all, and the two modules in parts/. Open in Playground opens on its main, the ace." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"queen-of-hearts.pathogen","main":"ace-of-spades.pathogen","files":[{"path":"ace-of-spades.pathogen","text":"// The ace of spades: one large pip, and its rank in two\\n// corners.\\nimport * as card from \\"./parts/card.pathogen\\";\\nimport { spade } from \\"./parts/suits.pathogen\\";\\n\\ndefine ViewBox(0, 0, 198, 270);\\n\\ndefine PathLayer('paper') card.paper\\ndefine PathLayer('ink') card.blackInk\\ndefine TextLayer('rank') card.blackRank\\n\\nlayer('paper').apply {\\n  card.blank();\\n}\\n\\nlayer('ink').apply {\\n  spade.scale(4.5, 4.5).drawTo(card.center.x, card.center.y);\\n  card.corners(spade);\\n}\\n\\nlayer('rank').apply {\\n  text(card.rankAbove.x, card.rankAbove.y)\`A\`;\\n  text(card.rankBelow.x, card.rankBelow.y, 180deg)\`A\`;\\n}\\n","kind":"program"},{"path":"backs/back.pathogen","text":"// The back of every card: a lattice of small diamonds\\n// inside a border.\\nimport * as card from \\"../parts/card.pathogen\\";\\nimport { diamond } from \\"../parts/suits.pathogen\\";\\n\\ndefine ViewBox(0, 0, 198, 270);\\n\\ndefine PathLayer('paper') card.paper\\ndefine PathLayer('border') #{\\n  fill: #1e3a8a;\\n  stroke: none;\\n}\\ndefine PathLayer('lattice') #{\\n  fill: #dbeafe;\\n  stroke: none;\\n}\\n\\nlayer('paper').apply {\\n  card.blank();\\n}\\n\\nlayer('border').apply {\\n  rect(21, 21, 156, 228);\\n}\\n\\n// Rows of diamonds, every other row half a step across.\\nlayer('lattice').apply {\\n  for (row in 0..\\u003c13) {\\n    let shift = row % 2 == 0 ? 0 : 9;\\n    let count = row % 2 == 0 ? 8 : 7;\\n    for (column in 0..\\u003ccount) {\\n      let across = 36 + shift + column * 18;\\n      diamond.scale(0.8, 0.8).drawTo(across, 39 + row * 16);\\n    }\\n  }\\n}\\n","kind":"program"},{"path":"parts/card.pathogen","text":"// What every card shares: its place, its colours, where\\n// the pips go, and the functions that draw it.\\nmodule;\\n\\n// The card sits 9 in from the drawing's edges.\\nexport const left = 9;\\nexport const top = 9;\\nexport const center = Point(99, 135);\\n\\n// Where the rank is written: near the top left, and near\\n// the bottom right, turned upside down.\\nexport const rankAbove = Point(27, 38);\\nexport const rankBelow = Point(171, 232);\\n\\nexport const paper = #{\\n  fill: #fffdf7;\\n  stroke: #a8a29e;\\n  stroke-width: 1.5;\\n};\\nexport const redInk = #{\\n  fill: #dc2626;\\n  stroke: none;\\n};\\nexport const blackInk = #{\\n  fill: #1c1917;\\n  stroke: none;\\n};\\nexport const redRank = #{\\n  fill: #dc2626;\\n  font-family: Georgia, serif;\\n  font-size: 20;\\n  font-weight: bold;\\n  text-anchor: middle;\\n};\\nexport const blackRank = #{\\n  fill: #1c1917;\\n  font-family: Georgia, serif;\\n  font-size: 20;\\n  font-weight: bold;\\n  text-anchor: middle;\\n};\\n\\n// Where the pips go. A spot's x is its column: -1 left,\\n// 0 middle, 1 right. Its y is how far down it sits, from\\n// 0 at the top row to 1 at the bottom row.\\nexport const seven = [\\n  Point(-1, 0),\\n  Point(1, 0),\\n  Point(0, 0.25),\\n  Point(-1, 0.5),\\n  Point(1, 0.5),\\n  Point(-1, 1),\\n  Point(1, 1),\\n];\\nexport const ten = [\\n  Point(-1, 0),\\n  Point(1, 0),\\n  Point(0, 0.167),\\n  Point(-1, 0.333),\\n  Point(1, 0.333),\\n  Point(-1, 0.667),\\n  Point(1, 0.667),\\n  Point(0, 0.833),\\n  Point(-1, 1),\\n  Point(1, 1),\\n];\\n\\n// The card itself, 180 by 252 with rounded corners, in\\n// the layer of whoever calls.\\nexport fn blank() {\\n  let edge = @{\\n    h 180\\n    v 252\\n    h -180\\n    z\\n  };\\n  edge.fillet(12).drawTo(left, top);\\n}\\n\\n// One pip for each spot. Below the middle of the card,\\n// a pip is upside down.\\nexport fn pips(suit, spots) {\\n  for (spot in spots) {\\n    let turned = spot.y > 0.5 ? suit.rotate(180deg) : suit;\\n    let across = center.x + spot.x * 38;\\n    let down = 55 + spot.y * 160;\\n    turned.scale(1.5, 1.5).drawTo(across, down);\\n  }\\n}\\n\\n// The small pip in two corners, the second upside down.\\nexport fn corners(suit) {\\n  let small = suit.scale(0.6, 0.6);\\n  small.drawTo(27, 53);\\n  small.rotate(180deg).drawTo(171, 217);\\n}\\n","kind":"library"},{"path":"parts/suits.pathogen","text":"// The four suits. Each is a path block 20 tall, with its\\n// middle at its own (0, 0): scale, rotate and drawTo all\\n// work from the middle of the pip.\\nmodule;\\n\\nexport const heart = @{\\n  m 0 10\\n  c -4 -5 -10 -8 -10 -14\\n  c 0 -8 8 -8 10 -1\\n  c 2 -7 10 -7 10 1\\n  c 0 6 -6 9 -10 14\\n  z\\n};\\n\\nexport const diamond = @{\\n  m 0 -10\\n  q 2.5 6 7.5 10\\n  q -5 4 -7.5 10\\n  q -2.5 -6 -7.5 -10\\n  q 5 -4 7.5 -10\\n  z\\n};\\n\\nexport const spade = @{\\n  m 0 -10\\n  c 4 5 10 7 10 12\\n  c 0 6 -8 6 -8.8 1\\n  q 0 5 2.8 7\\n  h -8\\n  q 2.8 -2 2.8 -7\\n  c -0.8 5 -8.8 5 -8.8 -1\\n  c 0 -5 6 -7 10 -12\\n  z\\n};\\n\\n// Three rounds and a stem.\\nexport const club = @{\\n  m -4.6 -5.2\\n  a 4.6 4.6 0 1 0 9.2 0\\n  a 4.6 4.6 0 1 0 -9.2 0\\n  z\\n  m -5.2 6.4\\n  a 4.6 4.6 0 1 0 9.2 0\\n  a 4.6 4.6 0 1 0 -9.2 0\\n  z\\n  m 10.4 0\\n  a 4.6 4.6 0 1 0 9.2 0\\n  a 4.6 4.6 0 1 0 -9.2 0\\n  z\\n  m -0.6 -1.2\\n  q 0 7 4 10\\n  h -8\\n  q 4 -3 4 -10\\n  z\\n};\\n","kind":"library"},{"path":"pathogen.json","text":"{\\n  \\"entryPoints\\": [\\n    \\"ace-of-spades.pathogen\\",\\n    \\"seven-of-diamonds.pathogen\\",\\n    \\"ten-of-clubs.pathogen\\",\\n    \\"queen-of-hearts.pathogen\\",\\n    \\"backs/back.pathogen\\"\\n  ]\\n}\\n","kind":"project"},{"path":"queen-of-hearts.pathogen","text":"// The queen of hearts: a queen from the waist up, and the\\n// same again upside down.\\nimport * as card from \\"./parts/card.pathogen\\";\\nimport { heart } from \\"./parts/suits.pathogen\\";\\n\\ndefine ViewBox(0, 0, 198, 270);\\n\\ndefine PathLayer('paper') card.paper\\ndefine GroupLayer('queen') #{}\\ndefine PathLayer('hair') card.blackInk\\ndefine PathLayer('gown') card.redInk\\ndefine PathLayer('skin') #{\\n  fill: #fbe3cd;\\n  stroke: #1c1917;\\n  stroke-width: 0.8;\\n}\\ndefine PathLayer('gold') #{\\n  fill: #facc15;\\n  stroke: #1c1917;\\n  stroke-width: 0.8;\\n  stroke-linejoin: round;\\n}\\ndefine PathLayer('features') card.blackInk\\ndefine TextLayer('rank') card.redRank\\n\\n// Back to front: the order the queen is painted in.\\nlayer('queen').append(layer('hair'), layer('gown'), layer('skin'));\\nlayer('queen').append(layer('gold'), layer('features'));\\n\\n// Every piece is drawn from the middle of the card, its\\n// own (0, 0), so turning it half way round gives the\\n// queen at the other end.\\nfn twice(piece) {\\n  piece.drawTo(card.center.x, card.center.y);\\n  piece.rotate(180deg).drawTo(card.center.x, card.center.y);\\n}\\n\\n// The card, then a panel inside it with a line across\\n// its middle.\\nlayer('paper').apply {\\n  card.blank();\\n  rect(51, 33, 96, 204);\\n  M 51 135\\n  h 96\\n}\\n\\nlayer('hair').apply {\\n  twice(@{\\n    m -20 -24\\n    c -8 -24 -4 -56 20 -56\\n    c 24 0 28 32 20 56\\n    z\\n  });\\n}\\n\\n// Shoulders, a neckline that dips in the middle, and a\\n// waist. A small heart sits in the panel's corner.\\nlayer('gown').apply {\\n  twice(@{\\n    m -22 0\\n    l -12 -22\\n    q 10 -12 26 -14\\n    l 8 10\\n    l 8 -10\\n    q 16 2 26 14\\n    l -12 22\\n    z\\n  });\\n  twice(heart.scale(0.7, 0.7).translateCenterPointTo(-36, -90));\\n  card.corners(heart);\\n}\\n\\n// A neck, its top edge along the chin, then a face.\\nlayer('skin').apply {\\n  twice(@{\\n    m -5 -43.4\\n    v 12.4\\n    l 5 5\\n    l 5 -5\\n    v -12.4\\n    a 12 15 0 0 1 -10 0\\n    z\\n  });\\n  twice(@{\\n    m -12 -57\\n    a 12 15 0 1 0 24 0\\n    a 12 15 0 1 0 -24 0\\n    z\\n  });\\n}\\n\\n// A crown, and a belt where the two queens meet.\\nlayer('gold').apply {\\n  twice(@{\\n    m -14 -68\\n    l -3 -17\\n    l 8 8\\n    l 9 -12\\n    l 9 12\\n    l 8 -8\\n    l -3 17\\n    z\\n  });\\n  twice(@{\\n    m -22 -3\\n    h 44\\n    v 3\\n    h -44\\n    z\\n  });\\n}\\n\\n// Two eyes and a mouth.\\nlayer('features').apply {\\n  twice(@{\\n    m -6 -59\\n    a 1.3 1.3 0 1 0 2.6 0\\n    a 1.3 1.3 0 1 0 -2.6 0\\n    z\\n    m 9.4 0\\n    a 1.3 1.3 0 1 0 2.6 0\\n    a 1.3 1.3 0 1 0 -2.6 0\\n    z\\n    m -7.4 9\\n    q 3 3 6 0\\n    q -3 1.2 -6 0\\n    z\\n  });\\n}\\n\\nlayer('rank').apply {\\n  text(card.rankAbove.x, card.rankAbove.y)\`Q\`;\\n  text(card.rankBelow.x, card.rankBelow.y, 180deg)\`Q\`;\\n}\\n","kind":"program"},{"path":"seven-of-diamonds.pathogen","text":"// The seven of diamonds.\\nimport * as card from \\"./parts/card.pathogen\\";\\nimport { diamond } from \\"./parts/suits.pathogen\\";\\n\\ndefine ViewBox(0, 0, 198, 270);\\n\\ndefine PathLayer('paper') card.paper\\ndefine PathLayer('ink') card.redInk\\ndefine TextLayer('rank') card.redRank\\n\\nlayer('paper').apply {\\n  card.blank();\\n}\\n\\nlayer('ink').apply {\\n  card.pips(diamond, card.seven);\\n  card.corners(diamond);\\n}\\n\\nlayer('rank').apply {\\n  text(card.rankAbove.x, card.rankAbove.y)\`7\`;\\n  text(card.rankBelow.x, card.rankBelow.y, 180deg)\`7\`;\\n}\\n","kind":"program"},{"path":"ten-of-clubs.pathogen","text":"// The ten of clubs.\\nimport * as card from \\"./parts/card.pathogen\\";\\nimport { club } from \\"./parts/suits.pathogen\\";\\n\\ndefine ViewBox(0, 0, 198, 270);\\n\\ndefine PathLayer('paper') card.paper\\ndefine PathLayer('ink') card.blackInk\\ndefine TextLayer('rank') card.blackRank\\n\\nlayer('paper').apply {\\n  card.blank();\\n}\\n\\nlayer('ink').apply {\\n  card.pips(club, card.ten);\\n  card.corners(club);\\n}\\n\\nlayer('rank').apply {\\n  text(card.rankAbove.x, card.rankAbove.y)\`10\`;\\n  text(card.rankBelow.x, card.rankBelow.y, 180deg)\`10\`;\\n}\\n","kind":"program"}],"fonts":[],"drawings":[{"program":"ace-of-spades.pathogen","url":"/blog/samples/post59/02-deck/ace-of-spades.svg"},{"program":"backs/back.pathogen","url":"/blog/samples/post59/02-deck/backs/back.svg"},{"program":"queen-of-hearts.pathogen","url":"/blog/samples/post59/02-deck/queen-of-hearts.svg"},{"program":"seven-of-diamonds.pathogen","url":"/blog/samples/post59/02-deck/seven-of-diamonds.svg"},{"program":"ten-of-clubs.pathogen","url":"/blog/samples/post59/02-deck/ten-of-clubs.svg"}]}</script>
+</mini-workspace></p>
+<p>Seven files and a <code>pathogen.json</code>, each where you would look for it. No
+card says how a spade is drawn or how big a card is. Each one names its
+suit and its rank, and imports the rest, down to the spots where its pips
+go.</p>
+<h2>Where to go next</h2>
+<p>Look in <code>parts/card.pathogen</code> for <code>seven</code> and <code>ten</code>: two lists of spots
+that say where the pips go. They are tables, written out as code. The next
+part,
+<a href="/blog/the-table-says-where">The Table Says Where: JSON, YAML and CSV Files</a>,
+moves a table like that into a data file, where a spreadsheet can edit it.</p>
+<p>The reference pages have what this tour left out:</p>
+<ul>
+<li><a href="/docs#workspace-files-files-in-a-workspace">Files in a Workspace</a>: the
+rules for names, every limit, and what the error panel shows when a
+mistake is in another file.</li>
+<li><a href="/docs#snapshots-snapshots">Snapshots</a> and
+<a href="/docs#publishing-publishing-workspaces">Publishing</a>.</li>
+</ul>
 `,
   'pathblock-boolean-operations': `<p><em>Part 4 of 5 in our series on PathBlock extensions.</em></p>
 <blockquote>
@@ -19550,21 +22267,21 @@ stroke machinery in the <a href="/docs#variable-offset-variable-offset">Variable
 </blockquote>
 <p>Boolean operations are the heavy machinery of computational geometry. Given two closed shapes, they answer fundamental questions: what&#39;s the combined outline? What&#39;s left after subtracting one from the other? Where do they overlap? Pathogen&#39;s <a href="/docs#path-blocks-boolean-operations">PathBlock boolean operations</a> bring these capabilities directly into the language.</p>
 <h2>The Four Operations</h2>
-<p>All four operations take two closed paths and return a new PathBlock. Both operands must be closed (end with <code>z</code> or have coincident start/end points).</p>
+<p>All four operations take two closed paths and return a new path of the same kind as the one they&#39;re called on. Both operands must be closed (end with <code>z</code> or have coincident start/end points).</p>
 <h3>Union</h3>
 <p><a href="/docs#path-blocks-unionother-pathblock"><code>.union(other)</code></a> combines two paths into their outer boundary — everything covered by either shape:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">a</span> = @{ h 50 v 50 h -50 z };
 <span class="kw">let</span> <span class="id">b</span> = @{ h 50 v 50 h -50 z };
-<span class="kw">let</span> <span class="id">combined</span> = <span class="id">a</span>.<span class="id">project</span>(<span class="num">30</span>, <span class="num">30</span>).<span class="id">union</span>(<span class="id">b</span>.<span class="id">project</span>(<span class="num">55</span>, <span class="num">55</span>));
+<span class="kw">let</span> <span class="id">combined</span> = <span class="id">a</span>.<span class="mt">project</span>(<span class="num">30</span>, <span class="num">30</span>).<span class="mt">union</span>(<span class="id">b</span>.<span class="mt">project</span>(<span class="num">55</span>, <span class="num">55</span>));
 </code></pre><h3>Difference</h3>
 <p><a href="/docs#path-blocks-differenceother-pathblock"><code>.difference(other)</code></a> subtracts the second shape from the first — everything in <code>a</code> that is not in <code>b</code>:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">result</span> = <span class="id">a</span>.<span class="id">project</span>(<span class="num">200</span>, <span class="num">30</span>).<span class="id">difference</span>(<span class="id">b</span>.<span class="id">project</span>(<span class="num">225</span>, <span class="num">55</span>));
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">result</span> = <span class="id">a</span>.<span class="mt">project</span>(<span class="num">200</span>, <span class="num">30</span>).<span class="mt">difference</span>(<span class="id">b</span>.<span class="mt">project</span>(<span class="num">225</span>, <span class="num">55</span>));
 </code></pre><h3>Intersection</h3>
 <p><a href="/docs#path-blocks-intersectionother-pathblock"><code>.intersection(other)</code></a> returns only the overlapping region — everything in both shapes:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">overlap</span> = <span class="id">a</span>.<span class="id">project</span>(<span class="num">30</span>, <span class="num">210</span>).<span class="id">intersection</span>(<span class="id">b</span>.<span class="id">project</span>(<span class="num">55</span>, <span class="num">235</span>));
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">overlap</span> = <span class="id">a</span>.<span class="mt">project</span>(<span class="num">30</span>, <span class="num">210</span>).<span class="mt">intersection</span>(<span class="id">b</span>.<span class="mt">project</span>(<span class="num">55</span>, <span class="num">235</span>));
 </code></pre><h3>XOR</h3>
 <p><a href="/docs#path-blocks-xorother-pathblock"><code>.xor(other)</code></a> returns the symmetric difference — everything in either shape but not both:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">exclusive</span> = <span class="id">a</span>.<span class="id">project</span>(<span class="num">200</span>, <span class="num">210</span>).<span class="id">xor</span>(<span class="id">b</span>.<span class="id">project</span>(<span class="num">225</span>, <span class="num">235</span>));
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">exclusive</span> = <span class="id">a</span>.<span class="mt">project</span>(<span class="num">200</span>, <span class="num">210</span>).<span class="mt">xor</span>(<span class="id">b</span>.<span class="mt">project</span>(<span class="num">225</span>, <span class="num">235</span>));
 </code></pre><p><mini-workspace code-open caption="Four boolean operations on overlapping squares — union, difference, intersection, xor">
   <code>define ViewBox(0, 0, 580, 480);
 // Boolean operations — union, difference, intersection, xor
@@ -19925,24 +22642,27 @@ subtitle.apply {
 <li><strong>Both paths must be closed.</strong> Open paths throw an error.</li>
 <li><strong>The <code>other</code> argument</strong> can be a PathBlock or ProjectedPath.</li>
 <li><strong>Multi-component results</strong> produce multiple subpaths (<code>M...z M...z</code>). This happens naturally with XOR and certain difference operations.</li>
-<li><strong>Results are PathBlocks</strong> normalized to <code>(0, 0)</code> origin, so they work with all PathBlock methods.</li>
+<li><strong>The receiver decides the result:</strong> a PathBlock in, a PathBlock out; a ProjectedPath in, a ProjectedPath out, in page coordinates. Either way it works with fillets, sampling and further boolean operations.</li>
 </ul>
+<blockquote>
+<p><strong>Editor&#39;s note, October 2026:</strong> when this post was written, a boolean result was always a PathBlock re-based to <code>(0, 0)</code>. Results now follow their receiver, so the examples below draw them in place with <code>.draw()</code>.</p>
+</blockquote>
 <h2>Using with <code>.project()</code></h2>
 <p>Boolean operations need absolute coordinates to compute intersections. Use <a href="/docs#path-blocks-projecting-without-drawing"><code>.project(x, y)</code></a> to position shapes before combining them:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">circle</span> = @{ <span class="id">circle</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">30</span>) };
-<span class="kw">let</span> <span class="id">a</span> = <span class="id">circle</span>.<span class="id">project</span>(<span class="num">50</span>, <span class="num">50</span>);
-<span class="kw">let</span> <span class="id">b</span> = <span class="id">circle</span>.<span class="id">project</span>(<span class="num">70</span>, <span class="num">50</span>);
-<span class="kw">let</span> <span class="id">result</span> = <span class="id">a</span>.<span class="id">union</span>(<span class="id">b</span>);
-<span class="id">result</span>.<span class="id">drawTo</span>(<span class="num">0</span>, <span class="num">0</span>)
-</code></pre><p>The result is a PathBlock at <code>(0, 0)</code> origin. Use <code>.drawTo(x, y)</code> to place it anywhere.</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">disc</span> = @{ <span class="fn">circle</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">30</span>); };
+<span class="kw">let</span> <span class="id">a</span> = <span class="id">disc</span>.<span class="mt">project</span>(<span class="num">50</span>, <span class="num">50</span>);
+<span class="kw">let</span> <span class="id">b</span> = <span class="id">disc</span>.<span class="mt">project</span>(<span class="num">70</span>, <span class="num">50</span>);
+<span class="kw">let</span> <span class="id">result</span> = <span class="id">a</span>.<span class="mt">union</span>(<span class="id">b</span>);
+<span class="id">result</span>.<span class="mt">draw</span>();
+</code></pre><p>The result is a ProjectedPath in page coordinates: the shapes stay where you projected them, so <code>.draw()</code> puts the union there.</p>
 <h2>Chaining with Transforms</h2>
-<p>Since boolean operations return PathBlocks, you can chain them with <a href="/docs#path-blocks-fillets">fillets</a>, <a href="/docs#path-blocks-chamfers">chamfers</a>, <a href="/docs#path-blocks-parametric-sampling">parametric sampling</a>, or even more boolean operations:</p>
+<p>Since a boolean operation returns a path of the same kind, you can chain it with <a href="/docs#path-blocks-fillets">fillets</a>, <a href="/docs#path-blocks-chamfers">chamfers</a>, <a href="/docs#path-blocks-parametric-sampling">parametric sampling</a>, or even more boolean operations:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">sq</span> = @{ h 50 v 50 h -50 z };
-<span class="kw">let</span> <span class="id">combined</span> = <span class="id">sq</span>.<span class="id">project</span>(<span class="num">0</span>, <span class="num">0</span>).<span class="id">union</span>(<span class="id">sq</span>.<span class="id">project</span>(<span class="num">25</span>, <span class="num">25</span>));
-<span class="kw">let</span> <span class="id">rounded</span> = <span class="id">combined</span>.<span class="id">fillet</span>(<span class="num">5</span>);
-<span class="id">rounded</span>.<span class="id">drawTo</span>(<span class="num">10</span>, <span class="num">10</span>)
+<span class="kw">let</span> <span class="id">combined</span> = <span class="id">sq</span>.<span class="mt">project</span>(<span class="num">10</span>, <span class="num">10</span>).<span class="mt">union</span>(<span class="id">sq</span>.<span class="mt">project</span>(<span class="num">35</span>, <span class="num">35</span>));
+<span class="kw">let</span> <span class="id">rounded</span> = <span class="id">combined</span>.<span class="mt">fillet</span>(<span class="num">5</span>);
+<span class="id">rounded</span>.<span class="mt">draw</span>();
 </code></pre><p>This creates a union of two overlapping squares, then rounds all the corners with a 5px fillet. The composability is the whole point — each operation produces a value that feeds into the next.</p>
-<p>The pipeline below shows the three stages: overlapping input squares, the union result, and the union with an 8px fillet applied. Each step returns a PathBlock that feeds into the next.</p>
+<p>The pipeline below shows the three stages: overlapping input squares, the union result, and the union with an 8px fillet applied. Each step returns a path that feeds into the next.</p>
 <p><mini-workspace caption="Chaining pipeline — overlapping squares → union → union + fillet(8)">
   <code>define ViewBox(0, 0, 520, 280);
 // Boolean + fillet chaining — compose operations
@@ -20171,11 +22891,11 @@ subtitle.apply {
 </mini-workspace></p>
 <h2>Standard Library Shapes</h2>
 <p>Pathogen&#39;s <a href="/docs#stdlib-path-functions">standard library</a> provides PathBlock-returning functions for common shapes — <code>circle()</code>, <code>rect()</code>, <code>polygon()</code>, <code>star()</code>, and more. These work directly with boolean operations:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">plate</span> = @{ <span class="id">rect</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">80</span>, <span class="num">80</span>) };
-<span class="kw">let</span> <span class="id">hole</span> = @{ <span class="id">circle</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">10</span>) };
-<span class="kw">let</span> <span class="id">d1</span> = <span class="id">plate</span>.<span class="id">project</span>(<span class="num">0</span>, <span class="num">0</span>).<span class="id">difference</span>(<span class="id">hole</span>.<span class="id">project</span>(<span class="num">25</span>, <span class="num">25</span>));
-<span class="kw">let</span> <span class="id">drilled</span> = <span class="id">d1</span>.<span class="id">project</span>(<span class="num">0</span>, <span class="num">0</span>).<span class="id">difference</span>(<span class="id">hole</span>.<span class="id">project</span>(<span class="num">55</span>, <span class="num">55</span>));
-<span class="id">drilled</span>.<span class="id">drawTo</span>(<span class="num">0</span>, <span class="num">0</span>)
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">plate</span> = @{ <span class="fn">rect</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">80</span>, <span class="num">80</span>); };
+<span class="kw">let</span> <span class="id">hole</span> = @{ <span class="fn">circle</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">10</span>); };
+<span class="kw">let</span> <span class="id">d1</span> = <span class="id">plate</span>.<span class="mt">project</span>(<span class="num">0</span>, <span class="num">0</span>).<span class="mt">difference</span>(<span class="id">hole</span>.<span class="mt">project</span>(<span class="num">25</span>, <span class="num">25</span>));
+<span class="kw">let</span> <span class="id">drilled</span> = <span class="id">d1</span>.<span class="mt">difference</span>(<span class="id">hole</span>.<span class="mt">project</span>(<span class="num">55</span>, <span class="num">55</span>));
+<span class="id">drilled</span>.<span class="mt">draw</span>();
 </code></pre><p>The demo below shows two practical examples: a plate with four drilled holes (chained <code>.difference()</code> calls), and a badge shape created by unioning a star with a circle.</p>
 <p><mini-workspace code-open caption="Standard library shapes — drilled plate and star-circle badge">
   <code>define ViewBox(0, 0, 400, 200);
@@ -20268,14 +22988,14 @@ badge_desc.apply {
   <img src="/blog/samples/post9/boolean-stdlib.svg" alt="Standard library shapes — drilled plate and star-circle badge" loading="lazy">
 </mini-workspace></p>
 <h2>Putting It All Together</h2>
-<p>This series covered four layers of PathBlock capability — and since every operation returns a PathBlock, they compose freely. Here&#39;s the full pipeline in one expression: define shapes, combine them with a boolean operation, round the result with a fillet, then sample points along the filleted outline:</p>
+<p>This series covered four layers of PathBlock capability — and since every operation returns a path, they compose freely. Here&#39;s the full pipeline in one expression: define shapes, combine them with a boolean operation, round the result with a fillet, then sample points along the filleted outline:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">sq</span> = @{ h 60 v 60 h -60 z };
-<span class="kw">let</span> <span class="id">combined</span> = <span class="id">sq</span>.<span class="id">project</span>(<span class="num">0</span>, <span class="num">0</span>).<span class="id">union</span>(<span class="id">sq</span>.<span class="id">project</span>(<span class="num">30</span>, <span class="num">30</span>));
-<span class="kw">let</span> <span class="id">rounded</span> = <span class="id">combined</span>.<span class="id">fillet</span>(<span class="num">8</span>);
-<span class="kw">let</span> <span class="id">pts</span> = <span class="id">rounded</span>.<span class="id">partition</span>(<span class="num">24</span>);
-<span class="id">rounded</span>.<span class="id">drawTo</span>(<span class="num">10</span>, <span class="num">10</span>)
+<span class="kw">let</span> <span class="id">combined</span> = <span class="id">sq</span>.<span class="mt">project</span>(<span class="num">10</span>, <span class="num">10</span>).<span class="mt">union</span>(<span class="id">sq</span>.<span class="mt">project</span>(<span class="num">40</span>, <span class="num">40</span>));
+<span class="kw">let</span> <span class="id">rounded</span> = <span class="id">combined</span>.<span class="mt">fillet</span>(<span class="num">8</span>);
+<span class="kw">let</span> <span class="id">pts</span> = <span class="id">rounded</span>.<span class="mt">partition</span>(<span class="num">24</span>);
+<span class="id">rounded</span>.<span class="mt">draw</span>();
 <span class="kw">for</span> (<span class="id">p</span> <span class="kw">in</span> <span class="id">pts</span>) {
-  @{ <span class="id">circle</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">2</span>) }.<span class="id">drawTo</span>(<span class="kw">calc</span>(<span class="num">10</span> + <span class="id">p</span>.<span class="id">point</span>.<span class="id">x</span>), <span class="kw">calc</span>(<span class="num">10</span> + <span class="id">p</span>.<span class="id">point</span>.<span class="id">y</span>))
+  @{ <span class="fn">circle</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">2</span>); }.<span class="mt">drawTo</span>(<span class="id">p</span>.<span class="id">point</span>.<span class="id">x</span>, <span class="id">p</span>.<span class="id">point</span>.<span class="id">y</span>);
 }
 </code></pre><p>Define once (<a href="/blog/pathblock-introduction">PathBlocks</a>), query geometry (<a href="/blog/pathblock-parametric-sampling">parametric sampling</a>), transform corners (<a href="/blog/pathblock-fillets-chamfers">fillets and chamfers</a>), combine shapes (<a href="/blog/pathblock-boolean-operations">boolean operations</a>) — all in a single composable pipeline. The full API reference is in the <a href="/docs#path-blocks-syntax">PathBlocks documentation</a>.</p>
 <p>Try it yourself in the <a href="/">Pathogen playground</a> — paste any example from this series and experiment.</p>
@@ -20312,8 +23032,8 @@ contrast but not required.</p>
   m 90 -15
   l 0 130
 };
-<span class="kw">let</span> <span class="id">pieces</span> = <span class="id">box</span>.<span class="id">cut</span>(<span class="id">knife</span>);
-<span class="id">log</span>(<span class="id">pieces</span>.<span class="id">length</span>);    <span class="cm">// 2</span>
+<span class="kw">let</span> <span class="id">pieces</span> = <span class="id">box</span>.<span class="mt">cut</span>(<span class="id">knife</span>);
+<span class="fn">log</span>(<span class="id">pieces</span>.<span class="id">length</span>);    <span class="cm">// 2</span>
 </code></pre><p>Two things to notice before anything fancier. First, the knife overshoots the box on both ends — a stroke cuts wherever it <em>fully crosses</em> the shape, so the safe habit is to draw strokes a little longer than they need to be. Second, the pieces come back exactly where they were: drawing them all at the same position reassembles the rectangle, and nudging each one apart produces an exploded view. That&#39;s the left and right halves of this demo — same pieces, two ways of placing them:</p>
 <p><mini-workspace code-open caption="One cut, two pieces. Left: drawn at the same position, the shape reassembles. Right: each piece nudged away from the cut line.">
   <code>define ViewBox(0, 0, 480, 240);
@@ -20652,9 +23372,9 @@ knifeLabel.apply {
 </mini-workspace></p>
 <h2>Cookie cutters</h2>
 <p>Every stroke so far has been open. A <em>closed</em> stroke — a loop — acts as a cookie cutter: it stamps the region inside it out of the shape. You get the stamped piece and the shape it left behind, which now carries a hole.</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">plate</span> = @{ <span class="id">roundRect</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">220</span>, <span class="num">150</span>, <span class="num">18</span>); };
-<span class="kw">let</span> <span class="id">stamp</span> = @{ <span class="id">circle</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">42</span>); };
-<span class="kw">let</span> <span class="id">pieces</span> = <span class="id">plate</span>.<span class="id">cut</span>(<span class="id">stamp</span>.<span class="id">project</span>(<span class="num">140</span>, <span class="num">60</span>));
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">plate</span> = @{ <span class="fn">roundRect</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">220</span>, <span class="num">150</span>, <span class="num">18</span>); };
+<span class="kw">let</span> <span class="id">stamp</span> = @{ <span class="fn">circle</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">42</span>); };
+<span class="kw">let</span> <span class="id">pieces</span> = <span class="id">plate</span>.<span class="mt">cut</span>(<span class="id">stamp</span>.<span class="mt">project</span>(<span class="num">140</span>, <span class="num">60</span>));
 </code></pre><p>Since piece order is unspecified, this demo tells the pieces apart by structure instead: the stamped disk has one subpath (<code>subPathCount == 1</code>), the plate-with-a-hole has two. That&#39;s usually the most robust way to route pieces to different treatments.</p>
 <p><mini-workspace code-open caption="A closed loop stamps a disk out of the plate; the plate keeps the hole.">
   <code>define ViewBox(0, 0, 480, 240);
@@ -20952,17 +23672,17 @@ for ([g, i] in glyphs) {
 <h3>Symmetric Chamfer</h3>
 <p>The simplest form trims equal amounts from both edges at every corner:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">box</span> = @{ h 70 v 70 h -70 z };
-<span class="kw">let</span> <span class="id">beveled</span> = <span class="id">box</span>.<span class="id">chamfer</span>(<span class="num">10</span>);
-<span class="id">beveled</span>.<span class="id">drawTo</span>(<span class="num">20</span>, <span class="num">20</span>)
+<span class="kw">let</span> <span class="id">beveled</span> = <span class="id">box</span>.<span class="mt">chamfer</span>(<span class="num">10</span>);
+<span class="id">beveled</span>.<span class="mt">drawTo</span>(<span class="num">20</span>, <span class="num">20</span>);
 </code></pre><h3>Asymmetric Chamfer</h3>
 <p>Pass two distances to trim different amounts on the incoming and outgoing edges — <a href="/docs#path-blocks-chamferd1-d2-pathblock-projectedpath"><code>chamfer(d1, d2)</code></a>:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">asym</span> = <span class="id">box</span>.<span class="id">chamfer</span>(<span class="num">5</span>, <span class="num">25</span>);
-<span class="id">asym</span>.<span class="id">drawTo</span>(<span class="num">20</span>, <span class="num">20</span>)
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">asym</span> = <span class="id">box</span>.<span class="mt">chamfer</span>(<span class="num">5</span>, <span class="num">25</span>);
+<span class="id">asym</span>.<span class="mt">drawTo</span>(<span class="num">20</span>, <span class="num">20</span>);
 </code></pre><h3>Per-Vertex Chamfer</h3>
 <p><a href="/docs#path-blocks-chamferatvertexindex-distance-pathblock-projectedpath"><code>chamferAtVertex(index, distance)</code></a> targets a single corner. The index comes from the PathBlock&#39;s <code>.vertices</code> array:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">box</span> = @{ h 70 v 70 h -70 z };
 <span class="cm">// vertices: (0,0), (70,0), (70,70), (0,70)</span>
-<span class="kw">let</span> <span class="id">oneCorner</span> = <span class="id">box</span>.<span class="id">chamferAtVertex</span>(<span class="num">1</span>, <span class="num">15</span>);
+<span class="kw">let</span> <span class="id">oneCorner</span> = <span class="id">box</span>.<span class="mt">chamferAtVertex</span>(<span class="num">1</span>, <span class="num">15</span>);
 </code></pre><p>You can chain <code>chamferAtVertex</code> calls to selectively bevel specific corners with different distances.</p>
 <p>The anatomy diagram below shows the geometric construction: the red dot is the original vertex, green dots are the trim points at distance <code>d</code> along each edge, and the blue line connects them. The yellow dimension arrows show <code>d1</code> (incoming) and <code>d2</code> (outgoing) trim distances.</p>
 <p><mini-workspace caption="Chamfer anatomy — geometric construction at a right-angle corner">
@@ -21358,18 +24078,18 @@ subtitle.apply {
 <p>The dashed outlines show the original 70×70 box. Each chamfered version demonstrates a different configuration: small symmetric (8px), large symmetric (20px), asymmetric (5px/25px), single vertex (index 1), and two-vertex chaining.</p>
 <h2>Fillets</h2>
 <p>A <a href="/docs#path-blocks-fillets">fillet</a> replaces a corner with a circular arc tangent to both edges. The trim distance is calculated from the radius and the half-angle between the edges:</p>
-<pre><code class="hljs">trimDistance = radius / tan(halfAngle)
+<pre><code class="hljs language-text">trimDistance = radius / tan(halfAngle)
 </code></pre><p>This ensures the arc is tangent to both edges at the trim points. The sweep direction is determined by the cross product of the edge vectors.</p>
 <p><strong>Important:</strong> Fillets currently work at <strong>line-line junctions only</strong>. At curve junctions (where a curve meets a line, or two curves meet), the fillet is skipped and a warning is logged. This covers the vast majority of practical cases — rectangles, polygons, stars, and polylines are all line-line. See the <a href="/docs#path-blocks-fillets">documentation</a> for details.</p>
 <h3>All Corners</h3>
 <p><a href="/docs#path-blocks-filletradius-pathblock-projectedpath"><code>fillet(radius)</code></a> rounds every corner:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">box</span> = @{ h 70 v 70 h -70 z };
-<span class="kw">let</span> <span class="id">rounded</span> = <span class="id">box</span>.<span class="id">fillet</span>(<span class="num">10</span>);
-<span class="id">rounded</span>.<span class="id">drawTo</span>(<span class="num">20</span>, <span class="num">20</span>)
+<span class="kw">let</span> <span class="id">rounded</span> = <span class="id">box</span>.<span class="mt">fillet</span>(<span class="num">10</span>);
+<span class="id">rounded</span>.<span class="mt">drawTo</span>(<span class="num">20</span>, <span class="num">20</span>);
 </code></pre><h3>Per-Vertex</h3>
 <p><a href="/docs#path-blocks-filletatvertexindex-radius-pathblock-projectedpath"><code>filletAtVertex(index, radius)</code></a> rounds a single corner:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">oneRound</span> = <span class="id">box</span>.<span class="id">filletAtVertex</span>(<span class="num">1</span>, <span class="num">20</span>);
-<span class="id">oneRound</span>.<span class="id">drawTo</span>(<span class="num">20</span>, <span class="num">20</span>)
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">oneRound</span> = <span class="id">box</span>.<span class="mt">filletAtVertex</span>(<span class="num">1</span>, <span class="num">20</span>);
+<span class="id">oneRound</span>.<span class="mt">drawTo</span>(<span class="num">20</span>, <span class="num">20</span>);
 </code></pre><p>The fillet anatomy diagram shows how a circular arc is constructed at a 90° corner. The arc center (at distance <code>r</code> from both edges) and the trim formula <code>trim = r / tan(halfAngle)</code> are labeled. For a right angle, <code>trim = r</code>.</p>
 <p><mini-workspace caption="Fillet anatomy — arc center, trim points, and radius at a 90° corner">
   <code>define ViewBox(0, 0, 480, 340);
@@ -21643,12 +24363,12 @@ subtitle.apply {
 <h3>Basic Elliptical</h3>
 <p><a href="/docs#path-blocks-ellipticalfilletrx-ry-pathblock-projectedpath"><code>ellipticalFillet(rx, ry)</code></a> uses two radii:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">box</span> = @{ h 70 v 70 h -70 z };
-<span class="kw">let</span> <span class="id">eFilleted</span> = <span class="id">box</span>.<span class="id">ellipticalFillet</span>(<span class="num">15</span>, <span class="num">8</span>);
-<span class="id">eFilleted</span>.<span class="id">drawTo</span>(<span class="num">20</span>, <span class="num">20</span>)
+<span class="kw">let</span> <span class="id">eFilleted</span> = <span class="id">box</span>.<span class="mt">ellipticalFillet</span>(<span class="num">15</span>, <span class="num">8</span>);
+<span class="id">eFilleted</span>.<span class="mt">drawTo</span>(<span class="num">20</span>, <span class="num">20</span>);
 </code></pre><h3>With Rotation</h3>
-<p><a href="/docs#path-blocks-ellipticalfilletrx-ry-rotation-pathblock-projectedpath"><code>ellipticalFillet(rx, ry, rotation)</code></a> adds an ellipse rotation in radians:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">rotated</span> = <span class="id">box</span>.<span class="id">ellipticalFillet</span>(<span class="num">15</span>, <span class="num">8</span>, <span class="num">0.3</span>);
-<span class="id">rotated</span>.<span class="id">drawTo</span>(<span class="num">20</span>, <span class="num">20</span>)
+<p><a href="/docs#path-blocks-ellipticalfilletrx-ry-rotation-pathblock-projectedpath"><code>ellipticalFillet(rx, ry, rotation)</code></a> adds an ellipse rotation. It&#39;s an angle, so a literal needs a unit (<code>0.3rad</code>, <code>17deg</code>):</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">rotated</span> = <span class="id">box</span>.<span class="mt">ellipticalFillet</span>(<span class="num">15</span>, <span class="num">8</span>, <span class="num">0.3rad</span>);
+<span class="id">rotated</span>.<span class="mt">drawTo</span>(<span class="num">20</span>, <span class="num">20</span>);
 </code></pre><h3>Per-Vertex Variants</h3>
 <p><a href="/docs#path-blocks-ellipticalfilletatvertexindex-rx-ry-pathblock-projectedpath"><code>ellipticalFilletAtVertex</code></a> targets individual corners, with an optional rotation parameter.</p>
 <h3>Adapting to Corner Angles</h3>
@@ -21969,8 +24689,8 @@ subtitle.apply {
 <h2>Chaining with Other Operations</h2>
 <p>Because chamfers and fillets return PathBlocks, you can chain them with any other PathBlock method — <a href="/docs#path-blocks-drawing-a-path-block"><code>.draw()</code></a>, <a href="/docs#path-blocks-drawing-a-path-block"><code>.drawTo()</code></a>, <a href="/docs#path-blocks-projecting-without-drawing"><code>.project()</code></a>, <a href="/docs#path-blocks-parametric-sampling">parametric sampling</a>, or <a href="/docs#path-blocks-boolean-operations">boolean operations</a>:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">box</span> = @{ h 60 v 40 h -60 z };
-<span class="kw">let</span> <span class="id">rounded</span> = <span class="id">box</span>.<span class="id">fillet</span>(<span class="num">8</span>);
-<span class="kw">let</span> <span class="id">pts</span> = <span class="id">rounded</span>.<span class="id">partition</span>(<span class="num">20</span>);
+<span class="kw">let</span> <span class="id">rounded</span> = <span class="id">box</span>.<span class="mt">fillet</span>(<span class="num">8</span>);
+<span class="kw">let</span> <span class="id">pts</span> = <span class="id">rounded</span>.<span class="mt">partition</span>(<span class="num">20</span>);
 <span class="kw">for</span> (<span class="id">p</span> <span class="kw">in</span> <span class="id">pts</span>) {
   <span class="cm">// Place dots along the rounded rectangle</span>
 }
@@ -22012,22 +24732,22 @@ subtitle.apply {
 <pre><code class="hljs language-pathogen">@font <span class="str">"Inter"</span>;
 
 <span class="kw">let</span> <span class="id">styles</span> = #{ <span class="pr">font-family</span>: <span class="id">Inter</span>; <span class="pr">font-size</span>: <span class="num">48</span>; };
-<span class="kw">let</span> <span class="id">glyphs</span> = <span class="id">PathBlock</span>.<span class="id">fromGlyph</span>(<span class="str">"Hello"</span>, <span class="id">styles</span>);
+<span class="kw">let</span> <span class="id">glyphs</span> = <span class="id">PathBlock</span>.<span class="mt">fromGlyph</span>(<span class="str">"Hello"</span>, <span class="id">styles</span>);
 
-<span class="id">log</span>(<span class="id">glyphs</span>.<span class="id">length</span>);    <span class="cm">// 5 — one PathBlock per character</span>
+<span class="fn">log</span>(<span class="id">glyphs</span>.<span class="id">length</span>);    <span class="cm">// 5 — one PathBlock per character</span>
 </code></pre><p>The style block must include <code>font-family</code> (matching a loaded <code>@font</code> declaration). <code>font-size</code> defaults to 16 and <code>font-weight</code> defaults to 400 if omitted. The function walks each character in the text string, looks up the glyph in the loaded font, extracts its outline as cubic Bezier curves and line segments, scales to the requested font size, and wraps the result as a PathBlock with relative commands starting at <code>(0, 0)</code>.</p>
 <p>Each glyph PathBlock is a full PathBlock value with all the standard properties and methods. You can call <code>.draw()</code>, <code>.drawTo()</code>, <code>.project()</code>, <code>.get()</code>, <code>.tangent()</code>, <code>.boundingBox()</code>, <code>.scale()</code>, <code>.fillet()</code>, <code>.union()</code> — everything from the <a href="/docs#path-blocks-syntax">PathBlock documentation</a>. The glyph is geometry now, not text.</p>
 <pre><code class="hljs language-pathogen">@font <span class="str">"Inter"</span>;
 
-<span class="kw">let</span> <span class="id">glyphs</span> = <span class="id">PathBlock</span>.<span class="id">fromGlyph</span>(<span class="str">"A"</span>, #{ <span class="pr">font-family</span>: <span class="id">Inter</span>; <span class="pr">font-size</span>: <span class="num">72</span>; });
+<span class="kw">let</span> <span class="id">glyphs</span> = <span class="id">PathBlock</span>.<span class="mt">fromGlyph</span>(<span class="str">"A"</span>, #{ <span class="pr">font-family</span>: <span class="id">Inter</span>; <span class="pr">font-size</span>: <span class="num">72</span>; });
 
 <span class="cm">// Draw the glyph</span>
-<span class="id">glyphs</span>[<span class="num">0</span>].<span class="id">drawTo</span>(<span class="num">50</span>, <span class="num">100</span>)
+<span class="id">glyphs</span>[<span class="num">0</span>].<span class="mt">drawTo</span>(<span class="num">50</span>, <span class="num">100</span>);
 
 <span class="cm">// Query its geometry</span>
-<span class="id">log</span>(<span class="id">glyphs</span>[<span class="num">0</span>].<span class="id">length</span>);           <span class="cm">// total outline arc-length</span>
-<span class="id">log</span>(<span class="id">glyphs</span>[<span class="num">0</span>].<span class="id">boundingBox</span>());    <span class="cm">// { x, y, width, height }</span>
-<span class="id">log</span>(<span class="id">glyphs</span>[<span class="num">0</span>].<span class="id">vertices</span>.<span class="id">length</span>);  <span class="cm">// number of junction points</span>
+<span class="fn">log</span>(<span class="id">glyphs</span>[<span class="num">0</span>].<span class="id">length</span>);           <span class="cm">// total outline arc-length</span>
+<span class="fn">log</span>(<span class="id">glyphs</span>[<span class="num">0</span>].<span class="mt">boundingBox</span>());    <span class="cm">// { x, y, width, height }</span>
+<span class="fn">log</span>(<span class="id">glyphs</span>[<span class="num">0</span>].<span class="id">vertices</span>.<span class="id">length</span>);  <span class="cm">// number of junction points</span>
 </code></pre><p><code>fromGlyph()</code> always returns an array — one PathBlock per character — even for single characters. That&#39;s why we index with <code>glyphs[0]</code> above.</p>
 <p>Space characters are handled correctly: they return an empty PathBlock (no path commands, zero length) but still carry a non-zero <code>.advanceWidth</code> for layout purposes. This means a loop over <code>PathBlock.fromGlyph(&quot;Hello World&quot;, styles)</code> will naturally insert a gap between &quot;Hello&quot; and &quot;World&quot; without special-casing.</p>
 <p>If something goes wrong, the <a href="/docs#path-blocks-error-cases">error messages</a> are specific. Wrong argument count, missing <code>font-family</code>, no <code>@font</code> loaded, font not found in the registry — each condition has its own message telling you exactly what to fix.</p>
@@ -22036,12 +24756,12 @@ subtitle.apply {
 <p>Every glyph PathBlock from <code>fromGlyph()</code> carries an <a href="/docs#path-blocks-advancewidth"><code>.advanceWidth</code></a> property. To lay out a word, accumulate advance widths in a loop:</p>
 <pre><code class="hljs language-pathogen">@font <span class="str">"Bebas Neue"</span>;
 <span class="kw">let</span> <span class="id">styles</span> = #{ <span class="pr">font-family</span>: <span class="id">BebasNeue-Regular</span>; <span class="pr">font-size</span>: <span class="num">64</span>; };
-<span class="kw">let</span> <span class="id">glyphs</span> = <span class="id">PathBlock</span>.<span class="id">fromGlyph</span>(<span class="str">"PATHOGEN"</span>, <span class="id">styles</span>);
+<span class="kw">let</span> <span class="id">glyphs</span> = <span class="id">PathBlock</span>.<span class="mt">fromGlyph</span>(<span class="str">"PATHOGEN"</span>, <span class="id">styles</span>);
 
 <span class="kw">let</span> <span class="id">cursor_x</span> = <span class="num">60</span>;
 <span class="kw">let</span> <span class="id">baseline_y</span> = <span class="num">140</span>;
 <span class="kw">for</span> (<span class="id">g</span> <span class="kw">in</span> <span class="id">glyphs</span>) {
-  <span class="id">g</span>.<span class="id">drawTo</span>(<span class="id">cursor_x</span>, <span class="id">baseline_y</span>)
+  <span class="id">g</span>.<span class="mt">drawTo</span>(<span class="id">cursor_x</span>, <span class="id">baseline_y</span>);
   <span class="id">cursor_x</span> = <span class="kw">calc</span>(<span class="id">cursor_x</span> + <span class="id">g</span>.<span class="id">advanceWidth</span>);
 }
 </code></pre><p>This is the text layout engine&#39;s job, and now it&#39;s yours. The advance width accumulation produces the same letter spacing that a browser would use for the same font at the same size — because the values come directly from the font file via opentype.js.</p>
@@ -22205,14 +24925,14 @@ code_group.append(code, kw);
 <p>The <a href="/docs#path-blocks-contours"><code>.contours</code></a> property splits a glyph PathBlock into its constituent contours, returning an array of PathBlock values — one per contour:</p>
 <pre><code class="hljs language-pathogen">@font <span class="str">"Inter"</span>;
 <span class="kw">let</span> <span class="id">styles</span> = #{ <span class="pr">font-family</span>: <span class="id">Inter</span>; <span class="pr">font-size</span>: <span class="num">48</span>; };
-<span class="kw">let</span> <span class="id">glyphs</span> = <span class="id">PathBlock</span>.<span class="id">fromGlyph</span>(<span class="str">"O"</span>, <span class="id">styles</span>);
+<span class="kw">let</span> <span class="id">glyphs</span> = <span class="id">PathBlock</span>.<span class="mt">fromGlyph</span>(<span class="str">"O"</span>, <span class="id">styles</span>);
 
 <span class="kw">let</span> <span class="id">contours</span> = <span class="id">glyphs</span>[<span class="num">0</span>].<span class="id">contours</span>;
-<span class="id">log</span>(<span class="id">contours</span>.<span class="id">length</span>);    <span class="cm">// 2 — outer ring + inner hole</span>
+<span class="fn">log</span>(<span class="id">contours</span>.<span class="id">length</span>);    <span class="cm">// 2 — outer ring + inner hole</span>
 </code></pre><p>Each contour is a closed PathBlock with all standard properties and methods. You can draw them individually, apply different styles, transform them independently, or use them in boolean operations. Here&#39;s what iterating over contours looks like:</p>
 <pre><code class="hljs language-pathogen">@font <span class="str">"Inter"</span>;
 <span class="kw">let</span> <span class="id">styles</span> = #{ <span class="pr">font-family</span>: <span class="id">Inter</span>; <span class="pr">font-size</span>: <span class="num">48</span>; };
-<span class="kw">let</span> <span class="id">glyphs</span> = <span class="id">PathBlock</span>.<span class="id">fromGlyph</span>(<span class="str">"B"</span>, <span class="id">styles</span>);
+<span class="kw">let</span> <span class="id">glyphs</span> = <span class="id">PathBlock</span>.<span class="mt">fromGlyph</span>(<span class="str">"B"</span>, <span class="id">styles</span>);
 
 <span class="kw">let</span> <span class="id">contours</span> = <span class="id">glyphs</span>[<span class="num">0</span>].<span class="id">contours</span>;
 <span class="cm">// contours[0] = outer shape</span>
@@ -22221,26 +24941,26 @@ code_group.append(code, kw);
 
 <span class="cm">// Draw each contour with different styling</span>
 <span class="kw">for</span> (<span class="id">c</span> <span class="kw">in</span> <span class="id">contours</span>) {
-  c.drawTo(50, 100)
+  c.drawTo(50, 100);
 }
 </code></pre><p>The number of contours per glyph varies by character and font design. Simple glyphs like &quot;n&quot; or &quot;c&quot; typically have a single contour. Letters with enclosed spaces — &quot;o&quot;, &quot;e&quot;, &quot;d&quot;, &quot;g&quot; — usually have two. Letters with multiple enclosed regions — &quot;B&quot;, &quot;8&quot; — can have three or more. Punctuation follows the same logic: &quot;!&quot; has two contours (the body stroke and the dot below), while &quot;-&quot; has just one.</p>
 <p>To draw each contour with a different fill, iterate over the array and assign colors from a palette:</p>
 <pre><code class="hljs language-pathogen">@font <span class="str">"Inter"</span>;
 <span class="kw">let</span> <span class="id">styles</span> = #{ <span class="pr">font-family</span>: <span class="id">Inter</span>; <span class="pr">font-size</span>: <span class="num">56</span>; };
-<span class="kw">let</span> <span class="id">glyphs</span> = <span class="id">PathBlock</span>.<span class="id">fromGlyph</span>(<span class="str">"B"</span>, <span class="id">styles</span>);
+<span class="kw">let</span> <span class="id">glyphs</span> = <span class="id">PathBlock</span>.<span class="mt">fromGlyph</span>(<span class="str">"B"</span>, <span class="id">styles</span>);
 
-<span class="kw">let</span> <span class="id">colors</span> = [<span class="id">Color</span>(<span class="str">'#3b82f6'</span>), <span class="id">Color</span>(<span class="str">'#22c55e'</span>), <span class="id">Color</span>(<span class="str">'#f59e0b'</span>)];
-<span class="kw">let</span> <span class="id">fills</span>  = [<span class="id">Color</span>(<span class="str">'#3b82f630'</span>), <span class="id">Color</span>(<span class="str">'#22c55e30'</span>), <span class="id">Color</span>(<span class="str">'#f59e0b30'</span>)];
+<span class="kw">let</span> <span class="id">colors</span> = [<span class="fn">Color</span>(<span class="str">'#3b82f6'</span>), <span class="fn">Color</span>(<span class="str">'#22c55e'</span>), <span class="fn">Color</span>(<span class="str">'#f59e0b'</span>)];
+<span class="kw">let</span> <span class="id">fills</span>  = [<span class="fn">Color</span>(<span class="str">'#3b82f630'</span>), <span class="fn">Color</span>(<span class="str">'#22c55e30'</span>), <span class="fn">Color</span>(<span class="str">'#f59e0b30'</span>)];
 
 <span class="kw">let</span> <span class="id">contours</span> = <span class="id">glyphs</span>[<span class="num">0</span>].<span class="id">contours</span>;
 <span class="kw">let</span> <span class="id">ci</span> = <span class="num">0</span>;
 <span class="kw">for</span> (<span class="id">c</span> <span class="kw">in</span> <span class="id">contours</span>) {
-  <span class="kw">let</span> <span class="kw">layer</span> = <span class="tp">PathLayer</span>(<span class="str">'c'</span> + <span class="id">ci</span>) #{
+  <span class="kw">let</span> <span class="id">contourLayer</span> = <span class="tp">PathLayer</span>(<span class="str">'c'</span> + <span class="id">ci</span>) #{
     <span class="pr">fill</span>: <span class="id">fills</span>[<span class="id">ci</span>];
     <span class="pr">stroke</span>: <span class="id">colors</span>[<span class="id">ci</span>];
     <span class="pr">stroke-width</span>: <span class="num">1.5</span>;
   };
-  <span class="kw">layer</span>.<span class="kw">apply</span> { <span class="id">c</span>.<span class="id">drawTo</span>(<span class="num">50</span>, <span class="num">100</span>) }
+  <span class="id">contourLayer</span>.<span class="kw">apply</span> { c.drawTo(50, 100); }
   <span class="id">ci</span> = <span class="kw">calc</span>(<span class="id">ci</span> + <span class="num">1</span>);
 }
 </code></pre><p>The demo below decomposes &quot;Bingo!&quot; into its contours. Count them: B has 3 (outer shape + 2 holes), i has 2 (body + dot), n has 1 (solid body), g has 2 (body + descender loop), o has 2 (outer + inner), and ! has 2 (body + dot). That&#39;s 12 contours across 6 characters, each drawn in its own color. Each contour is colored from a 12-color palette cycling through blue, green, amber, red, purple, pink, cyan, lime, orange, indigo, teal, and fuchsia.</p>
@@ -22567,8 +25287,8 @@ layer('divider').apply { M 345 20 v 370 }
 <p>Offset each character vertically using a sine function:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">idx</span> = <span class="num">0</span>;
 <span class="kw">for</span> (<span class="id">g</span> <span class="kw">in</span> <span class="id">glyphs</span>) {
-  <span class="kw">let</span> <span class="id">y_offset</span> = <span class="kw">calc</span>(<span class="id">sin</span>(<span class="id">idx</span> * <span class="num">0.8</span>) * <span class="num">15</span>);
-  <span class="id">g</span>.<span class="id">drawTo</span>(<span class="id">cursor_x</span>, <span class="kw">calc</span>(<span class="id">baseline</span> + <span class="id">y_offset</span>))
+  <span class="kw">let</span> <span class="id">y_offset</span> = <span class="kw">calc</span>(<span class="fn">sin</span>(<span class="id">idx</span> * <span class="num">0.8</span>) * <span class="num">15</span>);
+  <span class="id">g</span>.<span class="mt">drawTo</span>(<span class="id">cursor_x</span>, <span class="kw">calc</span>(<span class="id">baseline</span> + <span class="id">y_offset</span>));
   <span class="id">cursor_x</span> = <span class="kw">calc</span>(<span class="id">cursor_x</span> + <span class="id">g</span>.<span class="id">advanceWidth</span>);
   <span class="id">idx</span> = <span class="kw">calc</span>(<span class="id">idx</span> + <span class="num">1</span>);
 }
@@ -22578,8 +25298,8 @@ layer('divider').apply { M 345 20 v 370 }
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">idx</span> = <span class="num">0</span>;
 <span class="kw">for</span> (<span class="id">g</span> <span class="kw">in</span> <span class="id">glyphs</span>) {
   <span class="kw">let</span> <span class="id">s</span> = <span class="kw">calc</span>(<span class="num">0.5</span> + <span class="id">idx</span> * <span class="num">0.25</span>);
-  <span class="kw">let</span> <span class="id">scaled</span> = <span class="id">g</span>.<span class="id">scale</span>(<span class="id">s</span>, <span class="id">s</span>);
-  <span class="id">scaled</span>.<span class="id">drawTo</span>(<span class="id">cursor_x</span>, <span class="id">baseline</span>)
+  <span class="kw">let</span> <span class="id">scaled</span> = <span class="id">g</span>.<span class="mt">scale</span>(<span class="id">s</span>, <span class="id">s</span>);
+  <span class="id">scaled</span>.<span class="mt">drawTo</span>(<span class="id">cursor_x</span>, <span class="id">baseline</span>);
   <span class="id">cursor_x</span> = <span class="kw">calc</span>(<span class="id">cursor_x</span> + <span class="id">g</span>.<span class="id">advanceWidth</span> * <span class="id">s</span>);
   <span class="id">idx</span> = <span class="kw">calc</span>(<span class="id">idx</span> + <span class="num">1</span>);
 }
@@ -22589,10 +25309,10 @@ layer('divider').apply { M 345 20 v 370 }
 <pre><code class="hljs language-pathogen"><span class="kw">for</span> (<span class="id">g</span> <span class="kw">in</span> <span class="id">glyphs</span>) {
   <span class="kw">let</span> <span class="id">char_mid</span> = <span class="kw">calc</span>(<span class="id">arc_cursor</span> + <span class="id">g</span>.<span class="id">advanceWidth</span> / <span class="num">2</span>);
   <span class="kw">let</span> <span class="id">angle</span> = <span class="kw">calc</span>(<span class="id">arc_start</span> + <span class="id">char_mid</span> / <span class="id">arc_r</span>);
-  <span class="kw">let</span> <span class="id">cx</span> = <span class="kw">calc</span>(<span class="id">arc_cx</span> + <span class="id">cos</span>(<span class="id">angle</span>) * <span class="id">arc_r</span>);
-  <span class="kw">let</span> <span class="id">cy</span> = <span class="kw">calc</span>(<span class="id">arc_cy</span> + <span class="id">sin</span>(<span class="id">angle</span>) * <span class="id">arc_r</span>);
-  <span class="kw">let</span> <span class="id">rotated</span> = <span class="id">g</span>.<span class="id">rotateAtVertexIndex</span>(<span class="num">0</span>, <span class="kw">calc</span>(<span class="id">angle</span> + <span class="num">0.5pi</span>));
-  <span class="id">rotated</span>.<span class="id">drawTo</span>(<span class="id">cx</span>, <span class="id">cy</span>)
+  <span class="kw">let</span> <span class="id">cx</span> = <span class="kw">calc</span>(<span class="id">arc_cx</span> + <span class="fn">cos</span>(<span class="id">angle</span>) * <span class="id">arc_r</span>);
+  <span class="kw">let</span> <span class="id">cy</span> = <span class="kw">calc</span>(<span class="id">arc_cy</span> + <span class="fn">sin</span>(<span class="id">angle</span>) * <span class="id">arc_r</span>);
+  <span class="kw">let</span> <span class="id">rotated</span> = <span class="id">g</span>.<span class="mt">rotateAtVertexIndex</span>(<span class="num">0</span>, <span class="kw">calc</span>(<span class="id">angle</span> + <span class="num">0.5pi</span>));
+  <span class="id">rotated</span>.<span class="mt">drawTo</span>(<span class="id">cx</span>, <span class="id">cy</span>);
   <span class="id">arc_cursor</span> = <span class="kw">calc</span>(<span class="id">arc_cursor</span> + <span class="id">g</span>.<span class="id">advanceWidth</span>);
 }
 </code></pre><p>Each glyph is rotated to follow the arc&#39;s tangent direction using <code>.rotateAtVertexIndex(0, angle)</code>, then placed at the corresponding position on the circle. The <code>0.5pi</code> uses Pathogen&#39;s numeric suffix notation — a shorthand for π/2 (a quarter turn) — which converts the radial angle to the tangent direction. The advance widths are converted to angular offsets by dividing by the arc radius.</p>
@@ -22850,23 +25570,23 @@ layer('title').apply { text(30, 205)\`Per-Character Transforms\` }
 <h3>Punching Text from Geometry</h3>
 <p>The approach uses <a href="/docs#path-blocks-unionother-pathblock"><code>.union()</code></a> and <a href="/docs#path-blocks-differenceother-pathblock"><code>.difference()</code></a> from the <a href="/blog/pathblock-boolean-operations">boolean operations post</a>. First, extract and lay out the glyphs, then union them into a single outline and subtract from a plate:</p>
 <pre><code class="hljs language-pathogen">@font <span class="str">"Bebas Neue"</span>;
-<span class="kw">let</span> <span class="id">glyphs</span> = <span class="id">PathBlock</span>.<span class="id">fromGlyph</span>(<span class="str">"CUTTING"</span>, <span class="id">styles</span>);
+<span class="kw">let</span> <span class="id">glyphs</span> = <span class="id">PathBlock</span>.<span class="mt">fromGlyph</span>(<span class="str">"CUTTING"</span>, <span class="id">styles</span>);
 
 <span class="cm">// Project each glyph at its layout position (advance-width loop)</span>
 <span class="kw">let</span> <span class="id">tracking</span> = <span class="num">0.8</span>;
 <span class="kw">let</span> <span class="id">cursor</span> = <span class="num">0</span>;
 <span class="kw">let</span> <span class="id">projected</span> = [];
 <span class="kw">for</span> (<span class="id">g</span> <span class="kw">in</span> <span class="id">glyphs</span>) {
-  <span class="id">projected</span>.<span class="id">push</span>(<span class="id">g</span>.<span class="id">project</span>(<span class="id">cursor</span>, <span class="num">0</span>));
+  <span class="id">projected</span>.<span class="mt">push</span>(<span class="id">g</span>.<span class="mt">project</span>(<span class="id">cursor</span>, <span class="num">0</span>));
   <span class="id">cursor</span> = <span class="kw">calc</span>(<span class="id">cursor</span> + <span class="id">g</span>.<span class="id">advanceWidth</span> * <span class="id">tracking</span>);
 }
 
 <span class="cm">// Union into a single path, then punch from a rectangle</span>
 <span class="kw">let</span> <span class="id">combined</span> = <span class="id">projected</span>[<span class="num">0</span>];
 <span class="kw">for</span> (<span class="id">i</span> <span class="kw">in</span> <span class="num">1</span><span class="op">..</span><span class="num">6</span>) {  <span class="cm">// remaining 6 of 7 glyphs</span>
-  <span class="id">combined</span> = <span class="id">combined</span>.<span class="id">union</span>(<span class="id">projected</span>[<span class="id">i</span>]);
+  <span class="id">combined</span> = <span class="id">combined</span>.<span class="mt">union</span>(<span class="id">projected</span>[<span class="id">i</span>]);
 }
-<span class="kw">let</span> <span class="id">cutout</span> = <span class="id">plate</span>.<span class="id">project</span>(<span class="id">px</span>, <span class="id">py</span>).<span class="id">difference</span>(<span class="id">combined</span>);
+<span class="kw">let</span> <span class="id">cutout</span> = <span class="id">plate</span>.<span class="mt">project</span>(<span class="id">px</span>, <span class="id">py</span>).<span class="mt">difference</span>(<span class="id">combined</span>);
 </code></pre><p>The chaining works because every boolean operation returns a PathBlock, so the result of <code>.union()</code> feeds directly into the next <code>.union()</code> or <code>.difference()</code> — for any number of glyphs. Because boolean operations <a href="/blog/pathblock-boolean-operations">preserve curve types</a>, the glyph outlines stay smooth at any zoom level.</p>
 <p>The demo below shows the full pipeline in five panels: individual glyph outlines, a <code>.union()</code> arrow, the combined path, a <code>.difference()</code> arrow, and the final cutout. Stage 1 lays out each of the seven glyphs as a separate colored outline. Stage 2 unions all seven into a single solid path. Stage 3 punches the united text out of a green rectangle using <code>.difference()</code>.</p>
 <p><mini-workspace caption="Text cutout pipeline — 7 glyph outlines → .union() chain → .difference() from a rectangle">
@@ -23285,13 +26005,13 @@ layer('insight').apply {
 <span class="kw">let</span> <span class="id">styles</span> = #{ <span class="pr">font-family</span>: <span class="id">Inter</span>; <span class="pr">font-size</span>: <span class="num">64</span>; };
 
 <span class="cm">// 2. Extract glyphs</span>
-<span class="kw">let</span> <span class="id">glyphs</span> = <span class="id">PathBlock</span>.<span class="id">fromGlyph</span>(<span class="str">"HELLO"</span>, <span class="id">styles</span>);
+<span class="kw">let</span> <span class="id">glyphs</span> = <span class="id">PathBlock</span>.<span class="mt">fromGlyph</span>(<span class="str">"HELLO"</span>, <span class="id">styles</span>);
 
 <span class="cm">// 3. Lay out with advance widths</span>
 <span class="kw">let</span> <span class="id">cursor_x</span> = <span class="num">50</span>;
 <span class="kw">let</span> <span class="id">baseline_y</span> = <span class="num">120</span>;
 <span class="kw">for</span> (<span class="id">g</span> <span class="kw">in</span> <span class="id">glyphs</span>) {
-  <span class="id">g</span>.<span class="id">drawTo</span>(<span class="id">cursor_x</span>, <span class="id">baseline_y</span>)
+  <span class="id">g</span>.<span class="mt">drawTo</span>(<span class="id">cursor_x</span>, <span class="id">baseline_y</span>);
   <span class="id">cursor_x</span> = <span class="kw">calc</span>(<span class="id">cursor_x</span> + <span class="id">g</span>.<span class="id">advanceWidth</span>);
 }
 </code></pre><p>That&#39;s three steps: <code>@font</code> declares the font, <code>fromGlyph()</code> converts text to geometry, and an advance-width loop handles layout. From there, every PathBlock operation is available — transforms, sampling, fillets, boolean operations, contour decomposition. The glyph is geometry now, and geometry composes.</p>
@@ -23608,7 +26328,7 @@ arrow.draw()
 </code></pre><p>This is flexible — you control the cursor — but it&#39;s two statements for one shape. See <a href="/docs#path-blocks-drawing-a-path-block">Drawing a Path Block</a> in the documentation.</p>
 <h3>Convenience: <code>.drawTo(x, y)</code></h3>
 <p>The <code>drawTo()</code> method combines positioning and drawing in a single call:</p>
-<pre><code class="hljs language-pathogen"><span class="id">arrow</span>.<span class="id">drawTo</span>(<span class="num">60</span>, <span class="num">70</span>)
+<pre><code class="hljs language-pathogen"><span class="id">arrow</span>.<span class="mt">drawTo</span>(<span class="num">60</span>, <span class="num">70</span>);
 </code></pre><p>It emits <code>M 60 70</code> followed by the PathBlock&#39;s commands, and returns a <code>ProjectedPath</code> value you can use for further operations (sampling, transforms, boolean ops). This is the preferred approach for most use cases.</p>
 <p>The demo below shows both approaches — manual on top, <code>drawTo</code> on the bottom. Same shapes, same positions, less ceremony with <code>drawTo</code>.</p>
 <p><mini-workspace code-open caption="Manual M+draw() vs drawTo() — same result, less code">
@@ -23664,7 +26384,7 @@ drawto.apply {
 
 <span class="kw">for</span> (<span class="id">i</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..</span><span class="num">5</span>) {
   <span class="kw">for</span> (<span class="id">j</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..</span><span class="num">5</span>) {
-    <span class="id">dot</span>.<span class="id">drawTo</span>(<span class="kw">calc</span>(<span class="num">20</span> + <span class="id">i</span> * <span class="num">15</span>), <span class="kw">calc</span>(<span class="num">20</span> + <span class="id">j</span> * <span class="num">15</span>))
+    <span class="id">dot</span>.<span class="mt">drawTo</span>(<span class="kw">calc</span>(<span class="num">20</span> + <span class="id">i</span> * <span class="num">15</span>), <span class="kw">calc</span>(<span class="num">20</span> + <span class="id">j</span> * <span class="num">15</span>));
   }
 }
 </code></pre><p>PathBlocks are <a href="/docs#path-blocks-first-class-values">first-class values</a> — you can store them in variables, pass them around, and use them wherever a value is expected.</p>
@@ -23897,14 +26617,14 @@ arrows.apply {
 <p>Drawing places a shape into the SVG output. But sometimes you need to work with a positioned shape <em>without</em> drawing it — for example, to query its geometry or use it in a boolean operation. That&#39;s what <a href="/docs#path-blocks-projecting-without-drawing"><code>.project(x, y)</code></a> is for.</p>
 <p><code>.project()</code> returns a <code>ProjectedPath</code> — the same commands, but offset to absolute coordinates at <code>(x, y)</code>. The PathBlock itself stays unchanged; the ProjectedPath is a positioned view of it:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">box</span> = @{ h 50 v 50 h -50 z };
-<span class="kw">let</span> <span class="id">proj</span> = <span class="id">box</span>.<span class="id">project</span>(<span class="num">100</span>, <span class="num">100</span>);
-<span class="id">log</span>(<span class="id">proj</span>.<span class="id">get</span>(<span class="num">0.5</span>));  <span class="cm">// Point at midpoint of positioned path</span>
+<span class="kw">let</span> <span class="id">proj</span> = <span class="id">box</span>.<span class="mt">project</span>(<span class="num">100</span>, <span class="num">100</span>);
+<span class="fn">log</span>(<span class="id">proj</span>.<span class="mt">get</span>(<span class="num">0.5</span>));  <span class="cm">// Point at midpoint of positioned path</span>
 </code></pre><p>Think of it as &quot;place the shape here, but don&#39;t draw it yet.&quot; ProjectedPaths support all the same operations as PathBlocks — sampling, fillets, chamfers, booleans — but in absolute coordinates. You&#39;ll see <code>.project()</code> used heavily in the rest of this series whenever shapes need to interact with each other spatially.</p>
 <h2>Standard Library Shapes</h2>
 <p>Pathogen&#39;s <a href="/docs#stdlib-path-functions">standard library</a> provides ready-made PathBlocks for common shapes:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">c</span> = @{ <span class="id">circle</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">30</span>) };
-<span class="kw">let</span> <span class="id">r</span> = @{ <span class="id">rect</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">60</span>, <span class="num">40</span>) };
-<span class="kw">let</span> <span class="id">s</span> = @{ <span class="id">star</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">25</span>, <span class="num">12</span>, <span class="num">5</span>) };
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">c</span> = @{ <span class="fn">circle</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">30</span>); };
+<span class="kw">let</span> <span class="id">r</span> = @{ <span class="fn">rect</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">60</span>, <span class="num">40</span>); };
+<span class="kw">let</span> <span class="id">s</span> = @{ <span class="fn">star</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">25</span>, <span class="num">12</span>, <span class="num">5</span>); };
 </code></pre><p>These return PathBlocks, so all the same methods — <code>.draw()</code>, <code>.drawTo()</code>, <code>.project()</code>, transforms — work on them.</p>
 <p><mini-workspace caption="Standard library shapes — circle, rect, star, polygon, and roundRect">
   <code>define ViewBox(0, 0, 600, 260);
@@ -24079,17 +26799,17 @@ subtitle.apply {
 <h2>Querying Points</h2>
 <p>The simplest query is <a href="/docs#path-blocks-gett-point"><code>.get(t)</code></a>, which returns the <code>Point</code> at arc-length fraction <code>t</code>:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">curve</span> = @{ c 0 -100 200 -100 200 0 };
-<span class="kw">let</span> <span class="id">mid</span> = <span class="id">curve</span>.<span class="id">get</span>(<span class="num">0.5</span>);
-<span class="id">log</span>(<span class="id">mid</span>);  <span class="cm">// Point near the apex of the curve</span>
+<span class="kw">let</span> <span class="id">mid</span> = <span class="id">curve</span>.<span class="mt">get</span>(<span class="num">0.5</span>);
+<span class="fn">log</span>(<span class="id">mid</span>);  <span class="cm">// Point near the apex of the curve</span>
 </code></pre><p>This works on both PathBlocks (relative coordinates from origin) and ProjectedPaths (absolute coordinates). See <a href="/docs#path-blocks-sampling-on-projectedpath">Sampling on ProjectedPath</a> for the coordinate behavior.</p>
 <h2>Tangents and Normals</h2>
 <p><a href="/docs#path-blocks-tangentt-point-angle"><code>.tangent(t)</code></a> returns both a point and the direction of travel at that point:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">curve</span> = @{ c 0 -100 200 -100 200 0 };
-<span class="kw">let</span> <span class="id">tan</span> = <span class="id">curve</span>.<span class="id">tangent</span>(<span class="num">0.0</span>);
-<span class="id">log</span>(<span class="id">tan</span>.<span class="id">point</span>);   <span class="cm">// Point(0, 0) — start of curve</span>
-<span class="id">log</span>(<span class="id">tan</span>.<span class="id">angle</span>);   <span class="cm">// angle in radians — direction of travel</span>
+<span class="kw">let</span> <span class="id">tangent</span> = <span class="id">curve</span>.<span class="mt">tangent</span>(<span class="num">0.0</span>);
+<span class="fn">log</span>(<span class="id">tangent</span>.<span class="id">point</span>);   <span class="cm">// Point(0, 0) — start of curve</span>
+<span class="fn">log</span>(<span class="id">tangent</span>.<span class="id">angle</span>);   <span class="cm">// angle in radians — direction of travel</span>
 </code></pre><p><a href="/docs#path-blocks-normalt-point-angle"><code>.normal(t)</code></a> returns the left-hand perpendicular — the tangent angle minus π/2, wrapped into the same (−π, π] range the tangent uses. This is useful for placing elements that should point &quot;outward&quot; from the curve:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">n</span> = <span class="id">curve</span>.<span class="id">normal</span>(<span class="num">0.5</span>);
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">n</span> = <span class="id">curve</span>.<span class="mt">normal</span>(<span class="num">0.5</span>);
 <span class="cm">// n.angle is tangent angle - π/2, wrapped into (-π, π]</span>
 <span class="cm">// Use with cos/sin to offset perpendicular to the curve</span>
 </code></pre><p>The anatomy diagram below visualizes all three queries at <code>t = 0.4</code> on a cubic Bézier. The red dot is <code>.get(0.4)</code>, the green arrow is <code>.tangent(0.4)</code>, and the yellow arrow is <code>.normal(0.4)</code> — the left-hand perpendicular.</p>
@@ -24137,7 +26857,7 @@ path.apply {
 
 let proj = curve.project(80, 240);
 let pt = proj.get(0.4);
-let tan = proj.tangent(0.4);
+let tangent = proj.tangent(0.4);
 let norm = proj.normal(0.4);
 
 // --- Sample point dot ---
@@ -24153,14 +26873,14 @@ sample_dot.apply {
 
 // --- Tangent line ---
 
-let tangent = PathLayer('tangent') #{
+let tangentLayer = PathLayer('tangent') #{
   stroke: Color('#22c55e');
   stroke-width: 1.5;
   fill: none;
 };
-tangent.apply {
-  M calc(pt.x - cos(tan.angle) * 55) calc(pt.y - sin(tan.angle) * 55)
-  L calc(pt.x + cos(tan.angle) * 55) calc(pt.y + sin(tan.angle) * 55)
+tangentLayer.apply {
+  M calc(pt.x - cos(tangent.angle) * 55) calc(pt.y - sin(tangent.angle) * 55)
+  L calc(pt.x + cos(tangent.angle) * 55) calc(pt.y + sin(tangent.angle) * 55)
 }
 
 // Tangent direction arrow
@@ -24169,13 +26889,13 @@ let tan_arrow = PathLayer('tan-arrow') #{
   stroke: none;
 };
 // Arrow at the positive end of tangent
-let tan_end_x = calc(pt.x + cos(tan.angle) * 55);
-let tan_end_y = calc(pt.y + sin(tan.angle) * 55);
-let tan_perp_x = calc(-sin(tan.angle));
-let tan_perp_y = calc(cos(tan.angle));
+let tan_end_x = calc(pt.x + cos(tangent.angle) * 55);
+let tan_end_y = calc(pt.y + sin(tangent.angle) * 55);
+let tan_perp_x = calc(-sin(tangent.angle));
+let tan_perp_y = calc(cos(tangent.angle));
 tan_arrow.apply {
   M tan_end_x tan_end_y
-  l calc(-cos(tan.angle) * 10 + tan_perp_x * 4) calc(-sin(tan.angle) * 10 + tan_perp_y * 4)
+  l calc(-cos(tangent.angle) * 10 + tan_perp_x * 4) calc(-sin(tangent.angle) * 10 + tan_perp_y * 4)
   l calc(-tan_perp_x * 8) calc(-tan_perp_y * 8)
   z
 }
@@ -24226,7 +26946,7 @@ let leaders = PathLayer('leaders') #{
 };
 leaders.apply {
   // Tangent label leader
-  M calc(pt.x + cos(tan.angle) * 48) calc(pt.y + sin(tan.angle) * 48)
+  M calc(pt.x + cos(tangent.angle) * 48) calc(pt.y + sin(tangent.angle) * 48)
   L 310 80
   // Normal label leader
   M calc(pt.x + cos(norm.angle) * 44) calc(pt.y + sin(norm.angle) * 44)
@@ -24342,11 +27062,11 @@ subtitle.apply {
 <h2>Sampling Multiple Points</h2>
 <p>You can sample any number of points by calling <code>.get(t)</code> at specific values. Here&#39;s a curve with four markers at the quarter marks:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">curve</span> = @{ c 0 -80 200 -80 200 0 };
-<span class="id">curve</span>.<span class="id">drawTo</span>(<span class="num">20</span>, <span class="num">60</span>)
-<span class="kw">let</span> <span class="id">proj</span> = <span class="id">curve</span>.<span class="id">project</span>(<span class="num">20</span>, <span class="num">60</span>);
+<span class="id">curve</span>.<span class="mt">drawTo</span>(<span class="num">20</span>, <span class="num">60</span>);
+<span class="kw">let</span> <span class="id">proj</span> = <span class="id">curve</span>.<span class="mt">project</span>(<span class="num">20</span>, <span class="num">60</span>);
 <span class="kw">for</span> (<span class="id">t</span> <span class="kw">in</span> [<span class="num">0.25</span>, <span class="num">0.5</span>, <span class="num">0.75</span>]) {
-  <span class="kw">let</span> <span class="id">p</span> = <span class="id">proj</span>.<span class="id">get</span>(<span class="id">t</span>);
-  @{ a 3 3 0 1 1 6 0  a 3 3 0 1 1 -6 0 }.<span class="id">drawTo</span>(<span class="id">p</span>.<span class="id">x</span> - <span class="num">3</span>, <span class="id">p</span>.<span class="id">y</span>)
+  <span class="kw">let</span> <span class="id">p</span> = <span class="id">proj</span>.<span class="mt">get</span>(<span class="id">t</span>);
+  @{ a 3 3 0 1 1 6 0  a 3 3 0 1 1 -6 0 }.<span class="mt">drawTo</span>(<span class="id">p</span>.<span class="id">x</span> - <span class="num">3</span>, <span class="id">p</span>.<span class="id">y</span>);
 }
 </code></pre><p>This works but is manual — you pick the t-values yourself. For evenly-spaced distributions, <code>partition()</code> automates this pattern.</p>
 <h2>Sampling Points Along a Curve</h2>
@@ -24399,10 +27119,10 @@ dots.apply {
 tangents.apply {
   for (i in 0..8) {
     let t = calc(i / 8);
-    let tan = proj.tangent(t);
+    let tangent = proj.tangent(t);
     let len = 20;
-    M calc(tan.point.x - cos(tan.angle) * len / 2) calc(tan.point.y - sin(tan.angle) * len / 2)
-    l calc(cos(tan.angle) * len) calc(sin(tan.angle) * len)
+    M calc(tangent.point.x - cos(tangent.angle) * len / 2) calc(tangent.point.y - sin(tangent.angle) * len / 2)
+    l calc(cos(tangent.angle) * len) calc(sin(tangent.angle) * len)
   }
 }
 </code>
@@ -24412,7 +27132,7 @@ tangents.apply {
 <h2>Even Distribution with <code>partition(n)</code></h2>
 <p><a href="/docs#path-blocks-partitionn-orientedpoint"><code>partition(n)</code></a> is the workhorse for distributing elements along a path. It returns <code>n + 1</code> oriented points (both endpoints included), evenly spaced by arc length:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">path</span> = @{ h 100 };
-<span class="kw">let</span> <span class="id">pts</span> = <span class="id">path</span>.<span class="id">partition</span>(<span class="num">4</span>);
+<span class="kw">let</span> <span class="id">pts</span> = <span class="id">path</span>.<span class="mt">partition</span>(<span class="num">4</span>);
 <span class="cm">// 5 points at t = 0, 0.25, 0.5, 0.75, 1.0</span>
 </code></pre><p>Each oriented point has three properties:</p>
 <table>
@@ -24985,7 +27705,7 @@ layer('diagram').append(layer('wheel'), layer('hub-group'), layer('labels'));
   <img src="/blog/samples/post24/methods-radial.svg" alt="Pick a color. Eight OKLCH manipulation methods fan around a central base-color hub — each sector shows the same derivation expression applied to your choice." loading="lazy">
 </mini-workspace></p>
 <p>What makes this reactive? The SVG above was compiled <em>once</em>. There is no JavaScript updating colors. The fill values use CSS relative color syntax:</p>
-<pre><code class="hljs">fill=<span class="hljs-string">&quot;oklch(from var(--demo-color, #e63946) calc(l + 0.18) c h)&quot;</span>
+<pre><code class="hljs language-xml">fill=&quot;oklch(from var(--demo-color, #e63946) calc(l + 0.18) c h)&quot;
 </code></pre><p>The browser resolves <code>var(--demo-color)</code>, extracts its OKLCH components, applies <code>calc(l + 0.18)</code>, and renders. When the color picker updates <code>--demo-color</code>, the browser recalculates everything automatically.</p>
 <h2>Harmonies and Palettes</h2>
 <p>Color theory provides recipes for colors that work well together. Pathogen generates these directly:</p>
@@ -25527,9 +28247,9 @@ layer('diagram').append(layer('wheel'), layer('chords'), layer('strips'));
   <img src="/blog/samples/post24/harmonies-wheel.svg" alt="Pick a base color. The 12-sector hue wheel is the reference; the harmony chord overlays show where analogous, triadic, tetradic, and split-complement partners sit — with live base-derived chips at each vertex." loading="lazy">
 </mini-workspace></p>
 <p>Notice the palette rows. The lightness ramp uses CSS relative color syntax to override the <code>l</code> component at fixed steps:</p>
-<pre><code class="hljs">fill=<span class="hljs-string">&quot;oklch(from var(--harmony-color) 0.35 c h)&quot;</span>
+<pre><code class="hljs language-xml">fill=&quot;oklch(from var(--harmony-color) 0.35 c h)&quot;
 </code></pre><p>The interpolation row uses <code>color-mix()</code>:</p>
-<pre><code class="hljs">fill=<span class="hljs-string">&quot;color-mix(in oklch, var(--harmony-color), #457b9d 50%)&quot;</span>
+<pre><code class="hljs language-xml">fill=&quot;color-mix(in oklch, var(--harmony-color), #457b9d 50%)&quot;
 </code></pre><p>Both are resolved by the browser at render time. Change the base color and five lightness steps and five interpolation steps recalculate instantly.</p>
 <h2>CSSVar: The Reactive Layer</h2>
 <p>The magic behind these live demos is <code>CSSVar()</code> — Pathogen&#39;s bridge between compile-time computation and runtime CSS.</p>
@@ -26098,7 +28818,7 @@ layer('diagram').append(layer('bg'),
 <pre><code class="hljs language-js"><span class="hljs-keyword">let</span> fg      = <span class="hljs-title class_">Color</span>.<span class="hljs-title function_">lightDark</span>(<span class="hljs-title class_">Color</span>(<span class="hljs-string">&#x27;#333&#x27;</span>), <span class="hljs-title class_">Color</span>(<span class="hljs-string">&#x27;#eee&#x27;</span>));
 <span class="hljs-keyword">let</span> accent  = <span class="hljs-title class_">Color</span>.<span class="hljs-title function_">lightDark</span>(accent, darkAccent);
 </code></pre><p>In the compiled SVG, the fill becomes:</p>
-<pre><code class="hljs">fill=<span class="hljs-string">&quot;light-dark(#333333, #eeeeee)&quot;</span>
+<pre><code class="hljs language-xml">fill=&quot;light-dark(#333333, #eeeeee)&quot;
 </code></pre><p>At compile time, properties like <code>.hex</code> and <code>.lightness</code> resolve against the light variant so your code can do concrete math. At render time, the browser picks the appropriate value based on the user&#39;s <code>prefers-color-scheme</code> setting. You can also combine <code>lightDark()</code> with <code>CSSVar()</code>:</p>
 <pre><code class="hljs language-js"><span class="hljs-keyword">let</span> themed = <span class="hljs-title class_">Color</span>.<span class="hljs-title function_">lightDark</span>(
   <span class="hljs-title class_">Color</span>(<span class="hljs-title class_">CSSVar</span>(<span class="hljs-string">&#x27;--fg-light&#x27;</span>, <span class="hljs-string">&#x27;#333&#x27;</span>)),
@@ -26531,7 +29251,7 @@ axis.apply {
 }
 
 fn hill(name, center, spread, hue) {
-  //-- fns are dynamically scoped, so \`scene\` resolves at the call site.
+  //-- \`scene\` is the top-level layer group declared above; a fn sees it there.
   let mark = PathLayer(\`\${name}-mark\`) #{ stroke: oklch(0.5 0.02 260); stroke-width: 0.75; stroke-dasharray: 3 3; fill: none; };
   scene.append(mark);
   mark.apply {
@@ -27103,7 +29823,7 @@ up. Baseline wobble, tilt, breathing room, hand-drawn looseness — they&#39;re
 all symmetric drifts around a deliberate center, and <code>[−1, 1)</code> is their
 natural shape.</p>
 <p>The idiom to memorize (it&#39;s all over this blog):</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">wobble</span> = <span class="num">1</span> + <span class="id">hash11</span>(<span class="id">i</span>, <span class="id">layerIndex</span>) * <span class="num">0.2</span>;
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">wobble</span> = <span class="num">1</span> + <span class="fn">hash11</span>(<span class="id">i</span>, <span class="id">layerIndex</span>) * <span class="num">0.2</span>;
 </code></pre><p>That&#39;s &quot;a ±20% factor, per index, per layer&quot; — multiply it onto a width, a
 radius, a spacing, anything. The <code>0.2</code> is the amplitude dial; the seed
 keeps each layer&#39;s wobble independent.</p>
@@ -27685,8 +30405,8 @@ define ViewBox(0, 0, 400, 230);
 
 fn wander(name, y0, freq, hue) {
   let c = Color(0.65, 0.13, hue);
-  let line = PathLayer(name) #{ stroke: c; stroke-width: 1.8; fill: none; };
-  line.apply {
+  let lineLayer = PathLayer(name) #{ stroke: c; stroke-width: 1.8; fill: none; };
+  lineLayer.apply {
     M 30 calc(y0 - noise(0) * 34)
     for (i in 1..120) {
       let t = i / 120;
@@ -28039,8 +30759,8 @@ reads as a flowing sheet. Right: the same twelve lines with independent
 define ViewBox(0, 0, 400, 230);
 
 fn strandCoherent(name, y0, j) {
-  let line = PathLayer(name) #{ stroke: oklch(0.66 0.14 220); stroke-width: 1.3; fill: none; };
-  line.apply {
+  let lineLayer = PathLayer(name) #{ stroke: oklch(0.66 0.14 220); stroke-width: 1.3; fill: none; };
+  lineLayer.apply {
     M 22 calc(y0 - noise2(0, j * 0.3) * 26)
     for (i in 1..56) {
       let t = i / 56;
@@ -28050,8 +30770,8 @@ fn strandCoherent(name, y0, j) {
 }
 
 fn strandIndependent(name, y0, j) {
-  let line = PathLayer(name) #{ stroke: oklch(0.62 0.1 300); stroke-width: 1.3; fill: none; };
-  line.apply {
+  let lineLayer = PathLayer(name) #{ stroke: oklch(0.62 0.1 300); stroke-width: 1.3; fill: none; };
+  lineLayer.apply {
     M 213 calc(y0 - noise(0, j) * 26)
     for (i in 1..56) {
       let t = i / 56;
@@ -28589,7 +31309,7 @@ and the callable <a href="/docs#stdlib-easing">Easing family</a>
 <h2>The Annular Sector</h2>
 <p>The fundamental shape in a radial bar chart is the <strong>annular sector</strong> — a ring segment defined by an inner radius, outer radius, and two angles. In Pathogen, the new <code>radialWedge()</code> stdlib function generates this shape with a single call:</p>
 <pre><code class="hljs language-pathogen">M cx cy
-<span class="id">radialWedge</span>(<span class="id">innerR</span>, <span class="id">outerR</span>, <span class="id">fromAngle</span>, <span class="id">toAngle</span>, <span class="id">cornerR</span>)
+<span class="fn">radialWedge</span>(<span class="id">innerR</span>, <span class="id">outerR</span>, <span class="id">fromAngle</span>, <span class="id">toAngle</span>, <span class="id">cornerR</span>);
 </code></pre><p>The center is wherever the cursor is positioned (via <code>M cx cy</code>). The function emits only relative commands (<code>m</code>, <code>a</code>, <code>l</code>, <code>z</code>) — no absolute <code>M</code> — so it composes naturally inside <a href="/blog/pathblock-introduction">PathBlocks</a>. Angles are in radians (use the <code>deg</code> suffix for degrees — e.g., <code>90deg</code>, <code>-45deg</code>), with <code>fromAngle</code> / <code>toAngle</code> following the same convention as <a href="/blog/gradient-conic">conic gradients</a>. The <code>cornerR</code> parameter controls the rounding at all four arc-line junctions.</p>
 <p><mini-workspace code-open caption="radialWedge() — sharp corners (ghost) vs cornerR = 6 (solid), with parameter annotations">
   <code>define ViewBox(0, 0, 560, 400);
@@ -28857,19 +31577,19 @@ accentLabels.apply {
 <p>The ghost shape shows <code>cornerR = 0</code> (sharp edges). The solid shape uses <code>cornerR = 6</code>, which rounds all four corners where radial lines meet circular arcs.</p>
 <h3>Why a stdlib function?</h3>
 <p>We initially built annular sectors using a <a href="/blog/pathblock-introduction">PathBlock</a> with <a href="/blog/heading-turn"><code>heading</code></a>, <code>tangentArc</code>, <code>turn</code>, and <code>tangentLine</code>:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="id">makeWedge</span>(<span class="id">innerR</span>, <span class="id">outerR</span>, <span class="id">sweep</span>, <span class="id">startAngle</span>, <span class="id">cornerR</span>) {
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">makeWedge</span>(<span class="id">innerR</span>, <span class="id">outerR</span>, <span class="id">sweep</span>, <span class="id">startAngle</span>, <span class="id">cornerR</span>) {
   <span class="kw">let</span> <span class="id">w</span> = @{
-    <span class="id">heading</span>(<span class="kw">calc</span>(<span class="id">startAngle</span> + <span class="num">90deg</span>))
-    <span class="id">tangentArc</span>(<span class="id">innerR</span>, <span class="id">sweep</span>)
-    <span class="id">turn</span>(-<span class="num">90deg</span>)
-    <span class="id">tangentLine</span>(<span class="kw">calc</span>(<span class="id">outerR</span> - <span class="id">innerR</span>))
-    <span class="id">turn</span>(-<span class="num">90deg</span>)
-    <span class="id">tangentArc</span>(<span class="id">outerR</span>, <span class="kw">calc</span>(-<span class="num">1</span> * <span class="id">sweep</span>))
-    <span class="id">turn</span>(-<span class="num">90deg</span>)
-    <span class="id">tangentLine</span>(<span class="kw">calc</span>(<span class="id">outerR</span> - <span class="id">innerR</span>))
+    <span class="fn">heading</span>(<span class="kw">calc</span>(<span class="id">startAngle</span> + <span class="num">90deg</span>));
+    <span class="fn">tangentArc</span>(<span class="id">innerR</span>, <span class="id">sweep</span>);
+    <span class="fn">turn</span>(-<span class="num">90deg</span>);
+    <span class="fn">tangentLine</span>(<span class="kw">calc</span>(<span class="id">outerR</span> - <span class="id">innerR</span>));
+    <span class="fn">turn</span>(-<span class="num">90deg</span>);
+    <span class="fn">tangentArc</span>(<span class="id">outerR</span>, <span class="kw">calc</span>(-<span class="num">1</span> * <span class="id">sweep</span>));
+    <span class="fn">turn</span>(-<span class="num">90deg</span>);
+    <span class="fn">tangentLine</span>(<span class="kw">calc</span>(<span class="id">outerR</span> - <span class="id">innerR</span>));
     z
   };
-  <span class="kw">return</span> <span class="id">w</span>.<span class="id">fillet</span>(<span class="id">cornerR</span>);
+  <span class="kw">return</span> <span class="id">w</span>.<span class="mt">fillet</span>(<span class="id">cornerR</span>);
 }
 </code></pre><p>This approach taught us the <a href="/blog/heading-turn">heading/turn</a> system well, but it hit real problems at chart scale:</p>
 <ol>
@@ -28882,7 +31602,7 @@ accentLabels.apply {
 <p>A radial bar maps a data value to the outer radius of an annular sector. The inner radius stays constant (forming the center hole), and the bar&#39;s length — its radial extent — encodes the value:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">outerR</span> = <span class="kw">calc</span>(<span class="id">innerR</span> + (<span class="id">maxR</span> - <span class="id">innerR</span>) * <span class="id">d</span>.<span class="id">all</span> / <span class="id">maxVal</span>);
 M cx cy
-<span class="id">radialWedge</span>(<span class="id">innerR</span>, <span class="id">outerR</span>, <span class="id">fromAngle</span>, <span class="id">toAngle</span>, <span class="id">cornerR</span>)
+<span class="fn">radialWedge</span>(<span class="id">innerR</span>, <span class="id">outerR</span>, <span class="id">fromAngle</span>, <span class="id">toAngle</span>, <span class="id">cornerR</span>);
 </code></pre><p>To compare two datasets (all games vs top 100), the Observable chart overlays a narrower dark bar on top of each wider red bar. The dark bar uses 50% of the angular width, centered within the slice:</p>
 <p><mini-workspace code-open caption="Two overlaid bars — red (all BGG games, 15.6%) with dark overlay (top 100, 7.6%)">
   <code>define ViewBox(0, 0, 520, 400);
@@ -29224,8 +31944,8 @@ g.append(bg, grid, center, barsAll, barsTop, swAll, swTop, legLabels, title);
 <p>Doing this manually requires separate TextLayers for left and right hemispheres, manual <code>cos</code>/<code>sin</code> positioning, angle normalization for hemisphere detection, and a font-size-dependent y-offset for vertical centering. The new <code>.radialProject()</code> method on <a href="/blog/textblock-introduction">TextBlock</a> handles all of this in one call:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">label</span> = &amp;{ <span class="kw">text</span>(<span class="num">0</span>, <span class="num">0</span>)\`\${<span class="id">d</span>.<span class="id">name</span>}\` } &lt;&lt; #{ <span class="pr">font-size</span>: <span class="num">11</span>; };
 <span class="id">catLabels</span>.<span class="kw">apply</span> {
-  <span class="id">label</span>.<span class="id">radialProject</span>(<span class="id">cx</span>, <span class="id">cy</span>, <span class="id">midAngle</span>, <span class="id">labelR</span>,
-    <span class="str">'start'</span>, <span class="num">1</span>, <span class="id">VerticalAnchor</span>.<span class="id">Midline</span>).<span class="id">draw</span>()
+  <span class="id">label</span>.<span class="mt">radialProject</span>(<span class="id">cx</span>, <span class="id">cy</span>, <span class="id">midAngle</span>, <span class="id">labelR</span>,
+    <span class="str">'start'</span>, <span class="num">1</span>, <span class="id">VerticalAnchor</span>.<span class="id">Midline</span>).<span class="mt">draw</span>();
 }
 </code></pre><p>The seven arguments:</p>
 <ol>
@@ -30391,8 +33111,8 @@ g.append(bg, bars, barLabels, barValues, rankLabels, title, foot);
   'segment-labels-and-suffixes': `<p>A path used to be something you could only write. As of this release, it&#39;s something you can <strong>address</strong>.</p>
 <p>Two small clauses now attach to any path command. <code>as</code> gives an edge or a vertex a name. <code>with</code> attaches a fillet or chamfer to the joint a command creates, right where you draw it:</p>
 <pre><code class="hljs language-pathogen">M 10 10
-h 60 as <span class="id">segment</span>(<span class="str">'lid'</span>);
-v 40 with <span class="id">fillet</span>(<span class="num">8</span>) as <span class="id">endpoint</span>(<span class="str">'corner'</span>);
+h 60 <span class="kw">as</span> <span class="fn">segment</span>(<span class="str">'lid'</span>);
+v 40 <span class="kw">with</span> <span class="fn">fillet</span>(<span class="num">8</span>) <span class="kw">as</span> <span class="fn">endpoint</span>(<span class="str">'corner'</span>);
 h -60;
 </code></pre><p>And everything you name can be looked up later — <code>segment(&#39;lid&#39;)</code> returns that edge with the full sampling API, <code>point(&#39;corner&#39;)</code> returns the vertex as a drawTo-ready Point, and <code>vertex(&#39;corner&#39;)</code> returns a handle that can round or cut that specific joint. The full reference lives in the <a href="/docs#segment-labels-syntax">Segment Labels &amp; Corner Suffixes docs</a>; this post is about why the feature exists and what it unlocks.</p>
 <h2>Rounding a corner where you draw it</h2>
@@ -30400,14 +33120,14 @@ h -60;
 <pre><code class="hljs language-pathogen"><span class="cm">// before: the 60×60 corner, hand-assembled from three pieces</span>
 <span class="kw">let</span> <span class="id">manual</span> = @{
   h 45
-  <span class="id">tangentArc</span>(<span class="num">15</span>, <span class="num">0.5pi</span>);
+  <span class="fn">tangentArc</span>(<span class="num">15</span>, <span class="num">0.5pi</span>);
   v 45
 };
 
 <span class="cm">// after: write the edges you mean, name the rounding where it happens</span>
 <span class="kw">let</span> <span class="id">suffixed</span> = @{
   h 60
-  v 60 with <span class="id">fillet</span>(<span class="num">15</span>)
+  v 60 <span class="kw">with</span> <span class="fn">fillet</span>(<span class="num">15</span>)
 };
 </code></pre><p><mini-workspace code-open caption="Same rounded corner — hand-assembled tangent arc on the left, \`with fillet(15)\` on the right">
   <code>define ViewBox(0, 0, 240, 120);
@@ -30437,9 +33157,9 @@ suffixed.drawTo(150, 25);
 <h2>Labels turn paths into structures</h2>
 <p>The deeper change is <code>as</code>. SVG path data is a 1999-era pen-plotter stream — single-letter opcodes and coordinates, no names, no structure. Everything Pathogen does ultimately compiles down to that stream, but <em>you</em> shouldn&#39;t have to think in it.</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">card</span> = @{
-  h 160 as <span class="id">segment</span>(<span class="str">'lid'</span>);
-  v 80 with <span class="id">fillet</span>(<span class="num">22</span>);
-  h -160 with <span class="id">chamfer</span>(<span class="num">14</span>);
+  h 160 <span class="kw">as</span> <span class="fn">segment</span>(<span class="str">'lid'</span>);
+  v 80 <span class="kw">with</span> <span class="fn">fillet</span>(<span class="num">22</span>);
+  h -160 <span class="kw">with</span> <span class="fn">chamfer</span>(<span class="num">14</span>);
   z
 };
 </code></pre><p><code>&#39;lid&#39;</code> names the top edge. That name survives everything that happens to the path — fillets trimming it, projection moving it — and it answers questions:</p>
@@ -30496,7 +33216,7 @@ layer('bolts').apply {
 </mini-workspace></p>
 <h2>Names don&#39;t break; indices do</h2>
 <p>We already shipped vertex-targeted fillets: <code>filletAtVertex(1, 12)</code> rounds &quot;the second corner.&quot; The problem is what happens next week, when you add a notch earlier in the path — every index shifts, and your fillet silently lands on the wrong corner. CAD systems call this the topological naming problem, and their answer is the same one we&#39;ve adopted: name the geometry at definition, address it by name forever.</p>
-<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="id">tab</span>(<span class="id">withNotch</span>) {
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">tab</span>(<span class="id">withNotch</span>) {
   <span class="kw">return</span> @{
     h 30
     <span class="kw">if</span> (<span class="id">withNotch</span>) {
@@ -30506,15 +33226,15 @@ layer('bolts').apply {
     } <span class="kw">else</span> {
       h 10
     }
-    h 40 as <span class="id">endpoint</span>(<span class="str">'spout'</span>)
+    h 40 <span class="kw">as</span> <span class="fn">endpoint</span>(<span class="str">'spout'</span>)
     v 55
     h -80
     z
   };
 }
 
-<span class="kw">let</span> <span class="id">plain</span> = <span class="id">tab</span>(<span class="num">false</span>).<span class="id">vertex</span>(<span class="str">'spout'</span>).<span class="id">fillet</span>(<span class="num">12</span>);
-<span class="kw">let</span> <span class="id">notched</span> = <span class="id">tab</span>(<span class="num">true</span>).<span class="id">vertex</span>(<span class="str">'spout'</span>).<span class="id">fillet</span>(<span class="num">12</span>);
+<span class="kw">let</span> <span class="id">plain</span> = <span class="fn">tab</span>(<span class="num">false</span>).<span class="mt">vertex</span>(<span class="str">'spout'</span>).<span class="mt">fillet</span>(<span class="num">12</span>);
+<span class="kw">let</span> <span class="id">notched</span> = <span class="fn">tab</span>(<span class="num">true</span>).<span class="mt">vertex</span>(<span class="str">'spout'</span>).<span class="mt">fillet</span>(<span class="num">12</span>);
 </code></pre><p><mini-workspace code-open caption="The notch adds three commands before the corner — \`vertex('spout')\` rounds the same joint in both variants">
   <code>define ViewBox(0, 0, 240, 130);
 define default PathLayer('tabs') #{ stroke: #334155; stroke-width: 2.5; fill: none; }
@@ -30555,14 +33275,14 @@ notched.drawTo(135, 35);
 <p>That makes loop-generated geometry the easy case. Five teeth, one name, zero index bookkeeping:</p>
 <pre><code class="hljs language-pathogen">M 35 105
 <span class="kw">for</span> (<span class="id">i</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..</span><span class="num">4</span>) {
-  v -55 as <span class="id">segment</span>(<span class="str">'tooth'</span>);
-  v 55 as <span class="id">endpoint</span>(<span class="str">'root'</span>);
+  v -55 <span class="kw">as</span> <span class="fn">segment</span>(<span class="str">'tooth'</span>);
+  v 55 <span class="kw">as</span> <span class="fn">endpoint</span>(<span class="str">'root'</span>);
   h 35;
 }
 
-<span class="kw">for</span> (<span class="id">tooth</span> <span class="kw">in</span> <span class="kw">layer</span>(<span class="str">'comb'</span>).<span class="id">segmentAll</span>(<span class="str">'tooth'</span>)) {
-  <span class="kw">let</span> <span class="id">tip</span> = <span class="id">tooth</span>.<span class="id">get</span>(<span class="num">1</span>);
-  <span class="id">circle</span>(<span class="id">tip</span>.<span class="id">x</span>, <span class="id">tip</span>.<span class="id">y</span>, <span class="num">4</span>);
+<span class="kw">for</span> (<span class="id">tooth</span> <span class="kw">in</span> <span class="kw">layer</span>(<span class="str">'comb'</span>).<span class="mt">segmentAll</span>(<span class="str">'tooth'</span>)) {
+  <span class="kw">let</span> <span class="id">tip</span> = <span class="id">tooth</span>.<span class="mt">get</span>(<span class="num">1</span>);
+  <span class="fn">circle</span>(<span class="id">tip</span>.<span class="id">x</span>, <span class="id">tip</span>.<span class="id">y</span>, <span class="num">4</span>);
 }
 </code></pre><p><mini-workspace code-open caption="One shared name, five teeth — \`segmentAll('tooth')\` returns the group; each tip decorated without tracking a single index">
   <code>define ViewBox(0, 0, 240, 140);
@@ -30636,12 +33356,12 @@ layer('ticks').apply {
 <p>We already had <code>_worker.js</code> handling SPA routing. Extending it to serve SEO pages seemed like it would be the easy part. It was not.</p>
 <h2>The Architecture</h2>
 <p>The routing hierarchy we needed was simple:</p>
-<pre><code class="hljs">/pathogen/api/*         → API handlers (existing)
+<pre><code class="hljs language-text">/pathogen/api/*         → API handlers (existing)
 /pathogen/docs          → static HTML file
 /pathogen/explore       → worker-rendered HTML
 /pathogen/featured      → worker-rendered HTML
 /pathogen/* (no ext)    → SPA index.html (existing)
-everything <span class="hljs-keyword">else</span>         → static assets (existing)
+everything else         → static assets (existing)
 </code></pre><p>Worker-rendered pages were easy — the worker already intercepts all requests, so adding <code>renderExplorePage()</code> and <code>renderFeaturedPage()</code> functions was just a matter of checking the path and returning a <code>new Response()</code> with HTML content. No platform surprises there.</p>
 <p>The static docs page, however, introduced a cascade of platform behaviors we didn&#39;t expect.</p>
 <h2>Surprise 1: The 308 Redirect Phantom</h2>
@@ -30661,10 +33381,10 @@ everything <span class="hljs-keyword">else</span>         → static assets (exi
 <p>This is now a pattern. Every time we make significant changes to <code>_worker.js</code>, we have to be paranoid about stale processes. The platform doesn&#39;t warn you. The old code just keeps running while you stare at your changes wondering why they don&#39;t work.</p>
 <h2>Surprise 3: The Build Pipeline Race</h2>
 <p>Our build pipeline runs in stages:</p>
-<pre><code class="hljs">npm run build           → compile the library
-npm run <span class="hljs-attr">build</span>:docs      → generate <span class="hljs-keyword">static</span> docs <span class="hljs-variable constant_">HTML</span>
-npm run <span class="hljs-attr">build</span>:blog      → generate blog content <span class="hljs-variable language_">module</span>
-tsx build-website.<span class="hljs-property">ts</span>    → assemble everything into public/
+<pre><code class="hljs language-text">npm run build           → compile the library
+npm run build:docs      → generate static docs HTML
+npm run build:blog      → generate blog content module
+tsx build-website.ts    → assemble everything into public/
 </code></pre><p>The docs build generates <code>website/docs-static/index.html</code> — a complete HTML page with sidebar navigation, syntax highlighting, and progressive enhancement scripts. The website build then copies it to <code>public/pathogen/docs/index.html</code>.</p>
 <p>But here&#39;s the trap: <code>build-website.ts</code> starts by wiping the entire <code>public/</code> directory. If the docs build wrote directly to <code>public/pathogen/docs/</code>, those files would be deleted moments later when the website build started.</p>
 <p>We initially made this mistake. The docs page generated beautifully, the website build completed successfully, but the docs page was gone — replaced by a clean copy of the SPA without the static docs.</p>
@@ -30832,14 +33552,14 @@ an <code>if</code> / <code>else if</code> chain that names the value on every br
 has a <code>switch</code>:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">switch</span>(<span class="id">marker</span>) {
   <span class="kw">case</span> <span class="str">"dot"</span>, <span class="str">"bullet"</span> {
-    <span class="id">circle</span>(<span class="id">cx</span>, <span class="id">cy</span>, <span class="num">6</span>);
+    <span class="fn">circle</span>(<span class="id">cx</span>, <span class="id">cy</span>, <span class="num">6</span>);
   }
   <span class="kw">case</span> <span class="str">"ring"</span> {
-    <span class="id">circle</span>(<span class="id">cx</span>, <span class="id">cy</span>, <span class="num">10</span>);
-    <span class="id">circle</span>(<span class="id">cx</span>, <span class="id">cy</span>, <span class="num">5</span>);
+    <span class="fn">circle</span>(<span class="id">cx</span>, <span class="id">cy</span>, <span class="num">10</span>);
+    <span class="fn">circle</span>(<span class="id">cx</span>, <span class="id">cy</span>, <span class="num">5</span>);
   }
   <span class="kw">default</span> {
-    <span class="id">rect</span>(<span class="id">cx</span> - <span class="num">6</span>, <span class="id">cy</span> - <span class="num">6</span>, <span class="num">12</span>, <span class="num">12</span>);
+    <span class="fn">rect</span>(<span class="id">cx</span> - <span class="num">6</span>, <span class="id">cy</span> - <span class="num">6</span>, <span class="num">12</span>, <span class="num">12</span>);
   }
 }
 </code></pre><p>The value in parentheses is evaluated once. Cases are tried in order, the
@@ -30915,7 +33635,7 @@ define default PathLayer('marks') #{
 
 // After: say the value once. Enum members and string literals both work,
 // and Dot, Spark share one body. No fallthrough, so no break.
-enum Marker {
+enum MarkerShape {
   Dot,
   Ring,
   Box,
@@ -30924,18 +33644,18 @@ enum Marker {
 
 let rows = [
   [
-    Marker.Dot,
-    Marker.Ring,
-    Marker.Box,
-    Marker.Spark,
-    Marker.Ring,
+    MarkerShape.Dot,
+    MarkerShape.Ring,
+    MarkerShape.Box,
+    MarkerShape.Spark,
+    MarkerShape.Ring,
   ],
   [
-    Marker.Ring,
-    Marker.Box,
-    Marker.Dot,
-    Marker.Dot,
-    Marker.Spark,
+    MarkerShape.Ring,
+    MarkerShape.Box,
+    MarkerShape.Dot,
+    MarkerShape.Dot,
+    MarkerShape.Spark,
   ],
 ];
 
@@ -30944,14 +33664,14 @@ for ([kinds, row] in rows) {
   for ([kind, index] in kinds) {
     let cx = 40 + index * 60;
     switch(kind) {
-      case Marker.Dot {
+      case MarkerShape.Dot {
         circle(cx, cy, 10);
       }
-      case Marker.Ring {
+      case MarkerShape.Ring {
         circle(cx, cy, 16);
         circle(cx, cy, 8);
       }
-      case Marker.Box {
+      case MarkerShape.Box {
         rect(cx - 12, cy - 12, 24, 24);
       }
       default {
@@ -30998,9 +33718,9 @@ define default PathLayer('marks') #{
 // adjacent bands never both claim a boundary; open-ended ranges (..&lt;6,
 // 18..) catch everything below or above.
 for (i in 0..&lt;24) {
-  let heading = i * 15deg;
+  let bearing = i * 15deg;
   let len = 0;
-  switch(heading) {
+  switch(bearing) {
     case 0deg..&lt;90deg {
       len = 70;
     }
@@ -31014,8 +33734,8 @@ for (i in 0..&lt;24) {
       len = 25;
     }
   }
-  M calc(100 + cos(heading) * 8) calc(100 + sin(heading) * 8)
-  L calc(100 + cos(heading) * len) calc(100 + sin(heading) * len)
+  M calc(100 + cos(bearing) * 8) calc(100 + sin(bearing) * 8)
+  L calc(100 + cos(bearing) * len) calc(100 + sin(bearing) * len)
 
   let dotRadius = 0;
   switch(i) {
@@ -31032,7 +33752,7 @@ for (i in 0..&lt;24) {
       dotRadius = 2;
     }
   }
-  circle(100 + cos(heading) * (len + 8), 100 + sin(heading) * (len + 8), dotRadius);
+  circle(100 + cos(bearing) * (len + 8), 100 + sin(bearing) * (len + 8), dotRadius);
 }
 </code>
   <img src="/blog/samples/post50/03-ranges-and-angles.svg" alt="Twenty-four spokes. Each spoke's length comes from a switch over its heading with half-open angle ranges, so 90deg belongs to exactly one quadrant. The dot at each tip is sized by a second switch over the spoke index, mixing an inclusive range, a half-open one, and two open-ended ones." loading="lazy">
@@ -31142,7 +33862,7 @@ define default PathLayer('marks') #{
 // The expression form: one expression per arm, default required. The
 // size and the lift are switch expressions that drop straight into a
 // let; the underline's right end is one inside a path argument.
-enum Marker {
+enum MarkerShape {
   Dot,
   Ring,
   Box,
@@ -31150,18 +33870,18 @@ enum Marker {
 }
 
 let kinds = [
-  Marker.Dot,
-  Marker.Ring,
-  Marker.Box,
-  Marker.Spark,
-  Marker.Ring,
+  MarkerShape.Dot,
+  MarkerShape.Ring,
+  MarkerShape.Box,
+  MarkerShape.Spark,
+  MarkerShape.Ring,
 ];
 
 for ([kind, index] in kinds) {
   let cx = 40 + index * 60;
   let size = switch(kind) {
-    case Marker.Dot { 10 }
-    case Marker.Ring { 16 }
+    case MarkerShape.Dot { 10 }
+    case MarkerShape.Ring { 16 }
     default { 12 }
   };
   let lift = switch(index) {
@@ -31171,14 +33891,14 @@ for ([kind, index] in kinds) {
   };
   let cy = 52 + lift;
   switch(kind) {
-    case Marker.Dot {
+    case MarkerShape.Dot {
       circle(cx, cy, size);
     }
-    case Marker.Ring {
+    case MarkerShape.Ring {
       circle(cx, cy, size);
       circle(cx, cy, size - 8);
     }
-    case Marker.Box {
+    case MarkerShape.Box {
       rect(cx - size, cy - size, size * 2, size * 2);
     }
     default {
@@ -31191,7 +33911,7 @@ for ([kind, index] in kinds) {
   }
   M calc(cx - size) calc(78 + lift)
   L calc(cx + switch(kind) {
-    case Marker.Box { size * 2 }
+    case MarkerShape.Box { size * 2 }
     default { size }
   }) calc(78 + lift)
 }
@@ -31560,7 +34280,7 @@ legend_group.append(leg_o, leg_b, leg);
 <pre><code class="hljs language-pathogen"><span class="kw">define</span> <span class="tp">TextLayer</span>(<span class="str">'labels'</span>) #{ <span class="pr">font-size</span>: <span class="num">12</span>; <span class="pr">fill</span>: <span class="str">#333</span>; }
 
 <span class="kw">layer</span>(<span class="str">'labels'</span>).<span class="kw">apply</span> {
-  <span class="id">label</span>.<span class="id">drawTo</span>(<span class="num">50</span>, <span class="num">100</span>);
+  <span class="id">label</span>.<span class="mt">drawTo</span>(<span class="num">50</span>, <span class="num">100</span>);
 }
 </code></pre><p>This layer model keeps text and path geometry in separate SVG elements, which matters for rendering order, styling, and accessibility.</p>
 <h2>Style Merge with &lt;&lt;</h2>
@@ -31577,9 +34297,9 @@ legend_group.append(leg_o, leg_b, leg);
 <span class="kw">let</span> <span class="id">mono_lg</span> = #{ <span class="pr">font-family</span>: <span class="id">monospace</span>; <span class="pr">font-size</span>: <span class="num">14</span>; };
 <span class="kw">let</span> <span class="id">sans</span>    = #{ <span class="pr">font-family</span>: <span class="id">sans-serif</span>; <span class="pr">font-size</span>: <span class="num">12</span>; };
 
-<span class="kw">let</span> <span class="id">bb1</span> = (<span class="id">info</span> &lt;&lt; <span class="id">mono_sm</span>).<span class="id">boundingBox</span>();  <span class="cm">// compact</span>
-<span class="kw">let</span> <span class="id">bb2</span> = (<span class="id">info</span> &lt;&lt; <span class="id">mono_lg</span>).<span class="id">boundingBox</span>();  <span class="cm">// wider, taller</span>
-<span class="kw">let</span> <span class="id">bb3</span> = (<span class="id">info</span> &lt;&lt; <span class="id">sans</span>).<span class="id">boundingBox</span>();     <span class="cm">// different widths</span>
+<span class="kw">let</span> <span class="id">bb1</span> = (<span class="id">info</span> &lt;&lt; <span class="id">mono_sm</span>).<span class="mt">boundingBox</span>();  <span class="cm">// compact</span>
+<span class="kw">let</span> <span class="id">bb2</span> = (<span class="id">info</span> &lt;&lt; <span class="id">mono_lg</span>).<span class="mt">boundingBox</span>();  <span class="cm">// wider, taller</span>
+<span class="kw">let</span> <span class="id">bb3</span> = (<span class="id">info</span> &lt;&lt; <span class="id">sans</span>).<span class="mt">boundingBox</span>();     <span class="cm">// different widths</span>
 </code></pre><p>This separation of content from presentation is what makes TextBlock composable. Define the text structure once, apply different styles for different contexts, measure for layout, then place. The <code>&lt;&lt;</code> operator does not mutate the original — it returns a new value with the styles merged in, leaving the original available for reuse.</p>
 <p>The demo below shows the same three-line TextBlock rendered with three different style blocks. The dashed outlines are the bounding boxes — each one reflects the actual measured dimensions for that style variant.</p>
 <p><mini-workspace caption="One TextBlock, three styles — bounding box adapts to each font configuration">
@@ -31767,9 +34487,9 @@ dims.apply {
 <h2>Measuring Before You Place</h2>
 <p>The central insight of TextBlock is that you can measure text <em>before</em> deciding where to put it. The <a href="/docs#text-block-methods"><code>.boundingBox()</code></a> method returns an object with <code>x</code>, <code>y</code>, <code>width</code>, and <code>height</code> — the estimated bounding rectangle of all text elements in the block. Using the <code>&lt;&lt;</code> operator introduced above, you style a TextBlock before measuring so the metrics reflect the actual font configuration:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">label</span> = &amp;{ <span class="kw">text</span>(<span class="num">0</span>, <span class="num">14</span>)\`Hello World\` } &lt;&lt; #{ <span class="pr">font-size</span>: <span class="num">14</span>; };
-<span class="kw">let</span> <span class="id">bb</span> = <span class="id">label</span>.<span class="id">boundingBox</span>();
-<span class="id">log</span>(<span class="id">bb</span>.<span class="id">width</span>);   <span class="cm">// estimated pixel width</span>
-<span class="id">log</span>(<span class="id">bb</span>.<span class="id">height</span>);  <span class="cm">// fontSize * 1.2 (line height)</span>
+<span class="kw">let</span> <span class="id">bb</span> = <span class="id">label</span>.<span class="mt">boundingBox</span>();
+<span class="fn">log</span>(<span class="id">bb</span>.<span class="id">width</span>);   <span class="cm">// estimated pixel width</span>
+<span class="fn">log</span>(<span class="id">bb</span>.<span class="id">height</span>);  <span class="cm">// fontSize * 1.2 (line height)</span>
 </code></pre><p>This measurement drives layout decisions. Need to center a label above a shape? Subtract half the width. Need to check whether two labels overlap? Compare their bounding boxes. Need to draw a background rectangle behind text? Use the bbox dimensions directly. Need to verify that a label fits inside a container? Compare bbox width to the container&#39;s width.</p>
 <p>The measurement works on both TextBlockValues (relative coordinates) and ProjectedTextValues (absolute coordinates). On a TextBlockValue, the bbox is relative to the origin — just like measuring a PathBlock&#39;s <code>.bounds</code> before drawing. On a ProjectedTextValue, the bbox reflects the absolute position.</p>
 <p>TextBlock computes these estimates using built-in <a href="/docs#text-block-font-metrics">character width tables</a> that cover three font categories:</p>
@@ -31956,10 +34676,10 @@ subtitle.apply { text(30, 44)\`.boundingBox() returns { x, y, width, height }\` 
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">label</span> = &amp;{ <span class="kw">text</span>(<span class="num">0</span>, <span class="num">14</span>)\`Node A\` } &lt;&lt; #{ <span class="pr">font-size</span>: <span class="num">14</span>; };
 
 <span class="cm">// Place 80px from center at 45 degrees, anchored at center-left</span>
-<span class="kw">let</span> <span class="id">placed</span> = <span class="id">label</span>.<span class="id">polarProject</span>(<span class="num">100</span>, <span class="num">100</span>, <span class="num">45deg</span>, <span class="num">80</span>, <span class="id">BBoxAnchor</span>.<span class="id">Left</span>);
+<span class="kw">let</span> <span class="id">placed</span> = <span class="id">label</span>.<span class="mt">polarProject</span>(<span class="num">100</span>, <span class="num">100</span>, <span class="num">45deg</span>, <span class="num">80</span>, <span class="id">BBoxAnchor</span>.<span class="id">Left</span>);
 </code></pre><p>The first two arguments are the center point (the thing you&#39;re labeling). The angle and distance describe <em>where</em> the label goes in polar coordinates. The fifth argument — the <a href="/docs#text-block-bboxanchor-enum">BBoxAnchor</a> — is the key innovation: it specifies which point of the text&#39;s bounding box lands on the target location.</p>
 <p>The nine anchor positions form a grid over the bounding box:</p>
-<pre><code class="hljs">BBoxAnchor.TopLeft      BBoxAnchor.Top      BBoxAnchor.TopRight
+<pre><code class="hljs language-text">BBoxAnchor.TopLeft      BBoxAnchor.Top      BBoxAnchor.TopRight
 BBoxAnchor.Left         BBoxAnchor.Center   BBoxAnchor.Right
 BBoxAnchor.BottomLeft   BBoxAnchor.Bottom   BBoxAnchor.BottomRight
 </code></pre><p>The convention is that the <strong>anchor faces the center</strong> — so a label projected to the right of a shape uses <code>BBoxAnchor.Left</code> (the left edge of the text box is closest to the center), while a label above uses <code>BBoxAnchor.Bottom</code>. This keeps text radiating outward naturally.</p>
@@ -32151,28 +34871,28 @@ code_group.append(code, kw);
 <pre><code class="hljs language-pathogen"><span class="kw">for</span> (<span class="id">i</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..</span><span class="num">7</span>) {
   <span class="kw">let</span> <span class="id">angle</span> = <span class="kw">calc</span>(<span class="id">i</span> * <span class="num">0.7854</span> - <span class="num">1.5708</span>);
   <span class="kw">let</span> <span class="id">label</span> = &amp;{ <span class="kw">text</span>(<span class="num">0</span>, <span class="num">11</span>)\`\${<span class="id">names</span>[<span class="id">i</span>]}\` } &lt;&lt; <span class="id">label_styles</span>;
-  <span class="kw">let</span> <span class="id">proj</span> = <span class="id">label</span>.<span class="id">polarProject</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="id">angle</span>, <span class="num">160</span>, <span class="id">anchors</span>[<span class="id">i</span>]);
-  <span class="id">proj</span>.<span class="id">draw</span>();
+  <span class="kw">let</span> <span class="id">proj</span> = <span class="id">label</span>.<span class="mt">polarProject</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="id">angle</span>, <span class="num">160</span>, <span class="id">anchors</span>[<span class="id">i</span>]);
+  <span class="id">proj</span>.<span class="mt">draw</span>();
 }
 </code></pre><p>No magic offsets. No per-label width calculations. Change the label text, the font size, or the radius, and the layout adapts. The <code>polarProject()</code> method handles the trigonometry internally — computing <code>cos(angle) * distance</code> and <code>sin(angle) * distance</code> for the target point, then shifting the text so the specified anchor point lands exactly there.</p>
 <p>This matters because label placement around shapes is combinatorial. A hexagon with 6 vertex labels, 6 edge labels, and a center label requires 13 placements. Doing those with manual offsets means 26 magic numbers (x and y for each). With <code>polarProject()</code>, it&#39;s 13 calls with angles, one shared radius, and the appropriate anchors. When you add a seventh vertex to the polygon, the labels redistribute automatically.</p>
 <h2>Collision Avoidance</h2>
 <p>Placing labels one at a time works until two of them end up on top of each other. Scatter plots, node graphs, and dense diagrams inevitably produce clusters where data points are close together and naive placement causes overlaps. A label that&#39;s perfectly clear in one dataset collides with its neighbor when the data changes. This is the label placement problem — well-studied in cartography and information visualization — and TextBlock brings a pragmatic solution directly into the language.</p>
 <p>TextBlock&#39;s <a href="/docs#text-block-intersection-detection"><code>.intersects()</code></a> method detects collisions using axis-aligned bounding box (AABB) overlap testing.</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">label1</span> = (&amp;{ <span class="kw">text</span>(<span class="num">0</span>, <span class="num">14</span>)\`First\` } &lt;&lt; <span class="id">styles</span>).<span class="id">project</span>(<span class="num">50</span>, <span class="num">50</span>);
-<span class="kw">let</span> <span class="id">label2</span> = (&amp;{ <span class="kw">text</span>(<span class="num">0</span>, <span class="num">14</span>)\`Second\` } &lt;&lt; <span class="id">styles</span>).<span class="id">project</span>(<span class="num">55</span>, <span class="num">55</span>);
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">label1</span> = (&amp;{ <span class="kw">text</span>(<span class="num">0</span>, <span class="num">14</span>)\`First\` } &lt;&lt; <span class="id">styles</span>).<span class="mt">project</span>(<span class="num">50</span>, <span class="num">50</span>);
+<span class="kw">let</span> <span class="id">label2</span> = (&amp;{ <span class="kw">text</span>(<span class="num">0</span>, <span class="num">14</span>)\`Second\` } &lt;&lt; <span class="id">styles</span>).<span class="mt">project</span>(<span class="num">55</span>, <span class="num">55</span>);
 
-<span class="kw">if</span> (<span class="id">label1</span>.<span class="id">intersects</span>(<span class="id">label2</span>)) {
+<span class="kw">if</span> (<span class="id">label1</span>.<span class="mt">intersects</span>(<span class="id">label2</span>)) {
   <span class="cm">// Labels overlap — try a different position</span>
 }
 </code></pre><p><code>.intersects()</code> accepts a ProjectedTextValue (for text-vs-text checks), a ProjectedPathValue (for text-vs-shape checks), or a plain object with <code>{x, y, width, height}</code> (for text-vs-rectangle checks). The test is fast — it&#39;s a simple AABB comparison — which makes it practical to run in a loop over multiple candidate positions.</p>
 <p>The simplest collision check is a single-direction attempt: project the label in your preferred direction and test whether it overlaps anything already placed:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">candidate</span> = <span class="id">label</span>.<span class="id">polarProject</span>(
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">candidate</span> = <span class="id">label</span>.<span class="mt">polarProject</span>(
   <span class="id">pt</span>.<span class="id">x</span>, <span class="id">pt</span>.<span class="id">y</span>, <span class="num">0</span>, <span class="id">dist</span>, <span class="id">BBoxAnchor</span>.<span class="id">Left</span>
 );
 <span class="cm">// (dot-position checks omitted — see full sample)</span>
-<span class="kw">if</span> (!<span class="id">candidate</span>.<span class="id">intersects</span>(<span class="id">prevLabel</span>)) {
-  <span class="id">candidate</span>.<span class="id">draw</span>();
+<span class="kw">if</span> (!<span class="id">candidate</span>.<span class="mt">intersects</span>(<span class="id">prevLabel</span>)) {
+  <span class="id">candidate</span>.<span class="mt">draw</span>();
 }
 </code></pre><p>When a single direction isn&#39;t enough, expand to an 8-angle search that tries each compass direction in order and picks the first collision-free position:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">try_anchors</span> = [
@@ -32184,13 +34904,13 @@ code_group.append(code, kw);
 
 <span class="kw">for</span> (<span class="id">ai</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..</span><span class="num">7</span>) {
   <span class="kw">let</span> <span class="id">angle</span> = <span class="kw">calc</span>(<span class="id">ai</span> * <span class="num">0.7854</span>);
-  <span class="kw">let</span> <span class="id">candidate</span> = <span class="id">label</span>.<span class="id">polarProject</span>(
+  <span class="kw">let</span> <span class="id">candidate</span> = <span class="id">label</span>.<span class="mt">polarProject</span>(
     <span class="id">pt</span>.<span class="id">x</span>, <span class="id">pt</span>.<span class="id">y</span>, <span class="id">angle</span>, <span class="id">dist</span>, <span class="id">try_anchors</span>[<span class="id">ai</span>]
   );
   <span class="cm">// (dot-position checks omitted — see full sample)</span>
   <span class="kw">let</span> <span class="id">ok</span> = <span class="num">true</span>;
   <span class="kw">for</span> (<span class="id">prev</span> <span class="kw">in</span> <span class="id">placed</span>) {
-    <span class="kw">if</span> (<span class="id">candidate</span>.<span class="id">intersects</span>(<span class="id">prev</span>)) { <span class="id">ok</span> = <span class="num">false</span>; }
+    <span class="kw">if</span> (<span class="id">candidate</span>.<span class="mt">intersects</span>(<span class="id">prev</span>)) { <span class="id">ok</span> = <span class="num">false</span>; }
   }
   <span class="kw">if</span> (<span class="id">ok</span>) { <span class="id">best</span> = <span class="id">candidate</span>; <span class="id">found</span> = <span class="num">true</span>; }
 }
@@ -32550,10 +35270,10 @@ leg.apply {
 <span class="kw">text</span>(<span class="num">57</span>, <span class="num">213</span>)\`Left\`     <span class="cm">// 90 - 38 = 52 (why 38?)</span>
 </code></pre><p>Every position is a magic number derived from the text content, the font metrics, and the shape geometry. Change the text from &quot;Top&quot; to &quot;North&quot; and the offset is wrong. Change the font size and every number needs recalculation.</p>
 <p>The right panel uses <code>polarProject()</code>:</p>
-<pre><code class="hljs language-pathogen"><span class="id">top_label</span>.<span class="id">polarProject</span>(<span class="num">450</span>, <span class="num">210</span>, -<span class="id">PI</span>/<span class="num">2</span>, <span class="num">75</span>, <span class="id">BBoxAnchor</span>.<span class="id">Bottom</span>)
-<span class="id">right_label</span>.<span class="id">polarProject</span>(<span class="num">450</span>, <span class="num">210</span>, <span class="num">0</span>, <span class="num">75</span>, <span class="id">BBoxAnchor</span>.<span class="id">Left</span>)
-<span class="id">bottom_label</span>.<span class="id">polarProject</span>(<span class="num">450</span>, <span class="num">210</span>, <span class="id">PI</span>/<span class="num">2</span>, <span class="num">75</span>, <span class="id">BBoxAnchor</span>.<span class="id">Top</span>)
-<span class="id">left_label</span>.<span class="id">polarProject</span>(<span class="num">450</span>, <span class="num">210</span>, <span class="id">PI</span>, <span class="num">75</span>, <span class="id">BBoxAnchor</span>.<span class="id">Right</span>)
+<pre><code class="hljs language-pathogen"><span class="id">top_label</span>.<span class="mt">polarProject</span>(<span class="num">450</span>, <span class="num">210</span>, -<span class="num">0.5pi</span>, <span class="num">75</span>, <span class="id">BBoxAnchor</span>.<span class="id">Bottom</span>);
+<span class="id">right_label</span>.<span class="mt">polarProject</span>(<span class="num">450</span>, <span class="num">210</span>, <span class="num">0</span>, <span class="num">75</span>, <span class="id">BBoxAnchor</span>.<span class="id">Left</span>);
+<span class="id">bottom_label</span>.<span class="mt">polarProject</span>(<span class="num">450</span>, <span class="num">210</span>, <span class="num">0.5pi</span>, <span class="num">75</span>, <span class="id">BBoxAnchor</span>.<span class="id">Top</span>);
+<span class="id">left_label</span>.<span class="mt">polarProject</span>(<span class="num">450</span>, <span class="num">210</span>, <span class="num">1pi</span>, <span class="num">75</span>, <span class="id">BBoxAnchor</span>.<span class="id">Right</span>);
 </code></pre><p>Four calls, four directions, one radius. The text content doesn&#39;t appear in the positioning logic at all — it&#39;s fully decoupled. The demo below makes the contrast visual: red annotations on the left expose the fragile arithmetic; green annotations on the right show the semantic anchor names.</p>
 <p><mini-workspace caption="Manual offset math (fragile) vs polarProject with BBoxAnchor (adaptive)">
   <code>define ViewBox(0, 0, 600, 400);
@@ -32807,15 +35527,15 @@ right_panel.append(right_title, right_sub, hex_right, polar_labels, anchor_anno)
 <span class="kw">let</span> <span class="id">styled</span> = <span class="id">label</span> &lt;&lt; #{ <span class="pr">font-family</span>: <span class="id">monospace</span>; <span class="pr">font-size</span>: <span class="num">12</span>; };
 
 <span class="cm">// 3. Measure — get bounding box before placing</span>
-<span class="kw">let</span> <span class="id">bb</span> = <span class="id">styled</span>.<span class="id">boundingBox</span>();
+<span class="kw">let</span> <span class="id">bb</span> = <span class="id">styled</span>.<span class="mt">boundingBox</span>();
 
 <span class="cm">// 4. Position — project with collision awareness</span>
-<span class="kw">let</span> <span class="id">placed</span> = <span class="id">styled</span>.<span class="id">polarProject</span>(<span class="id">cx</span>, <span class="id">cy</span>, <span class="id">angle</span>, <span class="id">radius</span>, <span class="id">BBoxAnchor</span>.<span class="id">Left</span>);
+<span class="kw">let</span> <span class="id">placed</span> = <span class="id">styled</span>.<span class="mt">polarProject</span>(<span class="id">cx</span>, <span class="id">cy</span>, <span class="id">angle</span>, <span class="id">radius</span>, <span class="id">BBoxAnchor</span>.<span class="id">Left</span>);
 
 <span class="cm">// 5. Verify — check for overlaps</span>
-<span class="kw">if</span> (!<span class="id">placed</span>.<span class="id">intersects</span>(<span class="id">otherLabel</span>)) {
+<span class="kw">if</span> (!<span class="id">placed</span>.<span class="mt">intersects</span>(<span class="id">otherLabel</span>)) {
   <span class="cm">// 6. Draw — emit to the active TextLayer</span>
-  <span class="id">placed</span>.<span class="id">draw</span>();
+  <span class="id">placed</span>.<span class="mt">draw</span>();
 }
 </code></pre><p>Each step is a pure value transformation until <code>.draw()</code>. You can inspect, branch on, and iterate over the intermediate results. This pipeline means text is no longer an afterthought bolted onto a diagram. It&#39;s a first-class participant in the layout — queryable, testable, and automatically adaptive. Labels can respond to the geometry they annotate instead of being hard-coded beside it.</p>
 <p>The TextBlock API surface is small by design — a handful of methods that compose cleanly. For a deeper look at each one, see the <a href="/docs#text-block-syntax">TextBlock documentation</a>, which covers all <a href="/docs#text-block-methods">methods</a>, <a href="/docs#text-block-properties">properties</a>, <a href="/docs#text-block-style-merging">style merging</a>, <a href="/docs#text-block-bboxanchor-enum">BBoxAnchor</a>, <a href="/docs#text-block-font-metrics">font metrics</a>, <a href="/docs#text-block-polar-projection">polar projection</a>, and <a href="/docs#text-block-intersection-detection">intersection detection</a>.</p>
@@ -32854,8 +35574,8 @@ which is the scale length divided by the twelfth root of two, <em>n</em> times
 over. That root is about 1.0595, the step from one semitone to the next,
 and twelve of them double the pitch. What the division takes off the
 scale is the fret&#39;s distance from the nut:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="id">fretFrom</span>(<span class="id">scale</span>, <span class="id">n</span>) {
-  <span class="kw">return</span> <span class="id">scale</span> - <span class="id">scale</span> / <span class="id">pow</span>(<span class="num">2</span>, <span class="id">n</span> / <span class="num">12</span>);
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">fretFrom</span>(<span class="id">scale</span>, <span class="id">n</span>) {
+  <span class="kw">return</span> <span class="id">scale</span> - <span class="id">scale</span> / <span class="fn">pow</span>(<span class="num">2</span>, <span class="id">n</span> / <span class="num">12</span>);
 }
 </code></pre><p>That is the whole of equal temperament, and the whole of a fretboard
 template. Builders get the numbers from a web calculator and mark the
@@ -32934,9 +35654,9 @@ fn drawBoard(outline, slots, scale) {
 
 // Two decimals, sign kept, always shown — there is no toFixed yet.
 fn mm(value) {
-  let sign = '';
+  let signText = '';
   if (value &lt; 0) {
-    sign = '-';
+    signText = '-';
   }
   let hundredths = round(abs(value) * 100);
   let whole = floor(hundredths / 100);
@@ -32945,7 +35665,7 @@ fn mm(value) {
   if (frac &lt; 10) {
     pad = '0';
   }
-  return \`\${sign}\${whole}.\${pad}\${frac}\`;
+  return \`\${signText}\${whole}.\${pad}\${frac}\`;
 }
 
 // ─── Top board: page position and scale, children in millimetres ──
@@ -33078,7 +35798,7 @@ computed it twice.</p>
 and its second parameter is the ordinal among the matches. The fret
 number is that ordinal plus one, and the slot&#39;s own <code>start.x</code> is where
 it goes:</p>
-<pre><code class="hljs language-pathogen"><span class="id">slots</span>.<span class="id">subscribe</span>(<span class="str">'command(line)'</span>) {|<span class="id">fret</span>, <span class="id">i</span>|
+<pre><code class="hljs language-pathogen"><span class="id">slots</span>.<span class="mt">subscribe</span>(<span class="str">'command(line)'</span>) {|<span class="id">fret</span>, <span class="id">i</span>|
   <span class="id">numbers</span>.<span class="kw">apply</span> {
     <span class="kw">text</span>(<span class="id">fret</span>.<span class="id">start</span>.<span class="id">x</span>, -<span class="num">2.5</span>)\`\${<span class="id">i</span> + <span class="num">1</span>}\`;
   }
@@ -33146,9 +35866,9 @@ fn drawBoard(outline, slots, scale) {
 
 // Two decimals, sign kept, always shown — there is no toFixed yet.
 fn mm(value) {
-  let sign = '';
+  let signText = '';
   if (value &lt; 0) {
-    sign = '-';
+    signText = '-';
   }
   let hundredths = round(abs(value) * 100);
   let whole = floor(hundredths / 100);
@@ -33157,7 +35877,7 @@ fn mm(value) {
   if (frac &lt; 10) {
     pad = '0';
   }
-  return \`\${sign}\${whole}.\${pad}\${frac}\`;
+  return \`\${signText}\${whole}.\${pad}\${frac}\`;
 }
 
 // ─── Top board: page position and scale, children in millimetres ──
@@ -33347,9 +36067,9 @@ fn drawBoard(outline, slots, scale) {
 
 // Two decimals, sign kept, always shown — there is no toFixed yet.
 fn mm(value) {
-  let sign = '';
+  let signText = '';
   if (value &lt; 0) {
-    sign = '-';
+    signText = '-';
   }
   let hundredths = round(abs(value) * 100);
   let whole = floor(hundredths / 100);
@@ -33358,7 +36078,7 @@ fn mm(value) {
   if (frac &lt; 10) {
     pad = '0';
   }
-  return \`\${sign}\${whole}.\${pad}\${frac}\`;
+  return \`\${signText}\${whole}.\${pad}\${frac}\`;
 }
 
 // ─── Top board: page position and scale, children in millimetres ──
@@ -33569,9 +36289,9 @@ fn drawBoard(outline, slots, scale) {
 
 // Two decimals, sign kept, always shown — there is no toFixed yet.
 fn mm(value) {
-  let sign = '';
+  let signText = '';
   if (value &lt; 0) {
-    sign = '-';
+    signText = '-';
   }
   let hundredths = round(abs(value) * 100);
   let whole = floor(hundredths / 100);
@@ -33580,7 +36300,7 @@ fn mm(value) {
   if (frac &lt; 10) {
     pad = '0';
   }
-  return \`\${sign}\${whole}.\${pad}\${frac}\`;
+  return \`\${signText}\${whole}.\${pad}\${frac}\`;
 }
 
 // ─── Top board: page position and scale, children in millimetres ──
@@ -33826,9 +36546,9 @@ fn drawBoard(outline, slots, scale) {
 
 // Two decimals, sign kept, always shown — there is no toFixed yet.
 fn mm(value) {
-  let sign = '';
+  let signText = '';
   if (value &lt; 0) {
-    sign = '-';
+    signText = '-';
   }
   let hundredths = round(abs(value) * 100);
   let whole = floor(hundredths / 100);
@@ -33837,7 +36557,7 @@ fn mm(value) {
   if (frac &lt; 10) {
     pad = '0';
   }
-  return \`\${sign}\${whole}.\${pad}\${frac}\`;
+  return \`\${signText}\${whole}.\${pad}\${frac}\`;
 }
 
 // ─── Top board: page position and scale, children in millimetres ──
@@ -34104,9 +36824,9 @@ fn drawBoard(outline, slots, scale) {
 
 // Two decimals, sign kept, always shown — there is no toFixed yet.
 fn mm(value) {
-  let sign = '';
+  let signText = '';
   if (value &lt; 0) {
-    sign = '-';
+    signText = '-';
   }
   let hundredths = round(abs(value) * 100);
   let whole = floor(hundredths / 100);
@@ -34115,7 +36835,7 @@ fn mm(value) {
   if (frac &lt; 10) {
     pad = '0';
   }
-  return \`\${sign}\${whole}.\${pad}\${frac}\`;
+  return \`\${signText}\${whole}.\${pad}\${frac}\`;
 }
 
 // ─── Top board: page position and scale, children in millimetres ──
@@ -34389,8 +37109,8 @@ and no query ever sees that number.</p>
 A <code>slot()</code> function draws a rail slot where the standard puts it, and
 <code>drawHoles()</code> places every control on quarters of whatever the width
 turns out to be, each one a <code>circle()</code> call named where it is drawn:</p>
-<pre><code class="hljs language-pathogen"><span class="id">circle</span>(<span class="id">mid</span>, <span class="num">24</span>, <span class="num">3.5</span>) as <span class="id">segment</span>(<span class="str">'rate'</span>);
-<span class="id">circle</span>(<span class="id">left</span>, <span class="num">82</span>, <span class="num">3</span>) as <span class="id">segment</span>(<span class="str">'in'</span>);
+<pre><code class="hljs language-pathogen"><span class="fn">circle</span>(<span class="id">mid</span>, <span class="num">24</span>, <span class="num">3.5</span>) <span class="kw">as</span> <span class="fn">segment</span>(<span class="str">'rate'</span>);
+<span class="fn">circle</span>(<span class="id">left</span>, <span class="num">82</span>, <span class="num">3</span>) <span class="kw">as</span> <span class="fn">segment</span>(<span class="str">'in'</span>);
 </code></pre><p>The third argument is a radius, so those are the ⌀7 hole a 9 mm pot
 needs and the ⌀6 a 3.5 mm jack needs; the LED is ⌀3.</p>
 <p><mini-workspace code-open caption="Left: a 6HP panel — outline, two rail slots, nine holes — from one number. Right: what the holes layer reports when asked for call(circle), call(slot) and segment, with the size the form was built from underneath.">
@@ -34469,13 +37189,13 @@ fn drawOutline(outline) {
 
 // One decimal, sign kept, always shown — there is no toFixed yet.
 fn mm(value) {
-  let sign = '';
+  let signText = '';
   if (value &lt; 0) {
-    sign = '-';
+    signText = '-';
   }
   let tenths = round(abs(value) * 10);
   let whole = floor(tenths / 10);
-  return \`\${sign}\${whole}.\${tenths - whole * 10}\`;
+  return \`\${signText}\${whole}.\${tenths - whole * 10}\`;
 }
 
 // ─── Left panel: page position and scale, children in millimetres ──
@@ -34608,10 +37328,10 @@ that is hidden behind the function&#39;s name.</p>
 <p>A subscription on <code>call(circle)</code> delivers each hole as it was recorded.
 The callback gets the hole&#39;s block, and the block knows its centre and
 its bounding box, which is to say the hole&#39;s position and diameter:</p>
-<pre><code class="hljs language-pathogen"><span class="id">rightHoles</span>.<span class="id">subscribe</span>(<span class="str">'call(circle)'</span>) {|<span class="id">hole</span>, <span class="id">i</span>|
-  <span class="kw">let</span> <span class="id">centre</span> = <span class="id">hole</span>.<span class="id">block</span>.<span class="id">centerPoint</span>();
-  <span class="kw">let</span> <span class="id">r</span> = <span class="id">hole</span>.<span class="id">block</span>.<span class="id">boundingBox</span>().<span class="id">width</span> / <span class="num">2</span>;
-  ...
+<pre><code class="hljs language-pathogen"><span class="id">rightHoles</span>.<span class="mt">subscribe</span>(<span class="str">'call(circle)'</span>) {|<span class="id">hole</span>, <span class="id">i</span>|
+  <span class="kw">let</span> <span class="id">centre</span> = <span class="id">hole</span>.<span class="id">block</span>.<span class="mt">centerPoint</span>();
+  <span class="kw">let</span> <span class="id">r</span> = <span class="id">hole</span>.<span class="id">block</span>.<span class="mt">boundingBox</span>().<span class="id">width</span> / <span class="num">2</span>;
+  <span class="cm">// …</span>
 };
 </code></pre><p><mini-workspace code-open caption="One subscription on call(circle): a centre cross through every hole and its number just outside the rim, in drawing order. The slots are not circles and are left alone.">
   <code>//-- Every hole numbered and crossed by one subscription on call(circle):
@@ -34688,13 +37408,13 @@ fn drawOutline(outline) {
 
 // One decimal, sign kept, always shown — there is no toFixed yet.
 fn mm(value) {
-  let sign = '';
+  let signText = '';
   if (value &lt; 0) {
-    sign = '-';
+    signText = '-';
   }
   let tenths = round(abs(value) * 10);
   let whole = floor(tenths / 10);
-  return \`\${sign}\${whole}.\${tenths - whole * 10}\`;
+  return \`\${signText}\${whole}.\${tenths - whole * 10}\`;
 }
 
 // ─── Left panel: page position and scale, children in millimetres ──
@@ -34907,13 +37627,13 @@ fn drawOutline(outline) {
 
 // One decimal, sign kept, always shown — there is no toFixed yet.
 fn mm(value) {
-  let sign = '';
+  let signText = '';
   if (value &lt; 0) {
-    sign = '-';
+    signText = '-';
   }
   let tenths = round(abs(value) * 10);
   let whole = floor(tenths / 10);
-  return \`\${sign}\${whole}.\${tenths - whole * 10}\`;
+  return \`\${signText}\${whole}.\${tenths - whole * 10}\`;
 }
 
 // ─── Left panel: page position and scale, children in millimetres ──
@@ -35182,13 +37902,13 @@ fn drawOutline(outline) {
 
 // One decimal, sign kept, always shown — there is no toFixed yet.
 fn mm(value) {
-  let sign = '';
+  let signText = '';
   if (value &lt; 0) {
-    sign = '-';
+    signText = '-';
   }
   let tenths = round(abs(value) * 10);
   let whole = floor(tenths / 10);
-  return \`\${sign}\${whole}.\${tenths - whole * 10}\`;
+  return \`\${signText}\${whole}.\${tenths - whole * 10}\`;
 }
 
 // ─── Left panel: page position and scale, children in millimetres ──
@@ -35417,13 +38137,13 @@ fn drawOutline(outline) {
 
 // One decimal, sign kept, always shown — there is no toFixed yet.
 fn mm(value) {
-  let sign = '';
+  let signText = '';
   if (value &lt; 0) {
-    sign = '-';
+    signText = '-';
   }
   let tenths = round(abs(value) * 10);
   let whole = floor(tenths / 10);
-  return \`\${sign}\${whole}.\${tenths - whole * 10}\`;
+  return \`\${signText}\${whole}.\${tenths - whole * 10}\`;
 }
 
 // ─── Left panel: page position and scale, children in millimetres ──
@@ -35688,13 +38408,13 @@ fn drawOutline(outline) {
 
 // One decimal, sign kept, always shown — there is no toFixed yet.
 fn mm(value) {
-  let sign = '';
+  let signText = '';
   if (value &lt; 0) {
-    sign = '-';
+    signText = '-';
   }
   let tenths = round(abs(value) * 10);
   let whole = floor(tenths / 10);
-  return \`\${sign}\${whole}.\${tenths - whole * 10}\`;
+  return \`\${signText}\${whole}.\${tenths - whole * 10}\`;
 }
 
 // ─── Left panel: page position and scale, children in millimetres ──
@@ -35964,7 +38684,7 @@ schedule follow.</p>
 <p>This post does three things: explains why the built-in hash is deliberately <strong>not</strong> the one from part 2, rebuilds the glow shorter than ever, and then pushes past jitter into noise fields.</p>
 <h2>Why not the folklore hash?</h2>
 <p>Part 2&#39;s hash is a classic for a reason — one line, no dependencies, instantly random-looking:</p>
-<pre><code class="hljs">fn <span class="hljs-title function_">hash01</span>(<span class="hljs-params">i</span>) {
+<pre><code class="hljs">fn <span class="hljs-title function_">sinFract</span>(<span class="hljs-params">i</span>) {
   <span class="hljs-keyword">let</span> s = <span class="hljs-title function_">sin</span>(i * <span class="hljs-number">12.9898</span>) * <span class="hljs-number">43758.5453</span>;
   <span class="hljs-keyword">return</span> s - <span class="hljs-title function_">floor</span>(s);
 }
@@ -36046,6 +38766,14 @@ scene.append(folk, builtin, labels, ticks);
 <li><strong>The seed is an argument.</strong> &quot;The Shape of a Stroke&quot; smuggled a per-layer stream through prime arithmetic — <code>hash01(i * 7 + haloIndex * 1013)</code>. The built-in makes the stream a parameter: <code>hash01(i, haloIndex)</code>. Two seeds are two genuinely independent sequences, not shifted copies.</li>
 </ul>
 <p>(One naming note: the sample above calls its folklore hash <code>sinFract</code>, not <code>hash01</code>, for a load-bearing reason — a user-defined <code>fn hash01</code> would <em>shadow</em> the built-in, which is exactly the mechanism that keeps part 2&#39;s published samples byte-stable. More on that below.)</p>
+<blockquote>
+<p><strong>Editor&#39;s note, November 2026:</strong> a program can no longer declare a
+built-in&#39;s name, so a user-defined <code>fn hash01</code> is now a compile error
+instead of quietly replacing the built-in. Part 2&#39;s sample and the folklore hash above were
+renamed to <code>sinFract</code>, and their output didn&#39;t change. If your own program
+defines <code>fn hash01</code>, give it another name. See
+<a href="/docs#syntax-built-in-names">Built-in names</a>.</p>
+</blockquote>
 <p>And <code>randomRange</code> users get a drop-in — same call shape, an index in front:</p>
 <pre><code class="hljs"><span class="hljs-keyword">let</span> r = <span class="hljs-title function_">randomRange</span>(<span class="hljs-number">4</span>, <span class="hljs-number">12</span>);    <span class="hljs-comment">// different every compile</span>
 <span class="hljs-keyword">let</span> r = <span class="hljs-title function_">hashRange</span>(i, <span class="hljs-number">4</span>, <span class="hljs-number">12</span>);   <span class="hljs-comment">// pinned to index i, forever</span>
@@ -36104,7 +38832,7 @@ for (haloIndex in 16..1) {
 </code>
   <img src="/blog/samples/post32/02-halo-builtins.svg" alt="Sixteen compound-offset layers, zero helper fns. bump() replaces bulge, hash11(i, haloIndex) replaces the hash-plus-remap, and the per-layer salt became the seed argument. The lambdas still capture haloIndex — that part 'The Shape of a Stroke' got right the first time. The builder mk is a named lambda, so it's applied with << (see the worker rules in the docs); samples 3 and 4 below pass their builders as literal blocks instead." loading="lazy">
 </mini-workspace></p>
-<p>The character of the glow is unchanged; the individual sparkle differs, because integer mixing lands on different values than sin-fract. That&#39;s the trade made consciously: the published samples in &quot;The Shape of a Stroke&quot; keep their exact pixels — user-defined <code>fn hash01</code> shadows the built-in, so old programs are untouched — while new programs get the portable hash.</p>
+<p>The character of the glow is unchanged; the individual sparkle differs, because integer mixing lands on different values than sin-fract. That&#39;s the trade made consciously: the published samples in &quot;The Shape of a Stroke&quot; keep their exact pixels — user-defined <code>fn hash01</code> shadows the built-in, so old programs are untouched (the mechanism has since changed, not the pixels; see the editor&#39;s note above) — while new programs get the portable hash.</p>
 <p>One honest caveat: in this glow, the <em>jitter</em> is the bit-pinned part. The envelope isn&#39;t — <code>bump</code> uses cosine and the layer widths flow through <code>pow</code>, both implementation-approximated, so the shape is reproducible on any one engine rather than byte-identical across all of them. The randomness is the part that used to drift, and that&#39;s the part that&#39;s now pinned.</p>
 <h2>The envelope vocabulary, built in</h2>
 <p>&quot;The Shape of a Stroke&quot; spent a whole section defining envelope shapes by hand — tent, smoothstep, raised cosine — to argue that the raised cosine enters and leaves its bulge with zero slope. That vocabulary is now one call each, and it composes:</p>
@@ -36366,7 +39094,7 @@ for (haloIndex in 16..1) {
 <li><strong>Not deterministic at all</strong>: <code>random()</code> and <code>randomRange()</code> — still there when you genuinely want fresh entropy every compile.</li>
 </ul>
 <p>The full reference lives in the <a href="/docs#stdlib-hash-noise">Hash &amp; Noise</a>, <a href="/docs#stdlib-interpolation-clamping">Interpolation &amp; Clamping</a>, and <a href="/docs#stdlib-easing">Easing</a> sections of the stdlib docs.</p>
-<p>If you have a generative sketch driven by <code>randomRange</code>, the one-line substitution — <code>hashRange(i, min, max)</code> with your loop index — makes it reproducible; everything else stays the same. And if your program defines its own <code>fn hash01</code>, nothing changes at all: your function shadows the built-in, by design.</p>
+<p>If you have a generative sketch driven by <code>randomRange</code>, the one-line substitution — <code>hashRange(i, min, max)</code> with your loop index — makes it reproducible; everything else stays the same. And if your program defines its own <code>fn hash01</code>, nothing changes at all: your function shadows the built-in, by design (since changed; a function can no longer take a built-in&#39;s name — see the editor&#39;s note under &quot;Why not the folklore hash?&quot;).</p>
 <p>The hand-rolled versions of these functions served three blog posts faithfully. They&#39;ve earned the promotion.</p>
 `,
   'the-swelling-line': `<p><em>Part 1 of 3 in our series on variable-width strokes.</em></p>
@@ -37388,6 +40116,624 @@ layer('glyphs').apply {
 <p>Two methods, one idea: <strong>any path can be a rail for a variable-width stroke.</strong> Vary the distance for tapered edges; choose <code>G0</code>/<code>G1</code>/<code>G2</code> for the character of the joins; add a second profile for a filled ribbon; cap it; and point it at your own geometry — even your own type.</p>
 <p>The full reference lives in the <a href="/docs#variable-offset-variable-offset">Variable Offset docs</a>. Go make something that breathes.</p>
 `,
+  'the-table-says-where': `<!--
+  Screenshots (project-docs/modules-articles/a3/shoot-the-table-says-where.ts takes
+  all four, light and dark; take them again when the editor's colouring of a CSV
+  file, its hover, the New data file… dialog or the error panel change):
+  - images/the-table-says-where-csv-cells.png: the second sample as a workspace,
+    data/stars.csv in the editor, the seven stars in the preview.
+  - …-hover.png: the pointer on \`stars\` in main.pathogen, the hover naming the
+    file's rows and each column's type.
+  - …-new-data-file.png: New data file…, "lines" typed.
+  - …-bad-cell.png: the second sample with its import declaring its columns,
+    Betelgeuse's magnitude typed as 0.5v in the table; the error names
+    data/stars.csv line 2 and main.pathogen line 2.
+  The star positions (right ascension in hours, declination in degrees, J2000),
+  V magnitudes and classes are the Bright Star Catalogue's, 5th revised edition
+  (VizieR V/50), rounded: a3/star-data.ts holds the catalogue's rows as printed,
+  works the table out from them, and checks every star row in the samples and in
+  this post (run it with --write after a change). For a double star the catalogue
+  gives the brighter star's magnitude (Alnitak 2.05, Meissa 3.54), not the
+  pair's together. Each message quoted below was
+  produced by the compiler on the post's samples, changed as the post says:
+  a3/quoted-messages.ts prints them all again.
+--><p><em>Part 3 of 6 in A Program Is a Set of Files — data files: a table, a
+list and a settings file, each imported by a name.</em></p>
+<blockquote>
+<p><strong>Series: A Program Is a Set of Files</strong></p>
+<ol>
+<li><a href="/blog/move-a-function-into-a-module">Move a Function into a Module</a> — a petal, a flower and a wreath</li>
+<li><a href="/blog/one-workspace-several-files">One Workspace, Several Files</a> — a deck of cards</li>
+<li><strong>The Table Says Where: JSON, YAML and CSV Files</strong> (this post) — a star chart</li>
+<li><a href="/blog/files-other-tools-write">Files Other Tools Write: GeoJSON, TopoJSON and FOLD</a> — a coastline, a world map and a paper crane&#39;s first folds</li>
+<li><a href="/blog/bring-your-own-font-file">Bring Your Own Font File</a> — a neon sign</li>
+<li><a href="/blog/import-an-svg-and-take-it-apart">Import an SVG and Take It Apart</a> — a paper-cut bird and a flock</li>
+</ol>
+</blockquote>
+<blockquote>
+<p><strong>Prerequisites:</strong> This post assumes you can write an <code>import</code>
+(<a href="/blog/move-a-function-into-a-module">part 1</a>) and know how a file gets
+into a workspace (<a href="/blog/one-workspace-several-files">part 2</a>). It loops
+over <a href="/docs#syntax-arrays">arrays</a> and reads keys from
+<a href="/docs#objects-reading-properties">objects</a>. The reference for everything
+here is <a href="/docs#data-import-data-imports">Data Imports</a>.</p>
+</blockquote>
+<p>A star chart is a table before it is a picture. Every star has a place in
+the sky and a brightness, and somebody measured them. Typed into a program
+as numbers, they are hard to check against the source and tedious to add
+to. Kept in a file, they can be opened in a spreadsheet, sorted, corrected
+and extended, and the program that draws them doesn&#39;t change.</p>
+<p>This post draws Orion from three files: the stars in a table, the lines
+between them in a list, and the chart&#39;s colours in a settings file.
+Part 2&#39;s deck of cards kept where its pips go as lists written in code.
+Here tables like those move into files of their own.</p>
+<h2>What to know first</h2>
+<ul>
+<li><strong>A data file is imported by a name, without braces:</strong>
+<code>import stars from &quot;./data/stars.csv&quot;;</code>. Braces are for modules.</li>
+<li><strong>An import names a file in the workspace.</strong> It can&#39;t name a web
+address. To draw from data on the web, download it and add the file.</li>
+<li><strong>What you import is fixed.</strong> A program reads the table and can&#39;t change
+it. To work on a changed copy, make new objects from the rows.</li>
+<li><strong>In a YAML file, a colour needs quotes.</strong> Without them the colour reads
+as nothing at all, with no error. The section on YAML shows it.</li>
+<li><strong><code>star</code> is taken.</strong> It is the built-in function that draws a
+star-shaped polygon, so a program can&#39;t use it as a name. The programs
+below call one row of the table <code>row</code>.</li>
+<li><strong>The numbers come as the file has them.</strong> A star&#39;s place is two angles,
+and the program below scales them to the page itself.</li>
+</ul>
+<h2>The numbers in the program</h2>
+<p>Here are seven stars of Orion as most programs would start, typed in:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">stars</span> = [
+  { <span class="id">name</span>: <span class="str">"Betelgeuse"</span>, <span class="id">ra</span>: <span class="num">5.92</span>, <span class="id">dec</span>: <span class="num">7.41</span>, <span class="id">mag</span>: <span class="num">0.5</span> },
+  { <span class="id">name</span>: <span class="str">"Rigel"</span>, <span class="id">ra</span>: <span class="num">5.242</span>, <span class="id">dec</span>: -<span class="num">8.2</span>, <span class="id">mag</span>: <span class="num">0.12</span> },
+  { <span class="id">name</span>: <span class="str">"Bellatrix"</span>, <span class="id">ra</span>: <span class="num">5.419</span>, <span class="id">dec</span>: <span class="num">6.35</span>, <span class="id">mag</span>: <span class="num">1.64</span> },
+  { <span class="id">name</span>: <span class="str">"Mintaka"</span>, <span class="id">ra</span>: <span class="num">5.533</span>, <span class="id">dec</span>: -<span class="num">0.3</span>, <span class="id">mag</span>: <span class="num">2.23</span> },
+  { <span class="id">name</span>: <span class="str">"Alnilam"</span>, <span class="id">ra</span>: <span class="num">5.604</span>, <span class="id">dec</span>: -<span class="num">1.2</span>, <span class="id">mag</span>: <span class="num">1.7</span> },
+  { <span class="id">name</span>: <span class="str">"Alnitak"</span>, <span class="id">ra</span>: <span class="num">5.679</span>, <span class="id">dec</span>: -<span class="num">1.94</span>, <span class="id">mag</span>: <span class="num">2.05</span> },
+  { <span class="id">name</span>: <span class="str">"Saiph"</span>, <span class="id">ra</span>: <span class="num">5.796</span>, <span class="id">dec</span>: -<span class="num">9.67</span>, <span class="id">mag</span>: <span class="num">2.06</span> },
+];
+</code></pre><p>Each star has three numbers. <code>ra</code>, right ascension, is how far round the
+sky it is, in hours: the sky&#39;s version of longitude, 15 degrees to the
+hour. <code>dec</code>, declination, is how far above or below the sky&#39;s equator, in
+degrees. <code>mag</code>, magnitude, is brightness, and it runs backwards: the
+smaller the number, the brighter the star.</p>
+<p>The numbers are the Bright Star Catalogue&#39;s (5th revised edition,
+Hoffleit and Warren, 1991), rounded. Every star table in this post is
+from it, and you can read
+<a href="https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=V/50/catalog&-out=HR,Name,HD,RAJ2000,DEJ2000,Vmag,SpType&-out.max=50&HD=39801,34085,35468,36486,37128,37742,38771,36861,37043,48915,61421,29139">the same twelve rows as the catalogue has them</a>.</p>
+<h2>One JSON file</h2>
+<p>Move the list to a file of its own, <code>data/stars.json</code>, and import it by a
+name. The name holds what the file holds:</p>
+<p><mini-workspace code-open caption="Seven stars of Orion, read from data/stars.json. Press the file's name to see the table.">
+  <code>// Seven stars of Orion, from a file.
+import stars from "./data/stars.json";
+
+define ViewBox(0, 0, 240, 320);
+
+define PathLayer('sky') #{
+  fill: #0b1026;
+  stroke: none;
+}
+define PathLayer('stars') #{
+  fill: #dfe7ff;
+  stroke: none;
+}
+
+// The middle of the chart, and how many units of the
+// drawing one degree of sky takes.
+let centre = {
+  ra: 5.58,
+  dec: -1.2,
+};
+let perDegree = 14;
+
+// Where a row's star sits on the page. Right ascension is
+// in hours, 15 degrees each, and grows to the left on a
+// chart of the sky; declination grows upward, and y grows
+// downward. So both are taken away from the middle's.
+fn place(row) {
+  let across = (centre.ra - row.ra) * 15 * perDegree;
+  let down = (centre.dec - row.dec) * perDegree;
+  return Point(120 + across, 160 + down);
+}
+
+layer('sky').apply {
+  rect(0, 0, 240, 320);
+}
+
+// A brighter star has a smaller magnitude, so it gets a
+// larger circle.
+layer('stars').apply {
+  for (row in stars) {
+    let spot = place(row);
+    circle(spot.x, spot.y, 7 - row.mag * 1.6);
+  }
+}
+</code>
+  <img src="/blog/samples/post60/01-json/main.svg" alt="Seven stars of Orion, read from data/stars.json. Press the file's name to see the table." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/stars.json","text":"[\\n  {\\n    \\"name\\": \\"Betelgeuse\\",\\n    \\"ra\\": 5.92,\\n    \\"dec\\": 7.41,\\n    \\"mag\\": 0.5\\n  },\\n  {\\n    \\"name\\": \\"Rigel\\",\\n    \\"ra\\": 5.242,\\n    \\"dec\\": -8.2,\\n    \\"mag\\": 0.12\\n  },\\n  {\\n    \\"name\\": \\"Bellatrix\\",\\n    \\"ra\\": 5.419,\\n    \\"dec\\": 6.35,\\n    \\"mag\\": 1.64\\n  },\\n  {\\n    \\"name\\": \\"Mintaka\\",\\n    \\"ra\\": 5.533,\\n    \\"dec\\": -0.3,\\n    \\"mag\\": 2.23\\n  },\\n  {\\n    \\"name\\": \\"Alnilam\\",\\n    \\"ra\\": 5.604,\\n    \\"dec\\": -1.2,\\n    \\"mag\\": 1.7\\n  },\\n  {\\n    \\"name\\": \\"Alnitak\\",\\n    \\"ra\\": 5.679,\\n    \\"dec\\": -1.94,\\n    \\"mag\\": 2.05\\n  },\\n  {\\n    \\"name\\": \\"Saiph\\",\\n    \\"ra\\": 5.796,\\n    \\"dec\\": -9.67,\\n    \\"mag\\": 2.06\\n  }\\n]\\n","kind":"data"},{"path":"main.pathogen","text":"// Seven stars of Orion, from a file.\\nimport stars from \\"./data/stars.json\\";\\n\\ndefine ViewBox(0, 0, 240, 320);\\n\\ndefine PathLayer('sky') #{\\n  fill: #0b1026;\\n  stroke: none;\\n}\\ndefine PathLayer('stars') #{\\n  fill: #dfe7ff;\\n  stroke: none;\\n}\\n\\n// The middle of the chart, and how many units of the\\n// drawing one degree of sky takes.\\nlet centre = {\\n  ra: 5.58,\\n  dec: -1.2,\\n};\\nlet perDegree = 14;\\n\\n// Where a row's star sits on the page. Right ascension is\\n// in hours, 15 degrees each, and grows to the left on a\\n// chart of the sky; declination grows upward, and y grows\\n// downward. So both are taken away from the middle's.\\nfn place(row) {\\n  let across = (centre.ra - row.ra) * 15 * perDegree;\\n  let down = (centre.dec - row.dec) * perDegree;\\n  return Point(120 + across, 160 + down);\\n}\\n\\nlayer('sky').apply {\\n  rect(0, 0, 240, 320);\\n}\\n\\n// A brighter star has a smaller magnitude, so it gets a\\n// larger circle.\\nlayer('stars').apply {\\n  for (row in stars) {\\n    let spot = place(row);\\n    circle(spot.x, spot.y, 7 - row.mag * 1.6);\\n  }\\n}\\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post60/01-json/main.svg"}]}</script>
+</mini-workspace></p>
+<p><code>stars</code> is the same array of objects as before, so the loop is the one
+you&#39;d have written anyway: <code>for (row in stars)</code>, then <code>row.ra</code>, <code>row.dec</code>
+and <code>row.mag</code>.</p>
+<p>The function <code>place</code> turns a row&#39;s two angles into a point on the page,
+and it subtracts both from the middle of the chart. Right ascension grows
+to the left, because a chart shows the sky as you look up at it, not a map
+as you look down on it. Declination grows upward, and a drawing&#39;s y grows
+downward.</p>
+<p>This is a flat chart, like a map of a small patch of ground: an hour of
+right ascension is drawn 15 degrees wide wherever it is. That is close
+enough this near the sky&#39;s equator. A chart of the stars round the pole
+would need a projection.</p>
+<p>JSON is strict: no comments, and no comma after the last item. It suits
+data that another program wrote. For a table that a person keeps, there
+is a better fit.</p>
+<h2>The same table as a CSV file</h2>
+<p>A CSV file is a table as a spreadsheet saves it. The first line names the
+columns, and every line after it is a row. <code>data/stars.csv</code> begins:</p>
+<pre><code class="hljs language-text">name,ra,dec,mag,class,hd
+Betelgeuse,5.920,7.41,0.50,M,39801
+Rigel,5.242,-8.20,0.12,B,34085
+Bellatrix,5.419,6.35,1.64,B,35468
+</code></pre><p>Import it the same way, and each row is an object keyed by the header:</p>
+<p><mini-workspace code-open caption="The same drawing from data/stars.csv. Only the import line changed.">
+  <code>// Seven stars of Orion, from a file.
+import stars from "./data/stars.csv";
+
+define ViewBox(0, 0, 240, 320);
+
+define PathLayer('sky') #{
+  fill: #0b1026;
+  stroke: none;
+}
+define PathLayer('stars') #{
+  fill: #dfe7ff;
+  stroke: none;
+}
+
+// The middle of the chart, and how many units of the
+// drawing one degree of sky takes.
+let centre = {
+  ra: 5.58,
+  dec: -1.2,
+};
+let perDegree = 14;
+
+// Where a row's star sits on the page. Right ascension is
+// in hours, 15 degrees each, and grows to the left on a
+// chart of the sky; declination grows upward, and y grows
+// downward. So both are taken away from the middle's.
+fn place(row) {
+  let across = (centre.ra - row.ra) * 15 * perDegree;
+  let down = (centre.dec - row.dec) * perDegree;
+  return Point(120 + across, 160 + down);
+}
+
+layer('sky').apply {
+  rect(0, 0, 240, 320);
+}
+
+// A brighter star has a smaller magnitude, so it gets a
+// larger circle.
+layer('stars').apply {
+  for (row in stars) {
+    let spot = place(row);
+    circle(spot.x, spot.y, 7 - row.mag * 1.6);
+  }
+}
+</code>
+  <img src="/blog/samples/post60/02-csv/main.svg" alt="The same drawing from data/stars.csv. Only the import line changed." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/stars.csv","text":"name,ra,dec,mag,class,hd\\nBetelgeuse,5.920,7.41,0.50,M,39801\\nRigel,5.242,-8.20,0.12,B,34085\\nBellatrix,5.419,6.35,1.64,B,35468\\nMintaka,5.533,-0.30,2.23,O,36486\\nAlnilam,5.604,-1.20,1.70,B,37128\\nAlnitak,5.679,-1.94,2.05,O,37742\\nSaiph,5.796,-9.67,2.06,B,38771\\n","kind":"data"},{"path":"main.pathogen","text":"// Seven stars of Orion, from a file.\\nimport stars from \\"./data/stars.csv\\";\\n\\ndefine ViewBox(0, 0, 240, 320);\\n\\ndefine PathLayer('sky') #{\\n  fill: #0b1026;\\n  stroke: none;\\n}\\ndefine PathLayer('stars') #{\\n  fill: #dfe7ff;\\n  stroke: none;\\n}\\n\\n// The middle of the chart, and how many units of the\\n// drawing one degree of sky takes.\\nlet centre = {\\n  ra: 5.58,\\n  dec: -1.2,\\n};\\nlet perDegree = 14;\\n\\n// Where a row's star sits on the page. Right ascension is\\n// in hours, 15 degrees each, and grows to the left on a\\n// chart of the sky; declination grows upward, and y grows\\n// downward. So both are taken away from the middle's.\\nfn place(row) {\\n  let across = (centre.ra - row.ra) * 15 * perDegree;\\n  let down = (centre.dec - row.dec) * perDegree;\\n  return Point(120 + across, 160 + down);\\n}\\n\\nlayer('sky').apply {\\n  rect(0, 0, 240, 320);\\n}\\n\\n// A brighter star has a smaller magnitude, so it gets a\\n// larger circle.\\nlayer('stars').apply {\\n  for (row in stars) {\\n    let spot = place(row);\\n    circle(spot.x, spot.y, 7 - row.mag * 1.6);\\n  }\\n}\\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post60/02-csv/main.svg"}]}</script>
+</mini-workspace></p>
+<p>One line of the program changed. <code>row.ra</code> is still a number, because
+Pathogen read the cells of that column and found that every one of them is
+a number. In a workspace, the table opens in the editor like any file:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/the-table-says-where-csv-cells.png" alt="A workspace with data/stars.csv open in the editor: the header in bold, the names plain, and the numbers in another colour; the preview shows seven stars on a dark sky" width="1920" height="1091" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/the-table-says-where-csv-cells.dark.png" alt="A workspace with data/stars.csv open in the editor: the header in bold, the names plain, and the numbers in another colour; the preview shows seven stars on a dark sky" width="1920" height="1091" loading="lazy" decoding="async"><figcaption>The table in the editor. Each cell is coloured by what it holds: numbers in one colour, text in another.</figcaption></figure>
+<ul>
+<li><strong>A column has one type,</strong> worked out from all of its cells: numbers,
+<code>true</code> and <code>false</code>, or text.</li>
+<li><strong>An empty cell is <code>null</code>,</strong> in any column, and <code>null</code> in arithmetic is
+an error. In a column with gaps, check first:
+<code>if (row.mag != null) { … }</code>.</li>
+<li><strong>The table has two columns this program doesn&#39;t use:</strong> <code>class</code>, the
+star&#39;s colour class, and <code>hd</code>, its number in the Henry Draper catalogue.
+Each row holds them too, and the program can ignore them.</li>
+</ul>
+<p>To get a table out of a spreadsheet, save or download the sheet as CSV. In
+Excel choose <strong>CSV UTF-8</strong>: its plain CSV can&#39;t be read once a name holds
+a letter such as é. Then drag the file onto <code>data/</code> in the workspace&#39;s
+tree. For a new copy of a table that&#39;s already there, choose <strong>Replace</strong>,
+and the chart redraws.</p>
+<h2>When a cell is read wrong</h2>
+<p>Betelgeuse is a variable star, and some lists mark its magnitude with a
+<code>v</code>. Suppose the next copy of the table arrives with <code>0.5v</code> in that cell.</p>
+<p>One cell that isn&#39;t a number makes its whole column text. In the editor,
+<code>0.5v</code> is the one plain cell in a column of numbers, and hover on <code>stars</code>
+says that <code>mag</code> is text and which line made it so. But that is for you to
+notice. The program runs, and stops somewhere else:</p>
+<pre><code class="hljs language-text">Error: Line 42: Binary operator * requires numeric operands
+</code></pre><p>Line 42 is where the program multiplies <code>row.mag</code>. The message is true
+and no help: it doesn&#39;t name the file, the row or the cell.</p>
+<p>The fix is to say in the program what the table should hold. After the
+path, <code>with { … }</code> takes <strong>hints</strong> about how to read the file, and
+<code>columns</code> lists the columns the program uses, each with its type:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">import</span> <span class="id">stars</span> <span class="kw">from</span> <span class="str">"./data/stars.csv"</span> <span class="kw">with</span> {
+  <span class="id">columns</span>: [
+    { <span class="id">key</span>: <span class="str">"name"</span>, <span class="id">type</span>: <span class="id">String</span> },
+    { <span class="id">key</span>: <span class="str">"ra"</span>, <span class="id">type</span>: <span class="id">Number</span> },
+    { <span class="id">key</span>: <span class="str">"dec"</span>, <span class="id">type</span>: <span class="id">Number</span> },
+    { <span class="id">key</span>: <span class="str">"mag"</span>, <span class="id">type</span>: <span class="id">Number</span> }
+  ]
+};
+</code></pre><p>You don&#39;t have to type that list. When a program imports a table without
+<code>columns</code>, the console logs the declaration for the types it read, ready
+to paste after the path; and in the editor, completion after <code>columns: </code>
+writes it.</p>
+<p>Now the file must match the program, and the same cell stops the import
+with a message that names it:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/the-table-says-where-bad-cell.png" alt="The workspace with data/stars.csv open: the second line, Betelgeuse&#39;s, is marked, and the error panel reads &quot;data/stars.csv, Line 2: 0.5v in mag isn&#39;t a number. Fix the cell, or empty it. imported from main.pathogen line 2&quot;; the preview is marked stale and keeps the seven stars" width="1920" height="1091" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/the-table-says-where-bad-cell.dark.png" alt="The workspace with data/stars.csv open: the second line, Betelgeuse&#39;s, is marked, and the error panel reads &quot;data/stars.csv, Line 2: 0.5v in mag isn&#39;t a number. Fix the cell, or empty it. imported from main.pathogen line 2&quot;; the preview is marked stale and keeps the seven stars" width="1920" height="1091" loading="lazy" decoding="async"><figcaption>The error is under the data file&#39;s name, at the row with the bad cell, followed by the import that read it. The preview keeps its last good drawing.</figcaption></figure>
+<p>The command line prints the same, with the column:</p>
+<pre><code class="hljs language-text">Error: data/stars.csv line 2, col 23: 0.5v in mag isn&#x27;t a number. Fix the cell, or empty it.
+  imported from main.pathogen line 2
+</code></pre><ul>
+<li><strong>The types are <code>String</code>, <code>Number</code>, <code>Integer</code> and <code>Boolean</code>.</strong></li>
+<li><strong>A column the file has and <code>columns</code> doesn&#39;t list is left out of the
+rows,</strong> so a new copy of the table can add columns without breaking the
+program. Here <code>class</code> and <code>hd</code> are left out, and the console says so:
+<code>data/stars.csv: class and hd aren&#39;t in columns, so the rows leave them out.</code></li>
+<li><strong>A number that is really a name should be a <code>String</code>.</strong> <code>hd</code> is a
+catalogue number, never added up. To keep it, declare it as text:
+<code>{ key: &quot;hd&quot;, type: String }</code>, and each cell stays as the file has it.
+That matters for a code with a leading zero: declared <code>Number</code>, <code>02134</code>
+reads as 2134.</li>
+<li><strong>Other hints say how the file is laid out.</strong> A European spreadsheet
+often saves semicolons between cells and commas in its numbers:
+<code>with { delimiter: &quot;;&quot;, decimal: &quot;,&quot; }</code>. The
+<a href="/docs#data-import-hints">reference</a> lists them all.</li>
+</ul>
+<h2>The editor knows the file</h2>
+<p>In a workspace, the editor reads the data files a program imports. Point
+at the imported name:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/the-table-says-where-hover.png" alt="The program in the editor with a box over its import line that reads &quot;stars — imported data&quot; and, under that, &quot;data/stars.csv · 7 rows: name (String), ra (Number), dec (Number), mag (Number), class (String), hd (Number)&quot;" width="1920" height="1091" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/the-table-says-where-hover.dark.png" alt="The program in the editor with a box over its import line that reads &quot;stars — imported data&quot; and, under that, &quot;data/stars.csv · 7 rows: name (String), ra (Number), dec (Number), mag (Number), class (String), hd (Number)&quot;" width="1920" height="1091" loading="lazy" decoding="async"><figcaption>Hover on the imported name: the file, how many rows it has, and each column&#39;s type as you would declare it.</figcaption></figure>
+<ul>
+<li><strong>Completion offers the columns.</strong> Type <code>row.</code> inside the loop and the
+list is the header&#39;s names, each with its type.</li>
+<li><strong>A column the file doesn&#39;t have is underlined,</strong> with a message that
+names the file and, when one is close, the column you probably meant.
+Reading that column gives <code>null</code>, and arithmetic on <code>null</code> stops the
+program at that line.</li>
+<li><strong>With <code>columns</code> declared, a column it leaves out is underlined too,</strong>
+and the message says to add it to <code>columns</code>.</li>
+<li><strong>Editing the table redraws the chart,</strong> as editing a module does.</li>
+</ul>
+<h2>A second file joins the first</h2>
+<p>Stars alone aren&#39;t a constellation. The figure is a list of which star to
+join to which, and that is a second file.</p>
+<p>In a workspace, <strong>New data file…</strong> in the + menu makes one. Type its
+name. The kind after it is <code>.json</code> unless you choose another from its
+list: <code>.csv</code>, <code>.tsv</code>, <code>.yaml</code>, and three kinds that part 4 is about.</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/the-table-says-where-new-data-file.png" alt="The New data file… dialog over the workspace, with &quot;lines&quot; typed in its one field, .json after it, and under it the line &quot;Adds data/lines.json&quot;; Cancel and Create below" width="1920" height="1091" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/the-table-says-where-new-data-file.dark.png" alt="The New data file… dialog over the workspace, with &quot;lines&quot; typed in its one field, .json after it, and under it the line &quot;Adds data/lines.json&quot;; Cancel and Create below" width="1920" height="1091" loading="lazy" decoding="async"><figcaption>New data file…. The line under the name says where the file will go.</figcaption></figure>
+<p><code>data/lines.json</code> is a list of pairs, each pair two names from the table,
+such as:</p>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">[</span>
+  <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;Betelgeuse&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;Bellatrix&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;Betelgeuse&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;Alnitak&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;Bellatrix&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;Mintaka&quot;</span><span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">]</span>
+</code></pre><p>The program keeps each star&#39;s point under its name, in an object, so a
+line can look its two ends up:</p>
+<p><mini-workspace code-open caption="Orion's figure. The stars come from data/stars.csv, with two more rows than before, and the lines from data/lines.json.">
+  <code>// Orion's figure: the stars from one file, and which of
+// them to join from another.
+import stars from "./data/stars.csv" with {
+  columns: [
+    { key: "name", type: String },
+    { key: "ra", type: Number },
+    { key: "dec", type: Number },
+    { key: "mag", type: Number }
+  ]
+};
+import lines from "./data/lines.json";
+
+define ViewBox(0, 0, 240, 320);
+
+define PathLayer('sky') #{
+  fill: #0b1026;
+  stroke: none;
+}
+define PathLayer('figure') #{
+  fill: none;
+  stroke: #5b6b9a;
+  stroke-width: 1;
+}
+define PathLayer('stars') #{
+  fill: #dfe7ff;
+  stroke: none;
+}
+
+let centre = {
+  ra: 5.58,
+  dec: 0,
+};
+let perDegree = 13;
+
+fn place(row) {
+  let across = (centre.ra - row.ra) * 15 * perDegree;
+  let down = (centre.dec - row.dec) * perDegree;
+  return Point(120 + across, 160 + down);
+}
+
+layer('sky').apply {
+  rect(0, 0, 240, 320);
+}
+
+// Each star's place under its name, so the list of lines
+// can find it.
+let spots = {};
+for (row in stars) {
+  spots[row.name] = place(row);
+}
+
+// Each line names two stars. A name the table doesn't have
+// stops here, with a message that says which.
+layer('figure').apply {
+  for (pair in lines) {
+    for (name in pair) {
+      assert(spots.has(name), \`lines.json names \${name}, which stars.csv doesn't have\`);
+    }
+    let start = spots[pair[0]];
+    let end = spots[pair[1]];
+    M start.x start.y
+    L end.x end.y
+  }
+}
+
+layer('stars').apply {
+  for (row in stars) {
+    let spot = spots[row.name];
+    circle(spot.x, spot.y, 7 - row.mag * 1.6);
+  }
+}
+</code>
+  <img src="/blog/samples/post60/03-figure/main.svg" alt="Orion's figure. The stars come from data/stars.csv, with two more rows than before, and the lines from data/lines.json." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/lines.json","text":"[\\n  [\\"Meissa\\", \\"Betelgeuse\\"],\\n  [\\"Meissa\\", \\"Bellatrix\\"],\\n  [\\"Betelgeuse\\", \\"Bellatrix\\"],\\n  [\\"Betelgeuse\\", \\"Alnitak\\"],\\n  [\\"Bellatrix\\", \\"Mintaka\\"],\\n  [\\"Mintaka\\", \\"Alnilam\\"],\\n  [\\"Alnilam\\", \\"Alnitak\\"],\\n  [\\"Alnilam\\", \\"Hatysa\\"],\\n  [\\"Alnitak\\", \\"Saiph\\"],\\n  [\\"Mintaka\\", \\"Rigel\\"],\\n  [\\"Saiph\\", \\"Rigel\\"]\\n]\\n","kind":"data"},{"path":"data/stars.csv","text":"name,ra,dec,mag,class,hd\\nBetelgeuse,5.920,7.41,0.50,M,39801\\nRigel,5.242,-8.20,0.12,B,34085\\nBellatrix,5.419,6.35,1.64,B,35468\\nMintaka,5.533,-0.30,2.23,O,36486\\nAlnilam,5.604,-1.20,1.70,B,37128\\nAlnitak,5.679,-1.94,2.05,O,37742\\nSaiph,5.796,-9.67,2.06,B,38771\\nMeissa,5.586,9.93,3.54,O,36861\\nHatysa,5.591,-5.91,2.77,O,37043\\n","kind":"data"},{"path":"main.pathogen","text":"// Orion's figure: the stars from one file, and which of\\n// them to join from another.\\nimport stars from \\"./data/stars.csv\\" with {\\n  columns: [\\n    { key: \\"name\\", type: String },\\n    { key: \\"ra\\", type: Number },\\n    { key: \\"dec\\", type: Number },\\n    { key: \\"mag\\", type: Number }\\n  ]\\n};\\nimport lines from \\"./data/lines.json\\";\\n\\ndefine ViewBox(0, 0, 240, 320);\\n\\ndefine PathLayer('sky') #{\\n  fill: #0b1026;\\n  stroke: none;\\n}\\ndefine PathLayer('figure') #{\\n  fill: none;\\n  stroke: #5b6b9a;\\n  stroke-width: 1;\\n}\\ndefine PathLayer('stars') #{\\n  fill: #dfe7ff;\\n  stroke: none;\\n}\\n\\nlet centre = {\\n  ra: 5.58,\\n  dec: 0,\\n};\\nlet perDegree = 13;\\n\\nfn place(row) {\\n  let across = (centre.ra - row.ra) * 15 * perDegree;\\n  let down = (centre.dec - row.dec) * perDegree;\\n  return Point(120 + across, 160 + down);\\n}\\n\\nlayer('sky').apply {\\n  rect(0, 0, 240, 320);\\n}\\n\\n// Each star's place under its name, so the list of lines\\n// can find it.\\nlet spots = {};\\nfor (row in stars) {\\n  spots[row.name] = place(row);\\n}\\n\\n// Each line names two stars. A name the table doesn't have\\n// stops here, with a message that says which.\\nlayer('figure').apply {\\n  for (pair in lines) {\\n    for (name in pair) {\\n      assert(spots.has(name), \`lines.json names \${name}, which stars.csv doesn't have\`);\\n    }\\n    let start = spots[pair[0]];\\n    let end = spots[pair[1]];\\n    M start.x start.y\\n    L end.x end.y\\n  }\\n}\\n\\nlayer('stars').apply {\\n  for (row in stars) {\\n    let spot = spots[row.name];\\n    circle(spot.x, spot.y, 7 - row.mag * 1.6);\\n  }\\n}\\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post60/03-figure/main.svg"}]}</script>
+</mini-workspace></p>
+<p>Neither file knows about the other. The names are what join them, so the
+program checks each one with
+<a href="/docs#debug-assert"><code>assert</code></a> before it draws the line. Add a pair and
+the figure gains a line. Misspell a name, and the program stops with a
+message that says which:</p>
+<pre><code class="hljs language-text">Error: Line 57, col 7: assertion failed: lines.json names Rigle, which stars.csv doesn&#x27;t have
+</code></pre><p>Without that check, the misspelt name would stop the program a few lines
+later with a message about a missing property, and no mention of either
+file. When two files have to agree, a check that names both is worth its
+two lines.</p>
+<h2>YAML for the settings</h2>
+<p>A chart has settings too: its colours, its scale, which stars get a name.
+Those are for a person to read and change, so they want comments and few
+quote marks. That is YAML.</p>
+<p>Two traps come first, because neither gives an error:</p>
+<ul>
+<li><strong>A colour needs quotes.</strong> In YAML, <code>#</code> after a space starts a comment.
+So <code>sky: #0b1026</code> reads as <code>sky:</code> followed by a comment, and <code>sky</code> is
+<code>null</code>. Write <code>sky: &quot;#0b1026&quot;</code>.</li>
+<li><strong>A leading zero is dropped.</strong> <code>zip: 02134</code> is the number 2134. Write
+<code>&quot;02134&quot;</code>.</li>
+</ul>
+<p>Here is the chart&#39;s file, <code>data/chart.yaml</code>:</p>
+<pre><code class="hljs language-yaml"><span class="hljs-comment"># How the chart looks. Each colour is in quotes: without</span>
+<span class="hljs-comment"># them, the # would start a comment.</span>
+sky: <span class="hljs-string">&quot;#0b1026&quot;</span>
+figure: <span class="hljs-string">&quot;#5b6b9a&quot;</span>
+names: <span class="hljs-string">&quot;#c9d4f0&quot;</span>
+
+<span class="hljs-comment"># Units of the drawing for one degree of sky.</span>
+perDegree: 7
+
+<span class="hljs-comment"># The middle of the chart: right ascension in hours,</span>
+<span class="hljs-comment"># declination in degrees.</span>
+centre:
+  ra: 6.1
+  dec: 0
+
+<span class="hljs-comment"># A star brighter than this gets its name, under it. For</span>
+<span class="hljs-comment"># these, the name sits to the left, clear of the figure.</span>
+nameBelow: 1
+nameToLeft:
+  Betelgeuse: <span class="hljs-literal">true</span>
+
+<span class="hljs-comment"># A star&#x27;s colour, by its class.</span>
+classes:
+  O: <span class="hljs-string">&quot;#7f9dff&quot;</span>
+  B: <span class="hljs-string">&quot;#b9c8ff&quot;</span>
+  A: <span class="hljs-string">&quot;#ffffff&quot;</span>
+  F: <span class="hljs-string">&quot;#fff2d0&quot;</span>
+  G: <span class="hljs-string">&quot;#ffe39a&quot;</span>
+  K: <span class="hljs-string">&quot;#ffc680&quot;</span>
+  M: <span class="hljs-string">&quot;#ff9f5a&quot;</span>
+</code></pre><p><code>import chart from &quot;./data/chart.yaml&quot;;</code> gives an object, and the program
+reads <code>chart.perDegree</code>, <code>chart.centre.ra</code> and <code>chart.classes</code>. Indentation
+is the structure, and it is spaces: a tab is an error.</p>
+<p>Inside a style block, <code>\${ }</code> puts a value from the program in a
+property&#39;s place: <code>fill: \${chart.sky};</code>. Inside backticks, the same
+<code>\${ }</code> puts one in a string, as the finished chart&#39;s layer names do.</p>
+<h2>A mistake in a data file</h2>
+<p>A mistake in any data file is reported the way the bad cell was: the
+file, the line and the column, then the import that read it. Here a comma
+is missing at the end of a line in <code>lines.json</code>:</p>
+<pre><code class="hljs language-text">Error: data/lines.json line 4, col 3: expected , or ] after an array item
+  imported from main.pathogen line 11
+</code></pre><p>In a workspace the line is underlined in the data file as you type, and
+the preview keeps its last drawing until the file reads again.</p>
+<p>A program can&#39;t change what it imported, either. Add
+<code>stars[0][&quot;mag&quot;] = 0;</code> at the end of the second sample&#39;s program, and it
+stops there:</p>
+<pre><code class="hljs language-text">Error: Line 46, col 1: Cannot change an object inside stars — it comes from data/stars.csv, and imported values are fixed. Make new objects: stars.map {|item| return { ...item }; }
+</code></pre><h2>Orion and its neighbours</h2>
+<p>The finished chart reads all three files. The table has twelve rows now:
+Orion&#39;s nine, and the three bright stars around it.</p>
+<p><mini-workspace code-open caption="Orion with Sirius, Procyon and Aldebaran. The stars come from data/stars.csv, the figure from data/lines.json, and the colours, the scale and which stars are named from data/chart.yaml.">
+  <code>// Orion and its neighbours: the stars from a table, the
+// figure from a list, the look from a settings file.
+import stars from "./data/stars.csv" with {
+  columns: [
+    { key: "name", type: String },
+    { key: "ra", type: Number },
+    { key: "dec", type: Number },
+    { key: "mag", type: Number },
+    { key: "class", type: String }
+  ]
+};
+import lines from "./data/lines.json";
+import chart from "./data/chart.yaml";
+
+define ViewBox(0, 0, 420, 310);
+
+define PathLayer('sky') #{
+  fill: \${chart.sky};
+  stroke: none;
+}
+define PathLayer('figure') #{
+  fill: none;
+  stroke: \${chart.figure};
+  stroke-width: 1;
+}
+define GroupLayer('stars') #{}
+
+// The names are outlined in the sky's colour, so a line
+// passing behind one doesn't run through its letters.
+define TextLayer('names') #{
+  fill: \${chart.names};
+  stroke: \${chart.sky};
+  stroke-width: 3;
+  paint-order: stroke;
+  font-family: Georgia, serif;
+  font-size: 10;
+  text-anchor: middle;
+}
+
+// Where a row's star sits on the page. Right ascension is
+// in hours, 15 degrees each, and grows to the left on a
+// chart of the sky; declination grows upward, and y grows
+// downward. So both are taken away from the middle's.
+fn place(row) {
+  let across = (chart.centre.ra - row.ra) * 15 * chart.perDegree;
+  let down = (chart.centre.dec - row.dec) * chart.perDegree;
+  return Point(210 + across, 150 + down);
+}
+
+// How big to draw it: a brighter star has a smaller
+// magnitude. The faintest still get a dot.
+fn radiusOf(row) {
+  return max(1, 6.5 - row.mag * 1.5);
+}
+
+layer('sky').apply {
+  rect(0, 0, 420, 310);
+}
+
+// Each star's place under its name, so the list of lines
+// can find it. A class the settings have no colour for
+// stops here, with a message that says which.
+let spots = {};
+for (row in stars) {
+  assert(chart.classes.has(row.class), \`chart.yaml has no colour for class \${row.class}, which \${row.name} has\`);
+  spots[row.name] = place(row);
+}
+
+layer('figure').apply {
+  for (pair in lines) {
+    for (name in pair) {
+      assert(spots.has(name), \`lines.json names \${name}, which stars.csv doesn't have\`);
+    }
+    let start = spots[pair[0]];
+    let end = spots[pair[1]];
+    M start.x start.y
+    L end.x end.y
+  }
+}
+
+// One layer for each class of star, in its colour.
+for ([letter, colour] in chart.classes) {
+  let ink = PathLayer(\`class-\${letter}\`) #{
+    fill: \${colour};
+    stroke: none;
+  };
+  layer('stars').append(ink);
+  ink.apply {
+    for (row in stars) {
+      if (row.class == letter) {
+        let spot = spots[row.name];
+        circle(spot.x, spot.y, radiusOf(row));
+      }
+    }
+  }
+}
+
+// A name goes under its star, or to its left where the
+// settings say so.
+layer('names').apply {
+  for (row in stars) {
+    if (row.mag &lt; chart.nameBelow) {
+      let spot = spots[row.name];
+      let reach = radiusOf(row);
+      if (chart.nameToLeft.has(row.name)) {
+        text(spot.x - reach - 4, spot.y + 3.5, #{
+          text-anchor: end;
+        })\`\${row.name}\`;
+      } else {
+        text(spot.x, spot.y + reach + 11)\`\${row.name}\`;
+      }
+    }
+  }
+}
+</code>
+  <img src="/blog/samples/post60/04-chart/main.svg" alt="Orion with Sirius, Procyon and Aldebaran. The stars come from data/stars.csv, the figure from data/lines.json, and the colours, the scale and which stars are named from data/chart.yaml." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/chart.yaml","text":"# How the chart looks. Each colour is in quotes: without\\n# them, the # would start a comment.\\nsky: \\"#0b1026\\"\\nfigure: \\"#5b6b9a\\"\\nnames: \\"#c9d4f0\\"\\n\\n# Units of the drawing for one degree of sky.\\nperDegree: 7\\n\\n# The middle of the chart: right ascension in hours,\\n# declination in degrees.\\ncentre:\\n  ra: 6.1\\n  dec: 0\\n\\n# A star brighter than this gets its name, under it. For\\n# these, the name sits to the left, clear of the figure.\\nnameBelow: 1\\nnameToLeft:\\n  Betelgeuse: true\\n\\n# A star's colour, by its class.\\nclasses:\\n  O: \\"#7f9dff\\"\\n  B: \\"#b9c8ff\\"\\n  A: \\"#ffffff\\"\\n  F: \\"#fff2d0\\"\\n  G: \\"#ffe39a\\"\\n  K: \\"#ffc680\\"\\n  M: \\"#ff9f5a\\"\\n","kind":"data"},{"path":"data/lines.json","text":"[\\n  [\\"Meissa\\", \\"Betelgeuse\\"],\\n  [\\"Meissa\\", \\"Bellatrix\\"],\\n  [\\"Betelgeuse\\", \\"Bellatrix\\"],\\n  [\\"Betelgeuse\\", \\"Alnitak\\"],\\n  [\\"Bellatrix\\", \\"Mintaka\\"],\\n  [\\"Mintaka\\", \\"Alnilam\\"],\\n  [\\"Alnilam\\", \\"Alnitak\\"],\\n  [\\"Alnilam\\", \\"Hatysa\\"],\\n  [\\"Alnitak\\", \\"Saiph\\"],\\n  [\\"Mintaka\\", \\"Rigel\\"],\\n  [\\"Saiph\\", \\"Rigel\\"]\\n]\\n","kind":"data"},{"path":"data/stars.csv","text":"name,ra,dec,mag,class,hd\\nBetelgeuse,5.920,7.41,0.50,M,39801\\nRigel,5.242,-8.20,0.12,B,34085\\nBellatrix,5.419,6.35,1.64,B,35468\\nMintaka,5.533,-0.30,2.23,O,36486\\nAlnilam,5.604,-1.20,1.70,B,37128\\nAlnitak,5.679,-1.94,2.05,O,37742\\nSaiph,5.796,-9.67,2.06,B,38771\\nMeissa,5.586,9.93,3.54,O,36861\\nHatysa,5.591,-5.91,2.77,O,37043\\nSirius,6.752,-16.72,-1.46,A,48915\\nProcyon,7.655,5.23,0.38,F,61421\\nAldebaran,4.599,16.51,0.85,K,29139\\n","kind":"data"},{"path":"main.pathogen","text":"// Orion and its neighbours: the stars from a table, the\\n// figure from a list, the look from a settings file.\\nimport stars from \\"./data/stars.csv\\" with {\\n  columns: [\\n    { key: \\"name\\", type: String },\\n    { key: \\"ra\\", type: Number },\\n    { key: \\"dec\\", type: Number },\\n    { key: \\"mag\\", type: Number },\\n    { key: \\"class\\", type: String }\\n  ]\\n};\\nimport lines from \\"./data/lines.json\\";\\nimport chart from \\"./data/chart.yaml\\";\\n\\ndefine ViewBox(0, 0, 420, 310);\\n\\ndefine PathLayer('sky') #{\\n  fill: \${chart.sky};\\n  stroke: none;\\n}\\ndefine PathLayer('figure') #{\\n  fill: none;\\n  stroke: \${chart.figure};\\n  stroke-width: 1;\\n}\\ndefine GroupLayer('stars') #{}\\n\\n// The names are outlined in the sky's colour, so a line\\n// passing behind one doesn't run through its letters.\\ndefine TextLayer('names') #{\\n  fill: \${chart.names};\\n  stroke: \${chart.sky};\\n  stroke-width: 3;\\n  paint-order: stroke;\\n  font-family: Georgia, serif;\\n  font-size: 10;\\n  text-anchor: middle;\\n}\\n\\n// Where a row's star sits on the page. Right ascension is\\n// in hours, 15 degrees each, and grows to the left on a\\n// chart of the sky; declination grows upward, and y grows\\n// downward. So both are taken away from the middle's.\\nfn place(row) {\\n  let across = (chart.centre.ra - row.ra) * 15 * chart.perDegree;\\n  let down = (chart.centre.dec - row.dec) * chart.perDegree;\\n  return Point(210 + across, 150 + down);\\n}\\n\\n// How big to draw it: a brighter star has a smaller\\n// magnitude. The faintest still get a dot.\\nfn radiusOf(row) {\\n  return max(1, 6.5 - row.mag * 1.5);\\n}\\n\\nlayer('sky').apply {\\n  rect(0, 0, 420, 310);\\n}\\n\\n// Each star's place under its name, so the list of lines\\n// can find it. A class the settings have no colour for\\n// stops here, with a message that says which.\\nlet spots = {};\\nfor (row in stars) {\\n  assert(chart.classes.has(row.class), \`chart.yaml has no colour for class \${row.class}, which \${row.name} has\`);\\n  spots[row.name] = place(row);\\n}\\n\\nlayer('figure').apply {\\n  for (pair in lines) {\\n    for (name in pair) {\\n      assert(spots.has(name), \`lines.json names \${name}, which stars.csv doesn't have\`);\\n    }\\n    let start = spots[pair[0]];\\n    let end = spots[pair[1]];\\n    M start.x start.y\\n    L end.x end.y\\n  }\\n}\\n\\n// One layer for each class of star, in its colour.\\nfor ([letter, colour] in chart.classes) {\\n  let ink = PathLayer(\`class-\${letter}\`) #{\\n    fill: \${colour};\\n    stroke: none;\\n  };\\n  layer('stars').append(ink);\\n  ink.apply {\\n    for (row in stars) {\\n      if (row.class == letter) {\\n        let spot = spots[row.name];\\n        circle(spot.x, spot.y, radiusOf(row));\\n      }\\n    }\\n  }\\n}\\n\\n// A name goes under its star, or to its left where the\\n// settings say so.\\nlayer('names').apply {\\n  for (row in stars) {\\n    if (row.mag \\u003c chart.nameBelow) {\\n      let spot = spots[row.name];\\n      let reach = radiusOf(row);\\n      if (chart.nameToLeft.has(row.name)) {\\n        text(spot.x - reach - 4, spot.y + 3.5, #{\\n          text-anchor: end;\\n        })\`\${row.name}\`;\\n      } else {\\n        text(spot.x, spot.y + reach + 11)\`\${row.name}\`;\\n      }\\n    }\\n  }\\n}\\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post60/04-chart/main.svg"}]}</script>
+</mini-workspace></p>
+<p>Each star is coloured by its class, from the settings file: Betelgeuse
+orange, Rigel blue-white. The five brightest are named, because
+<code>nameBelow</code> is 1.</p>
+<p>Three things in the program are worth a look:</p>
+<ul>
+<li><strong>It declares its columns,</strong> <code>class</code> among them this time, since it
+reads that column. A bad cell in a new row is caught at the import.</li>
+<li><strong>It loops over the settings&#39; classes:</strong>
+<code>for ([letter, colour] in chart.classes)</code> gives each key of that part of
+the file with its value. For each, it makes a layer in that colour and
+draws the stars of that class into it.</li>
+<li><strong>It checks that the two files agree.</strong> A row whose class has no colour
+in the settings stops with
+<code>chart.yaml has no colour for class S, which Mira has</code>, where it would
+otherwise have drawn nothing and said nothing.</li>
+<li><strong>A name&#39;s place is a setting too.</strong> Names go under their stars, but
+Betelgeuse&#39;s would sit on the figure, so <code>nameToLeft</code> in the settings
+moves it aside.</li>
+</ul>
+<p>Open it in the playground and change the files, not the program:</p>
+<ul>
+<li><strong>Add a row</strong> to <code>data/stars.csv</code>: <code>Alhena,6.629,16.40,1.93,A,47105</code>.
+A star appears at the top, to the left of Orion.</li>
+<li><strong>Change <code>nameBelow</code></strong> in <code>data/chart.yaml</code> to 0.4, and only Sirius,
+Rigel and Procyon keep their names.</li>
+<li><strong>Change <code>perDegree</code></strong> to 6, and the whole sky is drawn smaller.</li>
+</ul>
+<p>The program is a little over a hundred lines and holds no star, no line
+and no colour.</p>
+<h2>Where to go next</h2>
+<p>The three kinds of file here are ones you write yourself. Other tools
+write data files too: a map is one, and so is an origami crease pattern.
+The next part,
+<a href="/blog/files-other-tools-write">Files Other Tools Write: GeoJSON, TopoJSON and FOLD</a>,
+draws from those.</p>
+<p>A table of your own works the same way: save it as CSV, add it to a
+workspace, and declare the columns your program reads.</p>
+<p><a href="/docs#data-import-data-imports">Data Imports</a> has what this post left
+out: every hint, how each kind of cell is read, a format kept in a module
+for several imports, and the full list of errors.</p>
+`,
   'thinking-and-drawing-in-parallel': `<p><em>Part 2 of 5 in Drawing Without Bookkeeping — a form on one side, its
 annotated twin on the other, and nothing copied between them.</em></p>
 <blockquote>
@@ -37415,9 +40761,9 @@ had to stay in that order every time the program grew.</p>
 and a block, and the compiler calls the block once per match. The calls
 come in the order the geometry was drawn, wherever in the program the
 drawing happened. The annotation is declared once, and it follows.</p>
-<pre><code class="hljs language-pathogen"><span class="id">rightForm</span>.<span class="id">subscribe</span>(<span class="str">'endpoint'</span>) {|<span class="id">corner</span>|
+<pre><code class="hljs language-pathogen"><span class="id">rightForm</span>.<span class="mt">subscribe</span>(<span class="str">'endpoint'</span>) {|<span class="id">corner</span>|
   <span class="id">rightDots</span>.<span class="kw">apply</span> {
-    <span class="id">circle</span>(<span class="id">corner</span>.<span class="id">x</span>, <span class="id">corner</span>.<span class="id">y</span>, <span class="num">3</span>);
+    <span class="fn">circle</span>(<span class="id">corner</span>.<span class="id">x</span>, <span class="id">corner</span>.<span class="id">y</span>, <span class="num">3</span>);
   }
 };
 </code></pre><p><mini-workspace code-open caption="The subscription is registered before a single command is drawn. The dots arrive at program end, one per joint, in drawing order.">
@@ -37588,7 +40934,7 @@ fine as targets: a callback writes into any layer it likes.</li>
 this subscription&#39;s matches starting at 0, and the subscription itself.
 Because the callback runs as ordinary top-level code, it can open <code>apply</code>
 blocks on as many layers as it likes, text layers included.</p>
-<pre><code class="hljs language-pathogen"><span class="id">rightForm</span>.<span class="id">subscribe</span>(<span class="str">'endpoint'</span>) {|<span class="id">corner</span>, <span class="id">i</span>, <span class="id">sub</span>|
+<pre><code class="hljs language-pathogen"><span class="id">rightForm</span>.<span class="mt">subscribe</span>(<span class="str">'endpoint'</span>) {|<span class="id">corner</span>, <span class="id">i</span>, <span class="id">sub</span>|
   <span class="cm">// corner: the match — i: its index, from 0 — sub: the subscription</span>
 };
 </code></pre><p><mini-workspace code-open caption="One subscription, two target layers: a dot on every joint and its number beside it, placed a fixed distance out along the joint's own turn.">
@@ -37700,8 +41046,8 @@ rightForm.subscribe('endpoint') {|corner, i|
   }
   // Outward at the joint: the incoming command's end tangent, turned half
   // the corner's own turn, then a quarter turn off the path.
-  let heading = corner.command.block.tangent(1).angle;
-  let away = heading + corner.turn.rad / 2 - PI() / 2;
+  let travelAngle = corner.command.block.tangent(1).angle;
+  let away = travelAngle + corner.turn.rad / 2 - PI() / 2;
   rightLabels.apply {
     text(corner.x + cos(away) * 11, corner.y + sin(away) * 11 + 2.5)\`\${i}\`;
   }
@@ -38001,8 +41347,8 @@ leftForm.subscribe('endpoint') {|corner, i|
   leftDots.apply {
     circle(corner.x, corner.y, 3);
   }
-  let heading = corner.command.block.tangent(1).angle;
-  let away = heading + corner.turn.rad / 2 - PI() / 2;
+  let travelAngle = corner.command.block.tangent(1).angle;
+  let away = travelAngle + corner.turn.rad / 2 - PI() / 2;
   leftNums.apply {
     text(corner.x + cos(away) * 11, corner.y + sin(away) * 11 + 2.5)\`\${i}\`;
   }
@@ -38567,7 +41913,7 @@ layer('title').apply {
 <p>Rather than building VS Code-specific intelligence, we built a <strong>language services layer</strong> that&#39;s editor-agnostic. It exports pure functions that take a <code>TextDocument</code> interface and return plain objects — no VS Code types, no Node.js dependencies, no editor assumptions:</p>
 <p><mini-workspace caption="The shared language services architecture — one intelligence layer, three consumers.">
   <code>define ViewBox(0, 0, 560, 320);
-@font "../../../../fonts/Inconsolata/Inconsolata-Regular.ttf"
+@font "Inconsolata";
 
 let bgColor = Color('#f8f9fa');
 let boxBg = Color('#ffffff');
@@ -38597,7 +41943,11 @@ let centerBox = PathLayer('center-box') #{
   stroke: none;
 };
 centerBox.apply {
-  roundRect(140, 30, 280, 120, 8);
+  roundRect(140,
+      30,
+      280,
+      120,
+      8);
 }
 
 let centerLabels = TextLayer('center-labels') #{
@@ -38672,7 +42022,11 @@ let vscodeBorder = PathLayer('vscode-border') #{
   stroke-width: 2;
 };
 vscodeBorder.apply {
-  roundRect(30, 220, 155, 70, 6);
+  roundRect(30,
+      220,
+      155,
+      70,
+      6);
 }
 
 let playgroundBorder = PathLayer('playground-border') #{
@@ -38681,7 +42035,11 @@ let playgroundBorder = PathLayer('playground-border') #{
   stroke-width: 2;
 };
 playgroundBorder.apply {
-  roundRect(202, 220, 155, 70, 6);
+  roundRect(202,
+      220,
+      155,
+      70,
+      6);
 }
 
 let cliBorder = PathLayer('cli-border') #{
@@ -38690,7 +42048,11 @@ let cliBorder = PathLayer('cli-border') #{
   stroke-width: 2;
 };
 cliBorder.apply {
-  roundRect(374, 220, 155, 70, 6);
+  roundRect(374,
+      220,
+      155,
+      70,
+      6);
 }
 
 // Consumer labels
@@ -38736,7 +42098,7 @@ consumerSubs.apply {
   <span class="id">d</span>.  <span class="cm">// completions: x, y, name</span>
 }
 
-<span class="id">data</span>.<span class="id">map</span>() {|<span class="id">item</span>|
+<span class="id">data</span>.<span class="mt">map</span>() {|<span class="id">item</span>|
   <span class="id">item</span>.  <span class="cm">// completions: x, y, name</span>
 };
 </code></pre><p>The engine traces the array element type through <code>for</code> loops and <code>.map()</code> callbacks, then extracts property names from the first object literal in the array initializer.</p>
@@ -39036,7 +42398,7 @@ let eyebrow = TextLayer('eyebrow') #{
   letter-spacing: 3;
   fill: fg_muted;
 };
-let heading = TextLayer('heading') #{
+let headingLayer = TextLayer('heading') #{
   font-family: font;
   font-size: 22;
   font-weight: 200;
@@ -39067,7 +42429,7 @@ chart.append(track, bars, names, counts);
 let glyphSamples = GroupLayer('glyph-samples');
 glyphSamples.append(samples, glyphNames);
 let captions = GroupLayer('captions');
-captions.append(eyebrow, heading);
+captions.append(eyebrow, headingLayer);
 
 // ─── Ask the font ──────────────────────────────────────────────
 let styles = #{
@@ -39080,7 +42442,7 @@ let info = Font.info(styles);
 eyebrow.apply {
   text(15, 30)\`FONT.INFO(STYLES).SCRIPTS\`;
 }
-heading.apply {
+headingLayer.apply {
   text(15, 58)\`\${info.fullName}: \${info.characterCount} characters\`;
 }
 
@@ -39166,9 +42528,9 @@ units. When completeness matters, look at <code>blocks</code> instead. A <strong
 is a fixed, named stretch of the Unicode chart, so each entry can say how
 much of it the font fills:</p>
 <pre><code class="hljs language-pathogen">@font <span class="str">"Raleway"</span> <span class="num">700</span>;
-<span class="kw">let</span> <span class="id">info</span> = <span class="id">Font</span>.<span class="id">info</span>(#{ <span class="pr">font-family</span>: <span class="id">Raleway</span>; <span class="pr">font-weight</span>: <span class="num">700</span>; });
+<span class="kw">let</span> <span class="id">info</span> = <span class="id">Font</span>.<span class="mt">info</span>(#{ <span class="pr">font-family</span>: <span class="id">Raleway</span>; <span class="pr">font-weight</span>: <span class="num">700</span>; });
 <span class="kw">for</span> (<span class="id">block</span> <span class="kw">in</span> <span class="id">info</span>.<span class="id">blocks</span>) {
-  <span class="id">log</span>(\`\${<span class="id">block</span>.<span class="id">name</span>}: \${<span class="id">block</span>.<span class="id">count</span>} of \${<span class="id">block</span>.<span class="id">size</span>}\`);
+  <span class="fn">log</span>(\`\${<span class="id">block</span>.<span class="id">name</span>}: \${<span class="id">block</span>.<span class="id">count</span>} of \${<span class="id">block</span>.<span class="id">size</span>}\`);
 }
 <span class="cm">// Basic Latin: 97 of 128, Latin-1 Supplement: 96 of 128, …</span>
 </code></pre><p>Read <code>size</code> with care: it counts every code point in the block, including
@@ -39301,7 +42663,7 @@ drawGrid(cyrillicGlyphs, cyrillicCapitals, 188);
 for the letters in the Latin-1 Supplement block, leaving out its
 punctuation, symbols and fractions (65 of Raleway&#39;s 96; the specimen at
 the end uses exactly this):</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">accentedLetters</span> = <span class="id">Font</span>.<span class="id">glyphs</span>(<span class="id">styles</span>, { <span class="id">block</span>: <span class="str">"Latin-1 Supplement"</span>, <span class="id">category</span>: <span class="str">"letter"</span> });
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">accentedLetters</span> = <span class="id">Font</span>.<span class="mt">glyphs</span>(<span class="id">styles</span>, { <span class="id">block</span>: <span class="str">"Latin-1 Supplement"</span>, <span class="id">category</span>: <span class="str">"letter"</span> });
 </code></pre><p>The keys are <code>script</code>, <code>block</code>, <code>category</code> and <code>codePoints</code>. The
 <a href="/docs#fonts-selections">Selections</a> reference has the full rules.</p>
 <h2>Glyphs that know what they are</h2>
@@ -39697,8 +43059,8 @@ let metricLines = [
   },
 ];
 let previousLabelY = -100;
-for (line in metricLines) {
-  let y = calc(baseline - line.height);
+for (metric in metricLines) {
+  let y = calc(baseline - metric.height);
   guides.apply {
     M left y
     H right
@@ -39708,7 +43070,7 @@ for (line in metricLines) {
     labelY = max(calc(y + 10), calc(previousLabelY + 10));
   }
   guideLabels.apply {
-    text(right, labelY)\`\${line.label} \${round(line.height)}\`;
+    text(right, labelY)\`\${metric.label} \${round(metric.height)}\`;
   }
   previousLabelY = labelY;
 }

@@ -1,0 +1,30 @@
+# How the chart looks. Each colour is in quotes: without
+# them, the # would start a comment.
+sky: "#0b1026"
+figure: "#5b6b9a"
+names: "#c9d4f0"
+
+# Units of the drawing for one degree of sky.
+perDegree: 7
+
+# The middle of the chart: right ascension in hours,
+# declination in degrees.
+centre:
+  ra: 6.1
+  dec: 0
+
+# A star brighter than this gets its name, under it. For
+# these, the name sits to the left, clear of the figure.
+nameBelow: 1
+nameToLeft:
+  Betelgeuse: true
+
+# A star's colour, by its class.
+classes:
+  O: "#7f9dff"
+  B: "#b9c8ff"
+  A: "#ffffff"
+  F: "#fff2d0"
+  G: "#ffe39a"
+  K: "#ffc680"
+  M: "#ff9f5a"

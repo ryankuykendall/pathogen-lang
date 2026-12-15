@@ -67,6 +67,34 @@
     hr { border: none; border-top: 1px solid var(--border-color, #e2e8f0); margin: 2rem 0; }
     .blog-content a { color: var(--accent-color, #10b981); }
     .blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+    /* A post's screenshots: the docs' figure, with a dark version (playground/utils/doc-image-css.ts). */
+    
+  .doc-figure {
+    margin: 1rem 0 1.25rem;
+  }
+  .doc-image {
+    display: block;
+    /* The border counts inside max-width. The docs panel's shadow root doesn't
+       get the page's border-box reset, so without this it's 2px too wide. */
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+  }
+  .doc-image-light {
+    display: var(--doc-image-light, block);
+  }
+  .doc-image-dark {
+    display: var(--doc-image-dark, none);
+  }
+  .doc-figure figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-secondary, #666);
+  }
+
     .blog-content blockquote { border-left: 3px solid var(--accent-color, #10b981); padding-left: 1rem; margin: 0 0 1rem; color: var(--text-secondary, #64748b); }
     reactive-svg { display: block; margin: 1.5rem 0; }
 
@@ -246,6 +274,7 @@ code.hljs {
 .hljs .kw { color: #ff7b72; }
 .hljs .pr { color: #7ee787; }
 .hljs .fn { color: #d2a8ff; }
+.hljs .mt { color: #f0a8ff; }
 .hljs .tp { color: #ffa657; }
 .hljs .num { color: #79c0ff; }
 .hljs .str { color: #a5d6ff; }
@@ -312,8 +341,8 @@ last value, and the cam decides where the twelfth dot lands, how wide the
 stroke is at its midpoint, which color a strip gets. The same handle
 numbers you would give a transition end up describing a still picture.</p>
 <p>In Pathogen a cam is a lambda:</p>
-<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">smooth</span> = {|<span class="id">t</span>| <span class="id">cubicBezier</span>(<span class="num">0.42</span>, <span class="num">0</span>, <span class="num">0.58</span>, <span class="num">1</span>, <span class="id">t</span>)};
-<span class="kw">let</span> <span class="id">bounce</span> = {|<span class="id">t</span>| <span class="id">ease</span>(<span class="id">Easing</span>.<span class="id">BounceOut</span>, <span class="id">t</span>)};
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">smooth</span> = {|<span class="id">t</span>| <span class="fn">cubicBezier</span>(<span class="num">0.42</span>, <span class="num">0</span>, <span class="num">0.58</span>, <span class="num">1</span>, <span class="id">t</span>)};
+<span class="kw">let</span> <span class="id">bounce</span> = {|<span class="id">t</span>| <span class="fn">ease</span>(<span class="id">Easing</span>.<span class="id">BounceOut</span>, <span class="id">t</span>)};
 </code></pre><p>Two functions make the cams. <code>cubicBezier</code> takes the same four handle
 numbers a CSS <code>cubic-bezier()</code> takes — paste them from a stylesheet or a
 curve tool — and then <code>t</code>. <code>ease</code> takes a named curve from the <code>Easing</code>
@@ -791,6 +820,13 @@ it is <em>called</em>; a lambda captures them where it is <em>made</em>, which i
 lets <code>amplitude</code> and <code>halfCycles</code> travel inside the returned value. The
 <a href="/blog/lambdas-come-to-pathogen">lambdas post</a> covers that difference in
 detail.</p>
+<blockquote>
+<p><strong>Editor&#39;s note, October 2026:</strong> named <code>fn</code>s now look up names where they
+are written too, so a named <code>fn</code> written inside the factory and returned
+from it would carry <code>amplitude</code> and <code>halfCycles</code> as well. A lambda is still
+the shorter way to write one. See
+<a href="/docs#syntax-scoping-functions-vs-lambdas">Scoping</a>.</p>
+</blockquote>
 <h2>Example 6 — A plume</h2>
 <p>Everything at once. Twelve strands fan out from one point. The fan&#39;s
 spread is <code>ease(Easing.BackInOut, strandT)</code>, which bunches the strands

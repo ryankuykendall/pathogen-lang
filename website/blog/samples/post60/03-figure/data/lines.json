@@ -1,0 +1,13 @@
+[
+  ["Meissa", "Betelgeuse"],
+  ["Meissa", "Bellatrix"],
+  ["Betelgeuse", "Bellatrix"],
+  ["Betelgeuse", "Alnitak"],
+  ["Bellatrix", "Mintaka"],
+  ["Mintaka", "Alnilam"],
+  ["Alnilam", "Alnitak"],
+  ["Alnilam", "Hatysa"],
+  ["Alnitak", "Saiph"],
+  ["Mintaka", "Rigel"],
+  ["Saiph", "Rigel"]
+]

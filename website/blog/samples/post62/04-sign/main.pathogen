@@ -1,0 +1,121 @@
+// A neon sign. Each letter's outline comes from the font
+// file; the tube of light runs a little way inside it.
+//
+// The font is Baumans, Copyright (c) 2011, Cyreal
+// (www.cyreal.org), with Reserved Font Name "Baumans",
+// under the SIL Open Font License, Version 1.1.
+@font "./fonts/Baumans-Regular.ttf";
+
+define ViewBox(0, 0, 520, 260);
+
+define PathLayer('wall') #{
+  fill: #15111d;
+  stroke: none;
+}
+
+// A tube is three strokes of one path: a wide faint one, a
+// narrower brighter one, and a thin pale one on top.
+define PathLayer('word-glow') #{
+  fill: none;
+  stroke: #ff3d9a;
+  stroke-width: 12;
+  stroke-opacity: 0.16;
+  stroke-linejoin: round;
+}
+define PathLayer('word-halo') #{
+  fill: none;
+  stroke: #ff3d9a;
+  stroke-width: 6;
+  stroke-opacity: 0.45;
+  stroke-linejoin: round;
+}
+define PathLayer('word-tube') #{
+  fill: none;
+  stroke: #ffd9ec;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+define PathLayer('frame-glow') #{
+  fill: none;
+  stroke: #3dd6ff;
+  stroke-width: 12;
+  stroke-opacity: 0.14;
+}
+define PathLayer('frame-halo') #{
+  fill: none;
+  stroke: #3dd6ff;
+  stroke-width: 6;
+  stroke-opacity: 0.4;
+}
+define PathLayer('frame-tube') #{
+  fill: none;
+  stroke: #dff8ff;
+  stroke-width: 2.2;
+}
+define GroupLayer('frame') #{}
+define GroupLayer('word') #{}
+layer('frame').append(layer('frame-glow'), layer('frame-halo'), layer('frame-tube'));
+layer('word').append(layer('word-glow'), layer('word-halo'), layer('word-tube'));
+
+let styles = #{
+  font-family: Baumans-Regular;
+  font-size: 170;
+};
+let letters = PathBlock.fromGlyph('OPEN', styles);
+
+// The word's width is the sum of its letters' advances.
+let wordWidth = 0;
+for (letter in letters) {
+  wordWidth = wordWidth + letter.advanceWidth;
+}
+
+// The drawing is 520 wide: half of what's left over goes on
+// each side of the word.
+let left = (520 - wordWidth) / 2;
+let baseline = 190;
+
+// The word's tube: every letter's outline, moved 3.5 units
+// toward the inside of its strokes. In this font, a
+// negative distance goes inward.
+fn wordTube() {
+  let x = left;
+  for (letter in letters) {
+    letter.offset(-3.5).drawTo(x, baseline);
+    x = x + letter.advanceWidth;
+  }
+}
+
+// The frame's tube: a rectangle with its corners rounded.
+let border = @{
+  h 472
+  v 212
+  h -472
+  z
+};
+fn frameTube() {
+  border.fillet(26).drawTo(24, 24);
+}
+
+layer('wall').apply {
+  rect(0, 0, 520, 260);
+}
+
+layer('frame-glow').apply {
+  frameTube();
+}
+layer('frame-halo').apply {
+  frameTube();
+}
+layer('frame-tube').apply {
+  frameTube();
+}
+
+layer('word-glow').apply {
+  wordTube();
+}
+layer('word-halo').apply {
+  wordTube();
+}
+layer('word-tube').apply {
+  wordTube();
+}

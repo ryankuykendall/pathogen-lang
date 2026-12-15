@@ -1,0 +1,44 @@
+[
+  {
+    "name": "Betelgeuse",
+    "ra": 5.92,
+    "dec": 7.41,
+    "mag": 0.5
+  },
+  {
+    "name": "Rigel",
+    "ra": 5.242,
+    "dec": -8.2,
+    "mag": 0.12
+  },
+  {
+    "name": "Bellatrix",
+    "ra": 5.419,
+    "dec": 6.35,
+    "mag": 1.64
+  },
+  {
+    "name": "Mintaka",
+    "ra": 5.533,
+    "dec": -0.3,
+    "mag": 2.23
+  },
+  {
+    "name": "Alnilam",
+    "ra": 5.604,
+    "dec": -1.2,
+    "mag": 1.7
+  },
+  {
+    "name": "Alnitak",
+    "ra": 5.679,
+    "dec": -1.94,
+    "mag": 2.05
+  },
+  {
+    "name": "Saiph",
+    "ra": 5.796,
+    "dec": -9.67,
+    "mag": 2.06
+  }
+]

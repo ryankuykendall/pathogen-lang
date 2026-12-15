@@ -1,0 +1,85 @@
+// A flock from one imported bird: thirty placements, each
+// with its wing at its own angle, smaller and paler the
+// farther away it is.
+import bird from "./art/bird.svg";
+
+define ViewBox(0, 0, 640, 400);
+
+define PathLayer('sky') #{
+  fill: #fdf6e3;
+  stroke: none;
+}
+define PathLayer('sun') #{
+  fill: #f6ae2d;
+  stroke: none;
+}
+define PathLayer('far') #{
+  fill: #b9c4c4;
+  stroke: none;
+}
+define PathLayer('middle') #{
+  fill: #6f8791;
+  stroke: none;
+}
+define PathLayer('near') #{
+  fill: #2f4858;
+  stroke: none;
+}
+define GroupLayer('flock') #{}
+layer('flock').append(layer('far'), layer('middle'), layer('near'));
+
+// The parts that don't move, and the one that does.
+let still = [
+  bird.querySelector('#tail').toPathBlock(),
+  bird.querySelector('#body').toPathBlock(),
+  bird.querySelector('#beak').toPathBlock(),
+];
+let wing = bird.querySelector('#wing').toPathBlock();
+let guide = bird.querySelector('#shoulder').boundingBox();
+let shoulder = Point(guide.x + guide.width / 2, guide.y + guide.height / 2);
+
+// One bird: its wing turned about the shoulder, then every
+// part made smaller and put in its place.
+fn fly(x, y, size, angle) {
+  for (part in still) {
+    part.scale(size, size).drawTo(x, y);
+  }
+  let lifted = wing.rotate(angle, shoulder);
+  lifted.scale(size, size).drawTo(x, y);
+}
+
+// A band of the sky: `count` birds of about one size. The
+// places and the wings come from hash01, which gives the
+// same number for the same bird every time.
+fn band(count, size, top, seed) {
+  // The width the band's birds start in: the sky's, less
+  // room for the last bird itself.
+  let span = 600 - size * 270;
+  for (i in 0..<count) {
+    let x = 20 + (i + hash01(i, seed) * 0.4) * span / count;
+    // Every other bird flies lower, so neighbours don't
+    // cover each other.
+    let row = i % 2 * size * 130;
+    let y = top + row + hash01(i, seed + 1) * size * 60;
+    let angle = hashRange(i, -45deg, 30deg, seed + 2);
+    let scaled = size * hashRange(i, 0.85, 1.1, seed + 3);
+    fly(x, y, scaled, angle);
+  }
+}
+
+layer('sky').apply {
+  rect(0, 0, 640, 400);
+}
+layer('sun').apply {
+  circle(500, 110, 46);
+}
+
+layer('far').apply {
+  band(16, 0.16, 36, 10);
+}
+layer('middle').apply {
+  band(10, 0.3, 112, 20);
+}
+layer('near').apply {
+  band(4, 0.58, 196, 30);
+}
