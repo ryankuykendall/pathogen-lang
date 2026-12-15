@@ -142,6 +142,8 @@ export class MiniPreview extends HTMLElement {
         this.setLayerVisibility(name, visible);
       }
       this._pendingVisibility.clear();
+      // The font rules that arrived before the iframe was ready.
+      if (this._fontCss) this.setFontCss(this._fontCss);
       this._setupIframeEventListeners(doc);
     });
   }
@@ -342,6 +344,33 @@ export class MiniPreview extends HTMLElement {
       (cursor as HTMLElement).style.display = display;
       cursor = cursor.nextElementSibling;
     }
+  }
+
+  /** The @font-face rules for the drawing's text; kept so they can go in once the iframe is ready. */
+  private _fontCss = '';
+
+  /**
+   * The fonts the drawing's text is set in, as @font-face rules with the font as
+   * data (the frame's policy takes no font from the network). `<mini-workspace>`
+   * passes a blog sample's own font files (utils/sample-text-fonts.ts); '' takes
+   * them out again. The rules live in the frame's document, so they never reach
+   * the page's own text.
+   */
+  setFontCss(css: string): void {
+    this._fontCss = css;
+    const doc = this._iframeDoc;
+    if (!doc) return;
+    let style = doc.querySelector('style[data-sample-fonts]');
+    if (!css) {
+      style?.remove();
+      return;
+    }
+    if (!style) {
+      style = doc.createElement('style');
+      style.setAttribute('data-sample-fonts', '');
+      (doc.head ?? doc.documentElement).appendChild(style);
+    }
+    style.textContent = css;
   }
 
   /** Pending CSS-var writes buffered while the iframe is still parsing. */

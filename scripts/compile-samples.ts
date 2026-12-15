@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 
 import { Command } from 'commander';
 
+import { isModuleSource } from '../src';
+
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = join(__dirname, '..');
 const SAMPLES_DIR = join(PROJECT_ROOT, 'website', 'blog', 'samples');
@@ -61,10 +63,41 @@ function hasGpuGradients(source: string): boolean {
   return /\b(ConicGradient|MeshGradient|FreeformGradient|TopoGradient)\s*\(/.test(source);
 }
 
+/** A program to compile, with every file whose change means compiling it again. */
+interface Sample {
+  path: string;
+  inputs: string[];
+}
+
 /**
- * Find all .pathogen files in sample directories, optionally filtered by post number.
+ * Every file under a folder, but for a `previews` folder (validate:samples writes its
+ * pictures there) and names that start with a dot, which no sample holds (the blog build
+ * leaves them out too): Finder's .DS_Store would make a sample look changed on every run.
  */
-function findSamples(postFilter?: number): string[] {
+function filesUnder(folder: string): string[] {
+  const found: string[] = [];
+  for (const entry of readdirSync(folder, { withFileTypes: true })) {
+    if (entry.name.startsWith('.')) continue;
+    const path = join(folder, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name !== 'previews') found.push(...filesUnder(path));
+    } else {
+      found.push(path);
+    }
+  }
+  return found.sort();
+}
+
+/**
+ * Find the programs to compile, optionally filtered by post number.
+ *
+ * A .pathogen file straight in a post's directory is a one-file sample. A
+ * folder inside it is a sample with several files (website/blog/CLAUDE.md
+ * "Samples with several files"): each of its programs is compiled, and its
+ * modules, which draw nothing, are not. A program there is compiled again
+ * when any file of its folder changes, since it may import it.
+ */
+function findSamples(postFilter?: number): Sample[] {
   if (!existsSync(SAMPLES_DIR)) {
     return [];
   }
@@ -76,28 +109,35 @@ function findSamples(postFilter?: number): string[] {
 
   const filtered = postFilter ? dirs.filter((d) => d === `post${postFilter}`) : dirs;
 
-  const files: string[] = [];
+  const samples: Sample[] = [];
   for (const dir of filtered) {
     const dirPath = join(SAMPLES_DIR, dir);
-    const entries = readdirSync(dirPath)
-      .filter((f) => f.endsWith('.pathogen'))
-      .sort();
+    const entries = readdirSync(dirPath, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1));
     for (const entry of entries) {
-      files.push(join(dirPath, entry));
+      const path = join(dirPath, entry.name);
+      if (entry.isFile() && entry.name.endsWith('.pathogen')) {
+        samples.push({ path, inputs: [path] });
+      } else if (entry.isDirectory() && entry.name !== 'previews') {
+        const files = filesUnder(path);
+        const programs = files.filter((f) => f.endsWith('.pathogen') && !isModuleSource(readFileSync(f, 'utf-8')));
+        // A program's own drawing is an output, not an input.
+        const drawings = new Set(programs.map((p) => p.replace(/\.pathogen$/, '.svg')));
+        const inputs = files.filter((f) => !drawings.has(f));
+        for (const program of programs) samples.push({ path: program, inputs });
+      }
     }
   }
 
-  return files;
+  return samples;
 }
 
 /**
- * Check if output SVG is newer than source .pathogen file (incremental build).
+ * Check if the output SVG is newer than every file the program is compiled from (incremental build).
  */
-function isUpToDate(pathogenPath: string, svgPath: string): boolean {
+function isUpToDate(sample: Sample, svgPath: string): boolean {
   if (!existsSync(svgPath)) return false;
-  const srcStat = statSync(pathogenPath);
   const outStat = statSync(svgPath);
-  return outStat.mtimeMs > srcStat.mtimeMs;
+  return sample.inputs.every((input) => outStat.mtimeMs > statSync(input).mtimeMs);
 }
 
 const program = new Command();
@@ -124,19 +164,20 @@ program
     let skipped = 0;
     let errors = 0;
 
-    for (const pathogenPath of files) {
+    for (const sample of files) {
+      const pathogenPath = sample.path;
       const rel = relative(PROJECT_ROOT, pathogenPath);
       const svgPath = pathogenPath.replace(/\.pathogen$/, '.svg');
       const svgRel = relative(PROJECT_ROOT, svgPath);
 
       if (dryRun) {
-        const upToDate = isUpToDate(pathogenPath, svgPath);
+        const upToDate = isUpToDate(sample, svgPath);
         console.log(`  ${rel} → ${svgRel}${upToDate ? ' (up to date)' : ''}`);
         continue;
       }
 
       // Incremental: skip if SVG is newer (unless --force)
-      if (!force && isUpToDate(pathogenPath, svgPath)) {
+      if (!force && isUpToDate(sample, svgPath)) {
         console.log(`  skip  ${rel} (up to date)`);
         skipped++;
         continue;

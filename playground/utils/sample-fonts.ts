@@ -20,7 +20,7 @@ export interface SampleFont {
 }
 
 /** Folders and a name of the characters a workspace's names use, none of them `.` or `..`. */
-const PLAIN_PATH = /^(?!.*(?:^|\/)\.{1,2}(?:\/|$))[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/;
+export const PLAIN_PATH =/^(?!.*(?:^|\/)\.{1,2}(?:\/|$))[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/;
 const FONT_FILE = /\.(?:ttf|otf|woff2?)$/i;
 
 /**

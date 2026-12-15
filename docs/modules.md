@@ -30,7 +30,7 @@ gear(Point(150, 50), 28, 8);
 
 Compiling `main.pathogen` draws two gears: a 12-tooth gear on the left and an 8-tooth gear on the right, each with a round hole in the middle.
 
-Think of a module as a workshop that makes tools. `export` puts a tool on the counter for other files to take. The workshop never draws anything itself: its tools draw at your bench, with your pen.
+Think of a module as a toolbox. `export` puts a tool in it for other files to use. A module never draws anything itself: its fns draw where you call them, with your pen.
 
 Imports work in the CLI and VS Code, where files sit side by side on disk, and in a saved playground workspace, which holds files of its own ([Files in a Workspace](#workspace-files-files-in-a-workspace)); see [In each tool](#modules-in-each-tool).
 
@@ -39,7 +39,7 @@ A program or a module can also import a data file, such as a JSON file, by a nam
 **Know these before you start:**
 
 - **`module;` makes a file a module.** Of `.pathogen` files, only a module can be imported. A file without that line is a program, the kind that draws.
-- **A module makes things; it doesn't draw.** Its top level declares fns, constants and enums, and builds values such as styles, path blocks and gradients. Whatever draws goes in an exported fn, which draws into your drawing when you call it.
+- **A module defines things; it doesn't draw.** Its top level declares fns, constants and enums, and builds values such as styles, path blocks and gradients. Whatever draws goes in an exported fn, which draws into your drawing when you call it.
 - **What you import is fixed.**
   - You can't give an imported name a new value.
   - You can't change an imported array, object or [Cycler](#stdlib-cycler). Copy it first (`[...sizes]`), or ask the file for a fn that makes a fresh one. Copying is one level deep: the objects in `[...sizes]` are still the file's ([Data Imports](#data-import-what-you-import-is-fixed)).
@@ -150,7 +150,7 @@ When you compile `main.pathogen`, each module it imports runs first, in a space 
 
 ## Imported fns draw with your pen
 
-A fn on the counter is a tool: you use it at your own bench, with your own pen. An imported fn finds its names where it is written, and draws where it is called. This is the same rule as for fns within one file (see [Scoping](#syntax-scoping-where-a-function-finds-its-names)):
+An imported fn finds its names where it is written, and draws where it is called. This is the same rule as for fns within one file (see [Scoping](#syntax-scoping-where-a-function-finds-its-names)):
 
 - **Names:** inside `gear`, the names `toothDepth` and `hub` mean the ones in `parts/gears.pathogen`, not anything in your file.
 - **Drawing:** these all belong to the drawing that calls it:

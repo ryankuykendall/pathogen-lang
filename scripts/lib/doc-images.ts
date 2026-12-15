@@ -9,12 +9,38 @@
 // page uses to website/docs-static/images/, served at /docs/images/.
 // Anything else is a build error that says what to change, so a page never
 // ships with a broken image.
+//
+// A blog post's screenshots follow the same rules from website/blog/images/,
+// served at /blog/images/ (BLOG_IMAGES; scripts/build-blog.ts).
 
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 
-/** Where the site serves the images (build-website copies docs-static to /docs). */
-export const IMAGES_URL = '/docs/images/';
+/**
+ * Where a set of pages keeps its images. The docs were first; a blog post's
+ * screenshots follow the same rules (website/blog/CLAUDE.md "Screenshots").
+ */
+export interface ImagePlace {
+  /** The pages' folder from the repository's top, for messages: `docs`. Its images are in `<folder>/images/`. */
+  folder: string;
+  /** Where the site serves the images, with its closing slash. */
+  url: string;
+  /** Where the rules are written down, named in messages. */
+  guide: string;
+}
+
+/** The docs' images: docs/images/, served at /docs/images/ (build-website copies docs-static to /docs). */
+export const DOCS_IMAGES: ImagePlace = { folder: 'docs', url: '/docs/images/', guide: 'docs/CLAUDE.md "Images"' };
+
+/** A post's images: website/blog/images/, served at /blog/images/ (build-website copies blog-static to /blog). */
+export const BLOG_IMAGES: ImagePlace = {
+  folder: 'website/blog',
+  url: '/blog/images/',
+  guide: 'website/blog/CLAUDE.md "Screenshots"',
+};
+
+/** Where the site serves the docs' images. */
+export const IMAGES_URL = DOCS_IMAGES.url;
 
 /** A docs image that can't be shown: the build stops with this message. */
 export class DocImageError extends Error {
@@ -74,26 +100,32 @@ interface ResolvedImage {
 
 /**
  * Check one image against the rules, and read its size and its dark version's.
- * `docFile` names the page in messages; `imagesDir` is docs/images/.
+ * `docFile` names the page in messages; `imagesDir` is the place's images folder (docs/images/).
  */
-export function resolveDocImage(token: ImageToken, docFile: string, imagesDir: string): ResolvedImage {
+export function resolveDocImage(
+  token: ImageToken,
+  docFile: string,
+  imagesDir: string,
+  place: ImagePlace = DOCS_IMAGES,
+): ResolvedImage {
+  const images = `${place.folder}/images/`;
   const fail = (why: string): never => {
-    throw new DocImageError(`docs/${docFile}: ${token.raw}: ${why}`);
+    throw new DocImageError(`${place.folder}/${docFile}: ${token.raw}: ${why}`);
   };
   if (!token.text.trim()) fail('an image needs alt text that says what it shows: ![What it shows](images/name.png)');
   const match = IMAGE_HREF.exec(token.href);
-  if (!match) fail('an image must be a file in docs/images/, written as images/name.png');
+  if (!match) fail(`an image must be a file in ${images}, written as images/name.png`);
   const name = match![1];
-  if (!name.endsWith('.png')) fail('only PNG images are supported (docs/CLAUDE.md "Images")');
+  if (!name.endsWith('.png')) fail(`only PNG images are supported (${place.guide})`);
   if (name.endsWith('.dark.png')) {
     fail(`name the light version, images/${name.replace(/\.dark\.png$/, '.png')}; its .dark.png is found beside it`);
   }
 
   const sizeOf = (file: string): ImageSize => {
     const path = join(imagesDir, file);
-    if (!existsSync(path)) fail(`docs/images/${file} doesn't exist`);
+    if (!existsSync(path)) fail(`${images}${file} doesn't exist`);
     const size = pngSize(readFileSync(path));
-    if (!size) fail(`docs/images/${file} isn't a PNG file`);
+    if (!size) fail(`${images}${file} isn't a PNG file`);
     return size!;
   };
 
@@ -104,9 +136,14 @@ export function resolveDocImage(token: ImageToken, docFile: string, imagesDir: s
 }
 
 /** The <figure> for a checked image. Alt text and caption are escaped here, once. */
-export function figureHtml(image: ResolvedImage, alt: string, caption: string | null): string {
+export function figureHtml(
+  image: ResolvedImage,
+  alt: string,
+  caption: string | null,
+  place: ImagePlace = DOCS_IMAGES,
+): string {
   const img = (name: string, size: ImageSize, theme: string) =>
-    `<img class="doc-image${theme}" src="${IMAGES_URL}${name}" alt="${escapeHtml(alt)}" ` +
+    `<img class="doc-image${theme}" src="${place.url}${name}" alt="${escapeHtml(alt)}" ` +
     `width="${size.width}" height="${size.height}" loading="lazy" decoding="async">`;
   const images = image.dark
     ? img(image.name, image.size, ' doc-image-light') + img(image.dark.name, image.dark.size, ' doc-image-dark')
@@ -127,24 +164,30 @@ export function figureHtml(image: ResolvedImage, alt: string, caption: string | 
  * them all and stop (marked would add its own "please report this" line to a
  * thrown error). Each image's files are added to `used`, for copyDocImages.
  */
-export function docImageRenderer(docFile: string, imagesDir: string, used: Set<string>, problems: string[]) {
+export function docImageRenderer(
+  docFile: string,
+  imagesDir: string,
+  used: Set<string>,
+  problems: string[],
+  place: ImagePlace = DOCS_IMAGES,
+) {
   return {
     paragraph({ tokens }: { tokens?: { type: string; tokens?: { type: string }[]; raw?: string }[] }): string | false {
       // A link around an image: say so, rather than "not on a line of its own".
       const only = tokens?.length === 1 ? tokens[0] : null;
       if (only?.type === 'link' && only.tokens?.length === 1 && only.tokens[0].type === 'image') {
         problems.push(
-          `docs/${docFile}: ${only.raw}: a link around an image isn't supported; put the link in the text before or after it`,
+          `${place.folder}/${docFile}: ${only.raw}: a link around an image isn't supported; put the link in the text before or after it`,
         );
         return '';
       }
       if (only?.type !== 'image') return false;
       const token = only as unknown as ImageToken;
       try {
-        const image = resolveDocImage(token, docFile, imagesDir);
+        const image = resolveDocImage(token, docFile, imagesDir, place);
         used.add(image.name);
         if (image.dark) used.add(image.dark.name);
-        return figureHtml(image, token.text, token.title || null);
+        return figureHtml(image, token.text, token.title || null, place);
       } catch (err) {
         if (!(err instanceof DocImageError)) throw err;
         problems.push(err.message);
@@ -153,7 +196,7 @@ export function docImageRenderer(docFile: string, imagesDir: string, used: Set<s
     },
     image(token: ImageToken): string {
       problems.push(
-        `docs/${docFile}: ${token.raw}: an image must be a paragraph of its own, with a blank line before and after it, ` +
+        `${place.folder}/${docFile}: ${token.raw}: an image must be a paragraph of its own, with a blank line before and after it, ` +
           'not in a sentence, a list or a table',
       );
       return '';

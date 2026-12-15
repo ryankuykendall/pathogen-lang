@@ -2304,9 +2304,9 @@ layer('hex').apply { circle(60, 100, 40) }`,
     name: 'Source Files',
     category: 'Workspace',
     description:
-      'Read-only code, one file or several (2e, step 3b; note 59, mockups v12 to v14): a list beside the code in the workspace tree’s order and look, the open file’s path above the code with the copy icon in its cell, and the copy icon floating with one file. Narrower than 480 px, the list becomes a menu and a bottom sheet.',
+      'Read-only code, one file or several (2e, step 3b; note 59, mockups v12 to v14): a list beside the code in the workspace tree’s order and look, the open file’s path above the code with the copy icon in its cell, and the copy icon floating with one file. Narrower than 480 px, the list becomes a menu and a bottom sheet, or, with `picker = "drawer"` (<mini-workspace>; modules-articles note 03), a drawer that slides in from the panel’s left edge over the code.',
     notes:
-      'Properties: files ({ path, text, kind: program | library | project | data | file, unreadable?, pending?: loading | failed }), folders, main, open, copyLabel, marks ({ files: { path: { mark: new | changed | moved, from? } }, removed, foldersAdded }). activate() loads CodeMirror (esm.sh); until then the text shows plain. Events: source-file-open { path }; source-files-retry (Try again). A file marked unreadable (2e step 5d) keeps its row with a warning, and shown, says so where its code would be, its copy icon off. A re-review’s marks (2e step 5e) put a badge with a sign on each changed row, keep a removed file in its place struck out, and say the mark in words on the open file’s line. A text still to come (2e step 6, the public page) spins on its row, and one that didn’t come shows a “!”, with Try again on the list’s foot and in the code; a kind `file` (not known yet) draws a plain page. A data file is highlighted as JSON, a CSV or TSV file as a table with its extension’s defaults, with the sheet (3b step 7), and a YAML file as YAML (YAML import, step 5). Shared by <mini-workspace> and the public page, so it imports nothing that needs the store.',
+      'Properties: picker (`sheet`, the default, or `drawer`: how a narrow panel shows its files), files ({ path, text, kind: program | library | project | data | file, unreadable?, pending?: loading | failed }), folders, main, open, copyLabel, marks ({ files: { path: { mark: new | changed | moved, from? } }, removed, foldersAdded }). activate() loads CodeMirror (esm.sh); until then the text shows plain. Events: source-file-open { path }; source-files-retry (Try again). A file marked unreadable (2e step 5d) keeps its row with a warning, and shown, says so where its code would be, its copy icon off. A re-review’s marks (2e step 5e) put a badge with a sign on each changed row, keep a removed file in its place struck out, and say the mark in words on the open file’s line. A text still to come (2e step 6, the public page) spins on its row, and one that didn’t come shows a “!”, with Try again on the list’s foot and in the code; a kind `file` (not known yet) draws a plain page. A data file is highlighted as JSON, a CSV or TSV file as a table with its extension’s defaults, with the sheet (3b step 7), and a YAML file as YAML (YAML import, step 5). Shared by <mini-workspace> and the public page, so it imports nothing that needs the store.',
     stories: [
       { name: 'One file', props: { files: 'one' } },
       { name: 'Several files', props: { files: 'several' } },
@@ -2328,6 +2328,8 @@ layer('hex').apply { circle(60, 100, 40) }`,
       },
       // Phase 3b step 7 (mockups v1 1a): a CSV file with the sheet, highlighted as a table.
       { name: 'A CSV file open', props: { files: 'data', open: 'data/cities.csv' } },
+      // modules-articles note 03 (mockup v2 B): `picker = 'drawer'`, as <mini-workspace> sets it.
+      { name: 'Narrow: a drawer over the code', props: { files: 'several', width: 380, picker: 'drawer' } },
     ],
     controls: [],
     render: (container, props) => {
@@ -2392,6 +2394,7 @@ layer('hex').apply { circle(60, 100, 40) }`,
             : null;
         el.main = main;
         el.open = String(props.open ?? main);
+        if (props.picker === 'drawer') (el as unknown as { picker: string }).picker = 'drawer';
         el.style.cssText = `display: flex; height: 340px; width: ${props.width ? `${props.width}px` : '100%'}; max-width: 720px; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden;`;
         container.appendChild(el);
         return el.activate();
@@ -2405,7 +2408,7 @@ layer('hex').apply { circle(60, 100, 40) }`,
     name: 'Mini Workspace',
     category: 'Blog',
     description:
-      'Display-only code+preview embed for blog posts with pannable/zoomable SVG. Its control bar has the post’s color chips, then Background (the canvas behind the drawing: five swatches, a hex value, Default) and Grid (its size while on), and a Reset for all three (2d, step 9c; mockup v7 screen W). The code panel is <source-files> (2e, step 3b): a blog sample’s copy icon floats in it and says “Copy the code”; with several files (`sourceFiles`, the snapshots page) it shows the list, or a menu when the panel is narrower than 480 px. `hide-playground-link` hides the ↗.',
+      'Display-only code+preview embed for blog posts with pannable/zoomable SVG. Its control bar has the post’s color chips, then Background (the canvas behind the drawing: five swatches, a hex value, Default) and Grid (its size while on), and a Reset for all three (2d, step 9c; mockup v7 screen W). The code panel is <source-files> (2e, step 3b): a blog sample’s copy icon floats in it and says “Copy the code”; with several files (`sourceFiles`, the snapshots page) it shows the list, or, when the panel is narrower than 480 px, the open file’s name, which slides the files in as a drawer over the code (modules-articles note 03). A blog sample with several files brings them as a JSON child the blog build writes (`script[data-sample-files]`, utils/sample-files.ts), and its ↗ carries every one. When such a sample has several programs, opening one in the panel shows that program’s drawing (the child names each program’s `.svg` on the blog); a module or a data file leaves the preview on the last program shown, as a workspace’s preview stays put. A drawing whose text names one of the sample’s own font files is set in it: the file is fetched and given to the preview as an @font-face rule (utils/sample-text-fonts.ts), since an SVG names a font without carrying it. `hide-playground-link` hides the ↗.',
     stories: [
       {
         name: 'Default (code closed)',
@@ -2448,7 +2451,11 @@ layer('hex').apply { circle(60, 100, 40) }`,
       },
       {
         name: 'Several files, a narrow panel',
-        props: { codeOpen: true, several: true, caption: 'Under 480 px, the list is a menu above the code.' },
+        props: {
+          codeOpen: true,
+          several: true,
+          caption: 'Under 480 px, the file’s name opens the files as a drawer over the code.',
+        },
       },
     ],
     controls: [{ name: 'codeOpen', type: 'toggle', label: 'Code Open', default: false }],

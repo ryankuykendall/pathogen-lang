@@ -15,6 +15,7 @@ import {
   droppedSentence,
   pickFromDrop,
   pickFromFolderInput,
+  pickFromSample,
   pickFromZip,
   planImport,
 } from '../../services/project-import.js';
@@ -22,11 +23,15 @@ import { captureDrop, linesHeading } from '../../services/uploads.js';
 import type { LeftOut } from '../../services/uploads.js';
 import { createWorkspace } from '../../services/workspace-create.js';
 import { readApprovalFiles } from '../../utils/deferred-files.js';
+import { sampleProjectOf } from '../../utils/sample-files.js';
 import { readSampleFonts, sampleFontsLeftOutToast, sampleFontsOf } from '../../utils/sample-fonts.js';
+import type { SampleProject } from '../../utils/sample-files.js';
 import type { SampleFont } from '../../utils/sample-fonts.js';
 import type { ImportPlan, ImportRefusal, PickRefusal, ProjectPick } from '../../services/project-import.js';
 import type { ToastDetail } from '../shared/app-toast.js';
 import { FILE_ICONS, fileIcon, MAIN_BADGE_TITLE } from '../../utils/file-icons.js';
+import { treeRows } from '../../utils/file-tree-rows.js';
+import type { TreeFile } from '../../utils/file-tree-rows.js';
 import { materialIcon } from '../../utils/material-icons.js';
 import { isTouch } from '../../utils/narrow.js';
 // Visibility is no longer chosen during workspace creation, so the
@@ -124,7 +129,27 @@ interface ImportState {
   desc?: string;
   /** A blog sample's font files (Open in Playground; note 110, 5h). */
   fonts?: unknown;
+  /** A blog sample with several files: all of them (utils/sample-files.ts; modules-articles note 02). */
+  project?: unknown;
 }
+
+/** The card's title for a sample whose program starts with no comment line. */
+const SAMPLE_TITLE = 'Blog sample';
+const SAMPLE_UNREADABLE = 'This sample couldn’t be read, so nothing was added. Go back to the post and open it again.';
+/** A sample that couldn't be read at all, as the card shows a project that adds nothing. */
+const sampleRefusal = (title: string): { kind: 'refused'; refusal: ImportRefusal } => ({
+  kind: 'refused',
+  refusal: {
+    ok: false,
+    from: 'sample',
+    title,
+    name: title,
+    what: 'Not read',
+    message: SAMPLE_UNREADABLE,
+    said: null,
+    leftOut: [],
+  },
+});
 
 /** A project picked to make the workspace from (2g): being read, what comes in, or why nothing does. */
 type ProjectState =
@@ -144,11 +169,63 @@ const PROJECT_FILE = 'pathogen.json';
 const MAIN = 'main.pathogen';
 
 /**
+ * The card's rows: what comes in, as a tree in the order the workspace's Files
+ * panel will show it (modules-articles note 05, mockup A; utils/file-tree-rows.ts
+ * is that order's one source). A file shows its name under its folder's row,
+ * with the main's badge or its kind's word; an empty folder says so. The list
+ * doesn't fold. pathogen.json has a row only when the workspace writes it.
+ */
+function projectRowsHtml(plan: ImportPlan): string[] {
+  const files: TreeFile[] = [
+    ...plan.entryPoints.map((path) => ({ path, kind: 'program' as const })),
+    ...plan.modules.map((path) => ({ path, kind: 'library' as const })),
+    ...plan.dataFiles.map((path) => ({ path, kind: 'data' as const })),
+    ...plan.svgFiles.map((path) => ({ path, kind: 'svg' as const })),
+    ...plan.fontFiles.map((path) => ({ path, kind: 'font' as const })),
+  ];
+  const main = plan.entryPoints[0] ?? null;
+  const kindWord = (word: string): string => `<span class="kind">${word}</span>`;
+  // A list's item can say its level (ARIA 1.2), so the tree reads as one without being a widget.
+  const li = (cls: string, row: { path: string; level: number }, icon: string, inner: string, after = ''): string =>
+    `<li class="${cls}" style="--level: ${row.level}" aria-level="${row.level}" title="${esc(row.path)}">${icon}<span class="p">${inner}</span>${after}</li>`;
+  const out: string[] = [];
+  for (const row of treeRows(files, plan.folders, { collapsed: new Set(), main })) {
+    const name = codeHtml(row.name);
+    if (row.type === 'folder') {
+      out.push(li('folder', row, FILE_ICONS.folder, `${name}${row.empty ? kindWord('empty') : ''}`));
+    } else if (row.type === 'project') {
+      if (plan.generated !== null) out.push(li('json', row, FILE_ICONS.json, `${name}<span class="new">new</span>`));
+    } else if (row.type === 'file') {
+      if (row.kind === 'program') {
+        const badge =
+          row.path === main ? `<span class="badge-main" title="${esc(MAIN_BADGE_TITLE)}">main</span>` : '';
+        const note = plan.unlisted.includes(row.path)
+          ? `<span class="note">Not in ${esc(PROJECT_FILE)}’s list: it joins the end.</span>`
+          : '';
+        out.push(li('program', row, FILE_ICONS.program, `${name}${badge}`, note));
+      } else if (row.kind === 'library') {
+        out.push(li('module', row, FILE_ICONS.library, `${name}${kindWord('module')}`));
+      } else if (row.kind === 'data') {
+        // The braces, or the sheet for a CSV or TSV file.
+        out.push(li('data', row, fileIcon('data', row.path), `${name}${kindWord('data')}`));
+      } else if (row.kind === 'svg') {
+        out.push(li('svg', row, FILE_ICONS.svg, `${name}${kindWord('SVG')}`));
+      } else {
+        out.push(li('font', row, FILE_ICONS.font, `${name}${kindWord('font')}`));
+      }
+    }
+    // An empty folder's "Empty" line isn't drawn: its row says it.
+  }
+  return out;
+}
+
+/**
  * What the card's foot says about the program list: from the project's
  * pathogen.json, or the one the workspace writes (shown), or why its list
  * couldn't be used.
  */
-function projectFootHtml(plan: ImportPlan, isZip: boolean): string {
+function projectFootHtml(plan: ImportPlan): string {
+  const what = plan.from === 'zip' ? '.zip' : plan.from;
   const main = plan.entryPoints[0] ?? null;
   const others = plan.entryPoints.length > 1;
   const setMain = 'Use Set as main in the workspace to choose another main.';
@@ -159,12 +236,12 @@ function projectFootHtml(plan: ImportPlan, isZip: boolean): string {
         ? `${codeHtml(MAIN)} is the main${others ? ', and the other programs follow in order of their paths' : ''}`
         : `With no ${codeHtml(MAIN)}, ${codeHtml(main)}, the first program in order of their paths, is the main${others ? ', and the others follow' : ''}`;
   if (plan.list === 'listed') {
-    return `The main and the program list come from its ${codeHtml(PROJECT_FILE)}. Imports between its files work as they did in the folder.`;
+    return `The main and the program list come from its ${codeHtml(PROJECT_FILE)}. Imports between its files work as they did in the ${plan.from === 'sample' ? 'post' : 'folder'}.`;
   }
   if (plan.list === 'unusable') {
     return `Its ${codeHtml(PROJECT_FILE)} lists no program the workspace can use, so ${mainLine.charAt(0).toLowerCase()}${mainLine.slice(1)}.${main !== null ? ` ${setMain}` : ''}`;
   }
-  return `This ${isZip ? '.zip' : 'folder'} has no ${codeHtml(PROJECT_FILE)}, so the workspace writes one. ${mainLine}:
+  return `This ${what} has no ${codeHtml(PROJECT_FILE)}, so the workspace writes one. ${mainLine}:
       <pre>${esc((plan.generated ?? '').trimEnd())}</pre>
       ${main !== null ? setMain : ''}`;
 }
@@ -206,6 +283,12 @@ class NewWorkspaceView extends HTMLElement {
   private _projectSeq = 0;
   /** The name the last pick filled in: the next pick replaces it, unless it was typed over. */
   private _projectName: string | null = null;
+  /**
+   * The project is a blog sample's files, brought by Open in Playground
+   * (modules-articles note 02): the page words its card for a sample, and
+   * offers no other pick in its place.
+   */
+  private _fromSample = false;
 
   /**
    * A file dropped anywhere on this page but the import's drop area is
@@ -371,15 +454,29 @@ class NewWorkspaceView extends HTMLElement {
   }
 
   _applyImportKey(key: string): void {
+    // Only a note Open in Playground left (mini-workspace.ts): the key is read, and later
+    // removed, so a link can't name another of the site's keys.
+    if (!key.startsWith('mw-import-')) return;
     try {
       const raw = localStorage.getItem(key);
       if (!raw) return;
       this._importKey = key; // track for cleanup
       const state = JSON.parse(raw) as ImportState;
-      if (state.code) this._stateCode = state.code;
-      if (state.title) this.formData.name = state.title;
-      if (state.desc) this.formData.description = state.desc;
-      this._stateFonts = state.code ? sampleFontsOf(state.fonts) : [];
+      // The note is read from localStorage, which any script of this site can write: only text is taken as text.
+      const title = typeof state.title === 'string' ? state.title : '';
+      if (title) this.formData.name = title;
+      if (typeof state.desc === 'string' && state.desc) this.formData.description = state.desc;
+      if (state.project !== undefined) {
+        // A sample with several files is planned as a project is (2g), and shown before Create.
+        // One that isn't whole adds nothing, and says so: its program alone would open with
+        // imports that fail, and no word of where the other files went.
+        const sample = sampleProjectOf(state.project);
+        if (sample) this._takeSample(title || SAMPLE_TITLE, sample);
+        else this._refuseSample(title || SAMPLE_TITLE);
+      } else {
+        if (typeof state.code === 'string' && state.code) this._stateCode = state.code;
+        this._stateFonts = this._stateCode ? sampleFontsOf(state.fonts) : [];
+      }
 
       // Clean up localStorage if user closes the tab
       if (!this._beforeUnloadHandler) {
@@ -537,6 +634,7 @@ class NewWorkspaceView extends HTMLElement {
     this._projectSeq++;
     this._project = null;
     this._projectName = null;
+    this._fromSample = false;
     this.render();
   }
 
@@ -547,8 +645,11 @@ class NewWorkspaceView extends HTMLElement {
   private async _takeProject(
     label: string,
     pick: () => Promise<ProjectPick | PickRefusal> | ProjectPick | PickRefusal,
+    /** The pick is a blog sample's files (_takeSample): every other pick says it isn't, so the card is never worded for the last one. */
+    fromSample = false,
   ): Promise<void> {
     const seq = ++this._projectSeq;
+    this._fromSample = fromSample;
     this._project = { kind: 'reading', label };
     delete this.errors.submit;
     this.render();
@@ -569,10 +670,17 @@ class NewWorkspaceView extends HTMLElement {
       }
     } catch (err: unknown) {
       console.error('Failed to read the project:', err);
-      next = { kind: 'pick-error', message: 'The project couldn’t be read, so nothing was added. Choose it again.' };
+      // A sample can't be chosen again here, and Create mustn't quietly make an empty workspace in its place.
+      next = fromSample
+        ? sampleRefusal(label)
+        : { kind: 'pick-error', message: 'The project couldn’t be read, so nothing was added. Choose it again.' };
     }
-    // A newer pick, or the page left, while this one read.
-    if (seq !== this._projectSeq || store.get('currentView') !== 'new-workspace') return;
+    // A newer pick while this one read.
+    if (seq !== this._projectSeq) return;
+    // The page left while it read. A project picked here is dropped: coming back resets the
+    // form. A sample's isn't: its note keeps the form as it is (the route's reset stands
+    // aside for it), so a plan dropped here would leave "Reading…" for good, with Create off.
+    if (!fromSample && store.get('currentView') !== 'new-workspace') return;
     this._project = next;
     if (next.kind === 'plan' || next.kind === 'refused') {
       const name = next.kind === 'plan' ? next.plan.name : next.refusal.name;
@@ -584,6 +692,23 @@ class NewWorkspaceView extends HTMLElement {
       }
     }
     this.render();
+  }
+
+  /**
+   * Plan a blog sample's files, as Open in Playground brought them: the card lists
+   * them, and Create Workspace makes the workspace with every one.
+   */
+  private _takeSample(title: string, sample: SampleProject): void {
+    this._takeProject(title, () => pickFromSample(sample, title), true).catch((err: unknown) =>
+      console.error('Failed to read the sample:', err),
+    );
+  }
+
+  /** A sample's note that isn't a whole sample: nothing is added, and the card says so. Create is off. */
+  private _refuseSample(title: string): void {
+    this._projectSeq++;
+    this._fromSample = true;
+    this._project = sampleRefusal(title);
   }
 
   /**
@@ -599,6 +724,7 @@ class NewWorkspaceView extends HTMLElement {
   private _clearProject(): void {
     this._projectSeq++;
     this._project = null;
+    this._fromSample = false;
     if (this._projectName !== null && this.formData.name.trim() === this._projectName) this.formData.name = '';
     this._projectName = null;
     this.render();
@@ -880,15 +1006,23 @@ class NewWorkspaceView extends HTMLElement {
 
   /** The import section with a project picked: being read, what comes in, or why nothing does. */
   private _importPickedHtml(project: Exclude<ProjectState, { kind: 'pick-error' }>): string {
+    // A blog sample's files (Open in Playground): the same card, worded for a sample.
+    const sample = this._fromSample;
+    const heading = sample ? 'From the blog' : 'Import a project';
     // Choose another… in every state, reading included: a slow read is never a dead end.
+    // A sample has no other to choose: its reader goes back to the post.
     const head = (title: string, what: string): string => {
-      const icon = title.endsWith('/') ? FILE_ICONS.folder : materialIcon('folder-zip', { size: 18, className: 'zip' });
-      return `<div class="project-head">${icon}<span><b>${esc(title)}</b><span class="what">${esc(what)}</span></span><button type="button" class="linkish" data-project="again">Choose another…</button></div>`;
+      const icon =
+        sample || title.endsWith('/') ? FILE_ICONS.folder : materialIcon('folder-zip', { size: 18, className: 'zip' });
+      const again = sample
+        ? ''
+        : '<button type="button" class="linkish" data-project="again">Choose another…</button>';
+      return `<div class="project-head">${icon}<span><b>${esc(title)}</b><span class="what">${esc(what)}</span></span>${again}</div>`;
     };
     if (project.kind === 'reading') {
       return `
           <div class="form-section import-section">
-            <h2>Import a project</h2>
+            <h2>${heading}</h2>
             <div class="project-card">${head(project.label, 'Reading…')}</div>
           </div>`;
     }
@@ -896,7 +1030,7 @@ class NewWorkspaceView extends HTMLElement {
       const { refusal } = project;
       return `
           <div class="form-section import-section">
-            <h2>Import a project</h2>
+            <h2>${heading}</h2>
             <div class="project-card">${head(refusal.title, refusal.what)}</div>
             <div class="refused" role="alert">
               <p>${esc(refusal.message).replace(PROJECT_FILE, codeHtml(PROJECT_FILE))}</p>
@@ -906,42 +1040,7 @@ class NewWorkspaceView extends HTMLElement {
           </div>`;
     }
     const { plan } = project;
-    const isZip = !plan.title.endsWith('/');
-    const programRow = (path: string, i: number): string =>
-      `<li class="program">${FILE_ICONS.program}<span class="p">${codeHtml(path)}${
-        i === 0 ? `<span class="badge-main" title="${esc(MAIN_BADGE_TITLE)}">main</span>` : ''
-      }</span>${
-        plan.unlisted.includes(path)
-          ? `<span class="note">Not in ${esc(PROJECT_FILE)}’s list: it joins the end.</span>`
-          : ''
-      }</li>`;
-    const rows = [
-      ...plan.entryPoints.map(programRow),
-      ...plan.modules.map(
-        (path) =>
-          `<li class="module">${FILE_ICONS.library}<span class="p">${codeHtml(path)}<span class="kind">module</span></span></li>`,
-      ),
-      // Phase 3a (mockup v2 4a): the data files, after the modules, with the braces (a CSV or TSV file the sheet).
-      ...plan.dataFiles.map(
-        (path) =>
-          `<li class="data">${fileIcon('data', path)}<span class="p">${codeHtml(path)}<span class="kind">data</span></span></li>`,
-      ),
-      // SVG files (docs/workspace-files.md "A workspace from a project": "then each data file, then each SVG file").
-      ...plan.svgFiles.map(
-        (path) =>
-          `<li class="svg">${FILE_ICONS.svg}<span class="p">${codeHtml(path)}<span class="kind">SVG</span></span></li>`,
-      ),
-      // Font files (note 110, 5f): after the data files, with the "Aa" (no mockup; a gallery screenshot for approval).
-      ...plan.fontFiles.map(
-        (path) =>
-          `<li class="font">${FILE_ICONS.font}<span class="p">${codeHtml(path)}<span class="kind">font</span></span></li>`,
-      ),
-      ...(plan.generated !== null
-        ? [
-            `<li class="json">${FILE_ICONS.json}<span class="p">${codeHtml(PROJECT_FILE)}<span class="new">new</span></span></li>`,
-          ]
-        : []),
-    ];
+    const rows = projectRowsHtml(plan);
     const renamed = plan.renamed.map((r) => `${codeHtml(r.from)} → ${codeHtml(r.to)}`);
     const notAdded = [
       ...plan.leftOut.map(leftOutHtml),
@@ -949,11 +1048,11 @@ class NewWorkspaceView extends HTMLElement {
     ];
     return `
           <div class="form-section import-section">
-            <h2>Import a project</h2>
+            <h2>${heading}</h2>
             <div class="project-card">
               ${head(plan.title, plan.what)}
               <ul class="project-files">${rows.join('')}</ul>
-              <div class="project-foot">${projectFootHtml(plan, isZip)}</div>
+              <div class="project-foot">${projectFootHtml(plan)}</div>
             </div>
             ${this._notAddedHtml(renamed, notAdded)}
           </div>`;
@@ -1033,7 +1132,9 @@ class NewWorkspaceView extends HTMLElement {
         : isStateMode
           ? 'Create a workspace from imported code'
           : picked
-            ? 'Create a workspace from a project'
+            ? this._fromSample
+              ? 'Create a workspace from a blog sample'
+              : 'Create a workspace from a project'
             : 'Create a new workspace to start building SVG paths';
     const submitText = this._isSubmitting
       ? isCopyMode

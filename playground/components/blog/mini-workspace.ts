@@ -11,11 +11,19 @@
 // several through `sourceFiles`, with the copy icon in the panel itself. A blog
 // sample isn't a file, so its icon says "Copy the code". `hide-playground-link`
 // hides the ↗ (the snapshots page, the review modal).
+//
+// A blog sample with several files (modules-articles notes 02 and 03) brings
+// them as a JSON child the blog build writes (utils/sample-files.ts): the panel
+// shows each one, and the ↗ carries them all. Where the panel is too narrow for
+// its list beside the code (a post's column, a phone), the files are a drawer
+// that slides over the code (<source-files> `picker = 'drawer'`).
 
 // The theme manager: on a static blog page, nothing else starts it.
 import '../../utils/theme.js';
 import { GRID_COLOR, GRID_SIZE, GRID_SIZES } from '../../utils/canvas-defaults.js';
+import { sampleProjectOfText, sampleViewerFiles } from '../../utils/sample-files.js';
 import { sampleFontsOfAttribute } from '../../utils/sample-fonts.js';
+import { fontsNamedIn, sampleFontFaceRule } from '../../utils/sample-text-fonts.js';
 import '../shared/pathogen-color-input.js';
 // Statically, so <source-files> is defined before render() puts one in the panel: a
 // property set on an element not yet upgraded would hide the class's setter.
@@ -24,6 +32,7 @@ import './mini-preview.js';
 
 import type { SourceFile, SourceFileMarks, SourceFiles } from '../shared/source-files.js';
 import type { MiniGrid } from './mini-preview.js';
+import type { SampleProject } from '../../utils/sample-files.js';
 import type { SampleFont } from '../../utils/sample-fonts.js';
 
 // Background and Grid in the control bar (2d, step 9c; mockup v7 screen W, approved
@@ -70,6 +79,8 @@ interface ImportState {
   desc: string;
   /** The font files the sample loads (font files, note 110, 5h): the blog build's `data-fonts`. */
   fonts?: SampleFont[];
+  /** A sample with several files: every one of them, for the new workspace (utils/sample-files.ts). */
+  project?: SampleProject;
 }
 
 /**
@@ -116,8 +127,15 @@ export class MiniWorkspace extends HTMLElement {
   // sibling mini-workspaces in the same blog post otherwise.
   private _crossInstanceCloseHandler: (() => void) | null = null;
 
-  // Several files for the code panel, when given (see MiniWorkspaceFiles).
+  // Several files for the code panel, when given (see MiniWorkspaceFiles): a host's
+  // (`sourceFiles`), else a blog sample's own (`_sample`).
   private _files: MiniWorkspaceFiles | null = null;
+
+  /** `sourceFiles` was given by a host: a sample's own files stand aside. */
+  private _hostFiles = false;
+
+  /** The blog sample's files, read from its JSON child: what Open in Playground carries. */
+  private _sample: SampleProject | null = null;
 
   // Bar transition handler cleanup
   private _onBarTransitionEnd: ((e: TransitionEvent) => void) | null = null;
@@ -133,6 +151,12 @@ export class MiniWorkspace extends HTMLElement {
    */
   private _shownFile: string | null = null;
 
+  /** The program whose drawing the preview shows, once the reader has opened another of a sample's programs. */
+  private _drawnProgram: string | null = null;
+
+  /** Counts drawings asked for: one that comes back after a later one was asked for is dropped. */
+  private _drawingRequest = 0;
+
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
@@ -140,12 +164,35 @@ export class MiniWorkspace extends HTMLElement {
       // Its own code panel's, not one nested deeper.
       if (e.target !== this._viewer) return;
       this._shownFile = (e as CustomEvent<{ path: string }>).detail.path;
+      this._showDrawingOf(this._shownFile);
     });
+  }
+
+  /**
+   * A blog sample with several programs: the preview shows the program the reader
+   * opened in the code panel, as the build drew it. A module, a data file or a
+   * program with no drawing leaves the preview on the last program shown, as a
+   * workspace's preview stays put when a file is opened. A host's files (a
+   * snapshot's, a submission's) have one picture, and it never changes.
+   */
+  private _showDrawingOf(path: string): void {
+    if (this._hostFiles || !this._sample) return;
+    const url = this._sample.drawings.find((d) => d.program === path)?.url;
+    if (!url) return;
+    // Back on the program the preview shows: a drawing still coming for another is dropped.
+    if (path === (this._drawnProgram ?? this._sample.program)) {
+      this._drawingRequest++;
+      return;
+    }
+    // The program is the one drawn only once its drawing has come: one that fails can be asked for again.
+    void this._fetchSvg(url, path);
   }
 
   /** Several files for the code panel; null shows the child `<code>`. The panel follows when set later. */
   set sourceFiles(value: MiniWorkspaceFiles | null) {
     this._shownFile = null;
+    this._drawnProgram = null;
+    this._hostFiles = value !== null;
     this._files = value
       ? {
           files: [...value.files],
@@ -154,7 +201,7 @@ export class MiniWorkspace extends HTMLElement {
           open: value.open,
           marks: value.marks ?? null,
         }
-      : null;
+      : this._sampleFiles();
     this._sourceCode = this._files ? this._drawingText(this._files) : this._childCode();
     this._readSize();
     this._fillCodePanel();
@@ -227,7 +274,15 @@ export class MiniWorkspace extends HTMLElement {
     return codeEl?.textContent ?? '';
   }
 
+  /** The blog sample's own files for the panel (its JSON child, checked); null for a one-file sample. */
+  private _sampleFiles(): MiniWorkspaceFiles | null {
+    this._sample = sampleProjectOfText(this.querySelector('script[data-sample-files]')?.textContent);
+    return this._sample ? sampleViewerFiles(this._sample) : null;
+  }
+
   private _captureChildren(): void {
+    // A sample with several files brings them itself, unless a host gave the panel its own.
+    if (!this._hostFiles) this._files = this._sampleFiles();
     // With several files, the code is the program that drew the image, wherever it sits.
     this._sourceCode = this._files ? this._drawingText(this._files) : this._childCode();
     this._readSize();
@@ -277,19 +332,38 @@ export class MiniWorkspace extends HTMLElement {
     if (h) this._height = parseFloat(h);
   }
 
-  private async _fetchSvg(url: string): Promise<void> {
+  /**
+   * Fetch a drawing and show it. `program` is given when the reader opened another of
+   * a sample's programs: that drawing replaces the one shown, with its own inspector
+   * data and colour variables.
+   */
+  private async _fetchSvg(url: string, program?: string): Promise<void> {
+    const request = ++this._drawingRequest;
     try {
       const resp = await fetch(url);
       if (resp.ok) {
-        this._svgContent = await resp.text();
+        const text = await resp.text();
+        // The reader opened another program while this one was coming.
+        if (request !== this._drawingRequest) return;
+        this._svgContent = text;
+        const switched = program !== undefined;
+        if (switched) {
+          this._drawnProgram = program;
+          // The last drawing's layers and gradients aren't this one's.
+          this._inspectorMetadata = null;
+          if (this._inspectorOpen) this._closeInspector();
+        }
         const doc = new DOMParser().parseFromString(this._svgContent, 'image/svg+xml');
         this._extractMetadata(doc.documentElement);
         const preview = this.shadowRoot!.querySelector('mini-preview') as HTMLElement & {
           setSvgContent(svg: string): void;
         };
         if (preview) preview.setSvgContent(this._svgContent);
+        void this._showTextFonts(doc.documentElement);
 
-        if (this._cssVars.length === 0) {
+        if (switched) {
+          this._replaceVarControls();
+        } else if (this._cssVars.length === 0) {
           this._initCssVars();
           if (this._cssVars.length > 0) this._injectVarControls();
         }
@@ -297,6 +371,70 @@ export class MiniWorkspace extends HTMLElement {
     } catch (err) {
       console.warn('mini-workspace: failed to fetch SVG:', err);
     }
+  }
+
+  /** Each of the sample's font files asked for so far, by its address: its @font-face rule, fetched once. */
+  private _fontRules = new Map<string, Promise<string>>();
+  /** How many drawings have been shown: which one a font that arrives late was for. */
+  private _drawingsShown = 0;
+
+  /**
+   * Set the drawing's text in the sample's own font files. An SVG names a font
+   * without carrying it, so without this a text layer set in `Baumans-Regular`
+   * shows in whatever font the reader's computer picks. Only a file the text names
+   * is fetched; a host's files (a snapshot's, a submission's) bring no fonts here.
+   */
+  private async _showTextFonts(svg: Element): Promise<void> {
+    // Counted by drawings shown, not by fetches: a drawing asked for and never shown
+    // (the reader opened the shown program again, or the fetch failed) mustn't drop
+    // the fonts still coming for the drawing on screen.
+    const shown = ++this._drawingsShown;
+    const preview = this.shadowRoot!.querySelector('mini-preview') as
+      | (HTMLElement & { setFontCss?(css: string): void })
+      | null;
+    if (!preview?.setFontCss) return;
+    const fonts = this._hostFiles
+      ? []
+      : (this._sample?.fonts ?? sampleFontsOfAttribute(this.getAttribute('data-fonts')));
+    const named = fontsNamedIn(svg, fonts);
+    if (named.length === 0) {
+      preview.setFontCss('');
+      return;
+    }
+    const rules = await Promise.all(
+      named.map((font) => {
+        let rule = this._fontRules.get(font.url);
+        if (!rule) this._fontRules.set(font.url, (rule = sampleFontFaceRule(font)));
+        return rule;
+      }),
+    );
+    // A font that didn't come is asked for again with the next drawing.
+    named.forEach((font, i) => {
+      if (!rules[i]) this._fontRules.delete(font.url);
+    });
+    // Another drawing was shown while the fonts were coming: they are its to set.
+    if (shown !== this._drawingsShown) return;
+    preview.setFontCss(rules.filter(Boolean).join('\n'));
+  }
+
+  /**
+   * Another program's drawing is shown: the colour chips are its variables, not the
+   * last drawing's. An embed whose `vars` attribute names its variables keeps them.
+   */
+  private _replaceVarControls(): void {
+    if (this.hasAttribute('vars')) return;
+    const preview = this.shadowRoot!.querySelector('mini-preview') as
+      | (HTMLElement & { setCssVar(n: string, v: string): void; removeCssVar(n: string): void })
+      | null;
+    for (const v of this._cssVars) preview?.removeCssVar(v.name);
+    this._cssVars = this._detectCssVarsFromSvg(this._svgContent);
+    const chipGroup = this.shadowRoot!.querySelector('#chip-group') as HTMLElement | null;
+    if (chipGroup) chipGroup.innerHTML = this._renderChipGroupInner();
+    const reset = this.shadowRoot!.querySelector('#canvas-reset');
+    reset?.setAttribute('data-tip', this._resetTip());
+    reset?.setAttribute('aria-label', this._resetTip());
+    for (const v of this._cssVars) preview?.setCssVar(v.name, v.defaultValue);
+    this._wireChipGroup();
   }
 
   /**
@@ -630,6 +768,8 @@ export class MiniWorkspace extends HTMLElement {
   private _fillCodePanel(): void {
     const viewer = this._viewer;
     if (!viewer) return;
+    // Beside a drawing, a narrow panel's files slide over the code (modules-articles note 03).
+    viewer.picker = 'drawer';
     if (this._files) {
       viewer.copyLabel = null;
       viewer.folders = this._files.folders;
@@ -694,6 +834,8 @@ export class MiniWorkspace extends HTMLElement {
       .map((l) => l.replace(/^\/\/\s*/, '').trim())
       .filter((l) => l && !l.startsWith('viewBox'));
     const fonts = sampleFontsOfAttribute(this.getAttribute('data-fonts'));
+    // A sample's own files, never a host's (a snapshot's or a submission's: there the ↗ is hidden).
+    const project = this._hostFiles ? null : this._sample;
     return {
       code: this._sourceCode,
       w: this._width,
@@ -701,6 +843,7 @@ export class MiniWorkspace extends HTMLElement {
       title: commentLines[0] || '',
       desc: this.getAttribute('caption') || '',
       ...(fonts.length > 0 ? { fonts } : {}),
+      ...(project ? { project } : {}),
     };
   }
 

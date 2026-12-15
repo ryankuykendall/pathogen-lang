@@ -307,7 +307,8 @@ h1 {
   grid-template-columns: auto 1fr;
   column-gap: 0.5rem;
   align-items: center;
-  padding: 0.3125rem 0.75rem;
+  /* A tree: each level steps in by an icon and its gap (note 05). */
+  padding: 0.3125rem 0.75rem 0.3125rem calc(0.75rem + (var(--level, 1) - 1) * 1.375rem);
   font-size: 0.8125rem;
   color: var(--text-primary);
 }
@@ -318,6 +319,7 @@ h1 {
   color: var(--text-secondary);
 }
 
+.project-files li.folder svg,
 .project-files li.module svg,
 .project-files li.data svg,
 .project-files li.font svg,

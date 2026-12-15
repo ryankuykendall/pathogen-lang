@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { Command } from 'commander';
 import puppeteer from 'puppeteer';
 
+import { isModuleSource } from '../src';
 import { StringTextDocument } from '../src/language-services/document';
 import { formatDocument } from '../src/language-services/formatter';
 
@@ -294,47 +295,96 @@ program
     }
 
     // A directory of compiled samples, or a parent whose subdirectories are
-    // (npm run validate:samples with no argument sweeps every post).
+    // (npm run validate:samples with no argument sweeps every post). A post's
+    // directory can be both: its one-file samples, and a folder for each sample
+    // with several files (website/blog/CLAUDE.md "Samples with several files").
+    //
+    // Inside such a folder, an .svg is a sample's drawing only beside the program
+    // that drew it (main.svg beside main.pathogen): any other is a file the
+    // project imports, and isn't held to a drawing's margins.
+    //
+    // "Inside such a folder" is read from the path's own names, from its last
+    // `samples` folder on (samples/post58/gear-train/…), never from where the
+    // repository happens to sit: a checkout under a folder named post1 changes nothing.
+    const names = sampleDir.split(/[\\/]/);
+    const samplesAt = names.lastIndexOf('samples');
+    const inSampleFolder =
+      samplesAt >= 0 && /^post\d+$/.test(names[samplesAt + 1] ?? '') && names.length > samplesAt + 2;
+    /** The sample's own folder (samples/post58/gear-train), not a folder inside it. */
+    const isSampleRoot = inSampleFolder && names.length === samplesAt + 3;
+    const drewIt = (svg: string): boolean => {
+      const program = join(sampleDir, svg.replace(/\.svg$/, '.pathogen'));
+      // A module draws nothing: an .svg beside one is a file the project imports.
+      return existsSync(program) && !isModuleSource(readFileSync(program, 'utf-8'));
+    };
     const svgFiles = readdirSync(sampleDir)
       .filter((f) => f.endsWith('.svg'))
+      .filter((f) => !inSampleFolder || drewIt(f))
       .sort();
-    const subDirs =
-      svgFiles.length === 0
-        ? readdirSync(sampleDir)
-            .filter(
-              (f) =>
-                f !== 'previews' &&
-                statSync(join(sampleDir, f)).isDirectory() &&
-                readdirSync(join(sampleDir, f)).some((g) => g.endsWith('.svg')),
-            )
-            .sort()
-        : [];
+    const holdsSvg = (folder: string): boolean =>
+      readdirSync(folder).some((g) =>
+        statSync(join(folder, g)).isDirectory() ? g !== 'previews' && holdsSvg(join(folder, g)) : g.endsWith('.svg'),
+      );
+    const subDirs = readdirSync(sampleDir)
+      .filter((f) => f !== 'previews' && statSync(join(sampleDir, f)).isDirectory() && holdsSvg(join(sampleDir, f)))
+      .sort();
     if (svgFiles.length === 0 && subDirs.length === 0) {
+      // A folder of a sample's imported files (art/, data/) has no drawing of its own.
+      if (inSampleFolder) return;
       console.error(`No .svg files found in ${sampleDir} (run npm run compile:samples first)`);
       process.exit(1);
     }
-    if (subDirs.length > 0) {
-      let total = 0;
-      for (const sub of subDirs) {
-        const run = spawnSync(
-          'npx',
-          [
-            'tsx',
-            fileURLToPath(import.meta.url),
-            join(sampleDir, sub),
-            '--margin',
-            String(margin),
-            ...(opts.strict ? ['--strict'] : []),
-          ],
-          {
-            stdio: 'inherit',
-          },
-        );
-        if (run.status !== 0) total++;
-      }
-      if (total > 0) process.exit(1);
+    let failedSubDirs = 0;
+    for (const sub of subDirs) {
+      const run = spawnSync(
+        'npx',
+        [
+          'tsx',
+          fileURLToPath(import.meta.url),
+          join(sampleDir, sub),
+          '--margin',
+          String(margin),
+          ...(opts.strict ? ['--strict'] : []),
+        ],
+        {
+          stdio: 'inherit',
+        },
+      );
+      if (run.status !== 0) failedSubDirs++;
+    }
+    if (svgFiles.length === 0) {
+      if (failedSubDirs > 0) process.exit(1);
       return;
     }
+
+    // A sample with several files shows each one in its code panel, so its modules
+    // are held to the formatter too, as each program is with its own drawing. They're
+    // checked once, from the sample's own folder, and named on its first drawing.
+    let modulesChecked = false;
+    const unformattedModules = (): string[] => {
+      if (!isSampleRoot || modulesChecked) return [];
+      modulesChecked = true;
+      const found: string[] = [];
+      const walk = (folder: string): void => {
+        for (const entry of readdirSync(folder).sort()) {
+          const path = join(folder, entry);
+          if (statSync(path).isDirectory()) {
+            if (entry !== 'previews') walk(path);
+          } else if (entry.endsWith('.pathogen')) {
+            try {
+              const source = readFileSync(path, 'utf-8');
+              if (!isModuleSource(source)) continue;
+              const edits = formatDocument(new StringTextDocument(source));
+              if (edits.length > 0 && edits[0].newText !== source) found.push(path.slice(sampleDir.length + 1));
+            } catch {
+              // Unparseable source surfaces as a compile failure elsewhere.
+            }
+          }
+        }
+      };
+      walk(sampleDir);
+      return found;
+    };
 
     // Create previews directory
     const previewDir = join(sampleDir, 'previews');
@@ -537,6 +587,12 @@ program
           message: `Source is not formatter-clean — run: npm run format:samples -- ${sampleDir}`,
         });
       }
+      for (const other of unformattedModules()) {
+        warnings.push({
+          type: 'formatting',
+          message: `${other} is not formatter-clean — run: npm run format:samples -- ${sampleDir}`,
+        });
+      }
 
       // Screenshot (use the img-based HTML for cleaner rendering)
       await page.setContent(html, { waitUntil: 'domcontentloaded' });
@@ -568,7 +624,7 @@ program
       );
     }
 
-    if (totalWarnings > 0 && opts.strict) {
+    if ((totalWarnings > 0 && opts.strict) || failedSubDirs > 0) {
       process.exit(1);
     }
   });

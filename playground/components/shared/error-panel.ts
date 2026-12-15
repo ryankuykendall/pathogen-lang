@@ -247,7 +247,12 @@ export class ErrorPanel extends HTMLElement {
           left: 0;
           width: 50%;
           z-index: 10;
-          background: var(--error-bg, #fee);
+          /* The panel floats over the editor, so it's opaque: the dark theme's
+             --error-bg is a 0.6-alpha red, and alone it let the code behind
+             show through the message. The same colour, over the page's own. */
+          background:
+            linear-gradient(var(--error-bg, #fee), var(--error-bg, #fee)),
+            var(--bg-primary, #fff);
           color: var(--error-text, #c00);
           padding: 12px 20px;
           font-family: var(--font-mono, 'SF Mono', Monaco, monospace);

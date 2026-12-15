@@ -12,6 +12,8 @@ dist-vsix/
 website/docs-static/
 website/generated/
 playground/utils/docs-content.js
+# Posts' screenshots as build-blog.ts copies them from website/blog/images/ (the tracked source)
+website/blog-static/images/
 
 # Wrangler
 .wrangler/

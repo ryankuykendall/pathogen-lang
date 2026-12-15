@@ -10,8 +10,10 @@
 // look (folders first, pathogen.json last, the `main` badge on the tree's
 // rule), and a line naming the open file with the copy icon in a cell of its
 // own. Narrower than NARROW_PX, the list becomes a menu above the code that
-// opens the files as a bottom sheet. One file: the code alone, the copy icon
-// floating in its top right corner.
+// opens the files as a bottom sheet, or, with `picker = 'drawer'`
+// (<mini-workspace>; modules-articles note 03), as a drawer that slides in
+// from the panel's left edge over the code. One file: the code alone, the
+// copy icon floating in its top right corner.
 //
 // Properties: files (each with its path, text and kind, which the caller
 // knows: a program or a module is the engine's call, not a regex), folders,
@@ -36,6 +38,7 @@ import { isYamlPath, yamlLanguage } from '../../utils/cm-yaml-language.js';
 import { FILE_ICONS, fileIcon, MAIN_BADGE_TITLE } from '../../utils/file-icons.js';
 import { treeRows } from '../../utils/file-tree-rows.js';
 import { formatBytes } from '../../utils/format-bytes.js';
+import { functionNameHighlighting } from '../../utils/function-name-colours.js';
 import { PROJECT_FILE } from '../../utils/workspace-names.js';
 
 import type { CopyState } from '../../utils/copy-feedback.js';
@@ -136,6 +139,8 @@ export const NARROW_PX = 480;
 const FOLDED_PX = 120;
 /** A width must hold this long before the layout follows it, so a panel opening doesn't flip it midway. */
 export const SETTLE_MS = 150;
+/** The drawer's id, for the button that shows and hides it (one viewer per shadow root). */
+const DRAWER_ID = 'files-drawer';
 
 /**
  * The file shown: `open` when it's among the files, else the first program that could be
@@ -334,6 +339,28 @@ const styles = `
   .grab { display: block; width: 40px; height: 4px; border-radius: 2px; background: var(--border-strong, rgba(0, 0, 0, 0.18)); margin: 2px auto 8px; }
   .sheet .head { padding: 0 6px 4px; height: 28px; }
   .sheet .row { --indent: calc(10px + (var(--level, 1) - 1) * 16px); height: 38px; font-size: 13px; border-radius: 8px; }
+
+  /* The drawer (picker = 'drawer'; modules-articles note 03, mockup v2 B): the list in its own
+     look, slid in from the panel's left edge under the file's line, the code shaded beside it.
+     Its box clips it while it's away, so the panel itself needn't clip (the copy tip hangs out). */
+  .drawer-box { position: absolute; inset: 34px 0 0 0; z-index: 3; overflow: hidden; pointer-events: none; }
+  .root.open .drawer-box { pointer-events: auto; }
+  .shade { position: absolute; inset: 0; background: rgba(20, 16, 28, 0.28); opacity: 0; transition: opacity 0.18s ease; }
+  .root.open .shade { opacity: 1; }
+  .drawer { position: absolute; top: 0; left: 0; bottom: 0; width: min(204px, calc(100% - 56px)); display: flex; flex-direction: column;
+    overflow: auto; padding: 0 0 4px; border-right: 1px solid var(--border-color, #e2e8f0); background: var(--bg-secondary, #fdf6ed);
+    transform: translateX(-100%); visibility: hidden; transition: transform 0.18s ease, visibility 0s linear 0.18s; }
+  .root.open .drawer { transform: none; visibility: visible; box-shadow: 8px 0 18px rgba(0, 0, 0, 0.14);
+    transition: transform 0.18s ease, visibility 0s; }
+  .drawer .head { height: 30px; flex: none; }
+  .drawer .foot { margin-top: auto; }
+  .root.with-drawer { position: relative; }
+  .root.with-drawer .menu .cv { transform: rotate(-90deg); transition: transform 0.18s ease; }
+  .root.with-drawer.open .menu .cv { transform: rotate(90deg); }
+  .root.with-drawer.open .menu { background: var(--hover-bg, rgba(0, 0, 0, 0.04)); }
+  @media (prefers-reduced-motion: reduce) {
+    .shade, .drawer, .root.open .drawer, .root.with-drawer .menu .cv { transition: none; }
+  }
 `;
 
 export class SourceFiles extends HTMLElement {
@@ -352,7 +379,11 @@ export class SourceFiles extends HTMLElement {
 
   private _narrow = false;
 
+  /** The narrow layout's files are showing: the sheet, or the drawer. */
   private _sheet = false;
+
+  /** How the narrow layout shows its files: a bottom sheet, or a drawer over the code. */
+  private _picker: 'sheet' | 'drawer' = 'sheet';
 
   private _copied: CopyState = '';
 
@@ -377,7 +408,8 @@ export class SourceFiles extends HTMLElement {
   private readonly _onDocKey = (e: KeyboardEvent): void => {
     if (e.key !== 'Escape' || !this._sheet) return;
     e.stopPropagation();
-    this._closeSheet();
+    if (this._picker === 'drawer') this._setDrawer(false);
+    else this._closeSheet();
   };
 
   // CodeMirror, loaded by activate(): modules from esm.sh, untyped here as in <mini-workspace>.
@@ -469,6 +501,24 @@ export class SourceFiles extends HTMLElement {
 
   get narrow(): boolean {
     return this._narrow;
+  }
+
+  /**
+   * How the narrow layout shows its files (modules-articles note 03): `sheet`, a bottom
+   * sheet over the page (the default: a public page's View source), or `drawer`, the list
+   * slid in from the panel's left edge over the code (<mini-workspace>, where the code
+   * sits beside a drawing and a sheet at the window's foot is far from it).
+   */
+  set picker(value: 'sheet' | 'drawer') {
+    const next = value === 'drawer' ? 'drawer' : 'sheet';
+    if (next === this._picker) return;
+    this._picker = next;
+    this._sheet = false;
+    if (this._narrow && this._several()) this._render();
+  }
+
+  get picker(): 'sheet' | 'drawer' {
+    return this._picker;
   }
 
   /** The text of the file shown: what the copy icon copies. */
@@ -738,7 +788,9 @@ export class SourceFiles extends HTMLElement {
         : '';
     if (this._narrow) {
       const n = this._files.length;
-      return `<div class="menu-row"><button class="menu ${cls}" type="button" aria-haspopup="dialog" aria-expanded="${this._sheet}" title="${esc(title)}"><span class="icon">${icon}</span><span class="p">${pathHtml(path)}</span>${pill}<span class="cv">${FILE_ICONS.chevron}</span><span class="count">${n} file${n === 1 ? '' : 's'}</span></button><span class="cell">${this._copyHtml()}</span></div>`;
+      // The sheet is a dialog over the page; the drawer is a part of the panel this button shows and hides.
+      const opens = this._picker === 'drawer' ? `aria-controls="${DRAWER_ID}"` : 'aria-haspopup="dialog"';
+      return `<div class="menu-row"><button class="menu ${cls}" type="button" ${opens} aria-expanded="${this._sheet}" title="${esc(title)}"><span class="icon">${icon}</span><span class="p">${pathHtml(path)}</span>${pill}<span class="cv">${FILE_ICONS.chevron}</span><span class="count">${n} file${n === 1 ? '' : 's'}</span></button><span class="cell">${this._copyHtml()}</span></div>`;
     }
     return `<div class="path ${cls}" title="${esc(title)}"><span class="icon">${icon}</span><span class="p">${pathHtml(path)}</span>${pill}<span class="cell">${this._copyHtml()}</span></div>`;
   }
@@ -753,6 +805,9 @@ export class SourceFiles extends HTMLElement {
     let body: string;
     if (mode === 'one') {
       body = `<div class="pane">${this._codeHtml()}<span class="cell float">${this._copyHtml()}</span></div>`;
+    } else if (mode === 'narrow' && this._picker === 'drawer') {
+      // Always there, so it can slide: away, it's hidden and takes no keyboard (inert).
+      body = `<div class="pane">${this._headerHtml()}${this._codeHtml()}</div><div class="drawer-box"><div class="shade"></div><div class="drawer" id="${DRAWER_ID}"${this._sheet ? '' : ' inert'}>${this._treeHtml()}</div></div>`;
     } else if (mode === 'narrow') {
       const sheet = this._sheet
         ? `<div class="scrim"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Files"><span class="grab"></span>${this._treeHtml()}</div>`
@@ -764,7 +819,8 @@ export class SourceFiles extends HTMLElement {
     // The editor's DOM survives a re-layout: it's moved into the new code box, keeping its place.
     const editorDom = this._view?.dom as HTMLElement | undefined;
     const scrollTop = this._view ? (this._view.scrollDOM.scrollTop as number) : 0;
-    root.innerHTML = `<style>${styles}</style><div class="root ${mode}${this._dark ? ' dark' : ''}">${body}</div>${COPY_STATUS_HTML}<span class="copy-status load-status" role="status"></span>`;
+    const drawer = mode === 'narrow' && this._picker === 'drawer' ? ` with-drawer${this._sheet ? ' open' : ''}` : '';
+    root.innerHTML = `<style>${styles}</style><div class="root ${mode}${drawer}${this._dark ? ' dark' : ''}">${body}</div>${COPY_STATUS_HTML}<span class="copy-status load-status" role="status"></span>`;
     this._sayLoading();
     if (editorDom) {
       root.querySelector('.cm')?.appendChild(editorDom);
@@ -846,10 +902,42 @@ export class SourceFiles extends HTMLElement {
     this.shadowRoot!.querySelector<HTMLElement>('.menu')?.focus();
   }
 
+  /**
+   * Open or close the drawer where it stands, so it slides: nothing is laid out again.
+   * Opened, the shown file's row has the keyboard; closed, the button that opened it.
+   */
+  private _setDrawer(open: boolean): void {
+    this._sheet = open;
+    const root = this.shadowRoot!;
+    root.querySelector('.root')?.classList.toggle('open', open);
+    const drawer = root.querySelector<HTMLElement>('.drawer');
+    drawer?.toggleAttribute('inert', !open);
+    const menu = root.querySelector<HTMLElement>('.menu');
+    menu?.setAttribute('aria-expanded', String(open));
+    // No scrolling for the focus (the drawer is still on its way in, and the page mustn't
+    // move): the drawer's own list is moved instead, so the shown file's row is in view
+    // where the panel is short (a phone's is about 165 px).
+    if (open && drawer) {
+      const row = drawer.querySelector<HTMLElement>('[aria-selected="true"]');
+      if (row) {
+        const top = row.offsetTop;
+        const bottom = top + row.offsetHeight;
+        if (bottom > drawer.scrollTop + drawer.clientHeight) drawer.scrollTop = bottom - drawer.clientHeight + 4;
+        else if (top < drawer.scrollTop) drawer.scrollTop = top;
+        row.focus({ preventScroll: true });
+      }
+    } else {
+      menu?.focus({ preventScroll: true });
+    }
+  }
+
   private _pick(path: string): void {
     const changed = path !== this._shownPath();
     this._open = path;
-    if (this._sheet) {
+    if (this._sheet && this._picker === 'drawer') {
+      if (changed) this._showOpen();
+      this._setDrawer(false);
+    } else if (this._sheet) {
       this._closeSheet();
     } else if (changed) {
       this._showOpen();
@@ -868,7 +956,13 @@ export class SourceFiles extends HTMLElement {
       tree.addEventListener('keydown', (e) => this._treeKey(e, tree));
     });
     root.querySelector('.scrim')?.addEventListener('click', () => this._closeSheet());
+    root.querySelector('.shade')?.addEventListener('click', () => this._setDrawer(false));
     if (this._sheet) root.querySelector<HTMLElement>('.sheet [aria-selected="true"]')?.focus();
+    // Laid out again with the drawer open (the theme changed, files came): the keyboard
+    // was in it, and the rows are new, so it goes back to the shown file's row.
+    if (this._sheet) {
+      root.querySelector<HTMLElement>('.drawer [aria-selected="true"]')?.focus({ preventScroll: true });
+    }
     // Try again, on the list's foot or in the code box: the host fetches the texts again.
     root.querySelectorAll('.retry').forEach((button) => {
       button.addEventListener('click', () => {
@@ -882,6 +976,11 @@ export class SourceFiles extends HTMLElement {
   private _wireHeader(): void {
     this._wireCopy();
     this.shadowRoot!.querySelector('.menu')?.addEventListener('click', () => {
+      // The drawer's button shows and hides it; the sheet's opens it (the sheet covers the button).
+      if (this._picker === 'drawer') {
+        this._setDrawer(!this._sheet);
+        return;
+      }
       this._sheet = true;
       this._render();
     });
@@ -964,7 +1063,12 @@ export class SourceFiles extends HTMLElement {
   }
 
   private _themeExtension(): unknown {
-    return this._dark ? this._cm!.github.githubDark : this._cm!.github.githubLight;
+    // Function and method names in a colour
+    // of our own, before the github style so it wins where both colour a name.
+    return [
+      ...functionNameHighlighting(this._cm!.language, this._cm!.engine, 'github', this._dark),
+      this._dark ? this._cm!.github.githubDark : this._cm!.github.githubLight,
+    ];
   }
 
   // ─── CodeMirror ─────────────────────────────────────────────────────

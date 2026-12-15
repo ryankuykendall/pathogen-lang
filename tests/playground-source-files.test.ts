@@ -789,3 +789,142 @@ describe('narrow', () => {
     expect(text($(el, '.menu .count'))).toBe('1 file');
   });
 });
+
+// The drawer (modules-articles note 03, mockup v2 B; your answer: the drawer, on every
+// screen, in <mini-workspace>): narrow, the files slide in over the code from the panel's
+// left edge. It's there while closed, so it can slide, but hidden from the keyboard.
+describe('narrow, with the drawer', () => {
+  const drawer = (el: SourceFiles): { open: boolean; inert: boolean; expanded: string | null } => ({
+    open: $(el, '.root')!.classList.contains('open'),
+    inert: $(el, '.drawer')!.hasAttribute('inert'),
+    expanded: $(el, '.menu')!.getAttribute('aria-expanded'),
+  });
+
+  function mountDrawer(): SourceFiles {
+    const el = mount(SEVERAL);
+    el.picker = 'drawer';
+    el.narrow = true;
+    return el;
+  }
+
+  it('closed: the same line as the sheet’s menu, the drawer away and inert, no sheet', () => {
+    const el = mountDrawer();
+    expect([text($(el, '.menu .p')), text($(el, '.menu .count'))]).toEqual(['main.pathogen', '5 files']);
+    expect($(el, '.root')!.classList.contains('with-drawer')).toBe(true);
+    expect(drawer(el)).toEqual({ open: false, inert: true, expanded: 'false' });
+    // The button names what it shows and hides; it opens no dialog.
+    expect([$(el, '.menu')!.getAttribute('aria-controls'), $(el, '.menu')!.hasAttribute('aria-haspopup')]).toEqual([
+      $(el, '.drawer')!.id,
+      false,
+    ]);
+    expect([$(el, '.sheet'), $(el, '.scrim'), $(el, '.list')]).toEqual([null, null, null]);
+  });
+
+  it('the button opens it on the shown file’s row, with every file in the tree’s order; again closes it', () => {
+    const el = mountDrawer();
+    $(el, '.menu')!.click();
+    expect(drawer(el)).toEqual({ open: true, inert: false, expanded: 'true' });
+    expect($$(el, '.drawer [data-path]').map((row) => row.dataset.path)).toEqual([
+      'demos/gears.pathogen',
+      'parts/gears.pathogen',
+      'parts/kit.pathogen',
+      'main.pathogen',
+      'pathogen.json',
+    ]);
+    expect(el.shadowRoot!.activeElement?.getAttribute('data-path')).toBe('main.pathogen');
+    $(el, '.menu')!.click();
+    expect(drawer(el)).toEqual({ open: false, inert: true, expanded: 'false' });
+    expect(el.shadowRoot!.activeElement?.className).toBe('menu program');
+  });
+
+  it('opening and closing lay nothing out again, so the drawer can slide', () => {
+    const el = mountDrawer();
+    const [box, pane, menu] = [$(el, '.drawer'), $(el, '.pane'), $(el, '.menu')];
+    $(el, '.menu')!.click();
+    // The very elements, not ones like them: a drawer drawn again would start in place, not slide.
+    expect([$(el, '.drawer') === box, $(el, '.pane') === pane, $(el, '.menu') === menu]).toEqual([true, true, true]);
+    $(el, '.menu')!.click();
+    expect([$(el, '.drawer') === box, $(el, '.pane') === pane, $(el, '.menu') === menu]).toEqual([true, true, true]);
+  });
+
+  it('laid out again while open (new files, the theme), it stays open with the keyboard on the shown file’s row', () => {
+    const el = mountDrawer();
+    $(el, '.menu')!.click();
+    const before = $(el, '.drawer');
+    el.files = [...SEVERAL, { path: 'notes.pathogen', text: 'circle(0, 0, 1);\n', kind: 'program' }];
+    expect($(el, '.drawer') === before).toBe(false);
+    expect(drawer(el)).toEqual({ open: true, inert: false, expanded: 'true' });
+    expect(el.shadowRoot!.activeElement?.getAttribute('data-path')).toBe('main.pathogen');
+    expect($$(el, '.drawer [data-path]')).toHaveLength(6);
+  });
+
+  it('two viewers on a page: Escape closes each one’s drawer, and neither opens the other’s', () => {
+    const [one, two] = [mountDrawer(), mountDrawer()];
+    $(one, '.menu')!.click();
+    expect([drawer(one).open, drawer(two).open]).toEqual([true, false]);
+    $(two, '.menu')!.click();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect([drawer(one).open, drawer(two).open]).toEqual([false, false]);
+  });
+
+  it('choosing a file shows it, closes the drawer, and gives the keyboard back to the button', () => {
+    const el = mountDrawer();
+    const opened: string[] = [];
+    el.addEventListener('source-file-open', (e) => opened.push((e as CustomEvent<{ path: string }>).detail.path));
+    $(el, '.menu')!.click();
+    $(el, '.drawer [data-path="parts/gears.pathogen"]')!.click();
+    expect(drawer(el)).toEqual({ open: false, inert: true, expanded: 'false' });
+    expect([el.open, text($(el, '.menu .p')), $(el, '.fallback code')?.textContent]).toEqual([
+      'parts/gears.pathogen',
+      'parts/gears.pathogen',
+      GEARS,
+    ]);
+    expect($(el, '.drawer [aria-selected="true"]')?.dataset.path).toBe('parts/gears.pathogen');
+    expect(el.shadowRoot!.activeElement?.className).toBe('menu library');
+    expect(opened).toEqual(['parts/gears.pathogen']);
+    // The button drawn again for the new file still works.
+    $(el, '.menu')!.click();
+    expect(drawer(el).open).toBe(true);
+  });
+
+  it('the shaded code, Escape, and the file already shown all close it without changing the file', () => {
+    const el = mountDrawer();
+    $(el, '.menu')!.click();
+    $(el, '.shade')!.click();
+    expect(drawer(el).open).toBe(false);
+    $(el, '.menu')!.click();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(drawer(el).open).toBe(false);
+    $(el, '.menu')!.click();
+    $(el, '.drawer [data-path="main.pathogen"]')!.click();
+    expect([drawer(el).open, el.open]).toEqual([false, 'main.pathogen']);
+  });
+
+  it('the arrow keys move through its files, and Enter chooses one', () => {
+    const el = mountDrawer();
+    $(el, '.menu')!.click();
+    const tree = $(el, '.drawer [role="tree"]')!;
+    const key = (name: string): void => {
+      el.shadowRoot!.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true }));
+    };
+    expect(tree).not.toBeNull();
+    key('ArrowUp');
+    expect(el.shadowRoot!.activeElement?.getAttribute('data-path')).toBe('parts/kit.pathogen');
+    key('Enter');
+    expect([el.open, drawer(el).open]).toEqual(['parts/kit.pathogen', false]);
+  });
+
+  it('wide again, the list is beside the code and the drawer is gone; the sheet is still the default', () => {
+    const el = mountDrawer();
+    $(el, '.menu')!.click();
+    el.narrow = false;
+    expect([$(el, '.drawer'), $(el, '.list') !== null]).toEqual([null, true]);
+    el.narrow = true;
+    expect(drawer(el).open).toBe(false);
+    el.picker = 'sheet';
+    expect([$(el, '.drawer'), $(el, '.root')!.classList.contains('with-drawer')]).toEqual([null, false]);
+    $(el, '.menu')!.click();
+    expect($(el, '.sheet')).not.toBeNull();
+    expect((document.createElement('source-files') as SourceFiles).picker).toBe('sheet');
+  });
+});

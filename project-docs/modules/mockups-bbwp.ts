@@ -8,7 +8,7 @@
 //   npx tsx scripts/update-bbwp-index.ts
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 
 interface Figure {
   /** The PNGs are `<base>-light.png` and `<base>-dark.png`. */
@@ -21,6 +21,12 @@ interface Figure {
   mockup?: { dir: string; base: string };
   /** Shot in the light theme only: shown in both. */
   lightOnly?: boolean;
+  /**
+   * The same place shot several times (before a change, then each variant of it):
+   * shown stacked in this order, each with its tag and what changed in it. The PNGs
+   * are `<label>-<base>-light.png` and `<label>-<base>-dark.png`.
+   */
+  variants?: { label: string; tag: string; note: string }[];
 }
 
 interface MockupSet {
@@ -500,6 +506,247 @@ const SETS: MockupSet[] = [
       { base: '5a-snapshot-viewer', caption: '5a · A snapshot\u2019s page (no mockup)', note: 'The read-only viewer, as a published page\u2019s View source uses it, shows <code>data/gears.yaml</code> in YAML\u2019s colours, in the viewer\u2019s palette (its JSON\u2019s). Shot signed in, as a snapshot is an account\u2019s.' },
     ],
   },
+  {
+    dir: '../modules-articles/mockups-blog-samples-v1',
+    stamp: '2026-12-11-18:00:00',
+    slug: 'blog-samples-several-files-mockups-v1',
+    title: 'Blog samples with several files: mockups v1',
+    lede: 'Step 0a of the articles plan (<code>project-docs/modules-articles/01-plan.md</code>, note 02 there). Today a post’s sample is one program, and Open in Playground carries its code and font files only. <b>Real:</b> the post’s page on the dev site, <code>&lt;mini-workspace&gt;</code> and its code panel (the several-files look the snapshots page has, mockups v12 to v14), the drawing (the CLI’s, from the three files shown), and the New Workspace page with its project card, read from a .zip of the same files. <b>Made up:</b> that a post’s embed is given several files, that the ↗ shows with them, and the New Workspace page’s words for a sample.',
+    figures: [
+      { base: '1a-embed-main', caption: '1a · A sample with several files, in a post', note: 'The panel opens on the program that drew the picture. Its line names the open file and says “3 files”. In a post’s column the code panel is about 380 px wide, under the 480 px where the viewer shows its list beside the code, so the list is a menu, as on a phone. The ↗ (Open in playground workspace) shows: on the snapshots page it’s hidden, because it would carry one file.' },
+      { base: '1b-embed-menu', caption: '1b · The menu, open', note: 'The whole window. Choosing the file’s name opens the viewer’s sheet at the bottom of the page, with the files in the workspace tree’s order and look. This is the viewer as built for a narrow panel: on a wide screen the sheet spans the window (question 2).' },
+      { base: '1c-embed-module', caption: '1c · The module, chosen from the menu', note: 'A reader can read the kit without leaving the post. The copy icon copies the open file.' },
+      { base: '1d-embed-data', caption: '1d · The data file', note: 'A CSV file as a table, with the sheet icon, as every read-only viewer shows it.' },
+      { base: '1e-embed-phone', caption: '1e · On a phone', note: 'The same menu above the code, and the drawing under it.', phone: true },
+      { base: '2a-new-workspace', caption: '2a · Open in Playground: the New Workspace page', note: 'The name and description come from the sample, as today. New: the sample’s files in the card a project import uses, with the main badged. <code>pathogen.json</code> is marked new because the sample’s folder has none, so the workspace writes its own. Create Workspace makes the workspace with every file.' },
+    ],
+    after: `
+  <section class="questions">
+    <h2>Questions for you (modules-articles note 02)</h2>
+    <ol>
+      <li><b>The embed</b> (1a, 1c to 1e): the viewer as it is, opening on the program that drew the picture, with the ↗ shown. <i>Recommended: as shown.</i></li>
+      <li><b>The file list on a wide screen</b> (1b): (a) the menu and its sheet, as built, <i>recommended for now</i>: nothing new to build, and it’s the same on every screen; (b) a small list that drops from the file’s name, on screens wide enough, which is new work in <code>&lt;source-files&gt;</code> and needs its own mockup; or (c) a wider code panel for a sample with several files, so the list sits beside the code, which leaves the drawing about 290 px.</li>
+      <li><b>Open in Playground</b> (2a): (a) the New Workspace page lists the sample’s files in the project card, <i>recommended</i>; or (b) the page as it is today, with no list.</li>
+      <li><b>Which files come along:</b> (a) every file in the sample’s folder, <i>recommended</i>, since the folder is the project and a reader gets exactly what the post’s author had; or (b) only the files the main’s imports reach.</li>
+      <li><b><code>pathogen.json</code>:</b> a sample’s folder has one only when it has several programs; without one, the workspace writes its own. <i>Recommended.</i></li>
+    </ol>
+  </section>`,
+  },
+  {
+    dir: '../modules-articles/mockups-blog-samples-v2',
+    stamp: '2026-12-11-20:00:00',
+    slug: 'blog-samples-several-files-mockups-v2',
+    title: 'Blog samples with several files: mockups v2, the file picker',
+    lede: 'Your answer to v1’s question 2 (modules-articles note 03): “The bottom sheet in the mock-ups for the file-picker feels too disconnected from the code. Can we see a version where file-picker is just a fly-out menu over the code-editor (or a drawer from the left that slides in and out?” Both are here, on the same post and sample as v1. <b>Real:</b> the post’s page, <code>&lt;mini-workspace&gt;</code>, its code panel, and the file rows, which are the viewer’s own. <b>Made up:</b> that a post’s embed is given several files, and where the rows show: a stylesheet put on the panel moves the viewer’s bottom sheet under the file’s name (A) or to the panel’s left edge (B). Nothing slides in the screenshots; the drawer would.',
+    figures: [
+      { base: '2a-flyout-closed', caption: 'A1 · The fly-out, closed', note: 'As v1’s 1a: the file’s name with a chevron, and “3 files”.' },
+      { base: '2b-flyout-open', caption: 'A2 · The fly-out, open', note: 'Pressing the file’s name opens the files under it, over the code. The code isn’t dimmed. The chevron turns up. Choosing a file shows it and closes the fly-out; so do Esc and a press anywhere else.' },
+      { base: '2c-flyout-window', caption: 'A3 · The fly-out in the post', note: 'The whole window, to compare with v1’s 1b, where the sheet sat at the bottom of the window.' },
+      { base: '2d-flyout-phone', caption: 'A4 · The fly-out on a phone', note: 'The code panel is about 165 px tall here, and these five rows just fit. A longer list would scroll inside the fly-out (question 2).', phone: true },
+      { base: '3a-drawer-closed', caption: 'B1 · The drawer, closed', note: 'The same line, its chevron pointing right. In a build the drawer’s button would get an icon of its own.' },
+      { base: '3b-drawer-open', caption: 'B2 · The drawer, open', note: 'The workspace tree’s list, in its own look and place, slid in from the panel’s left edge under the file’s line. The code beside it is dimmed, and a press on it closes the drawer. It covers a little over half of the code panel.' },
+      { base: '3c-drawer-window', caption: 'B3 · The drawer in the post', note: 'The whole window.' },
+      { base: '3d-drawer-phone', caption: 'B4 · The drawer on a phone', note: 'The same height limit as the fly-out: the list has the code panel’s height.', phone: true },
+    ],
+    after: `
+  <section class="questions">
+    <h2>Questions for you (modules-articles note 03)</h2>
+    <ol>
+      <li><b>Which picker:</b> (A) the fly-out, <i>recommended</i>: it opens from the name you pressed, covers the least code, and a sample has few files; or (B) the drawer, which is the workspace’s tree in its usual place and gives a long list the panel’s full height, at the cost of half the code while it’s open.</li>
+      <li><b>On a phone:</b> (a) the bottom sheet stays, <i>recommended</i>: it has room for 20 files, where a fly-out or drawer has the code panel’s 165 px; or (b) the new picker on every screen, so there is one behaviour.</li>
+      <li><b>Where else it applies.</b> The snapshots page, the review screen and a public page’s View source use the same viewer, and show the menu and sheet when their panel is narrow. (a) The new picker wherever the panel is narrow and the window is wide, on every page, <i>recommended</i>: one viewer, one behaviour; or (b) in blog posts only.</li>
+      <li><b>If the drawer:</b> (a) closed until asked for, <i>recommended</i>; or (b) open when the code panel opens.</li>
+    </ol>
+  </section>`,
+  },
+  {
+    dir: '../modules-articles/verify/0a',
+    stamp: '2026-12-11-23:00:00',
+    slug: 'blog-samples-several-files-built',
+    title: 'Blog samples with several files: as built, beside the mockups',
+    lede: 'Step 0a as built (modules-articles note 04), after your answers to mockups v2: the drawer, on every screen, in <code>&lt;mini-workspace&gt;</code>. Screenshots from <code>verify-0a.ts</code> on the dev site, with nothing put into the page: a temporary post whose sample is a folder (a program, a module, a table and a font file), built by the real blog build, and the New Workspace page as Open in Playground reaches it. The run checks what each screen shows (33 checks, all pass). Each is beside the mockup it was built from, where there is one.',
+    figures: [
+      { base: '1a-closed', caption: '1 · The sample in a post, closed', note: 'The open file’s name and “4 files”: the built sample has a font file too. The chevron points right, as mocked.', mockup: { dir: '../modules-articles/mockups-blog-samples-v2', base: '3a-drawer-closed' } },
+      { base: '1b-drawer-open', caption: '2 · The drawer, open', note: 'It slides in from the panel’s left edge, 204 px wide, and the code beside it is shaded. The keyboard is on the open file’s row; the arrow keys move through the files and Enter chooses one.', mockup: { dir: '../modules-articles/mockups-blog-samples-v2', base: '3b-drawer-open' } },
+      { base: '1c-module', caption: '3 · A file chosen (no mockup)', note: 'The module shows, the drawer slides away, and the keyboard is back on the file’s name.' },
+      { base: '1d-font', caption: '4 · A font file (no mockup)', note: 'It has no text, so its place gives its name and size, in the words your snapshots page uses. Its copy icon is off.' },
+      { base: '1e-phone', caption: '5 · On a phone', note: 'The same drawer (your answer: on every screen). The panel is about 165 px tall, so a longer list scrolls: the drawer opens with the shown file’s row in view, which the mockup’s three files didn’t need.', phone: true, mockup: { dir: '../modules-articles/mockups-blog-samples-v2', base: '3d-drawer-phone' } },
+      { base: '2a-new-workspace', caption: '6 · Open in Playground: the New Workspace page', note: 'The sample’s files in the project card, read by the same planner as a .zip. Different from the mockup: the line beside the title says what comes in (“4 files in 3 folders”), not which post it came from, since the page isn’t told the post; and the card keeps the folder icon.', mockup: { dir: '../modules-articles/mockups-blog-samples-v1', base: '2a-new-workspace' } },
+    ],
+  },
+  {
+    dir: '../modules-articles/mockups-project-card-tree-v1',
+    stamp: '2026-12-12-09:00:00',
+    slug: 'project-card-tree-mockups-v1',
+    title: 'The project card’s files as a tree: mockups v1',
+    lede: 'Your word on the built New Workspace page (modules-articles note 05): “I am not a fan of the flattened directory structure styling of the project directory manifest.” Here the card’s files are a tree, in two orders. <b>Real:</b> the New Workspace page as Open in Playground reaches it, the card’s head and foot, and every row’s icon, name, badge and kind word. <b>Made up:</b> the folder rows, the indent and the order, put together from the page’s own rows by a script on the page. Two samples: the gear train of your screenshot, and a larger one with a folder in a folder and two programs.',
+    figures: [
+      { base: 'gears-0-now', caption: '0 · Now: each file by its whole path', note: 'As built in step 0a, and as a project folder or a .zip has shown since 2g: programs, then modules, data, SVG and font files, then <code>pathogen.json</code>.' },
+      { base: 'gears-a-folders-first', caption: 'A1 · A tree, folders first', note: 'The order of the workspace’s Files panel, and of the drawer in the post: folders by name, then the top-level files, <code>pathogen.json</code> last. Each file shows its name alone, under its folder’s row.' },
+      { base: 'gears-b-files-first', caption: 'B1 · A tree, the main first', note: 'The top-level files lead, the main before the other programs, then the folders. <code>pathogen.json</code> stays last.' },
+      { base: 'box-0-now', caption: '0 · Now, a larger sample', note: 'Nine files in five folders.' },
+      { base: 'box-a-folders-first', caption: 'A2 · Folders first, a larger sample', note: 'A folder in a folder (<code>parts/joints</code>) steps in once more. The two programs come after the folders, by name, so <code>lid.pathogen</code> is above the main.' },
+      { base: 'box-b-files-first', caption: 'B2 · The main first, a larger sample', note: 'The main, then <code>lid.pathogen</code>, in the program list’s order, as the card has them now.' },
+      { base: 'box-a-folders-first-phone', caption: 'A3 · Folders first, on a phone', note: 'Three levels fit with room to spare.', phone: true },
+      { base: 'box-b-files-first-phone', caption: 'B3 · The main first, on a phone', note: '', phone: true },
+    ],
+    after: `
+  <section class="questions">
+    <h2>Questions for you (modules-articles note 05)</h2>
+    <ol>
+      <li><b>Which order:</b> (A) folders first, <i>recommended</i>: it is the order the new workspace’s Files panel shows a moment later, and the order of the drawer in the post; or (B) the main first, which keeps the card’s present lead (the programs in the program list’s order) but is an order nothing else in the app uses.</li>
+      <li><b>A project folder and a .zip:</b> they use this same card. (a) The tree for all three, <i>recommended</i>: one card, and <code>docs/workspace-files.md</code>’s sentence on the list’s order changes to match; or (b) the tree for a blog sample only.</li>
+    </ol>
+  </section>`,
+  },
+  {
+    dir: '../modules-articles/verify/card-tree',
+    stamp: '2026-12-12-10:00:00',
+    slug: 'project-card-tree-built',
+    title: 'The project card’s files as a tree: as built, beside the mockups',
+    lede: 'Your answers to mockups v1 (modules-articles note 05): “folders first, and the tree for all three”. Screenshots from <code>verify-card-tree.ts</code> on the dev site, with nothing put into the page: a sample as Open in Playground leaves it, and a .zip and a folder through the page’s own pickers. The run checks each card’s rows, levels and whole paths, then makes the workspace from the .zip and compares its Files panel with the card, row for row (21 checks, all pass).',
+    figures: [
+      { base: '1-sample-gears', caption: '1 · A blog sample: the gear train', note: 'As mocked. Each row’s whole path shows on hover.', mockup: { dir: '../modules-articles/mockups-project-card-tree-v1', base: 'gears-a-folders-first' } },
+      { base: '2-sample-box', caption: '2 · A larger sample', note: 'As mocked: a folder in a folder at the third level, 22 px a level.', mockup: { dir: '../modules-articles/mockups-project-card-tree-v1', base: 'box-a-folders-first' } },
+      { base: '2-sample-box-phone', caption: '3 · On a phone', note: 'No row runs past the card.', phone: true, mockup: { dir: '../modules-articles/mockups-project-card-tree-v1', base: 'box-a-folders-first-phone' } },
+      { base: '3-zip', caption: '4 · A .zip with its own pathogen.json (no mockup)', note: 'Not in the mockups: an empty folder’s row says “empty” (before, an empty folder was only counted in the head), and a program its <code>pathogen.json</code> doesn’t list keeps its note under its name. A project’s own <code>pathogen.json</code> has no row, as before.' },
+      { base: '4-folder', caption: '5 · A folder (no mockup)', note: 'The same project picked as a folder. A browser’s folder picker gives no empty folders, so <code>drafts</code> isn’t here.' },
+      { base: '5-workspace-files-panel', caption: '6 · The workspace made from the .zip', note: 'Its Files panel holds the card’s rows in the card’s order, at the same levels. The panel adds <code>pathogen.json</code>, which it always shows, and says “Empty” on a line of its own.', lightOnly: true },
+    ],
+  },
+  {
+    dir: '../modules-articles/verify/0b',
+    stamp: '2026-12-12-11:00:00',
+    slug: 'post-screenshots-with-dark-version-built',
+    title: 'Screenshots in a post, with a dark version: as built',
+    lede: 'Step 0b (modules-articles note 07). A post shows a screenshot written as <code>![What it shows](images/name.png "Caption")</code>; with <code>name.dark.png</code> beside it, the dark theme shows that one. The docs’ image code and look, used from the blog’s folder. Screenshots from <code>verify-0b.ts</code> on the dev site against a temporary post (since removed), with nothing put into the page; the pictures in the post are the project card’s own screenshots. 27 checks, all pass.',
+    figures: [
+      { base: '1-figure-static', caption: '1 · The static page', note: 'The figure with its caption. Each theme shows its own version; the tag carries the file’s width and height, so the page doesn’t jump as it loads.' },
+      { base: '1-figure-spa', caption: '2 · The SPA’s post view', note: 'The same figure, from the same string of CSS.' },
+      { base: '3-phone', caption: '3 · On a phone', note: 'Scaled to the column; the page doesn’t scroll sideways.', phone: true },
+      { base: '2-post-after-theme-change', caption: '4 · The theme changed with the post open', note: 'The first screenshot (top, cut off) changed to its dark version with no reload. The second has no dark version, so it shows as it is: a light box on a dark page, which is why each screenshot should have both.', lightOnly: true },
+    ],
+  },
+  {
+    dir: '../modules-articles/verify/embed-programs',
+    stamp: '2026-12-12-15:00:00',
+    slug: 'blog-sample-draws-the-program-opened',
+    title: 'A blog sample with several programs draws the one you open: as built',
+    lede: 'You, reading post A2: “when I click on seven-of-diamonds.pathogen or ten-of-clubs.pathogen in the mini-workspace file picker, I do not get to see the rendered version of those programs.” Built at your word, with no mockup round: there is no new control. Opening a program in the embed’s file list shows that program’s drawing; opening a module or a data file leaves the preview on the last program shown, as a workspace’s preview stays put. Screenshots from <code>verify-embed-programs.ts</code> on the dev site (15 checks, all pass).',
+    figures: [
+      { base: '1-seven-opened', caption: '1 · The deck’s first sample, the seven of diamonds opened', note: 'The sample opens on the ace. The seven was opened from the file list, and the preview drew it. The bar above still shows the post’s caption, which is about the sample, not the card.' },
+      { base: '2-module-opened', caption: '2 · Then a module opened', note: '<code>suits.pathogen</code> is in the panel and the seven stays in the preview.' },
+      { base: '3-back-opened', caption: '3 · The finished deck: a program in a folder', note: 'The sample opens on the queen; <code>backs/back.pathogen</code> was opened.' },
+    ],
+  },
+  {
+    dir: '../modules-articles/verify/function-colour',
+    stamp: '2026-12-15-10:00:00',
+    slug: 'function-names-in-colour',
+    title: 'Function names in colour: before, variant A, variant B',
+    lede: 'You, on the blog: the highlighter gives a function’s name the same colour as a variable’s, “although it does strangely with calc()” (<code>calc</code> is a keyword, so it was always coloured). Two variants, each shown under the page as it is today. <b>Variant A:</b> a name being called (<code>fly(…)</code>, <code>hash01(…)</code>, <code>Point(…)</code>) and the name an <code>fn</code> defines take a function colour; a method after a dot (<code>.drawTo(…)</code>) stays as it is. <b>Variant B:</b> A, and a method being called after a dot takes a second colour, a neighbour of the first. In both, a name that is only read or passed (<code>let pick = gear;</code>, an argument, a parameter, <code>guide.width</code>) stays a variable, and keywords (<code>calc</code>, <code>layer</code>) and layer types (<code>PathLayer</code>) keep their colours. The colours are ours, laid over each place’s own palette: blue in the editor, and purple in a post, where a listing and the sample beside it now agree. The table at the foot gives every value. The dev site is serving variant A. Screenshots from <code>shoot-function-colour.ts</code>; nothing is committed.',
+    figures: [
+      {
+        base: 'editor-top',
+        caption: '1 · The playground’s editor: a constructor, an fn, method calls',
+        note: 'A workspace made from the blog sample <code>post63/04-flock</code>. The lines to compare: 39 (<code>Point(…)</code>, with <code>guide.width</code> read beside it), 43 (<code>fn fly</code> and its parameters), and 33 to 38, 45, 47 and 48 (method calls).',
+        variants: [
+          { label: 'before', tag: 'Today', note: 'Every name is the text colour (light) or the same red (dark): <code>Point</code>, <code>fly</code>, <code>querySelector</code>, <code>size</code> and <code>wing</code> look alike.' },
+          { label: 'a', tag: 'Variant A', note: '<code>Point</code> on line 39 and <code>fly</code> on line 43 are blue. The method names, the parameters and <code>guide.width</code> are unchanged.' },
+          { label: 'b', tag: 'Variant B', note: 'As A, and every method being called is blue-violet: <code>querySelector</code>, <code>toPathBlock</code>, <code>boundingBox</code>, <code>scale</code>, <code>drawTo</code>, <code>rotate</code>. <code>Point</code> and <code>fly</code> stay blue. <code>guide.width</code>, a property that is read, is still unchanged.' },
+        ],
+      },
+      {
+        base: 'editor-calls',
+        caption: '2 · The playground’s editor: an fn that calls built-ins and another fn',
+        note: 'The same file further down: <code>fn band</code>, <code>hash01(…)</code>, <code>hashRange(…)</code>, <code>fly(…)</code>, <code>rect(…)</code>, <code>circle(…)</code>, <code>band(16, …)</code>. There is no method call in these lines, so A and B are the same picture here.',
+        variants: [
+          { label: 'before', tag: 'Today', note: 'A call and its arguments are one colour: in <code>fly(x, y, scaled, angle)</code> nothing says which word is the function.' },
+          { label: 'a', tag: 'Variant A', note: '<code>band</code>, <code>hash01</code>, <code>hashRange</code>, <code>fly</code>, <code>rect</code> and <code>circle</code> are blue; their arguments are not. <code>layer</code> stays a keyword.' },
+          { label: 'b', tag: 'Variant B', note: 'The same as A.' },
+        ],
+      },
+      {
+        base: 'listing-fn',
+        caption: '3 · A listing in a post: the first that defines an fn',
+        note: '“Move a Function into a Module”. A post’s listings are dark blocks in both themes, so the two themes show the same colours here.',
+        variants: [
+          { label: 'before', tag: 'Today', note: 'Only keywords, numbers and the comment are coloured; <code>petal</code>, <code>turn</code>, <code>tangentArc</code>, <code>sin</code> and <code>radius</code> are all the same grey.' },
+          { label: 'a', tag: 'Variant A', note: '<code>petal</code>, <code>sin</code>, <code>turn</code> and <code>tangentArc</code> are purple. <code>calc</code> stays the keyword red, and <code>radius</code>, <code>length</code> and <code>spread</code> stay grey.' },
+          { label: 'b', tag: 'Variant B', note: 'The same as A: this listing has no method call.' },
+        ],
+      },
+      {
+        base: 'listing-calls',
+        caption: '4 · A listing in a post: one fn calling another',
+        note: 'The same post: <code>ring</code> calls <code>petal(shape)</code> and <code>turn(…)</code>.',
+        variants: [
+          { label: 'before', tag: 'Today', note: 'The names being defined and the names being called are grey, like <code>narrow</code>, <code>wide</code>, <code>count</code> and <code>shape</code>.' },
+          { label: 'a', tag: 'Variant A', note: '<code>petal</code> and <code>ring</code> where they are defined, and <code>petal(shape)</code> and <code>turn(…)</code> where they are called, are purple. The constants <code>narrow</code> and <code>wide</code> are unchanged.' },
+          { label: 'b', tag: 'Variant B', note: 'The same as A.' },
+        ],
+      },
+      {
+        base: 'listing-methods',
+        caption: '5 · A listing in a post: method calls',
+        note: '“One Workspace, Several Files” (the first post has no method call in a listing). The middle of a long listing; the lines to compare are <code>twice(heart.scale(0.7, 0.7).translateCenterPointTo(-36, -90));</code> and <code>card.corners(heart);</code>, two thirds of the way down.',
+        variants: [
+          { label: 'before', tag: 'Today', note: 'No name is coloured.' },
+          { label: 'a', tag: 'Variant A', note: '<code>twice</code> is purple, every time it is called. <code>scale</code>, <code>translateCenterPointTo</code> and <code>corners</code> are unchanged.' },
+          { label: 'b', tag: 'Variant B', note: 'As A, and <code>scale</code>, <code>translateCenterPointTo</code> and <code>corners</code> are a pinker lilac. <code>heart</code> and <code>card</code>, the things they are called on, are unchanged.' },
+        ],
+      },
+      {
+        base: 'embed',
+        caption: '6 · A sample embedded in a post: its code panel',
+        note: 'The first sample of “Move a Function into a Module”. It has no method call, so A and B are the same picture. Purple beside blue is the quietest change on this page: look at <code>petal</code> on line 6 and <code>turn</code>, <code>tangentArc</code> and <code>sin</code> on lines 7 to 12, against <code>length</code>, <code>spread</code> and <code>radius</code> beside them.',
+        variants: [
+          { label: 'before', tag: 'Today', note: 'Every name is blue, the numbers too.' },
+          { label: 'a', tag: 'Variant A', note: '<code>petal</code>, <code>sin</code>, <code>turn</code> and <code>tangentArc</code> are purple, the listings’ purple. <code>calc</code> and <code>PathLayer</code> stay red, as today.' },
+          { label: 'b', tag: 'Variant B', note: 'The same as A.' },
+        ],
+      },
+      {
+        base: 'embed-methods',
+        caption: '7 · A sample embedded in a post: method calls',
+        note: 'The third sample of “Import an SVG and Take It Apart”, for a method call in an embed: line 19, <code>bird.querySelector(…).boundingBox()</code>. This shot was added after the change was made, so there is none of today; today every name in it is the blue of <code>guide</code>.',
+        variants: [
+          { label: 'a', tag: 'Variant A', note: '<code>rect</code> on line 14 and <code>Point</code> on line 20 are purple. <code>querySelector</code> and <code>boundingBox</code> are blue, like <code>bird</code> and <code>guide</code>.' },
+          { label: 'b', tag: 'Variant B', note: 'As A, and <code>querySelector</code> and <code>boundingBox</code> are magenta.' },
+        ],
+      },
+    ],
+    after: `
+  <div class="questions">
+    <h2>The colours</h2>
+    <p>Read from the pages by the script (<code>before-colours.json</code>, <code>a-colours.json</code>, <code>b-colours.json</code>), with each colour’s contrast on the background it sits on. All are over 4.5 to 1. Today a function’s name and a method’s name have the variable’s colour.</p>
+    <table class="colours">
+      <tr><th>Place</th><th>A variable (today, and unchanged)</th><th>A function name in A and B</th><th>A method name in B</th><th>On</th></tr>
+      <tr><td>Editor, light</td><td><span class="chip" style="background:#1c1722"></span>#1c1722</td><td><span class="chip" style="background:#1a5fb4"></span>#1a5fb4 (5.86)</td><td><span class="chip" style="background:#5b4bc4"></span>#5b4bc4 (6.03)</td><td>#fdf6ed</td></tr>
+      <tr><td>Editor, dark</td><td><span class="chip" style="background:#e06c75"></span>#e06c75</td><td><span class="chip" style="background:#61afef"></span>#61afef (5.92)</td><td><span class="chip" style="background:#93a5f5"></span>#93a5f5 (5.96)</td><td>#282c34</td></tr>
+      <tr><td>Listing in a post, both themes</td><td><span class="chip" style="background:#c9d1d9"></span>#c9d1d9</td><td><span class="chip" style="background:#d2a8ff"></span>#d2a8ff (9.72)</td><td><span class="chip" style="background:#f0a8ff"></span>#f0a8ff (10.59)</td><td>#0d1117</td></tr>
+      <tr><td>Embedded sample, light</td><td><span class="chip" style="background:#005cc5"></span>#005cc5</td><td><span class="chip" style="background:#8250df"></span>#8250df (5.05)</td><td><span class="chip" style="background:#a83dbd"></span>#a83dbd (5.16)</td><td>#ffffff</td></tr>
+      <tr><td>Embedded sample, dark</td><td><span class="chip" style="background:#79c0ff"></span>#79c0ff</td><td><span class="chip" style="background:#d2a8ff"></span>#d2a8ff (9.72)</td><td><span class="chip" style="background:#f0a8ff"></span>#f0a8ff (10.59)</td><td>#0d1117</td></tr>
+    </table>
+    <p><b>Why the editor is blue and a post is purple.</b> The editor’s dark palette already has a blue for function names (#61afef) that the parser never reached, so the dark editor uses it and the light editor takes a blue of its own. A post’s listing and its sample use another palette, in which a variable is already light blue (#79c0ff): that blue beside it would not read as a different colour, so both take that palette’s purple. A listing is a dark block in the light theme too, so there the sample’s purple is a darker one, for its white background.</p>
+    <p><b>Is <code>Point(</code> a function?</b> Here, yes: <code>Point(…)</code>, <code>Color(…)</code> and every other constructor is a name followed by its arguments, so it takes the function colour in both variants. <code>PathLayer(…)</code>, <code>TextLayer(…)</code> and <code>GroupLayer(…)</code> are layer types and keep the type colour; <code>calc(…)</code>, <code>layer(…)</code>, <code>text(…)</code> and <code>ViewBox(…)</code> are keywords and keep the keyword colour.</p>
+    <h2>What isn’t final</h2>
+    <ul>
+      <li><b>The colours are a first pick.</b> They are in one file (<code>playground/utils/function-name-colours.ts</code>, and the listings’ CSS beside it), so another blue or purple is a one-line change and a new set of screenshots.</li>
+      <li><b>How the editor finds a function name is a prototype.</b> The grammar has no node for a call, so the editor’s colour comes from a second pass over the tree. It works on the dev site and its tests pass; a call node in the grammar is the sturdier way and a larger change.</li>
+      <li><b>Three other places change with it,</b> none of them in these screenshots: the public workspace page’s View source (the editor’s colours, not yet looked at in a browser), the code printed on an export (function names become #a83d80, a colour that was already set aside for them), and every other file viewer built on the sample’s code panel (snapshots, the review screen), which take the sample’s purple.</li>
+      <li><b>VS Code and the docs page already colour both.</b> VS Code marks a called name and a method name as functions today, and the docs page colours Pathogen listings as JavaScript, which does the same. Neither gives methods a colour of their own.</li>
+    </ul>
+    <h2>To decide</h2>
+    <ol>
+      <li><b>Variant A:</b> function names and constructors only.</li>
+      <li><b>Variant B:</b> A, and method names in the second colour.</li>
+      <li><b>Variant B with one colour:</b> method names in the function colour, as VS Code and the docs page show them.</li>
+      <li><b>Neither:</b> leave names as they are.</li>
+    </ol>
+    <p>With 1, 2 or 3: whether these colours will do, or which to change.</p>
+  </div>`,
+  },
 ];
 
 const STYLE = `
@@ -526,6 +773,13 @@ const STYLE = `
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .pair .tag { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
   @media (max-width: 900px) { .pair { grid-template-columns: 1fr; } }
+  .variants { display: grid; gap: 18px; }
+  .variant .tag { font-size: 14px; color: var(--muted); margin-bottom: 6px; max-width: 80ch; }
+  .variant .tag b { color: var(--fg); margin-right: 6px; }
+  .variant img { width: auto; max-width: min(100%, 700px); }
+  table.colours { border-collapse: collapse; font-size: 14px; margin: 10px 0; }
+  table.colours th, table.colours td { text-align: left; padding: 5px 12px 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .chip { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; border: 1px solid var(--line); }
 `;
 
 const TOGGLE_SCRIPT = `
@@ -555,7 +809,14 @@ for (const set of SETS) {
   };
   const figures = set.figures
     .map((f) => {
-      const shots = f.mockup
+      const shots = f.variants
+        ? `<div class="variants">${f.variants
+            .map(
+              (v) =>
+                `<div class="variant"><div class="tag"><b>${v.tag}</b> ${v.note}</div>${pairOf(set.dir, `${v.label}-${f.base}`, `${f.caption}, ${v.tag}`)}</div>`,
+            )
+            .join('')}</div>`
+        : f.mockup
         ? `<div class="pair"><div><div class="tag">Built</div>${pairOf(set.dir, f.base, f.caption)}</div><div><div class="tag">Mockup: ${f.mockup.dir}/${f.mockup.base}</div>${pairOf(f.mockup.dir, f.mockup.base, `${f.caption}, the mockup`)}</div></div>`
         : f.lightOnly
           ? `<img src="${img(`${f.base}-light.png`)}" alt="${f.caption} (light theme)">`
@@ -581,7 +842,7 @@ for (const set of SETS) {
 <body>
 <main>
   <h1>${set.title}</h1>
-  <p class="lede">${set.lede} Source: <code>project-docs/modules/${set.dir}/</code>.</p>
+  <p class="lede">${set.lede} Source: <code>${relative(process.cwd(), folder)}/</code>.</p>
   <div class="toggle" role="group" aria-label="Theme">
     <button type="button" data-theme="light" aria-pressed="true">Light</button>
     <button type="button" data-theme="dark" aria-pressed="false">Dark</button>

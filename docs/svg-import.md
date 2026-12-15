@@ -127,7 +127,7 @@ An attribute's name can hold a colon, as Inkscape writes its own: `[inkscape:lab
 | `el.classes` | its classes, as an array of strings |
 | `el.getAttribute(name)` | the attribute as written, a string, or `null`. Other tools' attributes, such as `inkscape:label` and `data-name`, are kept, and so is a reference inside the file, such as `href="#fade"`. Event attributes and links out of the file read as `null` |
 | `el.toPathBlock()` | its shape, or for a group, every shape inside it ([Shapes](#svg-import-shapes)) |
-| `el.boundingBox()` | the box around what it draws |
+| `el.boundingBox()` | the box around its shape. A hidden shape has one too, so a `display="none"` circle left in the file as a guide can mark a point for your program |
 | `el.styles` | its paint as a style, the kind a layer's `styles` holds, ready to give a layer ([Paint](#svg-import-paint)) |
 | `el.computedStyles` | the same properties as the file works them out, each as text, with nothing converted ([What the file says](#svg-import-what-the-file-says)) |
 | `el.querySelector(selector)`, `el.querySelectorAll(selector)` | elements inside it |

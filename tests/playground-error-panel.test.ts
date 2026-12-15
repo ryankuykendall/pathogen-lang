@@ -67,6 +67,15 @@ describe('the error panel', () => {
   const $$ = (sel: string) => [...panel.shadowRoot!.querySelectorAll<HTMLElement>(sel)];
   const content = () => $('.content')!;
 
+  it('is opaque over the editor: the error colour over the page’s own, since the dark theme’s is see-through', () => {
+    // styles/theme.css: the dark theme's --error-bg is rgba(239, 68, 68, 0.6). Alone it let the code
+    // behind the panel show through its message (modules-articles friction log, entry 10).
+    const css = $('style')!.textContent!;
+    const host = css.slice(css.indexOf(':host {'), css.indexOf('}', css.indexOf(':host {')));
+    const background = /background:\s*([^;]+);/.exec(host)![1].replace(/\s+/g, ' ');
+    expect(background).toBe('linear-gradient(var(--error-bg, #fee), var(--error-bg, #fee)), var(--bg-primary, #fff)');
+  });
+
   it('a plain message shows as before, and hides', () => {
     panel.show('Workspace not found');
     expect([panel.classList.contains('visible'), content().textContent, panel.message]).toEqual([

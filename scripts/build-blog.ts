@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { Command } from 'commander';
 import hljs from 'highlight.js/lib/core';
 import { highlightPathogen } from '../src/highlight';
+import { sampleFilesHtml, sampleProject } from './lib/sample-files';
+import type { SampleIo } from './lib/sample-files';
 import { sampleFonts } from './lib/sample-fonts';
 import { pathogenCodeCssDark } from './pathogen-code-css';
 
@@ -16,8 +18,10 @@ import javascript from 'highlight.js/lib/languages/javascript';
 import json from 'highlight.js/lib/languages/json';
 import plaintext from 'highlight.js/lib/languages/plaintext';
 import xml from 'highlight.js/lib/languages/xml';
-import { marked } from 'marked';
+import { Marked } from 'marked';
 import { markedHighlight } from 'marked-highlight';
+import { docImageCss } from '../playground/utils/doc-image-css.js';
+import { BLOG_IMAGES, copyDocImages, docImageRenderer, listDocImages } from './lib/doc-images';
 
 hljs.registerLanguage('javascript', javascript);
 hljs.registerLanguage('js', javascript);
@@ -42,27 +46,29 @@ const BLOG_DATA_TS = join(ROOT, 'website', 'generated', 'blog-data.ts');
 const STATIC_BLOG_DIR = join(ROOT, 'website', 'blog-static');
 const HLJS_STYLES_DIR = join(ROOT, 'node_modules', 'highlight.js', 'styles');
 
-// Configure marked with syntax highlighting
-marked.use(
-  markedHighlight({
-    emptyLangClass: 'hljs',
-    langPrefix: 'hljs language-',
-    highlight(code: string, lang: string) {
-      if (lang === 'pathogen') {
-        return highlightPathogen(code);
-      }
-      if (lang && hljs.getLanguage(lang)) {
-        return hljs.highlight(code, { language: lang, ignoreIllegals: true }).value;
-      }
-      return hljs.highlightAuto(code).value;
-    },
-  }),
-);
+// A post's screenshots (website/blog/CLAUDE.md "Screenshots"): PNGs here, each
+// with an optional .dark.png beside it, copied to blog-static/images/.
+const IMAGES_DIR = join(BLOG_DIR, 'images');
 
-marked.setOptions({
+// Syntax highlighting, for each post's own Marked instance
+const highlightExtension = markedHighlight({
+  emptyLangClass: 'hljs',
+  langPrefix: 'hljs language-',
+  highlight(code: string, lang: string) {
+    if (lang === 'pathogen') {
+      return highlightPathogen(code);
+    }
+    if (lang && hljs.getLanguage(lang)) {
+      return hljs.highlight(code, { language: lang, ignoreIllegals: true }).value;
+    }
+    return hljs.highlightAuto(code).value;
+  },
+});
+
+const MARKED_OPTIONS = {
   gfm: true,
   breaks: false,
-});
+};
 
 interface Frontmatter {
   title?: string;
@@ -123,6 +129,21 @@ function escapeHtml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+/** How a sample's folder is read: paths from the blog's folder, with `/` between names. */
+function sampleIo(blogDir: string): SampleIo {
+  return {
+    list: async (folder) => {
+      const entries = await fs.readdir(join(blogDir, folder), { recursive: true, withFileTypes: true });
+      const top = join(blogDir, folder);
+      return entries
+        .filter((entry) => entry.isFile())
+        .map((entry) => join(entry.parentPath, entry.name).slice(top.length + 1).split('\\').join('/'));
+    },
+    readText: async (path) => fs.readFile(join(blogDir, path), 'utf-8'),
+    size: async (path) => (await fs.stat(join(blogDir, path))).size,
+  };
+}
+
 /**
  * Process <mini-workspace src="..."> tags in HTML.
  * Reads the .pathogen source + .svg file, generates progressive-enhancement HTML.
@@ -165,14 +186,22 @@ async function processMiniWorkspaceTags(html: string, blogDir: string): Promise<
       // No SVG file available
     }
 
-    // The font files the sample loads from its folder (font files, note 110, 5h):
-    // Open in Playground brings them into the new workspace.
-    const fonts = await sampleFonts(sourceCode, srcPath, async (blogPath) =>
-      fs.access(join(blogDir, blogPath)).then(
-        () => true,
-        () => false,
-      ),
-    );
+    // A sample with several files (a folder inside the post's samples folder;
+    // modules-articles notes 02 and 03): its files go with it, for the code panel
+    // and for Open in Playground. A sample the build can't use stops the build.
+    const project = await sampleProject(srcPath, sampleIo(blogDir));
+
+    // The font files a one-file sample loads from its folder (font files, note 110, 5h):
+    // Open in Playground brings them into the new workspace. A sample with several
+    // files lists its fonts among them.
+    const fonts = project
+      ? []
+      : await sampleFonts(sourceCode, srcPath, async (blogPath) =>
+          fs.access(join(blogDir, blogPath)).then(
+            () => true,
+            () => false,
+          ),
+        );
 
     // Build replacement HTML — raw source in <code> (HTML-escaped), no base64 or pre-highlighting.
     // The web component extracts source via textContent; CodeMirror highlights at runtime.
@@ -187,9 +216,10 @@ async function processMiniWorkspaceTags(html: string, blogDir: string): Promise<
     const svgFallback = hasSvg
       ? `\n  <img src="/blog/${svgFilename}" alt="${caption || 'SVG preview'}" loading="lazy">`
       : '';
+    const sampleFiles = project ? `\n  ${sampleFilesHtml(project)}` : '';
 
     const replacement = `<mini-workspace ${attrs}>
-  <code>${escapeHtml(sourceCode)}</code>${svgFallback}
+  <code>${escapeHtml(sourceCode)}</code>${svgFallback}${sampleFiles}
 </mini-workspace>`;
 
     replacements.push({ match: fullMatch, replacement });
@@ -197,7 +227,8 @@ async function processMiniWorkspaceTags(html: string, blogDir: string): Promise<
 
   // Apply replacements
   for (const { match, replacement } of replacements) {
-    html = html.replace(match, replacement);
+    // A function, so a `$&` or `$$` in a sample's text is kept as written, not read as a pattern.
+    html = html.replace(match, () => replacement);
   }
 
   return html;
@@ -243,6 +274,9 @@ export const posts = {};
 
   const blogIndex: BlogEntry[] = [];
   const posts: Record<string, string> = {};
+  // Every image file a post shows, and every image that can't be shown.
+  const usedImages = new Set<string>();
+  const imageProblems: string[] = [];
 
   for (const filename of mdFiles) {
     const filepath = join(BLOG_DIR, filename);
@@ -260,7 +294,11 @@ export const posts = {};
       console.warn(`  ⚠ ${filename}: leftover Prerequisites scaffold from new-blog-post.ts — fill in or delete the callout`);
     }
 
-    let html = marked.parse(content) as string;
+    // An image on a line of its own (`![What it shows](images/name.png "Caption")`) becomes a
+    // <figure> with its dark version; every other paragraph is unchanged. A Marked instance per
+    // post, as the docs build has: the renderer names this post in its messages.
+    const renderer = docImageRenderer(filename, IMAGES_DIR, usedImages, imageProblems, BLOG_IMAGES);
+    let html = new Marked(highlightExtension, { ...MARKED_OPTIONS, renderer }).parse(content) as string;
 
     // Process <mini-workspace src="..."> tags
     html = await processMiniWorkspaceTags(html, BLOG_DIR);
@@ -278,6 +316,13 @@ export const posts = {};
     posts[frontmatter.slug] = html;
 
     console.log(`  ✓ ${filename} → ${frontmatter.slug}`);
+  }
+
+  // Before anything is written: a post never ships with a broken image.
+  if (imageProblems.length > 0) {
+    throw new Error(
+      `${imageProblems.length} image(s) can't be shown (${BLOG_IMAGES.guide}):\n${imageProblems.map((p) => `  - ${p}`).join('\n')}`,
+    );
   }
 
   // Sort by date (newest first)
@@ -350,6 +395,13 @@ export const latestBlogPost: BlogPostMeta | null = null;
   const githubDark = await fs.readFile(join(HLJS_STYLES_DIR, 'github-dark.css'), 'utf-8');
 
   await fs.mkdir(STATIC_BLOG_DIR, { recursive: true });
+
+  // The posts' screenshots, served at /blog/images/ (build-website copies blog-static to /blog).
+  const unusedImages = copyDocImages(usedImages, IMAGES_DIR, join(STATIC_BLOG_DIR, 'images'), listDocImages(IMAGES_DIR));
+  if (usedImages.size > 0) console.log(`Copied: ${usedImages.size} image(s) to website/blog-static/images/`);
+  if (unusedImages.length > 0) {
+    console.log(`Note: ${unusedImages.length} image(s) in website/blog/images/ are in no post: ${unusedImages.join(', ')}`);
+  }
 
   const SITE_URL = 'https://pathogen.studio';
 
@@ -444,6 +496,8 @@ export const latestBlogPost: BlogPostMeta | null = null;
     hr { border: none; border-top: 1px solid var(--border-color, #e2e8f0); margin: 2rem 0; }
     .blog-content a { color: var(--accent-color, #10b981); }
     .blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+    /* A post's screenshots: the docs' figure, with a dark version (playground/utils/doc-image-css.ts). */
+    ${docImageCss}
     .blog-content blockquote { border-left: 3px solid var(--accent-color, #10b981); padding-left: 1rem; margin: 0 0 1rem; color: var(--text-secondary, #64748b); }
     reactive-svg { display: block; margin: 1.5rem 0; }
 

@@ -11,7 +11,14 @@ import { join } from 'node:path';
 import { Marked } from 'marked';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { copyDocImages, darkNameOf, docImageRenderer, listDocImages, pngSize } from '../scripts/lib/doc-images';
+import {
+  BLOG_IMAGES,
+  copyDocImages,
+  darkNameOf,
+  docImageRenderer,
+  listDocImages,
+  pngSize,
+} from '../scripts/lib/doc-images';
 
 /** The first 24 bytes of a PNG: its signature and the size in its IHDR chunk. */
 function pngHeader(width: number, height: number): Uint8Array {
@@ -288,5 +295,58 @@ describe('copying the images', () => {
   it('names a dark version by putting .dark before .png', () => {
     expect(darkNameOf('workspace-files.png')).toBe('workspace-files.dark.png');
     expect(darkNameOf('a/b.c.png')).toBe('a/b.c.dark.png');
+  });
+});
+
+// A blog post's screenshots follow the same rules from another place
+// (website/blog/CLAUDE.md "Screenshots"; scripts/build-blog.ts passes BLOG_IMAGES).
+describe("a post's image", () => {
+  const renderPost = (markdown: string) => {
+    const used = new Set<string>();
+    const problems: string[] = [];
+    const html = new Marked({
+      gfm: true,
+      breaks: false,
+      renderer: docImageRenderer('files-in-a-workspace.md', imagesDir, used, problems, BLOG_IMAGES),
+    }).parse(markdown) as string;
+    return { html, used, problems };
+  };
+
+  it('is served from /blog/images/, with its dark version and its caption', () => {
+    addImage('file-tree.png', 1280, 800);
+    addImage('file-tree.dark.png', 1280, 800);
+    const { html, used, problems } = renderPost('![The file tree](images/file-tree.png "Three files and a folder")\n');
+    expect(problems).toEqual([]);
+    expect(html).toBe(
+      '<figure class="doc-figure">' +
+        '<img class="doc-image doc-image-light" src="/blog/images/file-tree.png" alt="The file tree" width="1280" height="800" loading="lazy" decoding="async">' +
+        '<img class="doc-image doc-image-dark" src="/blog/images/file-tree.dark.png" alt="The file tree" width="1280" height="800" loading="lazy" decoding="async">' +
+        '<figcaption>Three files and a folder</figcaption></figure>\n',
+    );
+    expect(used).toEqual(new Set(['file-tree.png', 'file-tree.dark.png']));
+  });
+
+  it("names the post, the blog's images folder and the blog's guide in its messages", () => {
+    writeFileSync(join(imagesDir, 'photo.png'), 'not a png');
+    const { problems } = renderPost(
+      'See ![inline](images/a.png) here.\n\n![Missing](images/missing.png)\n\n![A photo](images/photo.jpg)\n\n![Not one](images/photo.png)\n\n![Elsewhere](../docs/images/x.png)\n',
+    );
+    expect(problems).toEqual([
+      'website/blog/files-in-a-workspace.md: ![inline](images/a.png): an image must be a paragraph of its own, with a blank line before and after it, not in a sentence, a list or a table',
+      "website/blog/files-in-a-workspace.md: ![Missing](images/missing.png): website/blog/images/missing.png doesn't exist",
+      'website/blog/files-in-a-workspace.md: ![A photo](images/photo.jpg): only PNG images are supported (website/blog/CLAUDE.md "Screenshots")',
+      "website/blog/files-in-a-workspace.md: ![Not one](images/photo.png): website/blog/images/photo.png isn't a PNG file",
+      'website/blog/files-in-a-workspace.md: ![Elsewhere](../docs/images/x.png): an image must be a file in website/blog/images/, written as images/name.png',
+    ]);
+  });
+
+  it("leaves a post's raw <img> and its <mini-workspace> tag as they were written", () => {
+    const markdown =
+      '<img src="/blog/vscode-hero.png" alt="The extension" loading="lazy">\n\n' +
+      '<mini-workspace src="samples/post1/gear.pathogen" caption="A gear"></mini-workspace>\n\nText with `code`.\n';
+    const plain = new Marked({ gfm: true, breaks: false }).parse(markdown) as string;
+    const { html, used, problems } = renderPost(markdown);
+    expect(html).toBe(plain);
+    expect([used.size, problems]).toEqual([0, []]);
   });
 });

@@ -38,6 +38,7 @@ import {
   withoutName,
 } from './uploads.js';
 
+import type { SampleProject } from '../utils/sample-files.js';
 import type { ZipEntry } from './zip.js';
 import type {
   CapturedDrop,
@@ -65,8 +66,9 @@ export interface ProjectFilePicked extends PickedFile {
 
 /** What was picked, with every path from the project's top. */
 export interface ProjectPick {
-  kind: 'folder' | 'zip';
-  /** The folder's name, or the .zip's file name: "gears", "gears.zip". */
+  /** `sample`: a blog sample with several files, brought by Open in Playground (pickFromSample). */
+  kind: 'folder' | 'zip' | 'sample';
+  /** The folder's name, the .zip's file name, or the sample's title: "gears", "gears.zip", "Gear train". */
   picked: string;
   files: ProjectFilePicked[];
   /** Folders with nothing in them (a .zip's, or a dropped folder's). */
@@ -90,9 +92,11 @@ export interface DroppedListEntry {
 }
 
 interface Summary {
-  /** The card's title: "gears/" for a folder, "gears.zip" for a .zip. */
+  /** What was picked: a folder, a .zip, or a blog sample. The page words its card by it. */
+  from: ProjectPick['kind'];
+  /** The card's title: "gears/" for a folder, "gears.zip" for a .zip, a sample's title as it is. */
   title: string;
-  /** The name field's value: the folder's name, or the .zip's without ".zip". */
+  /** The name field's value: the folder's name, the .zip's without ".zip", or the sample's title. */
   name: string;
   /** "5 files in 2 folders". */
   what: string;
@@ -274,6 +278,35 @@ export async function pickFromZip(file: Blob & { name: string }): Promise<Projec
   };
 }
 
+/**
+ * A blog sample with several files, as Open in Playground brings it
+ * (utils/sample-files.ts; modules-articles note 02): its texts as they are, and
+ * each font file fetched from the blog when the plan reads it. `title` is the
+ * sample's, for the card and the name field. A font that can't be fetched is
+ * left out by the plan, with every other file the plan can't take.
+ */
+export function pickFromSample(
+  sample: SampleProject,
+  title: string,
+  fetchFile: (url: string) => Promise<Response> = async (url) => fetch(url),
+): ProjectPick {
+  const encoder = new TextEncoder();
+  const texts: ProjectFilePicked[] = sample.files.map((file) => {
+    const bytes = encoder.encode(file.text);
+    return { path: file.path, size: bytes.byteLength, read: async () => bytes.buffer as ArrayBuffer };
+  });
+  const fonts: ProjectFilePicked[] = sample.fonts.map((font) => ({
+    path: font.path,
+    size: font.size,
+    read: async () => {
+      const response = await fetchFile(font.url);
+      if (!response.ok) throw new Error(`${font.url} answered ${response.status}`);
+      return response.arrayBuffer();
+    },
+  }));
+  return { kind: 'sample', picked: title, files: [...texts, ...fonts], emptyFolders: [], truncated: false };
+}
+
 // ---------- planning ----------
 
 interface Kept {
@@ -299,7 +332,7 @@ export async function planImport(
   const limits = l.WORKSPACE_LIMITS;
   const isZip = pick.kind === 'zip';
   const label = pick.picked;
-  const title = isZip ? label : `${label}/`;
+  const title = pick.kind === 'folder' ? `${label}/` : label;
   const name = isZip ? label.replace(/\.zip$/i, '') : label;
   const leftOut: LeftOut[] = [];
   const allPicked = new Set<string>();
@@ -346,6 +379,7 @@ export async function planImport(
     .filter((segments) => !silent(segments))
     .map((segments) => segments.join('/'));
   const summary = (): Summary => ({
+    from: pick.kind,
     title,
     name,
     what: whatOf(
@@ -374,9 +408,12 @@ export async function planImport(
   // 2. The project's pathogen.json: when it can't be read, nothing is added.
   let entries: { written: string; path: string }[] | undefined;
   if (projectFile) {
+    // A sample's reader can't fix its file or choose again: the sentence stops at what happened.
     const malformed = (said: string): ImportRefusal =>
       refuse(
-        `This project’s ${PROJECT_FILE} can’t be read, so nothing was added. Fix the file, then choose the ${isZip ? '.zip' : 'folder'} again:`,
+        pick.kind === 'sample'
+          ? `This sample’s ${PROJECT_FILE} can’t be read, so nothing was added:`
+          : `This project’s ${PROJECT_FILE} can’t be read, so nothing was added. Fix the file, then choose the ${isZip ? '.zip' : 'folder'} again:`,
         said,
       );
     const prefix = `${PROJECT_FILE} (${label})`;
@@ -602,6 +639,7 @@ export async function planImport(
 
   return {
     ok: true,
+    from: pick.kind,
     title,
     name,
     what: whatOf(

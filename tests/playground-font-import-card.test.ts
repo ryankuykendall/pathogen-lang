@@ -43,7 +43,7 @@ afterEach(async () => {
 });
 
 describe('a project’s font files on the import card', () => {
-  it('after the data files, with the "Aa"; read on the way in, its details kept by hash', async () => {
+  it('in the card’s tree, with the "Aa"; read on the way in, its details kept by hash', async () => {
     const { store } = await import('../playground/state/store.ts');
     await import('../playground/components/views/new-workspace-view.ts');
     store.update({ currentView: 'new-workspace', routeQuery: {} });
@@ -62,12 +62,16 @@ describe('a project’s font files on the import card', () => {
     input.dispatchEvent(new Event('change'));
     await vi.waitFor(() => expect(root.querySelectorAll('.project-files li').length).toBeGreaterThan(0));
 
+    // The card's tree (modules-articles note 05): the font by its name under fonts/.
     expect([...root.querySelectorAll('.project-files li')].map(row)).toEqual([
+      'data',
+      'sizes.json data',
+      'fonts',
+      'Raleway-Bold.ttf font',
       'main.pathogen main',
-      'data/sizes.json data',
-      'fonts/Raleway-Bold.ttf font',
       'pathogen.json new',
     ]);
+    expect(root.querySelector('.project-files li.font')?.getAttribute('title')).toBe('fonts/Raleway-Bold.ttf');
     expect(root.querySelector('.project-files li.font path')?.getAttribute('d')).toBe('M3 19 8.5 5 14 19M5 14h7');
 
     // Created: the font stored, its details kept for its view and the pickers.

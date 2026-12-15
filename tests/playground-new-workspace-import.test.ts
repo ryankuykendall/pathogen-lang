@@ -136,13 +136,29 @@ describe('Or import a project (2g)', () => {
     expect(text(root.querySelector('.import-section h2'))).toBe('Import a project');
     expect(text(root.querySelector('.project-head b'))).toBe('Gear-studies.zip');
     expect(text(root.querySelector('.project-head .what'))).toBe('4 files in 3 folders');
-    // Each program, the main marked, then each module, then each data file (mockup v2 4a).
-    expect([...root.querySelectorAll('.project-files li')].map(row)).toEqual([
+    // A tree in the Files panel's order (modules-articles note 05): folders first, then files, each by
+    // name; a file by its name under its folder's row, the empty folder saying so.
+    const lis = [...root.querySelectorAll<HTMLElement>('.project-files li')];
+    expect(lis.map(row)).toEqual([
+      'data',
+      'sizes.json data',
+      'drafts empty',
+      'parts',
+      'gears.pathogen module',
       'main.pathogen main',
       'sketch.pathogen Not in pathogen.json’s list: it joins the end.',
-      'parts/gears.pathogen module',
-      'data/sizes.json data',
     ]);
+    // Each row's level, for the indent and for a screen reader, and its whole path on hover.
+    expect(lis.map((li) => [li.className, li.getAttribute('aria-level'), li.style.getPropertyValue('--level'), li.title])).toEqual([
+      ['folder', '1', '1', 'data'],
+      ['data', '2', '2', 'data/sizes.json'],
+      ['folder', '1', '1', 'drafts'],
+      ['folder', '1', '1', 'parts'],
+      ['module', '2', '2', 'parts/gears.pathogen'],
+      ['program', '1', '1', 'main.pathogen'],
+      ['program', '1', '1', 'sketch.pathogen'],
+    ]);
+    expect(lis[0].querySelector('svg path')?.getAttribute('d')).toMatch(/^M3 7a2 2 0 0 1 2-2h4l2 2h8/);
     expect(root.querySelector('.project-files li.data svg')).not.toBeNull();
     expect(text(root.querySelector('.project-foot'))).toBe(
       'The main and the program list come from its pathogen.json. Imports between its files work as they did in the folder.',
@@ -186,7 +202,12 @@ describe('Or import a project (2g)', () => {
     ]);
     await chooseZip(root, new File([bytes], 'cities.zip'));
     const data = [...root.querySelectorAll('.project-files li.data')];
-    expect(data.map(row)).toEqual(['data/cities.csv data', 'data/empty.csv data', 'data/stations.tsv data']);
+    expect(data.map(row)).toEqual(['cities.csv data', 'empty.csv data', 'stations.tsv data']);
+    expect(data.map((li) => li.getAttribute('title'))).toEqual([
+      'data/cities.csv',
+      'data/empty.csv',
+      'data/stations.tsv',
+    ]);
     expect(data.every((li) => li.innerHTML.includes('M3 9h18'))).toBe(true);
     await submit(root);
     expect((createSpy.mock.calls[0][0] as { files: Record<string, { text: string }> }).files).toEqual({
@@ -195,6 +216,31 @@ describe('Or import a project (2g)', () => {
       'data/stations.tsv': { text: 'name\tr\nBlindern\t25\n' },
       'data/empty.csv': { text: '' },
     });
+  });
+
+  it('a folder in a folder steps in again; files sort by name within each, numbers by value', async () => {
+    const root = await mount();
+    const bytes = writeZip([
+      { path: 'box/main.pathogen', bytes: encode(MAIN) },
+      { path: 'box/lid.pathogen', bytes: encode(SKETCH) },
+      { path: 'box/parts/panels.pathogen', bytes: encode(GEARS) },
+      { path: 'box/parts/joints/tab10.pathogen', bytes: encode(GEARS) },
+      { path: 'box/parts/joints/tab2.pathogen', bytes: encode(GEARS) },
+    ]);
+    await chooseZip(root, new File([bytes], 'box.zip'));
+    const lis = [...root.querySelectorAll<HTMLElement>('.project-files li')];
+    expect(lis.map((li) => `${li.getAttribute('aria-level')} ${row(li)}`)).toEqual([
+      '1 parts',
+      '2 joints',
+      '3 tab2.pathogen module',
+      '3 tab10.pathogen module',
+      '2 panels.pathogen module',
+      // The main keeps its badge wherever the order puts it; pathogen.json is last.
+      '1 lid.pathogen',
+      '1 main.pathogen main',
+      '1 pathogen.json new',
+    ]);
+    expect(lis[2].title).toBe('parts/joints/tab2.pathogen');
   });
 
   it('without a pathogen.json, the card shows the one the workspace writes', async () => {

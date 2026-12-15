@@ -88,19 +88,69 @@ npm run build:website # assembles public/ including samples
 > but produced an empty inspector panel — a silent regression. The script
 > centralizes those flags so every sample stays inspector-compatible.
 
+### Samples with several files
+
+A sample can be a project: a program with the modules, data files, SVG files and font files it imports. Give it a folder of its own inside the post's samples folder, and name its program in the tag:
+
+```
+website/blog/samples/post58/
+├── rings.pathogen              a one-file sample, as always
+└── gear-train/                 a sample with several files: this folder is the project
+    ├── main.pathogen           the program the tag names
+    ├── main.svg                its drawing, written by compile:samples
+    ├── parts/gears.pathogen    a module
+    ├── data/sizes.csv          a data file
+    └── fonts/Baumans-Regular.ttf
+```
+
+```html
+<mini-workspace src="samples/post58/gear-train/main.pathogen" caption="..." code-open></mini-workspace>
+```
+
+- **The folder is the project,** as a project folder is for the CLI: `main.pathogen` finds `./parts/gears.pathogen` from there.
+- **Every file in it that a workspace can hold goes with the sample.** The code panel lists them, and **Open in Playground** makes a workspace with all of them. Left out: a program's own drawing (`main.svg` beside `main.pathogen`), files of a kind a workspace doesn't hold (a licence's `.txt`, a `.png`), and names that start with a dot.
+- **Don't name an SVG file after a program in the same folder.** `compile:samples` writes `badge.svg` beside `badge.pathogen`, and would write over an imported `badge.svg`.
+- **`pathogen.json` only when the sample has several programs.** Without one, `main.pathogen` is the main, and the new workspace writes its own.
+- **The text travels in the post's page,** and in the app's copy of every post, so a sample's files are small: at most 128 KB each and 256 KB together. A font file is fetched from the blog when a workspace is made, so it doesn't count. The build stops with a message that names the sample when one is over, when the folder holds more than 20 files, or when `src` names a module or a file that isn't there.
+- **`compile:samples`** compiles each program in the folder and none of its modules, and compiles again when any file in the folder changes. **`format:samples`** formats every `.pathogen` file in it. **`validate:samples`** checks the program's drawing and that each of its `.pathogen` files is formatter-clean.
+- **With several programs, the preview follows the program a reader opens.** `compile:samples` draws every program in the folder, the build tells the embed where each drawing is, and opening `seven-of-diamonds.pathogen` in the panel shows the seven. Opening a module or a data file leaves the preview on the last program shown, as a workspace's preview stays put when a file is opened. **Open in Playground** is unchanged: the workspace opens on its main.
+- **A text layer set in the sample's own font file shows in that font.** A drawing is an SVG, which names a font without carrying it, so the embed gives its preview the sample's font files the drawing's text names (`playground/utils/sample-text-fonts.ts`). Only then is a font fetched: a sample that draws its letters as paths brings its font for the compile, and the embed never asks for it. **A family loaded by name** (`@font "Baumans";`) has no file to give: its text layer shows a fallback font in the embed for a reader who doesn't have the font, so show that case as a listing or draw the letters as paths. `validate:samples`' preview PNGs don't load a sample's fonts either.
+- **In a post, the panel shows the open file's name and "4 files".** The name slides the files in as a drawer over the code. Write the program so a reader who never opens the drawer still follows it: say in the post what each file holds.
+
+### JSON in posts and samples
+
+Every piece of JSON a reader sees is written one way: a sample's data files (`.json`, `.geojson`, `.topojson`, `.fold`, and `pathogen.json`), which the code panel shows as they are, and every ` ```json ` fence in a post's body.
+
+- **The way** is `JSON.stringify(data, null, 2)`: two spaces, a key to a line, keys in the order the file has them (not sorted). One difference: **a list that holds only numbers or strings stays on one line,** so a place reads `[-21.94, 64.15]` and a crease `[0, 5]`. A list like that which is too long for a line is packed several to a line when its items are short, and written one to a line when they are long (file names). `scripts/lib/format-json.ts` is the one place that says how.
+- **Files:** `npm run format:samples -- website/blog/samples/postN` writes a sample's JSON files this way as it formats its programs. A script that builds a data file writes it with `formatJsonValue`.
+- **Posts:** `npx tsx scripts/format-post-json.ts website/blog/<slug>.md` rewrites the post's ` ```json ` fences (`--check` changes nothing).
+- **A ` ```json ` fence is whole JSON.** A listing cut short is cut to fewer items and still parses; the sentence before it says so ("with its 453 places cut to three"). A piece that can't stand alone, such as one row with a comma after it, takes ` ```text `.
+- **A file over 64 KB is left as its tool wrote it** (`JSON_LEFT_AS_IS_BYTES`). Nobody reads one that size in the panel, and indented it would pass a sample's size limit.
+- **The gate** is `tests/blog-json-format.test.ts`, in the full suite: every such file under `samples/` and every ` ```json ` fence in a post.
+
+### Data a sample didn't make up
+
+A sample that draws real things (stars, a coastline, a published crease pattern) draws them from a source, and the post names it:
+
+- **Take the values from the source,** not from memory, and keep a script in the post's `project-docs/` folder that holds what the source printed, works the sample's numbers out from it, and checks the samples and the post against it (`project-docs/modules-articles/a3/star-data.ts`, `a4/build-data.ts`).
+- **Name the source in the post's body,** with a link a reader can follow to the same values.
+- **A file somebody else published** goes in only when its licence allows copying it, and the licence's notice goes where the copies go: beside the file in the repository, in the post, and as a comment in the sample's program, since a workspace made from the sample holds no `.txt`.
+
 ### What `build-blog.ts` Does with `<mini-workspace>`
 
-The `processMiniWorkspaceTags()` function (line ~108) transforms each tag:
+`processMiniWorkspaceTags()` rewrites each tag:
 
-1. Reads the `.pathogen` source → base64-encodes it into a `code-data` attribute
-2. Looks for a `.svg` file with the same basename → if found, embeds an `<img>` fallback
-3. Syntax-highlights the source as a `<code>` child element (static fallback)
+1. Reads the `.pathogen` source into a `<code>` child, as text. The component reads it from there; CodeMirror highlights it in the browser.
+2. Looks for a `.svg` file with the same basename, and if found adds an `<img>` child.
+3. A one-file sample that loads a font from its folder (`@font "./fonts/…"`) gets `data-fonts`: each font's path in the new workspace and its address on the blog (`scripts/lib/sample-fonts.ts`).
+4. A sample with several files gets its files as a JSON child (`scripts/lib/sample-files.ts`): each text file with its path, text and kind, each font by its path, address and size, and each program's drawing by its address (`drawings`).
 
 The resulting HTML is:
 ```html
-<mini-workspace code-data="base64..." code-open caption="...">
-  <code class="hljs language-pathogen">highlighted source</code>
-  <img src="/blog/samples/post1/my-sample.svg" loading="lazy">
+<mini-workspace code-open caption="...">
+  <code>the program's source, as text</code>
+  <img src="/blog/samples/post58/gear-train/main.svg" alt="..." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen", …}</script>
 </mini-workspace>
 ```
 
@@ -108,9 +158,10 @@ The resulting HTML is:
 
 The web component (`playground/components/blog/mini-workspace.ts`):
 
-1. Decodes `code-data` → displays source in CodeMirror (read-only)
-2. Finds `<img>` child → fetches the SVG URL → feeds it to `<mini-preview>`
+1. Shows the `<code>` child's text in its code panel (`<source-files>`, read-only). With a `data-sample-files` child, the panel holds every file of the sample instead (`playground/utils/sample-files.ts` checks them first).
+2. Finds the `<img>` child → fetches the SVG URL → feeds it to `<mini-preview>`
 3. `<mini-preview>` parses the SVG via `DOMParser('image/svg+xml')` and renders it in a pannable/zoomable viewport
+4. **Open in Playground** leaves the code, the fonts and the sample's files for the New Workspace page, which lists a several-file sample's files before it makes the workspace.
 
 **Critical**: Without the `.svg` file, the preview will be blank. The component does NOT compile Pathogen source at runtime — it only displays pre-compiled SVG.
 
@@ -127,12 +178,37 @@ The `<mini-workspace>` component auto-detects `@property` declarations with `syn
 ### Checklist for New Samples
 
 - [ ] `.pathogen` file with a `define ViewBox(0, 0, W, H);` statement (no legacy `// viewBox="..."` comment — that convention is dropped)
-- [ ] Formatter-clean: `npm run format:samples -- website/blog/samples/postN` run after the last source edit (validate-samples warns otherwise)
+- [ ] Formatter-clean: `npm run format:samples -- website/blog/samples/postN` run after the last source edit (validate-samples warns otherwise). Name the post's folder, never `website/blog/samples`: many older posts' samples predate the current formatter, and a sweep rewrites them all
+- [ ] JSON data files and the post's ` ```json ` fences written the blog's way ("JSON in posts and samples")
 - [ ] Compiled via `npm run compile:samples` (NOT a hand-rolled `npx tsx src/cli.ts …`)
 - [ ] Resulting `.svg` contains `<script id="pathogen-metadata">` — confirms the inspector will populate
 - [ ] `<mini-workspace>` tag in blog markdown with `src` pointing to `.pathogen` file
+- [ ] A sample with several files: its own folder, `src` naming its program; **Open in Playground** tried on the dev site (the New Workspace page lists every file, and the new workspace draws)
 - [ ] `npm run build:blog` succeeds without warnings
 - [ ] Visual verify via `npm run dev:website` — open the inspector toggle on each mini-workspace and confirm Layers / Palette / CSS Vars all populate
+
+## Screenshots
+
+A post can show a screenshot of the playground or another tool, written as an image in a paragraph of its own:
+
+```markdown
+![The file tree with three files and a folder](images/files-tree.png "An optional caption")
+```
+
+The rules are the docs' ([`docs/CLAUDE.md`](../../docs/CLAUDE.md) "Images"), from the blog's own folder:
+
+- **The file** is a PNG in `website/blog/images/` (tracked; folders inside it are fine). Start its name with the post's slug or a short form of it, since every post shares the folder.
+- **Alt text is required.** It says what the screenshot shows, for people who can't see it.
+- **A paragraph of its own,** with a blank line before and after it. An image in a sentence, a list, a table or a link stops the build, with a message that names the post and the image.
+- **A dark version** goes beside it as `files-tree.dark.png`, the same size, and shows in the dark theme. Take both: a light screenshot on a dark page is a white box. Without one, the same image shows in both themes.
+- **What `build-blog.ts` does** (`scripts/lib/doc-images.ts`):
+  - checks every image;
+  - writes a `<figure>` with each version's width and height, so the page doesn't jump as it loads;
+  - copies the images posts use to `website/blog-static/images/`, served at `/blog/images/`, and names any file in `website/blog/images/` that no post uses.
+- **How it looks:** `playground/utils/doc-image-css.ts`, the string the docs use, in the static page and the SPA's post view.
+- **Take them with a script,** one `shoot-<slug>.ts` beside the post's notes in `project-docs/`, on the dev stack, so the set can be taken again. List each screenshot in the post's header comment (an HTML comment under the frontmatter) with what it shows: screenshots of the playground go stale when that part of the UI changes.
+- **Older posts** (`unified-export`, `vscode-developer-experience`) hold raw `<img src="/blog/name.png">` tags, with their PNGs in `website/blog-static/` and one theme. They work as they did. Don't write new ones that way.
+- **Checks:** `npm run check-links` checks that every image on a post loads as an image.
 
 ## Blogging Playbook
 

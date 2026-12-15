@@ -3,6 +3,7 @@
 
 import { store } from '../../state/store.js';
 import { blogIndex, posts } from '../../utils/blog-content.js';
+import { docImageCss } from '../../utils/doc-image-css.js';
 import { hljsThemeDark } from '../../utils/docs-content.js';
 import '../blog/reactive-svg.js';
 import '../blog/mini-workspace.js';
@@ -36,6 +37,10 @@ const styles = `
     height: auto;
     border-radius: 8px;
   }
+
+  /* A post's screenshots (website/blog/CLAUDE.md "Screenshots"): the docs' figure,
+   * with a dark version that follows the theme. The same string as the static page. */
+  ${docImageCss}
 
   .back-link {
     display: inline-flex;

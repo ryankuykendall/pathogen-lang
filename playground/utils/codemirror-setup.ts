@@ -863,6 +863,12 @@ export function svgPathCompletions(context: CompletionContext): CompletionResult
     return null;
   }
 
+  // Inside any other quoted string too: a selector in `querySelector("#…")`
+  // is the shared engine's, and a keyword has no place in a string.
+  if (isInsideLegacyQuotedString(context)) {
+    return null;
+  }
+
   // Regular word completion
   const word = context.matchBefore(/\w*/);
   if (!word || (word.from === word.to && !context.explicit)) return null;
@@ -1060,30 +1066,59 @@ function isInsideLegacyStyleBlock(context: CompletionContext): boolean {
  * the interpolation suggestion.
  */
 function isInsideLegacyBacktickString(context: CompletionContext): boolean {
+  return legacyStringOpenAt(context) === '`';
+}
+
+/**
+ * Detect whether the cursor is inside a quoted string (`"…"` or `'…'`).
+ * Nothing this source offers belongs in one: a keyword or a snippet typed
+ * into a string is just text. The shared engine owns what does belong
+ * there (a selector's ids inside `querySelector("…")`, a path inside an
+ * import's quotes). The `(` before a call's first argument opens the popup
+ * EXPLICITLY, so without this the keyword list it opened would stay through
+ * the quote and the `#` and bury the file's ids (found 2026-12-14, typing
+ * `bird.querySelector('#` straight through).
+ */
+function isInsideLegacyQuotedString(context: CompletionContext): boolean {
+  const open = legacyStringOpenAt(context);
+  return open === '"' || open === "'";
+}
+
+/**
+ * The quote that opened the string the cursor is in, or null outside one.
+ * Comments are skipped, so an apostrophe in `// the sign's word` opens
+ * nothing; a quoted string ends with its line, a backtick template doesn't.
+ */
+function legacyStringOpenAt(context: CompletionContext): '"' | "'" | '`' | null {
   const textBefore = context.state.doc.sliceString(0, context.pos);
-  let inSingle = false;
-  let inDouble = false;
-  let inBacktick = false;
+  let open: '"' | "'" | '`' | null = null;
   for (let i = 0; i < textBefore.length; i++) {
     const ch = textBefore[i];
-    if (ch === '\\') { i++; continue; }
-    if (inBacktick) {
-      if (ch === '`') inBacktick = false;
+    if (open) {
+      if (ch === '\\') {
+        i++;
+      } else if (ch === open) {
+        open = null;
+      } else if (ch === '\n' && open !== '`') {
+        open = null;
+      }
       continue;
     }
-    if (inSingle) {
-      if (ch === "'") inSingle = false;
+    if (ch === '/' && textBefore[i + 1] === '/') {
+      const lineEnd = textBefore.indexOf('\n', i);
+      if (lineEnd === -1) return null;
+      i = lineEnd;
       continue;
     }
-    if (inDouble) {
-      if (ch === '"') inDouble = false;
+    if (ch === '/' && textBefore[i + 1] === '*') {
+      const end = textBefore.indexOf('*/', i + 2);
+      if (end === -1) return null;
+      i = end + 1;
       continue;
     }
-    if (ch === '`') inBacktick = true;
-    else if (ch === "'") inSingle = true;
-    else if (ch === '"') inDouble = true;
+    if (ch === '`' || ch === "'" || ch === '"') open = ch;
   }
-  return inBacktick;
+  return open;
 }
 
 /**

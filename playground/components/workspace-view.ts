@@ -411,6 +411,12 @@ export class WorkspaceView extends HTMLElement {
       this._panelPlacer?.disconnect();
       this._panelPlacer = new ResizeObserver(() => this._placeErrorPanel());
       this._panelPlacer.observe(this.editorPane);
+      // The editor can move without changing size: the file tree takes its width a
+      // moment after a workspace loads, and the preview gives up the room. A panel
+      // shown before that stayed where the editor had been, over the tree
+      // (modules-articles friction log, entry 12).
+      const tree = this.shadowRoot!.querySelector('file-tree');
+      if (tree) this._panelPlacer.observe(tree);
     }
 
     // Check if we should initialize immediately (if already on workspace route)
