@@ -24,6 +24,8 @@ const VAR_FOR_CLASS: Record<string, string> = {
   kw: '--code-keyword',
   pr: '--code-pr',
   fn: '--code-fn',
+  // A method's name: this palette has one function colour, and it takes it.
+  mt: '--code-fn',
   num: '--code-num',
   str: '--code-str',
   cm: '--code-comment',

@@ -14,6 +14,7 @@ export const pathogenCodeCssDark = `
 .hljs .kw { color: #ff7b72; }
 .hljs .pr { color: #7ee787; }
 .hljs .fn { color: #d2a8ff; }
+.hljs .mt { color: #f0a8ff; }
 .hljs .tp { color: #ffa657; }
 .hljs .num { color: #79c0ff; }
 .hljs .str { color: #a5d6ff; }
@@ -26,6 +27,7 @@ export const pathogenCodeCssLight = `
 .hljs .kw { color: #cf222e; }
 .hljs .pr { color: #116329; }
 .hljs .fn { color: #8250df; }
+.hljs .mt { color: #a83dbd; }
 .hljs .tp { color: #953800; }
 .hljs .num { color: #0550ae; }
 .hljs .str { color: #0a3069; }

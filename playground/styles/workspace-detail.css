@@ -402,7 +402,11 @@ body:has(.workspace-detail) main.site-main {
  * code so they don't collide with any future global classes. */
 .detail-source-code .kw  { color: var(--code-keyword); font-weight: 600; }
 .detail-source-code .pr  { color: var(--code-pr); }
-.detail-source-code .fn  { color: var(--code-fn);      font-style: italic; }
+/* A function's name and a method's name (src/highlight.ts emits both since
+   2026-12-15). Upright: this is what shows until the editor's own colouring
+   takes over, which is upright too. */
+.detail-source-code .fn,
+.detail-source-code .mt  { color: var(--code-fn); }
 .detail-source-code .num { color: var(--code-num); }
 .detail-source-code .str { color: var(--code-str); }
 .detail-source-code .cm  { color: var(--code-comment); font-style: italic; }

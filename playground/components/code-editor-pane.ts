@@ -32,6 +32,7 @@ import { FILE_ICONS } from '../utils/file-icons.js';
 import { styleRefRecolorExtension } from '../utils/cm-style-ref-recolor.js';
 import { textLayerEditorExtension } from '../utils/cm-textlayer-editor.js';
 import { svgPathCompletions } from '../utils/codemirror-setup.js';
+import { functionNameHighlighting } from '../utils/function-name-colours.js';
 import { pathogenLanguage } from '../utils/pathogen-language.js';
 import { themeManager } from '../utils/theme.js';
 import styles from './code-editor-pane.css';
@@ -956,11 +957,14 @@ export class CodeEditorPane extends HTMLElement {
   private _getThemeExtensions(): unknown[] {
     const { language, oneDark } = this._cmModules!;
     const isDark = themeManager.getActiveTheme() === 'dark';
+    // Function and method names in a colour
+    // of our own, before the stock style so it wins where both colour a name.
+    const functionNames = functionNameHighlighting(language, window.PathogenLang, 'editor', isDark);
 
     if (isDark) {
-      return [oneDark.oneDarkTheme, language.syntaxHighlighting(oneDark.oneDarkHighlightStyle)];
+      return [...functionNames, oneDark.oneDarkTheme, language.syntaxHighlighting(oneDark.oneDarkHighlightStyle)];
     }
-    return [language.syntaxHighlighting(language.defaultHighlightStyle)];
+    return [...functionNames, language.syntaxHighlighting(language.defaultHighlightStyle)];
   }
 
   /** An edit reaches the store and workspace-view (`code-change`): a Pathogen file's or a data file's. */

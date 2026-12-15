@@ -25,6 +25,12 @@ export { lezerParser };
 // `#{ ... }`. Small LR table; watch dist/highlight.global.js size.
 export { editorParser } from './parser/editor-parser';
 import { editorParser } from './parser/editor-parser';
+import { colouredFunctionNameKind } from './parser/highlight';
+
+// The tags the editor parser gives a function's and a method's name, for a
+// host's highlight style to key on (see "Function names" in
+// parser/highlight.ts for why a host can't use its own copies).
+export { FUNCTION_NAME_TAG, METHOD_NAME_TAG } from './parser/highlight';
 
 // A file's kind (program or module), the same call the compiler makes, and
 // pathogen.json as the workspace writes it: the public page's View source shows
@@ -208,7 +214,11 @@ function flatTokens(source: string): HighlightToken[] {
 
     const text = source.slice(cur.from, cur.to);
     if (text.length > 0) {
-      tokens.push({ text, cls: classFor(cur.type.name, text) });
+      // A function's name (the name an fn defines, a name being called) takes
+      // `fn`, and a method's name being called `mt`: the tree has no node for
+      // either, so the Identifier is asked.
+      const kind = colouredFunctionNameKind(cur);
+      tokens.push({ text, cls: kind === 'method' ? 'mt' : kind ? 'fn' : classFor(cur.type.name, text) });
     }
     cursorPos = cur.to;
 

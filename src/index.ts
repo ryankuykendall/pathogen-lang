@@ -14,6 +14,9 @@ export {
 } from './parser';
 export type { StyleDeclarationSpan } from './parser';
 export { editorParser, styleParser } from './parser/editor-parser';
+// The tags the editor parser gives a
+// function's and a method's name, for a host's highlight style to key on.
+export { FUNCTION_NAME_TAG, METHOD_NAME_TAG } from './parser/highlight';
 export { resolveFontDirectives } from './parser/font-directives';
 export type { ResolvedFontDirective, FontDirectiveError } from './parser/font-directives';
 export { highlightPathogenTokens } from './highlight';

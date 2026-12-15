@@ -26,6 +26,7 @@
 
 import { readApprovalFiles } from './deferred-files.js';
 import { arrivedFiles, isSourceJson, waitingFiles } from './detail-source-files.js';
+import { functionNameHighlighting } from './function-name-colours.js';
 
 import type { MiniWorkspaceFiles } from '../components/blog/mini-workspace.js';
 import type { SourceFiles } from '../components/shared/source-files.js';
@@ -198,10 +199,19 @@ export async function mountReadOnlyEditor(preElement: HTMLPreElement, source: st
   // (see playground/utils/theme.ts), and follow it when it changes (note 59,
   // found along the way: the code view picked one theme, once).
   const oneDarkMod = oneDark as { oneDarkTheme: unknown; oneDarkHighlightStyle: unknown };
+  // Function and method names in a colour
+  // of our own, before the stock style so it wins where both colour a name.
   const themeExt = (dark: boolean): unknown[] =>
     dark
-      ? [oneDarkMod.oneDarkTheme, cmLanguage.syntaxHighlighting(oneDarkMod.oneDarkHighlightStyle)]
-      : [cmLanguage.syntaxHighlighting(cmLanguage.defaultHighlightStyle)];
+      ? [
+          ...functionNameHighlighting(language, highlightMod, 'editor', true),
+          oneDarkMod.oneDarkTheme,
+          cmLanguage.syntaxHighlighting(oneDarkMod.oneDarkHighlightStyle),
+        ]
+      : [
+          ...functionNameHighlighting(language, highlightMod, 'editor', false),
+          cmLanguage.syntaxHighlighting(cmLanguage.defaultHighlightStyle),
+        ];
 
   // Build the editor state. Read-only is the entire point of this
   // surface; we explicitly set it via EditorState.readOnly.of(true)

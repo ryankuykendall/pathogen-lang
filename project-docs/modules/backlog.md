@@ -259,6 +259,12 @@ After the first release (phase 2 ships with 2e). Each entry comes from your answ
 - **Needs:** the font's bytes in the editors' language services. The VS Code language server has them; the playground's language services don't.
 - **From:** note 102, question 5. Your answer on 2026-11-30: (a), with hover on the backlog.
 
+### A call node in the grammar
+- **What:** `gear(3)` and `.drawTo(x)` parse to a node of their own (a call, with its name and its arguments), so that "this name is being called" is a fact of the syntax tree.
+- **Today:** a call is an `Identifier` followed by a sibling `ArgList`, and a method call is `"." Identifier ArgList`; nothing in the tree joins them. Function and method names are coloured (2026-12-15) by a second pass that looks at each name's neighbours and lays an overlay over the editor's tree (`src/parser/highlight.ts`, "Function names"; `src/parser/editor-parser.ts`). It is tree-driven and tested, and it has three costs: a pass over the tree on every parse, a look at the text before a name to tell a method from a function, and `resolveInner` on a name landing in the overlay's node. The pass was timed on 2026-12-15 (`tmp/fn-colour-perf/probe.ts`, the editor's parser re-parsing after one typed character): 3.1 ms with and without it at 1,100 lines; 32 ms without and 34 ms with at 11,000 lines; 74 ms without and 107 ms with at 22,000 lines.
+- **Needs:** the grammar (and a regenerate), the AST builder, the path-args shadow grammar, the formatter (a missing case deletes source), the language-services walkers, the all-syntax fixture, and the three surfaces checked. VS Code's TextMate grammar already scopes calls and methods as functions, so nothing changes there.
+- **From:** the function-name colour mockups (`project-docs/modules-articles/verify/function-colour/`, modules-articles note 19). The mockups' author would have shipped this first; it was put here so the colours could ship with the six posts.
+
 ## Bugs
 
 ### `star(…)` with a string point count

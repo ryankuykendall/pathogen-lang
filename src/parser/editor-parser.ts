@@ -1,5 +1,6 @@
 import { parseMixed } from '@lezer/common';
 
+import { functionNameParser, isColouredFunctionName } from './highlight';
 import { parser as lezerParser } from './pathogen.generated';
 import { parser as styleParser } from './style.generated';
 
@@ -19,6 +20,10 @@ import { parser as styleParser } from './style.generated';
  */
 export const editorParser = lezerParser.configure({
   wrap: parseMixed((node) => {
+    // Function and method names take their colour from an overlay over the
+    // whole program, one range per name. See "Function names" in highlight.ts
+    // for why styleTags can't do it.
+    if (node.type.isTop) return { parser: functionNameParser, overlay: isColouredFunctionName };
     // The interior of a style block is one StyleBody node whose children
     // are interleaved StyleContent / StyleInterp tokens (a bare `${...}`
     // value interpolation is its own outer token). DIRECT-mounting the
