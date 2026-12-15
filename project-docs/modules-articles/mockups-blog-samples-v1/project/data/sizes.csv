@@ -1,0 +1,4 @@
+name,x,y,radius,teeth
+drive,55,55,40,12
+idler,140,55,28,8
+pinion,210,55,20,6

@@ -1,0 +1,90 @@
+[
+  {
+    "label": "the SVG file the post prints is the sample’s, to the letter",
+    "ok": true
+  },
+  {
+    "label": "every sample imports the same drawing",
+    "ok": true
+  },
+  {
+    "label": "the path data the post pastes is the file’s wing with the group’s move added",
+    "ok": true
+  },
+  {
+    "label": "it is the 32 numbers the post counts, moved by the 16 and 18 it names",
+    "ok": true
+  },
+  {
+    "label": "each compiler message the post quotes is what the compiler says for the sample, changed as the post says",
+    "ok": true
+  },
+  {
+    "label": "the flock is the thirty birds the post counts: sixteen, ten and four",
+    "ok": true
+  },
+  {
+    "label": "the size the post says the document reports is the file’s, and the first sample’s ViewBox matches it",
+    "ok": true
+  },
+  {
+    "label": "the poses scale by the 0.72 the post gives and turn the wing about the shoulder mark",
+    "ok": true
+  },
+  {
+    "label": "[light] four embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[light] each embed names its program and counts its files: the program and the drawing it imports",
+    "ok": true
+  },
+  {
+    "label": "[light] the poses are five layers (one for each part of the bird) on the paper, and the flock three bands, the sun and the sky",
+    "ok": true
+  },
+  {
+    "label": "[light] three screenshots show in their light version, loaded",
+    "ok": true
+  },
+  {
+    "label": "[light] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[phone] the four embeds draw and the page doesn’t scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "Open in Playground on the flock: the card lists the program and the SVG file it imports",
+    "ok": true
+  },
+  {
+    "label": "its workspace holds the SVG file and draws the flock with no error",
+    "ok": true
+  },
+  {
+    "label": "[dark] four embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[dark] each embed names its program and counts its files: the program and the drawing it imports",
+    "ok": true
+  },
+  {
+    "label": "[dark] the poses are five layers (one for each part of the bird) on the paper, and the flock three bands, the sun and the sky",
+    "ok": true
+  },
+  {
+    "label": "[dark] three screenshots show in their dark version, loaded",
+    "ok": true
+  },
+  {
+    "label": "[dark] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "no page errors",
+    "ok": true
+  }
+]

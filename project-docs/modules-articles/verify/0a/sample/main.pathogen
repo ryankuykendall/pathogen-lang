@@ -1,0 +1,37 @@
+// Gear train: the kit draws, the table says where
+import { gear } from "./parts/gears.pathogen";
+import sizes from "./data/sizes.csv";
+@font "./fonts/Baumans-Regular.ttf";
+
+define ViewBox(0, 0, 300, 150);
+
+let train = PathLayer('train') #{
+  stroke: #9461c4;
+  stroke-width: 2;
+  fill: none;
+};
+
+train.apply {
+  for (spec in sizes) {
+    gear(Point(spec.x, spec.y), spec.radius, spec.teeth);
+  }
+}
+
+// The title, drawn as outlines from the font file in fonts/
+define PathLayer('title') #{
+  fill: #9461c4;
+  stroke: none;
+}
+
+let glyphs = PathBlock.fromGlyph('GEAR TRAIN', #{
+  font-family: Baumans-Regular;
+  font-size: 18;
+});
+
+layer('title').apply {
+  let penX = 20;
+  for (glyph in glyphs) {
+    glyph.drawTo(penX, 130);
+    penX = calc(penX + glyph.advanceWidth);
+  }
+}

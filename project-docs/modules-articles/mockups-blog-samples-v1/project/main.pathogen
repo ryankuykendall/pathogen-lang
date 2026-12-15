@@ -1,0 +1,17 @@
+// Gear train: the kit draws, the table says where
+import { gear } from "./parts/gears.pathogen";
+import sizes from "./data/sizes.csv";
+
+define ViewBox(0, 0, 300, 110);
+
+let train = PathLayer('train') #{
+  stroke: #9461c4;
+  stroke-width: 2;
+  fill: none;
+};
+
+train.apply {
+  for (spec in sizes) {
+    gear(Point(spec.x, spec.y), spec.radius, spec.teeth);
+  }
+}

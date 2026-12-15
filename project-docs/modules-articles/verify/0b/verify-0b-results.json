@@ -1,0 +1,110 @@
+[
+  {
+    "label": "[light, static] two figures, neither inside a paragraph",
+    "ok": true
+  },
+  {
+    "label": "[light, static] the first holds both versions and shows the light one, loaded",
+    "ok": true
+  },
+  {
+    "label": "[light, static] its width and height are the file's, in the page and in the tag",
+    "ok": true
+  },
+  {
+    "label": "[light, static] it fits the column, and its caption is under it",
+    "ok": true
+  },
+  {
+    "label": "[light, static] the screenshot with no dark version shows in this theme too",
+    "ok": true
+  },
+  {
+    "label": "[light, SPA] two figures, neither inside a paragraph",
+    "ok": true
+  },
+  {
+    "label": "[light, SPA] the first holds both versions and shows the light one, loaded",
+    "ok": true
+  },
+  {
+    "label": "[light, SPA] its width and height are the file's, in the page and in the tag",
+    "ok": true
+  },
+  {
+    "label": "[light, SPA] it fits the column, and its caption is under it",
+    "ok": true
+  },
+  {
+    "label": "[light, SPA] the screenshot with no dark version shows in this theme too",
+    "ok": true
+  },
+  {
+    "label": "[static] the theme changed to dark with the post open: the dark version shows, loaded",
+    "ok": true
+  },
+  {
+    "label": "[light, phone] the screenshot is scaled to the column and the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[light] “unified-export”, a post with raw <img> tags: its four screenshots still show, and none became a figure",
+    "ok": true
+  },
+  {
+    "label": "[dark, static] two figures, neither inside a paragraph",
+    "ok": true
+  },
+  {
+    "label": "[dark, static] the first holds both versions and shows the dark one, loaded",
+    "ok": true
+  },
+  {
+    "label": "[dark, static] its width and height are the file's, in the page and in the tag",
+    "ok": true
+  },
+  {
+    "label": "[dark, static] it fits the column, and its caption is under it",
+    "ok": true
+  },
+  {
+    "label": "[dark, static] the screenshot with no dark version shows in this theme too",
+    "ok": true
+  },
+  {
+    "label": "[dark, SPA] two figures, neither inside a paragraph",
+    "ok": true
+  },
+  {
+    "label": "[dark, SPA] the first holds both versions and shows the dark one, loaded",
+    "ok": true
+  },
+  {
+    "label": "[dark, SPA] its width and height are the file's, in the page and in the tag",
+    "ok": true
+  },
+  {
+    "label": "[dark, SPA] it fits the column, and its caption is under it",
+    "ok": true
+  },
+  {
+    "label": "[dark, SPA] the screenshot with no dark version shows in this theme too",
+    "ok": true
+  },
+  {
+    "label": "[dark, phone] the screenshot is scaled to the column and the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[dark] “unified-export”, a post with raw <img> tags: its four screenshots still show, and none became a figure",
+    "ok": true
+  },
+  {
+    "label": "each of the three /blog/images/ files was served as image/png, and no request for one failed",
+    "ok": true
+  },
+  {
+    "label": "no page errors",
+    "ok": true
+  }
+]

@@ -5,6 +5,71 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-12-12 (blog samples with several files, and screenshots in posts)
+
+A blog post's sample can be a project: a program with the modules, data files, SVG files and font files it imports. The post shows every file, and **Open in Playground** makes a workspace with all of them. The New Workspace page lists a project's files as a tree. A post can show a screenshot with a dark version. Writing the six posts of "A Program Is a Set of Files" turned up two changes to the language: the result of `offset()` answers `anchor`, and a colour in `${}` in a style value is written as a colour. No new built-in names.
+
+### Added
+
+#### Core
+
+- **The result of `offset()` on a PathBlock answers `anchor`.** `offset` re-bases its result to its own first point, as `subPath` and `reverse` do, and until now nothing on the result said by how much. It shows when the receiver carries a position of its own: one contour of a letter (`glyph.contours[1].offset(-3)` landed half a letter away), a `cut()` or `dash()` piece, or a block that begins by drawing instead of with a move (`@{ h 40 v 40 h -40 z }.offset(5)` starts where the square starts, not 5 outside it). `anchor` is the shift the re-base removed: `result.drawTo(x + result.anchor.x, y + result.anchor.y)` puts the offset where it belongs beside the path drawn at `(x, y)`. Where `offset` puts its geometry is unchanged, so every program draws as it did. On a ProjectedPath the offset stays in page coordinates and has no `anchor`, as before. Docs: `path-blocks.md` (`anchor`, `offset`, contours) and two sentences of `variable-offset.md`. Tests: `path-blocks` ("anchor on offset results").
+
+#### Playground
+
+- **A blog sample with several files shows them all.** The sample's code panel names the open file and counts the files; pressing the name slides a file list over the code from the panel's left edge. Choosing a file shows it; Esc, or a press on the code, closes the list. A font file shows its name and size.
+- **Open in Playground takes every file.** The New Workspace page lists the sample's files under **From the blog** before anything is made, and **Create Workspace** makes a workspace with its files, folders, font files and program list. A sample that can't be read whole adds nothing and says so.
+- **`<source-files>` has a second picker for a narrow panel:** `picker = 'drawer'`, the list sliding over the code, beside the bottom sheet. `<mini-workspace>` uses it wherever it shows several files in a narrow panel (a post, the snapshots page, the review screen). A public page's **View source** keeps the sheet.
+
+#### Documentation
+
+- **A post's screenshot can have a dark version.** `![What it shows](images/name.png "Caption")` in a paragraph of its own, with `name.dark.png` beside it in `website/blog/images/`: the docs' rules, checks and look (website/blog/CLAUDE.md "Screenshots"). Posts written before this keep their raw `<img>` tags and show as they did.
+- **Blog post: "Move a Function into a Module",** part 1 of six in *A Program Is a Set of Files*. A petal drawn from the pen moves into a module; a flower and a wreath import it. Its samples are the first with several files, and its screenshots the first with dark versions.
+- **Blog post: "One Workspace, Several Files",** part 2 of the series: a tour of the workspace (the tree, tabs and program list, adding, uploading and moving files, the phone layout, download and import, snapshots and publishing), told with a deck of cards and nine screenshots.
+- **Blog post: "The Table Says Where: JSON, YAML and CSV Files",** part 3: data files, told with a star chart of Orion drawn from a CSV table, a JSON list of lines and a YAML settings file. Declared columns, the YAML traps, and checks (`assert`) where two files must agree. The star table is the Bright Star Catalogue's (5th revised edition, VizieR V/50), which the post names and links.
+- **Blog post: "Import an SVG and Take It Apart",** part 6, the last of the series: a paper-cut bird drawn as an SVG file, imported by a name; its parts found by id, each a PathBlock in the file's own paint; the wing turned about a mark the file carries; what isn't read; a selector that matches nothing; and a flock of thirty from the one drawing.
+- **Blog post: "Bring Your Own Font File",** part 5: a font file in a workspace, told with a neon sign. A font by its family name and the same font as a file; the upload's check, the font view and the Aa picker; `PathBlock.fromGlyph` and `offset` for the tubes; renaming; what a public page leaves out. The font is Baumans Regular (Cyreal, SIL Open Font License).
+- **Blog post: "Files Other Tools Write: GeoJSON, TopoJSON and FOLD",** part 4: Iceland's coast from a GeoJSON file, the world's countries from Natural Earth's TopoJSON through a reader module the post writes, and the bird base's crease pattern from a FOLD file. The world data is world-atlas 2.0.2 (ISC; Natural Earth is public domain): its licence is beside the file, printed at the end of the post, and named in each map program.
+
+#### Development
+
+- **A sample folder** (website/blog/CLAUDE.md "Samples with several files"): `samples/postN/<name>/` holds a program and what it imports, and the post's `<mini-workspace src>` names the program. `build:blog` gives the embed every file a workspace can hold (128 KB a file, 256 KB of text in all, 20 files) and stops with a message for a sample it can't publish.
+- **`compile:samples` compiles each program of a sample folder,** never a module, and again whenever any file of the folder changes. **`validate:samples`** sweeps sample folders, takes only an `.svg` beside the program that drew it for a drawing, and holds every `.pathogen` file of a sample to the formatter.
+- **Tests for the embed's drawings:** `blog-sample-files` (each program's drawing by its address, a module's `.svg` left as a file) and `playground-sample-files` (the check of each entry; the preview following the program opened, staying for a module, dropping a drawing that comes back late; Open in Playground and a host's files unchanged). On the dev site: `project-docs/modules-articles/verify/embed-programs/` (15 checks).
+- **Tests for completion inside a string:** `playground-legacy-completion-deferral` (nothing offered inside a quoted string or a selector; offered again after the string closes, on the next line, and after a comment that holds a quote).
+- **Tests for the embed's fonts:** `playground-sample-text-fonts` (a font file's family; which files a drawing's text names; the rule's family, weights and bytes; the embed fetching a font once, only for text that names it, and again after a failure).
+- **The blog writes JSON one way.** A sample's JSON data files (`.json`, `.geojson`, `.topojson`, `.fold`) and every ` ```json ` listing in a post are indented as `JSON.stringify(data, null, 2)` writes them, keys in the file's order, except that a list of only numbers or strings stays on one line (`[-21.94, 64.15]`). `scripts/lib/format-json.ts` is the rule; `npm run format:samples` now applies it to a sample's data files (a file over 64 KB stays as its tool wrote it), `scripts/format-post-json.ts` to a post's listings, and `tests/blog-json-format.test.ts` holds both to it. Rules in `website/blog/CLAUDE.md`, with one for data a sample didn't make up: taken from a source, checked by a script, named in the post.
+- **Tests:** `blog-sample-files`, `playground-sample-files`, the drawer in `playground-source-files`, the card's tree in `playground-new-workspace-import`, a post's images in `build-docs-images`. End to end on the dev site: `project-docs/modules-articles/verify/` (`0a`, `card-tree`, `0b`).
+
+### Changed
+
+#### Playground
+
+- **Function names and method names have colours of their own in code.** A name being called (`gear(3)`, `hash01(i)`, `Point(1, 2)`), the name an `fn` defines, and a method called after a dot (`.scale(…)`, `.drawTo(…)`) were the colour of any variable. Each now takes its own: in the editor and a public page's View source, blue for functions and violet for methods (`#1a5fb4` and `#5b4bc4` in the light theme, `#61afef` and `#93a5f5` in the dark); in a post's listings and a sample's code panel, purple and lilac (`#d2a8ff` and `#f0a8ff` on dark, `#8250df` and `#a83dbd` on white). A name that is only read or passed, a parameter, a `let` name and a property (`.width`) are unchanged, and so are keywords (`calc`, `layer`) and layer types (`PathLayer`). VS Code and the docs page already coloured them. The grammar has no node for a call, so the names are found by a pass over the tree and laid over it for the editor (`src/parser/highlight.ts`, `src/parser/editor-parser.ts`); a call node is on the backlog. Colours: `playground/utils/function-name-colours.ts` and `scripts/pathogen-code-css.ts`. Mockups: `project-docs/modules-articles/verify/function-colour/`.
+- **A blog sample with several programs draws the program you open.** In a post's embed, opening another program in the file list (the seven of diamonds beside the ace) now shows that program's drawing; before, the preview kept the one drawing the embed came with. Opening a module or a data file leaves the preview on the last program shown, as a workspace's preview stays put when a file is opened. **Open in Playground** is unchanged. The blog build gives the embed each program's drawing by its address (`scripts/lib/sample-files.ts`, `drawings`); the embed checks each one is a program of the sample at an `.svg` on the blog before it fetches it.
+- **A blog sample's text shows in the sample's own font file.** A sample's drawing is an SVG, which names a font without carrying it, so a text layer set in a font file the sample brings showed in a fallback font for a reader who didn't have it. The embed now gives its preview the font files the drawing's text names, as `@font-face` rules with the font as data (the preview's frame takes nothing from the network): fetched once, and only when text names them (`playground/utils/sample-text-fonts.ts`). A family loaded by name from Google Fonts isn't covered.
+- **The New Workspace page lists a project's files as a tree** (docs/workspace-files.md "A workspace from a project"), for a project folder, a `.zip` and a blog sample: folders first, then files, each by name, in the order the workspace's file tree shows them. A file shows its name under its folder's row, with its whole path on hover; an empty folder says so. Before, each file was listed by its whole path, by kind.
+
+#### Documentation
+
+- **Modules: a module is pictured as a toolbox,** not a workshop (docs/modules.md). A toolbox is where tools are kept, which is what a module is; a workshop is where things are made. "Imported fns draw with your pen" states its rule without the picture. "A module makes things; it doesn't draw" now reads "defines things": a module defines, a program draws.
+
+### Fixed
+
+#### Core
+
+- **A colour in `${}` in a style value is written as a colour.** With `let pink = #ff3d9a;`, `stroke: ${pink};` wrote `stroke="Color(#ff3d9a)"`, the form `log()` shows, which no browser reads as a colour: the stroke wasn't drawn, and nothing said so. It now writes what the bare name writes (`stroke="#ff3d9a"`), for every way a colour is made (a literal, `Color(…)`, a method's result, `Color(CSSVar(…))`, `Color.lightDark(…)`), in a layer's style, a text layer's, a tspan's and a style kept in a variable, alone or inside a longer value. A `var()` the compiler writes for a `Color(CSSVar(…))` is no longer read again as an expression (a variable named like the CSS variable used to be spliced into it). Other values in `${}` are written as before. Found when a blog sample's glow didn't draw (modules-articles friction log, entry 33). Docs: one sentence in `layers.md`, and `color.md`'s "Template Literals" names the exception.
+
+#### Playground
+
+- **Completion inside a selector's quotes lists the file's ids as you type.** Typing `bird.querySelector('#` straight through showed a list of every keyword and none of the SVG file's ids: the `(` opens completion, the older completion source answered with its whole word list, and that list stayed open through the quote and the `#`. The ids showed only after Escape. That source now offers nothing inside a quoted string, where a keyword is just text, so the shared engine's answer (a selector's ids and classes) is what shows. Its check for "inside a string" also skips comments now: an apostrophe in a comment no longer counts as an open quote.
+- **The error panel is opaque in the dark theme.** Its red was 60% see-through there, and the code behind it showed through the message.
+- **The error panel stays over the editor.** When an error showed as a workspace loaded, the panel could sit to the left, over the file tree: it was placed again only when the editor changed size, and the tree taking its width moves the editor without resizing it.
+
+#### Development
+
+- **`format:samples` formats a program that imports another file.** It took the missing project folder for a refusal and left the file as it was; it now reads the file's imports from its folder.
+
 ## [Unreleased] - 2026-12-11 (YAML import)
 
 A program or a module imports a YAML file by a name, as it imports a JSON file: `import shop from "./data/shop.yaml";`. YAML is read by YAML 1.2's rules, and the value is the one the same data in JSON gives, with the same hover, completion and underlines. It works in the CLI, VS Code and the playground, and a workspace holds `.yaml` and `.yml` files. No new built-in names.

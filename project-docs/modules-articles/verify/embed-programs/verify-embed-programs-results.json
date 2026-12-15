@@ -1,0 +1,62 @@
+[
+  {
+    "label": "[light] the deck opens on the ace",
+    "ok": true
+  },
+  {
+    "label": "[light] opening the seven of diamonds draws the seven",
+    "ok": true
+  },
+  {
+    "label": "[light] opening a module shows its code and leaves the seven in the preview",
+    "ok": true
+  },
+  {
+    "label": "[light] opening the ten of clubs draws the ten",
+    "ok": true
+  },
+  {
+    "label": "[light] opening the ace again draws the ace, as it was",
+    "ok": true
+  },
+  {
+    "label": "[light] the finished deck: opening backs/back.pathogen draws the back, which writes no rank",
+    "ok": true
+  },
+  {
+    "label": "the wreath (post A1): opening flower.pathogen draws the flower",
+    "ok": true
+  },
+  {
+    "label": "a sample with one program: opening its module leaves its drawing",
+    "ok": true
+  },
+  {
+    "label": "[dark] the deck opens on the ace",
+    "ok": true
+  },
+  {
+    "label": "[dark] opening the seven of diamonds draws the seven",
+    "ok": true
+  },
+  {
+    "label": "[dark] opening a module shows its code and leaves the seven in the preview",
+    "ok": true
+  },
+  {
+    "label": "[dark] opening the ten of clubs draws the ten",
+    "ok": true
+  },
+  {
+    "label": "[dark] opening the ace again draws the ace, as it was",
+    "ok": true
+  },
+  {
+    "label": "[dark] the finished deck: opening backs/back.pathogen draws the back, which writes no rank",
+    "ok": true
+  },
+  {
+    "label": "no page errors",
+    "ok": true
+  }
+]

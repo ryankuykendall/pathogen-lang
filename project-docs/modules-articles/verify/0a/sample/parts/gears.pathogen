@@ -1,0 +1,11 @@
+// A gear: a star outline with a round hub.
+module;
+
+export fn gear(at, radius, teeth) {
+  star(at.x,
+      at.y,
+      radius,
+      radius - 6,
+      teeth);
+  circle(at.x, at.y, radius * 0.3);
+}

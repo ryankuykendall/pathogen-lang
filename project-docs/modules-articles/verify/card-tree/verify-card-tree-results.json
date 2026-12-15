@@ -1,0 +1,86 @@
+[
+  {
+    "label": "light sample: the gear train as a tree, folders first",
+    "ok": true
+  },
+  {
+    "label": "light sample: each row's title is its whole path",
+    "ok": true
+  },
+  {
+    "label": "light sample: the head still says “4 files in 3 folders”, under “From the blog”",
+    "ok": true
+  },
+  {
+    "label": "light sample: a larger one, a folder in a folder at the third level",
+    "ok": true
+  },
+  {
+    "label": "light indent: one value a level, a step of 22 px each time",
+    "ok": true
+  },
+  {
+    "label": "light phone: the same tree, and no row runs past the card",
+    "ok": true
+  },
+  {
+    "label": "light .zip: the tree, an empty folder saying so, the unlisted program’s note kept",
+    "ok": true
+  },
+  {
+    "label": "light .zip: its own pathogen.json has no row, as before, and the head is the .zip’s",
+    "ok": true
+  },
+  {
+    "label": "light folder: the same tree, without the empty folder a folder picker doesn’t give",
+    "ok": true
+  },
+  {
+    "label": "Create Workspace: the workspace opens",
+    "ok": true
+  },
+  {
+    "label": "The Files panel lists the same rows in the same order, at the same levels",
+    "ok": true
+  },
+  {
+    "label": "dark sample: the gear train as a tree, folders first",
+    "ok": true
+  },
+  {
+    "label": "dark sample: each row's title is its whole path",
+    "ok": true
+  },
+  {
+    "label": "dark sample: the head still says “4 files in 3 folders”, under “From the blog”",
+    "ok": true
+  },
+  {
+    "label": "dark sample: a larger one, a folder in a folder at the third level",
+    "ok": true
+  },
+  {
+    "label": "dark indent: one value a level, a step of 22 px each time",
+    "ok": true
+  },
+  {
+    "label": "dark phone: the same tree, and no row runs past the card",
+    "ok": true
+  },
+  {
+    "label": "dark .zip: the tree, an empty folder saying so, the unlisted program’s note kept",
+    "ok": true
+  },
+  {
+    "label": "dark .zip: its own pathogen.json has no row, as before, and the head is the .zip’s",
+    "ok": true
+  },
+  {
+    "label": "dark folder: the same tree, without the empty folder a folder picker doesn’t give",
+    "ok": true
+  },
+  {
+    "label": "no page errors",
+    "ok": true
+  }
+]

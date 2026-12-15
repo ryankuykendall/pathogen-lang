@@ -1,0 +1,86 @@
+[
+  {
+    "label": "the stars typed into the program are the JSON file’s stars",
+    "ok": true
+  },
+  {
+    "label": "the import with its columns is the third sample’s",
+    "ok": true
+  },
+  {
+    "label": "the CSV the post shows is how the second sample’s table begins",
+    "ok": true
+  },
+  {
+    "label": "each pair the post shows is in lines.json",
+    "ok": true
+  },
+  {
+    "label": "the settings file in the post is the last sample’s chart.yaml",
+    "ok": true
+  },
+  {
+    "label": "the finished chart, compiled from its four files: twelve stars, five of them named",
+    "ok": true
+  },
+  {
+    "label": "with the row the post gives, a thirteenth star is drawn, unnamed",
+    "ok": true
+  },
+  {
+    "label": "with nameBelow at 0.4, only Sirius, Rigel and Procyon are named",
+    "ok": true
+  },
+  {
+    "label": "with perDegree at 6, the chart still draws its twelve stars",
+    "ok": true
+  },
+  {
+    "label": "[light] four embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[light] each embed names its program and counts its files",
+    "ok": true
+  },
+  {
+    "label": "[light] four screenshots show in their light version, loaded",
+    "ok": true
+  },
+  {
+    "label": "[light] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[phone] the four embeds draw, the four screenshots load, and the page doesn’t scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "Open in Playground on the chart: the card lists the program, its three data files, and the pathogen.json it will write",
+    "ok": true
+  },
+  {
+    "label": "its workspace draws the chart with no error: the sky, the figure, the stars and five names",
+    "ok": true
+  },
+  {
+    "label": "[dark] four embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[dark] each embed names its program and counts its files",
+    "ok": true
+  },
+  {
+    "label": "[dark] four screenshots show in their dark version, loaded",
+    "ok": true
+  },
+  {
+    "label": "[dark] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "no page errors",
+    "ok": true
+  }
+]

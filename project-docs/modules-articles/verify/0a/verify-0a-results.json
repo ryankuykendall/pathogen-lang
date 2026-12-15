@@ -1,0 +1,567 @@
+{
+  "ran": "2026-12-12T02:40:11.092Z",
+  "failures": 0,
+  "results": [
+    {
+      "check": "the static page holds the sample’s files as one JSON child, on the several-file sample only",
+      "ok": true,
+      "detail": {
+        "islands": 1
+      }
+    },
+    {
+      "check": "the files: the program, the module, the table, with their texts and kinds; the font by its address and size",
+      "ok": true,
+      "detail": {
+        "program": "main.pathogen",
+        "main": "main.pathogen",
+        "files": [
+          {
+            "path": "data/sizes.csv",
+            "text": "name,x,y,radius,teeth\ndrive,55,55,40,12\nidler,140,55,28,8\npinion,210,55,20,6\n",
+            "kind": "data"
+          },
+          {
+            "path": "main.pathogen",
+            "text": "// Gear train: the kit draws, the table says where\nimport { gear } from \"./parts/gears.pathogen\";\nimport sizes from \"./data/sizes.csv\";\n@font \"./fonts/Baumans-Regular.ttf\";\n\ndefine ViewBox(0, 0, 300, 150);\n\nlet train = PathLayer('train') #{\n  stroke: #9461c4;\n  stroke-width: 2;\n  fill: none;\n};\n\ntrain.apply {\n  for (spec in sizes) {\n    gear(Point(spec.x, spec.y), spec.radius, spec.teeth);\n  }\n}\n\n// The title, drawn as outlines from the font file in fonts/\ndefine PathLayer('title') #{\n  fill: #9461c4;\n  stroke: none;\n}\n\nlet glyphs = PathBlock.fromGlyph('GEAR TRAIN', #{\n  font-family: Baumans-Regular;\n  font-size: 18;\n});\n\nlayer('title').apply {\n  let penX = 20;\n  for (glyph in glyphs) {\n    glyph.drawTo(penX, 130);\n    penX = calc(penX + glyph.advanceWidth);\n  }\n}\n",
+            "kind": "program"
+          },
+          {
+            "path": "parts/gears.pathogen",
+            "text": "// A gear: a star outline with a round hub.\nmodule;\n\nexport fn gear(at, radius, teeth) {\n  star(at.x,\n      at.y,\n      radius,\n      radius - 6,\n      teeth);\n  circle(at.x, at.y, radius * 0.3);\n}\n",
+            "kind": "library"
+          }
+        ],
+        "fonts": [
+          {
+            "path": "fonts/Baumans-Regular.ttf",
+            "url": "/blog/samples/post999/gear-train/fonts/Baumans-Regular.ttf",
+            "size": 49024
+          }
+        ]
+      }
+    },
+    {
+      "check": "left out: the program’s own drawing (main.svg), the licence text and the preview picture",
+      "ok": true
+    },
+    {
+      "check": "the blog serves the sample's font as its bytes (font/ttf)",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "size": 49024
+      }
+    },
+    {
+      "check": "[light] closed: the file's name and \"4 files\"; the drawer away, hidden and inert; the ↗ shows",
+      "ok": true,
+      "detail": {
+        "closed": {
+          "open": false,
+          "inert": true,
+          "expanded": "false",
+          "inPlace": false,
+          "away": true,
+          "visible": "hidden",
+          "width": 204,
+          "shade": 0,
+          "name": "main.pathogen",
+          "count": "4 files",
+          "first": "// Gear train: the kit draws, the table says where",
+          "focus": null
+        },
+        "link": true
+      }
+    },
+    {
+      "check": "[light] the name slides the files in over the code: the drawer on the panel's left edge, 204 px, the code shaded",
+      "ok": true,
+      "detail": {
+        "open": true,
+        "inert": false,
+        "expanded": "true",
+        "inPlace": true,
+        "away": false,
+        "visible": "visible",
+        "width": 204,
+        "shade": 1,
+        "name": "main.pathogen",
+        "count": "4 files",
+        "first": "// Gear train: the kit draws, the table says where",
+        "focus": "row file program active"
+      }
+    },
+    {
+      "check": "[light] its rows: the workspace tree's order, a font among them; the keyboard is on the shown file's row",
+      "ok": true,
+      "detail": {
+        "rows": [
+          "data",
+          "sizes.csv",
+          "fonts",
+          "Baumans-Regular.ttf",
+          "parts",
+          "gears.pathogen",
+          "main.pathogen"
+        ],
+        "focus": "row file program active"
+      }
+    },
+    {
+      "check": "[light] choosing the module shows it, slides the drawer away, and gives the keyboard back to the name",
+      "ok": true,
+      "detail": {
+        "open": false,
+        "inert": true,
+        "expanded": "false",
+        "inPlace": false,
+        "away": true,
+        "visible": "hidden",
+        "width": 204,
+        "shade": 0,
+        "name": "parts/gears.pathogen",
+        "count": "4 files",
+        "first": "// A gear: a star outline with a round hub.",
+        "focus": "menu library"
+      }
+    },
+    {
+      "check": "[light] the table shows as it is",
+      "ok": true,
+      "detail": {
+        "open": false,
+        "inert": true,
+        "expanded": "false",
+        "inPlace": false,
+        "away": true,
+        "visible": "hidden",
+        "width": 204,
+        "shade": 0,
+        "name": "data/sizes.csv",
+        "count": "4 files",
+        "first": "name,x,y,radius,teeth",
+        "focus": "menu data"
+      }
+    },
+    {
+      "check": "[light] the font shows its name and size, with nothing to copy",
+      "ok": true,
+      "detail": {
+        "info": "Baumans-Regular.ttf · 49 KB A font file: it has no text to show here.",
+        "copyOff": true
+      }
+    },
+    {
+      "check": "[light] Escape and a press on the shaded code close it, the file unchanged",
+      "ok": true,
+      "detail": {
+        "escaped": {
+          "open": false,
+          "inert": true,
+          "expanded": "false",
+          "inPlace": false,
+          "away": true,
+          "visible": "hidden",
+          "width": 204,
+          "shade": 0,
+          "name": "fonts/Baumans-Regular.ttf",
+          "count": "4 files",
+          "first": "",
+          "focus": "menu font"
+        },
+        "shaded": {
+          "open": false,
+          "inert": true,
+          "expanded": "false",
+          "inPlace": false,
+          "away": true,
+          "visible": "hidden",
+          "width": 204,
+          "shade": 0,
+          "name": "fonts/Baumans-Regular.ttf",
+          "count": "4 files",
+          "first": "",
+          "focus": "menu font"
+        }
+      }
+    },
+    {
+      "check": "[light] the one-file sample beside it is as before: the code alone, \"Copy the code\", the ↗",
+      "ok": true,
+      "detail": {
+        "menu": false,
+        "drawer": false,
+        "copy": "Copy the code",
+        "link": true,
+        "first": "// One ring"
+      }
+    },
+    {
+      "check": "[light] no page errors on the post",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "check": "[light] on a phone: the same drawer, inside the code panel, the shown file's row in view",
+      "ok": true,
+      "detail": {
+        "small": {
+          "open": true,
+          "inert": false,
+          "expanded": "true",
+          "inPlace": true,
+          "away": false,
+          "visible": "visible",
+          "width": 204,
+          "shade": 1,
+          "name": "main.pathogen",
+          "count": "4 files",
+          "first": "// Gear train: the kit draws, the table says where",
+          "focus": "row file program active"
+        },
+        "fits": true,
+        "rowInView": true
+      }
+    },
+    {
+      "check": "[dark] closed: the file's name and \"4 files\"; the drawer away, hidden and inert; the ↗ shows",
+      "ok": true,
+      "detail": {
+        "closed": {
+          "open": false,
+          "inert": true,
+          "expanded": "false",
+          "inPlace": false,
+          "away": true,
+          "visible": "hidden",
+          "width": 204,
+          "shade": 0,
+          "name": "main.pathogen",
+          "count": "4 files",
+          "first": "// Gear train: the kit draws, the table says where",
+          "focus": null
+        },
+        "link": true
+      }
+    },
+    {
+      "check": "[dark] the name slides the files in over the code: the drawer on the panel's left edge, 204 px, the code shaded",
+      "ok": true,
+      "detail": {
+        "open": true,
+        "inert": false,
+        "expanded": "true",
+        "inPlace": true,
+        "away": false,
+        "visible": "visible",
+        "width": 204,
+        "shade": 1,
+        "name": "main.pathogen",
+        "count": "4 files",
+        "first": "// Gear train: the kit draws, the table says where",
+        "focus": "row file program active"
+      }
+    },
+    {
+      "check": "[dark] its rows: the workspace tree's order, a font among them; the keyboard is on the shown file's row",
+      "ok": true,
+      "detail": {
+        "rows": [
+          "data",
+          "sizes.csv",
+          "fonts",
+          "Baumans-Regular.ttf",
+          "parts",
+          "gears.pathogen",
+          "main.pathogen"
+        ],
+        "focus": "row file program active"
+      }
+    },
+    {
+      "check": "[dark] choosing the module shows it, slides the drawer away, and gives the keyboard back to the name",
+      "ok": true,
+      "detail": {
+        "open": false,
+        "inert": true,
+        "expanded": "false",
+        "inPlace": false,
+        "away": true,
+        "visible": "hidden",
+        "width": 204,
+        "shade": 0,
+        "name": "parts/gears.pathogen",
+        "count": "4 files",
+        "first": "// A gear: a star outline with a round hub.",
+        "focus": "menu library"
+      }
+    },
+    {
+      "check": "[dark] the table shows as it is",
+      "ok": true,
+      "detail": {
+        "open": false,
+        "inert": true,
+        "expanded": "false",
+        "inPlace": false,
+        "away": true,
+        "visible": "hidden",
+        "width": 204,
+        "shade": 0,
+        "name": "data/sizes.csv",
+        "count": "4 files",
+        "first": "name,x,y,radius,teeth",
+        "focus": "menu data"
+      }
+    },
+    {
+      "check": "[dark] the font shows its name and size, with nothing to copy",
+      "ok": true,
+      "detail": {
+        "info": "Baumans-Regular.ttf · 49 KB A font file: it has no text to show here.",
+        "copyOff": true
+      }
+    },
+    {
+      "check": "[dark] Escape and a press on the shaded code close it, the file unchanged",
+      "ok": true,
+      "detail": {
+        "escaped": {
+          "open": false,
+          "inert": true,
+          "expanded": "false",
+          "inPlace": false,
+          "away": true,
+          "visible": "hidden",
+          "width": 204,
+          "shade": 0,
+          "name": "fonts/Baumans-Regular.ttf",
+          "count": "4 files",
+          "first": "",
+          "focus": "menu font"
+        },
+        "shaded": {
+          "open": false,
+          "inert": true,
+          "expanded": "false",
+          "inPlace": false,
+          "away": true,
+          "visible": "hidden",
+          "width": 204,
+          "shade": 0,
+          "name": "fonts/Baumans-Regular.ttf",
+          "count": "4 files",
+          "first": "",
+          "focus": "menu font"
+        }
+      }
+    },
+    {
+      "check": "[dark] the one-file sample beside it is as before: the code alone, \"Copy the code\", the ↗",
+      "ok": true,
+      "detail": {
+        "menu": false,
+        "drawer": false,
+        "copy": "Copy the code",
+        "link": true,
+        "first": "// One ring"
+      }
+    },
+    {
+      "check": "[dark] no page errors on the post",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "check": "[dark] on a phone: the same drawer, inside the code panel, the shown file's row in view",
+      "ok": true,
+      "detail": {
+        "small": {
+          "open": true,
+          "inert": false,
+          "expanded": "true",
+          "inPlace": true,
+          "away": false,
+          "visible": "visible",
+          "width": 204,
+          "shade": 1,
+          "name": "main.pathogen",
+          "count": "4 files",
+          "first": "// Gear train: the kit draws, the table says where",
+          "focus": "row file program active"
+        },
+        "fits": true,
+        "rowInView": true
+      }
+    },
+    {
+      "check": "a published post (heading-turn): its sample is as before",
+      "ok": true,
+      "detail": {
+        "menu": false,
+        "copy": "Copy the code",
+        "link": true,
+        "island": false
+      }
+    },
+    {
+      "check": "the app’s own blog route: the same four files in the panel, with the drawer",
+      "ok": true,
+      "detail": {
+        "files": [
+          "data/sizes.csv:data",
+          "main.pathogen:program",
+          "parts/gears.pathogen:library",
+          "fonts/Baumans-Regular.ttf:font"
+        ],
+        "picker": "drawer",
+        "inApp": true
+      }
+    },
+    {
+      "check": "[signed in] the New Workspace page lists the sample's files in the project card, worded for a sample",
+      "ok": true,
+      "detail": {
+        "subtitle": "Create a workspace from a blog sample",
+        "heading": "From the blog",
+        "title": "Gear train: the kit draws, the table says where",
+        "what": "4 files in 3 folders",
+        "rows": [
+          "main.pathogenmain",
+          "parts/gears.pathogenmodule",
+          "data/sizes.csvdata",
+          "fonts/Baumans-Regular.ttffont",
+          "pathogen.jsonnew"
+        ],
+        "foot": "This sample has no pathogen.json, so the workspace writes one",
+        "again": false,
+        "template": false,
+        "leftOut": "",
+        "name": "Gear train: the kit draws, the table says where",
+        "description": "Three gears from one table. The module draws a gear; data/sizes.csv says where each one goes."
+      }
+    },
+    {
+      "check": "[signed in] Create Workspace makes it with every file, the font named by its hash, main.pathogen the main",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "id": "5lWB_6yzxaxVwWuczMViC",
+        "slug": "gear-train-the-kit-draws-the-table-says-where",
+        "userId": "v0a-6e4f78fd",
+        "name": "Gear train: the kit draws, the table says where",
+        "description": "Three gears from one table. The module draws a gear; data/sizes.csv says where each one goes.",
+        "isPublic": false,
+        "preferences": {
+          "stroke": "#000000",
+          "strokeWidth": 2,
+          "fillEnabled": false,
+          "fill": "#3498db",
+          "background": "#f5f5f5",
+          "gridEnabled": true,
+          "gridColor": "#cccccc",
+          "gridSize": 20,
+          "toFixed": null
+        },
+        "createdAt": "2026-12-12T02:40:06.493Z",
+        "updatedAt": "2026-12-12T02:40:06.517Z",
+        "contentHash": "bec114eff4ae0e71",
+        "rev": 1,
+        "thumbnailAt": null,
+        "manualThumbnailAt": null,
+        "autoThumbnailAt": null,
+        "files": {
+          "data/sizes.csv": {
+            "sha256": "a9d3dd92fcf66ffd123a5245eea63b41428224ca3d08818029611832c2f0a6f0",
+            "size": 77,
+            "text": "name,x,y,radius,teeth\ndrive,55,55,40,12\nidler,140,55,28,8\npinion,210,55,20,6\n"
+          },
+          "fonts/Baumans-Regular.ttf": {
+            "sha256": "aa87618b004321cd4dd403f446c80c3d21e36eb061944661ac007a11bca90e3f",
+            "size": 49024,
+            "deferred": true
+          },
+          "main.pathogen": {
+            "sha256": "26290cfc2e5bd8c9b25affcdceedb05f79e846863c1c9dfd25c0897075e86c50",
+            "size": 775,
+            "text": "// Gear train: the kit draws, the table says where\nimport { gear } from \"./parts/gears.pathogen\";\nimport sizes from \"./data/sizes.csv\";\n@font \"./fonts/Baumans-Regular.ttf\";\n\ndefine ViewBox(0, 0, 300, 150);\n\nlet train = PathLayer('train') #{\n  stroke: #9461c4;\n  stroke-width: 2;\n  fill: none;\n};\n\ntrain.apply {\n  for (spec in sizes) {\n    gear(Point(spec.x, spec.y), spec.radius, spec.teeth);\n  }\n}\n\n// The title, drawn as outlines from the font file in fonts/\ndefine PathLayer('title') #{\n  fill: #9461c4;\n  stroke: none;\n}\n\nlet glyphs = PathBlock.fromGlyph('GEAR TRAIN', #{\n  font-family: Baumans-Regular;\n  font-size: 18;\n});\n\nlayer('title').apply {\n  let penX = 20;\n  for (glyph in glyphs) {\n    glyph.drawTo(penX, 130);\n    penX = calc(penX + glyph.advanceWidth);\n  }\n}\n"
+          },
+          "parts/gears.pathogen": {
+            "sha256": "4bf4d4b3e143bbf60efe3b0d5a2af4ca524deffa46a39caccfb24310015e3149",
+            "size": 198,
+            "text": "// A gear: a star outline with a round hub.\nmodule;\n\nexport fn gear(at, radius, teeth) {\n  star(at.x,\n      at.y,\n      radius,\n      radius - 6,\n      teeth);\n  circle(at.x, at.y, radius * 0.3);\n}\n"
+          }
+        },
+        "folders": [],
+        "entryPoints": [
+          "main.pathogen"
+        ],
+        "publicationState": "unpublished",
+        "rereviewPending": false,
+        "snapshotCount": 0
+      }
+    },
+    {
+      "check": "[signed in] the workspace draws the sample with no error: the gears and the title from the font file",
+      "ok": true,
+      "detail": {
+        "error": null,
+        "paths": 4,
+        "tree": []
+      }
+    },
+    {
+      "check": "[signed in] no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "check": "[signed out] the New Workspace page lists the sample's files in the project card, worded for a sample",
+      "ok": true,
+      "detail": {
+        "subtitle": "Create a workspace from a blog sample",
+        "heading": "From the blog",
+        "title": "Gear train: the kit draws, the table says where",
+        "what": "4 files in 3 folders",
+        "rows": [
+          "main.pathogenmain",
+          "parts/gears.pathogenmodule",
+          "data/sizes.csvdata",
+          "fonts/Baumans-Regular.ttffont",
+          "pathogen.jsonnew"
+        ],
+        "foot": "This sample has no pathogen.json, so the workspace writes one",
+        "again": false,
+        "template": false,
+        "leftOut": "",
+        "name": "Gear train: the kit draws, the table says where",
+        "description": "Three gears from one table. The module draws a gear; data/sizes.csv says where each one goes."
+      }
+    },
+    {
+      "check": "NOTE: signed out, after Create Workspace",
+      "ok": true,
+      "detail": {
+        "slugId": "gear-train-the-kit-draws-the-table-says-where--q5b2Hf0tw2qzysuyAc_Jc",
+        "path": "/workspace/gear-train-the-kit-draws-the-table-says-where--q5b2Hf0tw2qzysuyAc_Jc",
+        "submitError": "",
+        "authModal": false
+      }
+    },
+    {
+      "check": "[signed out] the workspace draws the sample with no error: the gears and the title from the font file",
+      "ok": true,
+      "detail": {
+        "error": null,
+        "paths": 4,
+        "tree": []
+      }
+    },
+    {
+      "check": "[signed out] no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ]
+}

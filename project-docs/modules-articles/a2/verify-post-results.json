@@ -1,0 +1,70 @@
+[
+  {
+    "label": "the queen in the post is the sample’s queen, importing the modules from the top",
+    "ok": true
+  },
+  {
+    "label": "the pathogen.json in the post is the first sample’s",
+    "ok": true
+  },
+  {
+    "label": "the folder the post says a download holds is the second sample’s files",
+    "ok": true
+  },
+  {
+    "label": "[light] two embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[light] each embed names its program and counts its files",
+    "ok": true
+  },
+  {
+    "label": "[light] nine screenshots show in their light version, loaded",
+    "ok": true
+  },
+  {
+    "label": "[light] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[phone] both embeds draw, nine screenshots load, and the page doesn’t scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "Open in Playground, first sample: the card lists five files, the ace as the main",
+    "ok": true
+  },
+  {
+    "label": "its workspace opens on the ace and draws it, with three programs",
+    "ok": true
+  },
+  {
+    "label": "Open in Playground, second sample: the card lists seven files in two folders, the ace as the main",
+    "ok": true
+  },
+  {
+    "label": "its workspace opens on the ace, its main, and draws it, with five programs",
+    "ok": true
+  },
+  {
+    "label": "[dark] two embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[dark] each embed names its program and counts its files",
+    "ok": true
+  },
+  {
+    "label": "[dark] nine screenshots show in their dark version, loaded",
+    "ok": true
+  },
+  {
+    "label": "[dark] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "no page errors",
+    "ok": true
+  }
+]

@@ -1,0 +1,64 @@
+Variant B, as changes to variant A (the working tree is left at A).
+B = A, plus a method name being called after a dot (.drawTo(…), .offset(…))
+takes the method colour. A property read after a dot (.width) stays as it is.
+
+Five lines in two files. Apply them by hand, then:
+  npx vitest run tests/highlight-tokens.test.ts      (51 tests)
+  npm run build:website:dev                           (the dev stack is running; it runs `npm run build` first)
+
+──────────────────────────────────────────────────────────────────────────────
+src/parser/highlight.ts
+──────────────────────────────────────────────────────────────────────────────
+
+ /// The kinds that take the function colour.
+-export const COLOURED_FUNCTION_NAMES: ReadonlySet<FunctionNameKind> = new Set<FunctionNameKind>(['definition', 'call']);
++export const COLOURED_FUNCTION_NAMES: ReadonlySet<FunctionNameKind> = new Set<FunctionNameKind>(['definition', 'call', 'method']);
+
+That one line is the whole change to the code. Everything a method name needs
+is already in the tree at A and does nothing there, because no method name is
+handed to it:
+  src/parser/highlight.ts                     METHOD_NAME_TAG (function(propertyName)), the overlay's
+                                              MethodName node, followsMemberDot
+  src/highlight.ts                            the listing class `mt`
+  scripts/pathogen-code-css.ts                `.hljs .mt` (#f0a8ff on the dark block, #a83dbd on white)
+  playground/utils/function-name-colours.ts   each palette's `method` colour
+If A is chosen for good, those are the parts to take out.
+
+──────────────────────────────────────────────────────────────────────────────
+tests/highlight-tokens.test.ts
+──────────────────────────────────────────────────────────────────────────────
+
+ const NAME_CASES: [string, string, string, 'fn' | 'mt' | null, string][] = [
+   …
+-  ['a method call after a dot', '.offset(2)', 'offset', null, 'id'],
+-  ['a second method call in the chain', '.drawTo(teeth', 'drawTo', null, 'id'],
++  ['a method call after a dot', '.offset(2)', 'offset', 'mt', 'id'],
++  ['a second method call in the chain', '.drawTo(teeth', 'drawTo', 'mt', 'id'],
+   …
+
+ describe('function names in the editor (editorParser)', () => {
+   it('colours the whole name and nothing beside it', () => {
+-    expect(colouredSpans(editorParser.parse(NAMES), NAMES)).toEqual(['fn:gear', 'fn:circle', 'fn:pick', 'fn:Point', 'fn:pick']);
++    expect(colouredSpans(editorParser.parse(NAMES), NAMES)).toEqual(['fn:gear', 'fn:circle', 'mt:offset', 'mt:drawTo', 'fn:pick', 'fn:Point', 'fn:pick']);
+
+   it('keeps each name coloured after an edit, parsed again from the old tree', () => {
+     …
+-    expect(colouredSpans(tree, after)).toEqual(['fn:star', 'fn:gear', 'fn:circle', 'fn:pick', 'fn:Point', 'fn:pick']);
++    expect(colouredSpans(tree, after)).toEqual(['fn:star', 'fn:gear', 'fn:circle', 'mt:offset', 'mt:drawTo', 'fn:pick', 'fn:Point', 'fn:pick']);
+
+ describe('functionNameKind', () => {
+-  it('colours definitions and calls, and not method calls', () => {
+-    expect([...COLOURED_FUNCTION_NAMES].sort()).toEqual(['call', 'definition']);
++  it('colours definitions, calls and method calls', () => {
++    expect([...COLOURED_FUNCTION_NAMES].sort()).toEqual(['call', 'definition', 'method']);
+   });
+
+──────────────────────────────────────────────────────────────────────────────
+The method colours (read from the dev site at B; all over 4.5 to 1)
+──────────────────────────────────────────────────────────────────────────────
+
+  editor, light          #5b4bc4   beside functions' #1a5fb4
+  editor, dark           #93a5f5   beside functions' #61afef
+  listing (dark block)   #f0a8ff   beside functions' #d2a8ff
+  embed, light           #a83dbd   beside functions' #8250df
+  embed, dark            #f0a8ff   beside functions' #d2a8ff

@@ -1,0 +1,54 @@
+[
+  {
+    "label": "[light] five embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[light] the one-file sample has no file list; the others name main.pathogen and count their files",
+    "ok": true
+  },
+  {
+    "label": "[light] both screenshots show in their light version, loaded",
+    "ok": true
+  },
+  {
+    "label": "[light] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[phone] five embeds draw and the page doesn’t scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "Open in Playground: the card lists the wreath’s files as a tree, its own pathogen.json naming the main",
+    "ok": true
+  },
+  {
+    "label": "Create Workspace opens the workspace",
+    "ok": true
+  },
+  {
+    "label": "The workspace draws the wreath with no error",
+    "ok": true
+  },
+  {
+    "label": "[dark] five embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[dark] the one-file sample has no file list; the others name main.pathogen and count their files",
+    "ok": true
+  },
+  {
+    "label": "[dark] both screenshots show in their dark version, loaded",
+    "ok": true
+  },
+  {
+    "label": "[dark] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "no page errors",
+    "ok": true
+  }
+]

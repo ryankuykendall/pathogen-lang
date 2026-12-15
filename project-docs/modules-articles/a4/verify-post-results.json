@@ -1,0 +1,78 @@
+[
+  {
+    "label": "the GeoJSON the post lays out is the file’s first feature, its ring cut to its first three places",
+    "ok": true
+  },
+  {
+    "label": "the coast has the 453 places the post counts, in both copies of the file",
+    "ok": true
+  },
+  {
+    "label": "the town the post shows is one of the file’s six",
+    "ok": true
+  },
+  {
+    "label": "the FOLD file the post prints whole is the sample’s, to the letter",
+    "ok": true
+  },
+  {
+    "label": "the world file has the 177 countries and 8,246 places the post counts, in about 108 KB, under a sample’s 128 KB",
+    "ok": true
+  },
+  {
+    "label": "the reader module is the “about seventy-five lines” the post says",
+    "ok": true
+  },
+  {
+    "label": "Iceland in the world’s file is one polygon of the “about twenty places” the post says",
+    "ok": true
+  },
+  {
+    "label": "[light] four embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[light] each embed names its program and counts its files",
+    "ok": true
+  },
+  {
+    "label": "[light] both screenshots show in their light version, loaded",
+    "ok": true
+  },
+  {
+    "label": "[light] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[phone] the four embeds draw and the page doesn’t scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "Open in Playground on the world: the card lists both programs, the module and the TopoJSON file",
+    "ok": true
+  },
+  {
+    "label": "its workspace draws the world with no error (first drawing after about 0.0 s)",
+    "ok": true
+  },
+  {
+    "label": "[dark] four embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[dark] each embed names its program and counts its files",
+    "ok": true
+  },
+  {
+    "label": "[dark] both screenshots show in their dark version, loaded",
+    "ok": true
+  },
+  {
+    "label": "[dark] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "no page errors",
+    "ok": true
+  }
+]

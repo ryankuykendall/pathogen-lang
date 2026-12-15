@@ -1,0 +1,94 @@
+[
+  {
+    "label": "the two @font lines the post shows side by side: by family, and the one every sample loads its font with",
+    "ok": true
+  },
+  {
+    "label": "the family name the post gives is the one the samples’ styles use, and none uses the font’s own name",
+    "ok": true
+  },
+  {
+    "label": "each sample’s font file is the repository’s Baumans Regular, with its licence beside it",
+    "ok": true
+  },
+  {
+    "label": "the distance the post gives for the inner line is the samples’",
+    "ok": true
+  },
+  {
+    "label": "the Raleway counts are the docs’ (936 characters complete, 856 in the slices)",
+    "ok": true
+  },
+  {
+    "label": "the first sample’s drawing is text that asks for the font by the file’s name; the other two hold no text at all",
+    "ok": true
+  },
+  {
+    "label": "the sign is three strokes of the word’s path and three of the frame’s, as the post says",
+    "ok": true
+  },
+  {
+    "label": "[light] three embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[light] each embed names its program and counts its files: the program and the font",
+    "ok": true
+  },
+  {
+    "label": "[light] the first embed’s word is text, set in the sample’s own font file",
+    "ok": true
+  },
+  {
+    "label": "[light] the embeds whose letters are paths hold no text, and the page fetched the font once, for the first",
+    "ok": true
+  },
+  {
+    "label": "[light] four screenshots show in their light version, loaded",
+    "ok": true
+  },
+  {
+    "label": "[light] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[phone] the three embeds draw and the page doesn’t scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "Open in Playground on the sign: the card lists the program, its font file, and the pathogen.json it will write",
+    "ok": true
+  },
+  {
+    "label": "its workspace holds the font file and draws the sign with no error: the wall, six strokes, no text",
+    "ok": true
+  },
+  {
+    "label": "[dark] three embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[dark] each embed names its program and counts its files: the program and the font",
+    "ok": true
+  },
+  {
+    "label": "[dark] the first embed’s word is text, set in the sample’s own font file",
+    "ok": true
+  },
+  {
+    "label": "[dark] the embeds whose letters are paths hold no text, and the page fetched the font once, for the first",
+    "ok": true
+  },
+  {
+    "label": "[dark] four screenshots show in their dark version, loaded",
+    "ok": true
+  },
+  {
+    "label": "[dark] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "no page errors",
+    "ok": true
+  }
+]
