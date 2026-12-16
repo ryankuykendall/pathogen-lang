@@ -26,6 +26,7 @@ import { inferUnit } from '../evaluator/units';
 import { CALLBACK_METHODS } from '../callback-methods';
 import { isSvgPath } from '../data/data-extensions';
 import { ANGLE_PRESERVING_ARGS } from '../stdlib/angle-preserving';
+import { typeTestFunctions } from '../stdlib/type-tests';
 
 import type { Declaration, Scope, ScopeInfo } from './scope-analysis';
 import type { Position } from './types';
@@ -228,6 +229,9 @@ export function inferExprType(expr: Expression, scope: Scope, seen?: Set<Declara
         }
         return inferExprType(expr.left, scope, visited);
       }
+      // && and || answer true or false whatever their sides are (docs/syntax.md
+      // "Logical Operators"), as `!` does above.
+      if (expr.operator === '&&' || expr.operator === '||') return 'boolean';
       if (!ARITHMETIC_OPS.has(expr.operator)) return null;
       const left = inferExprType(expr.left, scope, visited);
       const right = left === 'string' ? null : inferExprType(expr.right, scope, visited);
@@ -277,6 +281,8 @@ export function inferExprType(expr: Expression, scope: Scope, seen?: Set<Declara
       if (expr.name === 'layer') return 'PathLayer';
       if (PATH_FUNCTION_NAMES.has(expr.name)) return 'PathBlock';
       if (expr.name === 'calc') return 'number';
+      // isNumber(…), isAngle(…), …: true or false for any argument (docs/stdlib.md "Type Tests").
+      if (Object.hasOwn(typeTestFunctions, expr.name)) return 'boolean';
       // Angle-preserving stdlib fns (clamp, lerp, randomRange, …) mirror the
       // runtime contract: an Angle in a deciding slot means an Angle result
       const preserving = ANGLE_PRESERVING_ARGS[expr.name];

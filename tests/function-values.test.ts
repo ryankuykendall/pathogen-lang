@@ -39,7 +39,6 @@ describe('function values: display', () => {
 describe('function values: used as a number', () => {
   it.each([
     ['unary -', 'log(-PI);'],
-    ['unary !', 'log(!PI);'],
     ['/ (left side)', 'log(PI / 2);'],
     ['* (right side)', 'log(2 * PI);'],
     ['a comparison', 'log(PI > 3);'],
@@ -73,6 +72,19 @@ describe('function values: used as a number', () => {
   ])('%s', (_, source, message) => {
     const line = source.split('\n').length;
     expect(() => compile(source)).toThrow(`Line ${line}: ${message}`);
+  });
+
+  it('! && and || ask whether a value counts as true, not for a number, and still refuse a built-in named without its parentheses', () => {
+    // Since 2026-12-16 the logical operators decide the way `if` does
+    // (tests/logical-operators.test.ts). A function is a value and counts as
+    // true, so a variable that may hold one can be tested. `!PI` is the
+    // exception, and names the function as the arithmetic operators do: `PI`
+    // is always there, so the test can only be a forgotten `()`.
+    expect(() => compile('log(!PI);')).toThrow(
+      'Line 1: `PI` is a built-in function, so it always counts as true — call it: `PI()`',
+    );
+    expect(logs('let after = {|| 1};\nlog(after && after() == 1);')).toEqual(['true']);
+    expect(logs("if (PI) { log('yes'); }")).toEqual(['yes']);
   });
 
   it('other non-numbers keep the old message', () => {

@@ -3,6 +3,7 @@ import { geometryFunctions } from './geometry';
 import { gridFunctions } from './grid';
 import { mathFunctions } from './math';
 import { pathFunctions } from './path';
+import { typeTestFunctions } from './type-tests';
 
 export const stdlib = {
   ...mathFunctions,
@@ -10,6 +11,7 @@ export const stdlib = {
   ...gridFunctions,
   ...formatFunctions,
   ...geometryFunctions,
+  ...typeTestFunctions,
 };
 
 /**
@@ -31,3 +33,4 @@ export const contextAwareFunctions = new Set([
 
 export { mathFunctions } from './math';
 export { pathFunctions } from './path';
+export { asTypeTest } from './type-tests';

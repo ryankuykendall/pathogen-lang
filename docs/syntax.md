@@ -379,9 +379,9 @@ Separately, the compiler still reads the expression *as written* to reject nonse
 | `>=` | Greater than or equal |
 | `==` | Equal |
 | `!=` | Not equal |
-| `&&` | Logical AND |
-| `\|\|` | Logical OR |
-| `!` | Logical NOT (unary) |
+| `&&` | And: `true` when both sides count as true; skips the right side when the left counts as false ([Logical Operators](#syntax-logical-operators)) |
+| `\|\|` | Or: `true` when either side counts as true; skips the right side when the left counts as true. Gives `true` or `false`, not one of its sides |
+| `!` | Not (unary): `true` when the value after it counts as false |
 | `-` | Negation (unary) |
 | `<<` | Merge (objects, style blocks, path blocks, text blocks) — or [apply a worker function](#syntax-applying-workers) to a callback builtin: `arr.map() << f` |
 | `?:` | Conditional (ternary): `cond ? a : b` — see below |
@@ -627,6 +627,8 @@ if (x) {
 }
 ```
 
+`&&`, `||` and `!` count `null` as false too: `!x` is `true` here, and `x != null && x > 0` is `false` with no error, because `x > 0` is never worked out ([Logical Operators](#syntax-logical-operators)).
+
 ### Equality
 
 `null` is only equal to itself:
@@ -714,6 +716,39 @@ if (result) { log("runs"); }
 true && false; // false
 false || true; // true
 ```
+
+**They decide the way `if` does.** `null`, `false`, the empty string and zero (`0`, or a zero angle such as `0deg`) count as false. Everything else counts as true: any other number, any other string, and every array, object, point, layer, block and function. An empty array or object counts as true too, unlike in Python; to ask whether a list has anything in it, write `rows.length > 0`. (JavaScript calls these "truthy" and "falsy".)
+
+```
+log(5 && 'yes');   // true (in JavaScript: 'yes')
+log(null || 0);    // false
+log(!null);        // true
+log(![]);          // false
+```
+
+**The result is `true` or `false`, never one of the two sides,** unlike JavaScript and Python. So `name || 'untitled'` is `true`, not a fallback. For a fallback, write a [conditional](#syntax-conditional-ternary-expressions): `name != null ? name : 'untitled'` replaces only a missing value, and `name ? name : 'untitled'` replaces anything that counts as false, `0` and the empty string included.
+
+**The right side is worked out only when it is needed** ("short-circuiting"). `a && b` stops at `a` when `a` counts as false, and `a || b` stops at `a` when `a` counts as true. So a test can guard the one after it:
+
+```
+let row = { string: 6 };  // a row with no fret
+if (row.fret != null && row.fret > 0) {
+  log('pressed');  // not reached, and no error: row.fret > 0 was never worked out
+}
+if (row.fret == null || row.fret > 12) {
+  log('nothing to draw');  // reached, by the first test alone
+}
+```
+
+By itself, `row.fret > 0` is an error when `row.fret` is `null`: `Cannot use null in arithmetic expression` ([Error Behavior](#syntax-error-behavior)). So is `row.fret > 0 && row.fret != null`: the test for the gap goes first. This is how a program reads a table that has gaps, since a key an object doesn't have and an empty cell of a CSV file both read as `null` ([How cells are read](#data-import-how-cells-are-read)). Test for a gap with `!= null`, not with the value itself: `row.fret && …` also stops at `0`, which is often a real value.
+
+When the cell must be a number, `isNumber(row.fret) && row.fret > 0` asks for one, and also turns away a string or a list that `!= null` would let through ([Type Tests](#stdlib-type-tests)).
+
+What a skipped side would have done doesn't happen: a `log()` in it prints nothing, and a call that draws draws nothing.
+
+`&&` binds tighter than `||`, so `a || b && c` is `a || (b && c)`. A function is a value, and counts as true whatever it would return. That lets a program test a variable that may hold a function or `null`: `if (after && after() > 0)`. To test what a function returns, call it: `!ready()`, not `!ready`.
+
+A built-in function named without its parentheses is the one value these three operators refuse. It is always there, so the test can only be a forgotten `()`: `!PI` stops with ``` `PI` is a built-in function, so it always counts as true — call it: `PI()` ```.
 
 ### Arc Flags
 

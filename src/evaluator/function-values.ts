@@ -82,6 +82,25 @@ export function describeFunctionAsNumber(value: Value, expr: Expression | undefi
 }
 
 /**
+ * The error text for a built-in function written by its own name, without its
+ * parentheses, as an operand of `!`, `&&` or `||` (docs/syntax.md "Logical
+ * Operators"), or undefined for anything else.
+ *
+ * Only the bare built-in name: `PI` there is always the function (a program
+ * can't declare a built-in's name), so asking whether it counts as true can
+ * only be a forgotten `()`. A variable or a parameter that holds a function is
+ * a real question (`after && after()`: it could have been null), so it is not
+ * refused, a built-in held in one included.
+ */
+export function describeBuiltinFunctionAsCondition(value: Value, expr: Expression | undefined): string | undefined {
+  if (!isStdlibFunctionValue(value) || expr?.type !== 'Identifier' || !Object.hasOwn(stdlib, expr.name)) {
+    return undefined;
+  }
+  const call = `\`${expr.name}${takesNoArguments(value) ? '()' : '(…)'}\``;
+  return `\`${expr.name}\` is a built-in function, so it always counts as true — call it: ${call}`;
+}
+
+/**
  * The error text for a function value handed to a standard-library function
  * (which takes numbers, points and arrays, never a function), or undefined
  * when no argument is one.

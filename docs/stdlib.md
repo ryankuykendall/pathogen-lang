@@ -96,6 +96,43 @@ These return **plain numbers**, not [Angle values](#syntax-angle-units) — hand
 
 The result is a string, so it belongs in a template — `text(x, y)`${toFixed(hole.x, 1)} mm`` — not in arithmetic.
 
+### Type Tests
+
+Each of these takes one value and answers `true` or `false`, whatever the value is. That makes one of them a safe first question to ask of a value read from a [data file](#data-import-data-imports).
+
+| Function | `true` for |
+|----------|------------|
+| `isNumber(value)` | a number: `6`, `-0.5` |
+| `isInteger(value)` | a whole number: `6`, `-2`, `2.0` |
+| `isString(value)` | a string, the empty string included |
+| `isBoolean(value)` | `true` or `false` |
+| `isArray(value)` | an array, an empty one included |
+| `isObject(value)` | a plain object: one written with `{ }`, an object in a JSON or YAML file, or a row of a CSV file |
+| `isAngle(value)` | an [Angle value](#syntax-angle-units): `30deg`, `0.5pi` |
+| `isNull(value)` | `null` |
+
+A table often has gaps, or holds a word in one place where the rest are numbers. Here a guitar chord gives a fret for each of its six strings, with `'x'` for one that isn't played, as chord charts write it. `isNumber` picks out the frets:
+
+```
+let frets = ['x', 3, 2, 0, 1, 0];
+
+for ([fret, index] in frets) {
+  if (isNumber(fret) && fret > 0) {
+    circle(20 + index * 12, 20 + fret * 16, 4);
+  }
+}
+```
+
+`&&` works out `fret > 0` only when `isNumber(fret)` is `true` ([Logical Operators](#syntax-logical-operators)), so the comparison never meets the `'x'`.
+
+- **Ask for the type you need, not for the one you don't want.** `fret != null && fret > 0` stops at a `null`, but lets a string or a list on to the comparison, which then stops the program: `Binary operator > requires numeric operands`. `isNumber(fret) && fret > 0` is `false` for every value that isn't a number.
+- **If nothing draws, look at the column.** One word in a CSV column (`x`, `N/A`) makes every cell of that column a string, the digits too ([How cells are read](#data-import-how-cells-are-read)). `isNumber` is then `false` on every row, with no error. Empty that cell, or [declare the column](#data-import-declaring-the-columns) a `Number`, and the import names the cell that isn't one.
+- **A key an object doesn't have reads as `null`,** so `isNumber(row.fret)` is `false` for a missing key, and `isNull(row.note)` can't tell a missing key from one whose value is `null`. [`.has()`](#objects-checking-key-existence) can.
+- **Every value has one type.** `true` adds as `1` and an angle compares as a number, but `isNumber(true)` and `isNumber(30deg)` are both `false`: ask `isBoolean` and `isAngle` for those. `isNumber('6')` is `false` too, since digits in quotes are a string.
+- **`isInteger(2.0)` is `true`:** `2.0` and `2` are the same number. `NaN` and `Infinity` are numbers and not integers, so `isNumber(0 / 0)` is `true`. For a number with a fractional part, write `isNumber(value) && !isInteger(value)`, which those two also pass.
+- **`isArray` is `true` for a [range written as a value](#syntax-ranges-as-values),** which is an array. **`isObject` is `false` for a Point, a color, a layer and every other built-in type.**
+- **A function named without its parentheses is none of these:** `isNumber(PI)` is `false`, and `isNumber(PI())` is `true`.
+
 ### Interpolation & Clamping
 
 | Function | Description |

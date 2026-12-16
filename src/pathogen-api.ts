@@ -410,6 +410,27 @@ export declare function min(...values: number[]): number;
 export declare function max(...values: number[]): number;
 
 // =============================================================================
+// Stdlib: Type Tests (each takes a value of any type; never an error)
+// =============================================================================
+
+/** isNumber(value) — `true` for a number; `false` for a boolean, an angle, a string of digits and `null` @boost 8 */
+export declare function isNumber(value: unknown): boolean;
+/** isInteger(value) — `true` for a number with nothing after the decimal point (`2.0` is one) @boost 6 */
+export declare function isInteger(value: unknown): boolean;
+/** isString(value) — `true` for a string, the empty string included @boost 6 */
+export declare function isString(value: unknown): boolean;
+/** isBoolean(value) — `true` for `true` or `false` @boost 6 */
+export declare function isBoolean(value: unknown): boolean;
+/** isArray(value) — `true` for an array, an empty one included @boost 6 */
+export declare function isArray(value: unknown): boolean;
+/** isObject(value) — `true` for an object of keys and values; `false` for a Point, a color and other built-in types @boost 6 */
+export declare function isObject(value: unknown): boolean;
+/** isAngle(value) — `true` for an Angle value such as `30deg` @boost 6 */
+export declare function isAngle(value: unknown): boolean;
+/** isNull(value) — `true` for `null`, which a missing key and an empty CSV cell also read as @boost 6 */
+export declare function isNull(value: unknown): boolean;
+
+// =============================================================================
 // Stdlib: Polar Coordinates
 // =============================================================================
 

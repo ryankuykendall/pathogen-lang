@@ -80,7 +80,7 @@ JSON values become Pathogen values as you'd expect:
 
 - **Read a key** with a dot, `gear.radius`, or with brackets for a key that isn't a name or is a [keyword](#syntax-variables): `place["Population (2020)"]`, `label["text"]` ([Reading Properties](#objects-reading-properties)).
 - **`length` always takes brackets.** On an object, `.length` is the number of keys, even when the file has a `length` key: write `beam["length"]`.
-- **A key that isn't there reads as `null`,** as for any object. Check with [`.has()`](#objects-checking-key-existence) when a key is optional.
+- **A key that isn't there reads as `null`,** as for any object. Check with [`.has()`](#objects-checking-key-existence) when a key is optional, or ask for the type you need: `isNumber(gear.bore)` is `false` for a missing key, for `null` and for anything else that isn't a number ([Type Tests](#stdlib-type-tests)).
 - **Numbers are plain numbers.** An angle stored in degrees and passed as it is reads as radians, with no warning. Give it its unit: `gear.angle * 1deg` ([Angle units](#syntax-angle-units)).
 - **The file must be strict JSON,** as JavaScript's `JSON.parse` reads it: no comments and no commas after the last item. A key written twice keeps its last value.
 - **GeoJSON, TopoJSON and FOLD** (origami crease patterns) are JSON, read the same way, and their coordinates come as the file has them. GeoJSON's are longitude and latitude in degrees, north up, so scale them to your ViewBox and flip y. TopoJSON keeps its shapes as shared arcs, often written as steps from the last point: the file reads fine, but drawing it takes a reader of your own.
@@ -263,8 +263,8 @@ Without `columns`, each column gets one type, from all of its cells:
 
 Empty cells don't count toward the type: each one is `null`, in any column. A column whose cells are all empty counts as strings.
 
-- **One cell that isn't a number makes its whole column strings.** So a column never holds a number in one row and a string in the next. Hover names the first cell that did it ([In the editor](#data-import-in-the-editor)). Declare the column `Number` to have that cell stop the import instead.
-- **An empty cell is still `null`,** and `null` in arithmetic is an error. In a column with gaps, check first: `if (city.population != null) { … }`.
+- **One cell that isn't a number makes its whole column strings.** So a column never holds a number in one row and a string in the next. Hover names the first cell that did it ([In the editor](#data-import-in-the-editor)). Declare the column `Number` to have that cell stop the import instead. A program that tests each cell with `isNumber` gets `false` on every row of such a column and no error, so when nothing draws, look here first.
+- **An empty cell is still `null`,** and `null` in arithmetic is an error. In a column with gaps, check first: `if (isNumber(city.population)) { … }` ([Type Tests](#stdlib-type-tests)). The check and the comparison can share one condition, `if (isNumber(city.population) && city.population > 100000)`, since `&&` works out its right side only when the left passes ([Logical Operators](#syntax-logical-operators)).
 - **These are read as text, so their column is strings too:**
   - **A leading zero:** `007`, `02134` or `-007`. ZIP codes, part numbers and times such as `0930` keep their zeros. `0`, `0.5` and `-0.25` are numbers. A column declared `Number` reads `007` as 7.
   - **A whole number of more than 15 digits** (no `.`, no exponent), such as a card number or a long ID: past 15 digits, a number may lose its last ones. A long decimal, such as `0.30000000000000004`, stays a number.

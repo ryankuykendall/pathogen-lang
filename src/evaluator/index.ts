@@ -3,7 +3,7 @@ import { needsFamilyQuotes } from '../font-family-names';
 import { statementForExpression } from '../parser/expression-statement';
 import { parseExpression as expressionParserFn } from '../parser/lezer-expression';
 const expressionParser = { parse: (input: string) => { const v = expressionParserFn(input); return { status: v !== null, value: v }; } };
-import { contextAwareFunctions, stdlib } from '../stdlib';
+import { asTypeTest, contextAwareFunctions, stdlib } from '../stdlib';
 import { STATEMENT_BUILTINS } from './constructor-registry';
 import { RESERVED_UNIT_NAMES, reservedNameBindingError, reservedNameReferenceError } from './reserved-names';
 import { BUILTIN_NAMES, builtinNameError, builtinNamespaceType } from '../builtin-names';
@@ -141,7 +141,13 @@ import {
   describeNullPathArg,
   isPathEmittingStdlib,
 } from './path-emit-guard';
-import { describeFunctionArgument, describeFunctionAsNumber, formatStdlibFunction, isStdlibFunctionValue } from './function-values';
+import {
+  describeBuiltinFunctionAsCondition,
+  describeFunctionArgument,
+  describeFunctionAsNumber,
+  formatStdlibFunction,
+  isStdlibFunctionValue,
+} from './function-values';
 import { describeIgnoredMove } from './ignored-move';
 import { pathCut, pathDifference, pathIntersection, pathUnion, pathXor } from './boolean-ops';
 import {
@@ -730,6 +736,20 @@ export function isProjectedTextValue(value: Value): value is ProjectedTextValue 
 export { isBooleanValue };
 
 /** Create a BooleanValue from a JS boolean or truthy/falsy expression */
+/**
+ * Whether an operand of `!`, `&&` or `||` counts as true (isTruthy, as `if`
+ * decides). The one value refused is a built-in function written by its name
+ * without its parentheses: `!PI` is a forgotten `()`, never a question
+ * (function-values.ts; docs/syntax.md "Logical Operators").
+ */
+function logicalOperandIsTrue(operand: Expression, scope: Scope, operator: Expression): boolean {
+  const value = evaluateExpression(operand, scope);
+  const refused = describeBuiltinFunctionAsCondition(value, operand);
+  // An `&&` or `||` node carries no position of its own; the operand's line is the one wanted anyway.
+  if (refused) throw new Error(formatError(refused, getLine(operand) ?? getLineDeep(operator)));
+  return isTruthy(value);
+}
+
 function boolVal(v: boolean | number): BooleanValue {
   return { type: 'BooleanValue', value: v ? 1 : 0 };
 }
@@ -2988,6 +3008,18 @@ function evaluateExpression(expr: Expression, scope: Scope): Value {
         return evaluateMethodCall(expr.left, scope, expr.right);
       }
 
+      // && and || decide the way `if` does (isTruthy: null, 0, false and ""
+      // count as false, everything else as true) and work out the right side
+      // only when the left has not decided — so `x != null && x > 0` is false
+      // on a null, where it used to be an error. Must run before the eager
+      // operand evaluation below. The result is always a boolean.
+      // docs/syntax.md "Logical Operators"; tests/logical-operators.test.ts.
+      if (expr.operator === '&&' || expr.operator === '||') {
+        const leftTruth = logicalOperandIsTrue(expr.left, scope, expr);
+        if (leftTruth === (expr.operator === '||')) return boolVal(leftTruth);
+        return boolVal(logicalOperandIsTrue(expr.right, scope, expr));
+      }
+
       const left = evaluateExpression(expr.left, scope);
       const right = evaluateExpression(expr.right, scope);
 
@@ -3120,15 +3152,14 @@ function evaluateExpression(expr: Expression, scope: Scope): Value {
           return boolVal(leftNum === rightNum);
         case '!=':
           return boolVal(leftNum !== rightNum);
-        case '&&':
-          return boolVal(leftNum && rightNum);
-        case '||':
-          return boolVal(leftNum || rightNum);
       }
     }
     // falls through
 
     case 'UnaryExpression': {
+      // `!` decides the way `if` does, like && and || above: `!null` is true,
+      // `![]` is false. Unary minus still needs a number.
+      if (expr.operator === '!') return boolVal(!logicalOperandIsTrue(expr.argument, scope, expr));
       const arg = evaluateExpression(expr.argument, scope);
       if (arg === null) {
         throw new Error(formatError('Cannot use null in arithmetic expression', getLine(expr)));
@@ -3144,8 +3175,6 @@ function evaluateExpression(expr: Expression, scope: Scope): Value {
         case '-':
           if (isAngleValue(arg)) return angle(-arg.radians, arg.unit);
           return -argNum;
-        case '!':
-          return boolVal(!argNum);
       }
     }
     // falls through
@@ -9571,6 +9600,20 @@ function evaluateFunctionCall(call: FunctionCall, scope: Scope): Value {
     // Track stdlib function usage
     if (scope.evalState) {
       scope.evalState.calledStdlibFunctions.add(call.name);
+    }
+
+    // A type test (isNumber, isAngle, …) is handed its one argument as it is:
+    // no angle turned into radians, no refusal of a function value. It answers
+    // for every value, so the only error is the wrong number of arguments
+    // (docs/stdlib.md "Type Tests"; stdlib/type-tests.ts).
+    const typeTest = asTypeTest(fn);
+    if (typeTest) {
+      if (call.args.length !== 1) {
+        throw new Error(
+          formatError(`${call.name}() expects 1 argument, got ${call.args.length}`, getLine(call), getCol(call)),
+        );
+      }
+      return boolVal(typeTest(evaluateExpression(call.args[0], scope)));
     }
 
     const stdlibArgs = call.args.map((arg) => evaluateExpression(arg, scope));

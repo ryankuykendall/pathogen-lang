@@ -483,6 +483,10 @@ M 0 0`;
       { label: 'number literal', source: 'let n = 5;\ncircle(n, 0, 1);', needle: 'n =', kind: 'variable', type: 'number' },
       { label: 'negative number', source: 'let n = -2.5;\ncircle(n, 0, 1);', needle: 'n =', kind: 'variable', type: 'number' },
       { label: 'boolean literal', source: 'let b = true;\ncircle(0, 0, 1);', needle: 'b =', kind: 'variable', type: 'boolean' },
+      // && and || answer true or false whatever their sides are (docs/syntax.md "Logical Operators").
+      { label: '&& of two values', source: "let fret = 3;\nlet pressed = fret != null && fret > 0;", needle: 'pressed =', kind: 'variable', type: 'boolean' },
+      { label: '|| of a string and a number', source: "let either = 'a' || 5;", needle: 'either =', kind: 'variable', type: 'boolean' },
+      { label: '! of a value', source: 'let list = [1];\nlet none = !list;', needle: 'none =', kind: 'variable', type: 'boolean' },
       { label: 'string literal', source: "let str = 'hi';\ncircle(0, 0, 1);", needle: 'str =', kind: 'variable', type: 'string' },
       { label: 'color literal', source: 'let col = #ff0000;', needle: 'col =', kind: 'variable', type: 'Color' },
       { label: 'path block', source: 'let p = @{ M 0 0 };', needle: 'p =', kind: 'variable', type: 'PathBlock' },
