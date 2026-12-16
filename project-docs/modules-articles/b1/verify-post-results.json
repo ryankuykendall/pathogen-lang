@@ -1,0 +1,130 @@
+[
+  {
+    "label": "the open chords the post lists are the table’s first two rows",
+    "ok": true
+  },
+  {
+    "label": "the movable row the post lists is the table’s E-shape major",
+    "ok": true
+  },
+  {
+    "label": "the row the post tells a reader to add is not in the table already",
+    "ok": true
+  },
+  {
+    "label": "the tunings the post lists are the YAML file, after its opening comment",
+    "ok": true
+  },
+  {
+    "label": "each kit function the post prints whole is in the kit to the letter (chordName, grid, fretPlace)",
+    "ok": true
+  },
+  {
+    "label": "the kit’s line functions take the box’s corner and draw; its lettering functions return a text block; none returns a path block",
+    "ok": true
+  },
+  {
+    "label": "the kit asks about a string that isn’t played as the post says, in one condition",
+    "ok": true
+  },
+  {
+    "label": "every program keeps its layers in variables: none looks a layer up by its name, and none uses define for one",
+    "ok": true
+  },
+  {
+    "label": "every sample has the same kit",
+    "ok": true
+  },
+  {
+    "label": "the lines the post quotes from the programs are in them",
+    "ok": true
+  },
+  {
+    "label": "each of the other three programs is main.pathogen with that one line changed",
+    "ok": true
+  },
+  {
+    "label": "the five boxes are the 102 apart and the page the 560 wide the post says, and 662 is one box more",
+    "ok": true
+  },
+  {
+    "label": "the compiler message the post quotes is what the compiler says for the sample, changed as the post says",
+    "ok": true
+  },
+  {
+    "label": "the page for the row the post tells a reader to add compiles",
+    "ok": true
+  },
+  {
+    "label": "every shape sounds the chord it is named for, and the tunings are the ones the post links",
+    "ok": true
+  },
+  {
+    "label": "[light] three embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[light] each embed names its program and counts its files: 2, 3 and 8",
+    "ok": true
+  },
+  {
+    "label": "[light] the first box is named C by the kit, and the page is headed for the E shape",
+    "ok": true
+  },
+  {
+    "label": "[light] opening power.pathogen in the last embed shows the power chord's page",
+    "ok": true
+  },
+  {
+    "label": "[light] two screenshots show in their light version, loaded",
+    "ok": true
+  },
+  {
+    "label": "[light] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[phone] the three embeds draw and the page doesn’t scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "Open in Playground on the last sample: the card lists the seven files in two folders the post counts (pathogen.json is the workspace’s to write)",
+    "ok": true
+  },
+  {
+    "label": "its workspace holds all eight files and draws the page with no error",
+    "ok": true
+  },
+  {
+    "label": "the playground compiles the five chords, null frets and all, and names them C, G, D, Am and E",
+    "ok": true
+  },
+  {
+    "label": "[dark] three embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[dark] each embed names its program and counts its files: 2, 3 and 8",
+    "ok": true
+  },
+  {
+    "label": "[dark] the first box is named C by the kit, and the page is headed for the E shape",
+    "ok": true
+  },
+  {
+    "label": "[dark] opening power.pathogen in the last embed shows the power chord's page",
+    "ok": true
+  },
+  {
+    "label": "[dark] two screenshots show in their dark version, loaded",
+    "ok": true
+  },
+  {
+    "label": "[dark] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "no page errors",
+    "ok": true
+  }
+]

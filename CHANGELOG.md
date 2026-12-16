@@ -5,6 +5,59 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-12-16 (blog series "A Kit and a Table", part 1; eight type tests; `&&` and `||` skip what they don't need; the formatter keeps a short list on one line)
+
+The first of eight posts that each take one craft and build a kit (a module of drawing functions) and a table (a data file a person edits). Writing it changed three things. In the language, eight functions ask what type a value is, and `&&`, `||` and `!` decide the way `if` does, with `&&` and `||` working out their right side only when it is needed; together they read a table with gaps in one condition, `isNumber(fret) && fret > 0`. In the tools, the formatter writes a list of plain values across, not down.
+
+**New built-in names:** `isNumber`, `isInteger`, `isString`, `isBoolean`, `isArray`, `isObject`, `isAngle`, `isNull`. A program can't declare a built-in's name, so one that has a variable or a function by one of these names stops compiling, with a message that says to use another name.
+
+### Added
+
+#### Core
+
+- **Type tests: `isNumber`, `isInteger`, `isString`, `isBoolean`, `isArray`, `isObject`, `isAngle`, `isNull`** (docs/stdlib.md "Type Tests"). Each takes one value of any type and answers `true` or `false`; none is an error whatever it is handed, so it is the safe first question to ask of a value from a data file. `fret != null && fret > 0` lets a string or a list through and then fails on the comparison; `isNumber(fret) && fret > 0` is `false` for everything that isn't a number.
+  - **Every value has one type.** `isNumber(true)` and `isNumber(30deg)` are `false`, though a boolean adds as 1 and an angle compares as a number; `isBoolean` and `isAngle` answer for those. `isNumber('6')` is `false`.
+  - `isInteger(2.0)` is `true`. There is no test for "a number with a fraction": `isNumber(v) && !isInteger(v)`.
+  - `isArray` is `true` for a range written as a value; `isObject` only for a plain object, not a Point, a color or a layer.
+  - Completion, hover and signature help in VS Code and the playground; a variable set from one hovers as a boolean.
+
+#### Documentation
+
+- **Blog post: "One Chord Box, Twelve Keys",** part 1 of "A Kit and a Table": a guitar teacher's worksheet. A module draws a chord box into the program's layers, hands its lettering back as text blocks for the program to place, and works a chord's name out from its shape and a tuning. `chords.json` holds the shapes and `tunings.yaml` the tunings; one line of the program picks a movable shape, and the page shows it at each fret from 1 to 12. Four programs differ by that line (major, minor, a drop D power chord, a ukulele). The shapes are checked by arithmetic, and the tunings against the Wikipedia pages the post links.
+
+#### Development
+
+- **`project-docs/modules-articles/b1/`:** `check-chords.ts` (every shape sounds the chord it is named for, at every fret), `quoted-messages.ts`, `copy-kit.ts`, `shoot-one-chord-box.ts` and `verify-post.ts` (checks on the dev site); the review record is `reviews/b1-one-chord-box-twelve-keys-review.md`.
+- **`project-docs/developer-experience/formatter-short-lists/`:** the list rule, and three scripts: `measure.ts` (which published programs a formatter change makes not formatter-clean), `apply.ts` (rewrites exactly those) and `same-program.ts` (proves each rewrite is the same program: same tree, same drawing).
+- **Friction log entries 46 to 52,** from writing the first kit. Open: a bar with a fillet of half its height warns; the embed and the New Workspace page count a sample's files differently.
+- **Backlog (`project-docs/modules/backlog.md`):** under "Language", `??` and then `?.`; under "Bugs", a call that gives a number or a boolean on a line of its own writes it into the path (`sin(1);` draws `m 0 0 0.84…`).
+- **Example style guide** (`website/guidelines/code-example-guidelines.md`): a sample keeps each layer in a variable and draws through it (`let lines = PathLayer('lines') …; lines.apply { … }`), not `define` and `layer('lines')`. New samples only.
+
+### Changed
+
+#### Core
+
+- **`&&`, `||` and `!` decide the way `if` does, and `&&` and `||` work out the right side only when it is needed.** `null`, `0`, `false` and the empty string count as false and everything else as true, so `null && x`, `!null` and `'a' || 0` are answers where they were errors ("Cannot use null in arithmetic expression", "requires numeric operands"). `a && b` stops at `a` when it counts as false, and `a || b` when it counts as true, so a test can guard the one after it: `fret != null && fret > 0` is `false` on a null. The result is always `true` or `false`, never one of the two values. Both sides had been worked out, and had to be numbers, since the first version of the language, when every value was a number; nothing had chosen it.
+  - **What can change in a program that worked:** a right side that did something (a `log()`, a call that drew, a `push`) and is now skipped. None was found in the docs or the blog's samples.
+  - **A built-in function named without its parentheses is still an error in all three:** `!PI` stops with "`PI` is a built-in function, so it always counts as true — call it: `PI()`" (it said "`PI` is a function, not a number"). It is always there, so the test can only be a forgotten `()`. A variable that may hold a function or `null` can be tested, `after && after() > 0`, and counts as true when it holds one. `if (PI)` takes it as true, as it always has.
+  - Hover shows the result of `&&` and `||` as a boolean.
+
+#### Language services (VS Code and the playground)
+
+- **The formatter writes a list of plain values across.** A list whose every element is a number (with a sign, with a unit), a quoted string, `true`, `false` or `null` is put on one line when it is at most 60 characters: `[4, 9, 2, 7, 11, 4]`. Longer, with no item over 12 characters, it is packed several to a line, the items shared out evenly over as few lines as fit. Longer with a long item, and any list with a name, a call, a colour, a template, a spread, an object or a list in it, is one element to a line, as before. A list written one to a line is rewritten the next time the file is formatted. In VS Code this arrives with the next `.vsix`.
+
+#### Documentation
+
+- **Twenty-one published sample programs were formatted again** under that rule, in posts 24, 45, 46, 50, 51, 54, 56, 57 and 63: the ones that were formatter-clean and had such a list. Each is the same program (the parsed trees match, and the drawings where the file compiles alone); no drawing changed. The samples that were never formatter-clean were left as they are.
+- **`docs/syntax.md`, "Logical Operators":** what counts as true, that the right side is skipped, and that the result is `true` or `false`.
+- **`docs/data-import.md`:** a cell or a key that may be missing is tested with `isNumber(…)`, where the page had `!= null`.
+
+### Fixed
+
+#### Documentation
+
+- **Two published drawings showed an older `dash()`.** `06-startat-march.svg` (Broken Lines, part 1) and `04-seigaiha.svg` (part 2) were committed on 2026-09-01 and not compiled again when `dash()` changed: the seigaiha stitches were about 11 long in the picture where the program asks for 7. Both are recompiled, and match what Open in Playground draws and what their posts say.
+
 ## [Unreleased] - 2026-12-12 (blog samples with several files, and screenshots in posts)
 
 A blog post's sample can be a project: a program with the modules, data files, SVG files and font files it imports. The post shows every file, and **Open in Playground** makes a workspace with all of them. The New Workspace page lists a project's files as a tree. A post can show a screenshot with a dark version. Writing the six posts of "A Program Is a Set of Files" turned up two changes to the language: the result of `offset()` answers `anchor`, and a colour in `${}` in a style value is written as a colour. No new built-in names.
