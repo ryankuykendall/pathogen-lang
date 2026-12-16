@@ -94,22 +94,8 @@ let anchors = [
   blue,
   purple,
 ];
-let anchor_names = [
-  'red',
-  'amber',
-  'green',
-  'teal',
-  'blue',
-  'purple',
-];
-let anchor_hues = [
-  '27°',
-  '80°',
-  '140°',
-  '200°',
-  '260°',
-  '320°',
-];
+let anchor_names = ['red', 'amber', 'green', 'teal', 'blue', 'purple'];
+let anchor_hues = ['27°', '80°', '140°', '200°', '260°', '320°'];
 
 // Build the 9-stop palette once per anchor. Color.palette(c, 9) pins
 // absolute L values across stops (0.15 .. 0.95) while inheriting C/H
@@ -341,15 +327,8 @@ let grid_row_gap = 2;
 let grid_top = 432;
 
 let stop_labels = [
-  '100',
-  '200',
-  '300',
-  '400',
-  '500',
-  '600',
-  '700',
-  '800',
-  '900',
+  '100', '200', '300', '400', '500',
+  '600', '700', '800', '900',
 ];
 
 let grid_col_label = TextLayer('grid-col') #{

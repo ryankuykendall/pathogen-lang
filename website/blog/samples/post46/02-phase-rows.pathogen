@@ -29,14 +29,7 @@ let seam = @{
   h 336
 };
 
-let rowBits = [
-  0,
-  1,
-  0,
-  0,
-  1,
-  1,
-];
+let rowBits = [0, 1, 0, 0, 1, 1];
 
 for ([bit, rowIndex] in rowBits) {
   let rowY = calc(52 + rowIndex * 22);

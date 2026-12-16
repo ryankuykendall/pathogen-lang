@@ -42,11 +42,7 @@ fn stitchArc(radius, anchorX, anchorY) {
   }
 }
 
-let radii = [
-  42,
-  30,
-  18,
-];
+let radii = [42, 30, 18];
 
 for (rowIndex in 0..3) {
   let fanY = calc(84 + rowIndex * 42);

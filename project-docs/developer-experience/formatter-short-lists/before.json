@@ -1,0 +1,1737 @@
+{
+  "website/blog/samples/post1/angle-fan.pathogen": {
+    "clean": false,
+    "lines": 105,
+    "formattedLines": 222
+  },
+  "website/blog/samples/post1/inheritance-theme.pathogen": {
+    "clean": false,
+    "lines": 104,
+    "formattedLines": 213
+  },
+  "website/blog/samples/post1/linear-basics.pathogen": {
+    "clean": false,
+    "lines": 68,
+    "formattedLines": 132
+  },
+  "website/blog/samples/post1/oklch-vs-srgb.pathogen": {
+    "clean": false,
+    "lines": 110,
+    "formattedLines": 201
+  },
+  "website/blog/samples/post1/radial-focal.pathogen": {
+    "clean": false,
+    "lines": 68,
+    "formattedLines": 110
+  },
+  "website/blog/samples/post1/radial-glow.pathogen": {
+    "clean": false,
+    "lines": 91,
+    "formattedLines": 153
+  },
+  "website/blog/samples/post1/radial-reactive.pathogen": {
+    "clean": false,
+    "lines": 54,
+    "formattedLines": 80
+  },
+  "website/blog/samples/post1/reactive-colors.pathogen": {
+    "clean": false,
+    "lines": 142,
+    "formattedLines": 298
+  },
+  "website/blog/samples/post1/spread-modes.pathogen": {
+    "clean": false,
+    "lines": 96,
+    "formattedLines": 156
+  },
+  "website/blog/samples/post10/before-after.pathogen": {
+    "clean": false,
+    "lines": 213,
+    "formattedLines": 301
+  },
+  "website/blog/samples/post10/color-spaces.pathogen": {
+    "clean": false,
+    "lines": 123,
+    "formattedLines": 164
+  },
+  "website/blog/samples/post10/hex-palette.pathogen": {
+    "clean": false,
+    "lines": 187,
+    "formattedLines": 258
+  },
+  "website/blog/samples/post10/percent-tints.pathogen": {
+    "clean": false,
+    "lines": 177,
+    "formattedLines": 239
+  },
+  "website/blog/samples/post10/reactive-palette.pathogen": {
+    "clean": false,
+    "lines": 173,
+    "formattedLines": 248
+  },
+  "website/blog/samples/post10/reactive-tints.pathogen": {
+    "clean": false,
+    "lines": 171,
+    "formattedLines": 222
+  },
+  "website/blog/samples/post11/bbox-measurement-diag.pathogen": {
+    "clean": false,
+    "lines": 148,
+    "formattedLines": 300
+  },
+  "website/blog/samples/post11/bbox-measurement-diag2.pathogen": {
+    "clean": false,
+    "lines": 105,
+    "formattedLines": 194
+  },
+  "website/blog/samples/post11/bbox-measurement-diag3.pathogen": {
+    "clean": false,
+    "lines": 85,
+    "formattedLines": 109
+  },
+  "website/blog/samples/post11/bbox-measurement-verify.pathogen": {
+    "clean": false,
+    "lines": 85,
+    "formattedLines": 143
+  },
+  "website/blog/samples/post11/bbox-measurement.pathogen": {
+    "clean": false,
+    "lines": 157,
+    "formattedLines": 400
+  },
+  "website/blog/samples/post11/before-after.pathogen": {
+    "clean": false,
+    "lines": 235,
+    "formattedLines": 342
+  },
+  "website/blog/samples/post11/collision-avoidance.pathogen": {
+    "clean": false,
+    "lines": 339,
+    "formattedLines": 450
+  },
+  "website/blog/samples/post11/polar-compass.pathogen": {
+    "clean": false,
+    "lines": 180,
+    "formattedLines": 227
+  },
+  "website/blog/samples/post11/style-merge.pathogen": {
+    "clean": false,
+    "lines": 178,
+    "formattedLines": 306
+  },
+  "website/blog/samples/post11/textblock-anatomy.pathogen": {
+    "clean": false,
+    "lines": 218,
+    "formattedLines": 291
+  },
+  "website/blog/samples/post12/contour-decomposition.pathogen": {
+    "clean": false,
+    "lines": 310,
+    "formattedLines": 562
+  },
+  "website/blog/samples/post12/glyph-layout.pathogen": {
+    "clean": false,
+    "lines": 149,
+    "formattedLines": 169
+  },
+  "website/blog/samples/post12/metrics-upgrade.pathogen": {
+    "clean": false,
+    "lines": 201,
+    "formattedLines": 231
+  },
+  "website/blog/samples/post12/per-char-transforms.pathogen": {
+    "clean": false,
+    "lines": 243,
+    "formattedLines": 283
+  },
+  "website/blog/samples/post12/text-cutout-cutting.pathogen": {
+    "clean": false,
+    "lines": 193,
+    "formattedLines": 378
+  },
+  "website/blog/samples/post12/text-cutout.pathogen": {
+    "clean": true,
+    "lines": 190,
+    "formattedLines": 190
+  },
+  "website/blog/samples/post13/cubic-spline-anatomy.pathogen": {
+    "clean": false,
+    "lines": 141,
+    "formattedLines": 285
+  },
+  "website/blog/samples/post13/cubic-spline-demos.pathogen": {
+    "clean": false,
+    "lines": 74,
+    "formattedLines": 203
+  },
+  "website/blog/samples/post13/eccentricity-anatomy.pathogen": {
+    "clean": false,
+    "lines": 114,
+    "formattedLines": 208
+  },
+  "website/blog/samples/post13/eccentricity-comparison.pathogen": {
+    "clean": false,
+    "lines": 98,
+    "formattedLines": 238
+  },
+  "website/blog/samples/post13/g1-continuity.pathogen": {
+    "clean": false,
+    "lines": 81,
+    "formattedLines": 153
+  },
+  "website/blog/samples/post13/quad-spline-anatomy.pathogen": {
+    "clean": false,
+    "lines": 116,
+    "formattedLines": 246
+  },
+  "website/blog/samples/post13/quad-spline-demos.pathogen": {
+    "clean": false,
+    "lines": 78,
+    "formattedLines": 171
+  },
+  "website/blog/samples/post14/heading-turn-demo.pathogen": {
+    "clean": true,
+    "lines": 124,
+    "formattedLines": 124
+  },
+  "website/blog/samples/post14/polygon-showcase.pathogen": {
+    "clean": true,
+    "lines": 135,
+    "formattedLines": 135
+  },
+  "website/blog/samples/post15/grid-composition.pathogen": {
+    "clean": false,
+    "lines": 42,
+    "formattedLines": 76
+  },
+  "website/blog/samples/post15/hexagon-grid-patterns.pathogen": {
+    "clean": false,
+    "lines": 60,
+    "formattedLines": 103
+  },
+  "website/blog/samples/post15/hexagon-orientations.pathogen": {
+    "clean": false,
+    "lines": 44,
+    "formattedLines": 69
+  },
+  "website/blog/samples/post15/square-grid-patterns.pathogen": {
+    "clean": false,
+    "lines": 60,
+    "formattedLines": 103
+  },
+  "website/blog/samples/post15/triangle-grid-patterns.pathogen": {
+    "clean": false,
+    "lines": 60,
+    "formattedLines": 103
+  },
+  "website/blog/samples/post16/annular-sector.pathogen": {
+    "clean": false,
+    "lines": 260,
+    "formattedLines": 341
+  },
+  "website/blog/samples/post16/category-layout.pathogen": {
+    "clean": false,
+    "lines": 105,
+    "formattedLines": 196
+  },
+  "website/blog/samples/post16/radial-bar.pathogen": {
+    "clean": false,
+    "lines": 215,
+    "formattedLines": 294
+  },
+  "website/blog/samples/post16/radial-chart-complete.pathogen": {
+    "clean": false,
+    "lines": 588,
+    "formattedLines": 981
+  },
+  "website/blog/samples/post16/radial-labels.pathogen": {
+    "clean": false,
+    "lines": 139,
+    "formattedLines": 255
+  },
+  "website/blog/samples/post16/summary-bars.pathogen": {
+    "clean": false,
+    "lines": 95,
+    "formattedLines": 131
+  },
+  "website/blog/samples/post16/wedge-diag-16.pathogen": {
+    "clean": false,
+    "lines": 127,
+    "formattedLines": 204
+  },
+  "website/blog/samples/post16/wedge-diag-4.pathogen": {
+    "clean": false,
+    "lines": 127,
+    "formattedLines": 204
+  },
+  "website/blog/samples/post2/color-wheel.pathogen": {
+    "clean": false,
+    "lines": 64,
+    "formattedLines": 100
+  },
+  "website/blog/samples/post2/conic-spread-modes.pathogen": {
+    "clean": false,
+    "lines": 125,
+    "formattedLines": 175
+  },
+  "website/blog/samples/post2/direction-comparison.pathogen": {
+    "clean": false,
+    "lines": 92,
+    "formattedLines": 129
+  },
+  "website/blog/samples/post2/gauge-dashboard.pathogen": {
+    "clean": false,
+    "lines": 233,
+    "formattedLines": 285
+  },
+  "website/blog/samples/post2/inner-radius-showcase.pathogen": {
+    "clean": false,
+    "lines": 132,
+    "formattedLines": 170
+  },
+  "website/blog/samples/post2/oklch-conic.pathogen": {
+    "clean": false,
+    "lines": 116,
+    "formattedLines": 155
+  },
+  "website/blog/samples/post22/architecture.pathogen": {
+    "clean": true,
+    "lines": 169,
+    "formattedLines": 169
+  },
+  "website/blog/samples/post23/color-attractor.pathogen": {
+    "clean": false,
+    "lines": 44,
+    "formattedLines": 51
+  },
+  "website/blog/samples/post23/first-attractor.pathogen": {
+    "clean": false,
+    "lines": 29,
+    "formattedLines": 29
+  },
+  "website/blog/samples/post23/full-attractor.pathogen": {
+    "clean": false,
+    "lines": 34,
+    "formattedLines": 35
+  },
+  "website/blog/samples/post23/interactive-attractor.pathogen": {
+    "clean": false,
+    "lines": 44,
+    "formattedLines": 51
+  },
+  "website/blog/samples/post23/iteration-concept.pathogen": {
+    "clean": false,
+    "lines": 104,
+    "formattedLines": 114
+  },
+  "website/blog/samples/post23/parameter-gallery.pathogen": {
+    "clean": false,
+    "lines": 84,
+    "formattedLines": 114
+  },
+  "website/blog/samples/post24/harmonies-blueprint.pathogen": {
+    "clean": true,
+    "lines": 383,
+    "formattedLines": 383
+  },
+  "website/blog/samples/post24/harmonies-matrix.pathogen": {
+    "clean": true,
+    "lines": 298,
+    "formattedLines": 298
+  },
+  "website/blog/samples/post24/harmonies-wheel.pathogen": {
+    "clean": true,
+    "lines": 518,
+    "formattedLines": 518
+  },
+  "website/blog/samples/post24/lightdark-conic.pathogen": {
+    "clean": true,
+    "lines": 321,
+    "formattedLines": 321
+  },
+  "website/blog/samples/post24/methods-grid.pathogen": {
+    "clean": true,
+    "lines": 159,
+    "formattedLines": 159
+  },
+  "website/blog/samples/post24/methods-radial.pathogen": {
+    "clean": true,
+    "lines": 217,
+    "formattedLines": 217
+  },
+  "website/blog/samples/post24/methods-stack.pathogen": {
+    "clean": true,
+    "lines": 194,
+    "formattedLines": 194
+  },
+  "website/blog/samples/post24/oklch-palette-schematic.pathogen": {
+    "clean": true,
+    "lines": 578,
+    "formattedLines": 578
+  },
+  "website/blog/samples/post24/theme-combined.pathogen": {
+    "clean": true,
+    "lines": 524,
+    "formattedLines": 524
+  },
+  "website/blog/samples/post24/variant-a-editorial.pathogen": {
+    "clean": true,
+    "lines": 451,
+    "formattedLines": 451
+  },
+  "website/blog/samples/post24/variant-b-radial.pathogen": {
+    "clean": true,
+    "lines": 545,
+    "formattedLines": 545
+  },
+  "website/blog/samples/post24/variant-b2-radial-wedges.pathogen": {
+    "clean": true,
+    "lines": 526,
+    "formattedLines": 526
+  },
+  "website/blog/samples/post24/variant-b3-slim-wedges.pathogen": {
+    "clean": true,
+    "lines": 528,
+    "formattedLines": 528
+  },
+  "website/blog/samples/post24/variant-c-blueprint.pathogen": {
+    "clean": true,
+    "lines": 743,
+    "formattedLines": 743
+  },
+  "website/blog/samples/post25/01-hero-grain.pathogen": {
+    "clean": true,
+    "lines": 25,
+    "formattedLines": 25
+  },
+  "website/blog/samples/post25/02-preset-gallery.pathogen": {
+    "clean": true,
+    "lines": 124,
+    "formattedLines": 124
+  },
+  "website/blog/samples/post25/03-scale-sweep.pathogen": {
+    "clean": true,
+    "lines": 118,
+    "formattedLines": 118
+  },
+  "website/blog/samples/post25/04-amount-sweep.pathogen": {
+    "clean": true,
+    "lines": 106,
+    "formattedLines": 106
+  },
+  "website/blog/samples/post25/05-monochrome-comparison.pathogen": {
+    "clean": true,
+    "lines": 64,
+    "formattedLines": 64
+  },
+  "website/blog/samples/post25/06-gradient-pairing.pathogen": {
+    "clean": true,
+    "lines": 28,
+    "formattedLines": 28
+  },
+  "website/blog/samples/post25/07-reuse-pattern.pathogen": {
+    "clean": true,
+    "lines": 68,
+    "formattedLines": 68
+  },
+  "website/blog/samples/post25/08-introspection.pathogen": {
+    "clean": true,
+    "lines": 32,
+    "formattedLines": 32
+  },
+  "website/blog/samples/post26/01-hero-family.pathogen": {
+    "clean": true,
+    "lines": 154,
+    "formattedLines": 154
+  },
+  "website/blog/samples/post26/02-glow-modes.pathogen": {
+    "clean": true,
+    "lines": 66,
+    "formattedLines": 66
+  },
+  "website/blog/samples/post26/03-glow-radius-sweep.pathogen": {
+    "clean": true,
+    "lines": 114,
+    "formattedLines": 114
+  },
+  "website/blog/samples/post26/04-glow-opacity-sweep.pathogen": {
+    "clean": true,
+    "lines": 114,
+    "formattedLines": 114
+  },
+  "website/blog/samples/post26/05-emboss-angle-sweep.pathogen": {
+    "clean": true,
+    "lines": 158,
+    "formattedLines": 158
+  },
+  "website/blog/samples/post26/06-emboss-depth-sweep.pathogen": {
+    "clean": true,
+    "lines": 110,
+    "formattedLines": 110
+  },
+  "website/blog/samples/post26/07-emboss-strength-sweep.pathogen": {
+    "clean": true,
+    "lines": 110,
+    "formattedLines": 110
+  },
+  "website/blog/samples/post26/08-elevation-sweep.pathogen": {
+    "clean": true,
+    "lines": 177,
+    "formattedLines": 177
+  },
+  "website/blog/samples/post26/09-elevation-tightness-sweep.pathogen": {
+    "clean": true,
+    "lines": 99,
+    "formattedLines": 99
+  },
+  "website/blog/samples/post26/10-elevation-vs-drop-shadow.pathogen": {
+    "clean": true,
+    "lines": 88,
+    "formattedLines": 88
+  },
+  "website/blog/samples/post26/11-inner-shadow-blur-sweep.pathogen": {
+    "clean": true,
+    "lines": 130,
+    "formattedLines": 130
+  },
+  "website/blog/samples/post26/12-inner-shadow-compass.pathogen": {
+    "clean": true,
+    "lines": 235,
+    "formattedLines": 235
+  },
+  "website/blog/samples/post26/13-pixelate-block-sweep.pathogen": {
+    "clean": true,
+    "lines": 105,
+    "formattedLines": 105
+  },
+  "website/blog/samples/post26/14-pixelate-radius-regime.pathogen": {
+    "clean": true,
+    "lines": 108,
+    "formattedLines": 108
+  },
+  "website/blog/samples/post26/15-composition-card.pathogen": {
+    "clean": true,
+    "lines": 55,
+    "formattedLines": 55
+  },
+  "website/blog/samples/post27/01-offset-vs-variable.pathogen": {
+    "clean": true,
+    "lines": 78,
+    "formattedLines": 78
+  },
+  "website/blog/samples/post27/02-rail-model.pathogen": {
+    "clean": true,
+    "lines": 113,
+    "formattedLines": 113
+  },
+  "website/blog/samples/post27/03-continuity.pathogen": {
+    "clean": true,
+    "lines": 129,
+    "formattedLines": 129
+  },
+  "website/blog/samples/post27/04-endpoints.pathogen": {
+    "clean": false,
+    "lines": 85,
+    "formattedLines": 85
+  },
+  "website/blog/samples/post27/05-ribbon.pathogen": {
+    "clean": true,
+    "lines": 176,
+    "formattedLines": 176
+  },
+  "website/blog/samples/post27/06-caps.pathogen": {
+    "clean": true,
+    "lines": 93,
+    "formattedLines": 93
+  },
+  "website/blog/samples/post27/07-glyph-spine.pathogen": {
+    "clean": true,
+    "lines": 69,
+    "formattedLines": 69
+  },
+  "website/blog/samples/post27/08-glyph-aura.pathogen": {
+    "clean": false,
+    "lines": 91,
+    "formattedLines": 92
+  },
+  "website/blog/samples/post27/09-finale-wordmark.pathogen": {
+    "clean": false,
+    "lines": 106,
+    "formattedLines": 107
+  },
+  "website/blog/samples/post28/before-after-fillet.pathogen": {
+    "clean": false,
+    "lines": 19,
+    "formattedLines": 23
+  },
+  "website/blog/samples/post28/group-labels.pathogen": {
+    "clean": false,
+    "lines": 21,
+    "formattedLines": 27
+  },
+  "website/blog/samples/post28/layer-query.pathogen": {
+    "clean": false,
+    "lines": 23,
+    "formattedLines": 31
+  },
+  "website/blog/samples/post28/point-anchor.pathogen": {
+    "clean": false,
+    "lines": 22,
+    "formattedLines": 30
+  },
+  "website/blog/samples/post28/robust-names.pathogen": {
+    "clean": false,
+    "lines": 31,
+    "formattedLines": 35
+  },
+  "website/blog/samples/post28/segment-decoration.pathogen": {
+    "clean": false,
+    "lines": 21,
+    "formattedLines": 27
+  },
+  "website/blog/samples/post3/falloff-comparison.pathogen": {
+    "clean": false,
+    "lines": 94,
+    "formattedLines": 135
+  },
+  "website/blog/samples/post3/freeform-scatter.pathogen": {
+    "clean": false,
+    "lines": 71,
+    "formattedLines": 99
+  },
+  "website/blog/samples/post3/mesh-basics.pathogen": {
+    "clean": false,
+    "lines": 54,
+    "formattedLines": 72
+  },
+  "website/blog/samples/post3/mesh-deformation.pathogen": {
+    "clean": false,
+    "lines": 101,
+    "formattedLines": 140
+  },
+  "website/blog/samples/post3/mesh-landscape.pathogen": {
+    "clean": false,
+    "lines": 93,
+    "formattedLines": 148
+  },
+  "website/blog/samples/post3/mesh-vs-freeform.pathogen": {
+    "clean": false,
+    "lines": 105,
+    "formattedLines": 139
+  },
+  "website/blog/samples/post30/meridian-bloom.pathogen": {
+    "clean": true,
+    "lines": 68,
+    "formattedLines": 68
+  },
+  "website/blog/samples/post31/01-halo-original.pathogen": {
+    "clean": false,
+    "lines": 41,
+    "formattedLines": 43
+  },
+  "website/blog/samples/post31/02-envelope-plot.pathogen": {
+    "clean": false,
+    "lines": 149,
+    "formattedLines": 231
+  },
+  "website/blog/samples/post31/03-named-envelopes.pathogen": {
+    "clean": false,
+    "lines": 78,
+    "formattedLines": 136
+  },
+  "website/blog/samples/post31/04-loop-closures.pathogen": {
+    "clean": false,
+    "lines": 74,
+    "formattedLines": 108
+  },
+  "website/blog/samples/post31/05-halo-lambdas.pathogen": {
+    "clean": false,
+    "lines": 67,
+    "formattedLines": 71
+  },
+  "website/blog/samples/post32/01-two-hashes.pathogen": {
+    "clean": false,
+    "lines": 67,
+    "formattedLines": 67
+  },
+  "website/blog/samples/post32/02-halo-builtins.pathogen": {
+    "clean": false,
+    "lines": 50,
+    "formattedLines": 54
+  },
+  "website/blog/samples/post32/03-envelope-builtins.pathogen": {
+    "clean": false,
+    "lines": 127,
+    "formattedLines": 210
+  },
+  "website/blog/samples/post32/04-noise-stroke.pathogen": {
+    "clean": false,
+    "lines": 52,
+    "formattedLines": 69
+  },
+  "website/blog/samples/post32/05-noise2-glow.pathogen": {
+    "clean": false,
+    "lines": 52,
+    "formattedLines": 56
+  },
+  "website/blog/samples/post33/01-ask-twice.pathogen": {
+    "clean": false,
+    "lines": 41,
+    "formattedLines": 50
+  },
+  "website/blog/samples/post33/02-starfield.pathogen": {
+    "clean": false,
+    "lines": 20,
+    "formattedLines": 24
+  },
+  "website/blog/samples/post33/03-woven-grid.pathogen": {
+    "clean": false,
+    "lines": 19,
+    "formattedLines": 26
+  },
+  "website/blog/samples/post33/04-hand-drawn-ruler.pathogen": {
+    "clean": false,
+    "lines": 27,
+    "formattedLines": 37
+  },
+  "website/blog/samples/post33/05-meadow.pathogen": {
+    "clean": false,
+    "lines": 38,
+    "formattedLines": 48
+  },
+  "website/blog/samples/post34/01-above-below.pathogen": {
+    "clean": false,
+    "lines": 29,
+    "formattedLines": 37
+  },
+  "website/blog/samples/post34/02-hand-set-type.pathogen": {
+    "clean": false,
+    "lines": 24,
+    "formattedLines": 32
+  },
+  "website/blog/samples/post34/03-jitter-knob.pathogen": {
+    "clean": false,
+    "lines": 36,
+    "formattedLines": 37
+  },
+  "website/blog/samples/post34/04-stroke-jitter.pathogen": {
+    "clean": false,
+    "lines": 28,
+    "formattedLines": 37
+  },
+  "website/blog/samples/post34/05-sketchy-circles.pathogen": {
+    "clean": false,
+    "lines": 26,
+    "formattedLines": 31
+  },
+  "website/blog/samples/post35/01-drop-in-swap.pathogen": {
+    "clean": false,
+    "lines": 32,
+    "formattedLines": 38
+  },
+  "website/blog/samples/post35/02-skyline.pathogen": {
+    "clean": false,
+    "lines": 25,
+    "formattedLines": 34
+  },
+  "website/blog/samples/post35/03-confetti.pathogen": {
+    "clean": false,
+    "lines": 18,
+    "formattedLines": 21
+  },
+  "website/blog/samples/post35/04-rain.pathogen": {
+    "clean": false,
+    "lines": 36,
+    "formattedLines": 51
+  },
+  "website/blog/samples/post35/05-pebble-beach.pathogen": {
+    "clean": false,
+    "lines": 27,
+    "formattedLines": 51
+  },
+  "website/blog/samples/post36/01-cliff-ramp-scurve.pathogen": {
+    "clean": false,
+    "lines": 64,
+    "formattedLines": 85
+  },
+  "website/blog/samples/post36/02-fade-in-out.pathogen": {
+    "clean": false,
+    "lines": 36,
+    "formattedLines": 42
+  },
+  "website/blog/samples/post36/03-plateau.pathogen": {
+    "clean": false,
+    "lines": 60,
+    "formattedLines": 86
+  },
+  "website/blog/samples/post36/04-blunt-ends.pathogen": {
+    "clean": false,
+    "lines": 56,
+    "formattedLines": 65
+  },
+  "website/blog/samples/post36/05-horizon.pathogen": {
+    "clean": false,
+    "lines": 36,
+    "formattedLines": 50
+  },
+  "website/blog/samples/post37/01-center-spread.pathogen": {
+    "clean": false,
+    "lines": 72,
+    "formattedLines": 116
+  },
+  "website/blog/samples/post37/02-spotlight.pathogen": {
+    "clean": false,
+    "lines": 36,
+    "formattedLines": 42
+  },
+  "website/blog/samples/post37/03-mountain.pathogen": {
+    "clean": false,
+    "lines": 40,
+    "formattedLines": 47
+  },
+  "website/blog/samples/post37/04-envelope-triptych.pathogen": {
+    "clean": false,
+    "lines": 44,
+    "formattedLines": 59
+  },
+  "website/blog/samples/post37/05-glow.pathogen": {
+    "clean": false,
+    "lines": 38,
+    "formattedLines": 41
+  },
+  "website/blog/samples/post38/01-curve-through-dice.pathogen": {
+    "clean": false,
+    "lines": 48,
+    "formattedLines": 79
+  },
+  "website/blog/samples/post38/02-frequency-knob.pathogen": {
+    "clean": false,
+    "lines": 38,
+    "formattedLines": 42
+  },
+  "website/blog/samples/post38/03-smooth-color.pathogen": {
+    "clean": false,
+    "lines": 34,
+    "formattedLines": 47
+  },
+  "website/blog/samples/post38/04-textured-stroke.pathogen": {
+    "clean": false,
+    "lines": 36,
+    "formattedLines": 45
+  },
+  "website/blog/samples/post38/05-parallax-ridges.pathogen": {
+    "clean": false,
+    "lines": 41,
+    "formattedLines": 63
+  },
+  "website/blog/samples/post39/01-fog-grid.pathogen": {
+    "clean": false,
+    "lines": 48,
+    "formattedLines": 54
+  },
+  "website/blog/samples/post39/02-dot-field.pathogen": {
+    "clean": false,
+    "lines": 26,
+    "formattedLines": 29
+  },
+  "website/blog/samples/post39/03-rows-of-field.pathogen": {
+    "clean": false,
+    "lines": 46,
+    "formattedLines": 54
+  },
+  "website/blog/samples/post39/04-warp-grid.pathogen": {
+    "clean": false,
+    "lines": 41,
+    "formattedLines": 45
+  },
+  "website/blog/samples/post39/05-flowing-glow.pathogen": {
+    "clean": false,
+    "lines": 41,
+    "formattedLines": 46
+  },
+  "website/blog/samples/post4/easing-modes.pathogen": {
+    "clean": false,
+    "lines": 129,
+    "formattedLines": 199
+  },
+  "website/blog/samples/post4/easing-organic.pathogen": {
+    "clean": false,
+    "lines": 134,
+    "formattedLines": 197
+  },
+  "website/blog/samples/post4/method-comparison.pathogen": {
+    "clean": false,
+    "lines": 91,
+    "formattedLines": 127
+  },
+  "website/blog/samples/post4/method-organic-annotated.pathogen": {
+    "clean": false,
+    "lines": 189,
+    "formattedLines": 282
+  },
+  "website/blog/samples/post4/method-organic.pathogen": {
+    "clean": false,
+    "lines": 115,
+    "formattedLines": 145
+  },
+  "website/blog/samples/post4/terrain-map.pathogen": {
+    "clean": false,
+    "lines": 107,
+    "formattedLines": 167
+  },
+  "website/blog/samples/post4/topo-abstract.pathogen": {
+    "clean": false,
+    "lines": 63,
+    "formattedLines": 73
+  },
+  "website/blog/samples/post4/topo-basics.pathogen": {
+    "clean": false,
+    "lines": 68,
+    "formattedLines": 76
+  },
+  "website/blog/samples/post4/topo-crystal-annotated.pathogen": {
+    "clean": false,
+    "lines": 250,
+    "formattedLines": 409
+  },
+  "website/blog/samples/post4/topo-crystal.pathogen": {
+    "clean": false,
+    "lines": 111,
+    "formattedLines": 118
+  },
+  "website/blog/samples/post4/topo-nested-rects-annotated.pathogen": {
+    "clean": false,
+    "lines": 145,
+    "formattedLines": 239
+  },
+  "website/blog/samples/post4/topo-nested-rects.pathogen": {
+    "clean": false,
+    "lines": 80,
+    "formattedLines": 85
+  },
+  "website/blog/samples/post4/topo-twin-peaks.pathogen": {
+    "clean": false,
+    "lines": 63,
+    "formattedLines": 72
+  },
+  "website/blog/samples/post40/cookie-cutter.pathogen": {
+    "clean": true,
+    "lines": 74,
+    "formattedLines": 74
+  },
+  "website/blog/samples/post40/donut-cuts.pathogen": {
+    "clean": true,
+    "lines": 109,
+    "formattedLines": 109
+  },
+  "website/blog/samples/post40/first-cut.pathogen": {
+    "clean": true,
+    "lines": 91,
+    "formattedLines": 91
+  },
+  "website/blog/samples/post40/o-cut-two-ways.pathogen": {
+    "clean": true,
+    "lines": 110,
+    "formattedLines": 110
+  },
+  "website/blog/samples/post40/open-path-dashes.pathogen": {
+    "clean": true,
+    "lines": 87,
+    "formattedLines": 87
+  },
+  "website/blog/samples/post40/shattered-glyph.pathogen": {
+    "clean": true,
+    "lines": 90,
+    "formattedLines": 90
+  },
+  "website/blog/samples/post41/01-first-seams.pathogen": {
+    "clean": true,
+    "lines": 88,
+    "formattedLines": 88
+  },
+  "website/blog/samples/post41/02-fold-lines.pathogen": {
+    "clean": true,
+    "lines": 125,
+    "formattedLines": 125
+  },
+  "website/blog/samples/post41/03-glue-tabs.pathogen": {
+    "clean": true,
+    "lines": 85,
+    "formattedLines": 85
+  },
+  "website/blog/samples/post41/04-named-pieces.pathogen": {
+    "clean": true,
+    "lines": 94,
+    "formattedLines": 94
+  },
+  "website/blog/samples/post41/05-exploded-view.pathogen": {
+    "clean": true,
+    "lines": 87,
+    "formattedLines": 87
+  },
+  "website/blog/samples/post41/06-medallion-kit.pathogen": {
+    "clean": true,
+    "lines": 151,
+    "formattedLines": 151
+  },
+  "website/blog/samples/post42/01-wavy-knife.pathogen": {
+    "clean": true,
+    "lines": 88,
+    "formattedLines": 88
+  },
+  "website/blog/samples/post42/02-nub-knife.pathogen": {
+    "clean": true,
+    "lines": 82,
+    "formattedLines": 82
+  },
+  "website/blog/samples/post42/03-frame-or-middle.pathogen": {
+    "clean": true,
+    "lines": 98,
+    "formattedLines": 98
+  },
+  "website/blog/samples/post42/04-registration-marks.pathogen": {
+    "clean": true,
+    "lines": 84,
+    "formattedLines": 84
+  },
+  "website/blog/samples/post42/05-scattered-puzzle.pathogen": {
+    "clean": true,
+    "lines": 141,
+    "formattedLines": 141
+  },
+  "website/blog/samples/post43/01-labeled-draft.pathogen": {
+    "clean": true,
+    "lines": 172,
+    "formattedLines": 172
+  },
+  "website/blog/samples/post43/02-yoke-split.pathogen": {
+    "clean": true,
+    "lines": 99,
+    "formattedLines": 99
+  },
+  "website/blog/samples/post43/03-seam-allowance.pathogen": {
+    "clean": true,
+    "lines": 100,
+    "formattedLines": 100
+  },
+  "website/blog/samples/post43/04-notches.pathogen": {
+    "clean": true,
+    "lines": 81,
+    "formattedLines": 81
+  },
+  "website/blog/samples/post43/05-pattern-sheet.pathogen": {
+    "clean": true,
+    "lines": 130,
+    "formattedLines": 130
+  },
+  "website/blog/samples/post44/01-rose-cuts.pathogen": {
+    "clean": true,
+    "lines": 70,
+    "formattedLines": 70
+  },
+  "website/blog/samples/post44/02-rim-joins-the-came.pathogen": {
+    "clean": true,
+    "lines": 84,
+    "formattedLines": 84
+  },
+  "website/blog/samples/post44/03-tinted-panes.pathogen": {
+    "clean": true,
+    "lines": 87,
+    "formattedLines": 87
+  },
+  "website/blog/samples/post44/04-frame-labels.pathogen": {
+    "clean": false,
+    "lines": 98,
+    "formattedLines": 100
+  },
+  "website/blog/samples/post44/05-rose-window.pathogen": {
+    "clean": true,
+    "lines": 127,
+    "formattedLines": 127
+  },
+  "website/blog/samples/post45/01-first-dash.pathogen": {
+    "clean": true,
+    "lines": 58,
+    "formattedLines": 58
+  },
+  "website/blog/samples/post45/02-kinds-and-t.pathogen": {
+    "clean": false,
+    "lines": 71,
+    "formattedLines": 69
+  },
+  "website/blog/samples/post45/03-outline-caps.pathogen": {
+    "clean": true,
+    "lines": 77,
+    "formattedLines": 77
+  },
+  "website/blog/samples/post45/04-compose.pathogen": {
+    "clean": true,
+    "lines": 62,
+    "formattedLines": 62
+  },
+  "website/blog/samples/post45/05-boolean-ready.pathogen": {
+    "clean": true,
+    "lines": 81,
+    "formattedLines": 81
+  },
+  "website/blog/samples/post45/06-startat-march.pathogen": {
+    "clean": true,
+    "lines": 83,
+    "formattedLines": 83
+  },
+  "website/blog/samples/post46/01-running-stitch.pathogen": {
+    "clean": true,
+    "lines": 61,
+    "formattedLines": 61
+  },
+  "website/blog/samples/post46/02-phase-rows.pathogen": {
+    "clean": true,
+    "lines": 62,
+    "formattedLines": 62
+  },
+  "website/blog/samples/post46/03-hitomezashi.pathogen": {
+    "clean": true,
+    "lines": 75,
+    "formattedLines": 75
+  },
+  "website/blog/samples/post46/04-seigaiha.pathogen": {
+    "clean": true,
+    "lines": 65,
+    "formattedLines": 65
+  },
+  "website/blog/samples/post46/05-mend-patch.pathogen": {
+    "clean": true,
+    "lines": 89,
+    "formattedLines": 89
+  },
+  "website/blog/samples/post47/01-holes-are-dashes.pathogen": {
+    "clean": true,
+    "lines": 59,
+    "formattedLines": 59
+  },
+  "website/blog/samples/post47/02-centered-holes.pathogen": {
+    "clean": true,
+    "lines": 72,
+    "formattedLines": 72
+  },
+  "website/blog/samples/post47/03-matched-seams.pathogen": {
+    "clean": true,
+    "lines": 87,
+    "formattedLines": 87
+  },
+  "website/blog/samples/post47/04-card-wallet.pathogen": {
+    "clean": true,
+    "lines": 106,
+    "formattedLines": 106
+  },
+  "website/blog/samples/post48/01-island-problem.pathogen": {
+    "clean": true,
+    "lines": 98,
+    "formattedLines": 98
+  },
+  "website/blog/samples/post48/02-bridges-are-gaps.pathogen": {
+    "clean": true,
+    "lines": 107,
+    "formattedLines": 107
+  },
+  "website/blog/samples/post48/02-dash-the-ring.pathogen": {
+    "clean": true,
+    "lines": 81,
+    "formattedLines": 81
+  },
+  "website/blog/samples/post48/03-cornered-ring.pathogen": {
+    "clean": true,
+    "lines": 77,
+    "formattedLines": 77
+  },
+  "website/blog/samples/post48/04-trail-marker.pathogen": {
+    "clean": true,
+    "lines": 105,
+    "formattedLines": 105
+  },
+  "website/blog/samples/post49/01-holed-subtrahend.pathogen": {
+    "clean": true,
+    "lines": 72,
+    "formattedLines": 72
+  },
+  "website/blog/samples/post5/gradient-gallery.pathogen": {
+    "clean": false,
+    "lines": 154,
+    "formattedLines": 239
+  },
+  "website/blog/samples/post5/grouplayer-cards.pathogen": {
+    "clean": false,
+    "lines": 166,
+    "formattedLines": 225
+  },
+  "website/blog/samples/post5/pipeline-flow.pathogen": {
+    "clean": false,
+    "lines": 124,
+    "formattedLines": 217
+  },
+  "website/blog/samples/post50/01-else-if-chain.pathogen": {
+    "clean": true,
+    "lines": 48,
+    "formattedLines": 48
+  },
+  "website/blog/samples/post50/02-switch-on-values.pathogen": {
+    "clean": true,
+    "lines": 60,
+    "formattedLines": 60
+  },
+  "website/blog/samples/post50/03-ranges-and-angles.pathogen": {
+    "clean": true,
+    "lines": 49,
+    "formattedLines": 49
+  },
+  "website/blog/samples/post50/04-destructuring-and-guards.pathogen": {
+    "clean": true,
+    "lines": 52,
+    "formattedLines": 52
+  },
+  "website/blog/samples/post50/05-switch-expressions.pathogen": {
+    "clean": true,
+    "lines": 65,
+    "formattedLines": 65
+  },
+  "website/blog/samples/post50/06-switch-in-text.pathogen": {
+    "clean": true,
+    "lines": 49,
+    "formattedLines": 49
+  },
+  "website/blog/samples/post51/01-curve-gallery.pathogen": {
+    "clean": true,
+    "lines": 77,
+    "formattedLines": 77
+  },
+  "website/blog/samples/post51/02-ranges.pathogen": {
+    "clean": true,
+    "lines": 56,
+    "formattedLines": 56
+  },
+  "website/blog/samples/post51/03-amplitude.pathogen": {
+    "clean": true,
+    "lines": 67,
+    "formattedLines": 67
+  },
+  "website/blog/samples/post51/04-half-cycles.pathogen": {
+    "clean": true,
+    "lines": 64,
+    "formattedLines": 64
+  },
+  "website/blog/samples/post51/05-lambda-factories.pathogen": {
+    "clean": true,
+    "lines": 106,
+    "formattedLines": 106
+  },
+  "website/blog/samples/post51/06-plume.pathogen": {
+    "clean": true,
+    "lines": 53,
+    "formattedLines": 53
+  },
+  "website/blog/samples/post52/01-twice-vs-once.pathogen": {
+    "clean": true,
+    "lines": 140,
+    "formattedLines": 140
+  },
+  "website/blog/samples/post52/02-every-arc.pathogen": {
+    "clean": true,
+    "lines": 154,
+    "formattedLines": 154
+  },
+  "website/blog/samples/post52/03-labels-through-query.pathogen": {
+    "clean": true,
+    "lines": 159,
+    "formattedLines": 159
+  },
+  "website/blog/samples/post52/04-what-a-call-drew.pathogen": {
+    "clean": true,
+    "lines": 173,
+    "formattedLines": 173
+  },
+  "website/blog/samples/post52/05-filters-and-ranges.pathogen": {
+    "clean": true,
+    "lines": 163,
+    "formattedLines": 163
+  },
+  "website/blog/samples/post52/06-subpath-vs-subPath.pathogen": {
+    "clean": true,
+    "lines": 191,
+    "formattedLines": 191
+  },
+  "website/blog/samples/post53/01-declared-first.pathogen": {
+    "clean": true,
+    "lines": 128,
+    "formattedLines": 128
+  },
+  "website/blog/samples/post53/02-fan-out.pathogen": {
+    "clean": true,
+    "lines": 146,
+    "formattedLines": 146
+  },
+  "website/blog/samples/post53/03-windows.pathogen": {
+    "clean": true,
+    "lines": 130,
+    "formattedLines": 130
+  },
+  "website/blog/samples/post53/04-last-three.pathogen": {
+    "clean": true,
+    "lines": 157,
+    "formattedLines": 157
+  },
+  "website/blog/samples/post53/05-annotate-the-annotations.pathogen": {
+    "clean": true,
+    "lines": 153,
+    "formattedLines": 153
+  },
+  "website/blog/samples/post53/06-final-values.pathogen": {
+    "clean": true,
+    "lines": 141,
+    "formattedLines": 141
+  },
+  "website/blog/samples/post54/01-bare-linkage.pathogen": {
+    "clean": true,
+    "lines": 193,
+    "formattedLines": 193
+  },
+  "website/blog/samples/post54/02-pivots-named.pathogen": {
+    "clean": true,
+    "lines": 204,
+    "formattedLines": 204
+  },
+  "website/blog/samples/post54/03-link-dimensions.pathogen": {
+    "clean": true,
+    "lines": 248,
+    "formattedLines": 248
+  },
+  "website/blog/samples/post54/04-crank-angle.pathogen": {
+    "clean": true,
+    "lines": 246,
+    "formattedLines": 246
+  },
+  "website/blog/samples/post54/05-five-positions.pathogen": {
+    "clean": true,
+    "lines": 273,
+    "formattedLines": 273
+  },
+  "website/blog/samples/post54/06-worksheet.pathogen": {
+    "clean": true,
+    "lines": 350,
+    "formattedLines": 350
+  },
+  "website/blog/samples/post55/01-bare-panel.pathogen": {
+    "clean": true,
+    "lines": 200,
+    "formattedLines": 200
+  },
+  "website/blog/samples/post55/02-holes-numbered.pathogen": {
+    "clean": true,
+    "lines": 208,
+    "formattedLines": 208
+  },
+  "website/blog/samples/post55/03-drill-schedule.pathogen": {
+    "clean": true,
+    "lines": 261,
+    "formattedLines": 261
+  },
+  "website/blog/samples/post55/04-legend-layer.pathogen": {
+    "clean": true,
+    "lines": 225,
+    "formattedLines": 225
+  },
+  "website/blog/samples/post55/05-hp-wiggle.pathogen": {
+    "clean": true,
+    "lines": 261,
+    "formattedLines": 261
+  },
+  "website/blog/samples/post55/06-handoff.pathogen": {
+    "clean": true,
+    "lines": 305,
+    "formattedLines": 305
+  },
+  "website/blog/samples/post56/01-bare-fretboard.pathogen": {
+    "clean": true,
+    "lines": 197,
+    "formattedLines": 197
+  },
+  "website/blog/samples/post56/02-frets-numbered.pathogen": {
+    "clean": true,
+    "lines": 190,
+    "formattedLines": 190
+  },
+  "website/blog/samples/post56/03-distance-column.pathogen": {
+    "clean": true,
+    "lines": 208,
+    "formattedLines": 208
+  },
+  "website/blog/samples/post56/04-marker-dots.pathogen": {
+    "clean": true,
+    "lines": 240,
+    "formattedLines": 240
+  },
+  "website/blog/samples/post56/05-scale-length-wiggle.pathogen": {
+    "clean": true,
+    "lines": 269,
+    "formattedLines": 269
+  },
+  "website/blog/samples/post56/06-fanned-finale.pathogen": {
+    "clean": true,
+    "lines": 252,
+    "formattedLines": 252
+  },
+  "website/blog/samples/post57/01-digits.pathogen": {
+    "clean": true,
+    "lines": 110,
+    "formattedLines": 110
+  },
+  "website/blog/samples/post57/02-coverage-bars.pathogen": {
+    "clean": true,
+    "lines": 152,
+    "formattedLines": 152
+  },
+  "website/blog/samples/post57/03-two-alphabets.pathogen": {
+    "clean": true,
+    "lines": 105,
+    "formattedLines": 105
+  },
+  "website/blog/samples/post57/04-kinds-of-character.pathogen": {
+    "clean": true,
+    "lines": 194,
+    "formattedLines": 194
+  },
+  "website/blog/samples/post57/05-specimen.pathogen": {
+    "clean": true,
+    "lines": 278,
+    "formattedLines": 278
+  },
+  "website/blog/samples/post58/01-flower.pathogen": {
+    "clean": true,
+    "lines": 30,
+    "formattedLines": 30
+  },
+  "website/blog/samples/post58/02-flower/main.pathogen": {
+    "clean": true,
+    "lines": 21,
+    "formattedLines": 21
+  },
+  "website/blog/samples/post58/02-flower/parts/petals.pathogen": {
+    "clean": true,
+    "lines": 14,
+    "formattedLines": 14
+  },
+  "website/blog/samples/post58/03-two-layers/main.pathogen": {
+    "clean": true,
+    "lines": 39,
+    "formattedLines": 39
+  },
+  "website/blog/samples/post58/03-two-layers/parts/petals.pathogen": {
+    "clean": true,
+    "lines": 14,
+    "formattedLines": 14
+  },
+  "website/blog/samples/post58/04-shapes/main.pathogen": {
+    "clean": true,
+    "lines": 37,
+    "formattedLines": 37
+  },
+  "website/blog/samples/post58/04-shapes/parts/petals.pathogen": {
+    "clean": true,
+    "lines": 33,
+    "formattedLines": 33
+  },
+  "website/blog/samples/post58/05-wreath/flower.pathogen": {
+    "clean": true,
+    "lines": 36,
+    "formattedLines": 36
+  },
+  "website/blog/samples/post58/05-wreath/main.pathogen": {
+    "clean": true,
+    "lines": 57,
+    "formattedLines": 57
+  },
+  "website/blog/samples/post58/05-wreath/parts/petals.pathogen": {
+    "clean": true,
+    "lines": 33,
+    "formattedLines": 33
+  },
+  "website/blog/samples/post59/01-deck/ace-of-spades.pathogen": {
+    "clean": true,
+    "lines": 25,
+    "formattedLines": 25
+  },
+  "website/blog/samples/post59/01-deck/card.pathogen": {
+    "clean": true,
+    "lines": 97,
+    "formattedLines": 97
+  },
+  "website/blog/samples/post59/01-deck/seven-of-diamonds.pathogen": {
+    "clean": true,
+    "lines": 24,
+    "formattedLines": 24
+  },
+  "website/blog/samples/post59/01-deck/suits.pathogen": {
+    "clean": true,
+    "lines": 56,
+    "formattedLines": 56
+  },
+  "website/blog/samples/post59/01-deck/ten-of-clubs.pathogen": {
+    "clean": true,
+    "lines": 24,
+    "formattedLines": 24
+  },
+  "website/blog/samples/post59/02-deck/ace-of-spades.pathogen": {
+    "clean": true,
+    "lines": 25,
+    "formattedLines": 25
+  },
+  "website/blog/samples/post59/02-deck/backs/back.pathogen": {
+    "clean": true,
+    "lines": 37,
+    "formattedLines": 37
+  },
+  "website/blog/samples/post59/02-deck/parts/card.pathogen": {
+    "clean": true,
+    "lines": 97,
+    "formattedLines": 97
+  },
+  "website/blog/samples/post59/02-deck/parts/suits.pathogen": {
+    "clean": true,
+    "lines": 56,
+    "formattedLines": 56
+  },
+  "website/blog/samples/post59/02-deck/queen-of-hearts.pathogen": {
+    "clean": true,
+    "lines": 135,
+    "formattedLines": 135
+  },
+  "website/blog/samples/post59/02-deck/seven-of-diamonds.pathogen": {
+    "clean": true,
+    "lines": 24,
+    "formattedLines": 24
+  },
+  "website/blog/samples/post59/02-deck/ten-of-clubs.pathogen": {
+    "clean": true,
+    "lines": 24,
+    "formattedLines": 24
+  },
+  "website/blog/samples/post6/drawto-convenience.pathogen": {
+    "clean": false,
+    "lines": 195,
+    "formattedLines": 223
+  },
+  "website/blog/samples/post6/drawto-vs-manual.pathogen": {
+    "clean": false,
+    "lines": 44,
+    "formattedLines": 43
+  },
+  "website/blog/samples/post6/pathblock-anatomy.pathogen": {
+    "clean": false,
+    "lines": 269,
+    "formattedLines": 315
+  },
+  "website/blog/samples/post6/pathblock-basics.pathogen": {
+    "clean": true,
+    "lines": 45,
+    "formattedLines": 45
+  },
+  "website/blog/samples/post6/pathblock-pattern.pathogen": {
+    "clean": false,
+    "lines": 162,
+    "formattedLines": 167
+  },
+  "website/blog/samples/post6/stdlib-showcase.pathogen": {
+    "clean": false,
+    "lines": 148,
+    "formattedLines": 191
+  },
+  "website/blog/samples/post60/01-json/main.pathogen": {
+    "clean": true,
+    "lines": 45,
+    "formattedLines": 45
+  },
+  "website/blog/samples/post60/02-csv/main.pathogen": {
+    "clean": true,
+    "lines": 45,
+    "formattedLines": 45
+  },
+  "website/blog/samples/post60/03-figure/main.pathogen": {
+    "clean": true,
+    "lines": 72,
+    "formattedLines": 72
+  },
+  "website/blog/samples/post60/04-chart/main.pathogen": {
+    "clean": true,
+    "lines": 115,
+    "formattedLines": 115
+  },
+  "website/blog/samples/post61/01-coast/main.pathogen": {
+    "clean": true,
+    "lines": 55,
+    "formattedLines": 55
+  },
+  "website/blog/samples/post61/02-places/main.pathogen": {
+    "clean": true,
+    "lines": 97,
+    "formattedLines": 97
+  },
+  "website/blog/samples/post61/03-world/iceland.pathogen": {
+    "clean": true,
+    "lines": 54,
+    "formattedLines": 54
+  },
+  "website/blog/samples/post61/03-world/main.pathogen": {
+    "clean": true,
+    "lines": 75,
+    "formattedLines": 75
+  },
+  "website/blog/samples/post61/03-world/parts/topojson.pathogen": {
+    "clean": true,
+    "lines": 75,
+    "formattedLines": 75
+  },
+  "website/blog/samples/post61/04-crease-pattern/main.pathogen": {
+    "clean": true,
+    "lines": 98,
+    "formattedLines": 98
+  },
+  "website/blog/samples/post62/02-font-file/main.pathogen": {
+    "clean": true,
+    "lines": 30,
+    "formattedLines": 30
+  },
+  "website/blog/samples/post62/03-letters/main.pathogen": {
+    "clean": true,
+    "lines": 69,
+    "formattedLines": 69
+  },
+  "website/blog/samples/post62/04-sign/main.pathogen": {
+    "clean": true,
+    "lines": 122,
+    "formattedLines": 122
+  },
+  "website/blog/samples/post63/01-whole/main.pathogen": {
+    "clean": true,
+    "lines": 27,
+    "formattedLines": 27
+  },
+  "website/blog/samples/post63/02-wing/main.pathogen": {
+    "clean": true,
+    "lines": 49,
+    "formattedLines": 49
+  },
+  "website/blog/samples/post63/03-poses/main.pathogen": {
+    "clean": true,
+    "lines": 55,
+    "formattedLines": 55
+  },
+  "website/blog/samples/post63/04-flock/main.pathogen": {
+    "clean": true,
+    "lines": 86,
+    "formattedLines": 86
+  },
+  "website/blog/samples/post64/01-box/main.pathogen": {
+    "clean": true,
+    "lines": 86,
+    "formattedLines": 86
+  },
+  "website/blog/samples/post64/01-box/parts/fretboard.pathogen": {
+    "clean": true,
+    "lines": 242,
+    "formattedLines": 242
+  },
+  "website/blog/samples/post64/02-chords/main.pathogen": {
+    "clean": true,
+    "lines": 70,
+    "formattedLines": 70
+  },
+  "website/blog/samples/post64/02-chords/parts/fretboard.pathogen": {
+    "clean": true,
+    "lines": 242,
+    "formattedLines": 242
+  },
+  "website/blog/samples/post64/03-twelve-keys/main.pathogen": {
+    "clean": true,
+    "lines": 90,
+    "formattedLines": 90
+  },
+  "website/blog/samples/post64/03-twelve-keys/minor.pathogen": {
+    "clean": true,
+    "lines": 90,
+    "formattedLines": 90
+  },
+  "website/blog/samples/post64/03-twelve-keys/parts/fretboard.pathogen": {
+    "clean": true,
+    "lines": 242,
+    "formattedLines": 242
+  },
+  "website/blog/samples/post64/03-twelve-keys/power.pathogen": {
+    "clean": true,
+    "lines": 90,
+    "formattedLines": 90
+  },
+  "website/blog/samples/post64/03-twelve-keys/ukulele.pathogen": {
+    "clean": true,
+    "lines": 90,
+    "formattedLines": 90
+  },
+  "website/blog/samples/post7/partition-fence.pathogen": {
+    "clean": false,
+    "lines": 152,
+    "formattedLines": 178
+  },
+  "website/blog/samples/post7/sampling-anatomy.pathogen": {
+    "clean": false,
+    "lines": 243,
+    "formattedLines": 270
+  },
+  "website/blog/samples/post7/sampling-points.pathogen": {
+    "clean": true,
+    "lines": 54,
+    "formattedLines": 54
+  },
+  "website/blog/samples/post7/sampling-tvalues.pathogen": {
+    "clean": false,
+    "lines": 117,
+    "formattedLines": 122
+  },
+  "website/blog/samples/post8/chamfer-anatomy.pathogen": {
+    "clean": false,
+    "lines": 249,
+    "formattedLines": 311
+  },
+  "website/blog/samples/post8/chamfer-gallery.pathogen": {
+    "clean": false,
+    "lines": 135,
+    "formattedLines": 146
+  },
+  "website/blog/samples/post8/elliptical-fillet-angles.pathogen": {
+    "clean": false,
+    "lines": 161,
+    "formattedLines": 193
+  },
+  "website/blog/samples/post8/fillet-anatomy.pathogen": {
+    "clean": false,
+    "lines": 264,
+    "formattedLines": 302
+  },
+  "website/blog/samples/post8/fillet-gallery.pathogen": {
+    "clean": false,
+    "lines": 137,
+    "formattedLines": 148
+  },
+  "website/blog/samples/post9/boolean-basics.pathogen": {
+    "clean": false,
+    "lines": 315,
+    "formattedLines": 355
+  },
+  "website/blog/samples/post9/boolean-chaining.pathogen": {
+    "clean": false,
+    "lines": 223,
+    "formattedLines": 250
+  },
+  "website/blog/samples/post9/boolean-stdlib.pathogen": {
+    "clean": false,
+    "lines": 87,
+    "formattedLines": 104
+  }
+}

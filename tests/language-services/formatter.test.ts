@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { StringTextDocument } from '../../src/language-services/document';
 import { formatDocument } from '../../src/language-services/formatter';
 import { parse } from '../../src/parser';
+import { compile } from '../../src/index';
 
 function format(source: string, indent?: string): string {
   const edits = formatDocument(new StringTextDocument(source), indent ? { indent } : undefined);
@@ -308,21 +309,176 @@ describe('formatDocument', () => {
       expect(result).toContain('[]');
     });
 
-    it('formats array with elements as multi-line', () => {
-      const result = format('let arr = [1, 2, 3];');
-      expect(result).toBe('let arr = [\n  1,\n  2,\n  3,\n];');
+    it('formats an array of names as multi-line, one to a line', () => {
+      const result = format('let arr = [a, b, c];');
+      expect(result).toBe('let arr = [\n  a,\n  b,\n  c,\n];');
     });
 
     it('adds trailing comma to last element', () => {
-      const result = format('let arr = [1, 2, 3];');
+      const result = format('let arr = [a, b, c];');
       // Each element has trailing comma, including the last
-      expect(result).toContain('  3,');
+      expect(result).toContain('  c,');
     });
 
-    it('formats nested arrays', () => {
+    it('formats nested arrays: a line for each inner list, each inner list of plain values on its line', () => {
       const result = format('let arr = [[1, 2], [3, 4]];');
-      expect(result).toContain('[\n');
-      expect(result).toContain('  [\n');
+      expect(result).toBe('let arr = [\n  [1, 2],\n  [3, 4],\n];');
+    });
+
+    // A list of plain values (numbers, strings, true, false, null) is data, and reads
+    // across: project-docs/developer-experience/formatter-short-lists/.
+    describe('a list of plain values', () => {
+      it('stays on one line when it is short, with no comma after the last', () => {
+        expect(format('let chord = [null, 3, 2, 0, 1, 0];')).toBe('let chord = [null, 3, 2, 0, 1, 0];');
+        expect(format("let names = ['C', 'G', 'D'];")).toBe("let names = ['C', 'G', 'D'];");
+        expect(format('let flags = [true, false, null];')).toBe('let flags = [true, false, null];');
+      });
+
+      it('is put on one line when it was written one to a line', () => {
+        expect(format('let tuning = [\n  4,\n  9,\n  2,\n  7,\n  11,\n  4,\n];')).toBe('let tuning = [4, 9, 2, 7, 11, 4];');
+      });
+
+      it('takes numbers with a sign or a unit, and a number written with a decimal point', () => {
+        expect(format('let turns = [-30deg, 0deg, 45deg];')).toBe('let turns = [-30deg, 0deg, 45deg];');
+        expect(format('let steps = [-1, 0.5, 2];')).toBe('let steps = [-1, 0.5, 2];');
+      });
+
+      it('one item, and two, are lists too', () => {
+        expect(format('let one = [7];')).toBe('let one = [7];');
+        expect(format('let pair = [0, 5];')).toBe('let pair = [0, 5];');
+      });
+
+      it('is on one line at exactly 60 characters, and packed at 61', () => {
+        // The measure is the list's own text, brackets included, wherever it sits on its line.
+        const items = (count: number): string => Array.from({ length: count }, () => '10').join(', ');
+        const list = (text: string): string => format(`let v = ${text};`).slice('let v = '.length, -1);
+        const fits = `[${items(15)}]`;
+        expect(fits.length).toBe(60);
+        expect(list(fits)).toBe(fits);
+        const over = `[${items(14)}, 100]`;
+        expect(over.length).toBe(61);
+        expect(list(over)).toBe(`[\n  ${items(14)}, 100,\n]`);
+      });
+
+      it('too long for a line, it is packed several to a line when its items are short', () => {
+        const source = "let notes = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];";
+        // All twelve on one line would be 63 characters with the last comma: two lines, six and six.
+        expect(format(source)).toBe("let notes = [\n  'C', 'Db', 'D', 'Eb', 'E', 'F',\n  'F#', 'G', 'Ab', 'A', 'Bb', 'B',\n];");
+      });
+
+      it('packed, it takes as few lines as 60 characters allow, with the items shared out evenly', () => {
+        // "100," is four characters: twelve fit a line (59), thirteen don't (64). Forty items
+        // need four lines, and four lines hold ten each.
+        const numbers = Array.from({ length: 40 }, (_, index) => String(100 + index));
+        const result = format(`let v = [${numbers.join(', ')}];`);
+        const rows = result.split('\n').slice(1, -1);
+        expect(rows.map((row) => row.trim().split(', ').length)).toEqual([10, 10, 10, 10]);
+        for (const row of rows) {
+          expect(row.startsWith('  ')).toBe(true);
+          expect(row.endsWith(',')).toBe(true);
+          expect(row.trim().length).toBeLessThanOrEqual(60);
+        }
+        expect(rows.map((row) => row.trim().replace(/,$/, '')).join(', ')).toBe(numbers.join(', '));
+      });
+
+      it('packed, a count that does not divide leaves the last line shorter', () => {
+        const numbers = Array.from({ length: 27 }, (_, index) => String(100 + index));
+        const rows = format(`let v = [${numbers.join(', ')}];`).split('\n').slice(1, -1);
+        expect(rows.map((row) => row.trim().split(', ').length)).toEqual([9, 9, 9]);
+        const odd = Array.from({ length: 25 }, (_, index) => String(100 + index));
+        const oddRows = format(`let v = [${odd.join(', ')}];`).split('\n').slice(1, -1);
+        expect(oddRows.map((row) => row.trim().split(', ').length)).toEqual([9, 9, 7]);
+      });
+
+      it('packed, items of very different lengths that cannot be shared out evenly fill each line', () => {
+        // Ten 12-character items, then eleven 1-character ones. Filled: four long ones (51
+        // characters), four more, then the last two and the eleven short ones (27 + 33 = 60):
+        // three lines. Seven to a line, the even share, would overflow on the long ones.
+        const long = Array.from({ length: 10 }, (_, index) => `'abcdefghi${index}'`);
+        const short = Array.from({ length: 11 }, (_, index) => String(index % 10));
+        const rows = format(`let v = [${[...long, ...short].join(', ')}];`).split('\n').slice(1, -1);
+        for (const row of rows) expect(row.trim().length).toBeLessThanOrEqual(60);
+        expect(rows.map((row) => row.trim().split(', ').length)).toEqual([4, 4, 13]);
+        expect(rows[2].trim().length).toBe(60);
+      });
+
+      it('too long for a line and with a long item, it is one to a line', () => {
+        const source = "let files = ['parts/fretboard.pathogen', 'data/chords.json', 'data/tunings.yaml'];";
+        expect(format(source)).toBe("let files = [\n  'parts/fretboard.pathogen',\n  'data/chords.json',\n  'data/tunings.yaml',\n];");
+      });
+
+      it('a list with a name, a call, an object, a colour or a spread in it is one to a line, as before', () => {
+        expect(format('let a = [1, size, 3];')).toBe('let a = [\n  1,\n  size,\n  3,\n];');
+        expect(format('let b = [1, sin(2), 3];')).toBe('let b = [\n  1,\n  sin(2),\n  3,\n];');
+        expect(format('let c = [#ff0000, #00ff00];')).toBe('let c = [\n  #ff0000,\n  #00ff00,\n];');
+        expect(format('let d = [1, ...rest];')).toBe('let d = [\n  1,\n  ...rest,\n];');
+        expect(format('let e = [`a${n}`, `b`];')).toBe('let e = [\n  `a${n}`,\n  `b`,\n];');
+      });
+
+      it('inside an object, a call and a loop head it follows the same rule', () => {
+        expect(format('let chord = { frets: [null, 3, 2], root: 5 };')).toBe('let chord = {\n  frets: [null, 3, 2],\n  root: 5,\n};');
+        expect(format('show([1, 2, 3]);')).toBe('show([1, 2, 3]);');
+        expect(format('for (n in [1, 2, 3]) {\nlog(n);\n}')).toBe('for (n in [1, 2, 3]) {\n  log(n);\n}');
+      });
+
+      it('packed inside a block, each line is indented with the block', () => {
+        const source = "fn names() {\nreturn ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];\n}";
+        expect(format(source)).toBe("fn names() {\n  return [\n    'C', 'Db', 'D', 'Eb', 'E', 'F',\n    'F#', 'G', 'Ab', 'A', 'Bb', 'B',\n  ];\n}");
+      });
+
+      it('a string with a quote or a line break in it is written as any string is, and reads back the same', () => {
+        const source = `let words = ['it\\'s', "say \\"hi\\"", 'a\\nb'];`;
+        const once = format(source);
+        expect(once).toBe(`let words = ["it's", 'say "hi"', 'a\\nb'];`);
+        expect(format(once)).toBe(once);
+        expect(compile(`${once}\nlog(words);`).logs[0].parts).toEqual(compile(`${source}\nlog(words);`).logs[0].parts);
+      });
+
+      it('a list with a comment inside it is left exactly as written', () => {
+        // docs/syntax.md, "Formatting keeps every comment": a statement with a comment inside is never reflowed.
+        for (const source of ['let a = [1, // one\n  2];', 'let a = [\n  1, /* first */\n  2,\n];', 'let a = [\n  // the low string\n  4,\n  9,\n];']) {
+          expect(format(source)).toBe(source);
+        }
+      });
+
+      it('a method, an index or a block after the list stays on it', () => {
+        expect(format('let first = [3, 1, 2][0];')).toBe('let first = [3, 1, 2][0];');
+        expect(format('let sorted = [3, 1, 2].sort();')).toBe('let sorted = [3, 1, 2].sort();');
+        const mapped = format('let doubled = [1, 2, 3].map {|v|\nreturn v * 2;\n};');
+        expect(mapped).toBe('let doubled = [1, 2, 3].map() {|v|\n  return v * 2;\n};');
+        expect(format(mapped)).toBe(mapped);
+        expect(compile(`${mapped}\nlog(doubled);`).logs[0].parts[0].value).toBe('[2, 4, 6]');
+      });
+
+      it('inside a lambda and a path block it follows the same rule', () => {
+        const lambda = format('let pick = {|i|\nreturn [10, 20, 30][i];\n};');
+        expect(lambda).toBe('let pick = {|i|\n  return [10, 20, 30][i];\n};');
+        const block = format('let b = @{\nfor (step in [10, 20, 30]) {\nh step\n}\n};');
+        expect(block).toBe('let b = @{\n  for (step in [10, 20, 30]) {\n    h step\n  }\n};');
+        expect(format(block)).toBe(block);
+      });
+
+      it('a plain list spread into another list is on its line, and the outer list is one to a line', () => {
+        const once = format('let all = [0, ...[1, 2, 3], 4];');
+        expect(once).toBe('let all = [\n  0,\n  ...[1, 2, 3],\n  4,\n];');
+        expect(format(once)).toBe(once);
+      });
+
+      it('every form is left as it is by a second pass, and reads back as the same list', () => {
+        const sources = [
+          'let chord = [null, 3, 2, 0, 1, 0];',
+          "let notes = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];",
+          `let v = [${Array.from({ length: 40 }, (_, index) => String(100 + index)).join(', ')}];`,
+          "let files = ['parts/fretboard.pathogen', 'data/chords.json', 'data/tunings.yaml'];",
+          'let pairs = [[0, 5], [1, 2]];',
+        ];
+        for (const source of sources) {
+          const once = format(source);
+          expect(format(once)).toBe(once);
+          const name = source.slice(4, source.indexOf(' ='));
+          expect(compile(`${once}\nlog(${name});`).logs[0].parts).toEqual(compile(`${source}\nlog(${name});`).logs[0].parts);
+        }
+      });
     });
 
     it('formats spread elements in arrays', () => {

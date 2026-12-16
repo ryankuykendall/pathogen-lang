@@ -40,16 +40,8 @@ let stem = @{
   c 0 -70 90 -70 90 0
 };
 
-let capNames = [
-  'butt',
-  'round',
-  'square',
-];
-let anchors = [
-  65,
-  200,
-  335,
-];
+let capNames = ['butt', 'round', 'square'];
+let anchors = [65, 200, 335];
 
 for ([capName, columnIndex] in capNames) {
   let anchorX = anchors[columnIndex];

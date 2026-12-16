@@ -200,17 +200,7 @@ fn numberFrets(slots, numbers) {
 
 fn markerDots(slots, dots) {
   let frets = slots.queryAll('command(line)');
-  for (n in [
-    3,
-    5,
-    7,
-    9,
-    12,
-    15,
-    17,
-    19,
-    21,
-  ]) {
+  for (n in [3, 5, 7, 9, 12, 15, 17, 19, 21]) {
     let here = frets[n - 1];
     let before = frets[n - 2];
     let x = (here.start.x + before.start.x) / 2;

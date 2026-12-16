@@ -2,6 +2,8 @@
 
 Canonical formatting rules for the Pathogen language, derived from the [formatting questionnaire](formatter-style-questionnaire-v1.md). This document is the authoritative reference for the formatter implementation, TextMate grammar snippets, and VS Code completions.
 
+> **Amended 2026-12-15:** section 8 ("Arrays") no longer holds for a list of plain values (numbers, strings, `true`, `false`, `null`), which is written on one line or packed. The rule is in [`formatter-short-lists/README.md`](formatter-short-lists/README.md). Everything else here stands.
+
 ## Design Philosophy
 
 **Expand for readability.** When in doubt, put each logical unit on its own line. The Pathogen language is designed for SVG authoring where users annotate, comment, and visually scan their code. Vertical space and consistent structure make code easier to read, navigate, and comment.

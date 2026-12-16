@@ -14,12 +14,7 @@ define TextLayer('labels') #{
   fill: #8a93a6;
 }
 
-let scores = [
-  12,
-  48,
-  77,
-  95,
-];
+let scores = [12, 48, 77, 95];
 
 for ([score, row] in scores) {
   let y = 30 + row * 28;

@@ -9,20 +9,8 @@ define default PathLayer('marks') #{
 // Before: the same value compared on every branch. Two rows of markers,
 // and `kind` is tested up to three times per marker.
 let rows = [
-  [
-    'dot',
-    'ring',
-    'box',
-    'spark',
-    'ring',
-  ],
-  [
-    'ring',
-    'box',
-    'dot',
-    'dot',
-    'spark',
-  ],
+  ['dot', 'ring', 'box', 'spark', 'ring'],
+  ['ring', 'box', 'dot', 'dot', 'spark'],
 ];
 
 for ([kinds, row] in rows) {

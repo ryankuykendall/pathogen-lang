@@ -40,21 +40,9 @@ let ring = @{
   circle(0, 0, 52);
 };
 
-let phases = [
-  0%,
-  4%,
-  8%,
-];
-let phaseLabels = [
-  '0%',
-  '4%',
-  '8%',
-];
-let anchors = [
-  95,
-  240,
-  385,
-];
+let phases = [0%, 4%, 8%];
+let phaseLabels = ['0%', '4%', '8%'];
+let anchors = [95, 240, 385];
 
 for ([phase, columnIndex] in phases) {
   let anchorX = anchors[columnIndex];

@@ -32,22 +32,8 @@ let anchors = [
   blue,
   purple,
 ];
-let anchor_names = [
-  'RED',
-  'AMBER',
-  'GREEN',
-  'TEAL',
-  'BLUE',
-  'PURPLE',
-];
-let anchor_hues = [
-  '27',
-  '80',
-  '140',
-  '200',
-  '260',
-  '320',
-];
+let anchor_names = ['RED', 'AMBER', 'GREEN', 'TEAL', 'BLUE', 'PURPLE'];
+let anchor_hues = ['27', '80', '140', '200', '260', '320'];
 
 let ramp_red = Color.palette(red, 9);
 let ramp_amber = Color.palette(amber, 9);
@@ -461,15 +447,8 @@ let g_row_h = 22;
 let g_row_gap = 2;
 
 let stop_numbers = [
-  'j=0',
-  'j=1',
-  'j=2',
-  'j=3',
-  'j=4',
-  'j=5',
-  'j=6',
-  'j=7',
-  'j=8',
+  'j=0', 'j=1', 'j=2', 'j=3', 'j=4',
+  'j=5', 'j=6', 'j=7', 'j=8',
 ];
 let g_col_label = TextLayer('g-col-label') #{
   font-family: 'monospace';
@@ -618,11 +597,7 @@ let pair_labels = [
   'blue[0] · blue[7]',
   'purple[1] · purple[7]',
 ];
-let pair_targets = [
-  'AA large',
-  'AAA large',
-  'AAA large',
-];
+let pair_targets = ['AA large', 'AAA large', 'AAA large'];
 
 let pair_x_start = 240;
 let pair_w = 210;

@@ -292,9 +292,9 @@ describe('editor support', () => {
   const doc = (source: string) => new StringTextDocument(source);
 
   it('the formatter keeps const (it used to print every declaration as let)', () => {
-    // (Array literals always print one element per line — the formatter's existing style.)
-    const edits = formatDocument(doc('let pair = [1, 2];\nconst   margin=10;\nconst [a,b]=pair;'));
-    expect(edits[0].newText).toBe('let pair = [\n  1,\n  2,\n];\nconst margin = 10;\nconst [a, b] = pair;');
+    // (A short list of plain values stays on its line — formatter.test.ts, "a list of plain values".)
+    const edits = formatDocument(doc('let pair = [1,2];\nconst   margin=10;\nconst [a,b]=pair;'));
+    expect(edits[0].newText).toBe('let pair = [1, 2];\nconst margin = 10;\nconst [a, b] = pair;');
   });
 
   it('the outline lists a const as a Constant', () => {

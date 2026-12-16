@@ -31,22 +31,8 @@ let anchors = [
   blue,
   purple,
 ];
-let anchor_names = [
-  'RED',
-  'AMBER',
-  'GREEN',
-  'TEAL',
-  'BLUE',
-  'PURPLE',
-];
-let anchor_hues = [
-  '27°',
-  '80°',
-  '140°',
-  '200°',
-  '260°',
-  '320°',
-];
+let anchor_names = ['RED', 'AMBER', 'GREEN', 'TEAL', 'BLUE', 'PURPLE'];
+let anchor_hues = ['27°', '80°', '140°', '200°', '260°', '320°'];
 
 let ramp_red = Color.palette(red, 9);
 let ramp_amber = Color.palette(amber, 9);
@@ -483,11 +469,7 @@ let card_labels = [
   'BLUE[0] · BLUE[7]',
   'PURPLE[1] · PURPLE[7]',
 ];
-let card_targets = [
-  'AA large',
-  'AAA large',
-  'AAA large',
-];
+let card_targets = ['AA large', 'AAA large', 'AAA large'];
 
 let card_name_layer = TextLayer('card-name') #{
   font-family: sans-serif;

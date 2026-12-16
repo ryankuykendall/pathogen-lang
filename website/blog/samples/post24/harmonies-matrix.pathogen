@@ -91,13 +91,7 @@ layer('diagram').append(layer('bg'), layer('masthead'));
 let y0 = 72;
 let row_h = 76;
 let label_x = 16;
-let col_x = [
-  123,
-  201,
-  279,
-  357,
-  435,
-];
+let col_x = [123, 201, 279, 357, 435];
 let sw_w = 70;
 let sw_h = 42;
 

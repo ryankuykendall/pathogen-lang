@@ -20,21 +20,11 @@ let guide = bird.querySelector('#shoulder').boundingBox();
 let shoulder = Point(guide.x + guide.width / 2, guide.y + guide.height / 2);
 
 // Three poses: the wing as drawn, lifted, and lowered.
-let angles = [
-  0deg,
-  28deg,
-  -40deg,
-];
+let angles = [0deg, 28deg, -40deg];
 
 // The parts, by their ids in the file, from the back sheet
 // of paper to the front.
-let names = [
-  'tail',
-  'body',
-  'beak',
-  'wing',
-  'eye',
-];
+let names = ['tail', 'body', 'beak', 'wing', 'eye'];
 
 for (name in names) {
   let part = bird.querySelector(`#${name}`);

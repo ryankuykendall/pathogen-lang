@@ -32,14 +32,7 @@ let anchors = [
   blue,
   purple,
 ];
-let anchor_names = [
-  'Red',
-  'Amber',
-  'Green',
-  'Teal',
-  'Blue',
-  'Purple',
-];
+let anchor_names = ['Red', 'Amber', 'Green', 'Teal', 'Blue', 'Purple'];
 
 let ramp_red = Color.palette(red, 9);
 let ramp_amber = Color.palette(amber, 9);
@@ -182,15 +175,8 @@ let row_l_label = TextLayer('row-l-label') #{
   text-anchor: start;
 };
 let L_values = [
-  '0.95',
-  '0.85',
-  '0.75',
-  '0.65',
-  '0.55',
-  '0.45',
-  '0.35',
-  '0.25',
-  '0.15',
+  '0.95', '0.85', '0.75', '0.65', '0.55',
+  '0.45', '0.35', '0.25', '0.15',
 ];
 let grid_right_x = calc(col_start_x + col_total);
 for ([lv, ri] in L_values) {

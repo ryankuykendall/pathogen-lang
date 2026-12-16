@@ -22,6 +22,7 @@ import type {
   SwitchExpression,
   ArrayDestructuringPattern,
   ObjectDestructuringPattern,
+  SpreadElement,
 } from '../parser/ast';
 
 export interface FormatOptions {
@@ -990,6 +991,98 @@ function formatStringValue(value: string): string {
   return `'${escapeCommon(value).replace(/'/g, "\\'")}'`;
 }
 
+// --- Lists of plain values ---
+
+/**
+ * The most characters a list of plain values takes on one line, brackets
+ * included, and the most a packed line takes, its last comma included. It is
+ * the list's own text that is measured, not where it sits on its line, so a
+ * list is written the same way wherever it is.
+ */
+const PLAIN_LIST_WIDTH = 60;
+
+/** The longest item a list too long for one line can hold and still be packed. */
+const PLAIN_LIST_PACKED_ITEM = 12;
+
+/**
+ * A plain value as it is written, or null when the element is not one: a
+ * number (with its unit, with a minus sign), a quoted string, true, false or
+ * null. A name, a call, a colour, a template, a spread, a list or an object
+ * is not a plain value.
+ */
+function plainValueText(element: Expression | SpreadElement): string | null {
+  switch (element.type) {
+    case 'NumberLiteral':
+      return `${element.value}${element.unit ?? ''}`;
+    case 'StringLiteral':
+      return formatStringValue(element.value);
+    case 'BooleanLiteral':
+      return element.value ? 'true' : 'false';
+    case 'NullLiteral':
+      return 'null';
+    case 'UnaryExpression':
+      return element.operator === '-' && element.argument.type === 'NumberLiteral'
+        ? `-${element.argument.value}${element.argument.unit ?? ''}`
+        : null;
+    default:
+      return null;
+  }
+}
+
+/**
+ * A list whose every element is a plain value is data, and is written to be
+ * read across (project-docs/developer-experience/formatter-short-lists/):
+ *
+ *   - on one line, `[4, 9, 2, 7, 11, 4]`, when that is at most 60 characters;
+ *   - else packed, as many items to a line as fit in 60 characters, when no
+ *     item is longer than 12 characters;
+ *   - else one item to a line.
+ *
+ * Returns null for any other list, which is one item to a line.
+ */
+function formatPlainList(elements: (Expression | SpreadElement)[], inner: string, close: string): string | null {
+  const items: string[] = [];
+  for (const element of elements) {
+    const text = plainValueText(element);
+    if (text === null) return null;
+    items.push(text);
+  }
+  const oneLine = `[${items.join(', ')}]`;
+  if (oneLine.length <= PLAIN_LIST_WIDTH) return oneLine;
+  if (items.some((item) => item.length > PLAIN_LIST_PACKED_ITEM)) return null;
+
+  // Fill each line to find how few lines the list needs, then share the items
+  // out evenly over that many, so the last line isn't left with one item.
+  // (Items of very different lengths may not fit that way; then the lines stay filled.)
+  const filled = packRows(items, items.length);
+  const even = packRows(items, Math.ceil(items.length / filled.length));
+  const rows = even.length === filled.length ? even : filled;
+  return `[\n${rows.map((text) => `${inner}${text}`).join('\n')}\n${close}]`;
+}
+
+/**
+ * Items as lines of `a, b, c,`: at most `perRow` to a line, and no line over
+ * PLAIN_LIST_WIDTH.
+ */
+function packRows(items: string[], perRow: number): string[] {
+  const rows: string[] = [];
+  let row = '';
+  let inRow = 0;
+  for (const item of items) {
+    const joined = `${row} ${item},`;
+    if (inRow > 0 && inRow < perRow && joined.length <= PLAIN_LIST_WIDTH) {
+      row = joined;
+      inRow += 1;
+    } else {
+      if (inRow > 0) rows.push(row);
+      row = `${item},`;
+      inRow = 1;
+    }
+  }
+  rows.push(row);
+  return rows;
+}
+
 function formatExpression(expr: Expression, depth: number, indent: string, source?: string): string {
   switch (expr.type) {
     case 'NumberLiteral': {
@@ -1085,6 +1178,8 @@ function formatExpression(expr: Expression, depth: number, indent: string, sourc
       if (expr.elements.length === 0) return '[]';
       const inner = indent.repeat(depth + 1);
       const close = indent.repeat(depth);
+      const plain = formatPlainList(expr.elements, inner, close);
+      if (plain !== null) return plain;
       const elements = expr.elements.map((e) => {
         const formatted = e.type === 'SpreadElement'
           ? `...${formatExpression(e.argument, depth + 1, indent, source)}`
