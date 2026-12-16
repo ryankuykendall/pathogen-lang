@@ -1,0 +1,8 @@
+{
+  "entryPoints": [
+    "main.pathogen",
+    "minor.pathogen",
+    "power.pathogen",
+    "ukulele.pathogen"
+  ]
+}

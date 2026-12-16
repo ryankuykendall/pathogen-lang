@@ -1,0 +1,91 @@
+// One movable chord shape in all twelve keys: a worksheet
+// page from a kit, a table of shapes and a table of tunings.
+import * as kit from "./parts/fretboard.pathogen";
+import chords from "./data/chords.json";
+import tunings from "./data/tunings.yaml";
+
+define ViewBox(0, 0, 520, 600);
+
+// The page's layers, each with a look from the kit.
+let paper = PathLayer('paper') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+let lines = PathLayer('lines') << kit.lineStyle;
+let ink = PathLayer('ink') << kit.inkStyle;
+let names = TextLayer('names') << kit.nameStyle;
+let small = TextLayer('small') << kit.smallStyle;
+let side = TextLayer('side') << kit.sideStyle;
+let sheet = GroupLayer('sheet') #{};
+sheet.append(lines, ink);
+sheet.append(names, small, side);
+
+// The page: which shape. Change this line for another page.
+// The shape's row in the table names the tuning it is for.
+let shape = chords.movable.power;
+
+let instrument = tunings[shape.tuning];
+let tuning = instrument.strings;
+
+// The page's size, the same as the ViewBox; where the first
+// row of boxes starts; and how many boxes go across.
+let page = {
+  width: 520,
+  height: 600,
+  top: 172,
+  across: 4,
+};
+let middle = page.width / 2;
+let boxes = kit.twelveKeys(shape, tuning, page);
+let wide = kit.boxWidth(tuning.length);
+
+// The neck across the top, with 40 clear at each side. Its
+// twelve frets take half the string's length.
+let neckAt = Point(40, 98);
+let neckLength = (page.width - 80) * 2;
+let rootOpen = tuning[kit.rootIndex(shape)];
+
+paper.apply {
+  rect(0, 0, page.width, page.height);
+}
+
+lines.apply {
+  kit.neck(neckAt, neckLength);
+  for (box in boxes) {
+    kit.grid(box.at, tuning.length);
+    kit.marks(box.at, shape, box.barre);
+  }
+}
+
+ink.apply {
+  for (box in boxes) {
+    kit.dots(box.at, shape, box.barre);
+  }
+}
+
+// The page's heading, and a chord's name over its box.
+names.apply {
+  text(middle, 44)`${shape.title} in twelve keys`;
+  for (box in boxes) {
+    text(box.nameAt.x, box.nameAt.y)`${box.name}`;
+  }
+}
+
+// The small print: the tuning, the notes along the neck, and
+// each box's fingers. The kit hands lettering back as a text
+// block, and drawTo places it.
+small.apply {
+  text(middle, 62)`${instrument.name}`;
+  kit.neckNotes(neckLength, rootOpen).drawTo(neckAt.x, neckAt.y);
+  text(middle, 124)`The note under the barre on string ${shape.root} names the chord`;
+  for (box in boxes) {
+    kit.fingering(shape, box.barre).drawTo(box.at.x, box.at.y);
+  }
+}
+
+// Which fret the barre is at, beside it.
+side.apply {
+  for (box in boxes) {
+    text(box.at.x + wide + 8, box.at.y + 11)`fret ${box.barre}`;
+  }
+}

@@ -1182,17 +1182,7 @@ drawBoard(topOutline, topSlots, scaleLength);
 drawBoard(bottomOutline, bottomSlots, scaleLength);
 
 // Frets 3, 5, 7, 9, 12, 15, 17, 19 and 21 — as :nth counts them, from 0.
-let markerFrets = [
-  3,
-  5,
-  7,
-  9,
-  12,
-  15,
-  17,
-  19,
-  21,
-];
+let markerFrets = [3, 5, 7, 9, 12, 15, 17, 19, 21];
 for (fret in bottomSlots.queryAll('command(line):nth(2, 4, 6, 8, 11, 14, 16, 18, 20)')) {
   bottomMarks.apply {
     fret.block.draw();
@@ -1458,17 +1448,7 @@ fn numberFrets(slots, numbers) {
 
 fn markerDots(slots, dots) {
   let frets = slots.queryAll('command(line)');
-  for (n in [
-    3,
-    5,
-    7,
-    9,
-    12,
-    15,
-    17,
-    19,
-    21,
-  ]) {
+  for (n in [3, 5, 7, 9, 12, 15, 17, 19, 21]) {
     let here = frets[n - 1];
     let before = frets[n - 2];
     let x = (here.start.x + before.start.x) / 2;

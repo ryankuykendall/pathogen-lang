@@ -1542,12 +1542,7 @@ rightGhosts.subscribe('endpoint(A)') {|pivot|
   }
 };
 
-let positions = [
-  132deg,
-  204deg,
-  276deg,
-  348deg,
-];
+let positions = [132deg, 204deg, 276deg, 348deg];
 for (theta in positions) {
   let ghost = linkageBlock(theta);
   leftGhosts.apply {

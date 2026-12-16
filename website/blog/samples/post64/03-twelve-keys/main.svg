@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 600" width="520" height="600">
+
+  <path data-layer-name="paper" id="paper" d="M 0 0 l 520 0 l 0 600 l -520 0 z" fill="#fffdf7" stroke="none" stroke-width="2"/>
+  <g data-layer-name="sheet" id="sheet">
+    <path data-layer-name="lines" id="lines" d="M 40 90 h 440 M 40 106 h 440 M 38 90 v 16 M 40 90 v 16 M 89.39060484010969 90 v 16 M 136.00912803650144 90 v 16 M 180.01115457673123 90 v 16 M 221.54353713399217 90 v 16 M 260.74488617426016 90 v 16 M 297.74603255583816 90 v 16 M 332.67046416518485 90 v 16 M 365.6347380462558 90 v 16 M 396.74886939880275 90 v 16 M 426.1166987438759 90 v 16 M 453.8362384819101 90 v 16 M 480 90 v 16 M 30 172 v 80 M 42 172 v 80 M 54 172 v 80 M 66 172 v 80 M 78 172 v 80 M 90 172 v 80 M 30 172 h 60 M 30 188 h 60 M 30 204 h 60 M 30 220 h 60 M 30 236 h 60 M 30 252 h 60 M 152 172 v 80 M 164 172 v 80 M 176 172 v 80 M 188 172 v 80 M 200 172 v 80 M 212 172 v 80 M 152 172 h 60 M 152 188 h 60 M 152 204 h 60 M 152 220 h 60 M 152 236 h 60 M 152 252 h 60 M 274 172 v 80 M 286 172 v 80 M 298 172 v 80 M 310 172 v 80 M 322 172 v 80 M 334 172 v 80 M 274 172 h 60 M 274 188 h 60 M 274 204 h 60 M 274 220 h 60 M 274 236 h 60 M 274 252 h 60 M 396 172 v 80 M 408 172 v 80 M 420 172 v 80 M 432 172 v 80 M 444 172 v 80 M 456 172 v 80 M 396 172 h 60 M 396 188 h 60 M 396 204 h 60 M 396 220 h 60 M 396 236 h 60 M 396 252 h 60 M 30 320 v 80 M 42 320 v 80 M 54 320 v 80 M 66 320 v 80 M 78 320 v 80 M 90 320 v 80 M 30 320 h 60 M 30 336 h 60 M 30 352 h 60 M 30 368 h 60 M 30 384 h 60 M 30 400 h 60 M 152 320 v 80 M 164 320 v 80 M 176 320 v 80 M 188 320 v 80 M 200 320 v 80 M 212 320 v 80 M 152 320 h 60 M 152 336 h 60 M 152 352 h 60 M 152 368 h 60 M 152 384 h 60 M 152 400 h 60 M 274 320 v 80 M 286 320 v 80 M 298 320 v 80 M 310 320 v 80 M 322 320 v 80 M 334 320 v 80 M 274 320 h 60 M 274 336 h 60 M 274 352 h 60 M 274 368 h 60 M 274 384 h 60 M 274 400 h 60 M 396 320 v 80 M 408 320 v 80 M 420 320 v 80 M 432 320 v 80 M 444 320 v 80 M 456 320 v 80 M 396 320 h 60 M 396 336 h 60 M 396 352 h 60 M 396 368 h 60 M 396 384 h 60 M 396 400 h 60 M 30 468 v 80 M 42 468 v 80 M 54 468 v 80 M 66 468 v 80 M 78 468 v 80 M 90 468 v 80 M 30 468 h 60 M 30 484 h 60 M 30 500 h 60 M 30 516 h 60 M 30 532 h 60 M 30 548 h 60 M 152 468 v 80 M 164 468 v 80 M 176 468 v 80 M 188 468 v 80 M 200 468 v 80 M 212 468 v 80 M 152 468 h 60 M 152 484 h 60 M 152 500 h 60 M 152 516 h 60 M 152 532 h 60 M 152 548 h 60 M 274 468 v 80 M 286 468 v 80 M 298 468 v 80 M 310 468 v 80 M 322 468 v 80 M 334 468 v 80 M 274 468 h 60 M 274 484 h 60 M 274 500 h 60 M 274 516 h 60 M 274 532 h 60 M 274 548 h 60 M 396 468 v 80 M 408 468 v 80 M 420 468 v 80 M 432 468 v 80 M 444 468 v 80 M 456 468 v 80 M 396 468 h 60 M 396 484 h 60 M 396 500 h 60 M 396 516 h 60 M 396 532 h 60 M 396 548 h 60" fill="none" stroke="#2b2a33" stroke-width="1" stroke-linecap="round"/>
+    <path data-layer-name="ink" id="ink" d="M 30 169 l 60 0 l 0 3 l -60 0 z M 30 176 l 60 0 l 0 8 l -60 0 z M 26 180 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 86 180 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 37.5 212 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 49.5 212 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 61.5 196 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 152 176 l 60 0 l 0 8 l -60 0 z M 148 180 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 208 180 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 159.5 212 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 171.5 212 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 183.5 196 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 274 176 l 60 0 l 0 8 l -60 0 z M 270 180 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 330 180 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 281.5 212 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 293.5 212 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 305.5 196 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 396 176 l 60 0 l 0 8 l -60 0 z M 392 180 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 452 180 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 403.5 212 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 415.5 212 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 427.5 196 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 30 324 l 60 0 l 0 8 l -60 0 z M 26 328 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 86 328 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 37.5 360 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 49.5 360 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 61.5 344 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 152 324 l 60 0 l 0 8 l -60 0 z M 148 328 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 208 328 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 159.5 360 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 171.5 360 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 183.5 344 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 274 324 l 60 0 l 0 8 l -60 0 z M 270 328 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 330 328 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 281.5 360 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 293.5 360 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 305.5 344 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 396 324 l 60 0 l 0 8 l -60 0 z M 392 328 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 452 328 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 403.5 360 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 415.5 360 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 427.5 344 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 30 472 l 60 0 l 0 8 l -60 0 z M 26 476 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 86 476 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 37.5 508 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 49.5 508 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 61.5 492 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 152 472 l 60 0 l 0 8 l -60 0 z M 148 476 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 208 476 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 159.5 508 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 171.5 508 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 183.5 492 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 274 472 l 60 0 l 0 8 l -60 0 z M 270 476 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 330 476 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 281.5 508 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 293.5 508 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 305.5 492 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 396 472 l 60 0 l 0 8 l -60 0 z M 392 476 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 452 476 a 4 4 0 1 1 8 0 a 4 4 0 1 1 -8 0 M 403.5 508 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 415.5 508 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 427.5 492 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0" fill="#2b2a33" stroke="none" stroke-width="2"/>
+    <text data-layer-name="names" id="names" x="260" y="44" font-family="Georgia, serif" font-size="15" font-weight="700" fill="#2b2a33" text-anchor="middle">The E-shape major chord in twelve keys</text>
+    <text data-layer-name="names" x="60" y="158" font-family="Georgia, serif" font-size="15" font-weight="700" fill="#2b2a33" text-anchor="middle">F</text>
+    <text data-layer-name="names" x="182" y="158" font-family="Georgia, serif" font-size="15" font-weight="700" fill="#2b2a33" text-anchor="middle">F#</text>
+    <text data-layer-name="names" x="304" y="158" font-family="Georgia, serif" font-size="15" font-weight="700" fill="#2b2a33" text-anchor="middle">G</text>
+    <text data-layer-name="names" x="426" y="158" font-family="Georgia, serif" font-size="15" font-weight="700" fill="#2b2a33" text-anchor="middle">Ab</text>
+    <text data-layer-name="names" x="60" y="306" font-family="Georgia, serif" font-size="15" font-weight="700" fill="#2b2a33" text-anchor="middle">A</text>
+    <text data-layer-name="names" x="182" y="306" font-family="Georgia, serif" font-size="15" font-weight="700" fill="#2b2a33" text-anchor="middle">Bb</text>
+    <text data-layer-name="names" x="304" y="306" font-family="Georgia, serif" font-size="15" font-weight="700" fill="#2b2a33" text-anchor="middle">B</text>
+    <text data-layer-name="names" x="426" y="306" font-family="Georgia, serif" font-size="15" font-weight="700" fill="#2b2a33" text-anchor="middle">C</text>
+    <text data-layer-name="names" x="60" y="454" font-family="Georgia, serif" font-size="15" font-weight="700" fill="#2b2a33" text-anchor="middle">Db</text>
+    <text data-layer-name="names" x="182" y="454" font-family="Georgia, serif" font-size="15" font-weight="700" fill="#2b2a33" text-anchor="middle">D</text>
+    <text data-layer-name="names" x="304" y="454" font-family="Georgia, serif" font-size="15" font-weight="700" fill="#2b2a33" text-anchor="middle">Eb</text>
+    <text data-layer-name="names" x="426" y="454" font-family="Georgia, serif" font-size="15" font-weight="700" fill="#2b2a33" text-anchor="middle">E</text>
+    <text data-layer-name="small" id="small" x="260" y="62" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">Guitar, standard tuning</text>
+    <text data-layer-name="small" x="64.69530242005484" y="101" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">F</text>
+    <text data-layer-name="small" x="112.69986643830556" y="101" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">F#</text>
+    <text data-layer-name="small" x="158.01014130661633" y="101" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">G</text>
+    <text data-layer-name="small" x="200.77734585536172" y="101" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">Ab</text>
+    <text data-layer-name="small" x="241.14421165412614" y="101" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">A</text>
+    <text data-layer-name="small" x="279.24545936504916" y="101" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">Bb</text>
+    <text data-layer-name="small" x="315.2082483605115" y="101" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">B</text>
+    <text data-layer-name="small" x="349.15260110572035" y="101" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">C</text>
+    <text data-layer-name="small" x="381.19180372252924" y="101" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">Db</text>
+    <text data-layer-name="small" x="411.4327840713393" y="101" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">D</text>
+    <text data-layer-name="small" x="439.976468612893" y="101" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">Eb</text>
+    <text data-layer-name="small" x="466.91811924095504" y="101" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">E</text>
+    <text data-layer-name="small" x="260" y="124" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">The note under the barre on string 6 names the chord</text>
+    <text data-layer-name="small" x="30" y="264" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="42" y="264" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">3</text>
+    <text data-layer-name="small" x="54" y="264" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">4</text>
+    <text data-layer-name="small" x="66" y="264" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">2</text>
+    <text data-layer-name="small" x="78" y="264" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="90" y="264" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="152" y="264" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="164" y="264" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">3</text>
+    <text data-layer-name="small" x="176" y="264" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">4</text>
+    <text data-layer-name="small" x="188" y="264" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">2</text>
+    <text data-layer-name="small" x="200" y="264" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="212" y="264" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="274" y="264" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="286" y="264" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">3</text>
+    <text data-layer-name="small" x="298" y="264" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">4</text>
+    <text data-layer-name="small" x="310" y="264" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">2</text>
+    <text data-layer-name="small" x="322" y="264" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="334" y="264" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="396" y="264" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="408" y="264" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">3</text>
+    <text data-layer-name="small" x="420" y="264" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">4</text>
+    <text data-layer-name="small" x="432" y="264" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">2</text>
+    <text data-layer-name="small" x="444" y="264" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="456" y="264" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="30" y="412" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="42" y="412" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">3</text>
+    <text data-layer-name="small" x="54" y="412" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">4</text>
+    <text data-layer-name="small" x="66" y="412" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">2</text>
+    <text data-layer-name="small" x="78" y="412" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="90" y="412" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="152" y="412" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="164" y="412" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">3</text>
+    <text data-layer-name="small" x="176" y="412" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">4</text>
+    <text data-layer-name="small" x="188" y="412" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">2</text>
+    <text data-layer-name="small" x="200" y="412" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="212" y="412" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="274" y="412" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="286" y="412" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">3</text>
+    <text data-layer-name="small" x="298" y="412" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">4</text>
+    <text data-layer-name="small" x="310" y="412" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">2</text>
+    <text data-layer-name="small" x="322" y="412" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="334" y="412" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="396" y="412" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="408" y="412" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">3</text>
+    <text data-layer-name="small" x="420" y="412" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">4</text>
+    <text data-layer-name="small" x="432" y="412" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">2</text>
+    <text data-layer-name="small" x="444" y="412" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="456" y="412" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="30" y="560" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="42" y="560" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">3</text>
+    <text data-layer-name="small" x="54" y="560" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">4</text>
+    <text data-layer-name="small" x="66" y="560" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">2</text>
+    <text data-layer-name="small" x="78" y="560" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="90" y="560" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="152" y="560" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="164" y="560" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">3</text>
+    <text data-layer-name="small" x="176" y="560" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">4</text>
+    <text data-layer-name="small" x="188" y="560" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">2</text>
+    <text data-layer-name="small" x="200" y="560" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="212" y="560" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="274" y="560" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="286" y="560" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">3</text>
+    <text data-layer-name="small" x="298" y="560" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">4</text>
+    <text data-layer-name="small" x="310" y="560" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">2</text>
+    <text data-layer-name="small" x="322" y="560" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="334" y="560" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="396" y="560" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="408" y="560" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">3</text>
+    <text data-layer-name="small" x="420" y="560" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">4</text>
+    <text data-layer-name="small" x="432" y="560" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">2</text>
+    <text data-layer-name="small" x="444" y="560" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="small" x="456" y="560" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+    <text data-layer-name="side" id="side" x="98" y="183" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="start">fret 1</text>
+    <text data-layer-name="side" x="220" y="183" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="start">fret 2</text>
+    <text data-layer-name="side" x="342" y="183" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="start">fret 3</text>
+    <text data-layer-name="side" x="464" y="183" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="start">fret 4</text>
+    <text data-layer-name="side" x="98" y="331" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="start">fret 5</text>
+    <text data-layer-name="side" x="220" y="331" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="start">fret 6</text>
+    <text data-layer-name="side" x="342" y="331" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="start">fret 7</text>
+    <text data-layer-name="side" x="464" y="331" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="start">fret 8</text>
+    <text data-layer-name="side" x="98" y="479" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="start">fret 9</text>
+    <text data-layer-name="side" x="220" y="479" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="start">fret 10</text>
+    <text data-layer-name="side" x="342" y="479" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="start">fret 11</text>
+    <text data-layer-name="side" x="464" y="479" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="start">fret 12</text>
+  </g>
+<script type="application/json" id="pathogen-metadata"><![CDATA[{"layers":[{"name":"paper","type":"path","styles":{"fill":"#fffdf7","stroke":"none"},"isDefault":false},{"name":"sheet","type":"group","styles":{},"isDefault":false,"children":[{"name":"lines","type":"path","styles":{"fill":"none","stroke":"#2b2a33","stroke-width":"1","stroke-linecap":"round"},"isDefault":false},{"name":"ink","type":"path","styles":{"fill":"#2b2a33","stroke":"none"},"isDefault":false},{"name":"names","type":"text","styles":{"font-family":"Georgia, serif","font-size":"15","font-weight":"700","fill":"#2b2a33","text-anchor":"middle"},"isDefault":false},{"name":"small","type":"text","styles":{"font-family":"system-ui, sans-serif","font-size":"9","fill":"#6b6878","text-anchor":"middle"},"isDefault":false},{"name":"side","type":"text","styles":{"font-family":"system-ui, sans-serif","font-size":"9","fill":"#6b6878","text-anchor":"start"},"isDefault":false}]}],"masks":[],"clipPaths":[],"gradients":[],"cssProperties":[],"viewBox":{"originX":0,"originY":0,"width":520,"height":600}}]]></script>
+</svg>

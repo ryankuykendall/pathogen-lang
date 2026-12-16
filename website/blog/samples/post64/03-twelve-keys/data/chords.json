@@ -1,0 +1,68 @@
+{
+  "open": [
+    {
+      "frets": [null, 3, 2, 0, 1, 0],
+      "fingers": [0, 3, 2, 0, 1, 0],
+      "root": 5,
+      "suffix": ""
+    },
+    {
+      "frets": [3, 2, 0, 0, 0, 3],
+      "fingers": [2, 1, 0, 0, 0, 3],
+      "root": 6,
+      "suffix": ""
+    },
+    {
+      "frets": [null, null, 0, 2, 3, 2],
+      "fingers": [0, 0, 0, 1, 3, 2],
+      "root": 4,
+      "suffix": ""
+    },
+    {
+      "frets": [null, 0, 2, 2, 1, 0],
+      "fingers": [0, 0, 2, 3, 1, 0],
+      "root": 5,
+      "suffix": "m"
+    },
+    {
+      "frets": [0, 2, 2, 1, 0, 0],
+      "fingers": [0, 2, 3, 1, 0, 0],
+      "root": 6,
+      "suffix": ""
+    }
+  ],
+  "movable": {
+    "major": {
+      "title": "The E-shape major chord",
+      "tuning": "guitar",
+      "frets": [0, 2, 2, 1, 0, 0],
+      "fingers": [0, 2, 3, 1, 0, 0],
+      "root": 6,
+      "suffix": ""
+    },
+    "minor": {
+      "title": "The E-shape minor chord",
+      "tuning": "guitar",
+      "frets": [0, 2, 2, 0, 0, 0],
+      "fingers": [0, 2, 3, 0, 0, 0],
+      "root": 6,
+      "suffix": "m"
+    },
+    "power": {
+      "title": "The one-finger power chord",
+      "tuning": "dropD",
+      "frets": [0, 0, 0, null, null, null],
+      "fingers": [0, 0, 0, 0, 0, 0],
+      "root": 6,
+      "suffix": "5"
+    },
+    "ukulele": {
+      "title": "The A-shape major chord",
+      "tuning": "ukulele",
+      "frets": [2, 1, 0, 0],
+      "fingers": [2, 1, 0, 0],
+      "root": 1,
+      "suffix": ""
+    }
+  }
+}

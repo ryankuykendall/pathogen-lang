@@ -61,7 +61,30 @@ Standards for code examples embedded in blog posts, documentation, and tutorials
   not `let knife = @{ m 90 -15 l 0 130 };`. A block containing a single statement (e.g. `@{ circle(0, 0, 40); }`) may stay on one line.
 
 - **Published samples use descriptive variable names.** Code in blog posts and docs is teaching material: `piece`, `seamNormal`, `tabStart` — never `p`, `n`, `a`. Allowed short names: loop indices (`i`, `j`, `k`) in numeric ranges, coordinate members (`.x`/`.y`), and the parametric fraction `t` (a documented API concept). This is doubly important because ten single letters — `m l h v c s q t a z` (and uppercase) — are path commands, and a variable with one of those names breaks in path-argument position with an unhelpful parse error (`let a = ...; M a.x a.y` fails because `a` is the arc command). Descriptive names sidestep the trap and read better.
-- **Run the formatter before publication** — `npm run format:samples -- <dir>`; enforced by validate-samples check #6.
+- **Keep each layer in a variable, and draw through the variable.** Make the layer with its constructor, give it a name that says what is on it, and write `name.apply { … }`:
+
+  ```pathogen
+  let outline = PathLayer('outline') #{
+    fill: none;
+    stroke: #2b2a33;
+  };
+  let labels = TextLayer('labels') << kit.labelStyle;
+  let panel = GroupLayer('panel') #{};
+  panel.append(outline, labels);
+
+  outline.apply {
+    rect(20, 20, 160, 90);
+  }
+  labels.apply {
+    text(100, 70)`panel`;
+  }
+  ```
+
+  not `define PathLayer('outline') #{ … }` followed by `layer('outline').apply { … }`. Looking a layer up by a string works, but the variable reads better: the reader sees one name, not a name and a string that must match.
+  - A style that is already a value (from a module, or built with `<<`) goes on with `<<`: `PathLayer('lines') << kit.lineStyle`. The constructor itself takes only a `#{ … }` written in place.
+  - Two cases still need the older forms. The **default layer**, where bare path commands go, is `define default PathLayer(…)`: a constructor can't make one. A layer chosen by a **computed name** is `layer(name)`, as in `` layer(`shard${i % 3}`) ``.
+  - This is for new samples (decided 2026-12-16). Published posts that use `define` and `layer('…')` stay as they are.
+- **Run the formatter before publication** — `npm run format:samples -- <dir>`; enforced by validate-samples check #6. A list of plain values (numbers, strings, `true`, `false`, `null`) stays on one line when it is short, so write data lists across: `let tuning = [4, 9, 2, 7, 11, 4];`.
 
 ---
 

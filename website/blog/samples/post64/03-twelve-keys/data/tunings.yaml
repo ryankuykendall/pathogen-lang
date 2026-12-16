@@ -1,0 +1,12 @@
+# Each string's open note as a number: C is 0, the note above
+# it is 1, and so on up to B, which is 11. The strings are in
+# the order a chord box draws them, left to right.
+guitar:
+  name: Guitar, standard tuning
+  strings: [4, 9, 2, 7, 11, 4] # E A D G B E
+dropD:
+  name: Guitar, drop D tuning
+  strings: [2, 9, 2, 7, 11, 4] # D A D G B E
+ukulele:
+  name: Ukulele, standard tuning
+  strings: [7, 0, 4, 9] # G C E A

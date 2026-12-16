@@ -1,0 +1,62 @@
+// Five open chords from a table: the shapes are in a data
+// file, and the kit draws and names each one.
+import * as kit from "./parts/fretboard.pathogen";
+import chords from "./data/chords.json";
+
+define ViewBox(0, 0, 560, 200);
+
+// The drawing's layers, each with a look from the kit.
+let paper = PathLayer('paper') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+let lines = PathLayer('lines') << kit.lineStyle;
+let ink = PathLayer('ink') << kit.inkStyle;
+let names = TextLayer('names') << kit.nameStyle;
+let small = TextLayer('small') << kit.smallStyle;
+let row = GroupLayer('row') #{};
+row.append(lines, ink, names, small);
+
+// Standard tuning: each open string's note as a number, where
+// C is 0. The strings are E, A, D, G, B and E.
+let tuning = [4, 9, 2, 7, 11, 4];
+let wide = kit.boxWidth(tuning.length);
+
+// A box for each row of the table, left to right.
+let boxes = [];
+for ([shape, index] in chords.open) {
+  boxes.push({
+    shape,
+    at: Point(46 + index * 102, 78),
+    name: kit.chordName(shape, tuning, 0),
+  });
+}
+
+paper.apply {
+  rect(0, 0, 560, 200);
+}
+
+lines.apply {
+  for (box in boxes) {
+    kit.grid(box.at, tuning.length);
+    kit.marks(box.at, box.shape, 0);
+  }
+}
+
+ink.apply {
+  for (box in boxes) {
+    kit.dots(box.at, box.shape, 0);
+  }
+}
+
+names.apply {
+  for (box in boxes) {
+    text(box.at.x + wide / 2, box.at.y - kit.nameRise(box.shape, 0))`${box.name}`;
+  }
+}
+
+small.apply {
+  for (box in boxes) {
+    kit.fingering(box.shape, 0).drawTo(box.at.x, box.at.y);
+  }
+}

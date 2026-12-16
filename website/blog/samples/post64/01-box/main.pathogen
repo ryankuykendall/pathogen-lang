@@ -1,0 +1,67 @@
+// One chord box, drawn by a kit: C major.
+import * as kit from "./parts/fretboard.pathogen";
+
+define ViewBox(0, 0, 200, 200);
+
+// The drawing's layers, each with a look from the kit.
+let paper = PathLayer('paper') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+let lines = PathLayer('lines') << kit.lineStyle;
+let ink = PathLayer('ink') << kit.inkStyle;
+let names = TextLayer('names') << kit.nameStyle;
+let small = TextLayer('small') << kit.smallStyle;
+let box = GroupLayer('box') #{};
+box.append(lines, ink, names, small);
+
+// A chord's shape. Each list has a number for each string, in
+// the order the box draws them: on a guitar, from the lowest
+// string to the highest. `frets` is the fret the string is
+// pressed at: 0 is a string played open, and null one that
+// isn't played. `fingers` is the finger that presses it.
+// `root` is the string that sounds the note the chord is
+// named for, by its number: players call the lowest string 6
+// and the highest 1.
+let chord = {
+  frets: [null, 3, 2, 0, 1, 0],
+  fingers: [0, 3, 2, 0, 1, 0],
+  root: 5,
+  suffix: '',
+};
+
+// Standard tuning: each open string's note as a number, where
+// C is 0. The strings are E, A, D, G, B and E.
+let tuning = [4, 9, 2, 7, 11, 4];
+
+// The box's top left corner. A barre of 0 means there is
+// none: the box starts at the nut.
+let at = Point(70, 78);
+let barre = 0;
+
+paper.apply {
+  rect(0, 0, 200, 200);
+}
+
+// The kit's drawing functions draw into the open layer.
+lines.apply {
+  kit.grid(at, tuning.length);
+  kit.marks(at, chord, barre);
+}
+
+ink.apply {
+  kit.dots(at, chord, barre);
+}
+
+// The name, worked out by the kit, in the middle over the box.
+let name = kit.chordName(chord, tuning, barre);
+let middle = at.x + kit.boxWidth(tuning.length) / 2;
+names.apply {
+  text(middle, at.y - kit.nameRise(chord, barre))`${name}`;
+}
+
+// The finger numbers come back as a text block, and drawTo
+// places it at the box's corner.
+small.apply {
+  kit.fingering(chord, barre).drawTo(at.x, at.y);
+}

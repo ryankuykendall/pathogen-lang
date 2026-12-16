@@ -572,21 +572,11 @@ let guide = bird.querySelector('#shoulder').boundingBox();
 let shoulder = Point(guide.x + guide.width / 2, guide.y + guide.height / 2);
 
 // Three poses: the wing as drawn, lifted, and lowered.
-let angles = [
-  0deg,
-  28deg,
-  -40deg,
-];
+let angles = [0deg, 28deg, -40deg];
 
 // The parts, by their ids in the file, from the back sheet
 // of paper to the front.
-let names = [
-  'tail',
-  'body',
-  'beak',
-  'wing',
-  'eye',
-];
+let names = ['tail', 'body', 'beak', 'wing', 'eye'];
 
 for (name in names) {
   let part = bird.querySelector(`#${name}`);
@@ -606,7 +596,7 @@ for (name in names) {
 }
 </code>
   <img src="/blog/samples/post63/03-poses/main.svg" alt="One drawing, three poses. Each part is on its own layer in the file's paint; only the wing turns." loading="lazy">
-  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"art/bird.svg","text":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"230\" height=\"150\" viewBox=\"0 0 230 150\">\n  \u003ctitle>Paper-cut bird\u003c/title>\n  \u003cg id=\"bird\" transform=\"translate(16 18)\" fill=\"#2f4858\">\n    \u003cpath id=\"tail\" d=\"M 50 80 L 54 94 L 6 110 L 24 88 L 4 62 Z\"/>\n    \u003cpath id=\"body\" d=\"M 44 86 C 70 70 104 62 134 62 C 142 52 158 48 168 56 C 178 64 180 74 174 84 C 166 96 146 104 118 106 C 90 108 62 100 44 86 Z\"/>\n    \u003cpath id=\"beak\" fill=\"#f6ae2d\" d=\"M 176 64 L 198 72 L 177 78 Z\"/>\n    \u003cpath id=\"wing\" fill=\"#f26419\" d=\"M 84 80 C 74 72 68 62 74 58 C 64 50 60 42 68 40 C 60 30 62 20 56 4 C 90 20 112 46 118 74 C 110 82 96 84 84 80 Z\"/>\n    \u003ccircle id=\"eye\" fill=\"#fdf6e3\" cx=\"164\" cy=\"66\" r=\"3\"/>\n    \u003ccircle id=\"shoulder\" class=\"guide\" display=\"none\" cx=\"106\" cy=\"76\" r=\"2\"/>\n  \u003c/g>\n\u003c/svg>\n","kind":"svg"},{"path":"main.pathogen","text":"// The bird taken apart: each part on a layer of its own, in\n// the file's paint, and the wing turned about its shoulder.\nimport bird from \"./art/bird.svg\";\n\ndefine ViewBox(0, 0, 500, 150);\n\ndefine PathLayer('paper') #{\n  fill: #fdf6e3;\n  stroke: none;\n}\ndefine GroupLayer('birds') #{}\n\nlayer('paper').apply {\n  rect(0, 0, 500, 150);\n}\n\n// The artist left a hidden circle where the wing joins the\n// body. Its middle is the point the wing turns about.\nlet guide = bird.querySelector('#shoulder').boundingBox();\nlet shoulder = Point(guide.x + guide.width / 2, guide.y + guide.height / 2);\n\n// Three poses: the wing as drawn, lifted, and lowered.\nlet angles = [\n  0deg,\n  28deg,\n  -40deg,\n];\n\n// The parts, by their ids in the file, from the back sheet\n// of paper to the front.\nlet names = [\n  'tail',\n  'body',\n  'beak',\n  'wing',\n  'eye',\n];\n\nfor (name in names) {\n  let part = bird.querySelector(`#${name}`);\n  let shape = part.toPathBlock();\n\n  // A layer in the part's own fill and stroke.\n  let sheet = PathLayer(name);\n  sheet \u003c\u003c part.styles;\n  layer('birds').append(sheet);\n\n  sheet.apply {\n    for ([angle, i] in angles) {\n      let posed = name == 'wing' ? shape.rotate(angle, shoulder) : shape;\n      posed.scale(0.72, 0.72).drawTo(4 + i * 162, 20);\n    }\n  }\n}\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post63/03-poses/main.svg"}]}</script>
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"art/bird.svg","text":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"230\" height=\"150\" viewBox=\"0 0 230 150\">\n  \u003ctitle>Paper-cut bird\u003c/title>\n  \u003cg id=\"bird\" transform=\"translate(16 18)\" fill=\"#2f4858\">\n    \u003cpath id=\"tail\" d=\"M 50 80 L 54 94 L 6 110 L 24 88 L 4 62 Z\"/>\n    \u003cpath id=\"body\" d=\"M 44 86 C 70 70 104 62 134 62 C 142 52 158 48 168 56 C 178 64 180 74 174 84 C 166 96 146 104 118 106 C 90 108 62 100 44 86 Z\"/>\n    \u003cpath id=\"beak\" fill=\"#f6ae2d\" d=\"M 176 64 L 198 72 L 177 78 Z\"/>\n    \u003cpath id=\"wing\" fill=\"#f26419\" d=\"M 84 80 C 74 72 68 62 74 58 C 64 50 60 42 68 40 C 60 30 62 20 56 4 C 90 20 112 46 118 74 C 110 82 96 84 84 80 Z\"/>\n    \u003ccircle id=\"eye\" fill=\"#fdf6e3\" cx=\"164\" cy=\"66\" r=\"3\"/>\n    \u003ccircle id=\"shoulder\" class=\"guide\" display=\"none\" cx=\"106\" cy=\"76\" r=\"2\"/>\n  \u003c/g>\n\u003c/svg>\n","kind":"svg"},{"path":"main.pathogen","text":"// The bird taken apart: each part on a layer of its own, in\n// the file's paint, and the wing turned about its shoulder.\nimport bird from \"./art/bird.svg\";\n\ndefine ViewBox(0, 0, 500, 150);\n\ndefine PathLayer('paper') #{\n  fill: #fdf6e3;\n  stroke: none;\n}\ndefine GroupLayer('birds') #{}\n\nlayer('paper').apply {\n  rect(0, 0, 500, 150);\n}\n\n// The artist left a hidden circle where the wing joins the\n// body. Its middle is the point the wing turns about.\nlet guide = bird.querySelector('#shoulder').boundingBox();\nlet shoulder = Point(guide.x + guide.width / 2, guide.y + guide.height / 2);\n\n// Three poses: the wing as drawn, lifted, and lowered.\nlet angles = [0deg, 28deg, -40deg];\n\n// The parts, by their ids in the file, from the back sheet\n// of paper to the front.\nlet names = ['tail', 'body', 'beak', 'wing', 'eye'];\n\nfor (name in names) {\n  let part = bird.querySelector(`#${name}`);\n  let shape = part.toPathBlock();\n\n  // A layer in the part's own fill and stroke.\n  let sheet = PathLayer(name);\n  sheet \u003c\u003c part.styles;\n  layer('birds').append(sheet);\n\n  sheet.apply {\n    for ([angle, i] in angles) {\n      let posed = name == 'wing' ? shape.rotate(angle, shoulder) : shape;\n      posed.scale(0.72, 0.72).drawTo(4 + i * 162, 20);\n    }\n  }\n}\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post63/03-poses/main.svg"}]}</script>
 </mini-workspace></p>
 <p>Three things make that work.</p>
 <p><strong>The paint comes from the file.</strong> <code>part.styles</code> is an element&#39;s fill

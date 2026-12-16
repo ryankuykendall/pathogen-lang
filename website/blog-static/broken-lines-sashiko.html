@@ -480,14 +480,7 @@ let seam = @{
   h 336
 };
 
-let rowBits = [
-  0,
-  1,
-  0,
-  0,
-  1,
-  1,
-];
+let rowBits = [0, 1, 0, 0, 1, 1];
 
 for ([bit, rowIndex] in rowBits) {
   let rowY = calc(52 + rowIndex * 22);
@@ -668,11 +661,7 @@ fn stitchArc(radius, anchorX, anchorY) {
   }
 }
 
-let radii = [
-  42,
-  30,
-  18,
-];
+let radii = [42, 30, 18];
 
 for (rowIndex in 0..3) {
   let fanY = calc(84 + rowIndex * 42);

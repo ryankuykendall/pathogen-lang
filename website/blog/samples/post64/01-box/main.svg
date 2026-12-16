@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+
+  <path data-layer-name="paper" id="paper" d="M 0 0 l 200 0 l 0 200 l -200 0 z" fill="#fffdf7" stroke="none" stroke-width="2"/>
+  <g data-layer-name="box" id="box">
+    <path data-layer-name="lines" id="lines" d="M 70 78 v 80 M 82 78 v 80 M 94 78 v 80 M 106 78 v 80 M 118 78 v 80 M 130 78 v 80 M 70 78 h 60 M 70 94 h 60 M 70 110 h 60 M 70 126 h 60 M 70 142 h 60 M 70 158 h 60 M 67 67 l 6 6 M 73 67 l -6 6 M 103 70 a 3 3 0 1 1 6 0 a 3 3 0 1 1 -6 0 M 127 70 a 3 3 0 1 1 6 0 a 3 3 0 1 1 -6 0" fill="none" stroke="#2b2a33" stroke-width="1" stroke-linecap="round"/>
+    <path data-layer-name="ink" id="ink" d="M 70 75 l 60 0 l 0 3 l -60 0 z M 77.5 118 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 89.5 102 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0 M 113.5 86 a 4.5 4.5 0 1 1 9 0 a 4.5 4.5 0 1 1 -9 0" fill="#2b2a33" stroke="none" stroke-width="2"/>
+    <text data-layer-name="names" id="names" x="100" y="54" font-family="Georgia, serif" font-size="15" font-weight="700" fill="#2b2a33" text-anchor="middle">C</text>
+    <text data-layer-name="small" id="small" x="82" y="170" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">3</text>
+    <text data-layer-name="small" x="94" y="170" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">2</text>
+    <text data-layer-name="small" x="118" y="170" font-family="system-ui, sans-serif" font-size="9" fill="#6b6878" text-anchor="middle">1</text>
+  </g>
+<script type="application/json" id="pathogen-metadata"><![CDATA[{"layers":[{"name":"paper","type":"path","styles":{"fill":"#fffdf7","stroke":"none"},"isDefault":false},{"name":"box","type":"group","styles":{},"isDefault":false,"children":[{"name":"lines","type":"path","styles":{"fill":"none","stroke":"#2b2a33","stroke-width":"1","stroke-linecap":"round"},"isDefault":false},{"name":"ink","type":"path","styles":{"fill":"#2b2a33","stroke":"none"},"isDefault":false},{"name":"names","type":"text","styles":{"font-family":"Georgia, serif","font-size":"15","font-weight":"700","fill":"#2b2a33","text-anchor":"middle"},"isDefault":false},{"name":"small","type":"text","styles":{"font-family":"system-ui, sans-serif","font-size":"9","fill":"#6b6878","text-anchor":"middle"},"isDefault":false}]}],"masks":[],"clipPaths":[],"gradients":[],"cssProperties":[],"viewBox":{"originX":0,"originY":0,"width":200,"height":200}}]]></script>
+</svg>

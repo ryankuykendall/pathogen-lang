@@ -363,20 +363,8 @@ define default PathLayer('marks') #{
 // Before: the same value compared on every branch. Two rows of markers,
 // and `kind` is tested up to three times per marker.
 let rows = [
-  [
-    'dot',
-    'ring',
-    'box',
-    'spark',
-    'ring',
-  ],
-  [
-    'ring',
-    'box',
-    'dot',
-    'dot',
-    'spark',
-  ],
+  ['dot', 'ring', 'box', 'spark', 'ring'],
+  ['ring', 'box', 'dot', 'dot', 'spark'],
 ];
 
 for ([kinds, row] in rows) {
@@ -569,15 +557,8 @@ let targets = [
   Point(150, 40),
   Point(40, 150),
   Point(120, 120),
-  [
-    100,
-    160,
-    50,
-  ],
-  [
-    170,
-    170,
-  ],
+  [100, 160, 50],
+  [170, 170],
 ];
 
 for (item in targets) {
@@ -719,12 +700,7 @@ define TextLayer('labels') #{
   fill: #8a93a6;
 }
 
-let scores = [
-  12,
-  48,
-  77,
-  95,
-];
+let scores = [12, 48, 77, 95];
 
 for ([score, row] in scores) {
   let y = 30 + row * 28;

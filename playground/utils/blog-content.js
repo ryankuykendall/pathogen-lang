@@ -3,6 +3,15 @@
 
 export const blogIndex = [
   {
+    "slug": "one-chord-box-twelve-keys",
+    "title": "One Chord Box, Twelve Keys",
+    "date": "2026-12-20",
+    "description": "A guitar teacher's worksheet from three kinds of file: a module that draws a chord box, a JSON table of chord shapes, and a YAML table of tunings. One line picks the shape, and the page shows it in all twelve keys, each box named by arithmetic.",
+    "series": "A Kit and a Table",
+    "seriesPart": 1,
+    "seriesDescription": "Real jobs done with a project of several files: a module of drawing functions for a craft, and a data file a person edits that says what to draw. Each project opens whole in the playground."
+  },
+  {
     "slug": "import-an-svg-and-take-it-apart",
     "title": "Import an SVG and Take It Apart",
     "date": "2026-12-19",
@@ -1658,12 +1667,7 @@ rightGhosts.subscribe('endpoint(A)') {|pivot|
   }
 };
 
-let positions = [
-  132deg,
-  204deg,
-  276deg,
-  348deg,
-];
+let positions = [132deg, 204deg, 276deg, 348deg];
 for (theta in positions) {
   let ghost = linkageBlock(theta);
   leftGhosts.apply {
@@ -4432,14 +4436,7 @@ let seam = @{
   h 336
 };
 
-let rowBits = [
-  0,
-  1,
-  0,
-  0,
-  1,
-  1,
-];
+let rowBits = [0, 1, 0, 0, 1, 1];
 
 for ([bit, rowIndex] in rowBits) {
   let rowY = calc(52 + rowIndex * 22);
@@ -4620,11 +4617,7 @@ fn stitchArc(radius, anchorX, anchorY) {
   }
 }
 
-let radii = [
-  42,
-  30,
-  18,
-];
+let radii = [42, 30, 18];
 
 for (rowIndex in 0..3) {
   let fanY = calc(84 + rowIndex * 42);
@@ -5630,16 +5623,8 @@ let stem = @{
   c 0 -70 90 -70 90 0
 };
 
-let capNames = [
-  'butt',
-  'round',
-  'square',
-];
-let anchors = [
-  65,
-  200,
-  335,
-];
+let capNames = ['butt', 'round', 'square'];
+let anchors = [65, 200, 335];
 
 for ([capName, columnIndex] in capNames) {
   let anchorX = anchors[columnIndex];
@@ -5883,21 +5868,9 @@ let ring = @{
   circle(0, 0, 52);
 };
 
-let phases = [
-  0%,
-  4%,
-  8%,
-];
-let phaseLabels = [
-  '0%',
-  '4%',
-  '8%',
-];
-let anchors = [
-  95,
-  240,
-  385,
-];
+let phases = [0%, 4%, 8%];
+let phaseLabels = ['0%', '4%', '8%'];
+let anchors = [95, 240, 385];
 
 for ([phase, columnIndex] in phases) {
   let anchorX = anchors[columnIndex];
@@ -14868,11 +14841,7 @@ let wavesMade = [
   ripple,
   flutter,
 ];
-let names = [
-  'makeWave(8, 1)',
-  'makeWave(12, 5)',
-  'makeWave(6, 9)',
-];
+let names = ['makeWave(8, 1)', 'makeWave(12, 5)', 'makeWave(6, 9)'];
 
 for (row in 0..2) {
   let mid = 46 + row * 52;
@@ -20425,21 +20394,11 @@ let guide = bird.querySelector('#shoulder').boundingBox();
 let shoulder = Point(guide.x + guide.width / 2, guide.y + guide.height / 2);
 
 // Three poses: the wing as drawn, lifted, and lowered.
-let angles = [
-  0deg,
-  28deg,
-  -40deg,
-];
+let angles = [0deg, 28deg, -40deg];
 
 // The parts, by their ids in the file, from the back sheet
 // of paper to the front.
-let names = [
-  'tail',
-  'body',
-  'beak',
-  'wing',
-  'eye',
-];
+let names = ['tail', 'body', 'beak', 'wing', 'eye'];
 
 for (name in names) {
   let part = bird.querySelector(\`#\${name}\`);
@@ -20459,7 +20418,7 @@ for (name in names) {
 }
 </code>
   <img src="/blog/samples/post63/03-poses/main.svg" alt="One drawing, three poses. Each part is on its own layer in the file's paint; only the wing turns." loading="lazy">
-  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"art/bird.svg","text":"\\u003csvg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"230\\" height=\\"150\\" viewBox=\\"0 0 230 150\\">\\n  \\u003ctitle>Paper-cut bird\\u003c/title>\\n  \\u003cg id=\\"bird\\" transform=\\"translate(16 18)\\" fill=\\"#2f4858\\">\\n    \\u003cpath id=\\"tail\\" d=\\"M 50 80 L 54 94 L 6 110 L 24 88 L 4 62 Z\\"/>\\n    \\u003cpath id=\\"body\\" d=\\"M 44 86 C 70 70 104 62 134 62 C 142 52 158 48 168 56 C 178 64 180 74 174 84 C 166 96 146 104 118 106 C 90 108 62 100 44 86 Z\\"/>\\n    \\u003cpath id=\\"beak\\" fill=\\"#f6ae2d\\" d=\\"M 176 64 L 198 72 L 177 78 Z\\"/>\\n    \\u003cpath id=\\"wing\\" fill=\\"#f26419\\" d=\\"M 84 80 C 74 72 68 62 74 58 C 64 50 60 42 68 40 C 60 30 62 20 56 4 C 90 20 112 46 118 74 C 110 82 96 84 84 80 Z\\"/>\\n    \\u003ccircle id=\\"eye\\" fill=\\"#fdf6e3\\" cx=\\"164\\" cy=\\"66\\" r=\\"3\\"/>\\n    \\u003ccircle id=\\"shoulder\\" class=\\"guide\\" display=\\"none\\" cx=\\"106\\" cy=\\"76\\" r=\\"2\\"/>\\n  \\u003c/g>\\n\\u003c/svg>\\n","kind":"svg"},{"path":"main.pathogen","text":"// The bird taken apart: each part on a layer of its own, in\\n// the file's paint, and the wing turned about its shoulder.\\nimport bird from \\"./art/bird.svg\\";\\n\\ndefine ViewBox(0, 0, 500, 150);\\n\\ndefine PathLayer('paper') #{\\n  fill: #fdf6e3;\\n  stroke: none;\\n}\\ndefine GroupLayer('birds') #{}\\n\\nlayer('paper').apply {\\n  rect(0, 0, 500, 150);\\n}\\n\\n// The artist left a hidden circle where the wing joins the\\n// body. Its middle is the point the wing turns about.\\nlet guide = bird.querySelector('#shoulder').boundingBox();\\nlet shoulder = Point(guide.x + guide.width / 2, guide.y + guide.height / 2);\\n\\n// Three poses: the wing as drawn, lifted, and lowered.\\nlet angles = [\\n  0deg,\\n  28deg,\\n  -40deg,\\n];\\n\\n// The parts, by their ids in the file, from the back sheet\\n// of paper to the front.\\nlet names = [\\n  'tail',\\n  'body',\\n  'beak',\\n  'wing',\\n  'eye',\\n];\\n\\nfor (name in names) {\\n  let part = bird.querySelector(\`#\${name}\`);\\n  let shape = part.toPathBlock();\\n\\n  // A layer in the part's own fill and stroke.\\n  let sheet = PathLayer(name);\\n  sheet \\u003c\\u003c part.styles;\\n  layer('birds').append(sheet);\\n\\n  sheet.apply {\\n    for ([angle, i] in angles) {\\n      let posed = name == 'wing' ? shape.rotate(angle, shoulder) : shape;\\n      posed.scale(0.72, 0.72).drawTo(4 + i * 162, 20);\\n    }\\n  }\\n}\\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post63/03-poses/main.svg"}]}</script>
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"art/bird.svg","text":"\\u003csvg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"230\\" height=\\"150\\" viewBox=\\"0 0 230 150\\">\\n  \\u003ctitle>Paper-cut bird\\u003c/title>\\n  \\u003cg id=\\"bird\\" transform=\\"translate(16 18)\\" fill=\\"#2f4858\\">\\n    \\u003cpath id=\\"tail\\" d=\\"M 50 80 L 54 94 L 6 110 L 24 88 L 4 62 Z\\"/>\\n    \\u003cpath id=\\"body\\" d=\\"M 44 86 C 70 70 104 62 134 62 C 142 52 158 48 168 56 C 178 64 180 74 174 84 C 166 96 146 104 118 106 C 90 108 62 100 44 86 Z\\"/>\\n    \\u003cpath id=\\"beak\\" fill=\\"#f6ae2d\\" d=\\"M 176 64 L 198 72 L 177 78 Z\\"/>\\n    \\u003cpath id=\\"wing\\" fill=\\"#f26419\\" d=\\"M 84 80 C 74 72 68 62 74 58 C 64 50 60 42 68 40 C 60 30 62 20 56 4 C 90 20 112 46 118 74 C 110 82 96 84 84 80 Z\\"/>\\n    \\u003ccircle id=\\"eye\\" fill=\\"#fdf6e3\\" cx=\\"164\\" cy=\\"66\\" r=\\"3\\"/>\\n    \\u003ccircle id=\\"shoulder\\" class=\\"guide\\" display=\\"none\\" cx=\\"106\\" cy=\\"76\\" r=\\"2\\"/>\\n  \\u003c/g>\\n\\u003c/svg>\\n","kind":"svg"},{"path":"main.pathogen","text":"// The bird taken apart: each part on a layer of its own, in\\n// the file's paint, and the wing turned about its shoulder.\\nimport bird from \\"./art/bird.svg\\";\\n\\ndefine ViewBox(0, 0, 500, 150);\\n\\ndefine PathLayer('paper') #{\\n  fill: #fdf6e3;\\n  stroke: none;\\n}\\ndefine GroupLayer('birds') #{}\\n\\nlayer('paper').apply {\\n  rect(0, 0, 500, 150);\\n}\\n\\n// The artist left a hidden circle where the wing joins the\\n// body. Its middle is the point the wing turns about.\\nlet guide = bird.querySelector('#shoulder').boundingBox();\\nlet shoulder = Point(guide.x + guide.width / 2, guide.y + guide.height / 2);\\n\\n// Three poses: the wing as drawn, lifted, and lowered.\\nlet angles = [0deg, 28deg, -40deg];\\n\\n// The parts, by their ids in the file, from the back sheet\\n// of paper to the front.\\nlet names = ['tail', 'body', 'beak', 'wing', 'eye'];\\n\\nfor (name in names) {\\n  let part = bird.querySelector(\`#\${name}\`);\\n  let shape = part.toPathBlock();\\n\\n  // A layer in the part's own fill and stroke.\\n  let sheet = PathLayer(name);\\n  sheet \\u003c\\u003c part.styles;\\n  layer('birds').append(sheet);\\n\\n  sheet.apply {\\n    for ([angle, i] in angles) {\\n      let posed = name == 'wing' ? shape.rotate(angle, shoulder) : shape;\\n      posed.scale(0.72, 0.72).drawTo(4 + i * 162, 20);\\n    }\\n  }\\n}\\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post63/03-poses/main.svg"}]}</script>
 </mini-workspace></p>
 <p>Three things make that work.</p>
 <p><strong>The paint comes from the file.</strong> <code>part.styles</code> is an element&#39;s fill
@@ -21671,6 +21630,652 @@ and what happens to an import when its file moves.</p>
 <p>The <a href="/docs#modules-modules">Modules</a> page has the full rules, including
 what this post skipped: ids for gradients and masks made in a module,
 fonts a module loads, and the list of every error with its message.</p>
+`,
+  'one-chord-box-twelve-keys': `<!--
+  Screenshots (project-docs/modules-articles/b1/shoot-one-chord-box.ts takes
+  both, light and dark; take them again when the file tree, the program list's
+  chip or the editor's JSON view change, and when the third sample's page or
+  its chords.json change, since both are in the pictures):
+  - images/one-chord-box-twelve-keys-files.png: the third sample as a workspace
+    named "Twelve keys", main.pathogen open, the tree showing every file.
+  - …-table.png: the same workspace with data/chords.json open in the editor
+    and the page it draws in the preview.
+  The chord shapes are common knowledge and written by us. They are checked by
+  arithmetic, not copied from a source: b1/check-chords.ts works out the notes
+  each shape sounds, at every fret, and compares them with the chord it is
+  named for. The tunings are checked there against the Wikipedia pages the
+  post links. The kit and the tables are edited in samples/post64/03-twelve-keys
+  and copied to the other samples by b1/copy-kit.ts, which also writes
+  minor.pathogen, power.pathogen and ukulele.pathogen from main.pathogen.
+  Each compiler message quoted below was produced from the post's samples,
+  changed as the post says: b1/quoted-messages.ts prints them again, and
+  compiles the page for the row the post tells a reader to add.
+--><p><em>Part 1 of A Kit and a Table — a guitar teacher&#39;s worksheet, from a
+module, two tables and one line.</em></p>
+<blockquote>
+<p><strong>Series: A Kit and a Table</strong></p>
+<ol>
+<li><strong>One Chord Box, Twelve Keys</strong> (this post) — a worksheet of chord diagrams</li>
+</ol>
+<p>Seven more follow, one craft each: a weaving draft, a cross-stitch chart,
+place cards, a laser-cut box, a carton, an origami crease pattern and a
+route to hang on a wall.</p>
+</blockquote>
+<blockquote>
+<p><strong>Prerequisites:</strong> This post assumes you can write an <code>import</code>
+(<a href="/blog/move-a-function-into-a-module">Move a Function into a Module</a>),
+have imported a data file
+(<a href="/blog/the-table-says-where">The Table Says Where</a>), and have given a
+<a href="/docs#layers-layers">layer</a> a style. You don&#39;t need to play the guitar:
+the post explains each musical term it uses. The references are
+<a href="/docs#modules-modules">Modules</a> and
+<a href="/docs#data-import-data-imports">Data Imports</a>.</p>
+</blockquote>
+<p>The <a href="/blog/move-a-function-into-a-module">first series</a> showed that a
+program can be a folder: modules, data files, a font, a drawing. This
+series uses that for real jobs. Each post takes one craft and builds the
+same two things:</p>
+<ul>
+<li><strong>a kit:</strong> a module of drawing
+<a href="/docs#syntax-functions">functions</a> for the craft, written once;</li>
+<li><strong>a table:</strong> a data file that says what to draw, which a person who
+doesn&#39;t program can edit.</li>
+</ul>
+<p>The first job is a music teacher&#39;s.</p>
+<h2>The chore</h2>
+<p>A guitar teacher hands out chord diagrams: small grids that show where
+the fingers go. A student who has learned one chord needs to see the
+same hand shape again starting from another note, then from each of the
+twelve notes there are (musicians say &quot;in all twelve keys&quot;), then on a
+guitar tuned another way. Each of those is the same little drawing with
+something moved. In a drawing program, or in a table in a word
+processor, each one is drawn again by hand.</p>
+<p>The drawing is regular enough to work out. A shape is a fret for each
+string. A key is one number more. By the end of this post, a page of
+twelve diagrams comes from one line of a program, and a page for another
+chord from changing that line.</p>
+<h2>The project&#39;s files</h2>
+<p>This is where the post ends up: one workspace, eight files.</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/one-chord-box-twelve-keys-files.png" alt="The playground with a workspace named &quot;Twelve keys&quot;. The file tree lists a data folder with chords.json and tunings.yaml, a parts folder with fretboard.pathogen, then main.pathogen, minor.pathogen, power.pathogen and ukulele.pathogen, and last pathogen.json with a lock beside it. main.pathogen is open in the editor, and the preview shows a page headed &quot;The E-shape major chord in twelve keys&quot; with twelve chord boxes, named F to E. A chip under the preview reads &quot;main&quot;" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/one-chord-box-twelve-keys-files.dark.png" alt="The playground with a workspace named &quot;Twelve keys&quot;. The file tree lists a data folder with chords.json and tunings.yaml, a parts folder with fretboard.pathogen, then main.pathogen, minor.pathogen, power.pathogen and ukulele.pathogen, and last pathogen.json with a lock beside it. main.pathogen is open in the editor, and the preview shows a page headed &quot;The E-shape major chord in twelve keys&quot; with twelve chord boxes, named F to E. A chip under the preview reads &quot;main&quot;" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>The whole project: a kit, two tables, and four programs that each draw a page.</figcaption></figure>
+<ul>
+<li><strong><code>parts/fretboard.pathogen</code> is the kit:</strong> the functions that draw a
+chord diagram and work out a chord&#39;s name.</li>
+<li><strong><code>data/chords.json</code> and <code>data/tunings.yaml</code> are the tables:</strong> the
+chord shapes, and what each string of an instrument is tuned to.</li>
+<li><strong>The four programs each draw a page.</strong> They are the same program but
+for one line. <code>pathogen.json</code> lists them; the workspace writes it.</li>
+</ul>
+<p>The sections below build these one at a time, starting with the kit and
+one chord.</p>
+<h2>What to know first</h2>
+<ul>
+<li><strong>A chord box</strong> is the diagram&#39;s usual name. Strings run down the
+page, in the order they sit on the neck; on a guitar that puts the
+lowest-sounding string on the left. Frets, the metal strips across the
+neck, run across the page. A dot is a finger. A ring above a string
+means it is played open, with no finger on it, and a cross means it
+isn&#39;t played. The thick bar across the top is the nut, where the neck
+ends.</li>
+<li><strong>Players number the strings from the other side.</strong> On a guitar the
+highest-sounding string, on the right of the box, is string 1, and the
+lowest, on the left, is string 6. The tables here use those numbers.</li>
+<li><strong>Notes are numbers here.</strong> There are twelve notes, and the kit counts
+them from C: C is 0, the next note up is 1, and so on to B, which
+is 11. Pressing a string one fret higher adds 1. After 11 comes 0
+again, which is what <code>% 12</code> does.</li>
+<li><strong>Five of the twelve notes have two names each.</strong> The note between C
+and D is C sharp or D flat, written <code>C#</code> or <code>Db</code>. The kit writes one
+name for each: <code>Db</code>, <code>Eb</code>, <code>F#</code>, <code>Ab</code> and <code>Bb</code>.</li>
+<li><strong>Lines and lettering reach the page in two ways.</strong> A kit function
+that draws lines draws into whichever path layer the program has
+open. Lettering is always placed by the program: the kit hands back a
+<a href="/docs#text-block-textblock">text block</a>, and <code>drawTo</code> puts it in a
+text layer.</li>
+<li><strong>The programs keep each layer in a variable.</strong> <code>lines.apply { … }</code>
+draws into the layer made as <code>lines</code> a few lines above it.</li>
+</ul>
+<h2>One box</h2>
+<p>Here is the kit drawing one chord, C major. The program is short; the
+kit, <code>parts/fretboard.pathogen</code>, is the other file in the sample. Click
+the file&#39;s name over the code to open the list of files.</p>
+<p><mini-workspace code-open caption="C major. The cross is the low string, which isn't played; the rings are the two strings played open; the numbers underneath are the fingers.">
+  <code>// One chord box, drawn by a kit: C major.
+import * as kit from "./parts/fretboard.pathogen";
+
+define ViewBox(0, 0, 200, 200);
+
+// The drawing's layers, each with a look from the kit.
+let paper = PathLayer('paper') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+let lines = PathLayer('lines') &lt;&lt; kit.lineStyle;
+let ink = PathLayer('ink') &lt;&lt; kit.inkStyle;
+let names = TextLayer('names') &lt;&lt; kit.nameStyle;
+let small = TextLayer('small') &lt;&lt; kit.smallStyle;
+let box = GroupLayer('box') #{};
+box.append(lines, ink, names, small);
+
+// A chord's shape. Each list has a number for each string, in
+// the order the box draws them: on a guitar, from the lowest
+// string to the highest. \`frets\` is the fret the string is
+// pressed at: 0 is a string played open, and null one that
+// isn't played. \`fingers\` is the finger that presses it.
+// \`root\` is the string that sounds the note the chord is
+// named for, by its number: players call the lowest string 6
+// and the highest 1.
+let chord = {
+  frets: [null, 3, 2, 0, 1, 0],
+  fingers: [0, 3, 2, 0, 1, 0],
+  root: 5,
+  suffix: '',
+};
+
+// Standard tuning: each open string's note as a number, where
+// C is 0. The strings are E, A, D, G, B and E.
+let tuning = [4, 9, 2, 7, 11, 4];
+
+// The box's top left corner. A barre of 0 means there is
+// none: the box starts at the nut.
+let at = Point(70, 78);
+let barre = 0;
+
+paper.apply {
+  rect(0, 0, 200, 200);
+}
+
+// The kit's drawing functions draw into the open layer.
+lines.apply {
+  kit.grid(at, tuning.length);
+  kit.marks(at, chord, barre);
+}
+
+ink.apply {
+  kit.dots(at, chord, barre);
+}
+
+// The name, worked out by the kit, in the middle over the box.
+let name = kit.chordName(chord, tuning, barre);
+let middle = at.x + kit.boxWidth(tuning.length) / 2;
+names.apply {
+  text(middle, at.y - kit.nameRise(chord, barre))\`\${name}\`;
+}
+
+// The finger numbers come back as a text block, and drawTo
+// places it at the box's corner.
+small.apply {
+  kit.fingering(chord, barre).drawTo(at.x, at.y);
+}
+</code>
+  <img src="/blog/samples/post64/01-box/main.svg" alt="C major. The cross is the low string, which isn't played; the rings are the two strings played open; the numbers underneath are the fingers." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"main.pathogen","text":"// One chord box, drawn by a kit: C major.\\nimport * as kit from \\"./parts/fretboard.pathogen\\";\\n\\ndefine ViewBox(0, 0, 200, 200);\\n\\n// The drawing's layers, each with a look from the kit.\\nlet paper = PathLayer('paper') #{\\n  fill: #fffdf7;\\n  stroke: none;\\n};\\nlet lines = PathLayer('lines') \\u003c\\u003c kit.lineStyle;\\nlet ink = PathLayer('ink') \\u003c\\u003c kit.inkStyle;\\nlet names = TextLayer('names') \\u003c\\u003c kit.nameStyle;\\nlet small = TextLayer('small') \\u003c\\u003c kit.smallStyle;\\nlet box = GroupLayer('box') #{};\\nbox.append(lines, ink, names, small);\\n\\n// A chord's shape. Each list has a number for each string, in\\n// the order the box draws them: on a guitar, from the lowest\\n// string to the highest. \`frets\` is the fret the string is\\n// pressed at: 0 is a string played open, and null one that\\n// isn't played. \`fingers\` is the finger that presses it.\\n// \`root\` is the string that sounds the note the chord is\\n// named for, by its number: players call the lowest string 6\\n// and the highest 1.\\nlet chord = {\\n  frets: [null, 3, 2, 0, 1, 0],\\n  fingers: [0, 3, 2, 0, 1, 0],\\n  root: 5,\\n  suffix: '',\\n};\\n\\n// Standard tuning: each open string's note as a number, where\\n// C is 0. The strings are E, A, D, G, B and E.\\nlet tuning = [4, 9, 2, 7, 11, 4];\\n\\n// The box's top left corner. A barre of 0 means there is\\n// none: the box starts at the nut.\\nlet at = Point(70, 78);\\nlet barre = 0;\\n\\npaper.apply {\\n  rect(0, 0, 200, 200);\\n}\\n\\n// The kit's drawing functions draw into the open layer.\\nlines.apply {\\n  kit.grid(at, tuning.length);\\n  kit.marks(at, chord, barre);\\n}\\n\\nink.apply {\\n  kit.dots(at, chord, barre);\\n}\\n\\n// The name, worked out by the kit, in the middle over the box.\\nlet name = kit.chordName(chord, tuning, barre);\\nlet middle = at.x + kit.boxWidth(tuning.length) / 2;\\nnames.apply {\\n  text(middle, at.y - kit.nameRise(chord, barre))\`\${name}\`;\\n}\\n\\n// The finger numbers come back as a text block, and drawTo\\n// places it at the box's corner.\\nsmall.apply {\\n  kit.fingering(chord, barre).drawTo(at.x, at.y);\\n}\\n","kind":"program"},{"path":"parts/fretboard.pathogen","text":"// A kit for chord boxes: the small grid a guitar teacher\\n// draws to show where the fingers go. Strings run down the\\n// page, frets across it.\\nmodule;\\n\\n// The twelve notes by number. C is 0 and B is 11.\\nexport const noteNames = [\\n  'C', 'Db', 'D', 'Eb', 'E', 'F',\\n  'F#', 'G', 'Ab', 'A', 'Bb', 'B',\\n];\\n\\n// The box's measures: the gap between strings, the height of\\n// one fret, and how many frets a box shows.\\nexport const gap = 12;\\nexport const fretHeight = 16;\\nexport const fretsShown = 5;\\n\\n// The kit's look. A program gives these to its layers.\\nexport const lineStyle = #{\\n  fill: none;\\n  stroke: #2b2a33;\\n  stroke-width: 1;\\n  stroke-linecap: round;\\n};\\nexport const inkStyle = #{\\n  fill: #2b2a33;\\n  stroke: none;\\n};\\nexport const nameStyle = #{\\n  font-family: Georgia, serif;\\n  font-size: 15;\\n  font-weight: 700;\\n  fill: #2b2a33;\\n  text-anchor: middle;\\n};\\nexport const smallStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 9;\\n  fill: #6b6878;\\n  text-anchor: middle;\\n};\\nexport const sideStyle = smallStyle \\u003c\\u003c #{\\n  text-anchor: start;\\n};\\n\\n// How wide a box is for an instrument with this many strings.\\nexport fn boxWidth(strings) {\\n  return (strings - 1) * gap;\\n}\\n\\n// Where a shape's root string is in its lists. A shape names\\n// the string as players do, counting from the right: on a\\n// guitar, string 6 is the first in the list and string 1 the\\n// last.\\nexport fn rootIndex(shape) {\\n  return shape.frets.length - shape.root;\\n}\\n\\n// A chord's name: the note its root string sounds at the\\n// chord's fret, then the chord's kind (\\"m\\" for minor). Moving\\n// a shape up one fret adds 1 to the note.\\nexport fn chordName(shape, tuning, barre) {\\n  let root = rootIndex(shape);\\n  let note = (tuning[root] + shape.frets[root] + barre) % 12;\\n  return \`\${noteNames[note]}\${shape.suffix}\`;\\n}\\n\\n// How far above the box its name is written: higher when\\n// there are rings or crosses to clear.\\nexport fn nameRise(shape, barre) {\\n  for (fret in shape.frets) {\\n    if (fret == null) {\\n      return 24;\\n    }\\n    if (fret == 0 && barre == 0) {\\n      return 24;\\n    }\\n  }\\n  return 14;\\n}\\n\\n// The three functions below draw a part of a box into the\\n// layer the program has open. \`at\` is the box's top left\\n// corner.\\n\\n// The strings and the frets, as lines.\\nexport fn grid(at, strings) {\\n  for (string in 0..\\u003cstrings) {\\n    M calc(at.x + string * gap) at.y\\n    v calc(fretsShown * fretHeight)\\n  }\\n  for (fret in 0..fretsShown) {\\n    M at.x calc(at.y + fret * fretHeight)\\n    h calc(boxWidth(strings))\\n  }\\n}\\n\\n// What sits above the box: a ring over a string played open,\\n// a cross over one that isn't played.\\nexport fn marks(at, shape, barre) {\\n  for ([fret, string] in shape.frets) {\\n    let x = at.x + string * gap;\\n    let y = at.y - 8;\\n    if (fret == null) {\\n      M calc(x - 3) calc(y - 3)\\n      l 6 6\\n      M calc(x + 3) calc(y - 3)\\n      l -6 6\\n    } else if (fret == 0 && barre == 0) {\\n      circle(x, y, 3);\\n    }\\n  }\\n}\\n\\n// The fingers, as dots, under the nut or the barre. The nut,\\n// the thick bar where the neck ends, is drawn when the box\\n// starts there. In a barre chord the first finger lies across\\n// the played strings at the barre's fret, and the shape's\\n// other frets count from there.\\nexport fn dots(at, shape, barre) {\\n  let first = barre > 0 ? 1 : 0;\\n  let wide = boxWidth(shape.frets.length);\\n  if (barre \\u003c= 1) {\\n    rect(at.x, at.y - 3, wide, 3);\\n  }\\n  if (barre > 0) {\\n    let played = [];\\n    for ([fret, string] in shape.frets) {\\n      if (isNumber(fret)) {\\n        played.push(string);\\n      }\\n    }\\n    let from = at.x + played[0] * gap;\\n    let to = at.x + played[played.length - 1] * gap;\\n    let middle = at.y + fretHeight / 2;\\n    rect(from, middle - 4, to - from, 8);\\n    circle(from, middle, 4);\\n    circle(to, middle, 4);\\n  }\\n  for ([fret, string] in shape.frets) {\\n    if (isNumber(fret) && fret > 0) {\\n      let row = fret + first;\\n      circle(at.x + string * gap, at.y + (row - 0.5) * fretHeight, 4.5);\\n    }\\n  }\\n}\\n\\n// Which finger presses each string, as numbers under the box.\\n// Lettering comes back as a text block, measured from the\\n// box's corner: the program places it in a text layer.\\nexport fn fingering(shape, barre) {\\n  return &{\\n    for ([finger, string] in shape.fingers) {\\n      let number = finger;\\n      if (barre > 0) {\\n        // The first finger is the barre, so each of the\\n        // others moves over by one.\\n        number = finger > 0 ? finger + 1 : 1;\\n      }\\n      if (shape.frets[string] == null) {\\n        number = 0;\\n      }\\n      if (number > 0) {\\n        text(string * gap, fretsShown * fretHeight + 12)\`\${number}\`;\\n      }\\n    }\\n  };\\n}\\n\\n// How far fret number \`fret\` is from the nut, on a string\\n// \`length\` long. Each fret shortens the string by the same\\n// ratio, the twelfth root of two.\\nexport fn fretPlace(fret, length) {\\n  return length * (1 - pow(2, -fret / 12));\\n}\\n\\n// A neck on its side: the first twelve frets of one string,\\n// drawn from the middle of the nut at \`at\`. It is half the\\n// string's length long, since fret 12 is at the middle of the\\n// string.\\nexport fn neck(at, length) {\\n  M at.x calc(at.y - 8)\\n  h calc(length / 2)\\n  M at.x calc(at.y + 8)\\n  h calc(length / 2)\\n  M calc(at.x - 2) calc(at.y - 8)\\n  v 16\\n  for (fret in 0..12) {\\n    M calc(at.x + fretPlace(fret, length)) calc(at.y - 8)\\n    v 16\\n  }\\n}\\n\\n// The note each of those frets sounds, on a string whose open\\n// note is \`open\`. A text block, measured from the middle of\\n// the nut.\\nexport fn neckNotes(length, open) {\\n  return &{\\n    for (fret in 1..12) {\\n      let before = fretPlace(fret - 1, length);\\n      let middle = (before + fretPlace(fret, length)) / 2;\\n      text(middle, 3)\`\${noteNames[(open + fret) % 12]}\`;\\n    }\\n  };\\n}\\n\\n// A page of boxes for one movable shape: a box for each fret\\n// from 1 to 12, each with its place, its barre, its name and\\n// where the name goes. \`page\` says how wide the page is, where\\n// the first row starts and how many boxes go across. A box\\n// takes its own width, 34 for the fret label beside it, and\\n// 28 before the next box; a row takes a box's height and 68.\\nexport fn twelveKeys(shape, tuning, page) {\\n  assert(shape.frets.length == tuning.length, \`this shape is for \${shape.frets.length} strings, and the tuning has \${tuning.length}\`);\\n  let boxes = [];\\n  let wide = boxWidth(tuning.length);\\n  let step = wide + 62;\\n  let rowStep = fretsShown * fretHeight + 68;\\n  let left = (page.width - (page.across * step - 28)) / 2;\\n  for (barre in 1..12) {\\n    let column = (barre - 1) % page.across;\\n    let row = (barre - 1 - column) / page.across;\\n    let at = Point(left + column * step, page.top + row * rowStep);\\n    boxes.push({\\n      barre,\\n      at,\\n      name: chordName(shape, tuning, barre),\\n      nameAt: Point(at.x + wide / 2, at.y - nameRise(shape, barre)),\\n    });\\n  }\\n  return boxes;\\n}\\n","kind":"library"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post64/01-box/main.svg"}]}</script>
+</mini-workspace></p>
+<p>The chord is four things. Each of the two lists has a number for each
+string, in the order the box draws them, left to right:</p>
+<ul>
+<li><strong><code>frets</code>:</strong> the fret each string is pressed at. <code>0</code> is a string
+played open, and <code>null</code> is one that isn&#39;t played.</li>
+<li><strong><code>fingers</code>:</strong> the finger that presses each string, counted from the
+index finger as 1. <code>0</code> is no finger.</li>
+<li><strong><code>root</code>:</strong> the number of the string that sounds the note the chord
+is named for. Here it is string 5, second from the left.</li>
+<li><strong><code>suffix</code>:</strong> what is written after that note. Major and minor are
+the two commonest kinds of chord: a major chord is written with its
+note alone, and a minor chord with an <code>m</code> after it.</li>
+</ul>
+<p>The program never says &quot;C&quot;. The kit works the name out. String 5 is
+tuned to A, which is note 9, and the shape presses it at fret 3:
+9 + 3 is 12, and 12 is 0 again, which is C.</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/fretboard.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">chordName</span>(<span class="id">shape</span>, <span class="id">tuning</span>, <span class="id">barre</span>) {
+  <span class="kw">let</span> <span class="id">root</span> = <span class="fn">rootIndex</span>(<span class="id">shape</span>);
+  <span class="kw">let</span> <span class="id">note</span> = (<span class="id">tuning</span>[<span class="id">root</span>] + <span class="id">shape</span>.<span class="id">frets</span>[<span class="id">root</span>] + <span class="id">barre</span>) % <span class="num">12</span>;
+  <span class="kw">return</span> \`\${<span class="id">noteNames</span>[<span class="id">note</span>]}\${<span class="id">shape</span>.<span class="id">suffix</span>}\`;
+}
+</code></pre><p><code>rootIndex</code> turns the string&#39;s number into its place in the lists:
+string 5 of six is at place 1, counting from 0. The <code>barre</code> in the sum
+is 0 for now. It comes back when the shape moves.</p>
+<h3>What the kit holds</h3>
+<p>Open <code>parts/fretboard.pathogen</code> and read down it. It has four kinds of
+thing:</p>
+<ul>
+<li><strong>Measures:</strong> <code>gap</code>, the distance between two strings; <code>fretHeight</code>;
+and <code>fretsShown</code>, how many frets a box has.</li>
+<li><strong>Styles:</strong> <code>lineStyle</code>, <code>inkStyle</code>, <code>nameStyle</code> and two for small
+print. A program gives one to a layer as it makes it:
+<code>let lines = PathLayer(&#39;lines&#39;) &lt;&lt; kit.lineStyle;</code>. The kit owns the
+look, so every page that uses it matches.</li>
+<li><strong>Functions that draw:</strong> <code>grid</code> draws the strings and frets, <code>marks</code>
+the rings and crosses, and <code>dots</code> the nut and the fingers. Each takes
+<code>at</code>, the box&#39;s top left corner.</li>
+<li><strong>A function that returns lettering:</strong> <code>fingering</code>, the numbers
+underneath.</li>
+<li><strong>Functions that work something out:</strong> <code>chordName</code>, above; <code>boxWidth</code>;
+and <code>nameRise</code>, how far above the box the name goes.</li>
+</ul>
+<p>Four more, further down the file, are for the page of twelve: <code>neck</code>,
+<code>neckNotes</code>, <code>fretPlace</code> and <code>twelveKeys</code>.</p>
+<h3>Lines are drawn, lettering is placed</h3>
+<p>Here is <code>grid</code>:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/fretboard.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">grid</span>(<span class="id">at</span>, <span class="id">strings</span>) {
+  <span class="kw">for</span> (<span class="id">string</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..&lt;</span><span class="id">strings</span>) {
+    M calc(at.x + string * gap) at.y
+    v calc(fretsShown * fretHeight)
+  }
+  <span class="kw">for</span> (<span class="id">fret</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..</span><span class="id">fretsShown</span>) {
+    M at.x calc(at.y + fret * fretHeight)
+    h calc(boxWidth(strings))
+  }
+}
+</code></pre><p>It holds path commands, and it has no layer of its own. An
+<a href="/docs#modules-modules">imported function</a> draws into the layer that is
+open where it is called, so the program decides which:</p>
+<pre><code class="hljs language-pathogen"><span class="id">lines</span>.<span class="kw">apply</span> {
+  <span class="id">kit</span>.<span class="mt">grid</span>(<span class="id">at</span>, <span class="id">tuning</span>.<span class="id">length</span>);
+  <span class="id">kit</span>.<span class="mt">marks</span>(<span class="id">at</span>, <span class="id">chord</span>, <span class="id">barre</span>);
+}
+
+<span class="id">ink</span>.<span class="kw">apply</span> {
+  <span class="id">kit</span>.<span class="mt">dots</span>(<span class="id">at</span>, <span class="id">chord</span>, <span class="id">barre</span>);
+}
+</code></pre><p>The grid and the marks land in <code>lines</code>, which is stroked, and the dots
+in <code>ink</code>, which is filled.</p>
+<p>Lettering doesn&#39;t work that way. A function called on a line of its own
+can&#39;t write into a text layer. The finger numbers come back as a
+<a href="/docs#text-block-textblock">text block</a>, <code>&amp;{ … }</code>: lettering kept as a
+value, each number with its place, measured from the block&#39;s own
+(0, 0).</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/fretboard.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">fingering</span>(<span class="id">shape</span>, <span class="id">barre</span>) {
+  <span class="kw">return</span> &amp;{
+    <span class="kw">for</span> ([<span class="id">finger</span>, <span class="id">string</span>] <span class="kw">in</span> <span class="id">shape</span>.<span class="id">fingers</span>) {
+      <span class="kw">let</span> <span class="id">number</span> = <span class="id">finger</span>;
+      <span class="cm">// …a barre, or a string that isn't played, changes the</span>
+      <span class="cm">// number; that part comes later.</span>
+      <span class="kw">if</span> (<span class="id">number</span> &gt; <span class="num">0</span>) {
+        <span class="kw">text</span>(<span class="id">string</span> * <span class="id">gap</span>, <span class="id">fretsShown</span> * <span class="id">fretHeight</span> + <span class="num">12</span>)\`\${<span class="id">number</span>}\`;
+      }
+    }
+  };
+}
+</code></pre><p>The program places it, with the block&#39;s (0, 0) on the box&#39;s corner:</p>
+<pre><code class="hljs language-pathogen"><span class="id">small</span>.<span class="kw">apply</span> {
+  <span class="id">kit</span>.<span class="mt">fingering</span>(<span class="id">chord</span>, <span class="id">barre</span>).<span class="mt">drawTo</span>(<span class="id">at</span>.<span class="id">x</span>, <span class="id">at</span>.<span class="id">y</span>);
+}
+</code></pre><p>So where lettering goes is always written in the program.</p>
+<h2>The table</h2>
+<p>A chord written in a program is a chord only a programmer can change.
+The shapes belong in a file a teacher can open. This is
+<code>data/chords.json</code>, with its five open chords cut to two and its other
+section left out:</p>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;open&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;frets&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-literal"><span class="hljs-keyword">null</span></span><span class="hljs-punctuation">,</span> <span class="hljs-number">3</span><span class="hljs-punctuation">,</span> <span class="hljs-number">2</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;fingers&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">3</span><span class="hljs-punctuation">,</span> <span class="hljs-number">2</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;root&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">5</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;suffix&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span>
+    <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;frets&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-number">3</span><span class="hljs-punctuation">,</span> <span class="hljs-number">2</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">3</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;fingers&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-number">2</span><span class="hljs-punctuation">,</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">3</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;root&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">6</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;suffix&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span>
+</code></pre><p>No row has a name. The program imports the file by a name, makes a box
+for each row, and asks the kit what each is called:</p>
+<p><mini-workspace code-open caption="Five chords from five rows of data/chords.json. The kit worked out each name from the row's root string and the tuning.">
+  <code>// Five open chords from a table: the shapes are in a data
+// file, and the kit draws and names each one.
+import * as kit from "./parts/fretboard.pathogen";
+import chords from "./data/chords.json";
+
+define ViewBox(0, 0, 560, 200);
+
+// The drawing's layers, each with a look from the kit.
+let paper = PathLayer('paper') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+let lines = PathLayer('lines') &lt;&lt; kit.lineStyle;
+let ink = PathLayer('ink') &lt;&lt; kit.inkStyle;
+let names = TextLayer('names') &lt;&lt; kit.nameStyle;
+let small = TextLayer('small') &lt;&lt; kit.smallStyle;
+let row = GroupLayer('row') #{};
+row.append(lines, ink, names, small);
+
+// Standard tuning: each open string's note as a number, where
+// C is 0. The strings are E, A, D, G, B and E.
+let tuning = [4, 9, 2, 7, 11, 4];
+let wide = kit.boxWidth(tuning.length);
+
+// A box for each row of the table, left to right.
+let boxes = [];
+for ([shape, index] in chords.open) {
+  boxes.push({
+    shape,
+    at: Point(46 + index * 102, 78),
+    name: kit.chordName(shape, tuning, 0),
+  });
+}
+
+paper.apply {
+  rect(0, 0, 560, 200);
+}
+
+lines.apply {
+  for (box in boxes) {
+    kit.grid(box.at, tuning.length);
+    kit.marks(box.at, box.shape, 0);
+  }
+}
+
+ink.apply {
+  for (box in boxes) {
+    kit.dots(box.at, box.shape, 0);
+  }
+}
+
+names.apply {
+  for (box in boxes) {
+    text(box.at.x + wide / 2, box.at.y - kit.nameRise(box.shape, 0))\`\${box.name}\`;
+  }
+}
+
+small.apply {
+  for (box in boxes) {
+    kit.fingering(box.shape, 0).drawTo(box.at.x, box.at.y);
+  }
+}
+</code>
+  <img src="/blog/samples/post64/02-chords/main.svg" alt="Five chords from five rows of data/chords.json. The kit worked out each name from the row's root string and the tuning." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/chords.json","text":"{\\n  \\"open\\": [\\n    {\\n      \\"frets\\": [null, 3, 2, 0, 1, 0],\\n      \\"fingers\\": [0, 3, 2, 0, 1, 0],\\n      \\"root\\": 5,\\n      \\"suffix\\": \\"\\"\\n    },\\n    {\\n      \\"frets\\": [3, 2, 0, 0, 0, 3],\\n      \\"fingers\\": [2, 1, 0, 0, 0, 3],\\n      \\"root\\": 6,\\n      \\"suffix\\": \\"\\"\\n    },\\n    {\\n      \\"frets\\": [null, null, 0, 2, 3, 2],\\n      \\"fingers\\": [0, 0, 0, 1, 3, 2],\\n      \\"root\\": 4,\\n      \\"suffix\\": \\"\\"\\n    },\\n    {\\n      \\"frets\\": [null, 0, 2, 2, 1, 0],\\n      \\"fingers\\": [0, 0, 2, 3, 1, 0],\\n      \\"root\\": 5,\\n      \\"suffix\\": \\"m\\"\\n    },\\n    {\\n      \\"frets\\": [0, 2, 2, 1, 0, 0],\\n      \\"fingers\\": [0, 2, 3, 1, 0, 0],\\n      \\"root\\": 6,\\n      \\"suffix\\": \\"\\"\\n    }\\n  ],\\n  \\"movable\\": {\\n    \\"major\\": {\\n      \\"title\\": \\"The E-shape major chord\\",\\n      \\"tuning\\": \\"guitar\\",\\n      \\"frets\\": [0, 2, 2, 1, 0, 0],\\n      \\"fingers\\": [0, 2, 3, 1, 0, 0],\\n      \\"root\\": 6,\\n      \\"suffix\\": \\"\\"\\n    },\\n    \\"minor\\": {\\n      \\"title\\": \\"The E-shape minor chord\\",\\n      \\"tuning\\": \\"guitar\\",\\n      \\"frets\\": [0, 2, 2, 0, 0, 0],\\n      \\"fingers\\": [0, 2, 3, 0, 0, 0],\\n      \\"root\\": 6,\\n      \\"suffix\\": \\"m\\"\\n    },\\n    \\"power\\": {\\n      \\"title\\": \\"The one-finger power chord\\",\\n      \\"tuning\\": \\"dropD\\",\\n      \\"frets\\": [0, 0, 0, null, null, null],\\n      \\"fingers\\": [0, 0, 0, 0, 0, 0],\\n      \\"root\\": 6,\\n      \\"suffix\\": \\"5\\"\\n    },\\n    \\"ukulele\\": {\\n      \\"title\\": \\"The A-shape major chord\\",\\n      \\"tuning\\": \\"ukulele\\",\\n      \\"frets\\": [2, 1, 0, 0],\\n      \\"fingers\\": [2, 1, 0, 0],\\n      \\"root\\": 1,\\n      \\"suffix\\": \\"\\"\\n    }\\n  }\\n}\\n","kind":"data"},{"path":"main.pathogen","text":"// Five open chords from a table: the shapes are in a data\\n// file, and the kit draws and names each one.\\nimport * as kit from \\"./parts/fretboard.pathogen\\";\\nimport chords from \\"./data/chords.json\\";\\n\\ndefine ViewBox(0, 0, 560, 200);\\n\\n// The drawing's layers, each with a look from the kit.\\nlet paper = PathLayer('paper') #{\\n  fill: #fffdf7;\\n  stroke: none;\\n};\\nlet lines = PathLayer('lines') \\u003c\\u003c kit.lineStyle;\\nlet ink = PathLayer('ink') \\u003c\\u003c kit.inkStyle;\\nlet names = TextLayer('names') \\u003c\\u003c kit.nameStyle;\\nlet small = TextLayer('small') \\u003c\\u003c kit.smallStyle;\\nlet row = GroupLayer('row') #{};\\nrow.append(lines, ink, names, small);\\n\\n// Standard tuning: each open string's note as a number, where\\n// C is 0. The strings are E, A, D, G, B and E.\\nlet tuning = [4, 9, 2, 7, 11, 4];\\nlet wide = kit.boxWidth(tuning.length);\\n\\n// A box for each row of the table, left to right.\\nlet boxes = [];\\nfor ([shape, index] in chords.open) {\\n  boxes.push({\\n    shape,\\n    at: Point(46 + index * 102, 78),\\n    name: kit.chordName(shape, tuning, 0),\\n  });\\n}\\n\\npaper.apply {\\n  rect(0, 0, 560, 200);\\n}\\n\\nlines.apply {\\n  for (box in boxes) {\\n    kit.grid(box.at, tuning.length);\\n    kit.marks(box.at, box.shape, 0);\\n  }\\n}\\n\\nink.apply {\\n  for (box in boxes) {\\n    kit.dots(box.at, box.shape, 0);\\n  }\\n}\\n\\nnames.apply {\\n  for (box in boxes) {\\n    text(box.at.x + wide / 2, box.at.y - kit.nameRise(box.shape, 0))\`\${box.name}\`;\\n  }\\n}\\n\\nsmall.apply {\\n  for (box in boxes) {\\n    kit.fingering(box.shape, 0).drawTo(box.at.x, box.at.y);\\n  }\\n}\\n","kind":"program"},{"path":"parts/fretboard.pathogen","text":"// A kit for chord boxes: the small grid a guitar teacher\\n// draws to show where the fingers go. Strings run down the\\n// page, frets across it.\\nmodule;\\n\\n// The twelve notes by number. C is 0 and B is 11.\\nexport const noteNames = [\\n  'C', 'Db', 'D', 'Eb', 'E', 'F',\\n  'F#', 'G', 'Ab', 'A', 'Bb', 'B',\\n];\\n\\n// The box's measures: the gap between strings, the height of\\n// one fret, and how many frets a box shows.\\nexport const gap = 12;\\nexport const fretHeight = 16;\\nexport const fretsShown = 5;\\n\\n// The kit's look. A program gives these to its layers.\\nexport const lineStyle = #{\\n  fill: none;\\n  stroke: #2b2a33;\\n  stroke-width: 1;\\n  stroke-linecap: round;\\n};\\nexport const inkStyle = #{\\n  fill: #2b2a33;\\n  stroke: none;\\n};\\nexport const nameStyle = #{\\n  font-family: Georgia, serif;\\n  font-size: 15;\\n  font-weight: 700;\\n  fill: #2b2a33;\\n  text-anchor: middle;\\n};\\nexport const smallStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 9;\\n  fill: #6b6878;\\n  text-anchor: middle;\\n};\\nexport const sideStyle = smallStyle \\u003c\\u003c #{\\n  text-anchor: start;\\n};\\n\\n// How wide a box is for an instrument with this many strings.\\nexport fn boxWidth(strings) {\\n  return (strings - 1) * gap;\\n}\\n\\n// Where a shape's root string is in its lists. A shape names\\n// the string as players do, counting from the right: on a\\n// guitar, string 6 is the first in the list and string 1 the\\n// last.\\nexport fn rootIndex(shape) {\\n  return shape.frets.length - shape.root;\\n}\\n\\n// A chord's name: the note its root string sounds at the\\n// chord's fret, then the chord's kind (\\"m\\" for minor). Moving\\n// a shape up one fret adds 1 to the note.\\nexport fn chordName(shape, tuning, barre) {\\n  let root = rootIndex(shape);\\n  let note = (tuning[root] + shape.frets[root] + barre) % 12;\\n  return \`\${noteNames[note]}\${shape.suffix}\`;\\n}\\n\\n// How far above the box its name is written: higher when\\n// there are rings or crosses to clear.\\nexport fn nameRise(shape, barre) {\\n  for (fret in shape.frets) {\\n    if (fret == null) {\\n      return 24;\\n    }\\n    if (fret == 0 && barre == 0) {\\n      return 24;\\n    }\\n  }\\n  return 14;\\n}\\n\\n// The three functions below draw a part of a box into the\\n// layer the program has open. \`at\` is the box's top left\\n// corner.\\n\\n// The strings and the frets, as lines.\\nexport fn grid(at, strings) {\\n  for (string in 0..\\u003cstrings) {\\n    M calc(at.x + string * gap) at.y\\n    v calc(fretsShown * fretHeight)\\n  }\\n  for (fret in 0..fretsShown) {\\n    M at.x calc(at.y + fret * fretHeight)\\n    h calc(boxWidth(strings))\\n  }\\n}\\n\\n// What sits above the box: a ring over a string played open,\\n// a cross over one that isn't played.\\nexport fn marks(at, shape, barre) {\\n  for ([fret, string] in shape.frets) {\\n    let x = at.x + string * gap;\\n    let y = at.y - 8;\\n    if (fret == null) {\\n      M calc(x - 3) calc(y - 3)\\n      l 6 6\\n      M calc(x + 3) calc(y - 3)\\n      l -6 6\\n    } else if (fret == 0 && barre == 0) {\\n      circle(x, y, 3);\\n    }\\n  }\\n}\\n\\n// The fingers, as dots, under the nut or the barre. The nut,\\n// the thick bar where the neck ends, is drawn when the box\\n// starts there. In a barre chord the first finger lies across\\n// the played strings at the barre's fret, and the shape's\\n// other frets count from there.\\nexport fn dots(at, shape, barre) {\\n  let first = barre > 0 ? 1 : 0;\\n  let wide = boxWidth(shape.frets.length);\\n  if (barre \\u003c= 1) {\\n    rect(at.x, at.y - 3, wide, 3);\\n  }\\n  if (barre > 0) {\\n    let played = [];\\n    for ([fret, string] in shape.frets) {\\n      if (isNumber(fret)) {\\n        played.push(string);\\n      }\\n    }\\n    let from = at.x + played[0] * gap;\\n    let to = at.x + played[played.length - 1] * gap;\\n    let middle = at.y + fretHeight / 2;\\n    rect(from, middle - 4, to - from, 8);\\n    circle(from, middle, 4);\\n    circle(to, middle, 4);\\n  }\\n  for ([fret, string] in shape.frets) {\\n    if (isNumber(fret) && fret > 0) {\\n      let row = fret + first;\\n      circle(at.x + string * gap, at.y + (row - 0.5) * fretHeight, 4.5);\\n    }\\n  }\\n}\\n\\n// Which finger presses each string, as numbers under the box.\\n// Lettering comes back as a text block, measured from the\\n// box's corner: the program places it in a text layer.\\nexport fn fingering(shape, barre) {\\n  return &{\\n    for ([finger, string] in shape.fingers) {\\n      let number = finger;\\n      if (barre > 0) {\\n        // The first finger is the barre, so each of the\\n        // others moves over by one.\\n        number = finger > 0 ? finger + 1 : 1;\\n      }\\n      if (shape.frets[string] == null) {\\n        number = 0;\\n      }\\n      if (number > 0) {\\n        text(string * gap, fretsShown * fretHeight + 12)\`\${number}\`;\\n      }\\n    }\\n  };\\n}\\n\\n// How far fret number \`fret\` is from the nut, on a string\\n// \`length\` long. Each fret shortens the string by the same\\n// ratio, the twelfth root of two.\\nexport fn fretPlace(fret, length) {\\n  return length * (1 - pow(2, -fret / 12));\\n}\\n\\n// A neck on its side: the first twelve frets of one string,\\n// drawn from the middle of the nut at \`at\`. It is half the\\n// string's length long, since fret 12 is at the middle of the\\n// string.\\nexport fn neck(at, length) {\\n  M at.x calc(at.y - 8)\\n  h calc(length / 2)\\n  M at.x calc(at.y + 8)\\n  h calc(length / 2)\\n  M calc(at.x - 2) calc(at.y - 8)\\n  v 16\\n  for (fret in 0..12) {\\n    M calc(at.x + fretPlace(fret, length)) calc(at.y - 8)\\n    v 16\\n  }\\n}\\n\\n// The note each of those frets sounds, on a string whose open\\n// note is \`open\`. A text block, measured from the middle of\\n// the nut.\\nexport fn neckNotes(length, open) {\\n  return &{\\n    for (fret in 1..12) {\\n      let before = fretPlace(fret - 1, length);\\n      let middle = (before + fretPlace(fret, length)) / 2;\\n      text(middle, 3)\`\${noteNames[(open + fret) % 12]}\`;\\n    }\\n  };\\n}\\n\\n// A page of boxes for one movable shape: a box for each fret\\n// from 1 to 12, each with its place, its barre, its name and\\n// where the name goes. \`page\` says how wide the page is, where\\n// the first row starts and how many boxes go across. A box\\n// takes its own width, 34 for the fret label beside it, and\\n// 28 before the next box; a row takes a box's height and 68.\\nexport fn twelveKeys(shape, tuning, page) {\\n  assert(shape.frets.length == tuning.length, \`this shape is for \${shape.frets.length} strings, and the tuning has \${tuning.length}\`);\\n  let boxes = [];\\n  let wide = boxWidth(tuning.length);\\n  let step = wide + 62;\\n  let rowStep = fretsShown * fretHeight + 68;\\n  let left = (page.width - (page.across * step - 28)) / 2;\\n  for (barre in 1..12) {\\n    let column = (barre - 1) % page.across;\\n    let row = (barre - 1 - column) / page.across;\\n    let at = Point(left + column * step, page.top + row * rowStep);\\n    boxes.push({\\n      barre,\\n      at,\\n      name: chordName(shape, tuning, barre),\\n      nameAt: Point(at.x + wide / 2, at.y - nameRise(shape, barre)),\\n    });\\n  }\\n  return boxes;\\n}\\n","kind":"library"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post64/02-chords/main.svg"}]}</script>
+</mini-workspace></p>
+<p>A JSON <code>null</code> arrives as Pathogen&#39;s <a href="/docs#syntax-null"><code>null</code></a>, and
+<code>null &gt; 0</code> is an error. So before the kit compares a fret it asks
+whether the entry holds a number, in one condition:
+<code>if (isNumber(fret) &amp;&amp; fret &gt; 0)</code>.
+<a href="/docs#stdlib-type-tests"><code>isNumber</code></a> answers <code>true</code> or <code>false</code> for any
+value, and the second test is worked out only when the first passes
+(<a href="/docs#syntax-logical-operators">Logical Operators</a>), so a guitar
+string marked <code>null</code> is skipped without an error.</p>
+<p>Add a row to the list and there is a sixth box. The boxes are 102
+apart, so give the page 102 more: make the <code>ViewBox</code> and the paper&#39;s
+<code>rect</code> 662 wide where they are 560.</p>
+<p>These shapes are common knowledge among guitarists and were written for
+this post. They aren&#39;t copied from a chart, so they were checked by the
+kit&#39;s own arithmetic: a script worked out the notes each shape sounds
+and compared them with the notes of the chord it is named for. C major
+is C, E and G, and the first row sounds C, E, G, C and E.</p>
+<h2>A shape that moves</h2>
+<p>The five chords above each use open strings, so each works in one place
+on the neck. A <strong>barre chord</strong> replaces the open strings with a finger
+laid flat across them. With no open strings left, the whole shape can
+slide up the neck, and each fret it moves raises every note by 1. One
+shape is then twelve chords.</p>
+<p>In the kit&#39;s sum, that slide is the <code>barre</code>: the fret the flat finger is
+at. The shape&#39;s own frets count from there. The best-known case is the
+last box above, E major, <code>[0, 2, 2, 1, 0, 0]</code>. With a barre at fret 1
+it is F major. At fret 3 it is G.</p>
+<p>Three things change in the drawing when there is a barre, and the kit
+handles them:</p>
+<ul>
+<li><strong><code>dots</code> adds the barre,</strong> a bar across the played strings in the
+box&#39;s first row, and puts the other dots one row further down. It
+keeps the nut only when the barre is at fret 1; higher up the neck,
+the nut is out of the picture.</li>
+<li><strong>The program writes the barre&#39;s fret beside it,</strong> &quot;fret 3&quot;, since
+the box no longer starts at the nut.</li>
+<li><strong><code>fingering</code> renumbers.</strong> The index finger is now the barre, so each
+other finger moves over by one: the open shape&#39;s fingers 2, 3 and 1
+become 3, 4 and 2.</li>
+</ul>
+<h2>The finished project</h2>
+<p>Two more files make the page.</p>
+<p><code>data/tunings.yaml</code> says what each string is tuned to, as note numbers.
+YAML allows comments, so the note names sit beside the numbers:</p>
+<pre><code class="hljs language-yaml">guitar:
+  name: Guitar, standard tuning
+  strings: [4, 9, 2, 7, 11, 4] <span class="hljs-comment"># E A D G B E</span>
+dropD:
+  name: Guitar, drop D tuning
+  strings: [2, 9, 2, 7, 11, 4] <span class="hljs-comment"># D A D G B E</span>
+ukulele:
+  name: Ukulele, standard tuning
+  strings: [7, 0, 4, 9] <span class="hljs-comment"># G C E A</span>
+</code></pre><p>The notes are those of the
+<a href="https://en.wikipedia.org/wiki/Standard_tuning">standard tuning</a> of a
+guitar, of <a href="https://en.wikipedia.org/wiki/Drop_D_tuning">drop D</a>, where
+the lowest string is tuned down from E to D, and of a
+<a href="https://en.wikipedia.org/wiki/Ukulele">ukulele</a>.</p>
+<p><code>data/chords.json</code> has a second section, <code>movable</code>, whose rows have two
+more keys: a <code>title</code> for the page, and the <code>tuning</code> the shape is for.
+The row for the shape above:</p>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;title&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;The E-shape major chord&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;tuning&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;guitar&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;frets&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">2</span><span class="hljs-punctuation">,</span> <span class="hljs-number">2</span><span class="hljs-punctuation">,</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;fingers&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">2</span><span class="hljs-punctuation">,</span> <span class="hljs-number">3</span><span class="hljs-punctuation">,</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;root&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">6</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;suffix&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span>
+<span class="hljs-punctuation">}</span>
+</code></pre><h3>The page</h3>
+<p><mini-workspace code-open caption="One shape at each fret from 1 to 12. Open minor.pathogen, power.pathogen or ukulele.pathogen in the file list to see that program's page.">
+  <code>// One movable chord shape in all twelve keys: a worksheet
+// page from a kit, a table of shapes and a table of tunings.
+import * as kit from "./parts/fretboard.pathogen";
+import chords from "./data/chords.json";
+import tunings from "./data/tunings.yaml";
+
+define ViewBox(0, 0, 520, 600);
+
+// The page's layers, each with a look from the kit.
+let paper = PathLayer('paper') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+let lines = PathLayer('lines') &lt;&lt; kit.lineStyle;
+let ink = PathLayer('ink') &lt;&lt; kit.inkStyle;
+let names = TextLayer('names') &lt;&lt; kit.nameStyle;
+let small = TextLayer('small') &lt;&lt; kit.smallStyle;
+let side = TextLayer('side') &lt;&lt; kit.sideStyle;
+let sheet = GroupLayer('sheet') #{};
+sheet.append(lines, ink);
+sheet.append(names, small, side);
+
+// The page: which shape. Change this line for another page.
+// The shape's row in the table names the tuning it is for.
+let shape = chords.movable.major;
+
+let instrument = tunings[shape.tuning];
+let tuning = instrument.strings;
+
+// The page's size, the same as the ViewBox; where the first
+// row of boxes starts; and how many boxes go across.
+let page = {
+  width: 520,
+  height: 600,
+  top: 172,
+  across: 4,
+};
+let middle = page.width / 2;
+let boxes = kit.twelveKeys(shape, tuning, page);
+let wide = kit.boxWidth(tuning.length);
+
+// The neck across the top, with 40 clear at each side. Its
+// twelve frets take half the string's length.
+let neckAt = Point(40, 98);
+let neckLength = (page.width - 80) * 2;
+let rootOpen = tuning[kit.rootIndex(shape)];
+
+paper.apply {
+  rect(0, 0, page.width, page.height);
+}
+
+lines.apply {
+  kit.neck(neckAt, neckLength);
+  for (box in boxes) {
+    kit.grid(box.at, tuning.length);
+    kit.marks(box.at, shape, box.barre);
+  }
+}
+
+ink.apply {
+  for (box in boxes) {
+    kit.dots(box.at, shape, box.barre);
+  }
+}
+
+// The page's heading, and a chord's name over its box.
+names.apply {
+  text(middle, 44)\`\${shape.title} in twelve keys\`;
+  for (box in boxes) {
+    text(box.nameAt.x, box.nameAt.y)\`\${box.name}\`;
+  }
+}
+
+// The small print: the tuning, the notes along the neck, and
+// each box's fingers. The kit hands lettering back as a text
+// block, and drawTo places it.
+small.apply {
+  text(middle, 62)\`\${instrument.name}\`;
+  kit.neckNotes(neckLength, rootOpen).drawTo(neckAt.x, neckAt.y);
+  text(middle, 124)\`The note under the barre on string \${shape.root} names the chord\`;
+  for (box in boxes) {
+    kit.fingering(shape, box.barre).drawTo(box.at.x, box.at.y);
+  }
+}
+
+// Which fret the barre is at, beside it.
+side.apply {
+  for (box in boxes) {
+    text(box.at.x + wide + 8, box.at.y + 11)\`fret \${box.barre}\`;
+  }
+}
+</code>
+  <img src="/blog/samples/post64/03-twelve-keys/main.svg" alt="One shape at each fret from 1 to 12. Open minor.pathogen, power.pathogen or ukulele.pathogen in the file list to see that program's page." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/chords.json","text":"{\\n  \\"open\\": [\\n    {\\n      \\"frets\\": [null, 3, 2, 0, 1, 0],\\n      \\"fingers\\": [0, 3, 2, 0, 1, 0],\\n      \\"root\\": 5,\\n      \\"suffix\\": \\"\\"\\n    },\\n    {\\n      \\"frets\\": [3, 2, 0, 0, 0, 3],\\n      \\"fingers\\": [2, 1, 0, 0, 0, 3],\\n      \\"root\\": 6,\\n      \\"suffix\\": \\"\\"\\n    },\\n    {\\n      \\"frets\\": [null, null, 0, 2, 3, 2],\\n      \\"fingers\\": [0, 0, 0, 1, 3, 2],\\n      \\"root\\": 4,\\n      \\"suffix\\": \\"\\"\\n    },\\n    {\\n      \\"frets\\": [null, 0, 2, 2, 1, 0],\\n      \\"fingers\\": [0, 0, 2, 3, 1, 0],\\n      \\"root\\": 5,\\n      \\"suffix\\": \\"m\\"\\n    },\\n    {\\n      \\"frets\\": [0, 2, 2, 1, 0, 0],\\n      \\"fingers\\": [0, 2, 3, 1, 0, 0],\\n      \\"root\\": 6,\\n      \\"suffix\\": \\"\\"\\n    }\\n  ],\\n  \\"movable\\": {\\n    \\"major\\": {\\n      \\"title\\": \\"The E-shape major chord\\",\\n      \\"tuning\\": \\"guitar\\",\\n      \\"frets\\": [0, 2, 2, 1, 0, 0],\\n      \\"fingers\\": [0, 2, 3, 1, 0, 0],\\n      \\"root\\": 6,\\n      \\"suffix\\": \\"\\"\\n    },\\n    \\"minor\\": {\\n      \\"title\\": \\"The E-shape minor chord\\",\\n      \\"tuning\\": \\"guitar\\",\\n      \\"frets\\": [0, 2, 2, 0, 0, 0],\\n      \\"fingers\\": [0, 2, 3, 0, 0, 0],\\n      \\"root\\": 6,\\n      \\"suffix\\": \\"m\\"\\n    },\\n    \\"power\\": {\\n      \\"title\\": \\"The one-finger power chord\\",\\n      \\"tuning\\": \\"dropD\\",\\n      \\"frets\\": [0, 0, 0, null, null, null],\\n      \\"fingers\\": [0, 0, 0, 0, 0, 0],\\n      \\"root\\": 6,\\n      \\"suffix\\": \\"5\\"\\n    },\\n    \\"ukulele\\": {\\n      \\"title\\": \\"The A-shape major chord\\",\\n      \\"tuning\\": \\"ukulele\\",\\n      \\"frets\\": [2, 1, 0, 0],\\n      \\"fingers\\": [2, 1, 0, 0],\\n      \\"root\\": 1,\\n      \\"suffix\\": \\"\\"\\n    }\\n  }\\n}\\n","kind":"data"},{"path":"data/tunings.yaml","text":"# Each string's open note as a number: C is 0, the note above\\n# it is 1, and so on up to B, which is 11. The strings are in\\n# the order a chord box draws them, left to right.\\nguitar:\\n  name: Guitar, standard tuning\\n  strings: [4, 9, 2, 7, 11, 4] # E A D G B E\\ndropD:\\n  name: Guitar, drop D tuning\\n  strings: [2, 9, 2, 7, 11, 4] # D A D G B E\\nukulele:\\n  name: Ukulele, standard tuning\\n  strings: [7, 0, 4, 9] # G C E A\\n","kind":"data"},{"path":"main.pathogen","text":"// One movable chord shape in all twelve keys: a worksheet\\n// page from a kit, a table of shapes and a table of tunings.\\nimport * as kit from \\"./parts/fretboard.pathogen\\";\\nimport chords from \\"./data/chords.json\\";\\nimport tunings from \\"./data/tunings.yaml\\";\\n\\ndefine ViewBox(0, 0, 520, 600);\\n\\n// The page's layers, each with a look from the kit.\\nlet paper = PathLayer('paper') #{\\n  fill: #fffdf7;\\n  stroke: none;\\n};\\nlet lines = PathLayer('lines') \\u003c\\u003c kit.lineStyle;\\nlet ink = PathLayer('ink') \\u003c\\u003c kit.inkStyle;\\nlet names = TextLayer('names') \\u003c\\u003c kit.nameStyle;\\nlet small = TextLayer('small') \\u003c\\u003c kit.smallStyle;\\nlet side = TextLayer('side') \\u003c\\u003c kit.sideStyle;\\nlet sheet = GroupLayer('sheet') #{};\\nsheet.append(lines, ink);\\nsheet.append(names, small, side);\\n\\n// The page: which shape. Change this line for another page.\\n// The shape's row in the table names the tuning it is for.\\nlet shape = chords.movable.major;\\n\\nlet instrument = tunings[shape.tuning];\\nlet tuning = instrument.strings;\\n\\n// The page's size, the same as the ViewBox; where the first\\n// row of boxes starts; and how many boxes go across.\\nlet page = {\\n  width: 520,\\n  height: 600,\\n  top: 172,\\n  across: 4,\\n};\\nlet middle = page.width / 2;\\nlet boxes = kit.twelveKeys(shape, tuning, page);\\nlet wide = kit.boxWidth(tuning.length);\\n\\n// The neck across the top, with 40 clear at each side. Its\\n// twelve frets take half the string's length.\\nlet neckAt = Point(40, 98);\\nlet neckLength = (page.width - 80) * 2;\\nlet rootOpen = tuning[kit.rootIndex(shape)];\\n\\npaper.apply {\\n  rect(0, 0, page.width, page.height);\\n}\\n\\nlines.apply {\\n  kit.neck(neckAt, neckLength);\\n  for (box in boxes) {\\n    kit.grid(box.at, tuning.length);\\n    kit.marks(box.at, shape, box.barre);\\n  }\\n}\\n\\nink.apply {\\n  for (box in boxes) {\\n    kit.dots(box.at, shape, box.barre);\\n  }\\n}\\n\\n// The page's heading, and a chord's name over its box.\\nnames.apply {\\n  text(middle, 44)\`\${shape.title} in twelve keys\`;\\n  for (box in boxes) {\\n    text(box.nameAt.x, box.nameAt.y)\`\${box.name}\`;\\n  }\\n}\\n\\n// The small print: the tuning, the notes along the neck, and\\n// each box's fingers. The kit hands lettering back as a text\\n// block, and drawTo places it.\\nsmall.apply {\\n  text(middle, 62)\`\${instrument.name}\`;\\n  kit.neckNotes(neckLength, rootOpen).drawTo(neckAt.x, neckAt.y);\\n  text(middle, 124)\`The note under the barre on string \${shape.root} names the chord\`;\\n  for (box in boxes) {\\n    kit.fingering(shape, box.barre).drawTo(box.at.x, box.at.y);\\n  }\\n}\\n\\n// Which fret the barre is at, beside it.\\nside.apply {\\n  for (box in boxes) {\\n    text(box.at.x + wide + 8, box.at.y + 11)\`fret \${box.barre}\`;\\n  }\\n}\\n","kind":"program"},{"path":"minor.pathogen","text":"// One movable chord shape in all twelve keys: a worksheet\\n// page from a kit, a table of shapes and a table of tunings.\\nimport * as kit from \\"./parts/fretboard.pathogen\\";\\nimport chords from \\"./data/chords.json\\";\\nimport tunings from \\"./data/tunings.yaml\\";\\n\\ndefine ViewBox(0, 0, 520, 600);\\n\\n// The page's layers, each with a look from the kit.\\nlet paper = PathLayer('paper') #{\\n  fill: #fffdf7;\\n  stroke: none;\\n};\\nlet lines = PathLayer('lines') \\u003c\\u003c kit.lineStyle;\\nlet ink = PathLayer('ink') \\u003c\\u003c kit.inkStyle;\\nlet names = TextLayer('names') \\u003c\\u003c kit.nameStyle;\\nlet small = TextLayer('small') \\u003c\\u003c kit.smallStyle;\\nlet side = TextLayer('side') \\u003c\\u003c kit.sideStyle;\\nlet sheet = GroupLayer('sheet') #{};\\nsheet.append(lines, ink);\\nsheet.append(names, small, side);\\n\\n// The page: which shape. Change this line for another page.\\n// The shape's row in the table names the tuning it is for.\\nlet shape = chords.movable.minor;\\n\\nlet instrument = tunings[shape.tuning];\\nlet tuning = instrument.strings;\\n\\n// The page's size, the same as the ViewBox; where the first\\n// row of boxes starts; and how many boxes go across.\\nlet page = {\\n  width: 520,\\n  height: 600,\\n  top: 172,\\n  across: 4,\\n};\\nlet middle = page.width / 2;\\nlet boxes = kit.twelveKeys(shape, tuning, page);\\nlet wide = kit.boxWidth(tuning.length);\\n\\n// The neck across the top, with 40 clear at each side. Its\\n// twelve frets take half the string's length.\\nlet neckAt = Point(40, 98);\\nlet neckLength = (page.width - 80) * 2;\\nlet rootOpen = tuning[kit.rootIndex(shape)];\\n\\npaper.apply {\\n  rect(0, 0, page.width, page.height);\\n}\\n\\nlines.apply {\\n  kit.neck(neckAt, neckLength);\\n  for (box in boxes) {\\n    kit.grid(box.at, tuning.length);\\n    kit.marks(box.at, shape, box.barre);\\n  }\\n}\\n\\nink.apply {\\n  for (box in boxes) {\\n    kit.dots(box.at, shape, box.barre);\\n  }\\n}\\n\\n// The page's heading, and a chord's name over its box.\\nnames.apply {\\n  text(middle, 44)\`\${shape.title} in twelve keys\`;\\n  for (box in boxes) {\\n    text(box.nameAt.x, box.nameAt.y)\`\${box.name}\`;\\n  }\\n}\\n\\n// The small print: the tuning, the notes along the neck, and\\n// each box's fingers. The kit hands lettering back as a text\\n// block, and drawTo places it.\\nsmall.apply {\\n  text(middle, 62)\`\${instrument.name}\`;\\n  kit.neckNotes(neckLength, rootOpen).drawTo(neckAt.x, neckAt.y);\\n  text(middle, 124)\`The note under the barre on string \${shape.root} names the chord\`;\\n  for (box in boxes) {\\n    kit.fingering(shape, box.barre).drawTo(box.at.x, box.at.y);\\n  }\\n}\\n\\n// Which fret the barre is at, beside it.\\nside.apply {\\n  for (box in boxes) {\\n    text(box.at.x + wide + 8, box.at.y + 11)\`fret \${box.barre}\`;\\n  }\\n}\\n","kind":"program"},{"path":"parts/fretboard.pathogen","text":"// A kit for chord boxes: the small grid a guitar teacher\\n// draws to show where the fingers go. Strings run down the\\n// page, frets across it.\\nmodule;\\n\\n// The twelve notes by number. C is 0 and B is 11.\\nexport const noteNames = [\\n  'C', 'Db', 'D', 'Eb', 'E', 'F',\\n  'F#', 'G', 'Ab', 'A', 'Bb', 'B',\\n];\\n\\n// The box's measures: the gap between strings, the height of\\n// one fret, and how many frets a box shows.\\nexport const gap = 12;\\nexport const fretHeight = 16;\\nexport const fretsShown = 5;\\n\\n// The kit's look. A program gives these to its layers.\\nexport const lineStyle = #{\\n  fill: none;\\n  stroke: #2b2a33;\\n  stroke-width: 1;\\n  stroke-linecap: round;\\n};\\nexport const inkStyle = #{\\n  fill: #2b2a33;\\n  stroke: none;\\n};\\nexport const nameStyle = #{\\n  font-family: Georgia, serif;\\n  font-size: 15;\\n  font-weight: 700;\\n  fill: #2b2a33;\\n  text-anchor: middle;\\n};\\nexport const smallStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 9;\\n  fill: #6b6878;\\n  text-anchor: middle;\\n};\\nexport const sideStyle = smallStyle \\u003c\\u003c #{\\n  text-anchor: start;\\n};\\n\\n// How wide a box is for an instrument with this many strings.\\nexport fn boxWidth(strings) {\\n  return (strings - 1) * gap;\\n}\\n\\n// Where a shape's root string is in its lists. A shape names\\n// the string as players do, counting from the right: on a\\n// guitar, string 6 is the first in the list and string 1 the\\n// last.\\nexport fn rootIndex(shape) {\\n  return shape.frets.length - shape.root;\\n}\\n\\n// A chord's name: the note its root string sounds at the\\n// chord's fret, then the chord's kind (\\"m\\" for minor). Moving\\n// a shape up one fret adds 1 to the note.\\nexport fn chordName(shape, tuning, barre) {\\n  let root = rootIndex(shape);\\n  let note = (tuning[root] + shape.frets[root] + barre) % 12;\\n  return \`\${noteNames[note]}\${shape.suffix}\`;\\n}\\n\\n// How far above the box its name is written: higher when\\n// there are rings or crosses to clear.\\nexport fn nameRise(shape, barre) {\\n  for (fret in shape.frets) {\\n    if (fret == null) {\\n      return 24;\\n    }\\n    if (fret == 0 && barre == 0) {\\n      return 24;\\n    }\\n  }\\n  return 14;\\n}\\n\\n// The three functions below draw a part of a box into the\\n// layer the program has open. \`at\` is the box's top left\\n// corner.\\n\\n// The strings and the frets, as lines.\\nexport fn grid(at, strings) {\\n  for (string in 0..\\u003cstrings) {\\n    M calc(at.x + string * gap) at.y\\n    v calc(fretsShown * fretHeight)\\n  }\\n  for (fret in 0..fretsShown) {\\n    M at.x calc(at.y + fret * fretHeight)\\n    h calc(boxWidth(strings))\\n  }\\n}\\n\\n// What sits above the box: a ring over a string played open,\\n// a cross over one that isn't played.\\nexport fn marks(at, shape, barre) {\\n  for ([fret, string] in shape.frets) {\\n    let x = at.x + string * gap;\\n    let y = at.y - 8;\\n    if (fret == null) {\\n      M calc(x - 3) calc(y - 3)\\n      l 6 6\\n      M calc(x + 3) calc(y - 3)\\n      l -6 6\\n    } else if (fret == 0 && barre == 0) {\\n      circle(x, y, 3);\\n    }\\n  }\\n}\\n\\n// The fingers, as dots, under the nut or the barre. The nut,\\n// the thick bar where the neck ends, is drawn when the box\\n// starts there. In a barre chord the first finger lies across\\n// the played strings at the barre's fret, and the shape's\\n// other frets count from there.\\nexport fn dots(at, shape, barre) {\\n  let first = barre > 0 ? 1 : 0;\\n  let wide = boxWidth(shape.frets.length);\\n  if (barre \\u003c= 1) {\\n    rect(at.x, at.y - 3, wide, 3);\\n  }\\n  if (barre > 0) {\\n    let played = [];\\n    for ([fret, string] in shape.frets) {\\n      if (isNumber(fret)) {\\n        played.push(string);\\n      }\\n    }\\n    let from = at.x + played[0] * gap;\\n    let to = at.x + played[played.length - 1] * gap;\\n    let middle = at.y + fretHeight / 2;\\n    rect(from, middle - 4, to - from, 8);\\n    circle(from, middle, 4);\\n    circle(to, middle, 4);\\n  }\\n  for ([fret, string] in shape.frets) {\\n    if (isNumber(fret) && fret > 0) {\\n      let row = fret + first;\\n      circle(at.x + string * gap, at.y + (row - 0.5) * fretHeight, 4.5);\\n    }\\n  }\\n}\\n\\n// Which finger presses each string, as numbers under the box.\\n// Lettering comes back as a text block, measured from the\\n// box's corner: the program places it in a text layer.\\nexport fn fingering(shape, barre) {\\n  return &{\\n    for ([finger, string] in shape.fingers) {\\n      let number = finger;\\n      if (barre > 0) {\\n        // The first finger is the barre, so each of the\\n        // others moves over by one.\\n        number = finger > 0 ? finger + 1 : 1;\\n      }\\n      if (shape.frets[string] == null) {\\n        number = 0;\\n      }\\n      if (number > 0) {\\n        text(string * gap, fretsShown * fretHeight + 12)\`\${number}\`;\\n      }\\n    }\\n  };\\n}\\n\\n// How far fret number \`fret\` is from the nut, on a string\\n// \`length\` long. Each fret shortens the string by the same\\n// ratio, the twelfth root of two.\\nexport fn fretPlace(fret, length) {\\n  return length * (1 - pow(2, -fret / 12));\\n}\\n\\n// A neck on its side: the first twelve frets of one string,\\n// drawn from the middle of the nut at \`at\`. It is half the\\n// string's length long, since fret 12 is at the middle of the\\n// string.\\nexport fn neck(at, length) {\\n  M at.x calc(at.y - 8)\\n  h calc(length / 2)\\n  M at.x calc(at.y + 8)\\n  h calc(length / 2)\\n  M calc(at.x - 2) calc(at.y - 8)\\n  v 16\\n  for (fret in 0..12) {\\n    M calc(at.x + fretPlace(fret, length)) calc(at.y - 8)\\n    v 16\\n  }\\n}\\n\\n// The note each of those frets sounds, on a string whose open\\n// note is \`open\`. A text block, measured from the middle of\\n// the nut.\\nexport fn neckNotes(length, open) {\\n  return &{\\n    for (fret in 1..12) {\\n      let before = fretPlace(fret - 1, length);\\n      let middle = (before + fretPlace(fret, length)) / 2;\\n      text(middle, 3)\`\${noteNames[(open + fret) % 12]}\`;\\n    }\\n  };\\n}\\n\\n// A page of boxes for one movable shape: a box for each fret\\n// from 1 to 12, each with its place, its barre, its name and\\n// where the name goes. \`page\` says how wide the page is, where\\n// the first row starts and how many boxes go across. A box\\n// takes its own width, 34 for the fret label beside it, and\\n// 28 before the next box; a row takes a box's height and 68.\\nexport fn twelveKeys(shape, tuning, page) {\\n  assert(shape.frets.length == tuning.length, \`this shape is for \${shape.frets.length} strings, and the tuning has \${tuning.length}\`);\\n  let boxes = [];\\n  let wide = boxWidth(tuning.length);\\n  let step = wide + 62;\\n  let rowStep = fretsShown * fretHeight + 68;\\n  let left = (page.width - (page.across * step - 28)) / 2;\\n  for (barre in 1..12) {\\n    let column = (barre - 1) % page.across;\\n    let row = (barre - 1 - column) / page.across;\\n    let at = Point(left + column * step, page.top + row * rowStep);\\n    boxes.push({\\n      barre,\\n      at,\\n      name: chordName(shape, tuning, barre),\\n      nameAt: Point(at.x + wide / 2, at.y - nameRise(shape, barre)),\\n    });\\n  }\\n  return boxes;\\n}\\n","kind":"library"},{"path":"pathogen.json","text":"{\\n  \\"entryPoints\\": [\\n    \\"main.pathogen\\",\\n    \\"minor.pathogen\\",\\n    \\"power.pathogen\\",\\n    \\"ukulele.pathogen\\"\\n  ]\\n}\\n","kind":"project"},{"path":"power.pathogen","text":"// One movable chord shape in all twelve keys: a worksheet\\n// page from a kit, a table of shapes and a table of tunings.\\nimport * as kit from \\"./parts/fretboard.pathogen\\";\\nimport chords from \\"./data/chords.json\\";\\nimport tunings from \\"./data/tunings.yaml\\";\\n\\ndefine ViewBox(0, 0, 520, 600);\\n\\n// The page's layers, each with a look from the kit.\\nlet paper = PathLayer('paper') #{\\n  fill: #fffdf7;\\n  stroke: none;\\n};\\nlet lines = PathLayer('lines') \\u003c\\u003c kit.lineStyle;\\nlet ink = PathLayer('ink') \\u003c\\u003c kit.inkStyle;\\nlet names = TextLayer('names') \\u003c\\u003c kit.nameStyle;\\nlet small = TextLayer('small') \\u003c\\u003c kit.smallStyle;\\nlet side = TextLayer('side') \\u003c\\u003c kit.sideStyle;\\nlet sheet = GroupLayer('sheet') #{};\\nsheet.append(lines, ink);\\nsheet.append(names, small, side);\\n\\n// The page: which shape. Change this line for another page.\\n// The shape's row in the table names the tuning it is for.\\nlet shape = chords.movable.power;\\n\\nlet instrument = tunings[shape.tuning];\\nlet tuning = instrument.strings;\\n\\n// The page's size, the same as the ViewBox; where the first\\n// row of boxes starts; and how many boxes go across.\\nlet page = {\\n  width: 520,\\n  height: 600,\\n  top: 172,\\n  across: 4,\\n};\\nlet middle = page.width / 2;\\nlet boxes = kit.twelveKeys(shape, tuning, page);\\nlet wide = kit.boxWidth(tuning.length);\\n\\n// The neck across the top, with 40 clear at each side. Its\\n// twelve frets take half the string's length.\\nlet neckAt = Point(40, 98);\\nlet neckLength = (page.width - 80) * 2;\\nlet rootOpen = tuning[kit.rootIndex(shape)];\\n\\npaper.apply {\\n  rect(0, 0, page.width, page.height);\\n}\\n\\nlines.apply {\\n  kit.neck(neckAt, neckLength);\\n  for (box in boxes) {\\n    kit.grid(box.at, tuning.length);\\n    kit.marks(box.at, shape, box.barre);\\n  }\\n}\\n\\nink.apply {\\n  for (box in boxes) {\\n    kit.dots(box.at, shape, box.barre);\\n  }\\n}\\n\\n// The page's heading, and a chord's name over its box.\\nnames.apply {\\n  text(middle, 44)\`\${shape.title} in twelve keys\`;\\n  for (box in boxes) {\\n    text(box.nameAt.x, box.nameAt.y)\`\${box.name}\`;\\n  }\\n}\\n\\n// The small print: the tuning, the notes along the neck, and\\n// each box's fingers. The kit hands lettering back as a text\\n// block, and drawTo places it.\\nsmall.apply {\\n  text(middle, 62)\`\${instrument.name}\`;\\n  kit.neckNotes(neckLength, rootOpen).drawTo(neckAt.x, neckAt.y);\\n  text(middle, 124)\`The note under the barre on string \${shape.root} names the chord\`;\\n  for (box in boxes) {\\n    kit.fingering(shape, box.barre).drawTo(box.at.x, box.at.y);\\n  }\\n}\\n\\n// Which fret the barre is at, beside it.\\nside.apply {\\n  for (box in boxes) {\\n    text(box.at.x + wide + 8, box.at.y + 11)\`fret \${box.barre}\`;\\n  }\\n}\\n","kind":"program"},{"path":"ukulele.pathogen","text":"// One movable chord shape in all twelve keys: a worksheet\\n// page from a kit, a table of shapes and a table of tunings.\\nimport * as kit from \\"./parts/fretboard.pathogen\\";\\nimport chords from \\"./data/chords.json\\";\\nimport tunings from \\"./data/tunings.yaml\\";\\n\\ndefine ViewBox(0, 0, 520, 600);\\n\\n// The page's layers, each with a look from the kit.\\nlet paper = PathLayer('paper') #{\\n  fill: #fffdf7;\\n  stroke: none;\\n};\\nlet lines = PathLayer('lines') \\u003c\\u003c kit.lineStyle;\\nlet ink = PathLayer('ink') \\u003c\\u003c kit.inkStyle;\\nlet names = TextLayer('names') \\u003c\\u003c kit.nameStyle;\\nlet small = TextLayer('small') \\u003c\\u003c kit.smallStyle;\\nlet side = TextLayer('side') \\u003c\\u003c kit.sideStyle;\\nlet sheet = GroupLayer('sheet') #{};\\nsheet.append(lines, ink);\\nsheet.append(names, small, side);\\n\\n// The page: which shape. Change this line for another page.\\n// The shape's row in the table names the tuning it is for.\\nlet shape = chords.movable.ukulele;\\n\\nlet instrument = tunings[shape.tuning];\\nlet tuning = instrument.strings;\\n\\n// The page's size, the same as the ViewBox; where the first\\n// row of boxes starts; and how many boxes go across.\\nlet page = {\\n  width: 520,\\n  height: 600,\\n  top: 172,\\n  across: 4,\\n};\\nlet middle = page.width / 2;\\nlet boxes = kit.twelveKeys(shape, tuning, page);\\nlet wide = kit.boxWidth(tuning.length);\\n\\n// The neck across the top, with 40 clear at each side. Its\\n// twelve frets take half the string's length.\\nlet neckAt = Point(40, 98);\\nlet neckLength = (page.width - 80) * 2;\\nlet rootOpen = tuning[kit.rootIndex(shape)];\\n\\npaper.apply {\\n  rect(0, 0, page.width, page.height);\\n}\\n\\nlines.apply {\\n  kit.neck(neckAt, neckLength);\\n  for (box in boxes) {\\n    kit.grid(box.at, tuning.length);\\n    kit.marks(box.at, shape, box.barre);\\n  }\\n}\\n\\nink.apply {\\n  for (box in boxes) {\\n    kit.dots(box.at, shape, box.barre);\\n  }\\n}\\n\\n// The page's heading, and a chord's name over its box.\\nnames.apply {\\n  text(middle, 44)\`\${shape.title} in twelve keys\`;\\n  for (box in boxes) {\\n    text(box.nameAt.x, box.nameAt.y)\`\${box.name}\`;\\n  }\\n}\\n\\n// The small print: the tuning, the notes along the neck, and\\n// each box's fingers. The kit hands lettering back as a text\\n// block, and drawTo places it.\\nsmall.apply {\\n  text(middle, 62)\`\${instrument.name}\`;\\n  kit.neckNotes(neckLength, rootOpen).drawTo(neckAt.x, neckAt.y);\\n  text(middle, 124)\`The note under the barre on string \${shape.root} names the chord\`;\\n  for (box in boxes) {\\n    kit.fingering(shape, box.barre).drawTo(box.at.x, box.at.y);\\n  }\\n}\\n\\n// Which fret the barre is at, beside it.\\nside.apply {\\n  for (box in boxes) {\\n    text(box.at.x + wide + 8, box.at.y + 11)\`fret \${box.barre}\`;\\n  }\\n}\\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post64/03-twelve-keys/main.svg"},{"program":"minor.pathogen","url":"/blog/samples/post64/03-twelve-keys/minor.svg"},{"program":"power.pathogen","url":"/blog/samples/post64/03-twelve-keys/power.svg"},{"program":"ukulele.pathogen","url":"/blog/samples/post64/03-twelve-keys/ukulele.svg"}]}</script>
+</mini-workspace></p>
+<p>One line of the program chooses the page:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">shape</span> = <span class="id">chords</span>.<span class="id">movable</span>.<span class="id">major</span>;
+</code></pre><p>The next line follows from it. The shape&#39;s row names its tuning, and
+that name is a key in the other table:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">instrument</span> = <span class="id">tunings</span>[<span class="id">shape</span>.<span class="id">tuning</span>];
+</code></pre><p>The kit&#39;s <code>twelveKeys</code> then makes the twelve boxes: for each fret, a
+place on the page, the barre, the name, and where the name goes. The
+rest of the program is the loops you have seen, over twelve boxes.</p>
+<h3>The neck across the top</h3>
+<p>The strip under the heading is one string of the neck, on its side, with
+the note each fret sounds. It is there for the student: the note under
+the barre on that string is the chord&#39;s name, so the strip is the key
+to the page.</p>
+<p>The frets on it get closer together, as they do on a real neck. That
+spacing is one line, from
+<a href="/blog/the-fretboard-is-a-formula">The Fretboard Is a Formula</a>:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/fretboard.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">fretPlace</span>(<span class="id">fret</span>, <span class="id">length</span>) {
+  <span class="kw">return</span> <span class="id">length</span> * (<span class="num">1</span> - <span class="fn">pow</span>(<span class="num">2</span>, -<span class="id">fret</span> / <span class="num">12</span>));
+}
+</code></pre><p><code>neck</code> draws the strip&#39;s lines, and <code>neckNotes</code> returns its lettering as
+a text block, like <code>fingering</code>.</p>
+<h3>Three more pages</h3>
+<p>The sample holds four programs. Each of the other three is
+<code>main.pathogen</code> with that one line changed:</p>
+<table>
+<thead>
+<tr>
+<th>Program</th>
+<th>The line</th>
+<th>The page</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>minor.pathogen</code></td>
+<td><code>chords.movable.minor</code></td>
+<td>the same barre with one finger lifted: F minor to E minor</td>
+</tr>
+<tr>
+<td><code>power.pathogen</code></td>
+<td><code>chords.movable.power</code></td>
+<td>a <a href="https://en.wikipedia.org/wiki/Power_chord">power chord</a>: a root and the note 7 above it, called its fifth, so the name ends in a 5. In drop D it is one finger across the three low strings</td>
+</tr>
+<tr>
+<td><code>ukulele.pathogen</code></td>
+<td><code>chords.movable.ukulele</code></td>
+<td>a four-string box, from a four-number shape and a four-number tuning</td>
+</tr>
+</tbody></table>
+<p>The power chord&#39;s row leaves three strings unplayed, so its boxes have
+three crosses and a short barre. Its tuning&#39;s lowest string is D, two
+frets lower than E, so the neck strip starts two notes lower and every
+name follows. None of that is in the program: it is the same program.</p>
+<p><code>twelveKeys</code> also checks that the two tables agree. Give the ukulele&#39;s
+four-string shape the guitar&#39;s tuning in <code>chords.json</code>, and
+<code>ukulele.pathogen</code> stops with the kit&#39;s own words, by an
+<a href="/docs#debug-assert"><code>assert</code></a>:</p>
+<pre><code class="hljs language-text">Error: parts/fretboard.pathogen line 214, col 3: assertion failed: this shape is for 4 strings, and the tuning has 6
+  called from ukulele.pathogen line 39
+</code></pre><p>With several programs in a workspace, the
+<a href="/docs#workspace-files-the-preview-and-the-program-list">program list</a>
+shows each one&#39;s page, and editing the kit or a table redraws all four.</p>
+<h2>A new page from a new row</h2>
+<p>Click <strong>Open in Playground</strong> under the last sample. The New Workspace
+page lists seven files in two folders: the kit, the two tables and the
+four programs. The workspace it makes has all of them, and a
+<code>pathogen.json</code> that names the four programs.</p>
+<p>The teacher&#39;s side of that workspace is <code>data/chords.json</code>:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/one-chord-box-twelve-keys-table.png" alt="The same workspace with data/chords.json open in a second tab of the editor, from line 34: the &quot;movable&quot; section, with the rows major, minor, power and ukulele, each with its title, tuning, frets, fingers, root and suffix. The preview beside it still shows the page of twelve E-shape major chord boxes" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/one-chord-box-twelve-keys-table.dark.png" alt="The same workspace with data/chords.json open in a second tab of the editor, from line 34: the &quot;movable&quot; section, with the rows major, minor, power and ukulele, each with its title, tuning, frets, fingers, root and suffix. The preview beside it still shows the page of twelve E-shape major chord boxes" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>The table a teacher edits, beside the page it draws. Save a change to a row and the page follows.</figcaption></figure>
+<p>Here is a row to add: the other common barre shape, from the open chord
+of A major, with its root one string over, on string 5.</p>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;title&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;The A-shape major chord&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;tuning&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;guitar&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;frets&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-literal"><span class="hljs-keyword">null</span></span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">2</span><span class="hljs-punctuation">,</span> <span class="hljs-number">2</span><span class="hljs-punctuation">,</span> <span class="hljs-number">2</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;fingers&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span> <span class="hljs-number">2</span><span class="hljs-punctuation">,</span> <span class="hljs-number">3</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;root&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">5</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;suffix&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span>
+<span class="hljs-punctuation">}</span>
+</code></pre><p>Put it in the <code>movable</code> section under a key of your own, such as
+<code>&quot;aShape&quot;</code>, and change the program&#39;s one line to
+<code>chords.movable.aShape</code>. The page comes out with a cross over the low
+string, a barre across the other five, the neck strip for string 5, and
+the names <code>Bb</code> to <code>A</code>. Nothing else in the program changed, and nothing
+in the kit.</p>
+<p>Other changes are as small:</p>
+<ul>
+<li><strong>Another tuning</strong> is three lines in <code>tunings.yaml</code>, and a <code>tuning</code>
+key that names it.</li>
+<li><strong>The other name for a note,</strong> <code>C#</code> where the kit writes <code>Db</code>, is the
+<code>noteNames</code> list at the top of the kit.</li>
+<li><strong>Bigger boxes</strong> are <code>gap</code> and <code>fretHeight</code> in the kit. The rows space
+themselves. The page&#39;s own size is the program&#39;s, so make its
+<code>ViewBox</code> and its <code>page</code> line larger to match.</li>
+<li><strong>A left-handed page</strong> is <code>marks</code>, <code>dots</code> and <code>fingering</code> counting
+strings from the right. Nothing in a table changes.</li>
+</ul>
+<h2>Still missing</h2>
+<p>A workbook is many pages, and a program draws one. Each of the four
+pages above is its own program and its own
+<a href="/docs#exporting-pdf-export-print-ready">PDF export</a>. Nothing says
+&quot;these four, as one PDF&quot;, so an eighty-page book is eighty exports put
+together in another tool.</p>
+<p>Staff notation, the five lines and the notes on them, isn&#39;t attempted
+here. It is a much larger kit.</p>
+<p>Next in the series: a weaving draft, where the table is three lists and
+the kit turns them into cloth.</p>
+<p><a href="/docs#modules-modules">Modules</a> has every rule for a kit, and
+<a href="/docs#data-import-data-imports">Data Imports</a> every rule for a table.</p>
 `,
   'one-workspace-several-files': `<!--
   Screenshots (project-docs/modules-articles/a2/shoot-one-workspace-several-files.ts
@@ -28200,26 +28805,14 @@ let strip_sub_layer = TextLayer('strip-sub') #{
   fill: fg_muted;
   text-anchor: middle;
 };
-let l_subs = [
-  '0.15',
-  '0.35',
-  '0.55',
-  '0.75',
-  '0.95',
-];
+let l_subs = ['0.15', '0.35', '0.55', '0.75', '0.95'];
 for ([s, i] in l_subs) {
   let cx_i = calc(chip_x0 + i * (chip_w + chip_gap) + chip_w / 2);
   strip_sub_layer.apply {
     text(cx_i, 428)\`\${s}\`;
   }
 }
-let i_subs = [
-  '0%',
-  '25%',
-  '50%',
-  '75%',
-  '100%',
-];
+let i_subs = ['0%', '25%', '50%', '75%', '100%'];
 for ([s, i] in i_subs) {
   let cx_i = calc(chip_x0 + i * (chip_w + chip_gap) + chip_w / 2);
   strip_sub_layer.apply {
@@ -33583,20 +34176,8 @@ define default PathLayer('marks') #{
 // Before: the same value compared on every branch. Two rows of markers,
 // and \`kind\` is tested up to three times per marker.
 let rows = [
-  [
-    'dot',
-    'ring',
-    'box',
-    'spark',
-    'ring',
-  ],
-  [
-    'ring',
-    'box',
-    'dot',
-    'dot',
-    'spark',
-  ],
+  ['dot', 'ring', 'box', 'spark', 'ring'],
+  ['ring', 'box', 'dot', 'dot', 'spark'],
 ];
 
 for ([kinds, row] in rows) {
@@ -33789,15 +34370,8 @@ let targets = [
   Point(150, 40),
   Point(40, 150),
   Point(120, 120),
-  [
-    100,
-    160,
-    50,
-  ],
-  [
-    170,
-    170,
-  ],
+  [100, 160, 50],
+  [170, 170],
 ];
 
 for (item in targets) {
@@ -33939,12 +34513,7 @@ define TextLayer('labels') #{
   fill: #8a93a6;
 }
 
-let scores = [
-  12,
-  48,
-  77,
-  95,
-];
+let scores = [12, 48, 77, 95];
 
 for ([score, row] in scores) {
   let y = 30 + row * 28;
@@ -36407,17 +36976,7 @@ drawBoard(topOutline, topSlots, scaleLength);
 drawBoard(bottomOutline, bottomSlots, scaleLength);
 
 // Frets 3, 5, 7, 9, 12, 15, 17, 19 and 21 — as :nth counts them, from 0.
-let markerFrets = [
-  3,
-  5,
-  7,
-  9,
-  12,
-  15,
-  17,
-  19,
-  21,
-];
+let markerFrets = [3, 5, 7, 9, 12, 15, 17, 19, 21];
 for (fret in bottomSlots.queryAll('command(line):nth(2, 4, 6, 8, 11, 14, 16, 18, 20)')) {
   bottomMarks.apply {
     fret.block.draw();
@@ -36683,17 +37242,7 @@ fn numberFrets(slots, numbers) {
 
 fn markerDots(slots, dots) {
   let frets = slots.queryAll('command(line)');
-  for (n in [
-    3,
-    5,
-    7,
-    9,
-    12,
-    15,
-    17,
-    19,
-    21,
-  ]) {
+  for (n in [3, 5, 7, 9, 12, 15, 17, 19, 21]) {
     let here = frets[n - 1];
     let before = frets[n - 2];
     let x = (here.start.x + before.start.x) / 2;
@@ -43115,14 +43664,7 @@ fn setLetters(size, draw) {
 
 // The largest size, up to 20, whose lines fit the space.
 let letterSize = 10;
-for (size in [
-  10,
-  12,
-  14,
-  16,
-  18,
-  20,
-]) {
+for (size in [10, 12, 14, 16, 18, 20]) {
   if (setLetters(size, false) &lt;= lettersRoom) {
     letterSize = size;
   }

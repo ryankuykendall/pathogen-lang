@@ -599,16 +599,8 @@ let stem = @{
   c 0 -70 90 -70 90 0
 };
 
-let capNames = [
-  'butt',
-  'round',
-  'square',
-];
-let anchors = [
-  65,
-  200,
-  335,
-];
+let capNames = ['butt', 'round', 'square'];
+let anchors = [65, 200, 335];
 
 for ([capName, columnIndex] in capNames) {
   let anchorX = anchors[columnIndex];
@@ -852,21 +844,9 @@ let ring = @{
   circle(0, 0, 52);
 };
 
-let phases = [
-  0%,
-  4%,
-  8%,
-];
-let phaseLabels = [
-  '0%',
-  '4%',
-  '8%',
-];
-let anchors = [
-  95,
-  240,
-  385,
-];
+let phases = [0%, 4%, 8%];
+let phaseLabels = ['0%', '4%', '8%'];
+let anchors = [95, 240, 385];
 
 for ([phase, columnIndex] in phases) {
   let anchorX = anchors[columnIndex];

@@ -1,0 +1,232 @@
+// A kit for chord boxes: the small grid a guitar teacher
+// draws to show where the fingers go. Strings run down the
+// page, frets across it.
+module;
+
+// The twelve notes by number. C is 0 and B is 11.
+export const noteNames = [
+  'C', 'Db', 'D', 'Eb', 'E', 'F',
+  'F#', 'G', 'Ab', 'A', 'Bb', 'B',
+];
+
+// The box's measures: the gap between strings, the height of
+// one fret, and how many frets a box shows.
+export const gap = 12;
+export const fretHeight = 16;
+export const fretsShown = 5;
+
+// The kit's look. A program gives these to its layers.
+export const lineStyle = #{
+  fill: none;
+  stroke: #2b2a33;
+  stroke-width: 1;
+  stroke-linecap: round;
+};
+export const inkStyle = #{
+  fill: #2b2a33;
+  stroke: none;
+};
+export const nameStyle = #{
+  font-family: Georgia, serif;
+  font-size: 15;
+  font-weight: 700;
+  fill: #2b2a33;
+  text-anchor: middle;
+};
+export const smallStyle = #{
+  font-family: system-ui, sans-serif;
+  font-size: 9;
+  fill: #6b6878;
+  text-anchor: middle;
+};
+export const sideStyle = smallStyle << #{
+  text-anchor: start;
+};
+
+// How wide a box is for an instrument with this many strings.
+export fn boxWidth(strings) {
+  return (strings - 1) * gap;
+}
+
+// Where a shape's root string is in its lists. A shape names
+// the string as players do, counting from the right: on a
+// guitar, string 6 is the first in the list and string 1 the
+// last.
+export fn rootIndex(shape) {
+  return shape.frets.length - shape.root;
+}
+
+// A chord's name: the note its root string sounds at the
+// chord's fret, then the chord's kind ("m" for minor). Moving
+// a shape up one fret adds 1 to the note.
+export fn chordName(shape, tuning, barre) {
+  let root = rootIndex(shape);
+  let note = (tuning[root] + shape.frets[root] + barre) % 12;
+  return `${noteNames[note]}${shape.suffix}`;
+}
+
+// How far above the box its name is written: higher when
+// there are rings or crosses to clear.
+export fn nameRise(shape, barre) {
+  for (fret in shape.frets) {
+    if (fret == null) {
+      return 24;
+    }
+    if (fret == 0 && barre == 0) {
+      return 24;
+    }
+  }
+  return 14;
+}
+
+// The three functions below draw a part of a box into the
+// layer the program has open. `at` is the box's top left
+// corner.
+
+// The strings and the frets, as lines.
+export fn grid(at, strings) {
+  for (string in 0..<strings) {
+    M calc(at.x + string * gap) at.y
+    v calc(fretsShown * fretHeight)
+  }
+  for (fret in 0..fretsShown) {
+    M at.x calc(at.y + fret * fretHeight)
+    h calc(boxWidth(strings))
+  }
+}
+
+// What sits above the box: a ring over a string played open,
+// a cross over one that isn't played.
+export fn marks(at, shape, barre) {
+  for ([fret, string] in shape.frets) {
+    let x = at.x + string * gap;
+    let y = at.y - 8;
+    if (fret == null) {
+      M calc(x - 3) calc(y - 3)
+      l 6 6
+      M calc(x + 3) calc(y - 3)
+      l -6 6
+    } else if (fret == 0 && barre == 0) {
+      circle(x, y, 3);
+    }
+  }
+}
+
+// The fingers, as dots, under the nut or the barre. The nut,
+// the thick bar where the neck ends, is drawn when the box
+// starts there. In a barre chord the first finger lies across
+// the played strings at the barre's fret, and the shape's
+// other frets count from there.
+export fn dots(at, shape, barre) {
+  let first = barre > 0 ? 1 : 0;
+  let wide = boxWidth(shape.frets.length);
+  if (barre <= 1) {
+    rect(at.x, at.y - 3, wide, 3);
+  }
+  if (barre > 0) {
+    let played = [];
+    for ([fret, string] in shape.frets) {
+      if (isNumber(fret)) {
+        played.push(string);
+      }
+    }
+    let from = at.x + played[0] * gap;
+    let to = at.x + played[played.length - 1] * gap;
+    let middle = at.y + fretHeight / 2;
+    rect(from, middle - 4, to - from, 8);
+    circle(from, middle, 4);
+    circle(to, middle, 4);
+  }
+  for ([fret, string] in shape.frets) {
+    if (isNumber(fret) && fret > 0) {
+      let row = fret + first;
+      circle(at.x + string * gap, at.y + (row - 0.5) * fretHeight, 4.5);
+    }
+  }
+}
+
+// Which finger presses each string, as numbers under the box.
+// Lettering comes back as a text block, measured from the
+// box's corner: the program places it in a text layer.
+export fn fingering(shape, barre) {
+  return &{
+    for ([finger, string] in shape.fingers) {
+      let number = finger;
+      if (barre > 0) {
+        // The first finger is the barre, so each of the
+        // others moves over by one.
+        number = finger > 0 ? finger + 1 : 1;
+      }
+      if (shape.frets[string] == null) {
+        number = 0;
+      }
+      if (number > 0) {
+        text(string * gap, fretsShown * fretHeight + 12)`${number}`;
+      }
+    }
+  };
+}
+
+// How far fret number `fret` is from the nut, on a string
+// `length` long. Each fret shortens the string by the same
+// ratio, the twelfth root of two.
+export fn fretPlace(fret, length) {
+  return length * (1 - pow(2, -fret / 12));
+}
+
+// A neck on its side: the first twelve frets of one string,
+// drawn from the middle of the nut at `at`. It is half the
+// string's length long, since fret 12 is at the middle of the
+// string.
+export fn neck(at, length) {
+  M at.x calc(at.y - 8)
+  h calc(length / 2)
+  M at.x calc(at.y + 8)
+  h calc(length / 2)
+  M calc(at.x - 2) calc(at.y - 8)
+  v 16
+  for (fret in 0..12) {
+    M calc(at.x + fretPlace(fret, length)) calc(at.y - 8)
+    v 16
+  }
+}
+
+// The note each of those frets sounds, on a string whose open
+// note is `open`. A text block, measured from the middle of
+// the nut.
+export fn neckNotes(length, open) {
+  return &{
+    for (fret in 1..12) {
+      let before = fretPlace(fret - 1, length);
+      let middle = (before + fretPlace(fret, length)) / 2;
+      text(middle, 3)`${noteNames[(open + fret) % 12]}`;
+    }
+  };
+}
+
+// A page of boxes for one movable shape: a box for each fret
+// from 1 to 12, each with its place, its barre, its name and
+// where the name goes. `page` says how wide the page is, where
+// the first row starts and how many boxes go across. A box
+// takes its own width, 34 for the fret label beside it, and
+// 28 before the next box; a row takes a box's height and 68.
+export fn twelveKeys(shape, tuning, page) {
+  assert(shape.frets.length == tuning.length, `this shape is for ${shape.frets.length} strings, and the tuning has ${tuning.length}`);
+  let boxes = [];
+  let wide = boxWidth(tuning.length);
+  let step = wide + 62;
+  let rowStep = fretsShown * fretHeight + 68;
+  let left = (page.width - (page.across * step - 28)) / 2;
+  for (barre in 1..12) {
+    let column = (barre - 1) % page.across;
+    let row = (barre - 1 - column) / page.across;
+    let at = Point(left + column * step, page.top + row * rowStep);
+    boxes.push({
+      barre,
+      at,
+      name: chordName(shape, tuning, barre),
+      nameAt: Point(at.x + wide / 2, at.y - nameRise(shape, barre)),
+    });
+  }
+  return boxes;
+}

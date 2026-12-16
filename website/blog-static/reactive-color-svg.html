@@ -1068,26 +1068,14 @@ let strip_sub_layer = TextLayer('strip-sub') #{
   fill: fg_muted;
   text-anchor: middle;
 };
-let l_subs = [
-  '0.15',
-  '0.35',
-  '0.55',
-  '0.75',
-  '0.95',
-];
+let l_subs = ['0.15', '0.35', '0.55', '0.75', '0.95'];
 for ([s, i] in l_subs) {
   let cx_i = calc(chip_x0 + i * (chip_w + chip_gap) + chip_w / 2);
   strip_sub_layer.apply {
     text(cx_i, 428)`${s}`;
   }
 }
-let i_subs = [
-  '0%',
-  '25%',
-  '50%',
-  '75%',
-  '100%',
-];
+let i_subs = ['0%', '25%', '50%', '75%', '100%'];
 for ([s, i] in i_subs) {
   let cx_i = calc(chip_x0 + i * (chip_w + chip_gap) + chip_w / 2);
   strip_sub_layer.apply {

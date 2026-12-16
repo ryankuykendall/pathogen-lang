@@ -1261,14 +1261,7 @@ fn setLetters(size, draw) {
 
 // The largest size, up to 20, whose lines fit the space.
 let letterSize = 10;
-for (size in [
-  10,
-  12,
-  14,
-  16,
-  18,
-  20,
-]) {
+for (size in [10, 12, 14, 16, 18, 20]) {
   if (setLetters(size, false) &lt;= lettersRoom) {
     letterSize = size;
   }
