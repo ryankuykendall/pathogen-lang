@@ -728,34 +728,34 @@ So <code>sky: #0b1026</code> reads as <code>sky:</code> followed by a comment, a
 <p>Here is the chart&#39;s file, <code>data/chart.yaml</code>:</p>
 <pre><code class="hljs language-yaml"><span class="hljs-comment"># How the chart looks. Each colour is in quotes: without</span>
 <span class="hljs-comment"># them, the # would start a comment.</span>
-sky: <span class="hljs-string">&quot;#0b1026&quot;</span>
-figure: <span class="hljs-string">&quot;#5b6b9a&quot;</span>
-names: <span class="hljs-string">&quot;#c9d4f0&quot;</span>
+<span class="hljs-attr">sky:</span> <span class="hljs-string">&quot;#0b1026&quot;</span>
+<span class="hljs-attr">figure:</span> <span class="hljs-string">&quot;#5b6b9a&quot;</span>
+<span class="hljs-attr">names:</span> <span class="hljs-string">&quot;#c9d4f0&quot;</span>
 
 <span class="hljs-comment"># Units of the drawing for one degree of sky.</span>
-perDegree: 7
+<span class="hljs-attr">perDegree:</span> <span class="hljs-number">7</span>
 
 <span class="hljs-comment"># The middle of the chart: right ascension in hours,</span>
 <span class="hljs-comment"># declination in degrees.</span>
-centre:
-  ra: 6.1
-  dec: 0
+<span class="hljs-attr">centre:</span>
+  <span class="hljs-attr">ra:</span> <span class="hljs-number">6.1</span>
+  <span class="hljs-attr">dec:</span> <span class="hljs-number">0</span>
 
 <span class="hljs-comment"># A star brighter than this gets its name, under it. For</span>
 <span class="hljs-comment"># these, the name sits to the left, clear of the figure.</span>
-nameBelow: 1
-nameToLeft:
-  Betelgeuse: <span class="hljs-literal">true</span>
+<span class="hljs-attr">nameBelow:</span> <span class="hljs-number">1</span>
+<span class="hljs-attr">nameToLeft:</span>
+  <span class="hljs-attr">Betelgeuse:</span> <span class="hljs-literal">true</span>
 
 <span class="hljs-comment"># A star&#x27;s colour, by its class.</span>
-classes:
-  O: <span class="hljs-string">&quot;#7f9dff&quot;</span>
-  B: <span class="hljs-string">&quot;#b9c8ff&quot;</span>
-  A: <span class="hljs-string">&quot;#ffffff&quot;</span>
-  F: <span class="hljs-string">&quot;#fff2d0&quot;</span>
-  G: <span class="hljs-string">&quot;#ffe39a&quot;</span>
-  K: <span class="hljs-string">&quot;#ffc680&quot;</span>
-  M: <span class="hljs-string">&quot;#ff9f5a&quot;</span>
+<span class="hljs-attr">classes:</span>
+  <span class="hljs-attr">O:</span> <span class="hljs-string">&quot;#7f9dff&quot;</span>
+  <span class="hljs-attr">B:</span> <span class="hljs-string">&quot;#b9c8ff&quot;</span>
+  <span class="hljs-attr">A:</span> <span class="hljs-string">&quot;#ffffff&quot;</span>
+  <span class="hljs-attr">F:</span> <span class="hljs-string">&quot;#fff2d0&quot;</span>
+  <span class="hljs-attr">G:</span> <span class="hljs-string">&quot;#ffe39a&quot;</span>
+  <span class="hljs-attr">K:</span> <span class="hljs-string">&quot;#ffc680&quot;</span>
+  <span class="hljs-attr">M:</span> <span class="hljs-string">&quot;#ff9f5a&quot;</span>
 </code></pre><p><code>import chart from &quot;./data/chart.yaml&quot;;</code> gives an object, and the program
 reads <code>chart.perDegree</code>, <code>chart.centre.ra</code> and <code>chart.classes</code>. Indentation
 is the structure, and it is spaces: a tab is an error.</p>

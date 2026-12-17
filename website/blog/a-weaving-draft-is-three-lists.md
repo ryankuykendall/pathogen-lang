@@ -38,10 +38,10 @@ draft of three lists and a list of yarns.*
 > **Series: A Kit and a Table**
 > 1. [One Chord Box, Twelve Keys](/blog/one-chord-box-twelve-keys) — a worksheet of chord diagrams
 > 2. **A Weaving Draft Is Three Lists** (this post) — a twill sampler, and houndstooth from a yarn list
+> 3. [A Sampler from a Thread List](/blog/a-sampler-from-a-thread-list) — a cross-stitch chart with a key that counts itself
 >
-> Six more follow, one craft each: a cross-stitch chart, place cards, a
-> laser-cut box, a carton, an origami crease pattern and a route to hang
-> on a wall.
+> Five more follow, one craft each: place cards, a laser-cut box, a
+> carton, an origami crease pattern and a route to hang on a wall.
 
 > **Prerequisites:** This post assumes you can write an `import`
 > ([Move a Function into a Module](/blog/move-a-function-into-a-module)),
@@ -552,7 +552,9 @@ The kit knows one kind of draft: a threading, a tie-up and a treadling,
 for a loom with treadles whose shafts rise. A draft written any other
 way isn't covered.
 
-Next in the series: a cross-stitch chart, drawn from a list of threads.
+Next in the series:
+[A Sampler from a Thread List](/blog/a-sampler-from-a-thread-list), a
+cross-stitch chart drawn from a list of threads.
 
 [Modules](/docs#modules-modules) has every rule for a kit, and
 [Data Imports](/docs#data-import-data-imports) every rule for a table.

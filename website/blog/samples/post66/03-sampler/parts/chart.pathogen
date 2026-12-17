@@ -1,0 +1,336 @@
+// A kit for cross-stitch charts: the grid a stitcher counts
+// from, a symbol for each thread, and a key that counts the
+// stitches.
+module;
+
+// One stitch's square on the page, and the height of a row of
+// the key.
+export const cell = 8;
+export const keyRow = 13;
+
+// The kit's look. A program gives these to its layers.
+export const gridStyle = #{
+  fill: none;
+  stroke: #cfc9ba;
+  stroke-width: 0.4;
+};
+export const tenStyle = #{
+  fill: none;
+  stroke: #4f4c5a;
+  stroke-width: 0.9;
+};
+export const symbolStyle = #{
+  fill: none;
+  stroke: #2b2a33;
+  stroke-width: 0.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+};
+export const arrowStyle = #{
+  fill: #2b2a33;
+  stroke: none;
+};
+export const titleStyle = #{
+  font-family: Georgia, serif;
+  font-size: 17;
+  font-weight: 700;
+  fill: #2b2a33;
+  text-anchor: middle;
+};
+export const keyStyle = #{
+  font-family: system-ui, sans-serif;
+  font-size: 9;
+  fill: #2b2a33;
+};
+export const smallStyle = #{
+  font-family: system-ui, sans-serif;
+  font-size: 8;
+  fill: #6b6878;
+  text-anchor: middle;
+};
+export const numberStyle = smallStyle << #{
+  font-size: 6;
+};
+
+// The symbols the kit can draw. A thread list gives one to
+// each thread, and a motif is written in them.
+const drawn = ['x', 'o', '#', '^', '/', '-', '+'];
+
+// A chart: its size in stitches, and the stitches on it. A
+// stitch is a square, counted from the top left, and the
+// symbol of the thread it is worked in.
+export fn chartOf(columns, rows) {
+  return {
+    columns: columns,
+    rows: rows,
+    stitches: [],
+    taken: {},
+  };
+}
+
+// Puts a motif on a chart, its top left square at a column
+// and a row, both counted from 0. A motif is rows of text: a
+// full stop is an empty square, and any other character is a
+// stitch in the thread that has that symbol.
+export fn stamp(chart, motif, column, row) {
+  for ([squares, down] in motif) {
+    for ([symbol, along] in squares.split()) {
+      if (symbol != '.') {
+        let across = column + along;
+        let below = row + down;
+        let place = `column ${across + 1}, row ${below + 1}`;
+        assert(across >= 0 && across < chart.columns && below >= 0 && below < chart.rows, `a stitch at ${place} is off the chart`);
+        assert(!chart.taken.has(place), `two stitches on one square: ${place}`);
+        chart.taken[place] = true;
+        chart.stitches.push({
+          column: across,
+          row: below,
+          symbol: symbol,
+        });
+      }
+    }
+  }
+}
+
+// A thread list by code: `byCode(threads).K5` is the row
+// whose code is K5.
+export fn byCode(threads) {
+  let named = {};
+  for (thread in threads) {
+    named[thread.code] = thread;
+  }
+  return named;
+}
+
+fn isDrawn(symbol) {
+  for (known in drawn) {
+    if (known == symbol) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Stops with a message when the chart and the thread list
+// disagree: a symbol the kit can't draw, two threads with one
+// symbol, or a stitch whose symbol no thread has.
+export fn check(chart, threads) {
+  let owners = {};
+  for (thread in threads) {
+    assert(isDrawn(thread.symbol), `thread ${thread.code} has the symbol ${thread.symbol}, which the kit doesn't draw`);
+    assert(!owners.has(thread.symbol), `threads ${owners[thread.symbol]} and ${thread.code} have the same symbol, ${thread.symbol}`);
+    owners[thread.symbol] = thread.code;
+  }
+  for (stitch in chart.stitches) {
+    assert(owners.has(stitch.symbol), `the stitch at column ${stitch.column + 1}, row ${stitch.row + 1} has the symbol ${stitch.symbol}, and no thread in the list has it`);
+  }
+}
+
+// The key: each thread that has stitches on the chart, in
+// the thread list's order, with how many.
+export fn keyOf(chart, threads) {
+  let counts = {};
+  for (stitch in chart.stitches) {
+    let before = counts.has(stitch.symbol) ? counts[stitch.symbol] : 0;
+    counts[stitch.symbol] = before + 1;
+  }
+  let key = [];
+  for (thread in threads) {
+    if (counts.has(thread.symbol)) {
+      key.push({
+        ...thread,
+        stitches: counts[thread.symbol],
+      });
+    }
+  }
+  return key;
+}
+
+// How long a run of stitches is in inches, on fabric with
+// `count` stitches to the inch, to one decimal place.
+export fn inches(stitches, count) {
+  return round(stitches / count * 10) / 10;
+}
+
+// The chart's size on the page.
+export fn chartWidth(chart) {
+  return chart.columns * cell;
+}
+
+export fn chartHeight(chart) {
+  return chart.rows * cell;
+}
+
+// Every square's lines.
+export fn grid(at, chart) {
+  for (column in 0..chart.columns) {
+    M calc(at.x + column * cell) at.y
+    v chartHeight(chart)
+  }
+  for (row in 0..chart.rows) {
+    M at.x calc(at.y + row * cell)
+    h chartWidth(chart)
+  }
+}
+
+// A heavier line every ten squares, to count by, and the
+// chart's edge.
+export fn tens(at, chart) {
+  rect(at.x,
+      at.y,
+      chartWidth(chart),
+      chartHeight(chart));
+  for (column in 1..<chart.columns) {
+    if (column % 10 == 0) {
+      M calc(at.x + column * cell) at.y
+      v chartHeight(chart)
+    }
+  }
+  for (row in 1..<chart.rows) {
+    if (row % 10 == 0) {
+      M at.x calc(at.y + row * cell)
+      h chartWidth(chart)
+    }
+  }
+}
+
+// Four arrows that point at the chart's centre, one outside
+// each edge: where they would meet is where a stitcher
+// starts.
+export fn arrows(at, chart) {
+  let middle = at.x + chartWidth(chart) / 2;
+  let half = at.y + chartHeight(chart) / 2;
+  let right = at.x + chartWidth(chart);
+  let bottom = at.y + chartHeight(chart);
+  M middle calc(at.y - 3)
+  l -3 -6
+  h 6
+  z
+  M middle calc(bottom + 3)
+  l -3 6
+  h 6
+  z
+  M calc(at.x - 3) half
+  l -6 -3
+  v 6
+  z
+  M calc(right + 3) half
+  l 6 -3
+  v 6
+  z
+}
+
+// One thread's squares: a square for each stitch that has
+// its symbol.
+export fn squares(at, chart, symbol) {
+  for (stitch in chart.stitches) {
+    if (stitch.symbol == symbol) {
+      rect(at.x + stitch.column * cell, at.y + stitch.row * cell, cell, cell);
+    }
+  }
+}
+
+// One symbol's shape, drawn around the middle of a square.
+fn shape(symbol, x, y) {
+  let reach = cell * 0.25;
+  switch(symbol) {
+    case 'x' {
+      M calc(x - reach) calc(y - reach)
+      l calc(reach * 2) calc(reach * 2)
+      M calc(x - reach) calc(y + reach)
+      l calc(reach * 2) calc(-reach * 2)
+    }
+    case '+' {
+      M calc(x - reach) y
+      h calc(reach * 2)
+      M x calc(y - reach)
+      v calc(reach * 2)
+    }
+    case '/' {
+      M calc(x - reach) calc(y + reach)
+      l calc(reach * 2) calc(-reach * 2)
+    }
+    case '-' {
+      M calc(x - reach) y
+      h calc(reach * 2)
+    }
+    case 'o' {
+      circle(x, y, reach);
+    }
+    case '#' {
+      rect(x - reach, y - reach, reach * 2, reach * 2);
+    }
+    case '^' {
+      M x calc(y - reach)
+      l reach calc(reach * 2)
+      h calc(-reach * 2)
+      z
+    }
+  }
+}
+
+// The symbol of every stitch on the chart.
+export fn symbols(at, chart) {
+  for (stitch in chart.stitches) {
+    shape(stitch.symbol, at.x + (stitch.column + 0.5) * cell, at.y + (stitch.row + 0.5) * cell);
+  }
+}
+
+// The numbers along the top and down the left, at every
+// tenth square. Lettering comes back as a text block,
+// measured from the chart's corner: the program places it in
+// a text layer.
+export fn numbers(chart) {
+  return &{
+    for (column in 1..<chart.columns) {
+      if (column % 10 == 0) {
+        text(column * cell, -13)`${column}`;
+      }
+    }
+    for (row in 1..<chart.rows) {
+      if (row % 10 == 0) {
+        text(-15, row * cell + 2)`${row}`;
+      }
+    }
+  };
+}
+
+// The key's square for one thread, in that thread's row.
+export fn keySquare(at, key, symbol) {
+  for ([thread, index] in key) {
+    if (thread.symbol == symbol) {
+      rect(at.x, at.y + index * keyRow, cell, cell);
+    }
+  }
+}
+
+// The symbol in each of the key's squares.
+export fn keySymbols(at, key) {
+  for ([thread, index] in key) {
+    shape(thread.symbol, at.x + cell / 2, at.y + index * keyRow + cell / 2);
+  }
+}
+
+// The outline of each of the key's squares.
+export fn keyOutlines(at, key) {
+  for ([thread, index] in key) {
+    rect(at.x, at.y + index * keyRow, cell, cell);
+  }
+}
+
+// The key's lettering: each thread's code and name, and its
+// number of stitches. A text block, measured from the key's
+// corner.
+export fn keyNames(key) {
+  return &{
+    for ([thread, index] in key) {
+      text(cell + 6, index * keyRow + 7)`${thread.code}  ${thread.name}`;
+      text(cell + 96, index * keyRow + 7)`${thread.stitches} stitches`;
+    }
+  };
+}
+
+// The height of a key, for what goes under it.
+export fn keyHeight(key) {
+  return key.length * keyRow;
+}

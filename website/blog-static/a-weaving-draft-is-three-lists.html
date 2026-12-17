@@ -349,10 +349,10 @@ draft of three lists and a list of yarns.</em></p>
 <ol>
 <li><a href="/blog/one-chord-box-twelve-keys">One Chord Box, Twelve Keys</a> — a worksheet of chord diagrams</li>
 <li><strong>A Weaving Draft Is Three Lists</strong> (this post) — a twill sampler, and houndstooth from a yarn list</li>
+<li><a href="/blog/a-sampler-from-a-thread-list">A Sampler from a Thread List</a> — a cross-stitch chart with a key that counts itself</li>
 </ol>
-<p>Six more follow, one craft each: a cross-stitch chart, place cards, a
-laser-cut box, a carton, an origami crease pattern and a route to hang
-on a wall.</p>
+<p>Five more follow, one craft each: place cards, a laser-cut box, a
+carton, an origami crease pattern and a route to hang on a wall.</p>
 </blockquote>
 <blockquote>
 <p><strong>Prerequisites:</strong> This post assumes you can write an <code>import</code>
@@ -667,31 +667,31 @@ with a name; this sample draws the first, and the next one draws all
 four.</p>
 <pre><code class="hljs language-yaml"><span class="hljs-comment"># A 2/2 twill on four shafts, written for a loom whose shafts</span>
 <span class="hljs-comment"># rise.</span>
-name: A 2/2 twill, treadled four ways
-shafts: 4
+<span class="hljs-attr">name:</span> <span class="hljs-string">A</span> <span class="hljs-number">2</span><span class="hljs-string">/2</span> <span class="hljs-string">twill,</span> <span class="hljs-string">treadled</span> <span class="hljs-string">four</span> <span class="hljs-string">ways</span>
+<span class="hljs-attr">shafts:</span> <span class="hljs-number">4</span>
 
 <span class="hljs-comment"># The shaft each warp thread goes through, in the order the</span>
 <span class="hljs-comment"># loom is threaded. This is one repeat.</span>
-threading: [1, 2, 3, 4]
+<span class="hljs-attr">threading:</span> [<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>]
 
 <span class="hljs-comment"># One list for each treadle: the shafts it lifts.</span>
-tieUp:
-  - [1, 2]
-  - [2, 3]
-  - [3, 4]
-  - [1, 4]
+<span class="hljs-attr">tieUp:</span>
+  <span class="hljs-bullet">-</span> [<span class="hljs-number">1</span>, <span class="hljs-number">2</span>]
+  <span class="hljs-bullet">-</span> [<span class="hljs-number">2</span>, <span class="hljs-number">3</span>]
+  <span class="hljs-bullet">-</span> [<span class="hljs-number">3</span>, <span class="hljs-number">4</span>]
+  <span class="hljs-bullet">-</span> [<span class="hljs-number">1</span>, <span class="hljs-number">4</span>]
 
 <span class="hljs-comment"># Four ways to treadle it. Each treadling is the treadle</span>
 <span class="hljs-comment"># pressed for each pick, the weft&#x27;s pass across: one repeat.</span>
-treadlings:
-  - name: Straight
-    treadling: [1, 2, 3, 4]
-  - name: Reversed
-    treadling: [4, 3, 2, 1]
-  - name: Point
-    treadling: [1, 2, 3, 4, 3, 2]
-  - name: Broken
-    treadling: [1, 2, 4, 3]
+<span class="hljs-attr">treadlings:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Straight</span>
+    <span class="hljs-attr">treadling:</span> [<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>]
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Reversed</span>
+    <span class="hljs-attr">treadling:</span> [<span class="hljs-number">4</span>, <span class="hljs-number">3</span>, <span class="hljs-number">2</span>, <span class="hljs-number">1</span>]
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Point</span>
+    <span class="hljs-attr">treadling:</span> [<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>, <span class="hljs-number">3</span>, <span class="hljs-number">2</span>]
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Broken</span>
+    <span class="hljs-attr">treadling:</span> [<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">4</span>, <span class="hljs-number">3</span>]
 </code></pre><p>The program picks one and asks the kit for a draft:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">draft</span> = <span class="id">kit</span>.<span class="mt">draftOf</span>(<span class="id">twill</span>, <span class="id">twill</span>.<span class="id">treadlings</span>[<span class="num">0</span>]);
 <span class="id">kit</span>.<span class="mt">check</span>(<span class="id">draft</span>);
@@ -1039,7 +1039,7 @@ lists and the two programs. The workspace it makes has all of them, and
 a <code>pathogen.json</code> that names the two programs.</p>
 <p>Now change one list in <code>data/twill.yaml</code>. Make the threading a point
 too:</p>
-<pre><code class="hljs language-yaml">threading: [1, 2, 3, 4, 3, 2]
+<pre><code class="hljs language-yaml"><span class="hljs-attr">threading:</span> [<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>, <span class="hljs-number">3</span>, <span class="hljs-number">2</span>]
 </code></pre><p>All four drafts redraw. Under the Point treadling, the cloth turns into
 diamonds. The treadling there is now the same list as the threading,
 which weavers call &quot;tromp as writ&quot;, treadle as written; Handwoven&#39;s
@@ -1086,7 +1086,9 @@ and looking, which is quick, but it isn&#39;t a slider.</p>
 <p>The kit knows one kind of draft: a threading, a tie-up and a treadling,
 for a loom with treadles whose shafts rise. A draft written any other
 way isn&#39;t covered.</p>
-<p>Next in the series: a cross-stitch chart, drawn from a list of threads.</p>
+<p>Next in the series:
+<a href="/blog/a-sampler-from-a-thread-list">A Sampler from a Thread List</a>, a
+cross-stitch chart drawn from a list of threads.</p>
 <p><a href="/docs#modules-modules">Modules</a> has every rule for a kit, and
 <a href="/docs#data-import-data-imports">Data Imports</a> every rule for a table.</p>
 

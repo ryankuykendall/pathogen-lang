@@ -3,6 +3,14 @@
 
 export const blogIndex = [
   {
+    "slug": "a-sampler-from-a-thread-list",
+    "title": "A Sampler from a Thread List",
+    "date": "2026-12-22",
+    "description": "A cross-stitch chart from three kinds of file: a module that draws the chart and counts its stitches, a module of motifs written as rows of text, and a CSV list of threads. The key under the chart is worked out from the stitches, so it is never out of date.",
+    "series": "A Kit and a Table",
+    "seriesPart": 3
+  },
+  {
     "slug": "a-weaving-draft-is-three-lists",
     "title": "A Weaving Draft Is Three Lists",
     "date": "2026-12-21",
@@ -2169,6 +2177,818 @@ and <a href="/docs#subscriptions-subscriptions">Subscriptions</a>. Every sample
 above opens in the playground with one click: change a link length at
 the top and watch the worksheet re-solve.</p>
 `,
+  'a-sampler-from-a-thread-list': `<!--
+  Screenshots (project-docs/modules-articles/b3/shoot-a-sampler.ts takes both,
+  light and dark; take them again when the file tree or the editor's CSV view
+  change, and when the third sample's chart or its threads.csv change, since
+  they are in the pictures):
+  - images/a-sampler-from-a-thread-list-files.png: the third sample as a
+    workspace named "Sampler", main.pathogen open, the tree showing every file.
+  - …-threads.png: the same workspace with data/threads.csv open in the editor
+    and the chart in the preview.
+  The six threads are invented (the user's choice, note 20): thread makers
+  don't publish screen colours for their codes. The motifs are ours. What the
+  post says a chart looks like is from three pages, each opened and read on
+  2026-12-16 and listed, with the words read there, at the top of
+  b3/check-chart.ts, which also works out every stitch of the sampler a second
+  time and compares the drawing, the key's counts and the size line with it.
+  The kit and the thread list are edited in samples/post66/03-sampler and
+  copied to 02-chart by b3/copy-kit.ts. Each compiler message quoted below was
+  produced from the post's samples, changed as the post says:
+  b3/quoted-messages.ts prints them again, and compiles the chart for each
+  change the post tells a reader to make.
+--><p><em>Part 3 of A Kit and a Table — a cross-stitch chart, from a module, a
+few motifs written as text and a list of threads.</em></p>
+<blockquote>
+<p><strong>Series: A Kit and a Table</strong></p>
+<ol>
+<li><a href="/blog/one-chord-box-twelve-keys">One Chord Box, Twelve Keys</a> — a worksheet of chord diagrams</li>
+<li><a href="/blog/a-weaving-draft-is-three-lists">A Weaving Draft Is Three Lists</a> — a twill sampler, and houndstooth from a yarn list</li>
+<li><strong>A Sampler from a Thread List</strong> (this post) — a cross-stitch chart with a key that counts itself</li>
+</ol>
+<p>Five more follow, one craft each: place cards, a laser-cut box, a
+carton, an origami crease pattern and a route to hang on a wall.</p>
+</blockquote>
+<blockquote>
+<p><strong>Prerequisites:</strong> This post assumes you can write an <code>import</code>
+(<a href="/blog/move-a-function-into-a-module">Move a Function into a Module</a>),
+have imported a CSV file
+(<a href="/blog/the-table-says-where">The Table Says Where</a>), and have given a
+<a href="/docs#layers-layers">layer</a> a style. You don&#39;t need to stitch: the
+post explains each term it uses. The references are
+<a href="/docs#modules-modules">Modules</a> and
+<a href="/docs#data-import-data-imports">Data Imports</a>.</p>
+</blockquote>
+<p>Each post in this series takes one craft and builds the same two things:
+a <strong>kit</strong>, which is a module of drawing
+<a href="/docs#syntax-functions">functions</a> written once, and a <strong>table</strong>, which
+is a data file a person who doesn&#39;t program can edit. Part 1 was a
+guitar teacher&#39;s and part 2 a handweaver&#39;s. This one is for someone who
+designs cross-stitch, and the piece it ends with is a sampler: here, a
+border around three initials, with a heart on each side.</p>
+<h2>The chore</h2>
+<p>A cross-stitch design is handed over as a chart: a grid in which each
+square is one stitch, with a symbol in the square that says which
+thread to use. Beside it is a key, which lists the symbols and their
+threads.</p>
+<p>Drawn by hand, a chart has two parts to keep right. One is the grid:
+every stitch is a square someone fills, and a border that repeats along
+four sides is the same few squares filled again and again. The other is
+the key. It has to name every thread the chart uses and no others, and
+if it says how many stitches each thread has, that number is wrong the
+moment a row is added to the border, until someone counts again.</p>
+<p>In this post the chart is drawn from text, and the key is worked out
+from the chart. The border is a rule, the initials come from an
+alphabet, and the count beside each thread is a count of the squares
+that were drawn.</p>
+<h2>The project&#39;s files</h2>
+<p>This is where the post ends up: one workspace, five files.</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/a-sampler-from-a-thread-list-files.png" alt="The playground with a workspace named &quot;Sampler&quot;. The file tree lists a data folder with threads.csv, a parts folder with chart.pathogen and motifs.pathogen, then main.pathogen, and last pathogen.json with a lock beside it. main.pathogen is open in the editor, and the preview shows a page headed &quot;A sampler, 53 stitches by 25&quot;: a cross-stitch chart with a border of alternating red and green squares, the initials E, M and H in dark blue between two pink hearts, a dotted line over and under the initials, and below the chart a key of five threads, each with a number of stitches" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/a-sampler-from-a-thread-list-files.dark.png" alt="The playground with a workspace named &quot;Sampler&quot;. The file tree lists a data folder with threads.csv, a parts folder with chart.pathogen and motifs.pathogen, then main.pathogen, and last pathogen.json with a lock beside it. main.pathogen is open in the editor, and the preview shows a page headed &quot;A sampler, 53 stitches by 25&quot;: a cross-stitch chart with a border of alternating red and green squares, the initials E, M and H in dark blue between two pink hearts, a dotted line over and under the initials, and below the chart a key of five threads, each with a number of stitches" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>The whole project: a kit that draws a chart, a module of motifs, a thread list, and the program that puts them together.</figcaption></figure>
+<ul>
+<li><strong><code>parts/chart.pathogen</code> is the kit:</strong> the functions that put stitches
+on a chart, draw it and work out its key.</li>
+<li><strong><code>parts/motifs.pathogen</code> is a second module,</strong> of things to stitch: a
+heart, an alphabet and a border.</li>
+<li><strong><code>data/threads.csv</code> is the thread list:</strong> each thread&#39;s code, name,
+symbol and colour.</li>
+<li><strong><code>main.pathogen</code> is the program.</strong> It says which motif goes where.</li>
+<li><strong><code>pathogen.json</code> lists the workspace&#39;s programs.</strong> The workspace
+writes it, which is why it has a lock.</li>
+</ul>
+<p>The sections below build these one at a time, starting with one motif
+and no kit at all.</p>
+<h2>What to know first</h2>
+<ul>
+<li><strong>A square is a stitch.</strong> DMC&#39;s
+<a href="https://dmc.com/technique-cross-stitch-read-chart">guide to reading a chart</a>
+starts there: &quot;The squares on the design chart correspond to the
+squares on the fabric.&quot; LoveCrafts&#39;
+<a href="https://www.lovecrafts.com/en-us/c/article/how-to-read-a-cross-stitch-pattern">guide to reading a pattern</a>
+describes the chart as a grid &quot;with each square representing a square
+of aida (one stitch)&quot;. Aida is the fabric that guide stitches on.</li>
+<li><strong>A symbol is a thread.</strong> DMC&#39;s guide puts it in two sentences:
+&quot;Every square on the design chart that requires a stitch will contain
+a symbol&quot;, and &quot;A thread color key shows the symbols that correspond
+to each color.&quot;</li>
+<li><strong>Heavier lines every ten squares.</strong> The LoveCrafts guide: &quot;Darker
+lines mark out 10 x 10 square sections&quot;. DMC&#39;s says what they are
+for: &quot;to make it easier for you to count blocks of stitches.&quot;</li>
+<li><strong>Arrows point at the centre.</strong> DMC&#39;s guide says &quot;it&#39;s a good idea to
+start stitching at the center of the pattern&quot;. LoveCrafts&#39; says how a
+chart shows where that is: &quot;The arrows on the outside align to the
+center point of your pattern.&quot;</li>
+<li><strong>A fabric has a count.</strong> The count is the number of stitches to an
+inch, and it decides how big the finished piece is. Omni Calculator&#39;s
+<a href="https://www.omnicalculator.com/everyday-life/cross-stitch">cross-stitch page</a>
+has both halves: &quot;16-count Aida fabric means 16 stitches per inch&quot;,
+and the sum, &quot;140 stitches wide / 14-count aida = 10 inches wide.&quot;</li>
+<li><strong>Counting from 0 and from 1.</strong> In the code, the first column of a
+chart is column 0 and the first row is row 0, as lists are counted
+in most programming languages. The kit&#39;s messages are written for the
+person reading the chart, so they count from 1: &quot;column 7, row 3&quot; is
+the seventh square along and the third down.</li>
+</ul>
+<h2>A motif is rows of text</h2>
+<p>A motif is a small picture to stitch: a heart, a letter, a flower. On
+squared paper it is some squares filled and some left. In a program it
+can be written the same way, as rows of text, with one character for
+each square.</p>
+<p><mini-workspace code-open caption="A heart, eleven squares wide and nine tall. Each X in the text is a filled square.">
+  <code>// A heart for cross-stitch, drawn from nine rows of text.
+define ViewBox(0, 0, 240, 190);
+
+let stitches = PathLayer('stitches') #{
+  fill: #c9788a;
+  stroke: none;
+};
+let grid = PathLayer('grid') #{
+  fill: none;
+  stroke: #8d8798;
+  stroke-width: 0.6;
+};
+
+// The motif. A full stop is an empty square, and an X is a
+// stitch.
+let heart = [
+  '..XX...XX..',
+  '.XXXX.XXXX.',
+  'XXXXXXXXXXX',
+  'XXXXXXXXXXX',
+  '.XXXXXXXXX.',
+  '..XXXXXXX..',
+  '...XXXXX...',
+  '....XXX....',
+  '.....X.....',
+];
+
+// One stitch's square on the page, the motif's size in
+// squares, and where its top left corner goes.
+let cell = 16;
+let columns = heart[0].length;
+let rows = heart.length;
+let at = Point(32, 23);
+
+// A square for each X: \`row\` counts down the rows, and
+// \`column\` counts along one.
+stitches.apply {
+  for ([squares, row] in heart) {
+    for ([mark, column] in squares.split()) {
+      if (mark == 'X') {
+        rect(at.x + column * cell, at.y + row * cell, cell, cell);
+      }
+    }
+  }
+}
+
+// The grid over it: a line at every square's edge.
+grid.apply {
+  for (column in 0..columns) {
+    M calc(at.x + column * cell) at.y
+    v calc(rows * cell)
+  }
+  for (row in 0..rows) {
+    M at.x calc(at.y + row * cell)
+    h calc(columns * cell)
+  }
+}
+</code>
+  <img src="/blog/samples/post66/01-motif.svg" alt="A heart, eleven squares wide and nine tall. Each X in the text is a filled square." loading="lazy">
+</mini-workspace></p>
+<p>The heart is a <a href="/docs#syntax-arrays">list</a> of nine strings. A full stop
+is an empty square and an <code>X</code> is a stitch, so the text looks like the
+thing it draws. Two loops read it:</p>
+<pre><code class="hljs language-pathogen"><span class="id">stitches</span>.<span class="kw">apply</span> {
+  <span class="kw">for</span> ([<span class="id">squares</span>, <span class="id">row</span>] <span class="kw">in</span> <span class="id">heart</span>) {
+    <span class="kw">for</span> ([<span class="id">mark</span>, <span class="id">column</span>] <span class="kw">in</span> <span class="id">squares</span>.<span class="mt">split</span>()) {
+      <span class="kw">if</span> (<span class="id">mark</span> == <span class="str">'X'</span>) {
+        <span class="fn">rect</span>(<span class="id">at</span>.<span class="id">x</span> + <span class="id">column</span> * <span class="id">cell</span>, <span class="id">at</span>.<span class="id">y</span> + <span class="id">row</span> * <span class="id">cell</span>, <span class="id">cell</span>, <span class="id">cell</span>);
+      }
+    }
+  }
+}
+</code></pre><p>A loop written <code>for ([item, index] in list)</code> gives each item of a list
+together with its place in the list, counted from 0. The outer loop
+takes the rows that way: <code>squares</code> is a row&#39;s text and <code>row</code> is which
+row it is. <code>squares.split()</code> turns that text into a list of its
+characters, and the inner loop takes those one at a time, with <code>column</code>
+counting along. Wherever the character is an <code>X</code>, a
+square is drawn at that column and row. <code>cell</code> is the size of one
+square on the page, and <code>at</code> is the heart&#39;s top left corner.</p>
+<p>To change the heart, edit the text. Everything after this is the same
+idea with more around it.</p>
+<h2>A chart</h2>
+<p>One coloured shape isn&#39;t a chart yet. A chart has a symbol in each
+stitch, lines to count by, a mark for the centre, and a key. Those are
+the same for every design, so they go into the kit. The threads are
+different for every design, so they go into a table.</p>
+<p><mini-workspace code-open caption="The heart and a dotted line, charted: a triangle in each stitch of one thread and a ring in each stitch of the other, a heavier line after the tenth square, four arrows to the centre, and a key.">
+  <code>// A heart on a cross-stitch chart: a grid to count from, a
+// symbol for each thread, and a key that counts the stitches.
+import * as kit from "./parts/chart.pathogen";
+import threads from "./data/threads.csv" with {
+  columns: [
+    { key: "code", type: String },
+    { key: "name", type: String },
+    { key: "symbol", type: String },
+    { key: "colour", type: String }
+  ]
+};
+
+define ViewBox(0, 0, 300, 250);
+
+// The page's layers, each with a look from the kit. The
+// layers of colour are made further down, one for each
+// thread.
+let paper = PathLayer('paper') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+let colour = GroupLayer('colour') #{};
+let grid = PathLayer('grid') &lt;&lt; kit.gridStyle;
+let tens = PathLayer('tens') &lt;&lt; kit.tenStyle;
+let marks = PathLayer('marks') &lt;&lt; kit.symbolStyle;
+let arrows = PathLayer('arrows') &lt;&lt; kit.arrowStyle;
+let numbers = TextLayer('numbers') &lt;&lt; kit.numberStyle;
+let names = TextLayer('names') &lt;&lt; kit.keyStyle;
+
+// Two motifs, as rows of text. A full stop is an empty
+// square. Any other character is a stitch, and is the symbol
+// of its thread in the thread list: ^ is Rose and o is Straw.
+let heart = [
+  '..^^...^^..',
+  '.^^^^.^^^^.',
+  '^^^^^^^^^^^',
+  '^^^^^^^^^^^',
+  '.^^^^^^^^^.',
+  '..^^^^^^^..',
+  '...^^^^^...',
+  '....^^^....',
+  '.....^.....',
+];
+let rule = ['o.o.o.o.o.o.o'];
+
+// The chart, 19 stitches across and 15 down, and the motifs
+// on it. Each is placed by the column and the row of its top
+// left square, both counted from 0.
+let chart = kit.chartOf(19, 15);
+kit.stamp(chart, heart, 4, 2);
+kit.stamp(chart, rule, 3, 12);
+
+// The chart and the thread list have to agree. Then the key:
+// the threads that have stitches, each with how many.
+kit.check(chart, threads);
+let key = kit.keyOf(chart, threads);
+
+// Where the chart and its key go on the page.
+let at = Point(74, 34);
+let keyAt = Point(at.x, at.y + kit.chartHeight(chart) + 30);
+
+paper.apply {
+  rect(0, 0, 300, 250);
+}
+
+// One layer for each thread in the key, in the thread's
+// colour: its squares on the chart and its square in the key.
+for (thread in key) {
+  let threadLayer = PathLayer(\`thread-\${thread.code}\`) #{
+    fill: \${thread.colour};
+    fill-opacity: 0.45;
+    stroke: none;
+  };
+  colour.append(threadLayer);
+  threadLayer.apply {
+    kit.squares(at, chart, thread.symbol);
+    kit.keySquare(keyAt, key, thread.symbol);
+  }
+}
+
+grid.apply {
+  kit.grid(at, chart);
+  kit.keyOutlines(keyAt, key);
+}
+
+tens.apply {
+  kit.tens(at, chart);
+}
+
+marks.apply {
+  kit.symbols(at, chart);
+  kit.keySymbols(keyAt, key);
+}
+
+arrows.apply {
+  kit.arrows(at, chart);
+}
+
+// Lettering comes from the kit as a text block; the program
+// says where it goes.
+numbers.apply {
+  kit.numbers(chart).drawTo(at.x, at.y);
+}
+
+names.apply {
+  kit.keyNames(key).drawTo(keyAt.x, keyAt.y);
+}
+</code>
+  <img src="/blog/samples/post66/02-chart/main.svg" alt="The heart and a dotted line, charted: a triangle in each stitch of one thread and a ring in each stitch of the other, a heavier line after the tenth square, four arrows to the centre, and a key." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/threads.csv","text":"code,name,symbol,colour\\nK1,Brick,x,#b5483a\\nK2,Moss,+,#5d7a3a\\nK3,Ink,#,#27364f\\nK4,Straw,o,#d9b45a\\nK5,Rose,^,#c9788a\\nK6,Slate,-,#7b8794\\n","kind":"data"},{"path":"main.pathogen","text":"// A heart on a cross-stitch chart: a grid to count from, a\\n// symbol for each thread, and a key that counts the stitches.\\nimport * as kit from \\"./parts/chart.pathogen\\";\\nimport threads from \\"./data/threads.csv\\" with {\\n  columns: [\\n    { key: \\"code\\", type: String },\\n    { key: \\"name\\", type: String },\\n    { key: \\"symbol\\", type: String },\\n    { key: \\"colour\\", type: String }\\n  ]\\n};\\n\\ndefine ViewBox(0, 0, 300, 250);\\n\\n// The page's layers, each with a look from the kit. The\\n// layers of colour are made further down, one for each\\n// thread.\\nlet paper = PathLayer('paper') #{\\n  fill: #fffdf7;\\n  stroke: none;\\n};\\nlet colour = GroupLayer('colour') #{};\\nlet grid = PathLayer('grid') \\u003c\\u003c kit.gridStyle;\\nlet tens = PathLayer('tens') \\u003c\\u003c kit.tenStyle;\\nlet marks = PathLayer('marks') \\u003c\\u003c kit.symbolStyle;\\nlet arrows = PathLayer('arrows') \\u003c\\u003c kit.arrowStyle;\\nlet numbers = TextLayer('numbers') \\u003c\\u003c kit.numberStyle;\\nlet names = TextLayer('names') \\u003c\\u003c kit.keyStyle;\\n\\n// Two motifs, as rows of text. A full stop is an empty\\n// square. Any other character is a stitch, and is the symbol\\n// of its thread in the thread list: ^ is Rose and o is Straw.\\nlet heart = [\\n  '..^^...^^..',\\n  '.^^^^.^^^^.',\\n  '^^^^^^^^^^^',\\n  '^^^^^^^^^^^',\\n  '.^^^^^^^^^.',\\n  '..^^^^^^^..',\\n  '...^^^^^...',\\n  '....^^^....',\\n  '.....^.....',\\n];\\nlet rule = ['o.o.o.o.o.o.o'];\\n\\n// The chart, 19 stitches across and 15 down, and the motifs\\n// on it. Each is placed by the column and the row of its top\\n// left square, both counted from 0.\\nlet chart = kit.chartOf(19, 15);\\nkit.stamp(chart, heart, 4, 2);\\nkit.stamp(chart, rule, 3, 12);\\n\\n// The chart and the thread list have to agree. Then the key:\\n// the threads that have stitches, each with how many.\\nkit.check(chart, threads);\\nlet key = kit.keyOf(chart, threads);\\n\\n// Where the chart and its key go on the page.\\nlet at = Point(74, 34);\\nlet keyAt = Point(at.x, at.y + kit.chartHeight(chart) + 30);\\n\\npaper.apply {\\n  rect(0, 0, 300, 250);\\n}\\n\\n// One layer for each thread in the key, in the thread's\\n// colour: its squares on the chart and its square in the key.\\nfor (thread in key) {\\n  let threadLayer = PathLayer(\`thread-\${thread.code}\`) #{\\n    fill: \${thread.colour};\\n    fill-opacity: 0.45;\\n    stroke: none;\\n  };\\n  colour.append(threadLayer);\\n  threadLayer.apply {\\n    kit.squares(at, chart, thread.symbol);\\n    kit.keySquare(keyAt, key, thread.symbol);\\n  }\\n}\\n\\ngrid.apply {\\n  kit.grid(at, chart);\\n  kit.keyOutlines(keyAt, key);\\n}\\n\\ntens.apply {\\n  kit.tens(at, chart);\\n}\\n\\nmarks.apply {\\n  kit.symbols(at, chart);\\n  kit.keySymbols(keyAt, key);\\n}\\n\\narrows.apply {\\n  kit.arrows(at, chart);\\n}\\n\\n// Lettering comes from the kit as a text block; the program\\n// says where it goes.\\nnumbers.apply {\\n  kit.numbers(chart).drawTo(at.x, at.y);\\n}\\n\\nnames.apply {\\n  kit.keyNames(key).drawTo(keyAt.x, keyAt.y);\\n}\\n","kind":"program"},{"path":"parts/chart.pathogen","text":"// A kit for cross-stitch charts: the grid a stitcher counts\\n// from, a symbol for each thread, and a key that counts the\\n// stitches.\\nmodule;\\n\\n// One stitch's square on the page, and the height of a row of\\n// the key.\\nexport const cell = 8;\\nexport const keyRow = 13;\\n\\n// The kit's look. A program gives these to its layers.\\nexport const gridStyle = #{\\n  fill: none;\\n  stroke: #cfc9ba;\\n  stroke-width: 0.4;\\n};\\nexport const tenStyle = #{\\n  fill: none;\\n  stroke: #4f4c5a;\\n  stroke-width: 0.9;\\n};\\nexport const symbolStyle = #{\\n  fill: none;\\n  stroke: #2b2a33;\\n  stroke-width: 0.8;\\n  stroke-linecap: round;\\n  stroke-linejoin: round;\\n};\\nexport const arrowStyle = #{\\n  fill: #2b2a33;\\n  stroke: none;\\n};\\nexport const titleStyle = #{\\n  font-family: Georgia, serif;\\n  font-size: 17;\\n  font-weight: 700;\\n  fill: #2b2a33;\\n  text-anchor: middle;\\n};\\nexport const keyStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 9;\\n  fill: #2b2a33;\\n};\\nexport const smallStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 8;\\n  fill: #6b6878;\\n  text-anchor: middle;\\n};\\nexport const numberStyle = smallStyle \\u003c\\u003c #{\\n  font-size: 6;\\n};\\n\\n// The symbols the kit can draw. A thread list gives one to\\n// each thread, and a motif is written in them.\\nconst drawn = ['x', 'o', '#', '^', '/', '-', '+'];\\n\\n// A chart: its size in stitches, and the stitches on it. A\\n// stitch is a square, counted from the top left, and the\\n// symbol of the thread it is worked in.\\nexport fn chartOf(columns, rows) {\\n  return {\\n    columns: columns,\\n    rows: rows,\\n    stitches: [],\\n    taken: {},\\n  };\\n}\\n\\n// Puts a motif on a chart, its top left square at a column\\n// and a row, both counted from 0. A motif is rows of text: a\\n// full stop is an empty square, and any other character is a\\n// stitch in the thread that has that symbol.\\nexport fn stamp(chart, motif, column, row) {\\n  for ([squares, down] in motif) {\\n    for ([symbol, along] in squares.split()) {\\n      if (symbol != '.') {\\n        let across = column + along;\\n        let below = row + down;\\n        let place = \`column \${across + 1}, row \${below + 1}\`;\\n        assert(across >= 0 && across \\u003c chart.columns && below >= 0 && below \\u003c chart.rows, \`a stitch at \${place} is off the chart\`);\\n        assert(!chart.taken.has(place), \`two stitches on one square: \${place}\`);\\n        chart.taken[place] = true;\\n        chart.stitches.push({\\n          column: across,\\n          row: below,\\n          symbol: symbol,\\n        });\\n      }\\n    }\\n  }\\n}\\n\\n// A thread list by code: \`byCode(threads).K5\` is the row\\n// whose code is K5.\\nexport fn byCode(threads) {\\n  let named = {};\\n  for (thread in threads) {\\n    named[thread.code] = thread;\\n  }\\n  return named;\\n}\\n\\nfn isDrawn(symbol) {\\n  for (known in drawn) {\\n    if (known == symbol) {\\n      return true;\\n    }\\n  }\\n  return false;\\n}\\n\\n// Stops with a message when the chart and the thread list\\n// disagree: a symbol the kit can't draw, two threads with one\\n// symbol, or a stitch whose symbol no thread has.\\nexport fn check(chart, threads) {\\n  let owners = {};\\n  for (thread in threads) {\\n    assert(isDrawn(thread.symbol), \`thread \${thread.code} has the symbol \${thread.symbol}, which the kit doesn't draw\`);\\n    assert(!owners.has(thread.symbol), \`threads \${owners[thread.symbol]} and \${thread.code} have the same symbol, \${thread.symbol}\`);\\n    owners[thread.symbol] = thread.code;\\n  }\\n  for (stitch in chart.stitches) {\\n    assert(owners.has(stitch.symbol), \`the stitch at column \${stitch.column + 1}, row \${stitch.row + 1} has the symbol \${stitch.symbol}, and no thread in the list has it\`);\\n  }\\n}\\n\\n// The key: each thread that has stitches on the chart, in\\n// the thread list's order, with how many.\\nexport fn keyOf(chart, threads) {\\n  let counts = {};\\n  for (stitch in chart.stitches) {\\n    let before = counts.has(stitch.symbol) ? counts[stitch.symbol] : 0;\\n    counts[stitch.symbol] = before + 1;\\n  }\\n  let key = [];\\n  for (thread in threads) {\\n    if (counts.has(thread.symbol)) {\\n      key.push({\\n        ...thread,\\n        stitches: counts[thread.symbol],\\n      });\\n    }\\n  }\\n  return key;\\n}\\n\\n// How long a run of stitches is in inches, on fabric with\\n// \`count\` stitches to the inch, to one decimal place.\\nexport fn inches(stitches, count) {\\n  return round(stitches / count * 10) / 10;\\n}\\n\\n// The chart's size on the page.\\nexport fn chartWidth(chart) {\\n  return chart.columns * cell;\\n}\\n\\nexport fn chartHeight(chart) {\\n  return chart.rows * cell;\\n}\\n\\n// Every square's lines.\\nexport fn grid(at, chart) {\\n  for (column in 0..chart.columns) {\\n    M calc(at.x + column * cell) at.y\\n    v chartHeight(chart)\\n  }\\n  for (row in 0..chart.rows) {\\n    M at.x calc(at.y + row * cell)\\n    h chartWidth(chart)\\n  }\\n}\\n\\n// A heavier line every ten squares, to count by, and the\\n// chart's edge.\\nexport fn tens(at, chart) {\\n  rect(at.x,\\n      at.y,\\n      chartWidth(chart),\\n      chartHeight(chart));\\n  for (column in 1..\\u003cchart.columns) {\\n    if (column % 10 == 0) {\\n      M calc(at.x + column * cell) at.y\\n      v chartHeight(chart)\\n    }\\n  }\\n  for (row in 1..\\u003cchart.rows) {\\n    if (row % 10 == 0) {\\n      M at.x calc(at.y + row * cell)\\n      h chartWidth(chart)\\n    }\\n  }\\n}\\n\\n// Four arrows that point at the chart's centre, one outside\\n// each edge: where they would meet is where a stitcher\\n// starts.\\nexport fn arrows(at, chart) {\\n  let middle = at.x + chartWidth(chart) / 2;\\n  let half = at.y + chartHeight(chart) / 2;\\n  let right = at.x + chartWidth(chart);\\n  let bottom = at.y + chartHeight(chart);\\n  M middle calc(at.y - 3)\\n  l -3 -6\\n  h 6\\n  z\\n  M middle calc(bottom + 3)\\n  l -3 6\\n  h 6\\n  z\\n  M calc(at.x - 3) half\\n  l -6 -3\\n  v 6\\n  z\\n  M calc(right + 3) half\\n  l 6 -3\\n  v 6\\n  z\\n}\\n\\n// One thread's squares: a square for each stitch that has\\n// its symbol.\\nexport fn squares(at, chart, symbol) {\\n  for (stitch in chart.stitches) {\\n    if (stitch.symbol == symbol) {\\n      rect(at.x + stitch.column * cell, at.y + stitch.row * cell, cell, cell);\\n    }\\n  }\\n}\\n\\n// One symbol's shape, drawn around the middle of a square.\\nfn shape(symbol, x, y) {\\n  let reach = cell * 0.25;\\n  switch(symbol) {\\n    case 'x' {\\n      M calc(x - reach) calc(y - reach)\\n      l calc(reach * 2) calc(reach * 2)\\n      M calc(x - reach) calc(y + reach)\\n      l calc(reach * 2) calc(-reach * 2)\\n    }\\n    case '+' {\\n      M calc(x - reach) y\\n      h calc(reach * 2)\\n      M x calc(y - reach)\\n      v calc(reach * 2)\\n    }\\n    case '/' {\\n      M calc(x - reach) calc(y + reach)\\n      l calc(reach * 2) calc(-reach * 2)\\n    }\\n    case '-' {\\n      M calc(x - reach) y\\n      h calc(reach * 2)\\n    }\\n    case 'o' {\\n      circle(x, y, reach);\\n    }\\n    case '#' {\\n      rect(x - reach, y - reach, reach * 2, reach * 2);\\n    }\\n    case '^' {\\n      M x calc(y - reach)\\n      l reach calc(reach * 2)\\n      h calc(-reach * 2)\\n      z\\n    }\\n  }\\n}\\n\\n// The symbol of every stitch on the chart.\\nexport fn symbols(at, chart) {\\n  for (stitch in chart.stitches) {\\n    shape(stitch.symbol, at.x + (stitch.column + 0.5) * cell, at.y + (stitch.row + 0.5) * cell);\\n  }\\n}\\n\\n// The numbers along the top and down the left, at every\\n// tenth square. Lettering comes back as a text block,\\n// measured from the chart's corner: the program places it in\\n// a text layer.\\nexport fn numbers(chart) {\\n  return &{\\n    for (column in 1..\\u003cchart.columns) {\\n      if (column % 10 == 0) {\\n        text(column * cell, -13)\`\${column}\`;\\n      }\\n    }\\n    for (row in 1..\\u003cchart.rows) {\\n      if (row % 10 == 0) {\\n        text(-15, row * cell + 2)\`\${row}\`;\\n      }\\n    }\\n  };\\n}\\n\\n// The key's square for one thread, in that thread's row.\\nexport fn keySquare(at, key, symbol) {\\n  for ([thread, index] in key) {\\n    if (thread.symbol == symbol) {\\n      rect(at.x, at.y + index * keyRow, cell, cell);\\n    }\\n  }\\n}\\n\\n// The symbol in each of the key's squares.\\nexport fn keySymbols(at, key) {\\n  for ([thread, index] in key) {\\n    shape(thread.symbol, at.x + cell / 2, at.y + index * keyRow + cell / 2);\\n  }\\n}\\n\\n// The outline of each of the key's squares.\\nexport fn keyOutlines(at, key) {\\n  for ([thread, index] in key) {\\n    rect(at.x, at.y + index * keyRow, cell, cell);\\n  }\\n}\\n\\n// The key's lettering: each thread's code and name, and its\\n// number of stitches. A text block, measured from the key's\\n// corner.\\nexport fn keyNames(key) {\\n  return &{\\n    for ([thread, index] in key) {\\n      text(cell + 6, index * keyRow + 7)\`\${thread.code}  \${thread.name}\`;\\n      text(cell + 96, index * keyRow + 7)\`\${thread.stitches} stitches\`;\\n    }\\n  };\\n}\\n\\n// The height of a key, for what goes under it.\\nexport fn keyHeight(key) {\\n  return key.length * keyRow;\\n}\\n","kind":"library"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post66/02-chart/main.svg"}]}</script>
+</mini-workspace></p>
+<p>Open the file list in the sample above to see all three files.</p>
+<h3>The thread list</h3>
+<p><code>data/threads.csv</code> has a row for each thread:</p>
+<pre><code class="hljs language-text">code,name,symbol,colour
+K1,Brick,x,#b5483a
+K2,Moss,+,#5d7a3a
+K3,Ink,#,#27364f
+K4,Straw,o,#d9b45a
+K5,Rose,^,#c9788a
+K6,Slate,-,#7b8794
+</code></pre><p>These six threads are made up for this post. For a real design, put
+your own threads&#39; codes and names in <code>code</code> and <code>name</code>; <code>colour</code> is
+only how the chart shows each one on a screen.</p>
+<p>The <code>symbol</code> column ties the list to the chart. Each thread has one
+character, and that character does two jobs. The kit draws it in every
+stitch of that thread: a cross for <code>x</code>, a ring for <code>o</code>, a small square
+for <code>#</code>, a triangle for <code>^</code>. And a motif is written in it.</p>
+<h3>A motif, written in the threads&#39; symbols</h3>
+<p>In the first sample every stitch was an <code>X</code>. Here each character is the
+symbol of a thread in the list:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">heart</span> = [
+  <span class="str">'..^^...^^..'</span>,
+  <span class="str">'.^^^^.^^^^.'</span>,
+  <span class="str">'^^^^^^^^^^^'</span>,
+  <span class="str">'^^^^^^^^^^^'</span>,
+  <span class="str">'.^^^^^^^^^.'</span>,
+  <span class="str">'..^^^^^^^..'</span>,
+  <span class="str">'...^^^^^...'</span>,
+  <span class="str">'....^^^....'</span>,
+  <span class="str">'.....^.....'</span>,
+];
+<span class="kw">let</span> <span class="id">rule</span> = [<span class="str">'o.o.o.o.o.o.o'</span>];
+</code></pre><p><code>^</code> is Rose and <code>o</code> is Straw. The text is now a small chart in its own
+right: it shows the shape and says the thread. A motif in two colours
+is text with two symbols in it.</p>
+<p>The program makes a chart and puts the motifs on it:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">chart</span> = <span class="id">kit</span>.<span class="mt">chartOf</span>(<span class="num">19</span>, <span class="num">15</span>);
+<span class="id">kit</span>.<span class="mt">stamp</span>(<span class="id">chart</span>, <span class="id">heart</span>, <span class="num">4</span>, <span class="num">2</span>);
+<span class="id">kit</span>.<span class="mt">stamp</span>(<span class="id">chart</span>, <span class="id">rule</span>, <span class="num">3</span>, <span class="num">12</span>);
+</code></pre><p><code>kit.chartOf(19, 15)</code> is an empty chart, 19 stitches across and 15
+down. <code>kit.stamp</code> puts a motif on it: the two numbers are the column
+and the row of the motif&#39;s top left square, counted from 0. Nothing is
+drawn yet. A chart holds its size, <code>columns</code> and <code>rows</code>, and
+<code>stitches</code>: a list in which each stitch is a column, a row and a
+symbol.</p>
+<h3>What the kit refuses</h3>
+<p><code>stamp</code> is where a chart can go wrong, so it is where the kit checks.
+This is the whole function:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/chart.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">stamp</span>(<span class="id">chart</span>, <span class="id">motif</span>, <span class="id">column</span>, <span class="id">row</span>) {
+  <span class="kw">for</span> ([<span class="id">squares</span>, <span class="id">down</span>] <span class="kw">in</span> <span class="id">motif</span>) {
+    <span class="kw">for</span> ([<span class="id">symbol</span>, <span class="id">along</span>] <span class="kw">in</span> <span class="id">squares</span>.<span class="mt">split</span>()) {
+      <span class="kw">if</span> (<span class="id">symbol</span> != <span class="str">'.'</span>) {
+        <span class="kw">let</span> <span class="id">across</span> = <span class="id">column</span> + <span class="id">along</span>;
+        <span class="kw">let</span> <span class="id">below</span> = <span class="id">row</span> + <span class="id">down</span>;
+        <span class="kw">let</span> <span class="id">place</span> = \`column \${<span class="id">across</span> + <span class="num">1</span>}, row \${<span class="id">below</span> + <span class="num">1</span>}\`;
+        <span class="fn">assert</span>(<span class="id">across</span> &gt;= <span class="num">0</span> &amp;&amp; <span class="id">across</span> &lt; <span class="id">chart</span>.<span class="id">columns</span> &amp;&amp; <span class="id">below</span> &gt;= <span class="num">0</span> &amp;&amp; <span class="id">below</span> &lt; <span class="id">chart</span>.<span class="id">rows</span>, \`a stitch at \${<span class="id">place</span>} is off the chart\`);
+        <span class="fn">assert</span>(!<span class="id">chart</span>.<span class="id">taken</span>.<span class="mt">has</span>(<span class="id">place</span>), \`two stitches on one square: \${<span class="id">place</span>}\`);
+        <span class="id">chart</span>.<span class="id">taken</span>[<span class="id">place</span>] = <span class="num">true</span>;
+        <span class="id">chart</span>.<span class="id">stitches</span>.<span class="mt">push</span>({
+          <span class="id">column</span>: <span class="id">across</span>,
+          <span class="id">row</span>: <span class="id">below</span>,
+          <span class="id">symbol</span>: <span class="id">symbol</span>,
+        });
+      }
+    }
+  }
+}
+</code></pre><p>It is the two loops of the first sample. Where that one drew a square,
+this one adds a stitch to the chart&#39;s list, after two questions asked
+with <a href="/docs#debug-assert"><code>assert</code></a>: is the square on the chart, and is
+it free? The chart keeps the squares it has used in <code>taken</code>, an
+<a href="/docs#objects-objects">object</a> with a key for each, and
+<code>chart.taken.has(place)</code> asks whether a key is there.</p>
+<p>Put the heart at column 12 and the program stops with the kit&#39;s words:</p>
+<pre><code class="hljs language-text">Error: parts/chart.pathogen line 82, col 9: assertion failed: a stitch at column 20, row 3 is off the chart
+  called from main.pathogen line 50
+</code></pre><p>A second function, <code>kit.check(chart, threads)</code>, compares the chart with
+the thread list. It stops the program when a thread&#39;s symbol is one the
+kit doesn&#39;t draw, when two threads share a symbol, and when a stitch
+has a symbol no thread owns. Change Rose&#39;s symbol in the list from <code>^</code>
+to <code>/</code>, and the heart, still written in <code>^</code>, is in a thread that no
+longer exists:</p>
+<pre><code class="hljs language-text">Error: parts/chart.pathogen line 125, col 5: assertion failed: the stitch at column 7, row 3 has the symbol ^, and no thread in the list has it
+  called from main.pathogen line 55
+</code></pre><h3>The key counts the stitches</h3>
+<p>The key isn&#39;t typed. <code>kit.keyOf</code> works it out from the chart:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/chart.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">keyOf</span>(<span class="id">chart</span>, <span class="id">threads</span>) {
+  <span class="kw">let</span> <span class="id">counts</span> = {};
+  <span class="kw">for</span> (<span class="id">stitch</span> <span class="kw">in</span> <span class="id">chart</span>.<span class="id">stitches</span>) {
+    <span class="kw">let</span> <span class="id">before</span> = <span class="id">counts</span>.<span class="mt">has</span>(<span class="id">stitch</span>.<span class="id">symbol</span>) ? <span class="id">counts</span>[<span class="id">stitch</span>.<span class="id">symbol</span>] : <span class="num">0</span>;
+    <span class="id">counts</span>[<span class="id">stitch</span>.<span class="id">symbol</span>] = <span class="id">before</span> + <span class="num">1</span>;
+  }
+  <span class="kw">let</span> <span class="id">key</span> = [];
+  <span class="kw">for</span> (<span class="id">thread</span> <span class="kw">in</span> <span class="id">threads</span>) {
+    <span class="kw">if</span> (<span class="id">counts</span>.<span class="mt">has</span>(<span class="id">thread</span>.<span class="id">symbol</span>)) {
+      <span class="id">key</span>.<span class="mt">push</span>({
+        ...<span class="id">thread</span>,
+        <span class="id">stitches</span>: <span class="id">counts</span>[<span class="id">thread</span>.<span class="id">symbol</span>],
+      });
+    }
+  }
+  <span class="kw">return</span> <span class="id">key</span>;
+}
+</code></pre><p>The first loop counts the stitches of each symbol. <code>before</code> is the
+count so far: <code>counts.has(…) ? … : 0</code> reads it when the symbol has been
+met already, and is 0 the first time. The second loop walks the thread
+list and keeps each thread that has stitches, with its count
+added: <code>{ ...thread, stitches: … }</code> is the thread&#39;s row with one more
+key. So the key lists the threads in the list&#39;s order, and leaves out
+the ones the chart doesn&#39;t use. The sample&#39;s list has six threads and
+its key has two.</p>
+<p>The chart and the key read the same list of stitches. Add a row to the
+heart and both change.</p>
+<h3>Colour, a thread at a time</h3>
+<p>A layer has one fill, so the colour is drawn a thread at a time. The
+program makes a layer for each thread in the key and asks the kit for
+that thread&#39;s squares:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">for</span> (<span class="id">thread</span> <span class="kw">in</span> <span class="id">key</span>) {
+  <span class="kw">let</span> <span class="id">threadLayer</span> = <span class="tp">PathLayer</span>(\`thread-\${<span class="id">thread</span>.<span class="id">code</span>}\`) #{
+    <span class="pr">fill</span>: <span class="str">\${thread.colour}</span>;
+    <span class="pr">fill-opacity</span>: <span class="num">0.45</span>;
+    <span class="pr">stroke</span>: <span class="id">none</span>;
+  };
+  <span class="id">colour</span>.<span class="mt">append</span>(<span class="id">threadLayer</span>);
+  <span class="id">threadLayer</span>.<span class="kw">apply</span> {
+    <span class="id">kit</span>.<span class="mt">squares</span>(<span class="id">at</span>, <span class="id">chart</span>, <span class="id">thread</span>.<span class="id">symbol</span>);
+    <span class="id">kit</span>.<span class="mt">keySquare</span>(<span class="id">keyAt</span>, <span class="id">key</span>, <span class="id">thread</span>.<span class="id">symbol</span>);
+  }
+}
+</code></pre><p><code>kit.squares</code> draws a square for each stitch that has the symbol, and
+<code>kit.keySquare</code> draws that thread&#39;s square in the key, so the two are
+always the same colour. <code>at</code> is the chart&#39;s top left corner on the page
+and <code>keyAt</code> is the key&#39;s. <code>colour</code> is a group the program made before
+the grid&#39;s layers, and each thread&#39;s layer is added to it, which keeps
+the colour under the grid and the symbols. The colour is laid on thin,
+at 45%, so that the symbol over it stays readable.</p>
+<p>Everything else the kit draws goes into layers the program made at the
+top, each with a look from the kit:</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Draws</th>
+<th>The program&#39;s layer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>grid</code></td>
+<td>a thin line at every square&#39;s edge</td>
+<td><code>grid</code></td>
+</tr>
+<tr>
+<td><code>tens</code></td>
+<td>a heavier line after every tenth square, and the chart&#39;s edge</td>
+<td><code>tens</code></td>
+</tr>
+<tr>
+<td><code>symbols</code></td>
+<td>the symbol of every stitch</td>
+<td><code>marks</code></td>
+</tr>
+<tr>
+<td><code>arrows</code></td>
+<td>four arrows outside the chart that point at its centre</td>
+<td><code>arrows</code></td>
+</tr>
+<tr>
+<td><code>keySymbols</code></td>
+<td>the symbol in each of the key&#39;s squares</td>
+<td><code>marks</code></td>
+</tr>
+<tr>
+<td><code>keyOutlines</code></td>
+<td>the outline of each of the key&#39;s squares</td>
+<td><code>grid</code></td>
+</tr>
+</tbody></table>
+<p>The numbers along the top and down the left, and the names in the key, are
+lettering, so each comes back as a text block for the program to place,
+as in the first two parts:</p>
+<pre><code class="hljs language-pathogen"><span class="id">numbers</span>.<span class="kw">apply</span> {
+  <span class="id">kit</span>.<span class="mt">numbers</span>(<span class="id">chart</span>).<span class="mt">drawTo</span>(<span class="id">at</span>.<span class="id">x</span>, <span class="id">at</span>.<span class="id">y</span>);
+}
+
+<span class="id">names</span>.<span class="kw">apply</span> {
+  <span class="id">kit</span>.<span class="mt">keyNames</span>(<span class="id">key</span>).<span class="mt">drawTo</span>(<span class="id">keyAt</span>.<span class="id">x</span>, <span class="id">keyAt</span>.<span class="id">y</span>);
+}
+</code></pre><h2>The finished project</h2>
+<p>The last step adds the second module, and with it a design worth
+charting.</p>
+<p><mini-workspace code-open caption="A sampler, 53 stitches by 25. The key under it is worked out from the chart: five of the list's six threads have stitches, 375 in all.">
+  <code>// A small sampler: a border around three initials, charted
+// for cross-stitch, with a key that counts its stitches.
+import * as kit from "./parts/chart.pathogen";
+import * as motifs from "./parts/motifs.pathogen";
+import threads from "./data/threads.csv" with {
+  columns: [
+    { key: "code", type: String },
+    { key: "name", type: String },
+    { key: "symbol", type: String },
+    { key: "colour", type: String }
+  ]
+};
+
+define ViewBox(0, 0, 500, 400);
+
+// The page's layers, each with a look from the kit. The
+// layers of colour are made further down, one for each
+// thread.
+let paper = PathLayer('paper') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+let colour = GroupLayer('colour') #{};
+let grid = PathLayer('grid') &lt;&lt; kit.gridStyle;
+let tens = PathLayer('tens') &lt;&lt; kit.tenStyle;
+let marks = PathLayer('marks') &lt;&lt; kit.symbolStyle;
+let arrows = PathLayer('arrows') &lt;&lt; kit.arrowStyle;
+let title = TextLayer('title') &lt;&lt; kit.titleStyle;
+let numbers = TextLayer('numbers') &lt;&lt; kit.numberStyle;
+let names = TextLayer('names') &lt;&lt; kit.keyStyle;
+let small = TextLayer('small') &lt;&lt; kit.smallStyle;
+
+// The chart: 53 stitches across and 25 down.
+let chart = kit.chartOf(53, 25);
+
+// The thread list by code, so that a motif can be asked for
+// in a thread: \`named.K5.symbol\` is the symbol of thread K5.
+let named = kit.byCode(threads);
+
+// The border, in two threads.
+let border = motifs.border(chart.columns, chart.rows, named.K1.symbol, named.K2.symbol);
+kit.stamp(chart, border, 0, 0);
+
+// The initials, in the middle of the chart.
+let initials = motifs.word('EMH', named.K3.symbol);
+let left = (chart.columns - initials[0].length) / 2;
+let top = (chart.rows - initials.length) / 2;
+kit.stamp(chart, initials, left, top);
+
+// A dotted line over the initials and one under them, each
+// with two empty rows between it and the initials.
+let dots = motifs.dotted(initials[0].length, named.K4.symbol);
+kit.stamp(chart, dots, left, top - 3);
+kit.stamp(chart, dots, left, top + initials.length + 2);
+
+// A heart on each side, two empty columns from the initials
+// and level with their middle.
+let heart = motifs.heart(named.K5.symbol);
+let level = (chart.rows - heart.length) / 2;
+kit.stamp(chart, heart, left - heart[0].length - 2, level);
+kit.stamp(chart, heart, left + initials[0].length + 2, level);
+
+// The chart and the thread list have to agree. Then the key:
+// the threads that have stitches, each with how many.
+kit.check(chart, threads);
+let key = kit.keyOf(chart, threads);
+
+// Where the chart and its key go on the page.
+let page = {
+  width: 500,
+  height: 400,
+};
+let at = Point((page.width - kit.chartWidth(chart)) / 2, 68);
+let keyAt = Point(at.x, at.y + kit.chartHeight(chart) + 30);
+
+paper.apply {
+  rect(0, 0, page.width, page.height);
+}
+
+// One layer for each thread in the key, in the thread's
+// colour: its squares on the chart and its square in the key.
+for (thread in key) {
+  let threadLayer = PathLayer(\`thread-\${thread.code}\`) #{
+    fill: \${thread.colour};
+    fill-opacity: 0.45;
+    stroke: none;
+  };
+  colour.append(threadLayer);
+  threadLayer.apply {
+    kit.squares(at, chart, thread.symbol);
+    kit.keySquare(keyAt, key, thread.symbol);
+  }
+}
+
+grid.apply {
+  kit.grid(at, chart);
+  kit.keyOutlines(keyAt, key);
+}
+
+tens.apply {
+  kit.tens(at, chart);
+}
+
+marks.apply {
+  kit.symbols(at, chart);
+  kit.keySymbols(keyAt, key);
+}
+
+arrows.apply {
+  kit.arrows(at, chart);
+}
+
+title.apply {
+  text(page.width / 2, 34)\`A sampler, \${chart.columns} stitches by \${chart.rows}\`;
+}
+
+// Lettering comes from the kit as a text block; the program
+// says where it goes.
+numbers.apply {
+  kit.numbers(chart).drawTo(at.x, at.y);
+}
+
+names.apply {
+  kit.keyNames(key).drawTo(keyAt.x, keyAt.y);
+}
+
+// The size of the finished piece, on fabric that has 14
+// stitches to the inch.
+let count = 14;
+let wide = kit.inches(chart.columns, count);
+let tall = kit.inches(chart.rows, count);
+small.apply {
+  text(page.width / 2, keyAt.y + kit.keyHeight(key) + 14)\`\${chart.stitches.length} stitches in all. On \${count}-count fabric: \${wide} by \${tall} inches\`;
+}
+</code>
+  <img src="/blog/samples/post66/03-sampler/main.svg" alt="A sampler, 53 stitches by 25. The key under it is worked out from the chart: five of the list's six threads have stitches, 375 in all." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/threads.csv","text":"code,name,symbol,colour\\nK1,Brick,x,#b5483a\\nK2,Moss,+,#5d7a3a\\nK3,Ink,#,#27364f\\nK4,Straw,o,#d9b45a\\nK5,Rose,^,#c9788a\\nK6,Slate,-,#7b8794\\n","kind":"data"},{"path":"main.pathogen","text":"// A small sampler: a border around three initials, charted\\n// for cross-stitch, with a key that counts its stitches.\\nimport * as kit from \\"./parts/chart.pathogen\\";\\nimport * as motifs from \\"./parts/motifs.pathogen\\";\\nimport threads from \\"./data/threads.csv\\" with {\\n  columns: [\\n    { key: \\"code\\", type: String },\\n    { key: \\"name\\", type: String },\\n    { key: \\"symbol\\", type: String },\\n    { key: \\"colour\\", type: String }\\n  ]\\n};\\n\\ndefine ViewBox(0, 0, 500, 400);\\n\\n// The page's layers, each with a look from the kit. The\\n// layers of colour are made further down, one for each\\n// thread.\\nlet paper = PathLayer('paper') #{\\n  fill: #fffdf7;\\n  stroke: none;\\n};\\nlet colour = GroupLayer('colour') #{};\\nlet grid = PathLayer('grid') \\u003c\\u003c kit.gridStyle;\\nlet tens = PathLayer('tens') \\u003c\\u003c kit.tenStyle;\\nlet marks = PathLayer('marks') \\u003c\\u003c kit.symbolStyle;\\nlet arrows = PathLayer('arrows') \\u003c\\u003c kit.arrowStyle;\\nlet title = TextLayer('title') \\u003c\\u003c kit.titleStyle;\\nlet numbers = TextLayer('numbers') \\u003c\\u003c kit.numberStyle;\\nlet names = TextLayer('names') \\u003c\\u003c kit.keyStyle;\\nlet small = TextLayer('small') \\u003c\\u003c kit.smallStyle;\\n\\n// The chart: 53 stitches across and 25 down.\\nlet chart = kit.chartOf(53, 25);\\n\\n// The thread list by code, so that a motif can be asked for\\n// in a thread: \`named.K5.symbol\` is the symbol of thread K5.\\nlet named = kit.byCode(threads);\\n\\n// The border, in two threads.\\nlet border = motifs.border(chart.columns, chart.rows, named.K1.symbol, named.K2.symbol);\\nkit.stamp(chart, border, 0, 0);\\n\\n// The initials, in the middle of the chart.\\nlet initials = motifs.word('EMH', named.K3.symbol);\\nlet left = (chart.columns - initials[0].length) / 2;\\nlet top = (chart.rows - initials.length) / 2;\\nkit.stamp(chart, initials, left, top);\\n\\n// A dotted line over the initials and one under them, each\\n// with two empty rows between it and the initials.\\nlet dots = motifs.dotted(initials[0].length, named.K4.symbol);\\nkit.stamp(chart, dots, left, top - 3);\\nkit.stamp(chart, dots, left, top + initials.length + 2);\\n\\n// A heart on each side, two empty columns from the initials\\n// and level with their middle.\\nlet heart = motifs.heart(named.K5.symbol);\\nlet level = (chart.rows - heart.length) / 2;\\nkit.stamp(chart, heart, left - heart[0].length - 2, level);\\nkit.stamp(chart, heart, left + initials[0].length + 2, level);\\n\\n// The chart and the thread list have to agree. Then the key:\\n// the threads that have stitches, each with how many.\\nkit.check(chart, threads);\\nlet key = kit.keyOf(chart, threads);\\n\\n// Where the chart and its key go on the page.\\nlet page = {\\n  width: 500,\\n  height: 400,\\n};\\nlet at = Point((page.width - kit.chartWidth(chart)) / 2, 68);\\nlet keyAt = Point(at.x, at.y + kit.chartHeight(chart) + 30);\\n\\npaper.apply {\\n  rect(0, 0, page.width, page.height);\\n}\\n\\n// One layer for each thread in the key, in the thread's\\n// colour: its squares on the chart and its square in the key.\\nfor (thread in key) {\\n  let threadLayer = PathLayer(\`thread-\${thread.code}\`) #{\\n    fill: \${thread.colour};\\n    fill-opacity: 0.45;\\n    stroke: none;\\n  };\\n  colour.append(threadLayer);\\n  threadLayer.apply {\\n    kit.squares(at, chart, thread.symbol);\\n    kit.keySquare(keyAt, key, thread.symbol);\\n  }\\n}\\n\\ngrid.apply {\\n  kit.grid(at, chart);\\n  kit.keyOutlines(keyAt, key);\\n}\\n\\ntens.apply {\\n  kit.tens(at, chart);\\n}\\n\\nmarks.apply {\\n  kit.symbols(at, chart);\\n  kit.keySymbols(keyAt, key);\\n}\\n\\narrows.apply {\\n  kit.arrows(at, chart);\\n}\\n\\ntitle.apply {\\n  text(page.width / 2, 34)\`A sampler, \${chart.columns} stitches by \${chart.rows}\`;\\n}\\n\\n// Lettering comes from the kit as a text block; the program\\n// says where it goes.\\nnumbers.apply {\\n  kit.numbers(chart).drawTo(at.x, at.y);\\n}\\n\\nnames.apply {\\n  kit.keyNames(key).drawTo(keyAt.x, keyAt.y);\\n}\\n\\n// The size of the finished piece, on fabric that has 14\\n// stitches to the inch.\\nlet count = 14;\\nlet wide = kit.inches(chart.columns, count);\\nlet tall = kit.inches(chart.rows, count);\\nsmall.apply {\\n  text(page.width / 2, keyAt.y + kit.keyHeight(key) + 14)\`\${chart.stitches.length} stitches in all. On \${count}-count fabric: \${wide} by \${tall} inches\`;\\n}\\n","kind":"program"},{"path":"parts/chart.pathogen","text":"// A kit for cross-stitch charts: the grid a stitcher counts\\n// from, a symbol for each thread, and a key that counts the\\n// stitches.\\nmodule;\\n\\n// One stitch's square on the page, and the height of a row of\\n// the key.\\nexport const cell = 8;\\nexport const keyRow = 13;\\n\\n// The kit's look. A program gives these to its layers.\\nexport const gridStyle = #{\\n  fill: none;\\n  stroke: #cfc9ba;\\n  stroke-width: 0.4;\\n};\\nexport const tenStyle = #{\\n  fill: none;\\n  stroke: #4f4c5a;\\n  stroke-width: 0.9;\\n};\\nexport const symbolStyle = #{\\n  fill: none;\\n  stroke: #2b2a33;\\n  stroke-width: 0.8;\\n  stroke-linecap: round;\\n  stroke-linejoin: round;\\n};\\nexport const arrowStyle = #{\\n  fill: #2b2a33;\\n  stroke: none;\\n};\\nexport const titleStyle = #{\\n  font-family: Georgia, serif;\\n  font-size: 17;\\n  font-weight: 700;\\n  fill: #2b2a33;\\n  text-anchor: middle;\\n};\\nexport const keyStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 9;\\n  fill: #2b2a33;\\n};\\nexport const smallStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 8;\\n  fill: #6b6878;\\n  text-anchor: middle;\\n};\\nexport const numberStyle = smallStyle \\u003c\\u003c #{\\n  font-size: 6;\\n};\\n\\n// The symbols the kit can draw. A thread list gives one to\\n// each thread, and a motif is written in them.\\nconst drawn = ['x', 'o', '#', '^', '/', '-', '+'];\\n\\n// A chart: its size in stitches, and the stitches on it. A\\n// stitch is a square, counted from the top left, and the\\n// symbol of the thread it is worked in.\\nexport fn chartOf(columns, rows) {\\n  return {\\n    columns: columns,\\n    rows: rows,\\n    stitches: [],\\n    taken: {},\\n  };\\n}\\n\\n// Puts a motif on a chart, its top left square at a column\\n// and a row, both counted from 0. A motif is rows of text: a\\n// full stop is an empty square, and any other character is a\\n// stitch in the thread that has that symbol.\\nexport fn stamp(chart, motif, column, row) {\\n  for ([squares, down] in motif) {\\n    for ([symbol, along] in squares.split()) {\\n      if (symbol != '.') {\\n        let across = column + along;\\n        let below = row + down;\\n        let place = \`column \${across + 1}, row \${below + 1}\`;\\n        assert(across >= 0 && across \\u003c chart.columns && below >= 0 && below \\u003c chart.rows, \`a stitch at \${place} is off the chart\`);\\n        assert(!chart.taken.has(place), \`two stitches on one square: \${place}\`);\\n        chart.taken[place] = true;\\n        chart.stitches.push({\\n          column: across,\\n          row: below,\\n          symbol: symbol,\\n        });\\n      }\\n    }\\n  }\\n}\\n\\n// A thread list by code: \`byCode(threads).K5\` is the row\\n// whose code is K5.\\nexport fn byCode(threads) {\\n  let named = {};\\n  for (thread in threads) {\\n    named[thread.code] = thread;\\n  }\\n  return named;\\n}\\n\\nfn isDrawn(symbol) {\\n  for (known in drawn) {\\n    if (known == symbol) {\\n      return true;\\n    }\\n  }\\n  return false;\\n}\\n\\n// Stops with a message when the chart and the thread list\\n// disagree: a symbol the kit can't draw, two threads with one\\n// symbol, or a stitch whose symbol no thread has.\\nexport fn check(chart, threads) {\\n  let owners = {};\\n  for (thread in threads) {\\n    assert(isDrawn(thread.symbol), \`thread \${thread.code} has the symbol \${thread.symbol}, which the kit doesn't draw\`);\\n    assert(!owners.has(thread.symbol), \`threads \${owners[thread.symbol]} and \${thread.code} have the same symbol, \${thread.symbol}\`);\\n    owners[thread.symbol] = thread.code;\\n  }\\n  for (stitch in chart.stitches) {\\n    assert(owners.has(stitch.symbol), \`the stitch at column \${stitch.column + 1}, row \${stitch.row + 1} has the symbol \${stitch.symbol}, and no thread in the list has it\`);\\n  }\\n}\\n\\n// The key: each thread that has stitches on the chart, in\\n// the thread list's order, with how many.\\nexport fn keyOf(chart, threads) {\\n  let counts = {};\\n  for (stitch in chart.stitches) {\\n    let before = counts.has(stitch.symbol) ? counts[stitch.symbol] : 0;\\n    counts[stitch.symbol] = before + 1;\\n  }\\n  let key = [];\\n  for (thread in threads) {\\n    if (counts.has(thread.symbol)) {\\n      key.push({\\n        ...thread,\\n        stitches: counts[thread.symbol],\\n      });\\n    }\\n  }\\n  return key;\\n}\\n\\n// How long a run of stitches is in inches, on fabric with\\n// \`count\` stitches to the inch, to one decimal place.\\nexport fn inches(stitches, count) {\\n  return round(stitches / count * 10) / 10;\\n}\\n\\n// The chart's size on the page.\\nexport fn chartWidth(chart) {\\n  return chart.columns * cell;\\n}\\n\\nexport fn chartHeight(chart) {\\n  return chart.rows * cell;\\n}\\n\\n// Every square's lines.\\nexport fn grid(at, chart) {\\n  for (column in 0..chart.columns) {\\n    M calc(at.x + column * cell) at.y\\n    v chartHeight(chart)\\n  }\\n  for (row in 0..chart.rows) {\\n    M at.x calc(at.y + row * cell)\\n    h chartWidth(chart)\\n  }\\n}\\n\\n// A heavier line every ten squares, to count by, and the\\n// chart's edge.\\nexport fn tens(at, chart) {\\n  rect(at.x,\\n      at.y,\\n      chartWidth(chart),\\n      chartHeight(chart));\\n  for (column in 1..\\u003cchart.columns) {\\n    if (column % 10 == 0) {\\n      M calc(at.x + column * cell) at.y\\n      v chartHeight(chart)\\n    }\\n  }\\n  for (row in 1..\\u003cchart.rows) {\\n    if (row % 10 == 0) {\\n      M at.x calc(at.y + row * cell)\\n      h chartWidth(chart)\\n    }\\n  }\\n}\\n\\n// Four arrows that point at the chart's centre, one outside\\n// each edge: where they would meet is where a stitcher\\n// starts.\\nexport fn arrows(at, chart) {\\n  let middle = at.x + chartWidth(chart) / 2;\\n  let half = at.y + chartHeight(chart) / 2;\\n  let right = at.x + chartWidth(chart);\\n  let bottom = at.y + chartHeight(chart);\\n  M middle calc(at.y - 3)\\n  l -3 -6\\n  h 6\\n  z\\n  M middle calc(bottom + 3)\\n  l -3 6\\n  h 6\\n  z\\n  M calc(at.x - 3) half\\n  l -6 -3\\n  v 6\\n  z\\n  M calc(right + 3) half\\n  l 6 -3\\n  v 6\\n  z\\n}\\n\\n// One thread's squares: a square for each stitch that has\\n// its symbol.\\nexport fn squares(at, chart, symbol) {\\n  for (stitch in chart.stitches) {\\n    if (stitch.symbol == symbol) {\\n      rect(at.x + stitch.column * cell, at.y + stitch.row * cell, cell, cell);\\n    }\\n  }\\n}\\n\\n// One symbol's shape, drawn around the middle of a square.\\nfn shape(symbol, x, y) {\\n  let reach = cell * 0.25;\\n  switch(symbol) {\\n    case 'x' {\\n      M calc(x - reach) calc(y - reach)\\n      l calc(reach * 2) calc(reach * 2)\\n      M calc(x - reach) calc(y + reach)\\n      l calc(reach * 2) calc(-reach * 2)\\n    }\\n    case '+' {\\n      M calc(x - reach) y\\n      h calc(reach * 2)\\n      M x calc(y - reach)\\n      v calc(reach * 2)\\n    }\\n    case '/' {\\n      M calc(x - reach) calc(y + reach)\\n      l calc(reach * 2) calc(-reach * 2)\\n    }\\n    case '-' {\\n      M calc(x - reach) y\\n      h calc(reach * 2)\\n    }\\n    case 'o' {\\n      circle(x, y, reach);\\n    }\\n    case '#' {\\n      rect(x - reach, y - reach, reach * 2, reach * 2);\\n    }\\n    case '^' {\\n      M x calc(y - reach)\\n      l reach calc(reach * 2)\\n      h calc(-reach * 2)\\n      z\\n    }\\n  }\\n}\\n\\n// The symbol of every stitch on the chart.\\nexport fn symbols(at, chart) {\\n  for (stitch in chart.stitches) {\\n    shape(stitch.symbol, at.x + (stitch.column + 0.5) * cell, at.y + (stitch.row + 0.5) * cell);\\n  }\\n}\\n\\n// The numbers along the top and down the left, at every\\n// tenth square. Lettering comes back as a text block,\\n// measured from the chart's corner: the program places it in\\n// a text layer.\\nexport fn numbers(chart) {\\n  return &{\\n    for (column in 1..\\u003cchart.columns) {\\n      if (column % 10 == 0) {\\n        text(column * cell, -13)\`\${column}\`;\\n      }\\n    }\\n    for (row in 1..\\u003cchart.rows) {\\n      if (row % 10 == 0) {\\n        text(-15, row * cell + 2)\`\${row}\`;\\n      }\\n    }\\n  };\\n}\\n\\n// The key's square for one thread, in that thread's row.\\nexport fn keySquare(at, key, symbol) {\\n  for ([thread, index] in key) {\\n    if (thread.symbol == symbol) {\\n      rect(at.x, at.y + index * keyRow, cell, cell);\\n    }\\n  }\\n}\\n\\n// The symbol in each of the key's squares.\\nexport fn keySymbols(at, key) {\\n  for ([thread, index] in key) {\\n    shape(thread.symbol, at.x + cell / 2, at.y + index * keyRow + cell / 2);\\n  }\\n}\\n\\n// The outline of each of the key's squares.\\nexport fn keyOutlines(at, key) {\\n  for ([thread, index] in key) {\\n    rect(at.x, at.y + index * keyRow, cell, cell);\\n  }\\n}\\n\\n// The key's lettering: each thread's code and name, and its\\n// number of stitches. A text block, measured from the key's\\n// corner.\\nexport fn keyNames(key) {\\n  return &{\\n    for ([thread, index] in key) {\\n      text(cell + 6, index * keyRow + 7)\`\${thread.code}  \${thread.name}\`;\\n      text(cell + 96, index * keyRow + 7)\`\${thread.stitches} stitches\`;\\n    }\\n  };\\n}\\n\\n// The height of a key, for what goes under it.\\nexport fn keyHeight(key) {\\n  return key.length * keyRow;\\n}\\n","kind":"library"},{"path":"parts/motifs.pathogen","text":"// Motifs for a sampler: a border, an alphabet and a heart. A\\n// motif is rows of text: a full stop is an empty square, and\\n// any other character is a stitch.\\nmodule;\\n\\n// Capital letters, each five squares wide and seven tall.\\nconst alphabet = {\\n  A: [\\n    '.XXX.', 'X...X', 'X...X', 'XXXXX',\\n    'X...X', 'X...X', 'X...X',\\n  ],\\n  B: [\\n    'XXXX.', 'X...X', 'X...X', 'XXXX.',\\n    'X...X', 'X...X', 'XXXX.',\\n  ],\\n  C: [\\n    '.XXX.', 'X...X', 'X....', 'X....',\\n    'X....', 'X...X', '.XXX.',\\n  ],\\n  D: [\\n    'XXXX.', 'X...X', 'X...X', 'X...X',\\n    'X...X', 'X...X', 'XXXX.',\\n  ],\\n  E: [\\n    'XXXXX', 'X....', 'X....', 'XXXX.',\\n    'X....', 'X....', 'XXXXX',\\n  ],\\n  F: [\\n    'XXXXX', 'X....', 'X....', 'XXXX.',\\n    'X....', 'X....', 'X....',\\n  ],\\n  G: [\\n    '.XXX.', 'X...X', 'X....', 'X.XXX',\\n    'X...X', 'X...X', '.XXX.',\\n  ],\\n  H: [\\n    'X...X', 'X...X', 'X...X', 'XXXXX',\\n    'X...X', 'X...X', 'X...X',\\n  ],\\n  I: [\\n    'XXXXX', '..X..', '..X..', '..X..',\\n    '..X..', '..X..', 'XXXXX',\\n  ],\\n  J: [\\n    '..XXX', '...X.', '...X.', '...X.',\\n    '...X.', 'X..X.', '.XX..',\\n  ],\\n  K: [\\n    'X...X', 'X..X.', 'X.X..', 'XX...',\\n    'X.X..', 'X..X.', 'X...X',\\n  ],\\n  L: [\\n    'X....', 'X....', 'X....', 'X....',\\n    'X....', 'X....', 'XXXXX',\\n  ],\\n  M: [\\n    'X...X', 'XX.XX', 'X.X.X', 'X.X.X',\\n    'X...X', 'X...X', 'X...X',\\n  ],\\n  N: [\\n    'X...X', 'XX..X', 'X.X.X', 'X..XX',\\n    'X...X', 'X...X', 'X...X',\\n  ],\\n  O: [\\n    '.XXX.', 'X...X', 'X...X', 'X...X',\\n    'X...X', 'X...X', '.XXX.',\\n  ],\\n  P: [\\n    'XXXX.', 'X...X', 'X...X', 'XXXX.',\\n    'X....', 'X....', 'X....',\\n  ],\\n  Q: [\\n    '.XXX.', 'X...X', 'X...X', 'X...X',\\n    'X.X.X', 'X..X.', '.XX.X',\\n  ],\\n  R: [\\n    'XXXX.', 'X...X', 'X...X', 'XXXX.',\\n    'X.X..', 'X..X.', 'X...X',\\n  ],\\n  S: [\\n    '.XXXX', 'X....', 'X....', '.XXX.',\\n    '....X', '....X', 'XXXX.',\\n  ],\\n  T: [\\n    'XXXXX', '..X..', '..X..', '..X..',\\n    '..X..', '..X..', '..X..',\\n  ],\\n  U: [\\n    'X...X', 'X...X', 'X...X', 'X...X',\\n    'X...X', 'X...X', '.XXX.',\\n  ],\\n  V: [\\n    'X...X', 'X...X', 'X...X', 'X...X',\\n    'X...X', '.X.X.', '..X..',\\n  ],\\n  W: [\\n    'X...X', 'X...X', 'X...X', 'X.X.X',\\n    'X.X.X', 'XX.XX', 'X...X',\\n  ],\\n  X: [\\n    'X...X', 'X...X', '.X.X.', '..X..',\\n    '.X.X.', 'X...X', 'X...X',\\n  ],\\n  Y: [\\n    'X...X', 'X...X', '.X.X.', '..X..',\\n    '..X..', '..X..', '..X..',\\n  ],\\n  Z: [\\n    'XXXXX', '....X', '...X.', '..X..',\\n    '.X...', 'X....', 'XXXXX',\\n  ],\\n};\\n\\nexport const letterHeight = 7;\\n\\n// A heart, eleven squares wide and nine tall.\\nconst heartShape = [\\n  '..XX...XX..',\\n  '.XXXX.XXXX.',\\n  'XXXXXXXXXXX',\\n  'XXXXXXXXXXX',\\n  '.XXXXXXXXX.',\\n  '..XXXXXXX..',\\n  '...XXXXX...',\\n  '....XXX....',\\n  '.....X.....',\\n];\\n\\n// One row of a shape, with a thread's symbol in place of\\n// each X.\\nfn inThread(squares, symbol) {\\n  let run = '';\\n  for (mark in squares.split()) {\\n    run = run.append(mark == 'X' ? symbol : '.');\\n  }\\n  return run;\\n}\\n\\n// The heart, in the thread that has a symbol.\\nexport fn heart(symbol) {\\n  let motif = [];\\n  for (squares in heartShape) {\\n    motif.push(inThread(squares, symbol));\\n  }\\n  return motif;\\n}\\n\\n// A word in the alphabet's letters, in one thread, with an\\n// empty column between one letter and the next.\\nexport fn word(letters, symbol) {\\n  let motif = [];\\n  for (row in 0..\\u003cletterHeight) {\\n    let run = '';\\n    for ([letter, index] in letters.split()) {\\n      assert(alphabet.has(letter), \`the alphabet has no \${letter}: its letters are the capitals A to Z\`);\\n      if (index > 0) {\\n        run = run.append('.');\\n      }\\n      run = run.append(inThread(alphabet[letter][row], symbol));\\n    }\\n    motif.push(run);\\n  }\\n  return motif;\\n}\\n\\n// A line of stitches in one thread, with a gap after each\\n// stitch.\\nexport fn dotted(length, symbol) {\\n  let run = '';\\n  for (square in 0..\\u003clength) {\\n    run = run.append(square % 2 == 0 ? symbol : '.');\\n  }\\n  let motif = [];\\n  motif.push(run);\\n  return motif;\\n}\\n\\n// A border for a chart of a given size, by rule. The outside\\n// ring of squares alternates two threads. Two squares in,\\n// every fourth square is a stitch in the first of them. The\\n// fourth squares come out even at all four corners only on a\\n// chart one square more than a multiple of four each way.\\nexport fn border(columns, rows, first, second) {\\n  assert((columns - 1) % 4 == 0 && (rows - 1) % 4 == 0, \`this border fits a chart one square more than a multiple of four each way (53 by 25 fits); \${columns} by \${rows} doesn't\`);\\n  let motif = [];\\n  for (row in 0..\\u003crows) {\\n    let run = '';\\n    for (column in 0..\\u003ccolumns) {\\n      let ring = min(column, row, columns - 1 - column, rows - 1 - row);\\n      let symbol = '.';\\n      if (ring == 0) {\\n        symbol = (column + row) % 2 == 0 ? first : second;\\n      } else if (ring == 2 && (column + row) % 4 == 0) {\\n        symbol = first;\\n      }\\n      run = run.append(symbol);\\n    }\\n    motif.push(run);\\n  }\\n  return motif;\\n}\\n","kind":"library"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post66/03-sampler/main.svg"}]}</script>
+</mini-workspace></p>
+<h3>Motifs from a module</h3>
+<p><code>parts/motifs.pathogen</code> holds things to stitch. Each of its functions
+gives back a motif, rows of text, the same kind of value as the heart
+above:</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Gives</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>heart(symbol)</code></td>
+<td>the heart, in one thread</td>
+</tr>
+<tr>
+<td><code>word(letters, symbol)</code></td>
+<td>capital letters from a small alphabet, each five squares wide and seven tall, in one thread</td>
+</tr>
+<tr>
+<td><code>dotted(length, symbol)</code></td>
+<td>a line of stitches with a gap after each</td>
+</tr>
+<tr>
+<td><code>border(columns, rows, first, second)</code></td>
+<td>a border for a chart of that size, in two threads</td>
+</tr>
+</tbody></table>
+<p>The heart and the letters are kept in the module as text written in
+<code>X</code>, and the other two motifs are worked out. Each function writes its
+motif in the symbol it is given. The program gets that symbol from the
+thread list:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">named</span> = <span class="id">kit</span>.<span class="mt">byCode</span>(<span class="id">threads</span>);
+<span class="kw">let</span> <span class="id">heart</span> = <span class="id">motifs</span>.<span class="mt">heart</span>(<span class="id">named</span>.<span class="id">K5</span>.<span class="id">symbol</span>);
+</code></pre><p><code>kit.byCode</code> turns the list into an object with a key for each code, so
+<code>named.K5</code> is the row for thread K5 and <code>named.K5.symbol</code> is its
+symbol. Change Rose&#39;s symbol from <code>^</code> to <code>/</code>
+in this project&#39;s thread list and nothing stops: the hearts are drawn
+in slashes, and so is the key. The second sample stopped on the same
+change, because its heart was typed in <code>^</code>.</p>
+<h3>A border by rule</h3>
+<p>The border is the part that is tedious by hand, and it is one short
+function:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/motifs.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">border</span>(<span class="id">columns</span>, <span class="id">rows</span>, <span class="id">first</span>, <span class="id">second</span>) {
+  <span class="fn">assert</span>((<span class="id">columns</span> - <span class="num">1</span>) % <span class="num">4</span> == <span class="num">0</span> &amp;&amp; (<span class="id">rows</span> - <span class="num">1</span>) % <span class="num">4</span> == <span class="num">0</span>, \`this border fits a chart one square more than a multiple of four each way (53 by 25 fits); \${<span class="id">columns</span>} by \${<span class="id">rows</span>} doesn't\`);
+  <span class="kw">let</span> <span class="id">motif</span> = [];
+  <span class="kw">for</span> (<span class="id">row</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..&lt;</span><span class="id">rows</span>) {
+    <span class="kw">let</span> <span class="id">run</span> = <span class="str">''</span>;
+    <span class="kw">for</span> (<span class="id">column</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..&lt;</span><span class="id">columns</span>) {
+      <span class="kw">let</span> <span class="id">ring</span> = <span class="fn">min</span>(<span class="id">column</span>, <span class="id">row</span>, <span class="id">columns</span> - <span class="num">1</span> - <span class="id">column</span>, <span class="id">rows</span> - <span class="num">1</span> - <span class="id">row</span>);
+      <span class="kw">let</span> <span class="id">symbol</span> = <span class="str">'.'</span>;
+      <span class="kw">if</span> (<span class="id">ring</span> == <span class="num">0</span>) {
+        <span class="id">symbol</span> = (<span class="id">column</span> + <span class="id">row</span>) % <span class="num">2</span> == <span class="num">0</span> ? <span class="id">first</span> : <span class="id">second</span>;
+      } <span class="kw">else</span> <span class="kw">if</span> (<span class="id">ring</span> == <span class="num">2</span> &amp;&amp; (<span class="id">column</span> + <span class="id">row</span>) % <span class="num">4</span> == <span class="num">0</span>) {
+        <span class="id">symbol</span> = <span class="id">first</span>;
+      }
+      <span class="id">run</span> = <span class="id">run</span>.<span class="mt">append</span>(<span class="id">symbol</span>);
+    }
+    <span class="id">motif</span>.<span class="mt">push</span>(<span class="id">run</span>);
+  }
+  <span class="kw">return</span> <span class="id">motif</span>;
+}
+</code></pre><p><code>0..&lt;rows</code> is every row number from 0 up to, and not including, <code>rows</code>.
+For every square of the chart the function works out <code>ring</code>: how many
+squares in from the nearest edge. <code>%</code> gives the remainder after a
+division, so <code>(column + row) % 2 == 0</code> is true on every second square,
+like the dark squares of a chessboard. The outside ring, ring 0,
+alternates the two threads that way. Two squares in, every fourth
+square is a stitch in the first thread. All the rest are full stops.
+Each row&#39;s characters are joined into one string with <code>append</code>, and the
+rows make a motif the size of the whole chart.</p>
+<p>A repeat has to fit the space it runs along, and this one says so. The
+stitches two squares in fall on every fourth square, which comes out
+even at all four corners only when the chart is one square more than a
+multiple of four each way. 53 is 4 × 13 + 1, and the inner stitches
+land on all four corners; on 54 they miss the two on the right. Ask for
+a chart 54 stitches across and the module answers:</p>
+<pre><code class="hljs language-text">Error: parts/motifs.pathogen line 184, col 3: assertion failed: this border fits a chart one square more than a multiple of four each way (53 by 25 fits); 54 by 25 doesn&#x27;t
+  called from main.pathogen line 41
+</code></pre><h3>Where each motif goes</h3>
+<p>The program places the motifs by arithmetic on their sizes, so nothing
+is counted by hand:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">initials</span> = <span class="id">motifs</span>.<span class="mt">word</span>(<span class="str">'EMH'</span>, <span class="id">named</span>.<span class="id">K3</span>.<span class="id">symbol</span>);
+<span class="kw">let</span> <span class="id">left</span> = (<span class="id">chart</span>.<span class="id">columns</span> - <span class="id">initials</span>[<span class="num">0</span>].<span class="id">length</span>) / <span class="num">2</span>;
+<span class="kw">let</span> <span class="id">top</span> = (<span class="id">chart</span>.<span class="id">rows</span> - <span class="id">initials</span>.<span class="id">length</span>) / <span class="num">2</span>;
+<span class="id">kit</span>.<span class="mt">stamp</span>(<span class="id">chart</span>, <span class="id">initials</span>, <span class="id">left</span>, <span class="id">top</span>);
+</code></pre><p>A motif is a list of rows, so <code>initials.length</code> is its height in
+squares and <code>initials[0].length</code>, the length of its first row, is its
+width. Half of what is left over goes on each side. The dotted lines
+are the initials&#39; width, one over them and one under, with two empty
+rows between each line and the initials. Each heart has two empty
+columns between it and the initials, and is level with their middle.</p>
+<h3>The key and the size</h3>
+<p>Under the chart the key lists five threads. Slate, K6, is in the list
+and has no stitches, so it isn&#39;t there. The last line is the total and
+two divisions:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">count</span> = <span class="num">14</span>;
+<span class="kw">let</span> <span class="id">wide</span> = <span class="id">kit</span>.<span class="mt">inches</span>(<span class="id">chart</span>.<span class="id">columns</span>, <span class="id">count</span>);
+<span class="kw">let</span> <span class="id">tall</span> = <span class="id">kit</span>.<span class="mt">inches</span>(<span class="id">chart</span>.<span class="id">rows</span>, <span class="id">count</span>);
+</code></pre><p><code>kit.inches</code> divides a number of stitches by the fabric&#39;s count and
+rounds to one decimal place: 53 stitches on 14-count fabric is 3.8
+inches, and 25 is 1.8. That is the size of the stitched area.</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/a-sampler-from-a-thread-list-threads.png" alt="The same workspace with data/threads.csv open in a second tab of the editor: a header line, &quot;code,name,symbol,colour&quot;, and six rows, K1 Brick x, K2 Moss +, K3 Ink #, K4 Straw o, K5 Rose ^ and K6 Slate -, each ending in its colour&#39;s code. The preview beside it shows the sampler&#39;s chart and, under it, the key: K1 Brick 110 stitches, K2 Moss 76 stitches, K3 Ink 53 stitches, K4 Straw 18 stitches, K5 Rose 118 stitches, and the line &quot;375 stitches in all. On 14-count fabric: 3.8 by 1.8 inches&quot;" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/a-sampler-from-a-thread-list-threads.dark.png" alt="The same workspace with data/threads.csv open in a second tab of the editor: a header line, &quot;code,name,symbol,colour&quot;, and six rows, K1 Brick x, K2 Moss +, K3 Ink #, K4 Straw o, K5 Rose ^ and K6 Slate -, each ending in its colour&#39;s code. The preview beside it shows the sampler&#39;s chart and, under it, the key: K1 Brick 110 stitches, K2 Moss 76 stitches, K3 Ink 53 stitches, K4 Straw 18 stitches, K5 Rose 118 stitches, and the line &quot;375 stitches in all. On 14-count fabric: 3.8 by 1.8 inches&quot;" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>The thread list a designer edits, beside the chart and the key it makes. Slate is in the list and not in the key: nothing is stitched in it.</figcaption></figure>
+<h2>A new chart from a changed line</h2>
+<ul>
+<li><p><strong>Another colour</strong> is a cell of the thread list. Change Ink&#39;s
+<code>#27364f</code> to <code>#5b3a6e</code> and the initials and their square in the key
+turn purple.</p>
+</li>
+<li><p><strong>Another thread for a motif</strong> is a code in the program. Change
+<code>named.K4.symbol</code> to <code>named.K6.symbol</code> and the dotted lines are
+worked in Slate, which joins the key with 18 stitches, while Straw
+leaves it.</p>
+</li>
+<li><p><strong>Other initials</strong> are the letters in <code>motifs.word(&#39;EMH&#39;, …)</code>. Two
+letters fit as they are. The alphabet has capitals only, and says so:
+<code>the alphabet has no m: its letters are the capitals A to Z</code>.</p>
+</li>
+<li><p><strong>A fourth initial</strong> doesn&#39;t fit, and the kit says so. The initials
+grow wider, the hearts move out to keep their two empty columns, and
+one lands on the border:</p>
+<pre><code class="hljs language-text">Error: parts/chart.pathogen line 83, col 9: assertion failed: two stitches on one square: column 3, row 11
+  called from main.pathogen line 60
+</code></pre><p>Make the chart four squares wider, <code>kit.chartOf(57, 25)</code>, and it fits
+again. The border, the centre arrows and the size line follow the new
+width. The page doesn&#39;t, so make its <code>ViewBox</code> and its <code>page</code> line
+wider to match.</p>
+</li>
+<li><p><strong>A new motif</strong> is a list of strings, written in any thread&#39;s symbol
+and stamped where you want it.</p>
+</li>
+<li><p><strong>Bigger squares</strong> are <code>cell</code> at the top of the kit, with <code>keyRow</code>
+beside it for the spacing of the key&#39;s rows, and a larger page to
+hold them.</p>
+</li>
+</ul>
+<h2>Still missing</h2>
+<p>A photograph can&#39;t be turned into a chart. That needs the picture&#39;s
+pixels, which Pathogen doesn&#39;t read: it imports data, fonts and SVG
+drawings, not photographs.</p>
+<p>A chart here is one page. A second page is a second program, as in
+part 2, and the kit can&#39;t draw part of a chart, so a design too big for
+one page can&#39;t be split over several.</p>
+<p>The kit draws seven symbols, and every thread in the list needs one of
+its own, so a chart has seven threads at most. An eighth symbol is a
+new <code>case</code> in the kit&#39;s <code>shape</code> function and a new character in its
+<code>drawn</code> list.</p>
+<p>The kit draws every stitch whole. DMC&#39;s guide lists what a chart may
+also hold: backstitch, marked by &quot;a straight line or dotted line that
+joins two corners&quot; of a square, and &quot;half stitches, quarter stitches and
+three-quarter stitches&quot;. One character for a square describes none of
+those here.</p>
+<p>The key counts stitches, not thread: the kit doesn&#39;t know how much
+thread a stitch takes.</p>
+<p>Next in the series: place cards for every guest on a list.</p>
+<p><a href="/docs#modules-modules">Modules</a> has every rule for a kit, and
+<a href="/docs#data-import-data-imports">Data Imports</a> every rule for a table.</p>
+`,
   'a-weaving-draft-is-three-lists': `<!--
   Screenshots (project-docs/modules-articles/b2/shoot-a-weaving-draft.ts takes
   both, light and dark; take them again when the file tree, the program list's
@@ -2199,10 +3019,10 @@ draft of three lists and a list of yarns.</em></p>
 <ol>
 <li><a href="/blog/one-chord-box-twelve-keys">One Chord Box, Twelve Keys</a> — a worksheet of chord diagrams</li>
 <li><strong>A Weaving Draft Is Three Lists</strong> (this post) — a twill sampler, and houndstooth from a yarn list</li>
+<li><a href="/blog/a-sampler-from-a-thread-list">A Sampler from a Thread List</a> — a cross-stitch chart with a key that counts itself</li>
 </ol>
-<p>Six more follow, one craft each: a cross-stitch chart, place cards, a
-laser-cut box, a carton, an origami crease pattern and a route to hang
-on a wall.</p>
+<p>Five more follow, one craft each: place cards, a laser-cut box, a
+carton, an origami crease pattern and a route to hang on a wall.</p>
 </blockquote>
 <blockquote>
 <p><strong>Prerequisites:</strong> This post assumes you can write an <code>import</code>
@@ -2517,31 +3337,31 @@ with a name; this sample draws the first, and the next one draws all
 four.</p>
 <pre><code class="hljs language-yaml"><span class="hljs-comment"># A 2/2 twill on four shafts, written for a loom whose shafts</span>
 <span class="hljs-comment"># rise.</span>
-name: A 2/2 twill, treadled four ways
-shafts: 4
+<span class="hljs-attr">name:</span> <span class="hljs-string">A</span> <span class="hljs-number">2</span><span class="hljs-string">/2</span> <span class="hljs-string">twill,</span> <span class="hljs-string">treadled</span> <span class="hljs-string">four</span> <span class="hljs-string">ways</span>
+<span class="hljs-attr">shafts:</span> <span class="hljs-number">4</span>
 
 <span class="hljs-comment"># The shaft each warp thread goes through, in the order the</span>
 <span class="hljs-comment"># loom is threaded. This is one repeat.</span>
-threading: [1, 2, 3, 4]
+<span class="hljs-attr">threading:</span> [<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>]
 
 <span class="hljs-comment"># One list for each treadle: the shafts it lifts.</span>
-tieUp:
-  - [1, 2]
-  - [2, 3]
-  - [3, 4]
-  - [1, 4]
+<span class="hljs-attr">tieUp:</span>
+  <span class="hljs-bullet">-</span> [<span class="hljs-number">1</span>, <span class="hljs-number">2</span>]
+  <span class="hljs-bullet">-</span> [<span class="hljs-number">2</span>, <span class="hljs-number">3</span>]
+  <span class="hljs-bullet">-</span> [<span class="hljs-number">3</span>, <span class="hljs-number">4</span>]
+  <span class="hljs-bullet">-</span> [<span class="hljs-number">1</span>, <span class="hljs-number">4</span>]
 
 <span class="hljs-comment"># Four ways to treadle it. Each treadling is the treadle</span>
 <span class="hljs-comment"># pressed for each pick, the weft&#x27;s pass across: one repeat.</span>
-treadlings:
-  - name: Straight
-    treadling: [1, 2, 3, 4]
-  - name: Reversed
-    treadling: [4, 3, 2, 1]
-  - name: Point
-    treadling: [1, 2, 3, 4, 3, 2]
-  - name: Broken
-    treadling: [1, 2, 4, 3]
+<span class="hljs-attr">treadlings:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Straight</span>
+    <span class="hljs-attr">treadling:</span> [<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>]
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Reversed</span>
+    <span class="hljs-attr">treadling:</span> [<span class="hljs-number">4</span>, <span class="hljs-number">3</span>, <span class="hljs-number">2</span>, <span class="hljs-number">1</span>]
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Point</span>
+    <span class="hljs-attr">treadling:</span> [<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>, <span class="hljs-number">3</span>, <span class="hljs-number">2</span>]
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Broken</span>
+    <span class="hljs-attr">treadling:</span> [<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">4</span>, <span class="hljs-number">3</span>]
 </code></pre><p>The program picks one and asks the kit for a draft:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">draft</span> = <span class="id">kit</span>.<span class="mt">draftOf</span>(<span class="id">twill</span>, <span class="id">twill</span>.<span class="id">treadlings</span>[<span class="num">0</span>]);
 <span class="id">kit</span>.<span class="mt">check</span>(<span class="id">draft</span>);
@@ -2889,7 +3709,7 @@ lists and the two programs. The workspace it makes has all of them, and
 a <code>pathogen.json</code> that names the two programs.</p>
 <p>Now change one list in <code>data/twill.yaml</code>. Make the threading a point
 too:</p>
-<pre><code class="hljs language-yaml">threading: [1, 2, 3, 4, 3, 2]
+<pre><code class="hljs language-yaml"><span class="hljs-attr">threading:</span> [<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>, <span class="hljs-number">3</span>, <span class="hljs-number">2</span>]
 </code></pre><p>All four drafts redraw. Under the Point treadling, the cloth turns into
 diamonds. The treadling there is now the same list as the threading,
 which weavers call &quot;tromp as writ&quot;, treadle as written; Handwoven&#39;s
@@ -2936,7 +3756,9 @@ and looking, which is quick, but it isn&#39;t a slider.</p>
 <p>The kit knows one kind of draft: a threading, a tie-up and a treadling,
 for a loom with treadles whose shafts rise. A draft written any other
 way isn&#39;t covered.</p>
-<p>Next in the series: a cross-stitch chart, drawn from a list of threads.</p>
+<p>Next in the series:
+<a href="/blog/a-sampler-from-a-thread-list">A Sampler from a Thread List</a>, a
+cross-stitch chart drawn from a list of threads.</p>
 <p><a href="/docs#modules-modules">Modules</a> has every rule for a kit, and
 <a href="/docs#data-import-data-imports">Data Imports</a> every rule for a table.</p>
 `,
@@ -22436,10 +23258,10 @@ module, two tables and one line.</em></p>
 <ol>
 <li><strong>One Chord Box, Twelve Keys</strong> (this post) — a worksheet of chord diagrams</li>
 <li><a href="/blog/a-weaving-draft-is-three-lists">A Weaving Draft Is Three Lists</a> — a twill sampler, and houndstooth from a yarn list</li>
+<li><a href="/blog/a-sampler-from-a-thread-list">A Sampler from a Thread List</a> — a cross-stitch chart with a key that counts itself</li>
 </ol>
-<p>Six more follow, one craft each: a cross-stitch chart, place cards, a
-laser-cut box, a carton, an origami crease pattern and a route to hang
-on a wall.</p>
+<p>Five more follow, one craft each: place cards, a laser-cut box, a
+carton, an origami crease pattern and a route to hang on a wall.</p>
 </blockquote>
 <blockquote>
 <p><strong>Prerequisites:</strong> This post assumes you can write an <code>import</code>
@@ -22823,15 +23645,15 @@ become 3, 4 and 2.</li>
 <p>Two more files make the page.</p>
 <p><code>data/tunings.yaml</code> says what each string is tuned to, as note numbers.
 YAML allows comments, so the note names sit beside the numbers:</p>
-<pre><code class="hljs language-yaml">guitar:
-  name: Guitar, standard tuning
-  strings: [4, 9, 2, 7, 11, 4] <span class="hljs-comment"># E A D G B E</span>
-dropD:
-  name: Guitar, drop D tuning
-  strings: [2, 9, 2, 7, 11, 4] <span class="hljs-comment"># D A D G B E</span>
-ukulele:
-  name: Ukulele, standard tuning
-  strings: [7, 0, 4, 9] <span class="hljs-comment"># G C E A</span>
+<pre><code class="hljs language-yaml"><span class="hljs-attr">guitar:</span>
+  <span class="hljs-attr">name:</span> <span class="hljs-string">Guitar,</span> <span class="hljs-string">standard</span> <span class="hljs-string">tuning</span>
+  <span class="hljs-attr">strings:</span> [<span class="hljs-number">4</span>, <span class="hljs-number">9</span>, <span class="hljs-number">2</span>, <span class="hljs-number">7</span>, <span class="hljs-number">11</span>, <span class="hljs-number">4</span>] <span class="hljs-comment"># E A D G B E</span>
+<span class="hljs-attr">dropD:</span>
+  <span class="hljs-attr">name:</span> <span class="hljs-string">Guitar,</span> <span class="hljs-string">drop</span> <span class="hljs-string">D</span> <span class="hljs-string">tuning</span>
+  <span class="hljs-attr">strings:</span> [<span class="hljs-number">2</span>, <span class="hljs-number">9</span>, <span class="hljs-number">2</span>, <span class="hljs-number">7</span>, <span class="hljs-number">11</span>, <span class="hljs-number">4</span>] <span class="hljs-comment"># D A D G B E</span>
+<span class="hljs-attr">ukulele:</span>
+  <span class="hljs-attr">name:</span> <span class="hljs-string">Ukulele,</span> <span class="hljs-string">standard</span> <span class="hljs-string">tuning</span>
+  <span class="hljs-attr">strings:</span> [<span class="hljs-number">7</span>, <span class="hljs-number">0</span>, <span class="hljs-number">4</span>, <span class="hljs-number">9</span>] <span class="hljs-comment"># G C E A</span>
 </code></pre><p>The notes are those of the
 <a href="https://en.wikipedia.org/wiki/Standard_tuning">standard tuning</a> of a
 guitar, of <a href="https://en.wikipedia.org/wiki/Drop_D_tuning">drop D</a>, where
@@ -41855,34 +42677,34 @@ So <code>sky: #0b1026</code> reads as <code>sky:</code> followed by a comment, a
 <p>Here is the chart&#39;s file, <code>data/chart.yaml</code>:</p>
 <pre><code class="hljs language-yaml"><span class="hljs-comment"># How the chart looks. Each colour is in quotes: without</span>
 <span class="hljs-comment"># them, the # would start a comment.</span>
-sky: <span class="hljs-string">&quot;#0b1026&quot;</span>
-figure: <span class="hljs-string">&quot;#5b6b9a&quot;</span>
-names: <span class="hljs-string">&quot;#c9d4f0&quot;</span>
+<span class="hljs-attr">sky:</span> <span class="hljs-string">&quot;#0b1026&quot;</span>
+<span class="hljs-attr">figure:</span> <span class="hljs-string">&quot;#5b6b9a&quot;</span>
+<span class="hljs-attr">names:</span> <span class="hljs-string">&quot;#c9d4f0&quot;</span>
 
 <span class="hljs-comment"># Units of the drawing for one degree of sky.</span>
-perDegree: 7
+<span class="hljs-attr">perDegree:</span> <span class="hljs-number">7</span>
 
 <span class="hljs-comment"># The middle of the chart: right ascension in hours,</span>
 <span class="hljs-comment"># declination in degrees.</span>
-centre:
-  ra: 6.1
-  dec: 0
+<span class="hljs-attr">centre:</span>
+  <span class="hljs-attr">ra:</span> <span class="hljs-number">6.1</span>
+  <span class="hljs-attr">dec:</span> <span class="hljs-number">0</span>
 
 <span class="hljs-comment"># A star brighter than this gets its name, under it. For</span>
 <span class="hljs-comment"># these, the name sits to the left, clear of the figure.</span>
-nameBelow: 1
-nameToLeft:
-  Betelgeuse: <span class="hljs-literal">true</span>
+<span class="hljs-attr">nameBelow:</span> <span class="hljs-number">1</span>
+<span class="hljs-attr">nameToLeft:</span>
+  <span class="hljs-attr">Betelgeuse:</span> <span class="hljs-literal">true</span>
 
 <span class="hljs-comment"># A star&#x27;s colour, by its class.</span>
-classes:
-  O: <span class="hljs-string">&quot;#7f9dff&quot;</span>
-  B: <span class="hljs-string">&quot;#b9c8ff&quot;</span>
-  A: <span class="hljs-string">&quot;#ffffff&quot;</span>
-  F: <span class="hljs-string">&quot;#fff2d0&quot;</span>
-  G: <span class="hljs-string">&quot;#ffe39a&quot;</span>
-  K: <span class="hljs-string">&quot;#ffc680&quot;</span>
-  M: <span class="hljs-string">&quot;#ff9f5a&quot;</span>
+<span class="hljs-attr">classes:</span>
+  <span class="hljs-attr">O:</span> <span class="hljs-string">&quot;#7f9dff&quot;</span>
+  <span class="hljs-attr">B:</span> <span class="hljs-string">&quot;#b9c8ff&quot;</span>
+  <span class="hljs-attr">A:</span> <span class="hljs-string">&quot;#ffffff&quot;</span>
+  <span class="hljs-attr">F:</span> <span class="hljs-string">&quot;#fff2d0&quot;</span>
+  <span class="hljs-attr">G:</span> <span class="hljs-string">&quot;#ffe39a&quot;</span>
+  <span class="hljs-attr">K:</span> <span class="hljs-string">&quot;#ffc680&quot;</span>
+  <span class="hljs-attr">M:</span> <span class="hljs-string">&quot;#ff9f5a&quot;</span>
 </code></pre><p><code>import chart from &quot;./data/chart.yaml&quot;;</code> gives an object, and the program
 reads <code>chart.perDegree</code>, <code>chart.centre.ra</code> and <code>chart.classes</code>. Indentation
 is the structure, and it is spaces: a tab is an error.</p>

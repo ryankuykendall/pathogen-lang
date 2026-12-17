@@ -1,0 +1,57 @@
+// A heart for cross-stitch, drawn from nine rows of text.
+define ViewBox(0, 0, 240, 190);
+
+let stitches = PathLayer('stitches') #{
+  fill: #c9788a;
+  stroke: none;
+};
+let grid = PathLayer('grid') #{
+  fill: none;
+  stroke: #8d8798;
+  stroke-width: 0.6;
+};
+
+// The motif. A full stop is an empty square, and an X is a
+// stitch.
+let heart = [
+  '..XX...XX..',
+  '.XXXX.XXXX.',
+  'XXXXXXXXXXX',
+  'XXXXXXXXXXX',
+  '.XXXXXXXXX.',
+  '..XXXXXXX..',
+  '...XXXXX...',
+  '....XXX....',
+  '.....X.....',
+];
+
+// One stitch's square on the page, the motif's size in
+// squares, and where its top left corner goes.
+let cell = 16;
+let columns = heart[0].length;
+let rows = heart.length;
+let at = Point(32, 23);
+
+// A square for each X: `row` counts down the rows, and
+// `column` counts along one.
+stitches.apply {
+  for ([squares, row] in heart) {
+    for ([mark, column] in squares.split()) {
+      if (mark == 'X') {
+        rect(at.x + column * cell, at.y + row * cell, cell, cell);
+      }
+    }
+  }
+}
+
+// The grid over it: a line at every square's edge.
+grid.apply {
+  for (column in 0..columns) {
+    M calc(at.x + column * cell) at.y
+    v calc(rows * cell)
+  }
+  for (row in 0..rows) {
+    M at.x calc(at.y + row * cell)
+    h calc(columns * cell)
+  }
+}

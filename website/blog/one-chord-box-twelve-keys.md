@@ -35,10 +35,10 @@ module, two tables and one line.*
 > **Series: A Kit and a Table**
 > 1. **One Chord Box, Twelve Keys** (this post) — a worksheet of chord diagrams
 > 2. [A Weaving Draft Is Three Lists](/blog/a-weaving-draft-is-three-lists) — a twill sampler, and houndstooth from a yarn list
+> 3. [A Sampler from a Thread List](/blog/a-sampler-from-a-thread-list) — a cross-stitch chart with a key that counts itself
 >
-> Six more follow, one craft each: a cross-stitch chart, place cards, a
-> laser-cut box, a carton, an origami crease pattern and a route to hang
-> on a wall.
+> Five more follow, one craft each: place cards, a laser-cut box, a
+> carton, an origami crease pattern and a route to hang on a wall.
 
 > **Prerequisites:** This post assumes you can write an `import`
 > ([Move a Function into a Module](/blog/move-a-function-into-a-module)),

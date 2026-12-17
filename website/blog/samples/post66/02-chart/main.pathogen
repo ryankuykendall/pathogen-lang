@@ -1,0 +1,107 @@
+// A heart on a cross-stitch chart: a grid to count from, a
+// symbol for each thread, and a key that counts the stitches.
+import * as kit from "./parts/chart.pathogen";
+import threads from "./data/threads.csv" with {
+  columns: [
+    { key: "code", type: String },
+    { key: "name", type: String },
+    { key: "symbol", type: String },
+    { key: "colour", type: String }
+  ]
+};
+
+define ViewBox(0, 0, 300, 250);
+
+// The page's layers, each with a look from the kit. The
+// layers of colour are made further down, one for each
+// thread.
+let paper = PathLayer('paper') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+let colour = GroupLayer('colour') #{};
+let grid = PathLayer('grid') << kit.gridStyle;
+let tens = PathLayer('tens') << kit.tenStyle;
+let marks = PathLayer('marks') << kit.symbolStyle;
+let arrows = PathLayer('arrows') << kit.arrowStyle;
+let numbers = TextLayer('numbers') << kit.numberStyle;
+let names = TextLayer('names') << kit.keyStyle;
+
+// Two motifs, as rows of text. A full stop is an empty
+// square. Any other character is a stitch, and is the symbol
+// of its thread in the thread list: ^ is Rose and o is Straw.
+let heart = [
+  '..^^...^^..',
+  '.^^^^.^^^^.',
+  '^^^^^^^^^^^',
+  '^^^^^^^^^^^',
+  '.^^^^^^^^^.',
+  '..^^^^^^^..',
+  '...^^^^^...',
+  '....^^^....',
+  '.....^.....',
+];
+let rule = ['o.o.o.o.o.o.o'];
+
+// The chart, 19 stitches across and 15 down, and the motifs
+// on it. Each is placed by the column and the row of its top
+// left square, both counted from 0.
+let chart = kit.chartOf(19, 15);
+kit.stamp(chart, heart, 4, 2);
+kit.stamp(chart, rule, 3, 12);
+
+// The chart and the thread list have to agree. Then the key:
+// the threads that have stitches, each with how many.
+kit.check(chart, threads);
+let key = kit.keyOf(chart, threads);
+
+// Where the chart and its key go on the page.
+let at = Point(74, 34);
+let keyAt = Point(at.x, at.y + kit.chartHeight(chart) + 30);
+
+paper.apply {
+  rect(0, 0, 300, 250);
+}
+
+// One layer for each thread in the key, in the thread's
+// colour: its squares on the chart and its square in the key.
+for (thread in key) {
+  let threadLayer = PathLayer(`thread-${thread.code}`) #{
+    fill: ${thread.colour};
+    fill-opacity: 0.45;
+    stroke: none;
+  };
+  colour.append(threadLayer);
+  threadLayer.apply {
+    kit.squares(at, chart, thread.symbol);
+    kit.keySquare(keyAt, key, thread.symbol);
+  }
+}
+
+grid.apply {
+  kit.grid(at, chart);
+  kit.keyOutlines(keyAt, key);
+}
+
+tens.apply {
+  kit.tens(at, chart);
+}
+
+marks.apply {
+  kit.symbols(at, chart);
+  kit.keySymbols(keyAt, key);
+}
+
+arrows.apply {
+  kit.arrows(at, chart);
+}
+
+// Lettering comes from the kit as a text block; the program
+// says where it goes.
+numbers.apply {
+  kit.numbers(chart).drawTo(at.x, at.y);
+}
+
+names.apply {
+  kit.keyNames(key).drawTo(keyAt.x, keyAt.y);
+}

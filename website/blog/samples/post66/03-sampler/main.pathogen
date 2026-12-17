@@ -1,0 +1,134 @@
+// A small sampler: a border around three initials, charted
+// for cross-stitch, with a key that counts its stitches.
+import * as kit from "./parts/chart.pathogen";
+import * as motifs from "./parts/motifs.pathogen";
+import threads from "./data/threads.csv" with {
+  columns: [
+    { key: "code", type: String },
+    { key: "name", type: String },
+    { key: "symbol", type: String },
+    { key: "colour", type: String }
+  ]
+};
+
+define ViewBox(0, 0, 500, 400);
+
+// The page's layers, each with a look from the kit. The
+// layers of colour are made further down, one for each
+// thread.
+let paper = PathLayer('paper') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+let colour = GroupLayer('colour') #{};
+let grid = PathLayer('grid') << kit.gridStyle;
+let tens = PathLayer('tens') << kit.tenStyle;
+let marks = PathLayer('marks') << kit.symbolStyle;
+let arrows = PathLayer('arrows') << kit.arrowStyle;
+let title = TextLayer('title') << kit.titleStyle;
+let numbers = TextLayer('numbers') << kit.numberStyle;
+let names = TextLayer('names') << kit.keyStyle;
+let small = TextLayer('small') << kit.smallStyle;
+
+// The chart: 53 stitches across and 25 down.
+let chart = kit.chartOf(53, 25);
+
+// The thread list by code, so that a motif can be asked for
+// in a thread: `named.K5.symbol` is the symbol of thread K5.
+let named = kit.byCode(threads);
+
+// The border, in two threads.
+let border = motifs.border(chart.columns, chart.rows, named.K1.symbol, named.K2.symbol);
+kit.stamp(chart, border, 0, 0);
+
+// The initials, in the middle of the chart.
+let initials = motifs.word('EMH', named.K3.symbol);
+let left = (chart.columns - initials[0].length) / 2;
+let top = (chart.rows - initials.length) / 2;
+kit.stamp(chart, initials, left, top);
+
+// A dotted line over the initials and one under them, each
+// with two empty rows between it and the initials.
+let dots = motifs.dotted(initials[0].length, named.K4.symbol);
+kit.stamp(chart, dots, left, top - 3);
+kit.stamp(chart, dots, left, top + initials.length + 2);
+
+// A heart on each side, two empty columns from the initials
+// and level with their middle.
+let heart = motifs.heart(named.K5.symbol);
+let level = (chart.rows - heart.length) / 2;
+kit.stamp(chart, heart, left - heart[0].length - 2, level);
+kit.stamp(chart, heart, left + initials[0].length + 2, level);
+
+// The chart and the thread list have to agree. Then the key:
+// the threads that have stitches, each with how many.
+kit.check(chart, threads);
+let key = kit.keyOf(chart, threads);
+
+// Where the chart and its key go on the page.
+let page = {
+  width: 500,
+  height: 400,
+};
+let at = Point((page.width - kit.chartWidth(chart)) / 2, 68);
+let keyAt = Point(at.x, at.y + kit.chartHeight(chart) + 30);
+
+paper.apply {
+  rect(0, 0, page.width, page.height);
+}
+
+// One layer for each thread in the key, in the thread's
+// colour: its squares on the chart and its square in the key.
+for (thread in key) {
+  let threadLayer = PathLayer(`thread-${thread.code}`) #{
+    fill: ${thread.colour};
+    fill-opacity: 0.45;
+    stroke: none;
+  };
+  colour.append(threadLayer);
+  threadLayer.apply {
+    kit.squares(at, chart, thread.symbol);
+    kit.keySquare(keyAt, key, thread.symbol);
+  }
+}
+
+grid.apply {
+  kit.grid(at, chart);
+  kit.keyOutlines(keyAt, key);
+}
+
+tens.apply {
+  kit.tens(at, chart);
+}
+
+marks.apply {
+  kit.symbols(at, chart);
+  kit.keySymbols(keyAt, key);
+}
+
+arrows.apply {
+  kit.arrows(at, chart);
+}
+
+title.apply {
+  text(page.width / 2, 34)`A sampler, ${chart.columns} stitches by ${chart.rows}`;
+}
+
+// Lettering comes from the kit as a text block; the program
+// says where it goes.
+numbers.apply {
+  kit.numbers(chart).drawTo(at.x, at.y);
+}
+
+names.apply {
+  kit.keyNames(key).drawTo(keyAt.x, keyAt.y);
+}
+
+// The size of the finished piece, on fabric that has 14
+// stitches to the inch.
+let count = 14;
+let wide = kit.inches(chart.columns, count);
+let tall = kit.inches(chart.rows, count);
+small.apply {
+  text(page.width / 2, keyAt.y + kit.keyHeight(key) + 14)`${chart.stitches.length} stitches in all. On ${count}-count fabric: ${wide} by ${tall} inches`;
+}

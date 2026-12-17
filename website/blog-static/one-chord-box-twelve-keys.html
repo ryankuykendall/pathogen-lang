@@ -345,10 +345,10 @@ module, two tables and one line.</em></p>
 <ol>
 <li><strong>One Chord Box, Twelve Keys</strong> (this post) — a worksheet of chord diagrams</li>
 <li><a href="/blog/a-weaving-draft-is-three-lists">A Weaving Draft Is Three Lists</a> — a twill sampler, and houndstooth from a yarn list</li>
+<li><a href="/blog/a-sampler-from-a-thread-list">A Sampler from a Thread List</a> — a cross-stitch chart with a key that counts itself</li>
 </ol>
-<p>Six more follow, one craft each: a cross-stitch chart, place cards, a
-laser-cut box, a carton, an origami crease pattern and a route to hang
-on a wall.</p>
+<p>Five more follow, one craft each: place cards, a laser-cut box, a
+carton, an origami crease pattern and a route to hang on a wall.</p>
 </blockquote>
 <blockquote>
 <p><strong>Prerequisites:</strong> This post assumes you can write an <code>import</code>
@@ -732,15 +732,15 @@ become 3, 4 and 2.</li>
 <p>Two more files make the page.</p>
 <p><code>data/tunings.yaml</code> says what each string is tuned to, as note numbers.
 YAML allows comments, so the note names sit beside the numbers:</p>
-<pre><code class="hljs language-yaml">guitar:
-  name: Guitar, standard tuning
-  strings: [4, 9, 2, 7, 11, 4] <span class="hljs-comment"># E A D G B E</span>
-dropD:
-  name: Guitar, drop D tuning
-  strings: [2, 9, 2, 7, 11, 4] <span class="hljs-comment"># D A D G B E</span>
-ukulele:
-  name: Ukulele, standard tuning
-  strings: [7, 0, 4, 9] <span class="hljs-comment"># G C E A</span>
+<pre><code class="hljs language-yaml"><span class="hljs-attr">guitar:</span>
+  <span class="hljs-attr">name:</span> <span class="hljs-string">Guitar,</span> <span class="hljs-string">standard</span> <span class="hljs-string">tuning</span>
+  <span class="hljs-attr">strings:</span> [<span class="hljs-number">4</span>, <span class="hljs-number">9</span>, <span class="hljs-number">2</span>, <span class="hljs-number">7</span>, <span class="hljs-number">11</span>, <span class="hljs-number">4</span>] <span class="hljs-comment"># E A D G B E</span>
+<span class="hljs-attr">dropD:</span>
+  <span class="hljs-attr">name:</span> <span class="hljs-string">Guitar,</span> <span class="hljs-string">drop</span> <span class="hljs-string">D</span> <span class="hljs-string">tuning</span>
+  <span class="hljs-attr">strings:</span> [<span class="hljs-number">2</span>, <span class="hljs-number">9</span>, <span class="hljs-number">2</span>, <span class="hljs-number">7</span>, <span class="hljs-number">11</span>, <span class="hljs-number">4</span>] <span class="hljs-comment"># D A D G B E</span>
+<span class="hljs-attr">ukulele:</span>
+  <span class="hljs-attr">name:</span> <span class="hljs-string">Ukulele,</span> <span class="hljs-string">standard</span> <span class="hljs-string">tuning</span>
+  <span class="hljs-attr">strings:</span> [<span class="hljs-number">7</span>, <span class="hljs-number">0</span>, <span class="hljs-number">4</span>, <span class="hljs-number">9</span>] <span class="hljs-comment"># G C E A</span>
 </code></pre><p>The notes are those of the
 <a href="https://en.wikipedia.org/wiki/Standard_tuning">standard tuning</a> of a
 guitar, of <a href="https://en.wikipedia.org/wiki/Drop_D_tuning">drop D</a>, where

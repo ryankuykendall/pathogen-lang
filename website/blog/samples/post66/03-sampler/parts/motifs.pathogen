@@ -1,0 +1,201 @@
+// Motifs for a sampler: a border, an alphabet and a heart. A
+// motif is rows of text: a full stop is an empty square, and
+// any other character is a stitch.
+module;
+
+// Capital letters, each five squares wide and seven tall.
+const alphabet = {
+  A: [
+    '.XXX.', 'X...X', 'X...X', 'XXXXX',
+    'X...X', 'X...X', 'X...X',
+  ],
+  B: [
+    'XXXX.', 'X...X', 'X...X', 'XXXX.',
+    'X...X', 'X...X', 'XXXX.',
+  ],
+  C: [
+    '.XXX.', 'X...X', 'X....', 'X....',
+    'X....', 'X...X', '.XXX.',
+  ],
+  D: [
+    'XXXX.', 'X...X', 'X...X', 'X...X',
+    'X...X', 'X...X', 'XXXX.',
+  ],
+  E: [
+    'XXXXX', 'X....', 'X....', 'XXXX.',
+    'X....', 'X....', 'XXXXX',
+  ],
+  F: [
+    'XXXXX', 'X....', 'X....', 'XXXX.',
+    'X....', 'X....', 'X....',
+  ],
+  G: [
+    '.XXX.', 'X...X', 'X....', 'X.XXX',
+    'X...X', 'X...X', '.XXX.',
+  ],
+  H: [
+    'X...X', 'X...X', 'X...X', 'XXXXX',
+    'X...X', 'X...X', 'X...X',
+  ],
+  I: [
+    'XXXXX', '..X..', '..X..', '..X..',
+    '..X..', '..X..', 'XXXXX',
+  ],
+  J: [
+    '..XXX', '...X.', '...X.', '...X.',
+    '...X.', 'X..X.', '.XX..',
+  ],
+  K: [
+    'X...X', 'X..X.', 'X.X..', 'XX...',
+    'X.X..', 'X..X.', 'X...X',
+  ],
+  L: [
+    'X....', 'X....', 'X....', 'X....',
+    'X....', 'X....', 'XXXXX',
+  ],
+  M: [
+    'X...X', 'XX.XX', 'X.X.X', 'X.X.X',
+    'X...X', 'X...X', 'X...X',
+  ],
+  N: [
+    'X...X', 'XX..X', 'X.X.X', 'X..XX',
+    'X...X', 'X...X', 'X...X',
+  ],
+  O: [
+    '.XXX.', 'X...X', 'X...X', 'X...X',
+    'X...X', 'X...X', '.XXX.',
+  ],
+  P: [
+    'XXXX.', 'X...X', 'X...X', 'XXXX.',
+    'X....', 'X....', 'X....',
+  ],
+  Q: [
+    '.XXX.', 'X...X', 'X...X', 'X...X',
+    'X.X.X', 'X..X.', '.XX.X',
+  ],
+  R: [
+    'XXXX.', 'X...X', 'X...X', 'XXXX.',
+    'X.X..', 'X..X.', 'X...X',
+  ],
+  S: [
+    '.XXXX', 'X....', 'X....', '.XXX.',
+    '....X', '....X', 'XXXX.',
+  ],
+  T: [
+    'XXXXX', '..X..', '..X..', '..X..',
+    '..X..', '..X..', '..X..',
+  ],
+  U: [
+    'X...X', 'X...X', 'X...X', 'X...X',
+    'X...X', 'X...X', '.XXX.',
+  ],
+  V: [
+    'X...X', 'X...X', 'X...X', 'X...X',
+    'X...X', '.X.X.', '..X..',
+  ],
+  W: [
+    'X...X', 'X...X', 'X...X', 'X.X.X',
+    'X.X.X', 'XX.XX', 'X...X',
+  ],
+  X: [
+    'X...X', 'X...X', '.X.X.', '..X..',
+    '.X.X.', 'X...X', 'X...X',
+  ],
+  Y: [
+    'X...X', 'X...X', '.X.X.', '..X..',
+    '..X..', '..X..', '..X..',
+  ],
+  Z: [
+    'XXXXX', '....X', '...X.', '..X..',
+    '.X...', 'X....', 'XXXXX',
+  ],
+};
+
+export const letterHeight = 7;
+
+// A heart, eleven squares wide and nine tall.
+const heartShape = [
+  '..XX...XX..',
+  '.XXXX.XXXX.',
+  'XXXXXXXXXXX',
+  'XXXXXXXXXXX',
+  '.XXXXXXXXX.',
+  '..XXXXXXX..',
+  '...XXXXX...',
+  '....XXX....',
+  '.....X.....',
+];
+
+// One row of a shape, with a thread's symbol in place of
+// each X.
+fn inThread(squares, symbol) {
+  let run = '';
+  for (mark in squares.split()) {
+    run = run.append(mark == 'X' ? symbol : '.');
+  }
+  return run;
+}
+
+// The heart, in the thread that has a symbol.
+export fn heart(symbol) {
+  let motif = [];
+  for (squares in heartShape) {
+    motif.push(inThread(squares, symbol));
+  }
+  return motif;
+}
+
+// A word in the alphabet's letters, in one thread, with an
+// empty column between one letter and the next.
+export fn word(letters, symbol) {
+  let motif = [];
+  for (row in 0..<letterHeight) {
+    let run = '';
+    for ([letter, index] in letters.split()) {
+      assert(alphabet.has(letter), `the alphabet has no ${letter}: its letters are the capitals A to Z`);
+      if (index > 0) {
+        run = run.append('.');
+      }
+      run = run.append(inThread(alphabet[letter][row], symbol));
+    }
+    motif.push(run);
+  }
+  return motif;
+}
+
+// A line of stitches in one thread, with a gap after each
+// stitch.
+export fn dotted(length, symbol) {
+  let run = '';
+  for (square in 0..<length) {
+    run = run.append(square % 2 == 0 ? symbol : '.');
+  }
+  let motif = [];
+  motif.push(run);
+  return motif;
+}
+
+// A border for a chart of a given size, by rule. The outside
+// ring of squares alternates two threads. Two squares in,
+// every fourth square is a stitch in the first of them. The
+// fourth squares come out even at all four corners only on a
+// chart one square more than a multiple of four each way.
+export fn border(columns, rows, first, second) {
+  assert((columns - 1) % 4 == 0 && (rows - 1) % 4 == 0, `this border fits a chart one square more than a multiple of four each way (53 by 25 fits); ${columns} by ${rows} doesn't`);
+  let motif = [];
+  for (row in 0..<rows) {
+    let run = '';
+    for (column in 0..<columns) {
+      let ring = min(column, row, columns - 1 - column, rows - 1 - row);
+      let symbol = '.';
+      if (ring == 0) {
+        symbol = (column + row) % 2 == 0 ? first : second;
+      } else if (ring == 2 && (column + row) % 4 == 0) {
+        symbol = first;
+      }
+      run = run.append(symbol);
+    }
+    motif.push(run);
+  }
+  return motif;
+}
