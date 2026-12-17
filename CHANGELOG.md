@@ -5,6 +5,43 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-12-16 (blog series "A Kit and a Table", part 3)
+
+The third of the eight posts. No change to the language or the tools.
+
+### Added
+
+#### Documentation
+
+- **Blog post: "A Sampler from a Thread List",** part 3 of "A Kit and a Table": a cross-stitch chart. A motif is rows of text, one character for each square, written in the threads' own chart symbols, so the text looks like the chart it makes. The post builds it in three steps: a heart from nine rows of text in one file; the heart on a chart, with a module that draws the grid, a heavier line every ten squares, arrows to the centre and a key, and the threads in a CSV file; and a sampler, 53 stitches by 25, with a border made by rule, three initials from an alphabet and two hearts, from a second module of motifs. The key under the chart is worked out from the stitches, so it lists the threads that are used and how many stitches each has, and can't go out of date. The six threads are invented and the post says so.
+- **Parts 1 and 2** list part 3 in their series lists, and part 2's closing line links it.
+
+#### Development
+
+- **`project-docs/modules-articles/b3/`:** `check-chart.ts` (every stitch of the sampler worked out a second time and compared with the drawing, the key's counts and the size line; the three pages the post quotes are listed there with the words read on them), `quoted-messages.ts`, `copy-kit.ts`, `shoot-a-sampler.ts` and `verify-post.ts`; the review record is `reviews/b3-a-sampler-from-a-thread-list-review.md`.
+
+## [Unreleased] - 2026-12-16 (a built-in function is never a test; YAML in colour in posts)
+
+Two small changes from reading part 2 of "A Kit and a Table".
+
+### Changed
+
+#### Core
+
+- **A built-in function named without its parentheses is refused wherever a test is asked for.** `if (PI)`, `PI ? a : b`, a `case`'s `where PI` and `assert(PI)` now stop with the message `!PI` already gave: ``Line 2: `PI` is a built-in function, so it always counts as true — call it: `PI()` ``. Until now those four took the function as true without a word, so the branch always ran and the `assert` could never fail. `PI` is a function, not a variable, and it is always there, so the test can only be a forgotten `()`. Still allowed: a variable or a parameter that holds a function (`if (after && after() > 0)`), a built-in held in one included, and a function of the program by its own name. One helper, `countsAsTrue` in the evaluator, now answers the question for `if` (in all three places an `if` is evaluated), the conditional, `assert` and the three operators, and `caseMatches` asks the same of a guard. Checked first: no program in the repository or in stored workspaces tests a built-in name this way (`project-docs/modules-articles/verify/builtin-as-condition/check-corpus.ts`, 1,849 programs, 58 of which don't parse). Docs: `docs/syntax.md` "Logical Operators".
+
+### Fixed
+
+#### Documentation
+
+- **A YAML block in a blog post is coloured,** as a JSON block there and a YAML block in the docs already were. The blog's build kept its own list of languages for fenced code, with no YAML in it; a post's data file showed with its comments greyed and nothing else. Both builds now colour a block from one list, `scripts/lib/fence-languages.ts`. Three posts change (the weaving post, the chord post, "The Table Says Where"); no docs block changes (770 compared, `project-docs/modules-articles/verify/fence-colours/compare-docs.ts`).
+
+#### Development
+
+- **`tests/fence-languages.test.ts`** pins what a YAML and a JSON block get, that a block with no tag is never guessed to be YAML outside the docs, and that neither build keeps a list of its own.
+- **Backlog:** setting a key on an object with a dot; `includes`, `indexOf` and `join` on a list; a console warning when a program's own function is tested without being called (`if (ready)`), which the user asked about and which stays allowed for now; and a bug found on the way, an error inside a `text() { }` body counts its lines from the body.
+- **`project-docs/modules-articles/verify/prod-check.ts`:** a read-only check that a push's pages are live.
+
 ## [Unreleased] - 2026-12-16 (blog series "A Kit and a Table", part 2)
 
 The second of the eight posts. No change to the language or the tools: the post uses what part 1's work added (`isInteger`, `&&` that skips its right side, layers kept in variables).

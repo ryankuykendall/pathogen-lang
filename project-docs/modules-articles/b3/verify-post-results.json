@@ -1,0 +1,138 @@
+[
+  {
+    "label": "the thread list the post shows is threads.csv, whole",
+    "ok": true
+  },
+  {
+    "label": "both samples that use the kit have the same kit and the same thread list",
+    "ok": true
+  },
+  {
+    "label": "each kit function the post prints is in the kit to the letter (stamp, keyOf)",
+    "ok": true
+  },
+  {
+    "label": "the border the post prints is in the motifs module to the letter",
+    "ok": true
+  },
+  {
+    "label": "the kit’s drawing functions take a corner and draw; its two lettering functions return a text block; none returns a path block",
+    "ok": true
+  },
+  {
+    "label": "the motifs module has the four functions in the post’s table, with those parameters",
+    "ok": true
+  },
+  {
+    "label": "the symbols the post says the kit draws for x, o, # and ^ are in the kit, and the colour is laid on at 45%",
+    "ok": true
+  },
+  {
+    "label": "every line of a program the post quotes is a line of a program, to the letter",
+    "ok": true
+  },
+  {
+    "label": "the listings that are one block in a program are quoted whole: the first sample’s loops, the second’s motifs and its three chart lines, the initials’ four lines, the size’s three",
+    "ok": true
+  },
+  {
+    "label": "every program keeps its layers in variables: none looks a layer up by its name, and none uses define for one",
+    "ok": true
+  },
+  {
+    "label": "no call in a program has more than four arguments or an object written in it (the formatter breaks those badly)",
+    "ok": true
+  },
+  {
+    "label": "the numbers the post gives are the samples’: a heart of eleven by nine, a chart of 19 by 15 with a key of two, a sampler of 53 by 25, five files",
+    "ok": true
+  },
+  {
+    "label": "each compiler message the post quotes is what the compiler says for the sample, changed as the post says",
+    "ok": true
+  },
+  {
+    "label": "the message the post quotes in a sentence, for a small letter, is the module’s",
+    "ok": true
+  },
+  {
+    "label": "the changes the post tells a reader to try compile: a symbol changed in the list (sample 3), two initials, a colour, four initials on a chart of 57, Slate for the dotted lines",
+    "ok": true
+  },
+  {
+    "label": "every stitch of the sampler is where the post’s rules put it, and the key and the size line are its counts",
+    "ok": true
+  },
+  {
+    "label": "the counts and sizes the post states are the drawing’s: 375 stitches, 3.8 and 1.8 inches, Slate with none, 18 for the dotted lines",
+    "ok": true
+  },
+  {
+    "label": "[light] three embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[light] the first embed is one file, and the others name their program and count their files: 3 and 4",
+    "ok": true
+  },
+  {
+    "label": "[light] the one-heart chart has its two numbers and a key of two threads; the sampler has its heading and a key of five",
+    "ok": true
+  },
+  {
+    "label": "[light] two screenshots show in their light version, loaded",
+    "ok": true
+  },
+  {
+    "label": "[light] the post’s code blocks are on the page",
+    "ok": true
+  },
+  {
+    "label": "[light] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[phone] the three embeds draw and the page doesn’t scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "Open in Playground on the last sample: the card lists the four files in two folders, and pathogen.json as new, the one the post says the workspace writes",
+    "ok": true
+  },
+  {
+    "label": "its workspace holds the four files and draws the sampler, headed, with its key of five, with no error",
+    "ok": true
+  },
+  {
+    "label": "the playground draws the one-heart chart: its two numbers and its key, Straw 7 and Rose 59",
+    "ok": true
+  },
+  {
+    "label": "[dark] three embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[dark] the first embed is one file, and the others name their program and count their files: 3 and 4",
+    "ok": true
+  },
+  {
+    "label": "[dark] the one-heart chart has its two numbers and a key of two threads; the sampler has its heading and a key of five",
+    "ok": true
+  },
+  {
+    "label": "[dark] two screenshots show in their dark version, loaded",
+    "ok": true
+  },
+  {
+    "label": "[dark] the post’s code blocks are on the page",
+    "ok": true
+  },
+  {
+    "label": "[dark] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "no page errors",
+    "ok": true
+  }
+]
