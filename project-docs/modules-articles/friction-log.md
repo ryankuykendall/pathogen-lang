@@ -104,4 +104,15 @@ weigh more than the first series' entries did.
 | 55 | **A call that gives a number, on a line of its own, writes the number into the path:** `sin(1);` draws `m 0 0 0.84…`, and so `isNumber(3);` writes `1`. No warning. | **Open,** on the backlog under "Bugs". Old behaviour; a change alters what stored programs draw. |
 | 56 | **`1e3` is a parse error.** Pathogen has no exponent form for a number in a program, though a CSV cell `1E5` reads as 100000. | **Noted.** Nobody has asked for it. |
 
+## 2026-12-16, post B2 (a weaving draft and its cloth: `samples/post65/`)
+
+| # | What | Where it stands |
+|---|---|---|
+| 57 | **A key can't be set on an object with a dot.** `draft.at = Point(…)` stops with `Cannot assign to property 'at'`, for a new key and for one the object already has. `draft['at'] = …` works, and so does making a new object with the old one spread into it, `{ ...draft, at: … }`. | **Worked around** with the spread, which reads well. The message doesn't say what to write instead; `draft['at']` being allowed where `draft.at` isn't looks like an oversight. For the backlog if the user agrees. |
+| 58 | **A list can't be asked whether it holds a value, or be joined into a string.** There is no `.includes`, `.indexOf` or `.join` on an array (`Unknown array method: join`). The weaving rule is "is this shaft among those the treadle lifts", which is `.includes`. | **Worked around** with a four-line loop, which the post shows as the rule itself. `.includes` on a string exists, so its absence on a list surprises. For the backlog if the user agrees. |
+| 59 | **A layer has one fill, so cloth in colours from a data file is a layer for each colour,** and the kit walks every square once for each. Two colours and 2,304 squares compile at once; a tartan of eight colours would walk the cloth eight times. | **Works.** The pattern is the star chart's (part 3 of the first series): `PathLayer(` + a name made from the row + `) #{ fill: ${row.colour}; }` in a loop. |
+| 60 | **The formatter puts a four-argument call one argument to a line when one argument is itself a call:** `rect(at.x + across(size, end), top, cell, cell)`. | **By the formatter's rule** (entry 2). The kit names the two sums first, `let left = …; let top = …;`, and the call stays on one line. |
+| 61 | **A site's own count couldn't be read.** handweaving.net's home page is drawn by script; the text a fetch gets is its title, and a search result showed "over 0 drafts". | **Used the magazine's count,** "over 75,000 weaving drafts" (Handwoven, the November/December 2022 issue), and the post says whose count it is and from when. |
+| 62 | **A wrong cell in a CSV file is reported at the cell only when the import declares its columns.** Undeclared, one word makes the column text, and the first complaint comes from wherever a number is next needed (here the kit's own `isInteger` check). | **By design** (the user, 2026-12-16: "we have all the right opportunities / functionality in place for users to be more explicit about the data they are importing"). The post shows both messages side by side and recommends declaring the columns of a file somebody else edits. |
+
 

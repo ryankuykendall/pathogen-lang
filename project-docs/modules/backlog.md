@@ -286,6 +286,18 @@ After the first release (phase 2 ships with 2e). Each entry comes from your answ
 - **From:** the user, 2026-12-16, reading the chord kit's `fret != null`.
 - **BUILT 2026-12-16** (docs/stdlib.md "Type Tests", `src/stdlib/type-tests.ts`, `tests/type-tests.test.ts`), on the user's answers the same day: `isInteger` spelled out; no `isFloat`/`isDecimal` (`isNumber(v) && !isInteger(v)` says it); `isNumber(true)` is `false`; `isNumber(30deg)` is `false` and `isAngle` is `true`, so each value has one type. Stored workspaces were checked after a read-only export the user allowed. Left for later, not asked for: handing one to an array method as a worker (`cells.filter() << isNumber` is refused, as every standard function is there; write `cells.filter {|cell| return isNumber(cell); }`), and tests for the built-in types (`isPoint`, `isColor`).
 
+### Setting a key on an object with a dot
+- **What:** `draft.at = Point(10, 20);` sets the key `at` on the object `draft`, as `draft['at'] = Point(10, 20);` does today.
+- **Today (checked 2026-12-16, building the weaving kit):** the dot form is refused with `Cannot assign to property 'at'`, for a key the object already has and for a new one. The bracket form works for both. Reading is the other way round: `draft.at` and `draft['at']` both read. The weaving kit builds a new object in its place, `{ ...draft, at: at }`, which is the better style for a value handed in from a data file but shouldn't be the only one that works.
+- **Needs:** `docs/syntax.md` first (objects: reading and setting a key); the evaluator's assignment to a member; a decision on what stays refused and what the message then says (a key of a Point, a Color, a layer, an imported value, which is fixed, and a `const`); type inference and hover for the key afterwards; the three surfaces.
+- **From:** the weaving post (modules-articles note 25, friction log 2026-12-16). The user: add it, 2026-12-16.
+
+### `includes`, `indexOf` and `join` on a list
+- **What:** `lifted.includes(shaft)` answers whether a list holds a value; `names.indexOf('flax')` answers where (and `-1` or `null` when it doesn't: to settle); `parts.join(', ')` makes one string of a list.
+- **Today (checked 2026-12-16, the same kit):** none of the three is a method of a list. The kit's `warpShows` loops over a treadle's shafts and returns at the first match, four lines for what `draft.tieUp[treadle - 1].includes(shaft)` would say. `join` was reached for in a check that printed a list (`.join` is "unknown" on a list) and a loop was written in its place; the published kit doesn't need it.
+- **Needs:** `docs/` first (the arrays section of `docs/syntax.md` or `docs/stdlib.md`, where the other list methods are); the struct-properties registry (`struct-properties.ts`); `src/pathogen-api.ts` and `generate:completions`; what "the same value" means for `includes` and `indexOf` (numbers and strings by value; a Point, an object or a list: by its parts, or never; an angle against a number); whether a string gets `includes` and `indexOf` in the same change; the three surfaces. Methods on a value are not built-in names, so no collision check.
+- **From:** the weaving post, as above. The user: all three are useful, 2026-12-16.
+
 ## Bugs
 
 ### A call that gives a number or a boolean, on a line of its own, writes it into the path

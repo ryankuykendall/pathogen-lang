@@ -1,0 +1,146 @@
+[
+  {
+    "label": "the draft file the post lists is twill.yaml, whole",
+    "ok": true
+  },
+  {
+    "label": "the one line the post tells a reader to change is the file’s threading, made a point",
+    "ok": true
+  },
+  {
+    "label": "the two yarn lists the post shows are yarns.csv and houndstooth.csv, whole",
+    "ok": true
+  },
+  {
+    "label": "the four treadlings in the post’s table are the file’s, in its order",
+    "ok": true
+  },
+  {
+    "label": "each kit function the post prints is in the kit to the letter (warpShows, isShaft)",
+    "ok": true
+  },
+  {
+    "label": "the kit’s drawing functions take the draft’s corner and draw; its two lettering functions return a text block; none returns a path block",
+    "ok": true
+  },
+  {
+    "label": "the kit’s measures are the ones the post states: a square of 6, parts 8 apart",
+    "ok": true
+  },
+  {
+    "label": "no program works out where a square or a label goes: the one draft’s program holds no number but its sizes and its corner",
+    "ok": true
+  },
+  {
+    "label": "both samples that use the kit have the same kit and the same draft file",
+    "ok": true
+  },
+  {
+    "label": "every line of a program the post quotes is in a program, to the letter",
+    "ok": true
+  },
+  {
+    "label": "the one line the post says differs between the two programs is the line that differs",
+    "ok": true
+  },
+  {
+    "label": "every program keeps its layers in variables: none looks a layer up by its name, and none uses define for one",
+    "ok": true
+  },
+  {
+    "label": "houndstooth.pathogen is main.pathogen with the line that names the yarn list changed",
+    "ok": true
+  },
+  {
+    "label": "the numbers the post gives for the samples are the samples’: sixteen threads each way, two drafts to a row, seven files",
+    "ok": true
+  },
+  {
+    "label": "each compiler message the post quotes is what the compiler says for the sample, changed as the post says",
+    "ok": true
+  },
+  {
+    "label": "the message the post quotes in a sentence, for a fifth treadle, is the kit’s",
+    "ok": true
+  },
+  {
+    "label": "with the columns undeclared, a word in the weft’s row is still blamed on indigo, the first row, as the post says",
+    "ok": true
+  },
+  {
+    "label": "the three changes the post tells a reader to try compile: a point threading, plain weave, a yarn list of twos",
+    "ok": true
+  },
+  {
+    "label": "the kit’s cloth is the rule’s, and each cloth does what the post says of it",
+    "ok": true
+  },
+  {
+    "label": "[light] three embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[light] the first embed is one file, and the others name their program and count their files: 3 and 7",
+    "ok": true
+  },
+  {
+    "label": "[light] the one draft is labelled, and the sampler is headed by the draft file’s name",
+    "ok": true
+  },
+  {
+    "label": "[light] opening houndstooth.pathogen in the last embed shows its sheet, a different drawing from main’s",
+    "ok": true
+  },
+  {
+    "label": "[light] two screenshots show in their light version, loaded",
+    "ok": true
+  },
+  {
+    "label": "[light] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[phone] the three embeds draw and the page doesn’t scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "Open in Playground on the last sample: the card lists the six files in two folders the post counts (pathogen.json is the workspace’s to write)",
+    "ok": true
+  },
+  {
+    "label": "its workspace holds all seven files and draws the four drafts, named, with no error",
+    "ok": true
+  },
+  {
+    "label": "the playground draws the one draft: its four parts named, the shafts and the treadles numbered",
+    "ok": true
+  },
+  {
+    "label": "[dark] three embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[dark] the first embed is one file, and the others name their program and count their files: 3 and 7",
+    "ok": true
+  },
+  {
+    "label": "[dark] the one draft is labelled, and the sampler is headed by the draft file’s name",
+    "ok": true
+  },
+  {
+    "label": "[dark] opening houndstooth.pathogen in the last embed shows its sheet, a different drawing from main’s",
+    "ok": true
+  },
+  {
+    "label": "[dark] two screenshots show in their dark version, loaded",
+    "ok": true
+  },
+  {
+    "label": "[dark] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "no page errors",
+    "ok": true
+  }
+]

@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-12-16 (blog series "A Kit and a Table", part 2)
+
+The second of the eight posts. No change to the language or the tools: the post uses what part 1's work added (`isInteger`, `&&` that skips its right side, layers kept in variables).
+
+### Added
+
+#### Documentation
+
+- **Blog post: "A Weaving Draft Is Three Lists",** part 2 of "A Kit and a Table": a handweaver's sampler. A weaving draft is three short lists (which shaft each warp thread is on, which shafts each treadle lifts, which treadle is pressed for each pass of the weft), and one rule turns them into the picture of the cloth. The post builds it in three steps: the rule in one file; a module that lays a draft out in its four parts, with the lists in `twill.yaml`; and a sheet of one threading treadled four ways, with the yarn colours in a CSV file. A second program differs by one line, the yarn list it names, and four dark threads then four light turn the same twill into houndstooth. It also shows what declaring a CSV import's columns buys: a wrong cell reported at the cell, where an undeclared import is caught later, by the module's own `isInteger` check, with a message that points at the wrong place.
+- **Part 1's series list and closing line** link part 2.
+
+#### Development
+
+- **`project-docs/modules-articles/b2/`:** `check-drafts.ts` (the module's cloth against the rule written a second time, and what each cloth does: over two and under two, a diagonal, a zigzag, diamonds from a point threading, houndstooth from four and four; every page the post leans on is listed there with the words read on it), `quoted-messages.ts`, `copy-kit.ts`, `shoot-a-weaving-draft.ts` and `verify-post.ts`; the review record is `reviews/b2-a-weaving-draft-is-three-lists-review.md`.
+- **Friction log entries 57 to 62,** from writing the weaving kit. Two are language gaps worth a decision: a key can't be set on an object with a dot (`draft.at = …` is refused, though `draft['at'] = …` is allowed), and a list has no `.includes`, `.indexOf` or `.join`.
+
 ## [Unreleased] - 2026-12-16 (blog series "A Kit and a Table", part 1; eight type tests; `&&` and `||` skip what they don't need; the formatter keeps a short list on one line)
 
 The first of eight posts that each take one craft and build a kit (a module of drawing functions) and a table (a data file a person edits). Writing it changed three things. In the language, eight functions ask what type a value is, and `&&`, `||` and `!` decide the way `if` does, with `&&` and `||` working out their right side only when it is needed; together they read a table with gaps in one condition, `isNumber(fret) && fret > 0`. In the tools, the formatter writes a list of plain values across, not down.
