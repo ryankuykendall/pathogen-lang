@@ -1,0 +1,94 @@
+// One weaving draft, laid out the way weavers draw it: the
+// threading across the top, the tie-up beside it, the
+// treadling down the side, and the cloth the three make.
+import * as kit from "./parts/draft.pathogen";
+import twill from "./data/twill.yaml";
+
+define ViewBox(0, 0, 210, 210);
+
+// The page's layers, each with a look from the kit. The
+// cloth's layers are made further down, one for each colour.
+let paper = PathLayer('paper') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+let cloth = GroupLayer('cloth') #{};
+let lines = PathLayer('lines') << kit.lineStyle;
+let ink = PathLayer('ink') << kit.inkStyle;
+let rings = PathLayer('rings') << kit.ringStyle;
+let small = TextLayer('small') << kit.smallStyle;
+let digits = TextLayer('digits') << kit.numberStyle;
+
+// The first way of treadling in the file, as a draft.
+let draft = kit.draftOf(twill, twill.treadlings[0]);
+kit.check(draft);
+
+// How much cloth to show: 16 warp threads, which weavers
+// call ends, and 16 passes of the weft, or picks.
+let size = {
+  ends: 16,
+  picks: 16,
+};
+
+// The draft's top left corner on the page.
+let at = Point(41, 46);
+
+// Two yarns, written as a yarn list's rows: every warp
+// thread dark, every weft thread light.
+let yarns = [
+  {
+    part: 'warp',
+    count: 1,
+    colour: '#27364f',
+    name: 'indigo',
+  },
+  {
+    part: 'weft',
+    count: 1,
+    colour: '#d9c8a0',
+    name: 'flax',
+  },
+];
+
+// The colour of every one of those threads: a list for the
+// warp and a list for the weft.
+let colours = kit.colours(yarns, size);
+
+paper.apply {
+  rect(0, 0, 210, 210);
+}
+
+// One layer for each colour of yarn.
+for (yarn in kit.palette(yarns)) {
+  let yarnLayer = PathLayer(`yarn-${yarn.name}`) #{
+    fill: ${yarn.colour};
+    stroke: none;
+  };
+  cloth.append(yarnLayer);
+  yarnLayer.apply {
+    kit.cloth(at, draft, colours, yarn.colour);
+  }
+}
+
+lines.apply {
+  kit.grids(at, draft, size);
+}
+
+ink.apply {
+  kit.marks(at, draft, size);
+}
+
+rings.apply {
+  kit.rings(at, draft, size);
+}
+
+// The lettering is the kit's too. It hands each piece back
+// as a text block, and drawTo places it: the four parts'
+// names here, and the shafts' and treadles' numbers below.
+small.apply {
+  kit.partNames(draft, size).drawTo(at.x, at.y);
+}
+
+digits.apply {
+  kit.numbers(draft, size).drawTo(at.x, at.y);
+}

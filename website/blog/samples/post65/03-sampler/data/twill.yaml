@@ -1,0 +1,27 @@
+# A 2/2 twill on four shafts, written for a loom whose shafts
+# rise.
+name: A 2/2 twill, treadled four ways
+shafts: 4
+
+# The shaft each warp thread goes through, in the order the
+# loom is threaded. This is one repeat.
+threading: [1, 2, 3, 4]
+
+# One list for each treadle: the shafts it lifts.
+tieUp:
+  - [1, 2]
+  - [2, 3]
+  - [3, 4]
+  - [1, 4]
+
+# Four ways to treadle it. Each treadling is the treadle
+# pressed for each pick, the weft's pass across: one repeat.
+treadlings:
+  - name: Straight
+    treadling: [1, 2, 3, 4]
+  - name: Reversed
+    treadling: [4, 3, 2, 1]
+  - name: Point
+    treadling: [1, 2, 3, 4, 3, 2]
+  - name: Broken
+    treadling: [1, 2, 4, 3]

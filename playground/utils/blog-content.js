@@ -3,6 +3,14 @@
 
 export const blogIndex = [
   {
+    "slug": "a-weaving-draft-is-three-lists",
+    "title": "A Weaving Draft Is Three Lists",
+    "date": "2026-12-21",
+    "description": "A handweaver's sampler from three kinds of file: a module that lays out a weaving draft and works out its cloth, a YAML file that holds the draft as three short lists, and a CSV list of yarn colours. Change the yarn list and the same twill comes out as houndstooth.",
+    "series": "A Kit and a Table",
+    "seriesPart": 2
+  },
+  {
     "slug": "one-chord-box-twelve-keys",
     "title": "One Chord Box, Twelve Keys",
     "date": "2026-12-20",
@@ -2160,6 +2168,777 @@ of hole numbers, diameters and coordinates the panel shop needs.</p>
 and <a href="/docs#subscriptions-subscriptions">Subscriptions</a>. Every sample
 above opens in the playground with one click: change a link length at
 the top and watch the worksheet re-solve.</p>
+`,
+  'a-weaving-draft-is-three-lists': `<!--
+  Screenshots (project-docs/modules-articles/b2/shoot-a-weaving-draft.ts takes
+  both, light and dark; take them again when the file tree, the program list's
+  chip or the editor's CSV view change, and when the third sample's two pages,
+  its twill.yaml or its houndstooth.csv change, since they are in the pictures):
+  - images/a-weaving-draft-is-three-lists-files.png: the third sample as a
+    workspace named "Twill sampler", main.pathogen open, the tree showing every
+    file.
+  - …-yarns.png: the same workspace with data/houndstooth.csv open in the
+    editor and the houndstooth page in the preview.
+  The draft is a textbook structure and written by us. It is checked by
+  arithmetic, not copied from a file: b2/check-drafts.ts asks the kit for each
+  cloth through a small program and compares it with the rule written a second
+  time, then checks what the pages the post links say such a cloth does (over
+  two and under two; a diagonal; four dark and four light for houndstooth).
+  Every page the post quotes or leans on is listed at the top of that script,
+  with the words read there on 2026-12-16; what the post says about weaving
+  with no page behind it is listed there too, as our own. The kit and the draft
+  file are edited in samples/post65/03-sampler and copied to 02-draft by
+  b2/copy-kit.ts, which also writes houndstooth.pathogen from main.pathogen.
+  Each compiler message quoted below was produced from the post's samples,
+  changed as the post says: b2/quoted-messages.ts prints them again, and
+  compiles the sheet for each change the post tells a reader to make.
+--><p><em>Part 2 of A Kit and a Table — a weaver&#39;s sampler, from a module, a
+draft of three lists and a list of yarns.</em></p>
+<blockquote>
+<p><strong>Series: A Kit and a Table</strong></p>
+<ol>
+<li><a href="/blog/one-chord-box-twelve-keys">One Chord Box, Twelve Keys</a> — a worksheet of chord diagrams</li>
+<li><strong>A Weaving Draft Is Three Lists</strong> (this post) — a twill sampler, and houndstooth from a yarn list</li>
+</ol>
+<p>Six more follow, one craft each: a cross-stitch chart, place cards, a
+laser-cut box, a carton, an origami crease pattern and a route to hang
+on a wall.</p>
+</blockquote>
+<blockquote>
+<p><strong>Prerequisites:</strong> This post assumes you can write an <code>import</code>
+(<a href="/blog/move-a-function-into-a-module">Move a Function into a Module</a>),
+have imported a YAML file and a CSV file
+(<a href="/blog/the-table-says-where">The Table Says Where</a>), and have given a
+<a href="/docs#layers-layers">layer</a> a style. You don&#39;t need to weave: the post
+explains each weaving term it uses. The references are
+<a href="/docs#modules-modules">Modules</a> and
+<a href="/docs#data-import-data-imports">Data Imports</a>.</p>
+</blockquote>
+<p>Each post in this series takes one craft and builds the same two things:
+a <strong>kit</strong>, which is a module of drawing
+<a href="/docs#syntax-functions">functions</a> written once, and a <strong>table</strong>, which
+is a data file a person who doesn&#39;t program can edit.
+<a href="/blog/one-chord-box-twelve-keys">Part 1</a> was a guitar teacher&#39;s. This
+one is a handweaver&#39;s.</p>
+<h2>The chore</h2>
+<p>Before a weaver puts a thread on a loom, the cloth is planned as a
+diagram of small grids. The plan is called a draft. It says which
+threads the loom will lift together and in what order, and from that
+you can work out, square by square, what the cloth will look like.</p>
+<p>Working it out is the chore. The cloth&#39;s picture is a few hundred
+squares, each one filled or left by following a rule across the other
+grids. Try the same loom set-up with another order of the pedals and it
+is a few hundred squares again. Try it in two colours of yarn and the
+picture changes everywhere.</p>
+<p>Weavers have software for drafts. What a short program adds is the
+sheet you want to look at: one set-up woven four ways, side by side, and
+the same sheet again in another order of colours, from one changed
+line. The draft itself turns out to be three short lists.</p>
+<h2>The project&#39;s files</h2>
+<p>This is where the post ends up: one workspace, seven files.</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/a-weaving-draft-is-three-lists-files.png" alt="The playground with a workspace named &quot;Twill sampler&quot;. The file tree lists a data folder with houndstooth.csv, twill.yaml and yarns.csv, a parts folder with draft.pathogen, then houndstooth.pathogen and main.pathogen, and last pathogen.json with a lock beside it. main.pathogen is open in the editor, and the preview shows a page headed &quot;A 2/2 twill, treadled four ways&quot; with four weaving drafts named Straight, Reversed, Point and Broken, each with its cloth in dark blue and tan. A chip under the preview reads &quot;main&quot;" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/a-weaving-draft-is-three-lists-files.dark.png" alt="The playground with a workspace named &quot;Twill sampler&quot;. The file tree lists a data folder with houndstooth.csv, twill.yaml and yarns.csv, a parts folder with draft.pathogen, then houndstooth.pathogen and main.pathogen, and last pathogen.json with a lock beside it. main.pathogen is open in the editor, and the preview shows a page headed &quot;A 2/2 twill, treadled four ways&quot; with four weaving drafts named Straight, Reversed, Point and Broken, each with its cloth in dark blue and tan. A chip under the preview reads &quot;main&quot;" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>The whole project: a kit, a draft, two yarn lists, and two programs that each draw a sheet.</figcaption></figure>
+<ul>
+<li><strong><code>parts/draft.pathogen</code> is the kit:</strong> the functions that lay a draft
+out and work out its cloth.</li>
+<li><strong><code>data/twill.yaml</code> is the draft,</strong> as three lists a weaver could
+write on the back of an envelope.</li>
+<li><strong><code>data/yarns.csv</code> and <code>data/houndstooth.csv</code> are yarn lists:</strong> which
+colour each thread is.</li>
+<li><strong>The two programs each draw a sheet.</strong> They are the same program but
+for one line. <code>pathogen.json</code> lists them; the workspace writes it.</li>
+</ul>
+<p>The sections below build these one at a time, starting with the rule
+and no kit at all.</p>
+<h2>What to know first</h2>
+<ul>
+<li><strong>Warp and weft.</strong> The warp is the set of threads stretched on the
+loom; in a draft they run down the page. The weft is the thread woven
+across them, over some and under others. One warp thread is called an
+<em>end</em>, and one pass of the weft a <em>pick</em>
+(<a href="https://en.wikipedia.org/wiki/Warp_and_weft">Warp and weft</a> on
+Wikipedia has both words).</li>
+<li><strong>Shafts and treadles.</strong> A shaft is a frame that lifts some of the
+warp threads at once, and each warp thread goes through one shaft. A
+treadle is a pedal, and pressing it lifts the shafts it is tied to.
+The weft passes under the lifted threads and over the rest.</li>
+<li><strong>These drafts are for a loom whose shafts rise.</strong> On some looms a
+treadle makes its shafts sink instead. A draft says which kind it is
+for by the marks in it: rings for shafts that rise, crosses for
+shafts that sink
+(<a href="https://schachtspindle.com/blogs/faqs/what-is-a-weaving-draft-and-how-do-i-use-it">Schacht Spindle&#39;s guide to drafts</a>).
+The kit draws rings.</li>
+<li><strong>Weavers count from 1, and a list counts from 0.</strong> Shafts and
+treadles are numbered 1, 2, 3, 4, and the lists below hold those
+numbers. The first entry of a list is entry 0, so the code looks up
+treadle 1 as <code>tieUp[treadle - 1]</code>, and counts warp threads and picks
+from 0 as well.</li>
+<li><strong>Lines and lettering reach the page in two ways,</strong> as in part 1. A
+kit function that draws lines draws into whichever path layer the
+program has open. Lettering is always placed by the program: the kit
+hands back a <a href="/docs#text-block-textblock">text block</a>, and <code>drawTo</code>
+puts it in a text layer.</li>
+</ul>
+<h2>The rule</h2>
+<p>Here is the whole idea in one file, with no kit and no data file yet.
+Three lists, one function, and two loops that draw.</p>
+<p><mini-workspace code-open caption="Sixteen threads each way of one cloth. The dark threads are the warp, running down; the light ones are the weft, running across.">
+  <code>// The rule behind a weaving draft: three lists say which
+// threads show in the cloth.
+define ViewBox(0, 0, 200, 200);
+
+let paper = PathLayer('paper') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+let warp = PathLayer('warp') #{
+  fill: #27364f;
+  stroke: none;
+};
+let weft = PathLayer('weft') #{
+  fill: #d9c8a0;
+  stroke: none;
+};
+
+// The shaft each warp thread goes through.
+let threading = [1, 2, 3, 4];
+
+// One list for each treadle: the shafts it lifts.
+let tieUp = [
+  [1, 2],
+  [2, 3],
+  [3, 4],
+  [1, 4],
+];
+
+// The treadle pressed for each pick, the weft's pass across.
+let treadling = [1, 2, 3, 4];
+
+// Whether a warp thread shows at a pick: whether its shaft
+// is one of those the pick's treadle lifts. The threading
+// and the treadling repeat for as long as the cloth goes on.
+fn warpShows(end, pick) {
+  let shaft = threading[end % threading.length];
+  let treadle = treadling[pick % treadling.length];
+  for (lifted in tieUp[treadle - 1]) {
+    if (lifted == shaft) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Sixteen threads each way, each in a square of 10. A draft
+// counts its warp threads from the right.
+let threads = 16;
+let cell = 10;
+let corner = Point(20, 20);
+
+paper.apply {
+  rect(0, 0, 200, 200);
+}
+
+// A warp thread runs down the cloth: upright where it shows.
+warp.apply {
+  for (pick in 0..&lt;threads) {
+    for (end in 0..&lt;threads) {
+      if (warpShows(end, pick)) {
+        let left = corner.x + (threads - 1 - end) * cell;
+        rect(left + 0.5, corner.y + pick * cell, cell - 1, cell);
+      }
+    }
+  }
+}
+
+// The weft runs across, and shows wherever the warp doesn't.
+weft.apply {
+  for (pick in 0..&lt;threads) {
+    for (end in 0..&lt;threads) {
+      if (!warpShows(end, pick)) {
+        let left = corner.x + (threads - 1 - end) * cell;
+        rect(left, corner.y + pick * cell + 0.5, cell, cell - 1);
+      }
+    }
+  }
+}
+</code>
+  <img src="/blog/samples/post65/01-rule.svg" alt="Sixteen threads each way of one cloth. The dark threads are the warp, running down; the light ones are the weft, running across." loading="lazy">
+</mini-workspace></p>
+<p>The three lists are the draft:</p>
+<ul>
+<li><strong><code>threading</code>:</strong> the shaft each warp thread goes through. <code>[1, 2, 3, 4]</code>
+is one repeat: the first thread on shaft 1, the next on shaft 2, and
+after shaft 4 it starts again.</li>
+<li><strong><code>tieUp</code>:</strong> one list for each treadle, holding the shafts it lifts.
+The first treadle lifts shafts 1 and 2.</li>
+<li><strong><code>treadling</code>:</strong> the treadle pressed for each pick. <code>[1, 2, 3, 4]</code>
+presses them in order, and starts again.</li>
+</ul>
+<p>The rule is <code>warpShows</code>. For one warp thread at one pick, it finds the
+thread&#39;s shaft and the pick&#39;s treadle, then looks for the shaft among
+those the treadle lifts. Where the shaft is lifted, the weft passed
+under that thread, so the warp shows. Everywhere else the weft crossed
+over it, so the weft shows. <code>% threading.length</code> is what makes a list
+repeat: the fifth thread, thread 4 when counting from 0, uses the
+list&#39;s first entry again.</p>
+<p>This cloth is a twill, a weave with diagonal lines. More exactly it is
+a 2/2 twill: every thread goes over two and under two. The tie-up is
+the one Gist Yarn&#39;s
+<a href="https://www.gistyarn.com/blogs/how-to-weave/basic-weave-structures-twill">guide to twill</a>
+gives for it, &quot;lifting, in sequence, shafts 1+2, 2+3, 3+4, and 1+4&quot;.
+Each treadle lifts two shafts of the four, and each lifts the pair one
+along from the last, which is what moves the pattern one thread over at
+every pick and makes the diagonal.</p>
+<h2>One draft</h2>
+<p>The second sample moves the rule into a kit and the lists into a file,
+and draws the draft the way a weaver would. The kit,
+<code>parts/draft.pathogen</code>, and the draft file, <code>data/twill.yaml</code>, are the
+sample&#39;s other two files: click <code>main.pathogen</code> over the code to open
+the list.</p>
+<p><mini-workspace code-open caption="One draft. Read the threading from the right: the first warp thread is the column nearest the tie-up, on shaft 1, the bottom row.">
+  <code>// One weaving draft, laid out the way weavers draw it: the
+// threading across the top, the tie-up beside it, the
+// treadling down the side, and the cloth the three make.
+import * as kit from "./parts/draft.pathogen";
+import twill from "./data/twill.yaml";
+
+define ViewBox(0, 0, 210, 210);
+
+// The page's layers, each with a look from the kit. The
+// cloth's layers are made further down, one for each colour.
+let paper = PathLayer('paper') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+let cloth = GroupLayer('cloth') #{};
+let lines = PathLayer('lines') &lt;&lt; kit.lineStyle;
+let ink = PathLayer('ink') &lt;&lt; kit.inkStyle;
+let rings = PathLayer('rings') &lt;&lt; kit.ringStyle;
+let small = TextLayer('small') &lt;&lt; kit.smallStyle;
+let digits = TextLayer('digits') &lt;&lt; kit.numberStyle;
+
+// The first way of treadling in the file, as a draft.
+let draft = kit.draftOf(twill, twill.treadlings[0]);
+kit.check(draft);
+
+// How much cloth to show: 16 warp threads, which weavers
+// call ends, and 16 passes of the weft, or picks.
+let size = {
+  ends: 16,
+  picks: 16,
+};
+
+// The draft's top left corner on the page.
+let at = Point(41, 46);
+
+// Two yarns, written as a yarn list's rows: every warp
+// thread dark, every weft thread light.
+let yarns = [
+  {
+    part: 'warp',
+    count: 1,
+    colour: '#27364f',
+    name: 'indigo',
+  },
+  {
+    part: 'weft',
+    count: 1,
+    colour: '#d9c8a0',
+    name: 'flax',
+  },
+];
+
+// The colour of every one of those threads: a list for the
+// warp and a list for the weft.
+let colours = kit.colours(yarns, size);
+
+paper.apply {
+  rect(0, 0, 210, 210);
+}
+
+// One layer for each colour of yarn.
+for (yarn in kit.palette(yarns)) {
+  let yarnLayer = PathLayer(\`yarn-\${yarn.name}\`) #{
+    fill: \${yarn.colour};
+    stroke: none;
+  };
+  cloth.append(yarnLayer);
+  yarnLayer.apply {
+    kit.cloth(at, draft, colours, yarn.colour);
+  }
+}
+
+lines.apply {
+  kit.grids(at, draft, size);
+}
+
+ink.apply {
+  kit.marks(at, draft, size);
+}
+
+rings.apply {
+  kit.rings(at, draft, size);
+}
+
+// The lettering is the kit's too. It hands each piece back
+// as a text block, and drawTo places it: the four parts'
+// names here, and the shafts' and treadles' numbers below.
+small.apply {
+  kit.partNames(draft, size).drawTo(at.x, at.y);
+}
+
+digits.apply {
+  kit.numbers(draft, size).drawTo(at.x, at.y);
+}
+</code>
+  <img src="/blog/samples/post65/02-draft/main.svg" alt="One draft. Read the threading from the right: the first warp thread is the column nearest the tie-up, on shaft 1, the bottom row." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/twill.yaml","text":"# A 2/2 twill on four shafts, written for a loom whose shafts\\n# rise.\\nname: A 2/2 twill, treadled four ways\\nshafts: 4\\n\\n# The shaft each warp thread goes through, in the order the\\n# loom is threaded. This is one repeat.\\nthreading: [1, 2, 3, 4]\\n\\n# One list for each treadle: the shafts it lifts.\\ntieUp:\\n  - [1, 2]\\n  - [2, 3]\\n  - [3, 4]\\n  - [1, 4]\\n\\n# Four ways to treadle it. Each treadling is the treadle\\n# pressed for each pick, the weft's pass across: one repeat.\\ntreadlings:\\n  - name: Straight\\n    treadling: [1, 2, 3, 4]\\n  - name: Reversed\\n    treadling: [4, 3, 2, 1]\\n  - name: Point\\n    treadling: [1, 2, 3, 4, 3, 2]\\n  - name: Broken\\n    treadling: [1, 2, 4, 3]\\n","kind":"data"},{"path":"main.pathogen","text":"// One weaving draft, laid out the way weavers draw it: the\\n// threading across the top, the tie-up beside it, the\\n// treadling down the side, and the cloth the three make.\\nimport * as kit from \\"./parts/draft.pathogen\\";\\nimport twill from \\"./data/twill.yaml\\";\\n\\ndefine ViewBox(0, 0, 210, 210);\\n\\n// The page's layers, each with a look from the kit. The\\n// cloth's layers are made further down, one for each colour.\\nlet paper = PathLayer('paper') #{\\n  fill: #fffdf7;\\n  stroke: none;\\n};\\nlet cloth = GroupLayer('cloth') #{};\\nlet lines = PathLayer('lines') \\u003c\\u003c kit.lineStyle;\\nlet ink = PathLayer('ink') \\u003c\\u003c kit.inkStyle;\\nlet rings = PathLayer('rings') \\u003c\\u003c kit.ringStyle;\\nlet small = TextLayer('small') \\u003c\\u003c kit.smallStyle;\\nlet digits = TextLayer('digits') \\u003c\\u003c kit.numberStyle;\\n\\n// The first way of treadling in the file, as a draft.\\nlet draft = kit.draftOf(twill, twill.treadlings[0]);\\nkit.check(draft);\\n\\n// How much cloth to show: 16 warp threads, which weavers\\n// call ends, and 16 passes of the weft, or picks.\\nlet size = {\\n  ends: 16,\\n  picks: 16,\\n};\\n\\n// The draft's top left corner on the page.\\nlet at = Point(41, 46);\\n\\n// Two yarns, written as a yarn list's rows: every warp\\n// thread dark, every weft thread light.\\nlet yarns = [\\n  {\\n    part: 'warp',\\n    count: 1,\\n    colour: '#27364f',\\n    name: 'indigo',\\n  },\\n  {\\n    part: 'weft',\\n    count: 1,\\n    colour: '#d9c8a0',\\n    name: 'flax',\\n  },\\n];\\n\\n// The colour of every one of those threads: a list for the\\n// warp and a list for the weft.\\nlet colours = kit.colours(yarns, size);\\n\\npaper.apply {\\n  rect(0, 0, 210, 210);\\n}\\n\\n// One layer for each colour of yarn.\\nfor (yarn in kit.palette(yarns)) {\\n  let yarnLayer = PathLayer(\`yarn-\${yarn.name}\`) #{\\n    fill: \${yarn.colour};\\n    stroke: none;\\n  };\\n  cloth.append(yarnLayer);\\n  yarnLayer.apply {\\n    kit.cloth(at, draft, colours, yarn.colour);\\n  }\\n}\\n\\nlines.apply {\\n  kit.grids(at, draft, size);\\n}\\n\\nink.apply {\\n  kit.marks(at, draft, size);\\n}\\n\\nrings.apply {\\n  kit.rings(at, draft, size);\\n}\\n\\n// The lettering is the kit's too. It hands each piece back\\n// as a text block, and drawTo places it: the four parts'\\n// names here, and the shafts' and treadles' numbers below.\\nsmall.apply {\\n  kit.partNames(draft, size).drawTo(at.x, at.y);\\n}\\n\\ndigits.apply {\\n  kit.numbers(draft, size).drawTo(at.x, at.y);\\n}\\n","kind":"program"},{"path":"parts/draft.pathogen","text":"// A kit for weaving drafts: the diagram that says how a loom\\n// is threaded and worked, and shows the cloth that comes out.\\nmodule;\\n\\n// One thread's square on the page, and the space between a\\n// draft's four parts.\\nexport const cell = 6;\\nexport const space = 8;\\n\\n// The kit's look. A program gives these to its layers.\\nexport const lineStyle = #{\\n  fill: none;\\n  stroke: #b3ad9d;\\n  stroke-width: 0.5;\\n};\\nexport const inkStyle = #{\\n  fill: #2b2a33;\\n  stroke: none;\\n};\\nexport const ringStyle = #{\\n  fill: none;\\n  stroke: #2b2a33;\\n  stroke-width: 1;\\n};\\nexport const nameStyle = #{\\n  font-family: Georgia, serif;\\n  font-size: 13;\\n  font-weight: 700;\\n  fill: #2b2a33;\\n  text-anchor: middle;\\n};\\nexport const titleStyle = nameStyle \\u003c\\u003c #{\\n  font-size: 17;\\n};\\nexport const smallStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 8;\\n  fill: #6b6878;\\n  text-anchor: middle;\\n};\\nexport const numberStyle = smallStyle \\u003c\\u003c #{\\n  font-size: 5;\\n};\\n\\n// A draft: a draft file's threading and tie-up with one of\\n// its ways of treadling. Three lists, and the number of\\n// shafts.\\nexport fn draftOf(file, way) {\\n  return {\\n    name: way.name,\\n    shafts: file.shafts,\\n    threading: file.threading,\\n    tieUp: file.tieUp,\\n    treadling: way.treadling,\\n  };\\n}\\n\\nfn isShaft(draft, shaft) {\\n  return isInteger(shaft) && shaft >= 1 && shaft \\u003c= draft.shafts;\\n}\\n\\n// Stops with a message when the three lists disagree: a\\n// thread on a shaft the loom doesn't have, or a pick on a\\n// treadle that isn't tied up.\\nexport fn check(draft) {\\n  let treadles = draft.tieUp.length;\\n  for (shaft in draft.threading) {\\n    assert(isShaft(draft, shaft), \`the threading names shaft \${shaft}, and the loom has shafts 1 to \${draft.shafts}\`);\\n  }\\n  for ([tied, index] in draft.tieUp) {\\n    for (shaft in tied) {\\n      assert(isShaft(draft, shaft), \`treadle \${index + 1} lifts shaft \${shaft}, and the loom has shafts 1 to \${draft.shafts}\`);\\n    }\\n  }\\n  for (treadle in draft.treadling) {\\n    assert(isInteger(treadle) && treadle >= 1 && treadle \\u003c= treadles, \`\${draft.name} presses treadle \${treadle}, and the tie-up has treadles 1 to \${treadles}\`);\\n  }\\n}\\n\\n// The rule that makes the cloth. A warp thread shows where\\n// its shaft is lifted; everywhere else the weft crosses over\\n// it. Both lists repeat for as long as the cloth goes on.\\nexport fn warpShows(draft, end, pick) {\\n  let shaft = draft.threading[end % draft.threading.length];\\n  let treadle = draft.treadling[pick % draft.treadling.length];\\n  for (lifted in draft.tieUp[treadle - 1]) {\\n    if (lifted == shaft) {\\n      return true;\\n    }\\n  }\\n  return false;\\n}\\n\\n// Where a draft's parts sit, from its top left corner. A\\n// draft is read from its top right: the first warp thread\\n// is the column nearest the tie-up, and shaft 1 is the row\\n// nearest the cloth.\\nfn across(ends, end) {\\n  return (ends - 1 - end) * cell;\\n}\\nfn clothTop(draft) {\\n  return draft.shafts * cell + space;\\n}\\nfn sideLeft(size) {\\n  return size.ends * cell + space;\\n}\\nexport fn draftWidth(draft, size) {\\n  return sideLeft(size) + draft.tieUp.length * cell;\\n}\\nexport fn draftHeight(draft, size) {\\n  return clothTop(draft) + size.picks * cell;\\n}\\n\\n// The functions below draw a part of a draft into the layer\\n// the program has open. \`at\` is the draft's top left corner.\\n\\n// A grid of squares, as lines.\\nfn grid(left, top, columns, rows) {\\n  for (column in 0..columns) {\\n    M calc(left + column * cell) top\\n    v calc(rows * cell)\\n  }\\n  for (row in 0..rows) {\\n    M left calc(top + row * cell)\\n    h calc(columns * cell)\\n  }\\n}\\n\\n// The lines of the threading, the tie-up and the treadling,\\n// and a frame for the cloth.\\nexport fn grids(at, draft, size) {\\n  let treadles = draft.tieUp.length;\\n  let side = at.x + sideLeft(size);\\n  let below = at.y + clothTop(draft);\\n  grid(at.x, at.y, size.ends, draft.shafts);\\n  grid(side, at.y, treadles, draft.shafts);\\n  grid(side, below, treadles, size.picks);\\n  rect(at.x, below, size.ends * cell, size.picks * cell);\\n}\\n\\n// The black squares: the shaft each warp thread is on, and\\n// the treadle pressed for each pick.\\nexport fn marks(at, draft, size) {\\n  for (end in 0..\\u003csize.ends) {\\n    let shaft = draft.threading[end % draft.threading.length];\\n    let left = at.x + across(size.ends, end);\\n    let top = at.y + (draft.shafts - shaft) * cell;\\n    rect(left, top, cell, cell);\\n  }\\n  let side = at.x + sideLeft(size);\\n  let below = at.y + clothTop(draft);\\n  for (pick in 0..\\u003csize.picks) {\\n    let treadle = draft.treadling[pick % draft.treadling.length];\\n    rect(side + (treadle - 1) * cell, below + pick * cell, cell, cell);\\n  }\\n}\\n\\n// The tie-up: a ring where a treadle lifts a shaft. Rings\\n// say the loom's shafts rise; a draft for a loom whose\\n// shafts sink is written with crosses.\\nexport fn rings(at, draft, size) {\\n  let side = at.x + sideLeft(size);\\n  for ([tied, index] in draft.tieUp) {\\n    for (shaft in tied) {\\n      let middle = side + (index + 0.5) * cell;\\n      let level = at.y + (draft.shafts - shaft + 0.5) * cell;\\n      circle(middle, level, 1.8);\\n    }\\n  }\\n}\\n\\n// The colour of each thread of one part of the cloth, \\"warp\\"\\n// or \\"weft\\". A yarn list gives runs: so many threads of one\\n// colour, then the next row's. The order repeats.\\nfn colourOrder(yarns, part, threads) {\\n  let order = [];\\n  for (yarn in yarns) {\\n    if (yarn.part == part) {\\n      assert(isInteger(yarn.count) && yarn.count > 0, \`the yarn list needs a whole number of threads for \${yarn.name}\`);\\n      for (thread in 0..\\u003cyarn.count) {\\n        order.push(yarn.colour);\\n      }\\n    }\\n  }\\n  assert(order.length > 0, \`the yarn list has no \${part} rows\`);\\n  let colours = [];\\n  for (thread in 0..\\u003cthreads) {\\n    colours.push(order[thread % order.length]);\\n  }\\n  return colours;\\n}\\n\\n// The colour of every warp thread and of every weft thread.\\nexport fn colours(yarns, size) {\\n  return {\\n    warp: colourOrder(yarns, 'warp', size.ends),\\n    weft: colourOrder(yarns, 'weft', size.picks),\\n  };\\n}\\n\\n// Each colour in a yarn list, once, with its name.\\nexport fn palette(yarns) {\\n  let seen = {};\\n  let found = [];\\n  for (yarn in yarns) {\\n    if (!seen.has(yarn.colour)) {\\n      seen[yarn.colour] = true;\\n      found.push({\\n        name: yarn.name,\\n        colour: yarn.colour,\\n      });\\n    }\\n  }\\n  return found;\\n}\\n\\n// The cloth: its threads of one colour. A warp thread is\\n// drawn upright and a weft thread lying across, each a\\n// little narrower than its square, so the weave shows.\\nexport fn cloth(at, draft, colours, colour) {\\n  let ends = colours.warp.length;\\n  let below = at.y + clothTop(draft);\\n  for ([weft, pick] in colours.weft) {\\n    let top = below + pick * cell;\\n    for ([warp, end] in colours.warp) {\\n      let left = at.x + across(ends, end);\\n      if (warpShows(draft, end, pick)) {\\n        if (warp == colour) {\\n          rect(left + 0.25, top, cell - 0.5, cell);\\n        }\\n      } else if (weft == colour) {\\n        rect(left, top + 0.25, cell, cell - 0.5);\\n      }\\n    }\\n  }\\n}\\n\\n// The numbers beside a draft: the shafts, up the left of the\\n// threading, and the treadles, over the tie-up. Lettering\\n// comes back as a text block, measured from the draft's\\n// corner: the program places it in a text layer.\\nexport fn numbers(draft, size) {\\n  return &{\\n    for (shaft in 1..draft.shafts) {\\n      text(-5, (draft.shafts - shaft) * cell + 4.8)\`\${shaft}\`;\\n    }\\n    for (treadle in 1..draft.tieUp.length) {\\n      text(sideLeft(size) + (treadle - 0.5) * cell, -3)\`\${treadle}\`;\\n    }\\n  };\\n}\\n\\n// The names of a draft's four parts, over and under it. A\\n// text block too, measured from the draft's corner.\\nexport fn partNames(draft, size) {\\n  let middle = size.ends * cell / 2;\\n  let side = sideLeft(size) + draft.tieUp.length * cell / 2;\\n  let under = draftHeight(draft, size) + 12;\\n  return &{\\n    text(middle, -11)\`threading\`;\\n    text(side, -11)\`tie-up\`;\\n    text(middle, under)\`drawdown\`;\\n    text(side, under)\`treadling\`;\\n  };\\n}\\n\\n// Every way of treadling in a draft file, each as a draft\\n// with a place on the page: \`page.across\` to a row, each row\\n// centred, starting at \`page.top\`.\\nexport fn sampler(file, size, page) {\\n  let drafts = [];\\n  let ways = file.treadlings.length;\\n  for ([way, index] in file.treadlings) {\\n    let draft = draftOf(file, way);\\n    check(draft);\\n    let wide = draftWidth(draft, size);\\n    let step = wide + 44;\\n    let rowStep = draftHeight(draft, size) + 50;\\n    let column = index % page.across;\\n    let row = floor(index / page.across);\\n    let inRow = min(page.across, ways - row * page.across);\\n    let left = (page.width - inRow * step + 44) / 2;\\n    let at = Point(left + column * step, page.top + row * rowStep);\\n    drafts.push({\\n      ...draft,\\n      at: at,\\n      nameAt: Point(at.x + wide / 2, at.y - 14),\\n    });\\n  }\\n  return drafts;\\n}\\n","kind":"library"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post65/02-draft/main.svg"}]}</script>
+</mini-workspace></p>
+<p>A draft has four parts, and the drawing names them:</p>
+<ul>
+<li><strong>The threading,</strong> across the top, says which shaft each warp thread
+is on: one column for each thread, one row for each shaft.</li>
+<li><strong>The tie-up,</strong> the small square at the top right, says which shafts
+each treadle lifts: one column for each treadle.</li>
+<li><strong>The treadling,</strong> down the right side, says which treadle is pressed
+for each pick: one row for each pick.</li>
+<li><strong>The drawdown,</strong> the large square, is the picture of the cloth.</li>
+</ul>
+<p>Gist Yarn&#39;s
+<a href="https://www.gistyarn.com/blogs/how-to-weave/how-to-read-a-weaving-draft">How to Read a Weaving Draft</a>
+shows the same layout, and the drafts here follow its reading order:
+the threading from the right, the treadling from the top.</p>
+<p>Look along the top row of the cloth. The first pick presses treadle 1,
+which lifts shafts 1 and 2, so the threads on those two shafts show
+dark, and the weft covers the two after them. The next pick lifts
+shafts 2 and 3, and the dark pair has moved one thread to the left.</p>
+<h3>The draft file</h3>
+<p><code>data/twill.yaml</code> holds the three lists. It has four treadlings, each
+with a name; this sample draws the first, and the next one draws all
+four.</p>
+<pre><code class="hljs language-yaml"><span class="hljs-comment"># A 2/2 twill on four shafts, written for a loom whose shafts</span>
+<span class="hljs-comment"># rise.</span>
+name: A 2/2 twill, treadled four ways
+shafts: 4
+
+<span class="hljs-comment"># The shaft each warp thread goes through, in the order the</span>
+<span class="hljs-comment"># loom is threaded. This is one repeat.</span>
+threading: [1, 2, 3, 4]
+
+<span class="hljs-comment"># One list for each treadle: the shafts it lifts.</span>
+tieUp:
+  - [1, 2]
+  - [2, 3]
+  - [3, 4]
+  - [1, 4]
+
+<span class="hljs-comment"># Four ways to treadle it. Each treadling is the treadle</span>
+<span class="hljs-comment"># pressed for each pick, the weft&#x27;s pass across: one repeat.</span>
+treadlings:
+  - name: Straight
+    treadling: [1, 2, 3, 4]
+  - name: Reversed
+    treadling: [4, 3, 2, 1]
+  - name: Point
+    treadling: [1, 2, 3, 4, 3, 2]
+  - name: Broken
+    treadling: [1, 2, 4, 3]
+</code></pre><p>The program picks one and asks the kit for a draft:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">draft</span> = <span class="id">kit</span>.<span class="mt">draftOf</span>(<span class="id">twill</span>, <span class="id">twill</span>.<span class="id">treadlings</span>[<span class="num">0</span>]);
+<span class="id">kit</span>.<span class="mt">check</span>(<span class="id">draft</span>);
+</code></pre><h3>What the kit holds</h3>
+<p><code>draftOf</code> puts the file&#39;s threading and tie-up together with one of its
+treadlings. The result is a draft: three lists, the number of shafts
+and a name. Every other function in the kit takes one.</p>
+<p>The rule is the function from the first sample, now reading its lists
+from the draft it is handed:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/draft.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">warpShows</span>(<span class="id">draft</span>, <span class="id">end</span>, <span class="id">pick</span>) {
+  <span class="kw">let</span> <span class="id">shaft</span> = <span class="id">draft</span>.<span class="id">threading</span>[<span class="id">end</span> % <span class="id">draft</span>.<span class="id">threading</span>.<span class="id">length</span>];
+  <span class="kw">let</span> <span class="id">treadle</span> = <span class="id">draft</span>.<span class="id">treadling</span>[<span class="id">pick</span> % <span class="id">draft</span>.<span class="id">treadling</span>.<span class="id">length</span>];
+  <span class="kw">for</span> (<span class="id">lifted</span> <span class="kw">in</span> <span class="id">draft</span>.<span class="id">tieUp</span>[<span class="id">treadle</span> - <span class="num">1</span>]) {
+    <span class="kw">if</span> (<span class="id">lifted</span> == <span class="id">shaft</span>) {
+      <span class="kw">return</span> <span class="num">true</span>;
+    }
+  }
+  <span class="kw">return</span> <span class="num">false</span>;
+}
+</code></pre><p><code>export</code> is what lets a program use a function, and a function without
+it is the kit&#39;s own (<a href="/docs#modules-modules">Modules</a>).</p>
+<h3>The three lists have to agree</h3>
+<p>A draft is typed by a person, and its lists can disagree: a thread on
+shaft 5 of a loom with four. <code>check</code> stops the program with a sentence
+about the draft when they do. It leans on a helper that asks whether a
+value is a shaft the loom has:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/draft.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">fn</span> <span class="fn">isShaft</span>(<span class="id">draft</span>, <span class="id">shaft</span>) {
+  <span class="kw">return</span> <span class="fn">isInteger</span>(<span class="id">shaft</span>) &amp;&amp; <span class="id">shaft</span> &gt;= <span class="num">1</span> &amp;&amp; <span class="id">shaft</span> &lt;= <span class="id">draft</span>.<span class="id">shafts</span>;
+}
+</code></pre><p><a href="/docs#stdlib-type-tests"><code>isInteger</code></a> is the whole-number relation of
+the <code>isNumber</code> in <a href="/blog/one-chord-box-twelve-keys">part 1</a>: it answers
+<code>true</code> or <code>false</code> for any value, so a gap in the list or a word in it
+gets the same sentence as a shaft that is too high.</p>
+<p>Change the file&#39;s threading to <code>[1, 2, 3, 5]</code> and the program stops, by
+an <a href="/docs#debug-assert"><code>assert</code></a>, with the kit&#39;s words:</p>
+<pre><code class="hljs language-text">Error: parts/draft.pathogen line 68, col 5: assertion failed: the threading names shaft 5, and the loom has shafts 1 to 4
+  called from main.pathogen line 24
+</code></pre><h3>Lines are drawn, lettering is placed</h3>
+<p>The kit draws each part of the draft into the layer the program has
+open:</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Draws</th>
+<th>The program&#39;s layer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>grids</code></td>
+<td>the squares of the threading, the tie-up and the treadling, and a frame for the cloth</td>
+<td><code>lines</code></td>
+</tr>
+<tr>
+<td><code>marks</code></td>
+<td>a black square for each thread&#39;s shaft and each pick&#39;s treadle</td>
+<td><code>ink</code></td>
+</tr>
+<tr>
+<td><code>rings</code></td>
+<td>a ring in the tie-up where a treadle lifts a shaft</td>
+<td><code>rings</code></td>
+</tr>
+<tr>
+<td><code>cloth</code></td>
+<td>the threads of one colour</td>
+<td>one layer for each colour</td>
+</tr>
+</tbody></table>
+<p>Each takes <code>at</code>, the draft&#39;s top left corner, and the draft. The first
+three also take <code>size</code>, which says how much cloth to show: the number
+of ends and of picks. The kit keeps the layout to itself: a thread&#39;s
+square is 6 wide, the parts sit 8 apart, the first warp thread is the
+column nearest the tie-up, and shaft 1 is the row nearest the cloth. A
+program never works out where a square goes.</p>
+<p>The parts&#39; names and the numbers beside the shafts and over the
+treadles are lettering, so each comes back as a text block for the
+program to place:</p>
+<pre><code class="hljs language-pathogen"><span class="id">small</span>.<span class="kw">apply</span> {
+  <span class="id">kit</span>.<span class="mt">partNames</span>(<span class="id">draft</span>, <span class="id">size</span>).<span class="mt">drawTo</span>(<span class="id">at</span>.<span class="id">x</span>, <span class="id">at</span>.<span class="id">y</span>);
+}
+
+<span class="id">digits</span>.<span class="kw">apply</span> {
+  <span class="id">kit</span>.<span class="mt">numbers</span>(<span class="id">draft</span>, <span class="id">size</span>).<span class="mt">drawTo</span>(<span class="id">at</span>.<span class="id">x</span>, <span class="id">at</span>.<span class="id">y</span>);
+}
+</code></pre><h3>The cloth, a colour at a time</h3>
+<p>A layer has one fill, so the cloth is drawn one colour at a time: a
+layer for the dark threads and a layer for the light. Two things come
+from the kit first. <code>kit.colours(yarns, size)</code> works out the colour of
+every thread, as a list for the warp and a list for the weft; the
+program keeps it as <code>colours</code>. <code>kit.palette(yarns)</code> gives each colour
+once. Then the program makes a layer for each colour and asks the kit
+for that colour&#39;s threads:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">for</span> (<span class="id">yarn</span> <span class="kw">in</span> <span class="id">kit</span>.<span class="mt">palette</span>(<span class="id">yarns</span>)) {
+  <span class="kw">let</span> <span class="id">yarnLayer</span> = <span class="tp">PathLayer</span>(\`yarn-\${<span class="id">yarn</span>.<span class="id">name</span>}\`) #{
+    <span class="pr">fill</span>: <span class="str">\${yarn.colour}</span>;
+    <span class="pr">stroke</span>: <span class="id">none</span>;
+  };
+  <span class="id">cloth</span>.<span class="mt">append</span>(<span class="id">yarnLayer</span>);
+  <span class="id">yarnLayer</span>.<span class="kw">apply</span> {
+    <span class="id">kit</span>.<span class="mt">cloth</span>(<span class="id">at</span>, <span class="id">draft</span>, <span class="id">colours</span>, <span class="id">yarn</span>.<span class="id">colour</span>);
+  }
+}
+</code></pre><p><code>kit.cloth</code> walks every square, asks <code>warpShows</code>, and draws the square
+only when the thread on top is the colour it was asked for. A warp
+thread is drawn upright and a weft thread lying across, each a hair
+narrower than its square, which is what makes the picture read as
+threads.</p>
+<p>In this sample the yarns are two rows written in the program: every warp
+thread dark, every weft thread light. The next sample moves them out.</p>
+<h2>The yarn list</h2>
+<p>A weaver plans colour as an order: so many threads of this, then so
+many of that, and repeat. That is a table with a row for each run, and
+the weaver&#39;s side of this project is a CSV file:</p>
+<pre><code class="hljs language-text">part,count,colour,name
+warp,1,#27364f,indigo
+weft,1,#d9c8a0,flax
+</code></pre><ul>
+<li><strong><code>part</code></strong> is <code>warp</code> or <code>weft</code>.</li>
+<li><strong><code>count</code></strong> is how many threads in a row are this colour.</li>
+<li><strong><code>colour</code></strong> is the colour, and <strong><code>name</code></strong> what the layer is called.</li>
+</ul>
+<p>Each part&#39;s rows repeat for as long as the cloth goes on. Here that is
+one dark thread, again and again, in the warp, and one light in the
+weft.</p>
+<p>The program says what each column holds when it imports the file:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">import</span> <span class="id">yarns</span> <span class="kw">from</span> <span class="str">"./data/yarns.csv"</span> <span class="kw">with</span> {
+  <span class="id">columns</span>: [
+    { <span class="id">key</span>: <span class="str">"part"</span>, <span class="id">type</span>: <span class="id">String</span> },
+    { <span class="id">key</span>: <span class="str">"count"</span>, <span class="id">type</span>: <span class="id">Integer</span> },
+    { <span class="id">key</span>: <span class="str">"colour"</span>, <span class="id">type</span>: <span class="id">String</span> },
+    { <span class="id">key</span>: <span class="str">"name"</span>, <span class="id">type</span>: <span class="id">String</span> }
+  ]
+};
+</code></pre><p>It doesn&#39;t have to: left alone, the import reads each column&#39;s type
+from its cells. <a href="/docs#data-import-declaring-the-columns">Declaring the columns</a>
+is worth the extra lines for a file somebody else will edit, because a
+mistake is then reported where it was made. Type <code>all</code> in place of the
+first <code>1</code>, and the import stops and names the cell:</p>
+<pre><code class="hljs language-text">Error: data/yarns.csv line 2, col 6: all in count isn&#x27;t a whole number. Fix the cell, or empty it.
+  imported from main.pathogen line 5
+</code></pre><p>Without the declaration, one word turns the whole <code>count</code> column into
+text, the digits included, and nothing complains until the kit goes to
+use a count. The kit does check, with <code>isInteger</code> again, so the program
+still stops:</p>
+<pre><code class="hljs language-text">Error: parts/draft.pathogen line 179, col 7: assertion failed: the yarn list needs a whole number of threads for indigo
+  called from main.pathogen line 32
+</code></pre><p>That message points at the kit, which isn&#39;t where the mistake is. And
+it names indigo only because indigo is the first row: with every count
+turned to text, the first row fails wherever the word was typed. The
+declared import pointed at the cell.</p>
+<h2>The finished project</h2>
+<p>The third sample is the sampler: the file&#39;s one threading, woven all
+four ways, each as a full draft.</p>
+<p><mini-workspace code-open caption="One threading, four ways of treadling it: only the column down the right of each draft differs. Open houndstooth.pathogen in the file list for the same sheet in other yarns.">
+  <code>// A twill sampler: one threading and four ways of treadling
+// it, each drawn as a draft with its cloth in colour.
+import * as kit from "./parts/draft.pathogen";
+import twill from "./data/twill.yaml";
+import yarns from "./data/yarns.csv" with {
+  columns: [
+    { key: "part", type: String },
+    { key: "count", type: Integer },
+    { key: "colour", type: String },
+    { key: "name", type: String }
+  ]
+};
+
+define ViewBox(0, 0, 460, 520);
+
+// The page's layers, each with a look from the kit. The
+// cloth's layers are made further down, one for each colour.
+let paper = PathLayer('paper') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+let cloth = GroupLayer('cloth') #{};
+let lines = PathLayer('lines') &lt;&lt; kit.lineStyle;
+let ink = PathLayer('ink') &lt;&lt; kit.inkStyle;
+let rings = PathLayer('rings') &lt;&lt; kit.ringStyle;
+let title = TextLayer('title') &lt;&lt; kit.titleStyle;
+let names = TextLayer('names') &lt;&lt; kit.nameStyle;
+let small = TextLayer('small') &lt;&lt; kit.smallStyle;
+
+// How much cloth each draft shows: 24 warp threads, which
+// weavers call ends, and 24 passes of the weft, or picks.
+let size = {
+  ends: 24,
+  picks: 24,
+};
+
+// The colour of every one of those threads, from the yarn
+// list: a list for the warp and a list for the weft.
+let colours = kit.colours(yarns, size);
+
+// The page's size, the same as the ViewBox; where the first
+// row of drafts starts; and how many drafts go across.
+let page = {
+  width: 460,
+  height: 520,
+  top: 98,
+  across: 2,
+};
+let middle = page.width / 2;
+let drafts = kit.sampler(twill, size, page);
+
+paper.apply {
+  rect(0, 0, page.width, page.height);
+}
+
+// One layer for each colour of yarn, holding that colour's
+// threads in every draft.
+for (yarn in kit.palette(yarns)) {
+  let yarnLayer = PathLayer(\`yarn-\${yarn.name}\`) #{
+    fill: \${yarn.colour};
+    stroke: none;
+  };
+  cloth.append(yarnLayer);
+  yarnLayer.apply {
+    for (draft in drafts) {
+      kit.cloth(draft.at, draft, colours, yarn.colour);
+    }
+  }
+}
+
+lines.apply {
+  for (draft in drafts) {
+    kit.grids(draft.at, draft, size);
+  }
+}
+
+ink.apply {
+  for (draft in drafts) {
+    kit.marks(draft.at, draft, size);
+  }
+}
+
+rings.apply {
+  for (draft in drafts) {
+    kit.rings(draft.at, draft, size);
+  }
+}
+
+// The page's heading, from the draft file.
+title.apply {
+  text(middle, 40)\`\${twill.name}\`;
+}
+
+small.apply {
+  text(middle, 58)\`One threading, \${twill.threading.length} ends to a repeat, on \${twill.shafts} shafts\`;
+}
+
+// Each draft's name over it.
+names.apply {
+  for (draft in drafts) {
+    text(draft.nameAt.x, draft.nameAt.y)\`\${draft.name}\`;
+  }
+}
+</code>
+  <img src="/blog/samples/post65/03-sampler/main.svg" alt="One threading, four ways of treadling it: only the column down the right of each draft differs. Open houndstooth.pathogen in the file list for the same sheet in other yarns." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/houndstooth.csv","text":"part,count,colour,name\\nwarp,4,#27364f,indigo\\nwarp,4,#d9c8a0,flax\\nweft,4,#27364f,indigo\\nweft,4,#d9c8a0,flax\\n","kind":"data"},{"path":"data/twill.yaml","text":"# A 2/2 twill on four shafts, written for a loom whose shafts\\n# rise.\\nname: A 2/2 twill, treadled four ways\\nshafts: 4\\n\\n# The shaft each warp thread goes through, in the order the\\n# loom is threaded. This is one repeat.\\nthreading: [1, 2, 3, 4]\\n\\n# One list for each treadle: the shafts it lifts.\\ntieUp:\\n  - [1, 2]\\n  - [2, 3]\\n  - [3, 4]\\n  - [1, 4]\\n\\n# Four ways to treadle it. Each treadling is the treadle\\n# pressed for each pick, the weft's pass across: one repeat.\\ntreadlings:\\n  - name: Straight\\n    treadling: [1, 2, 3, 4]\\n  - name: Reversed\\n    treadling: [4, 3, 2, 1]\\n  - name: Point\\n    treadling: [1, 2, 3, 4, 3, 2]\\n  - name: Broken\\n    treadling: [1, 2, 4, 3]\\n","kind":"data"},{"path":"data/yarns.csv","text":"part,count,colour,name\\nwarp,1,#27364f,indigo\\nweft,1,#d9c8a0,flax\\n","kind":"data"},{"path":"houndstooth.pathogen","text":"// A twill sampler: one threading and four ways of treadling\\n// it, each drawn as a draft with its cloth in colour.\\nimport * as kit from \\"./parts/draft.pathogen\\";\\nimport twill from \\"./data/twill.yaml\\";\\nimport yarns from \\"./data/houndstooth.csv\\" with {\\n  columns: [\\n    { key: \\"part\\", type: String },\\n    { key: \\"count\\", type: Integer },\\n    { key: \\"colour\\", type: String },\\n    { key: \\"name\\", type: String }\\n  ]\\n};\\n\\ndefine ViewBox(0, 0, 460, 520);\\n\\n// The page's layers, each with a look from the kit. The\\n// cloth's layers are made further down, one for each colour.\\nlet paper = PathLayer('paper') #{\\n  fill: #fffdf7;\\n  stroke: none;\\n};\\nlet cloth = GroupLayer('cloth') #{};\\nlet lines = PathLayer('lines') \\u003c\\u003c kit.lineStyle;\\nlet ink = PathLayer('ink') \\u003c\\u003c kit.inkStyle;\\nlet rings = PathLayer('rings') \\u003c\\u003c kit.ringStyle;\\nlet title = TextLayer('title') \\u003c\\u003c kit.titleStyle;\\nlet names = TextLayer('names') \\u003c\\u003c kit.nameStyle;\\nlet small = TextLayer('small') \\u003c\\u003c kit.smallStyle;\\n\\n// How much cloth each draft shows: 24 warp threads, which\\n// weavers call ends, and 24 passes of the weft, or picks.\\nlet size = {\\n  ends: 24,\\n  picks: 24,\\n};\\n\\n// The colour of every one of those threads, from the yarn\\n// list: a list for the warp and a list for the weft.\\nlet colours = kit.colours(yarns, size);\\n\\n// The page's size, the same as the ViewBox; where the first\\n// row of drafts starts; and how many drafts go across.\\nlet page = {\\n  width: 460,\\n  height: 520,\\n  top: 98,\\n  across: 2,\\n};\\nlet middle = page.width / 2;\\nlet drafts = kit.sampler(twill, size, page);\\n\\npaper.apply {\\n  rect(0, 0, page.width, page.height);\\n}\\n\\n// One layer for each colour of yarn, holding that colour's\\n// threads in every draft.\\nfor (yarn in kit.palette(yarns)) {\\n  let yarnLayer = PathLayer(\`yarn-\${yarn.name}\`) #{\\n    fill: \${yarn.colour};\\n    stroke: none;\\n  };\\n  cloth.append(yarnLayer);\\n  yarnLayer.apply {\\n    for (draft in drafts) {\\n      kit.cloth(draft.at, draft, colours, yarn.colour);\\n    }\\n  }\\n}\\n\\nlines.apply {\\n  for (draft in drafts) {\\n    kit.grids(draft.at, draft, size);\\n  }\\n}\\n\\nink.apply {\\n  for (draft in drafts) {\\n    kit.marks(draft.at, draft, size);\\n  }\\n}\\n\\nrings.apply {\\n  for (draft in drafts) {\\n    kit.rings(draft.at, draft, size);\\n  }\\n}\\n\\n// The page's heading, from the draft file.\\ntitle.apply {\\n  text(middle, 40)\`\${twill.name}\`;\\n}\\n\\nsmall.apply {\\n  text(middle, 58)\`One threading, \${twill.threading.length} ends to a repeat, on \${twill.shafts} shafts\`;\\n}\\n\\n// Each draft's name over it.\\nnames.apply {\\n  for (draft in drafts) {\\n    text(draft.nameAt.x, draft.nameAt.y)\`\${draft.name}\`;\\n  }\\n}\\n","kind":"program"},{"path":"main.pathogen","text":"// A twill sampler: one threading and four ways of treadling\\n// it, each drawn as a draft with its cloth in colour.\\nimport * as kit from \\"./parts/draft.pathogen\\";\\nimport twill from \\"./data/twill.yaml\\";\\nimport yarns from \\"./data/yarns.csv\\" with {\\n  columns: [\\n    { key: \\"part\\", type: String },\\n    { key: \\"count\\", type: Integer },\\n    { key: \\"colour\\", type: String },\\n    { key: \\"name\\", type: String }\\n  ]\\n};\\n\\ndefine ViewBox(0, 0, 460, 520);\\n\\n// The page's layers, each with a look from the kit. The\\n// cloth's layers are made further down, one for each colour.\\nlet paper = PathLayer('paper') #{\\n  fill: #fffdf7;\\n  stroke: none;\\n};\\nlet cloth = GroupLayer('cloth') #{};\\nlet lines = PathLayer('lines') \\u003c\\u003c kit.lineStyle;\\nlet ink = PathLayer('ink') \\u003c\\u003c kit.inkStyle;\\nlet rings = PathLayer('rings') \\u003c\\u003c kit.ringStyle;\\nlet title = TextLayer('title') \\u003c\\u003c kit.titleStyle;\\nlet names = TextLayer('names') \\u003c\\u003c kit.nameStyle;\\nlet small = TextLayer('small') \\u003c\\u003c kit.smallStyle;\\n\\n// How much cloth each draft shows: 24 warp threads, which\\n// weavers call ends, and 24 passes of the weft, or picks.\\nlet size = {\\n  ends: 24,\\n  picks: 24,\\n};\\n\\n// The colour of every one of those threads, from the yarn\\n// list: a list for the warp and a list for the weft.\\nlet colours = kit.colours(yarns, size);\\n\\n// The page's size, the same as the ViewBox; where the first\\n// row of drafts starts; and how many drafts go across.\\nlet page = {\\n  width: 460,\\n  height: 520,\\n  top: 98,\\n  across: 2,\\n};\\nlet middle = page.width / 2;\\nlet drafts = kit.sampler(twill, size, page);\\n\\npaper.apply {\\n  rect(0, 0, page.width, page.height);\\n}\\n\\n// One layer for each colour of yarn, holding that colour's\\n// threads in every draft.\\nfor (yarn in kit.palette(yarns)) {\\n  let yarnLayer = PathLayer(\`yarn-\${yarn.name}\`) #{\\n    fill: \${yarn.colour};\\n    stroke: none;\\n  };\\n  cloth.append(yarnLayer);\\n  yarnLayer.apply {\\n    for (draft in drafts) {\\n      kit.cloth(draft.at, draft, colours, yarn.colour);\\n    }\\n  }\\n}\\n\\nlines.apply {\\n  for (draft in drafts) {\\n    kit.grids(draft.at, draft, size);\\n  }\\n}\\n\\nink.apply {\\n  for (draft in drafts) {\\n    kit.marks(draft.at, draft, size);\\n  }\\n}\\n\\nrings.apply {\\n  for (draft in drafts) {\\n    kit.rings(draft.at, draft, size);\\n  }\\n}\\n\\n// The page's heading, from the draft file.\\ntitle.apply {\\n  text(middle, 40)\`\${twill.name}\`;\\n}\\n\\nsmall.apply {\\n  text(middle, 58)\`One threading, \${twill.threading.length} ends to a repeat, on \${twill.shafts} shafts\`;\\n}\\n\\n// Each draft's name over it.\\nnames.apply {\\n  for (draft in drafts) {\\n    text(draft.nameAt.x, draft.nameAt.y)\`\${draft.name}\`;\\n  }\\n}\\n","kind":"program"},{"path":"parts/draft.pathogen","text":"// A kit for weaving drafts: the diagram that says how a loom\\n// is threaded and worked, and shows the cloth that comes out.\\nmodule;\\n\\n// One thread's square on the page, and the space between a\\n// draft's four parts.\\nexport const cell = 6;\\nexport const space = 8;\\n\\n// The kit's look. A program gives these to its layers.\\nexport const lineStyle = #{\\n  fill: none;\\n  stroke: #b3ad9d;\\n  stroke-width: 0.5;\\n};\\nexport const inkStyle = #{\\n  fill: #2b2a33;\\n  stroke: none;\\n};\\nexport const ringStyle = #{\\n  fill: none;\\n  stroke: #2b2a33;\\n  stroke-width: 1;\\n};\\nexport const nameStyle = #{\\n  font-family: Georgia, serif;\\n  font-size: 13;\\n  font-weight: 700;\\n  fill: #2b2a33;\\n  text-anchor: middle;\\n};\\nexport const titleStyle = nameStyle \\u003c\\u003c #{\\n  font-size: 17;\\n};\\nexport const smallStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 8;\\n  fill: #6b6878;\\n  text-anchor: middle;\\n};\\nexport const numberStyle = smallStyle \\u003c\\u003c #{\\n  font-size: 5;\\n};\\n\\n// A draft: a draft file's threading and tie-up with one of\\n// its ways of treadling. Three lists, and the number of\\n// shafts.\\nexport fn draftOf(file, way) {\\n  return {\\n    name: way.name,\\n    shafts: file.shafts,\\n    threading: file.threading,\\n    tieUp: file.tieUp,\\n    treadling: way.treadling,\\n  };\\n}\\n\\nfn isShaft(draft, shaft) {\\n  return isInteger(shaft) && shaft >= 1 && shaft \\u003c= draft.shafts;\\n}\\n\\n// Stops with a message when the three lists disagree: a\\n// thread on a shaft the loom doesn't have, or a pick on a\\n// treadle that isn't tied up.\\nexport fn check(draft) {\\n  let treadles = draft.tieUp.length;\\n  for (shaft in draft.threading) {\\n    assert(isShaft(draft, shaft), \`the threading names shaft \${shaft}, and the loom has shafts 1 to \${draft.shafts}\`);\\n  }\\n  for ([tied, index] in draft.tieUp) {\\n    for (shaft in tied) {\\n      assert(isShaft(draft, shaft), \`treadle \${index + 1} lifts shaft \${shaft}, and the loom has shafts 1 to \${draft.shafts}\`);\\n    }\\n  }\\n  for (treadle in draft.treadling) {\\n    assert(isInteger(treadle) && treadle >= 1 && treadle \\u003c= treadles, \`\${draft.name} presses treadle \${treadle}, and the tie-up has treadles 1 to \${treadles}\`);\\n  }\\n}\\n\\n// The rule that makes the cloth. A warp thread shows where\\n// its shaft is lifted; everywhere else the weft crosses over\\n// it. Both lists repeat for as long as the cloth goes on.\\nexport fn warpShows(draft, end, pick) {\\n  let shaft = draft.threading[end % draft.threading.length];\\n  let treadle = draft.treadling[pick % draft.treadling.length];\\n  for (lifted in draft.tieUp[treadle - 1]) {\\n    if (lifted == shaft) {\\n      return true;\\n    }\\n  }\\n  return false;\\n}\\n\\n// Where a draft's parts sit, from its top left corner. A\\n// draft is read from its top right: the first warp thread\\n// is the column nearest the tie-up, and shaft 1 is the row\\n// nearest the cloth.\\nfn across(ends, end) {\\n  return (ends - 1 - end) * cell;\\n}\\nfn clothTop(draft) {\\n  return draft.shafts * cell + space;\\n}\\nfn sideLeft(size) {\\n  return size.ends * cell + space;\\n}\\nexport fn draftWidth(draft, size) {\\n  return sideLeft(size) + draft.tieUp.length * cell;\\n}\\nexport fn draftHeight(draft, size) {\\n  return clothTop(draft) + size.picks * cell;\\n}\\n\\n// The functions below draw a part of a draft into the layer\\n// the program has open. \`at\` is the draft's top left corner.\\n\\n// A grid of squares, as lines.\\nfn grid(left, top, columns, rows) {\\n  for (column in 0..columns) {\\n    M calc(left + column * cell) top\\n    v calc(rows * cell)\\n  }\\n  for (row in 0..rows) {\\n    M left calc(top + row * cell)\\n    h calc(columns * cell)\\n  }\\n}\\n\\n// The lines of the threading, the tie-up and the treadling,\\n// and a frame for the cloth.\\nexport fn grids(at, draft, size) {\\n  let treadles = draft.tieUp.length;\\n  let side = at.x + sideLeft(size);\\n  let below = at.y + clothTop(draft);\\n  grid(at.x, at.y, size.ends, draft.shafts);\\n  grid(side, at.y, treadles, draft.shafts);\\n  grid(side, below, treadles, size.picks);\\n  rect(at.x, below, size.ends * cell, size.picks * cell);\\n}\\n\\n// The black squares: the shaft each warp thread is on, and\\n// the treadle pressed for each pick.\\nexport fn marks(at, draft, size) {\\n  for (end in 0..\\u003csize.ends) {\\n    let shaft = draft.threading[end % draft.threading.length];\\n    let left = at.x + across(size.ends, end);\\n    let top = at.y + (draft.shafts - shaft) * cell;\\n    rect(left, top, cell, cell);\\n  }\\n  let side = at.x + sideLeft(size);\\n  let below = at.y + clothTop(draft);\\n  for (pick in 0..\\u003csize.picks) {\\n    let treadle = draft.treadling[pick % draft.treadling.length];\\n    rect(side + (treadle - 1) * cell, below + pick * cell, cell, cell);\\n  }\\n}\\n\\n// The tie-up: a ring where a treadle lifts a shaft. Rings\\n// say the loom's shafts rise; a draft for a loom whose\\n// shafts sink is written with crosses.\\nexport fn rings(at, draft, size) {\\n  let side = at.x + sideLeft(size);\\n  for ([tied, index] in draft.tieUp) {\\n    for (shaft in tied) {\\n      let middle = side + (index + 0.5) * cell;\\n      let level = at.y + (draft.shafts - shaft + 0.5) * cell;\\n      circle(middle, level, 1.8);\\n    }\\n  }\\n}\\n\\n// The colour of each thread of one part of the cloth, \\"warp\\"\\n// or \\"weft\\". A yarn list gives runs: so many threads of one\\n// colour, then the next row's. The order repeats.\\nfn colourOrder(yarns, part, threads) {\\n  let order = [];\\n  for (yarn in yarns) {\\n    if (yarn.part == part) {\\n      assert(isInteger(yarn.count) && yarn.count > 0, \`the yarn list needs a whole number of threads for \${yarn.name}\`);\\n      for (thread in 0..\\u003cyarn.count) {\\n        order.push(yarn.colour);\\n      }\\n    }\\n  }\\n  assert(order.length > 0, \`the yarn list has no \${part} rows\`);\\n  let colours = [];\\n  for (thread in 0..\\u003cthreads) {\\n    colours.push(order[thread % order.length]);\\n  }\\n  return colours;\\n}\\n\\n// The colour of every warp thread and of every weft thread.\\nexport fn colours(yarns, size) {\\n  return {\\n    warp: colourOrder(yarns, 'warp', size.ends),\\n    weft: colourOrder(yarns, 'weft', size.picks),\\n  };\\n}\\n\\n// Each colour in a yarn list, once, with its name.\\nexport fn palette(yarns) {\\n  let seen = {};\\n  let found = [];\\n  for (yarn in yarns) {\\n    if (!seen.has(yarn.colour)) {\\n      seen[yarn.colour] = true;\\n      found.push({\\n        name: yarn.name,\\n        colour: yarn.colour,\\n      });\\n    }\\n  }\\n  return found;\\n}\\n\\n// The cloth: its threads of one colour. A warp thread is\\n// drawn upright and a weft thread lying across, each a\\n// little narrower than its square, so the weave shows.\\nexport fn cloth(at, draft, colours, colour) {\\n  let ends = colours.warp.length;\\n  let below = at.y + clothTop(draft);\\n  for ([weft, pick] in colours.weft) {\\n    let top = below + pick * cell;\\n    for ([warp, end] in colours.warp) {\\n      let left = at.x + across(ends, end);\\n      if (warpShows(draft, end, pick)) {\\n        if (warp == colour) {\\n          rect(left + 0.25, top, cell - 0.5, cell);\\n        }\\n      } else if (weft == colour) {\\n        rect(left, top + 0.25, cell, cell - 0.5);\\n      }\\n    }\\n  }\\n}\\n\\n// The numbers beside a draft: the shafts, up the left of the\\n// threading, and the treadles, over the tie-up. Lettering\\n// comes back as a text block, measured from the draft's\\n// corner: the program places it in a text layer.\\nexport fn numbers(draft, size) {\\n  return &{\\n    for (shaft in 1..draft.shafts) {\\n      text(-5, (draft.shafts - shaft) * cell + 4.8)\`\${shaft}\`;\\n    }\\n    for (treadle in 1..draft.tieUp.length) {\\n      text(sideLeft(size) + (treadle - 0.5) * cell, -3)\`\${treadle}\`;\\n    }\\n  };\\n}\\n\\n// The names of a draft's four parts, over and under it. A\\n// text block too, measured from the draft's corner.\\nexport fn partNames(draft, size) {\\n  let middle = size.ends * cell / 2;\\n  let side = sideLeft(size) + draft.tieUp.length * cell / 2;\\n  let under = draftHeight(draft, size) + 12;\\n  return &{\\n    text(middle, -11)\`threading\`;\\n    text(side, -11)\`tie-up\`;\\n    text(middle, under)\`drawdown\`;\\n    text(side, under)\`treadling\`;\\n  };\\n}\\n\\n// Every way of treadling in a draft file, each as a draft\\n// with a place on the page: \`page.across\` to a row, each row\\n// centred, starting at \`page.top\`.\\nexport fn sampler(file, size, page) {\\n  let drafts = [];\\n  let ways = file.treadlings.length;\\n  for ([way, index] in file.treadlings) {\\n    let draft = draftOf(file, way);\\n    check(draft);\\n    let wide = draftWidth(draft, size);\\n    let step = wide + 44;\\n    let rowStep = draftHeight(draft, size) + 50;\\n    let column = index % page.across;\\n    let row = floor(index / page.across);\\n    let inRow = min(page.across, ways - row * page.across);\\n    let left = (page.width - inRow * step + 44) / 2;\\n    let at = Point(left + column * step, page.top + row * rowStep);\\n    drafts.push({\\n      ...draft,\\n      at: at,\\n      nameAt: Point(at.x + wide / 2, at.y - 14),\\n    });\\n  }\\n  return drafts;\\n}\\n","kind":"library"},{"path":"pathogen.json","text":"{\\n  \\"entryPoints\\": [\\"main.pathogen\\", \\"houndstooth.pathogen\\"]\\n}\\n","kind":"project"}],"fonts":[],"drawings":[{"program":"houndstooth.pathogen","url":"/blog/samples/post65/03-sampler/houndstooth.svg"},{"program":"main.pathogen","url":"/blog/samples/post65/03-sampler/main.svg"}]}</script>
+</mini-workspace></p>
+<h3>The sheet</h3>
+<p><code>kit.sampler</code> makes a draft for each treadling in the file, checks it,
+and gives it a place on the page: two to a row, each row centred. The
+program draws them with one loop for each layer:</p>
+<pre><code class="hljs language-pathogen"><span class="id">lines</span>.<span class="kw">apply</span> {
+  <span class="kw">for</span> (<span class="id">draft</span> <span class="kw">in</span> <span class="id">drafts</span>) {
+    <span class="id">kit</span>.<span class="mt">grids</span>(<span class="id">draft</span>.<span class="id">at</span>, <span class="id">draft</span>, <span class="id">size</span>);
+  }
+}
+</code></pre><p>The four cloths differ by one short list each:</p>
+<table>
+<thead>
+<tr>
+<th>Treadling</th>
+<th>The list</th>
+<th>The cloth</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Straight</td>
+<td><code>[1, 2, 3, 4]</code></td>
+<td>a diagonal: each pick is the one before, moved one thread along</td>
+</tr>
+<tr>
+<td>Reversed</td>
+<td><code>[4, 3, 2, 1]</code></td>
+<td>the diagonal leaning the other way</td>
+</tr>
+<tr>
+<td>Point</td>
+<td><code>[1, 2, 3, 4, 3, 2]</code></td>
+<td>a zigzag: the diagonal climbs, turns at the point and comes back</td>
+</tr>
+<tr>
+<td>Broken</td>
+<td><code>[1, 2, 4, 3]</code></td>
+<td>the diagonal broken into short pieces: the order skips where it turns</td>
+</tr>
+</tbody></table>
+<p>&quot;Point&quot; and &quot;broken&quot; are weavers&#39; names for these orders. Handwoven
+magazine&#39;s
+<a href="https://handwovenmagazine.com/refresh-your-weaving-knowledge-with-this-twill-glossary">twill glossary</a>
+defines point twill as orders that &quot;progress through the shafts (or
+treadles) to the last and then reverse and return to the first&quot;, and
+broken twill as orders that skip at their reversing points, &quot;breaking
+the twill diagonals&quot;.</p>
+<h3>Houndstooth, from the yarn list</h3>
+<p>The sample holds a second program, <code>houndstooth.pathogen</code>. To see its
+sheet, click <code>main.pathogen</code> over the sampler&#39;s code and choose
+<code>houndstooth.pathogen</code> from the list: the preview changes to it.</p>
+<p>It is <code>main.pathogen</code> with one line changed, the line that names the
+yarn list: <code>&quot;./data/yarns.csv&quot;</code> has become <code>&quot;./data/houndstooth.csv&quot;</code>.
+And that list is four rows:</p>
+<pre><code class="hljs language-text">part,count,colour,name
+warp,4,#27364f,indigo
+warp,4,#d9c8a0,flax
+weft,4,#27364f,indigo
+weft,4,#d9c8a0,flax
+</code></pre><p>Four dark threads then four light, in the warp and in the weft. Nothing
+about the weave changed: the threading, the tie-up and the four
+treadlings are the same file. Under the straight treadling the cloth is
+now houndstooth, the check with the pointed teeth. That is the
+traditional recipe, as
+<a href="https://en.wikipedia.org/wiki/Houndstooth">Wikipedia&#39;s article on it</a>
+gives it: &quot;alternating bands of four dark and four light threads&quot; in
+both directions, &quot;woven in a simple 2:2 twill&quot;. The reversed treadling
+weaves the same check upside down, and Point and Broken turn the same
+yarns into figures of their own.</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/a-weaving-draft-is-three-lists-yarns.png" alt="The same workspace with data/houndstooth.csv open in a second tab of the editor: a header row, &quot;part,count,colour,name&quot;, and four rows, warp 4 indigo, warp 4 flax, weft 4 indigo, weft 4 flax, each with its colour&#39;s code. The preview beside it shows the sheet of four drafts with the cloth in four-thread bands of dark blue and tan: Straight and Reversed are houndstooth checks, one the other upside down, and Point and Broken are larger figures. A chip under the preview reads &quot;houndstooth&quot;" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/a-weaving-draft-is-three-lists-yarns.dark.png" alt="The same workspace with data/houndstooth.csv open in a second tab of the editor: a header row, &quot;part,count,colour,name&quot;, and four rows, warp 4 indigo, warp 4 flax, weft 4 indigo, weft 4 flax, each with its colour&#39;s code. The preview beside it shows the sheet of four drafts with the cloth in four-thread bands of dark blue and tan: Straight and Reversed are houndstooth checks, one the other upside down, and Point and Broken are larger figures. A chip under the preview reads &quot;houndstooth&quot;" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>A yarn list a weaver edits, beside the cloth it makes. The weave is the same as before; only the colours&#39; order changed.</figcaption></figure>
+<p>With two programs in a workspace, the
+<a href="/docs#workspace-files-the-preview-and-the-program-list">program list</a>
+shows each one&#39;s sheet, and editing the kit or the draft redraws both.</p>
+<h2>A new cloth from a changed list</h2>
+<p>Click <strong>Open in Playground</strong> under the last sample. The New Workspace
+page lists six files in two folders: the kit, the draft, the two yarn
+lists and the two programs. The workspace it makes has all of them, and
+a <code>pathogen.json</code> that names the two programs.</p>
+<p>Now change one list in <code>data/twill.yaml</code>. Make the threading a point
+too:</p>
+<pre><code class="hljs language-yaml">threading: [1, 2, 3, 4, 3, 2]
+</code></pre><p>All four drafts redraw. Under the Point treadling, the cloth turns into
+diamonds. The treadling there is now the same list as the threading,
+which weavers call &quot;tromp as writ&quot;, treadle as written; Handwoven&#39;s
+<a href="https://handwovenmagazine.com/tromp-as-writ/">note on the phrase</a> says
+what to expect: &quot;the design will be symmetrical along the diagonal&quot;.
+Under the Straight treadling the same threading gives what the twill
+glossary calls &quot;a horizontal zigzag design&quot;.</p>
+<p>Other changes are as small:</p>
+<ul>
+<li><strong>Another colour order</strong> is rows in a yarn list. Change each <code>4</code> to a
+<code>2</code> for a figure half the size.</li>
+<li><strong>Another weave on four shafts</strong> is the <code>tieUp</code>. Give it two
+treadles, <code>[1, 3]</code> and <code>[2, 4]</code>, and replace the four treadlings with
+one, named as you like, with a <code>treadling</code> of <code>[1, 2]</code>. The cloth is
+plain weave, over one and under one.</li>
+<li><strong>More shafts</strong> is <code>shafts</code>, longer lists, and nothing in the kit. The
+kit&#39;s <code>check</code> tells you when a list names a shaft or a treadle the
+draft doesn&#39;t have: press a fifth treadle in the Broken treadling,
+and the message is <code>Broken presses treadle 5, and the tie-up has treadles 1 to 4</code>.</li>
+<li><strong>More cloth</strong> is <code>size</code> in the program, the number of ends and picks
+each draft shows. The page&#39;s own size is the program&#39;s too, so make
+its <code>ViewBox</code> and its <code>page</code> line larger to match.</li>
+<li><strong>Bigger squares</strong> are <code>cell</code> and <code>space</code> at the top of the kit.</li>
+</ul>
+<h2>Still missing</h2>
+<p>The file format weaving programs share is WIF, and Pathogen doesn&#39;t
+read it. WIF, the Weaving Information File, is a format of its own:
+Handwoven
+<a href="https://handwovenmagazine.com/ever-wonder-what-wifs-are-good-for/">describes it</a>
+as &quot;a non-proprietary file format for weaving drafts&quot; that lets one
+program open a draft made in another. It is text, and none of the kinds
+of text Pathogen imports, so a draft you find has to be retyped as the
+three lists above. There are plenty to find:
+<a href="https://handweaving.net/">Handweaving.net</a> holds &quot;over 75,000 weaving
+drafts&quot;, by
+<a href="https://handwovenmagazine.com/handweaving-net-from-the-beginning-and-into-the-future/">Handwoven&#39;s count</a>
+in 2022.</p>
+<p>A drawdown here is a diagram, not a picture of finished cloth. Every
+thread is drawn as wide as every other, on a square grid. It shows
+which thread is on top, and nothing about how a yarn of a given
+thickness will look.</p>
+<p>Nothing on the sheet can be dragged. Trying a colour is editing a row
+and looking, which is quick, but it isn&#39;t a slider.</p>
+<p>The kit knows one kind of draft: a threading, a tie-up and a treadling,
+for a loom with treadles whose shafts rise. A draft written any other
+way isn&#39;t covered.</p>
+<p>Next in the series: a cross-stitch chart, drawn from a list of threads.</p>
+<p><a href="/docs#modules-modules">Modules</a> has every rule for a kit, and
+<a href="/docs#data-import-data-imports">Data Imports</a> every rule for a table.</p>
 `,
   'ask-the-path': `<p><em>Part 1 of 5 in Drawing Without Bookkeeping — a form on one side, its
 annotated twin on the other, and nothing copied between them.</em></p>
@@ -21656,10 +22435,11 @@ module, two tables and one line.</em></p>
 <p><strong>Series: A Kit and a Table</strong></p>
 <ol>
 <li><strong>One Chord Box, Twelve Keys</strong> (this post) — a worksheet of chord diagrams</li>
+<li><a href="/blog/a-weaving-draft-is-three-lists">A Weaving Draft Is Three Lists</a> — a twill sampler, and houndstooth from a yarn list</li>
 </ol>
-<p>Seven more follow, one craft each: a weaving draft, a cross-stitch chart,
-place cards, a laser-cut box, a carton, an origami crease pattern and a
-route to hang on a wall.</p>
+<p>Six more follow, one craft each: a cross-stitch chart, place cards, a
+laser-cut box, a carton, an origami crease pattern and a route to hang
+on a wall.</p>
 </blockquote>
 <blockquote>
 <p><strong>Prerequisites:</strong> This post assumes you can write an <code>import</code>
@@ -22272,8 +23052,9 @@ pages above is its own program and its own
 together in another tool.</p>
 <p>Staff notation, the five lines and the notes on them, isn&#39;t attempted
 here. It is a much larger kit.</p>
-<p>Next in the series: a weaving draft, where the table is three lists and
-the kit turns them into cloth.</p>
+<p>Next in the series:
+<a href="/blog/a-weaving-draft-is-three-lists">A Weaving Draft Is Three Lists</a>,
+where the table is three lists and the kit turns them into cloth.</p>
 <p><a href="/docs#modules-modules">Modules</a> has every rule for a kit, and
 <a href="/docs#data-import-data-imports">Data Imports</a> every rule for a table.</p>
 `,

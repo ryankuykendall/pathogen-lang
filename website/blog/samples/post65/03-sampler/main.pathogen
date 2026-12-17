@@ -1,0 +1,103 @@
+// A twill sampler: one threading and four ways of treadling
+// it, each drawn as a draft with its cloth in colour.
+import * as kit from "./parts/draft.pathogen";
+import twill from "./data/twill.yaml";
+import yarns from "./data/yarns.csv" with {
+  columns: [
+    { key: "part", type: String },
+    { key: "count", type: Integer },
+    { key: "colour", type: String },
+    { key: "name", type: String }
+  ]
+};
+
+define ViewBox(0, 0, 460, 520);
+
+// The page's layers, each with a look from the kit. The
+// cloth's layers are made further down, one for each colour.
+let paper = PathLayer('paper') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+let cloth = GroupLayer('cloth') #{};
+let lines = PathLayer('lines') << kit.lineStyle;
+let ink = PathLayer('ink') << kit.inkStyle;
+let rings = PathLayer('rings') << kit.ringStyle;
+let title = TextLayer('title') << kit.titleStyle;
+let names = TextLayer('names') << kit.nameStyle;
+let small = TextLayer('small') << kit.smallStyle;
+
+// How much cloth each draft shows: 24 warp threads, which
+// weavers call ends, and 24 passes of the weft, or picks.
+let size = {
+  ends: 24,
+  picks: 24,
+};
+
+// The colour of every one of those threads, from the yarn
+// list: a list for the warp and a list for the weft.
+let colours = kit.colours(yarns, size);
+
+// The page's size, the same as the ViewBox; where the first
+// row of drafts starts; and how many drafts go across.
+let page = {
+  width: 460,
+  height: 520,
+  top: 98,
+  across: 2,
+};
+let middle = page.width / 2;
+let drafts = kit.sampler(twill, size, page);
+
+paper.apply {
+  rect(0, 0, page.width, page.height);
+}
+
+// One layer for each colour of yarn, holding that colour's
+// threads in every draft.
+for (yarn in kit.palette(yarns)) {
+  let yarnLayer = PathLayer(`yarn-${yarn.name}`) #{
+    fill: ${yarn.colour};
+    stroke: none;
+  };
+  cloth.append(yarnLayer);
+  yarnLayer.apply {
+    for (draft in drafts) {
+      kit.cloth(draft.at, draft, colours, yarn.colour);
+    }
+  }
+}
+
+lines.apply {
+  for (draft in drafts) {
+    kit.grids(draft.at, draft, size);
+  }
+}
+
+ink.apply {
+  for (draft in drafts) {
+    kit.marks(draft.at, draft, size);
+  }
+}
+
+rings.apply {
+  for (draft in drafts) {
+    kit.rings(draft.at, draft, size);
+  }
+}
+
+// The page's heading, from the draft file.
+title.apply {
+  text(middle, 40)`${twill.name}`;
+}
+
+small.apply {
+  text(middle, 58)`One threading, ${twill.threading.length} ends to a repeat, on ${twill.shafts} shafts`;
+}
+
+// Each draft's name over it.
+names.apply {
+  for (draft in drafts) {
+    text(draft.nameAt.x, draft.nameAt.y)`${draft.name}`;
+  }
+}

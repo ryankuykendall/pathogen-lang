@@ -1,0 +1,291 @@
+// A kit for weaving drafts: the diagram that says how a loom
+// is threaded and worked, and shows the cloth that comes out.
+module;
+
+// One thread's square on the page, and the space between a
+// draft's four parts.
+export const cell = 6;
+export const space = 8;
+
+// The kit's look. A program gives these to its layers.
+export const lineStyle = #{
+  fill: none;
+  stroke: #b3ad9d;
+  stroke-width: 0.5;
+};
+export const inkStyle = #{
+  fill: #2b2a33;
+  stroke: none;
+};
+export const ringStyle = #{
+  fill: none;
+  stroke: #2b2a33;
+  stroke-width: 1;
+};
+export const nameStyle = #{
+  font-family: Georgia, serif;
+  font-size: 13;
+  font-weight: 700;
+  fill: #2b2a33;
+  text-anchor: middle;
+};
+export const titleStyle = nameStyle << #{
+  font-size: 17;
+};
+export const smallStyle = #{
+  font-family: system-ui, sans-serif;
+  font-size: 8;
+  fill: #6b6878;
+  text-anchor: middle;
+};
+export const numberStyle = smallStyle << #{
+  font-size: 5;
+};
+
+// A draft: a draft file's threading and tie-up with one of
+// its ways of treadling. Three lists, and the number of
+// shafts.
+export fn draftOf(file, way) {
+  return {
+    name: way.name,
+    shafts: file.shafts,
+    threading: file.threading,
+    tieUp: file.tieUp,
+    treadling: way.treadling,
+  };
+}
+
+fn isShaft(draft, shaft) {
+  return isInteger(shaft) && shaft >= 1 && shaft <= draft.shafts;
+}
+
+// Stops with a message when the three lists disagree: a
+// thread on a shaft the loom doesn't have, or a pick on a
+// treadle that isn't tied up.
+export fn check(draft) {
+  let treadles = draft.tieUp.length;
+  for (shaft in draft.threading) {
+    assert(isShaft(draft, shaft), `the threading names shaft ${shaft}, and the loom has shafts 1 to ${draft.shafts}`);
+  }
+  for ([tied, index] in draft.tieUp) {
+    for (shaft in tied) {
+      assert(isShaft(draft, shaft), `treadle ${index + 1} lifts shaft ${shaft}, and the loom has shafts 1 to ${draft.shafts}`);
+    }
+  }
+  for (treadle in draft.treadling) {
+    assert(isInteger(treadle) && treadle >= 1 && treadle <= treadles, `${draft.name} presses treadle ${treadle}, and the tie-up has treadles 1 to ${treadles}`);
+  }
+}
+
+// The rule that makes the cloth. A warp thread shows where
+// its shaft is lifted; everywhere else the weft crosses over
+// it. Both lists repeat for as long as the cloth goes on.
+export fn warpShows(draft, end, pick) {
+  let shaft = draft.threading[end % draft.threading.length];
+  let treadle = draft.treadling[pick % draft.treadling.length];
+  for (lifted in draft.tieUp[treadle - 1]) {
+    if (lifted == shaft) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Where a draft's parts sit, from its top left corner. A
+// draft is read from its top right: the first warp thread
+// is the column nearest the tie-up, and shaft 1 is the row
+// nearest the cloth.
+fn across(ends, end) {
+  return (ends - 1 - end) * cell;
+}
+fn clothTop(draft) {
+  return draft.shafts * cell + space;
+}
+fn sideLeft(size) {
+  return size.ends * cell + space;
+}
+export fn draftWidth(draft, size) {
+  return sideLeft(size) + draft.tieUp.length * cell;
+}
+export fn draftHeight(draft, size) {
+  return clothTop(draft) + size.picks * cell;
+}
+
+// The functions below draw a part of a draft into the layer
+// the program has open. `at` is the draft's top left corner.
+
+// A grid of squares, as lines.
+fn grid(left, top, columns, rows) {
+  for (column in 0..columns) {
+    M calc(left + column * cell) top
+    v calc(rows * cell)
+  }
+  for (row in 0..rows) {
+    M left calc(top + row * cell)
+    h calc(columns * cell)
+  }
+}
+
+// The lines of the threading, the tie-up and the treadling,
+// and a frame for the cloth.
+export fn grids(at, draft, size) {
+  let treadles = draft.tieUp.length;
+  let side = at.x + sideLeft(size);
+  let below = at.y + clothTop(draft);
+  grid(at.x, at.y, size.ends, draft.shafts);
+  grid(side, at.y, treadles, draft.shafts);
+  grid(side, below, treadles, size.picks);
+  rect(at.x, below, size.ends * cell, size.picks * cell);
+}
+
+// The black squares: the shaft each warp thread is on, and
+// the treadle pressed for each pick.
+export fn marks(at, draft, size) {
+  for (end in 0..<size.ends) {
+    let shaft = draft.threading[end % draft.threading.length];
+    let left = at.x + across(size.ends, end);
+    let top = at.y + (draft.shafts - shaft) * cell;
+    rect(left, top, cell, cell);
+  }
+  let side = at.x + sideLeft(size);
+  let below = at.y + clothTop(draft);
+  for (pick in 0..<size.picks) {
+    let treadle = draft.treadling[pick % draft.treadling.length];
+    rect(side + (treadle - 1) * cell, below + pick * cell, cell, cell);
+  }
+}
+
+// The tie-up: a ring where a treadle lifts a shaft. Rings
+// say the loom's shafts rise; a draft for a loom whose
+// shafts sink is written with crosses.
+export fn rings(at, draft, size) {
+  let side = at.x + sideLeft(size);
+  for ([tied, index] in draft.tieUp) {
+    for (shaft in tied) {
+      let middle = side + (index + 0.5) * cell;
+      let level = at.y + (draft.shafts - shaft + 0.5) * cell;
+      circle(middle, level, 1.8);
+    }
+  }
+}
+
+// The colour of each thread of one part of the cloth, "warp"
+// or "weft". A yarn list gives runs: so many threads of one
+// colour, then the next row's. The order repeats.
+fn colourOrder(yarns, part, threads) {
+  let order = [];
+  for (yarn in yarns) {
+    if (yarn.part == part) {
+      assert(isInteger(yarn.count) && yarn.count > 0, `the yarn list needs a whole number of threads for ${yarn.name}`);
+      for (thread in 0..<yarn.count) {
+        order.push(yarn.colour);
+      }
+    }
+  }
+  assert(order.length > 0, `the yarn list has no ${part} rows`);
+  let colours = [];
+  for (thread in 0..<threads) {
+    colours.push(order[thread % order.length]);
+  }
+  return colours;
+}
+
+// The colour of every warp thread and of every weft thread.
+export fn colours(yarns, size) {
+  return {
+    warp: colourOrder(yarns, 'warp', size.ends),
+    weft: colourOrder(yarns, 'weft', size.picks),
+  };
+}
+
+// Each colour in a yarn list, once, with its name.
+export fn palette(yarns) {
+  let seen = {};
+  let found = [];
+  for (yarn in yarns) {
+    if (!seen.has(yarn.colour)) {
+      seen[yarn.colour] = true;
+      found.push({
+        name: yarn.name,
+        colour: yarn.colour,
+      });
+    }
+  }
+  return found;
+}
+
+// The cloth: its threads of one colour. A warp thread is
+// drawn upright and a weft thread lying across, each a
+// little narrower than its square, so the weave shows.
+export fn cloth(at, draft, colours, colour) {
+  let ends = colours.warp.length;
+  let below = at.y + clothTop(draft);
+  for ([weft, pick] in colours.weft) {
+    let top = below + pick * cell;
+    for ([warp, end] in colours.warp) {
+      let left = at.x + across(ends, end);
+      if (warpShows(draft, end, pick)) {
+        if (warp == colour) {
+          rect(left + 0.25, top, cell - 0.5, cell);
+        }
+      } else if (weft == colour) {
+        rect(left, top + 0.25, cell, cell - 0.5);
+      }
+    }
+  }
+}
+
+// The numbers beside a draft: the shafts, up the left of the
+// threading, and the treadles, over the tie-up. Lettering
+// comes back as a text block, measured from the draft's
+// corner: the program places it in a text layer.
+export fn numbers(draft, size) {
+  return &{
+    for (shaft in 1..draft.shafts) {
+      text(-5, (draft.shafts - shaft) * cell + 4.8)`${shaft}`;
+    }
+    for (treadle in 1..draft.tieUp.length) {
+      text(sideLeft(size) + (treadle - 0.5) * cell, -3)`${treadle}`;
+    }
+  };
+}
+
+// The names of a draft's four parts, over and under it. A
+// text block too, measured from the draft's corner.
+export fn partNames(draft, size) {
+  let middle = size.ends * cell / 2;
+  let side = sideLeft(size) + draft.tieUp.length * cell / 2;
+  let under = draftHeight(draft, size) + 12;
+  return &{
+    text(middle, -11)`threading`;
+    text(side, -11)`tie-up`;
+    text(middle, under)`drawdown`;
+    text(side, under)`treadling`;
+  };
+}
+
+// Every way of treadling in a draft file, each as a draft
+// with a place on the page: `page.across` to a row, each row
+// centred, starting at `page.top`.
+export fn sampler(file, size, page) {
+  let drafts = [];
+  let ways = file.treadlings.length;
+  for ([way, index] in file.treadlings) {
+    let draft = draftOf(file, way);
+    check(draft);
+    let wide = draftWidth(draft, size);
+    let step = wide + 44;
+    let rowStep = draftHeight(draft, size) + 50;
+    let column = index % page.across;
+    let row = floor(index / page.across);
+    let inRow = min(page.across, ways - row * page.across);
+    let left = (page.width - inRow * step + 44) / 2;
+    let at = Point(left + column * step, page.top + row * rowStep);
+    drafts.push({
+      ...draft,
+      at: at,
+      nameAt: Point(at.x + wide / 2, at.y - 14),
+    });
+  }
+  return drafts;
+}

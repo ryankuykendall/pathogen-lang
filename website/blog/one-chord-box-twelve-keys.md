@@ -34,10 +34,11 @@ module, two tables and one line.*
 
 > **Series: A Kit and a Table**
 > 1. **One Chord Box, Twelve Keys** (this post) — a worksheet of chord diagrams
+> 2. [A Weaving Draft Is Three Lists](/blog/a-weaving-draft-is-three-lists) — a twill sampler, and houndstooth from a yarn list
 >
-> Seven more follow, one craft each: a weaving draft, a cross-stitch chart,
-> place cards, a laser-cut box, a carton, an origami crease pattern and a
-> route to hang on a wall.
+> Six more follow, one craft each: a cross-stitch chart, place cards, a
+> laser-cut box, a carton, an origami crease pattern and a route to hang
+> on a wall.
 
 > **Prerequisites:** This post assumes you can write an `import`
 > ([Move a Function into a Module](/blog/move-a-function-into-a-module)),
@@ -497,8 +498,9 @@ together in another tool.
 Staff notation, the five lines and the notes on them, isn't attempted
 here. It is a much larger kit.
 
-Next in the series: a weaving draft, where the table is three lists and
-the kit turns them into cloth.
+Next in the series:
+[A Weaving Draft Is Three Lists](/blog/a-weaving-draft-is-three-lists),
+where the table is three lists and the kit turns them into cloth.
 
 [Modules](/docs#modules-modules) has every rule for a kit, and
 [Data Imports](/docs#data-import-data-imports) every rule for a table.

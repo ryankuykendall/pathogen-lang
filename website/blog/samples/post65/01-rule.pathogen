@@ -1,0 +1,78 @@
+// The rule behind a weaving draft: three lists say which
+// threads show in the cloth.
+define ViewBox(0, 0, 200, 200);
+
+let paper = PathLayer('paper') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+let warp = PathLayer('warp') #{
+  fill: #27364f;
+  stroke: none;
+};
+let weft = PathLayer('weft') #{
+  fill: #d9c8a0;
+  stroke: none;
+};
+
+// The shaft each warp thread goes through.
+let threading = [1, 2, 3, 4];
+
+// One list for each treadle: the shafts it lifts.
+let tieUp = [
+  [1, 2],
+  [2, 3],
+  [3, 4],
+  [1, 4],
+];
+
+// The treadle pressed for each pick, the weft's pass across.
+let treadling = [1, 2, 3, 4];
+
+// Whether a warp thread shows at a pick: whether its shaft
+// is one of those the pick's treadle lifts. The threading
+// and the treadling repeat for as long as the cloth goes on.
+fn warpShows(end, pick) {
+  let shaft = threading[end % threading.length];
+  let treadle = treadling[pick % treadling.length];
+  for (lifted in tieUp[treadle - 1]) {
+    if (lifted == shaft) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Sixteen threads each way, each in a square of 10. A draft
+// counts its warp threads from the right.
+let threads = 16;
+let cell = 10;
+let corner = Point(20, 20);
+
+paper.apply {
+  rect(0, 0, 200, 200);
+}
+
+// A warp thread runs down the cloth: upright where it shows.
+warp.apply {
+  for (pick in 0..<threads) {
+    for (end in 0..<threads) {
+      if (warpShows(end, pick)) {
+        let left = corner.x + (threads - 1 - end) * cell;
+        rect(left + 0.5, corner.y + pick * cell, cell - 1, cell);
+      }
+    }
+  }
+}
+
+// The weft runs across, and shows wherever the warp doesn't.
+weft.apply {
+  for (pick in 0..<threads) {
+    for (end in 0..<threads) {
+      if (!warpShows(end, pick)) {
+        let left = corner.x + (threads - 1 - end) * cell;
+        rect(left, corner.y + pick * cell + 0.5, cell, cell - 1);
+      }
+    }
+  }
+}
