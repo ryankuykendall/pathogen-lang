@@ -3,34 +3,17 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { Command } from 'commander';
-import hljs from 'highlight.js/lib/core';
 
 import { docImageCss } from '../playground/utils/doc-image-css.js';
 import { siteHeaderHtml } from '../playground/utils/site-header-template.js';
 import { copyDocImages, docImageRenderer, listDocImages } from './lib/doc-images';
+// The languages a fence can name (```text plain, ```xml for SVG output,
+// ```yaml and ```json for data files…): one list, shared with the blog.
+import { GUESSED_IN_DOCS, highlightFence } from './lib/fence-languages';
 
-// Register languages we need
-import bash from 'highlight.js/lib/languages/bash';
-import javascript from 'highlight.js/lib/languages/javascript';
-import json from 'highlight.js/lib/languages/json';
-import plaintext from 'highlight.js/lib/languages/plaintext';
-import xml from 'highlight.js/lib/languages/xml';
-import yaml from 'highlight.js/lib/languages/yaml';
 import { Marked } from 'marked';
 import { markedHighlight } from 'marked-highlight';
 import { pathogenCodeCssDark, pathogenCodeCssLight } from './pathogen-code-css';
-
-hljs.registerLanguage('javascript', javascript);
-hljs.registerLanguage('js', javascript);
-hljs.registerLanguage('bash', bash);
-hljs.registerLanguage('shell', bash);
-hljs.registerLanguage('json', json);
-// ```text blocks (compiler output, signatures, grammar) render plain, and
-// ```xml blocks (SVG output) as XML, instead of being auto-detected.
-hljs.registerLanguage('text', plaintext);
-hljs.registerLanguage('xml', xml);
-// ```yaml blocks (data files, docs/data-import.md "YAML") as YAML.
-hljs.registerLanguage('yaml', yaml);
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -54,17 +37,11 @@ const highlightExtension = markedHighlight({
       const looksLikeDSL = /^(let |fn |for |if |M |L |H |V |C |Q |A |Z |circle|rect|polygon|star)/m.test(code);
       if (looksLikeDSL) {
         // Highlight as JavaScript (close enough for our DSL)
-        return hljs.highlight(code, { language: 'javascript', ignoreIllegals: true }).value;
+        return highlightFence(code, 'javascript');
       }
-      // For other unlabeled blocks, try auto-detection
-      return hljs.highlightAuto(code).value;
     }
-    // Use specified language if available
-    if (hljs.getLanguage(lang)) {
-      return hljs.highlight(code, { language: lang, ignoreIllegals: true }).value;
-    }
-    // Fallback to auto-detection
-    return hljs.highlightAuto(code).value;
+    // The named language when the list has it, a guess otherwise
+    return highlightFence(code, lang, GUESSED_IN_DOCS);
   },
 });
 

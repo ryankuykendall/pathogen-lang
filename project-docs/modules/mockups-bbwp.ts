@@ -747,6 +747,36 @@ const SETS: MockupSet[] = [
     <p>With 1, 2 or 3: whether these colours will do, or which to change.</p>
   </div>`,
   },
+  {
+    dir: '../modules-articles/verify/fence-colours',
+    stamp: '2026-12-16-19:00:00',
+    slug: 'yaml-colours-in-posts',
+    title: 'YAML in a post’s code block, in colour',
+    lede: 'You, reading the weaving post: a YAML block in a post’s body shows almost uncoloured, and JSON and YAML there and in the docs should have light syntax colours. What was found: JSON was already coloured in both places and YAML in the docs; the blog’s build kept a language list of its own with no YAML in it, so a post’s YAML block got its comments greyed and nothing else. Both builds now colour a block from one list (<code>scripts/lib/fence-languages.ts</code>). The colours are the ones the docs’ YAML and every JSON block already had; nothing new was designed. Three posts change (the weaving post, the chord post, “The Table Says Where”); no docs block changes (770 compared). Screenshots from <code>shoot.ts</code> on the dev site; nothing is committed.',
+    figures: [
+      {
+        base: 'blog-yaml',
+        caption: '1 · A YAML block in a post',
+        note: 'The draft file in “A Weaving Draft Is Three Lists”. A code block is dark in both themes, as every code block on the blog is.',
+        variants: [
+          { label: 'before', tag: 'Before', note: 'Seven comments greyed; keys, numbers and names all the text colour.' },
+          { label: 'after', tag: 'After', note: 'Keys blue, numbers blue, names a paler blue, the dash of a list item yellow, comments grey. One thing to know: the highlighter goes by the look of the text, so the 2s in the name “A 2/2 twill” take the number blue, though the whole name is one string. The two blues are close.' },
+        ],
+      },
+      {
+        base: 'blog-json',
+        caption: '2 · A JSON block in a post: unchanged',
+        note: 'The chord file in “One Chord Box, Twelve Keys”. It was coloured before and is the same now; shown so the two formats can be seen side by side.',
+        variants: [{ label: 'after', tag: 'Now, as before', note: 'Keys and numbers blue, strings a paler blue, null in the keyword red.' }],
+      },
+      {
+        base: 'docs-yaml',
+        caption: '3 · A YAML block in the docs: unchanged',
+        note: 'The first YAML block on the docs page. The docs coloured YAML already; the post’s block now matches it.',
+        variants: [{ label: 'after', tag: 'Now, as before', note: 'The same colours as figure 1’s “After”.' }],
+      },
+    ],
+  },
 ];
 
 const STYLE = `

@@ -3,8 +3,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { Command } from 'commander';
-import hljs from 'highlight.js/lib/core';
 import { highlightPathogen } from '../src/highlight';
+import { highlightFence } from './lib/fence-languages';
 import { sampleFilesHtml, sampleProject } from './lib/sample-files';
 import type { SampleIo } from './lib/sample-files';
 import { sampleFonts } from './lib/sample-fonts';
@@ -12,31 +12,16 @@ import { pathogenCodeCssDark } from './pathogen-code-css';
 
 import { siteHeaderHtml } from '../playground/utils/site-header-template.js';
 
-// Register languages we need
-import bash from 'highlight.js/lib/languages/bash';
-import javascript from 'highlight.js/lib/languages/javascript';
-import json from 'highlight.js/lib/languages/json';
-import plaintext from 'highlight.js/lib/languages/plaintext';
-import xml from 'highlight.js/lib/languages/xml';
 import { Marked } from 'marked';
 import { markedHighlight } from 'marked-highlight';
 import { docImageCss } from '../playground/utils/doc-image-css.js';
 import { BLOG_IMAGES, copyDocImages, docImageRenderer, listDocImages } from './lib/doc-images';
 
-hljs.registerLanguage('javascript', javascript);
-hljs.registerLanguage('js', javascript);
-hljs.registerLanguage('bash', bash);
-hljs.registerLanguage('shell', bash);
-hljs.registerLanguage('json', json);
-hljs.registerLanguage('html', xml);
-hljs.registerLanguage('xml', xml);
-hljs.registerLanguage('toml', bash); // Close enough for toml highlighting
-// Compiler output, signatures, formulas, config files: shown as typed, not
-// guessed at by highlightAuto (tests/docs-examples.test.ts skips this tag).
-hljs.registerLanguage('text', plaintext);
 // Pathogen fences are highlighted by the real Lezer parser (see the
 // markedHighlight callback), NOT by hljs-as-javascript — which split dashed
 // style properties like `stroke-width` into two differently-colored tokens.
+// Every other fence (JSON, YAML, XML, shell…) is coloured by the list the docs
+// share: scripts/lib/fence-languages.ts.
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -58,10 +43,7 @@ const highlightExtension = markedHighlight({
     if (lang === 'pathogen') {
       return highlightPathogen(code);
     }
-    if (lang && hljs.getLanguage(lang)) {
-      return hljs.highlight(code, { language: lang, ignoreIllegals: true }).value;
-    }
-    return hljs.highlightAuto(code).value;
+    return highlightFence(code, lang);
   },
 });
 
