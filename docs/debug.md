@@ -169,7 +169,7 @@ The library exports the same grouping as `groupWarnings(warnings)` and `groupWar
 
 ## assert()
 
-`assert(condition, message?)` stops compilation with an error when the condition is false. Use it to pin an invariant the rest of the program depends on — a sample that must stay inside its viewBox, a measured width that must not exceed a column:
+`assert(condition, message?)` stops compilation with an error when the condition is false. The condition counts as true or false the way `if` decides ([Logical Operators](#syntax-logical-operators)). Use it to pin an invariant the rest of the program depends on — a sample that must stay inside its viewBox, a measured width that must not exceed a column:
 
 ```
 let label = PathBlock.fromGlyph('Wingspan', #{ font-family: system-ui; font-size: 14; });

@@ -61,9 +61,10 @@ describe('logical operators decide the way if does', () => {
     expect(valueOf(`false || ${expression}`, setup)).toBe(String(truthy));
   });
 
-  // The one value the operators refuse (docs/syntax.md "Logical Operators"): a built-in
+  // The one value a test refuses (docs/syntax.md "Logical Operators"): a built-in
   // function written by its own name with no parentheses. It is always there, so asking
-  // whether it counts as true can only be a forgotten `()`.
+  // whether it counts as true can only be a forgotten `()`. The operators first; `if`,
+  // `? :` and `assert` below.
   it.each([
     ['!PI', '`PI` is a built-in function, so it always counts as true — call it: `PI()`'],
     ['PI && true', '`PI` is a built-in function, so it always counts as true — call it: `PI()`'],
@@ -96,9 +97,60 @@ describe('logical operators decide the way if does', () => {
     expect(logged('fn has(after) { return !after ? 0 : 1; }\nlog(has(null), has(sin), has({|| 1}));')).toEqual(['0 1 1']);
   });
 
-  it('if and the conditional expression take a built-in function as true, as they always have', () => {
-    expect(logged("if (PI) { log('yes'); } else { log('no'); }")).toEqual(['yes']);
-    expect(valueOf('PI ? 1 : 2')).toBe('1');
+  // The same refusal wherever a test is asked for (2026-12-16; `if` and `? :` took the
+  // function as true until then, and `assert(PI)` could never fail).
+  const PI_REFUSED = '`PI` is a built-in function, so it always counts as true — call it: `PI()`';
+  const SIN_REFUSED = '`sin` is a built-in function, so it always counts as true — call it: `sin(…)`';
+  it.each([
+    ['if', "let ok = true;\nif (PI) { log('yes'); }", `Line 2: ${PI_REFUSED}`],
+    ['else if', "let ok = false;\nif (ok) { log('a'); }\nelse if (sin) { log('b'); }", `Line 3: ${SIN_REFUSED}`],
+    ['if inside a function', "fn run() {\n  if (PI) { return 1; }\n  return 0;\n}\nlog(run());", `Line 2: ${PI_REFUSED}`],
+    ['if inside a loop', 'for (step in 0..2) {\n  if (sin) { log(step); }\n}', `Line 2: ${SIN_REFUSED}`],
+    ['if inside a path block', 'let block = @{\n  if (PI) { h 10 }\n};', `Line 2: ${PI_REFUSED}`],
+    ['if inside a text block', 'let block = &{\n  if (PI) { text(0, 0)`a`; }\n};', `Line 2: ${PI_REFUSED}`],
+    // No line pinned here: every error inside a `text() { }` body counts its lines from
+    // the body's first line, so this one says "Line 1" (project-docs/modules/backlog.md, Bugs).
+    ['if inside a text', 'let label = &{\n  text(0, 0) {\n    if (PI) { tspan()`a`; }\n  }\n};', PI_REFUSED],
+    ['the conditional expression', 'let ok = true;\nlog(PI ? 1 : 2);', `Line 2: ${PI_REFUSED}`],
+    ['assert', 'let ok = true;\nassert(PI);', `Line 2: ${PI_REFUSED}`],
+    ['assert with a message', "let ok = true;\nassert(sin, 'never fails');", `Line 2: ${SIN_REFUSED}`],
+    // A switch's errors carry the switch's line.
+    ['a case guard', "let size = 3;\nswitch (size) {\n  case 3 where PI { log('three'); }\n}", `Line 2: ${PI_REFUSED}`],
+    ['a case guard in a switch expression', 'let size = 3;\nlet word = switch (size) {\n  case 3 where sin { 1 }\n  default { 0 }\n};', `Line 2: ${SIN_REFUSED}`],
+  ])('%s refuses a built-in function named without its parentheses', (_label, source, message) => {
+    expect(() => compile(source)).toThrow(message);
+  });
+
+  it('called, a built-in function is a test like any other in if, ? : and assert', () => {
+    expect(logged("if (PI()) { log('yes'); } else { log('no'); }")).toEqual(['yes']);
+    expect(logged("if (sin(0)) { log('yes'); } else { log('no'); }")).toEqual(['no']);
+    expect(valueOf('PI() ? 1 : 2')).toBe('1');
+    expect(() => compile('assert(PI());')).not.toThrow();
+    expect(() => compile('assert(sin(0));')).toThrow('assertion failed');
+  });
+
+  it('a variable that holds a function is still a test in if, ? : and assert', () => {
+    expect(logged("let after = sin;\nif (after) { log('yes'); } else { log('no'); }")).toEqual(['yes']);
+    expect(valueOf('after ? 1 : 2', 'let after = PI;')).toBe('1');
+    expect(valueOf('after ? 1 : 2', 'let after = null;')).toBe('2');
+    expect(() => compile('let after = sin;\nassert(after);')).not.toThrow();
+    // A function of the program by its own name is not a built-in: it stays a value that counts as true.
+    expect(logged("fn ready() { return 0; }\nif (ready) { log('yes'); }")).toEqual(['yes']);
+    expect(logged("let after = sin;\nswitch (3) {\n  case 3 where after { log('three'); }\n}")).toEqual(['three']);
+    expect(logged("switch (3) {\n  case 3 where PI() > 3 { log('three'); }\n}")).toEqual(['three']);
+  });
+
+  it('a value a block returns is a value, not a test: filter keeps its old rule', () => {
+    // `return sin;` hands back a function, as a variable that holds one would. The refusal
+    // is for a built-in's name written where the test itself is (code review, 2026-12-16).
+    expect(logged('let kept = [1, 2, 3].filter {|n| return sin; };\nlog(kept.length);')).toEqual(['3']);
+  });
+
+  it('a branch that is never reached is never looked at', () => {
+    expect(valueOf('false ? (PI ? 1 : 2) : 3')).toBe('3');
+    expect(logged("if (false) { if (PI) { log('in'); } } else { log('out'); }")).toEqual(['out']);
+    // A guard is asked only once its pattern has matched.
+    expect(logged("switch (3) {\n  case 4 where PI { log('four'); }\n  default { log('other'); }\n}")).toEqual(['other']);
   });
 
   it('the four cases of && and of ||', () => {

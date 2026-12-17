@@ -11,6 +11,7 @@ import type {
   SwitchExpression,
   SwitchStatement,
 } from '../parser/ast';
+import { describeBuiltinFunctionAsCondition } from './function-values';
 import { getStructDescriptor } from './struct-properties';
 import { isTruthy, toNumber, valuesEqual } from './value-semantics';
 
@@ -95,7 +96,13 @@ export function caseMatches(
   host: MatchHost,
 ): boolean {
   if (!clause.patterns.some((p) => patternMatches(p, scrutinee, host))) return false;
-  return clause.guard === null || isTruthy(host.evaluate(clause.guard));
+  if (clause.guard === null) return true;
+  const value = host.evaluate(clause.guard);
+  // A guard is a test like `if`'s, and refuses what `if` refuses: a built-in
+  // function named without its parentheses (docs/syntax.md "Logical Operators").
+  const refused = describeBuiltinFunctionAsCondition(value, clause.guard);
+  if (refused) host.fail(refused);
+  return isTruthy(value);
 }
 
 /**

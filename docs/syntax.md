@@ -748,7 +748,9 @@ What a skipped side would have done doesn't happen: a `log()` in it prints nothi
 
 `&&` binds tighter than `||`, so `a || b && c` is `a || (b && c)`. A function is a value, and counts as true whatever it would return. That lets a program test a variable that may hold a function or `null`: `if (after && after() > 0)`. To test what a function returns, call it: `!ready()`, not `!ready`.
 
-A built-in function named without its parentheses is the one value these three operators refuse. It is always there, so the test can only be a forgotten `()`: `!PI` stops with ``` `PI` is a built-in function, so it always counts as true — call it: `PI()` ```.
+A built-in function's name written without its parentheses is the one thing a test refuses. That holds in `if`, in a conditional (`? :`), in a `case`'s `where`, in `assert()`, after `!`, and on either side of `&&` or `||`. `PI` is a function, not a constant, and it can never be `null`, so testing it can only be a forgotten `()`. `if (PI)` and `!PI` both stop with ``` `PI` is a built-in function, so it always counts as true — call it: `PI()` ```. For a function that takes arguments, the hint reads `sin(…)`. A side or a branch that is skipped is not checked: `false && PI` is `false`.
+
+A variable or a parameter that holds a function, even a built-in one, can still be tested, as `after` is above. So can a function your program defines, with no error: `if (ready)` is always true, so write `if (ready())`.
 
 ### Arc Flags
 
@@ -1859,7 +1861,7 @@ if (size > 75) {
 }
 ```
 
-You can chain as many `else if` blocks as needed. Comparison results are booleans (`true` or `false`; see [Booleans](#syntax-booleans)). When every branch compares the same value, a [switch](#syntax-switch-statements) says it once.
+You can chain as many `else if` blocks as needed. Comparison results are booleans (`true` or `false`; see [Booleans](#syntax-booleans)). When every branch compares the same value, a [switch](#syntax-switch-statements) says it once. A condition can be any value; [Logical Operators](#syntax-logical-operators) lists what counts as false, and why `if (PI)` is an error.
 
 ## Switch Statements
 

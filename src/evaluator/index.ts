@@ -735,21 +735,26 @@ export function isProjectedTextValue(value: Value): value is ProjectedTextValue 
 
 export { isBooleanValue };
 
-/** Create a BooleanValue from a JS boolean or truthy/falsy expression */
 /**
- * Whether an operand of `!`, `&&` or `||` counts as true (isTruthy, as `if`
- * decides). The one value refused is a built-in function written by its name
- * without its parentheses: `!PI` is a forgotten `()`, never a question
+ * Whether a test counts as true (isTruthy): the condition of `if`, of `? :`
+ * and of `assert()`, and each operand of `!`, `&&` and `||`. Every place the
+ * language asks that question comes through here, so that they agree.
+ *
+ * The one value refused is a built-in function written by its name without
+ * its parentheses: `if (PI)` and `!PI` are a forgotten `()`, never a question
  * (function-values.ts; docs/syntax.md "Logical Operators").
+ *
+ * `holder` is the node the test belongs to, for a line when the test has none.
  */
-function logicalOperandIsTrue(operand: Expression, scope: Scope, operator: Expression): boolean {
-  const value = evaluateExpression(operand, scope);
-  const refused = describeBuiltinFunctionAsCondition(value, operand);
-  // An `&&` or `||` node carries no position of its own; the operand's line is the one wanted anyway.
-  if (refused) throw new Error(formatError(refused, getLine(operand) ?? getLineDeep(operator)));
+function countsAsTrue(test: Expression, scope: Scope, holder: unknown): boolean {
+  const value = evaluateExpression(test, scope);
+  const refused = describeBuiltinFunctionAsCondition(value, test);
+  // An `&&` or `||` node carries no position of its own; the test's line is the one wanted anyway.
+  if (refused) throw new Error(formatError(refused, getLine(test) ?? getLineDeep(holder)));
   return isTruthy(value);
 }
 
+/** Create a BooleanValue from a JS boolean or truthy/falsy expression */
 function boolVal(v: boolean | number): BooleanValue {
   return { type: 'BooleanValue', value: v ? 1 : 0 };
 }
@@ -2968,8 +2973,9 @@ function evaluateExpression(expr: Expression, scope: Scope): Value {
     }
 
     case 'TernaryExpression': {
-      const condVal = evaluateExpression(expr.condition, scope);
-      return isTruthy(condVal) ? evaluateExpression(expr.consequent, scope) : evaluateExpression(expr.alternate, scope);
+      return countsAsTrue(expr.condition, scope, expr)
+        ? evaluateExpression(expr.consequent, scope)
+        : evaluateExpression(expr.alternate, scope);
     }
 
     case 'SwitchExpression': {
@@ -3015,9 +3021,9 @@ function evaluateExpression(expr: Expression, scope: Scope): Value {
       // operand evaluation below. The result is always a boolean.
       // docs/syntax.md "Logical Operators"; tests/logical-operators.test.ts.
       if (expr.operator === '&&' || expr.operator === '||') {
-        const leftTruth = logicalOperandIsTrue(expr.left, scope, expr);
+        const leftTruth = countsAsTrue(expr.left, scope, expr);
         if (leftTruth === (expr.operator === '||')) return boolVal(leftTruth);
-        return boolVal(logicalOperandIsTrue(expr.right, scope, expr));
+        return boolVal(countsAsTrue(expr.right, scope, expr));
       }
 
       const left = evaluateExpression(expr.left, scope);
@@ -3159,7 +3165,7 @@ function evaluateExpression(expr: Expression, scope: Scope): Value {
     case 'UnaryExpression': {
       // `!` decides the way `if` does, like && and || above: `!null` is true,
       // `![]` is false. Unary minus still needs a number.
-      if (expr.operator === '!') return boolVal(!logicalOperandIsTrue(expr.argument, scope, expr));
+      if (expr.operator === '!') return boolVal(!countsAsTrue(expr.argument, scope, expr));
       const arg = evaluateExpression(expr.argument, scope);
       if (arg === null) {
         throw new Error(formatError('Cannot use null in arithmetic expression', getLine(expr)));
@@ -3689,9 +3695,8 @@ function evaluateTextBlockBody(stmts: Statement[], scope: Scope, elements: TextB
     }
 
     if (stmt.type === 'IfStatement') {
-      const cond = evaluateExpression(stmt.condition, scope);
       // Propagate loop flow out of the taken branch to the enclosing loop
-      if (isTruthy(cond)) {
+      if (countsAsTrue(stmt.condition, scope, stmt)) {
         const flow = evaluateTextBlockBody(stmt.consequent, scope, elements);
         if (flow) return flow;
       } else if (stmt.alternate) {
@@ -8475,8 +8480,7 @@ function evaluateStatementBuiltin(call: FunctionCall, scope: Scope): void {
         formatError(`assert() expects 1 or 2 arguments, got ${call.args.length}`, getLine(call), getCol(call)),
       );
     }
-    const condition = evaluateExpression(call.args[0], scope);
-    if (isTruthy(condition)) return;
+    if (countsAsTrue(call.args[0], scope, call)) return;
     let message: string;
     if (call.args.length === 2) {
       const raw = evaluateExpression(call.args[1], scope);
@@ -10557,9 +10561,8 @@ function evaluateTextBody(items: TextBodyItem[], scope: Scope, children: TextChi
         unlockArray(iterable);
       }
     } else if (item.type === 'IfStatement') {
-      const condition = evaluateExpression(item.condition, scope);
       // Propagate loop flow out of the taken branch to the enclosing loop
-      if (isTruthy(condition)) {
+      if (countsAsTrue(item.condition, scope, item)) {
         const flow = evaluateTextBody(item.consequent as TextBodyItem[], scope, children);
         if (flow) return flow;
       } else if (item.alternate) {
@@ -10945,10 +10948,8 @@ function evaluateStatementToAccum(stmt: Statement, scope: Scope, accum: PathStor
     }
 
     case 'IfStatement': {
-      const condition = evaluateExpression(stmt.condition, scope);
-
       // Propagate loop flow out of the taken branch to the enclosing loop
-      if (isTruthy(condition)) {
+      if (countsAsTrue(stmt.condition, scope, stmt)) {
         return evaluateStatementsToAccum(stmt.consequent, createScope(scope), accum);
       } else if (stmt.alternate) {
         return evaluateStatementsToAccum(stmt.alternate, createScope(scope), accum);

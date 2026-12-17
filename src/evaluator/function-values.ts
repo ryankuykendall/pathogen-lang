@@ -83,7 +83,8 @@ export function describeFunctionAsNumber(value: Value, expr: Expression | undefi
 
 /**
  * The error text for a built-in function written by its own name, without its
- * parentheses, as an operand of `!`, `&&` or `||` (docs/syntax.md "Logical
+ * parentheses, where a test is asked for: the condition of `if`, of `? :`, of a
+ * `case`'s `where` and of `assert()`, and an operand of `!`, `&&` or `||` (docs/syntax.md "Logical
  * Operators"), or undefined for anything else.
  *
  * Only the bare built-in name: `PI` there is always the function (a program

@@ -84,7 +84,11 @@ describe('function values: used as a number', () => {
       'Line 1: `PI` is a built-in function, so it always counts as true — call it: `PI()`',
     );
     expect(logs('let after = {|| 1};\nlog(after && after() == 1);')).toEqual(['true']);
-    expect(logs("if (PI) { log('yes'); }")).toEqual(['yes']);
+    // `if` refuses it the same way (it took the function as true until 2026-12-16).
+    expect(() => compile("if (PI) { log('yes'); }")).toThrow(
+      'Line 1: `PI` is a built-in function, so it always counts as true — call it: `PI()`',
+    );
+    expect(logs("let after = sqrt;\nif (after) { log('yes'); }")).toEqual(['yes']);
   });
 
   it('other non-numbers keep the old message', () => {
