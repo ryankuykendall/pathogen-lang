@@ -164,13 +164,17 @@ export function adjustParsedLocations(
     if (typeof node.valueEnd === 'number') node.valueEnd = node.valueEnd - wrapOffset + sourceOffset;
   }
   if (node.type === 'StyleBlockLiteral' && node.incomplete) shift(node.incomplete);
-  // Recurse into all object properties that could contain AST nodes
+  // Recurse into every object under the node, typed or not. A `{|v| … }`
+  // block (`block: { params, body }`) has no `type`, and stopping at it left
+  // the statements of a block in a `return`'s value with positions counted
+  // from the `return`: an error in one named a line too early, and the
+  // formatter read the blank lines between them from the top of the file.
   for (const key of Object.keys(node)) {
     if (key === 'loc' || key === 'type') continue;
     const val = node[key];
     if (Array.isArray(val)) {
       for (const item of val) adjustParsedLocations(item, lineOffset, colOffset, wrapOffset, sourceOffset, seen);
-    } else if (val && typeof val === 'object' && val.type) {
+    } else if (val && typeof val === 'object') {
       adjustParsedLocations(val, lineOffset, colOffset, wrapOffset, sourceOffset, seen);
     }
   }

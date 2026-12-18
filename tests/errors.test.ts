@@ -637,6 +637,54 @@ describe('Method call error locations', () => {
   });
 });
 
+// A return's value is parsed on its own and its positions are then moved to
+// where it sits in the file. The move used to stop at a `{|v| … }` block (an
+// object with no `type`), so a statement inside one kept a line counted from
+// the `return`: the first case below said "Line 4".
+describe('positions inside a value written over several lines', () => {
+  const failsWith = (source: string, message: RegExp): void => {
+    expect(() => compile(source)).toThrow(message);
+  };
+
+  it('a block in a return names the line of the statement that failed', () => {
+    failsWith(
+      'fn doubled(list) {\n  return list.map() {|value|\n    let twice = value * 2;\n\n    return twice + missing;\n  };\n}\nlet out = doubled([1, 2]);\n',
+      /^Line 2: Error in \.map\(\) callback at index 0: Line 5, col 20: Undefined variable: missing$/,
+    );
+  });
+
+  it('a block inside a block in a return does too', () => {
+    failsWith(
+      'fn grid(rows) {\n  return rows.map() {|row|\n    return row.map() {|cell|\n      return cell + missing;\n    };\n  };\n}\nlet g = grid([[1]]);\n',
+      /Line 3: Error in \.map\(\) callback at index 0: Line 4, col 21: Undefined variable: missing$/,
+    );
+  });
+
+  it('the same block in a let names the same line (it was always right there)', () => {
+    failsWith(
+      'let list = [1, 2];\nlet out = list.map() {|value|\n  let twice = value * 2;\n\n  return twice + missing;\n};\n',
+      /Line 5, col 18: Undefined variable: missing$/,
+    );
+  });
+
+  it.each([
+    ['an object', 'fn spot() {\n  return {\n    x: 1,\n    y: missing,\n  };\n}\nlet s = spot();\n', /^Line 4, col 8: /],
+    ['a list', 'fn spot() {\n  return [\n    1,\n    missing,\n  ];\n}\nlet s = spot();\n', /^Line 4, col 5: /],
+    ['a switch', 'fn pick(kind) {\n  return switch(kind) {\n    case 1 { 10 }\n    default { missing }\n  };\n}\nlet p = pick(2);\n', /^Line 4, col 15: /],
+    ['a ternary', 'fn pick(kind) {\n  return kind > 1\n    ? 10\n    : missing;\n}\nlet p = pick(1);\n', /^Line 4, col 7: /],
+  ])('%s in a return names the line of the name that failed', (_label, source, position) => {
+    failsWith(source, position);
+    failsWith(source, /Undefined variable: missing$/);
+  });
+
+  it('a block in an if condition names the line of the statement that failed', () => {
+    failsWith(
+      'let list = [1, 2];\nif (list.filter() {|value|\n  return value > missing;\n}.length > 0) {\n  M 0 0\n}\n',
+      /Line 3, col 18: Undefined variable: missing$/,
+    );
+  });
+});
+
 describe('Void function calls', () => {
   it('void function as bare statement does not throw', () => {
     // A user-defined function that doesn't return anything
