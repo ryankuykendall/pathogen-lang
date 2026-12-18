@@ -1,0 +1,90 @@
+// The sheet to print: a card's lettering and ornament for
+// each guest on the list. The line each card is cut along
+// is another program's, cut.pathogen.
+import * as kit from "./parts/edges.pathogen";
+import * as sheet from "./parts/sheet.pathogen";
+import ornament from "./art/ornament.svg";
+
+// The font is Baumans, Copyright (c) 2011, Cyreal
+// (www.cyreal.org), with Reserved Font Name "Baumans",
+// under the SIL Open Font License, Version 1.1.
+@font "./fonts/Baumans-Regular.ttf";
+
+// The drawing's ViewBox is the sheet's page.
+define ViewBox(0, 0, sheet.page.width, sheet.page.height);
+
+// The two parts of the ornament, as the file has them.
+let stem = ornament.querySelector('#stem');
+let leaf = ornament.querySelector('#leaves');
+
+// The page's layers, all of them printed. The ornament's two
+// take the paint its file gives each part; the stem's line
+// is made finer, since the sprig is drawn at half size. The
+// paper's colour is for the screen: set its fill to none to
+// print without it.
+let paper = PathLayer('paper') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+let ink = PathLayer('ink') << kit.inkStyle;
+let sprigs = GroupLayer('sprigs') #{};
+let leaves = PathLayer('leaves') << leaf.styles;
+let stems = PathLayer('stems') << stem.styles << #{
+  stroke-width: 0.7;
+};
+sprigs.append(leaves, stems);
+let title = TextLayer('title') << kit.titleStyle;
+let small = TextLayer('small') << kit.smallStyle;
+
+// The lettering, in the font file's face.
+let nameStyle = #{
+  font-family: Baumans-Regular;
+  font-size: 15;
+};
+let noteStyle = #{
+  font-family: Baumans-Regular;
+  font-size: 8;
+};
+
+paper.apply {
+  rect(0, 0, sheet.page.width, sheet.page.height);
+}
+
+// The lettering: a guest's table, name and meal.
+ink.apply {
+  for ([guest, index] in sheet.guests) {
+    let spot = kit.layout(sheet.corners[index], sheet.card);
+    kit.lettering(`Table ${guest.table}`, noteStyle, spot.table, spot.room);
+    kit.lettering(guest.name, nameStyle, spot.name, spot.room);
+    kit.lettering(guest.meal, noteStyle, spot.meal, spot.room);
+  }
+}
+
+// The ornament under each name: the sprig and its mirror
+// image, at half the size it was drawn.
+let leafShape = leaf.toPathBlock();
+let stemShape = stem.toPathBlock();
+let tall = ornament.viewBox.height;
+leaves.apply {
+  for (corner in sheet.corners) {
+    let spot = kit.layout(corner, sheet.card);
+    kit.pair(leafShape, spot.sprig, 0.5, tall);
+  }
+}
+
+stems.apply {
+  for (corner in sheet.corners) {
+    let spot = kit.layout(corner, sheet.card);
+    kit.pair(stemShape, spot.sprig, 0.5, tall);
+  }
+}
+
+// The heading is in the page's top margin, outside every
+// card, so it is cut away with the rest of the sheet.
+title.apply {
+  text(sheet.page.width / 2, 34)`Place cards`;
+}
+
+small.apply {
+  text(sheet.page.width / 2, 50)`${sheet.guests.length} guests on a sheet that holds ${sheet.holds}`;
+}

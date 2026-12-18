@@ -36,9 +36,10 @@ few motifs written as text and a list of threads.*
 > 1. [One Chord Box, Twelve Keys](/blog/one-chord-box-twelve-keys) — a worksheet of chord diagrams
 > 2. [A Weaving Draft Is Three Lists](/blog/a-weaving-draft-is-three-lists) — a twill sampler, and houndstooth from a yarn list
 > 3. **A Sampler from a Thread List** (this post) — a cross-stitch chart with a key that counts itself
+> 4. [One Guest List, Every Place Card](/blog/one-guest-list-every-place-card) — a sheet of cards, each cut and lettered for one guest
 >
-> Five more follow, one craft each: place cards, a laser-cut box, a
-> carton, an origami crease pattern and a route to hang on a wall.
+> Four more follow, one craft each: a laser-cut box, a carton, an origami
+> crease pattern and a route to hang on a wall.
 
 > **Prerequisites:** This post assumes you can write an `import`
 > ([Move a Function into a Module](/blog/move-a-function-into-a-module)),
@@ -407,9 +408,41 @@ above:
 | `border(columns, rows, first, second)` | a border for a chart of that size, in two threads |
 
 The heart and the letters are kept in the module as text written in
-`X`, and the other two motifs are worked out. Each function writes its
-motif in the symbol it is given. The program gets that symbol from the
-thread list:
+`X`, and the other two motifs are worked out. Here is the alphabet, cut
+to its first letter:
+
+```pathogen
+// parts/motifs.pathogen
+module;
+
+// format-ignore
+const alphabet = {
+  A: [
+    '.XXX.',
+    'X...X',
+    'X...X',
+    'XXXXX',
+    'X...X',
+    'X...X',
+    'X...X',
+  ],
+};
+```
+
+The comment `// format-ignore` is there for **Format Document**, which
+gives a file one style of spacing and line breaks. Format Document packs
+a list of short strings several to a line: a letter's seven rows would
+come back as four on one line and three on the next, and stop looking
+like a letter. The heart's rows are just long enough to be left alone.
+The comment tells it to leave the next statement as typed, and here the
+next statement is the whole alphabet, so each of the 26 letters keeps
+its seven rows on seven lines and can be read, and mended, as the
+picture it is.
+[Keeping code as you wrote it](/docs#syntax-keeping-code-as-you-wrote-it-format-ignore)
+has the rest.
+
+Each function writes its motif in the symbol it is given. The program
+gets that symbol from the thread list:
 
 ```pathogen
 let named = kit.byCode(threads);
@@ -471,7 +504,7 @@ land on all four corners; on 54 they miss the two on the right. Ask for
 a chart 54 stitches across and the module answers:
 
 ```text
-Error: parts/motifs.pathogen line 184, col 3: assertion failed: this border fits a chart one square more than a multiple of four each way (53 by 25 fits); 54 by 25 doesn't
+Error: parts/motifs.pathogen line 320, col 3: assertion failed: this border fits a chart one square more than a multiple of four each way (53 by 25 fits); 54 by 25 doesn't
   called from main.pathogen line 41
 ```
 
@@ -567,7 +600,9 @@ those here.
 The key counts stitches, not thread: the kit doesn't know how much
 thread a stitch takes.
 
-Next in the series: place cards for every guest on a list.
+Next in the series:
+[One Guest List, Every Place Card](/blog/one-guest-list-every-place-card),
+a card for every guest on a list.
 
 [Modules](/docs#modules-modules) has every rule for a kit, and
 [Data Imports](/docs#data-import-data-imports) every rule for a table.

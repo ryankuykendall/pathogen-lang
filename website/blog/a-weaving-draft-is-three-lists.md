@@ -39,9 +39,10 @@ draft of three lists and a list of yarns.*
 > 1. [One Chord Box, Twelve Keys](/blog/one-chord-box-twelve-keys) — a worksheet of chord diagrams
 > 2. **A Weaving Draft Is Three Lists** (this post) — a twill sampler, and houndstooth from a yarn list
 > 3. [A Sampler from a Thread List](/blog/a-sampler-from-a-thread-list) — a cross-stitch chart with a key that counts itself
+> 4. [One Guest List, Every Place Card](/blog/one-guest-list-every-place-card) — a sheet of cards, each cut and lettered for one guest
 >
-> Five more follow, one craft each: place cards, a laser-cut box, a
-> carton, an origami crease pattern and a route to hang on a wall.
+> Four more follow, one craft each: a laser-cut box, a carton, an origami
+> crease pattern and a route to hang on a wall.
 
 > **Prerequisites:** This post assumes you can write an `import`
 > ([Move a Function into a Module](/blog/move-a-function-into-a-module)),
@@ -351,7 +352,22 @@ narrower than its square, which is what makes the picture read as
 threads.
 
 In this sample the yarns are two rows written in the program: every warp
-thread dark, every weft thread light. The next sample moves them out.
+thread dark, every weft thread light.
+
+```pathogen
+// format-ignore
+let yarns = [
+  { part: 'warp', count: 1, colour: '#27364f', name: 'indigo' },
+  { part: 'weft', count: 1, colour: '#d9c8a0', name: 'flax' },
+];
+```
+
+The comment `// format-ignore` is there for **Format Document**, which
+tidies a file's spacing and line breaks. It would write each of those
+rows over six lines, a key to a line, and they would stop reading as
+rows. The comment tells it to leave the next statement as typed
+([Keeping code as you wrote it](/docs#syntax-keeping-code-as-you-wrote-it-format-ignore)).
+The next sample moves the rows out of the program.
 
 ## The yarn list
 

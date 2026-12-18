@@ -1,0 +1,46 @@
+// The sheet that both programs draw on: the guest list, one
+// card's size and edge, the page, and where each card goes.
+// print.pathogen and cut.pathogen read all of it from here,
+// so the printing and the cut line can't disagree.
+module;
+
+import * as kit from "./edges.pathogen";
+import rows from "../data/guests.csv" with {
+  columns: [
+    { key: "name", type: String },
+    { key: "table", type: Integer },
+    { key: "meal", type: String }
+  ]
+};
+
+// The guests, a row of the list each.
+export const guests = rows;
+
+// One card's size, how many go on the sheet, and the edge
+// each is cut with.
+export const card = {
+  width: 150,
+  height: 90,
+};
+export const across = 3;
+export const down = 4;
+export const edge = 'scallop';
+
+// The page is worked out from the cards: a row's width and
+// 25 each side, and the heading's 62, the rows' height and
+// 28 under them. A wider card or another row makes the page
+// larger.
+const top = 62;
+export const page = {
+  width: kit.rowWidth(across, card) + 50,
+  height: top + kit.rowsHeight(down, card) + 28,
+};
+
+// The sheet has to hold a card for every guest.
+export const holds = across * down;
+assert(guests.length <= holds, `the sheet holds ${holds} cards, and the list has ${guests.length} guests`);
+
+// Each card's corner: the rows of cards sit in the middle of
+// the page, under the heading.
+const first = Point((page.width - kit.rowWidth(across, card)) / 2, top);
+export const corners = kit.places(guests.length, across, first, card);

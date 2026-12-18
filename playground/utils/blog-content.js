@@ -3,6 +3,14 @@
 
 export const blogIndex = [
   {
+    "slug": "one-guest-list-every-place-card",
+    "title": "One Guest List, Every Place Card",
+    "date": "2026-12-23",
+    "description": "A sheet of place cards from one guest list: a module with cut edges that fit any card and lettering that shrinks to fit, a CSV file of guests, a font file and an imported drawing. One program draws the sheet to print and a second draws only the lines to cut along.",
+    "series": "A Kit and a Table",
+    "seriesPart": 4
+  },
+  {
     "slug": "a-sampler-from-a-thread-list",
     "title": "A Sampler from a Thread List",
     "date": "2026-12-22",
@@ -2205,9 +2213,10 @@ few motifs written as text and a list of threads.</em></p>
 <li><a href="/blog/one-chord-box-twelve-keys">One Chord Box, Twelve Keys</a> — a worksheet of chord diagrams</li>
 <li><a href="/blog/a-weaving-draft-is-three-lists">A Weaving Draft Is Three Lists</a> — a twill sampler, and houndstooth from a yarn list</li>
 <li><strong>A Sampler from a Thread List</strong> (this post) — a cross-stitch chart with a key that counts itself</li>
+<li><a href="/blog/one-guest-list-every-place-card">One Guest List, Every Place Card</a> — a sheet of cards, each cut and lettered for one guest</li>
 </ol>
-<p>Five more follow, one craft each: place cards, a laser-cut box, a
-carton, an origami crease pattern and a route to hang on a wall.</p>
+<p>Four more follow, one craft each: a laser-cut box, a carton, an origami
+crease pattern and a route to hang on a wall.</p>
 </blockquote>
 <blockquote>
 <p><strong>Prerequisites:</strong> This post assumes you can write an <code>import</code>
@@ -2826,7 +2835,7 @@ small.apply {
 }
 </code>
   <img src="/blog/samples/post66/03-sampler/main.svg" alt="A sampler, 53 stitches by 25. The key under it is worked out from the chart: five of the list's six threads have stitches, 375 in all." loading="lazy">
-  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/threads.csv","text":"code,name,symbol,colour\\nK1,Brick,x,#b5483a\\nK2,Moss,+,#5d7a3a\\nK3,Ink,#,#27364f\\nK4,Straw,o,#d9b45a\\nK5,Rose,^,#c9788a\\nK6,Slate,-,#7b8794\\n","kind":"data"},{"path":"main.pathogen","text":"// A small sampler: a border around three initials, charted\\n// for cross-stitch, with a key that counts its stitches.\\nimport * as kit from \\"./parts/chart.pathogen\\";\\nimport * as motifs from \\"./parts/motifs.pathogen\\";\\nimport threads from \\"./data/threads.csv\\" with {\\n  columns: [\\n    { key: \\"code\\", type: String },\\n    { key: \\"name\\", type: String },\\n    { key: \\"symbol\\", type: String },\\n    { key: \\"colour\\", type: String }\\n  ]\\n};\\n\\ndefine ViewBox(0, 0, 500, 400);\\n\\n// The page's layers, each with a look from the kit. The\\n// layers of colour are made further down, one for each\\n// thread.\\nlet paper = PathLayer('paper') #{\\n  fill: #fffdf7;\\n  stroke: none;\\n};\\nlet colour = GroupLayer('colour') #{};\\nlet grid = PathLayer('grid') \\u003c\\u003c kit.gridStyle;\\nlet tens = PathLayer('tens') \\u003c\\u003c kit.tenStyle;\\nlet marks = PathLayer('marks') \\u003c\\u003c kit.symbolStyle;\\nlet arrows = PathLayer('arrows') \\u003c\\u003c kit.arrowStyle;\\nlet title = TextLayer('title') \\u003c\\u003c kit.titleStyle;\\nlet numbers = TextLayer('numbers') \\u003c\\u003c kit.numberStyle;\\nlet names = TextLayer('names') \\u003c\\u003c kit.keyStyle;\\nlet small = TextLayer('small') \\u003c\\u003c kit.smallStyle;\\n\\n// The chart: 53 stitches across and 25 down.\\nlet chart = kit.chartOf(53, 25);\\n\\n// The thread list by code, so that a motif can be asked for\\n// in a thread: \`named.K5.symbol\` is the symbol of thread K5.\\nlet named = kit.byCode(threads);\\n\\n// The border, in two threads.\\nlet border = motifs.border(chart.columns, chart.rows, named.K1.symbol, named.K2.symbol);\\nkit.stamp(chart, border, 0, 0);\\n\\n// The initials, in the middle of the chart.\\nlet initials = motifs.word('EMH', named.K3.symbol);\\nlet left = (chart.columns - initials[0].length) / 2;\\nlet top = (chart.rows - initials.length) / 2;\\nkit.stamp(chart, initials, left, top);\\n\\n// A dotted line over the initials and one under them, each\\n// with two empty rows between it and the initials.\\nlet dots = motifs.dotted(initials[0].length, named.K4.symbol);\\nkit.stamp(chart, dots, left, top - 3);\\nkit.stamp(chart, dots, left, top + initials.length + 2);\\n\\n// A heart on each side, two empty columns from the initials\\n// and level with their middle.\\nlet heart = motifs.heart(named.K5.symbol);\\nlet level = (chart.rows - heart.length) / 2;\\nkit.stamp(chart, heart, left - heart[0].length - 2, level);\\nkit.stamp(chart, heart, left + initials[0].length + 2, level);\\n\\n// The chart and the thread list have to agree. Then the key:\\n// the threads that have stitches, each with how many.\\nkit.check(chart, threads);\\nlet key = kit.keyOf(chart, threads);\\n\\n// Where the chart and its key go on the page.\\nlet page = {\\n  width: 500,\\n  height: 400,\\n};\\nlet at = Point((page.width - kit.chartWidth(chart)) / 2, 68);\\nlet keyAt = Point(at.x, at.y + kit.chartHeight(chart) + 30);\\n\\npaper.apply {\\n  rect(0, 0, page.width, page.height);\\n}\\n\\n// One layer for each thread in the key, in the thread's\\n// colour: its squares on the chart and its square in the key.\\nfor (thread in key) {\\n  let threadLayer = PathLayer(\`thread-\${thread.code}\`) #{\\n    fill: \${thread.colour};\\n    fill-opacity: 0.45;\\n    stroke: none;\\n  };\\n  colour.append(threadLayer);\\n  threadLayer.apply {\\n    kit.squares(at, chart, thread.symbol);\\n    kit.keySquare(keyAt, key, thread.symbol);\\n  }\\n}\\n\\ngrid.apply {\\n  kit.grid(at, chart);\\n  kit.keyOutlines(keyAt, key);\\n}\\n\\ntens.apply {\\n  kit.tens(at, chart);\\n}\\n\\nmarks.apply {\\n  kit.symbols(at, chart);\\n  kit.keySymbols(keyAt, key);\\n}\\n\\narrows.apply {\\n  kit.arrows(at, chart);\\n}\\n\\ntitle.apply {\\n  text(page.width / 2, 34)\`A sampler, \${chart.columns} stitches by \${chart.rows}\`;\\n}\\n\\n// Lettering comes from the kit as a text block; the program\\n// says where it goes.\\nnumbers.apply {\\n  kit.numbers(chart).drawTo(at.x, at.y);\\n}\\n\\nnames.apply {\\n  kit.keyNames(key).drawTo(keyAt.x, keyAt.y);\\n}\\n\\n// The size of the finished piece, on fabric that has 14\\n// stitches to the inch.\\nlet count = 14;\\nlet wide = kit.inches(chart.columns, count);\\nlet tall = kit.inches(chart.rows, count);\\nsmall.apply {\\n  text(page.width / 2, keyAt.y + kit.keyHeight(key) + 14)\`\${chart.stitches.length} stitches in all. On \${count}-count fabric: \${wide} by \${tall} inches\`;\\n}\\n","kind":"program"},{"path":"parts/chart.pathogen","text":"// A kit for cross-stitch charts: the grid a stitcher counts\\n// from, a symbol for each thread, and a key that counts the\\n// stitches.\\nmodule;\\n\\n// One stitch's square on the page, and the height of a row of\\n// the key.\\nexport const cell = 8;\\nexport const keyRow = 13;\\n\\n// The kit's look. A program gives these to its layers.\\nexport const gridStyle = #{\\n  fill: none;\\n  stroke: #cfc9ba;\\n  stroke-width: 0.4;\\n};\\nexport const tenStyle = #{\\n  fill: none;\\n  stroke: #4f4c5a;\\n  stroke-width: 0.9;\\n};\\nexport const symbolStyle = #{\\n  fill: none;\\n  stroke: #2b2a33;\\n  stroke-width: 0.8;\\n  stroke-linecap: round;\\n  stroke-linejoin: round;\\n};\\nexport const arrowStyle = #{\\n  fill: #2b2a33;\\n  stroke: none;\\n};\\nexport const titleStyle = #{\\n  font-family: Georgia, serif;\\n  font-size: 17;\\n  font-weight: 700;\\n  fill: #2b2a33;\\n  text-anchor: middle;\\n};\\nexport const keyStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 9;\\n  fill: #2b2a33;\\n};\\nexport const smallStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 8;\\n  fill: #6b6878;\\n  text-anchor: middle;\\n};\\nexport const numberStyle = smallStyle \\u003c\\u003c #{\\n  font-size: 6;\\n};\\n\\n// The symbols the kit can draw. A thread list gives one to\\n// each thread, and a motif is written in them.\\nconst drawn = ['x', 'o', '#', '^', '/', '-', '+'];\\n\\n// A chart: its size in stitches, and the stitches on it. A\\n// stitch is a square, counted from the top left, and the\\n// symbol of the thread it is worked in.\\nexport fn chartOf(columns, rows) {\\n  return {\\n    columns: columns,\\n    rows: rows,\\n    stitches: [],\\n    taken: {},\\n  };\\n}\\n\\n// Puts a motif on a chart, its top left square at a column\\n// and a row, both counted from 0. A motif is rows of text: a\\n// full stop is an empty square, and any other character is a\\n// stitch in the thread that has that symbol.\\nexport fn stamp(chart, motif, column, row) {\\n  for ([squares, down] in motif) {\\n    for ([symbol, along] in squares.split()) {\\n      if (symbol != '.') {\\n        let across = column + along;\\n        let below = row + down;\\n        let place = \`column \${across + 1}, row \${below + 1}\`;\\n        assert(across >= 0 && across \\u003c chart.columns && below >= 0 && below \\u003c chart.rows, \`a stitch at \${place} is off the chart\`);\\n        assert(!chart.taken.has(place), \`two stitches on one square: \${place}\`);\\n        chart.taken[place] = true;\\n        chart.stitches.push({\\n          column: across,\\n          row: below,\\n          symbol: symbol,\\n        });\\n      }\\n    }\\n  }\\n}\\n\\n// A thread list by code: \`byCode(threads).K5\` is the row\\n// whose code is K5.\\nexport fn byCode(threads) {\\n  let named = {};\\n  for (thread in threads) {\\n    named[thread.code] = thread;\\n  }\\n  return named;\\n}\\n\\nfn isDrawn(symbol) {\\n  for (known in drawn) {\\n    if (known == symbol) {\\n      return true;\\n    }\\n  }\\n  return false;\\n}\\n\\n// Stops with a message when the chart and the thread list\\n// disagree: a symbol the kit can't draw, two threads with one\\n// symbol, or a stitch whose symbol no thread has.\\nexport fn check(chart, threads) {\\n  let owners = {};\\n  for (thread in threads) {\\n    assert(isDrawn(thread.symbol), \`thread \${thread.code} has the symbol \${thread.symbol}, which the kit doesn't draw\`);\\n    assert(!owners.has(thread.symbol), \`threads \${owners[thread.symbol]} and \${thread.code} have the same symbol, \${thread.symbol}\`);\\n    owners[thread.symbol] = thread.code;\\n  }\\n  for (stitch in chart.stitches) {\\n    assert(owners.has(stitch.symbol), \`the stitch at column \${stitch.column + 1}, row \${stitch.row + 1} has the symbol \${stitch.symbol}, and no thread in the list has it\`);\\n  }\\n}\\n\\n// The key: each thread that has stitches on the chart, in\\n// the thread list's order, with how many.\\nexport fn keyOf(chart, threads) {\\n  let counts = {};\\n  for (stitch in chart.stitches) {\\n    let before = counts.has(stitch.symbol) ? counts[stitch.symbol] : 0;\\n    counts[stitch.symbol] = before + 1;\\n  }\\n  let key = [];\\n  for (thread in threads) {\\n    if (counts.has(thread.symbol)) {\\n      key.push({\\n        ...thread,\\n        stitches: counts[thread.symbol],\\n      });\\n    }\\n  }\\n  return key;\\n}\\n\\n// How long a run of stitches is in inches, on fabric with\\n// \`count\` stitches to the inch, to one decimal place.\\nexport fn inches(stitches, count) {\\n  return round(stitches / count * 10) / 10;\\n}\\n\\n// The chart's size on the page.\\nexport fn chartWidth(chart) {\\n  return chart.columns * cell;\\n}\\n\\nexport fn chartHeight(chart) {\\n  return chart.rows * cell;\\n}\\n\\n// Every square's lines.\\nexport fn grid(at, chart) {\\n  for (column in 0..chart.columns) {\\n    M calc(at.x + column * cell) at.y\\n    v chartHeight(chart)\\n  }\\n  for (row in 0..chart.rows) {\\n    M at.x calc(at.y + row * cell)\\n    h chartWidth(chart)\\n  }\\n}\\n\\n// A heavier line every ten squares, to count by, and the\\n// chart's edge.\\nexport fn tens(at, chart) {\\n  rect(at.x,\\n      at.y,\\n      chartWidth(chart),\\n      chartHeight(chart));\\n  for (column in 1..\\u003cchart.columns) {\\n    if (column % 10 == 0) {\\n      M calc(at.x + column * cell) at.y\\n      v chartHeight(chart)\\n    }\\n  }\\n  for (row in 1..\\u003cchart.rows) {\\n    if (row % 10 == 0) {\\n      M at.x calc(at.y + row * cell)\\n      h chartWidth(chart)\\n    }\\n  }\\n}\\n\\n// Four arrows that point at the chart's centre, one outside\\n// each edge: where they would meet is where a stitcher\\n// starts.\\nexport fn arrows(at, chart) {\\n  let middle = at.x + chartWidth(chart) / 2;\\n  let half = at.y + chartHeight(chart) / 2;\\n  let right = at.x + chartWidth(chart);\\n  let bottom = at.y + chartHeight(chart);\\n  M middle calc(at.y - 3)\\n  l -3 -6\\n  h 6\\n  z\\n  M middle calc(bottom + 3)\\n  l -3 6\\n  h 6\\n  z\\n  M calc(at.x - 3) half\\n  l -6 -3\\n  v 6\\n  z\\n  M calc(right + 3) half\\n  l 6 -3\\n  v 6\\n  z\\n}\\n\\n// One thread's squares: a square for each stitch that has\\n// its symbol.\\nexport fn squares(at, chart, symbol) {\\n  for (stitch in chart.stitches) {\\n    if (stitch.symbol == symbol) {\\n      rect(at.x + stitch.column * cell, at.y + stitch.row * cell, cell, cell);\\n    }\\n  }\\n}\\n\\n// One symbol's shape, drawn around the middle of a square.\\nfn shape(symbol, x, y) {\\n  let reach = cell * 0.25;\\n  switch(symbol) {\\n    case 'x' {\\n      M calc(x - reach) calc(y - reach)\\n      l calc(reach * 2) calc(reach * 2)\\n      M calc(x - reach) calc(y + reach)\\n      l calc(reach * 2) calc(-reach * 2)\\n    }\\n    case '+' {\\n      M calc(x - reach) y\\n      h calc(reach * 2)\\n      M x calc(y - reach)\\n      v calc(reach * 2)\\n    }\\n    case '/' {\\n      M calc(x - reach) calc(y + reach)\\n      l calc(reach * 2) calc(-reach * 2)\\n    }\\n    case '-' {\\n      M calc(x - reach) y\\n      h calc(reach * 2)\\n    }\\n    case 'o' {\\n      circle(x, y, reach);\\n    }\\n    case '#' {\\n      rect(x - reach, y - reach, reach * 2, reach * 2);\\n    }\\n    case '^' {\\n      M x calc(y - reach)\\n      l reach calc(reach * 2)\\n      h calc(-reach * 2)\\n      z\\n    }\\n  }\\n}\\n\\n// The symbol of every stitch on the chart.\\nexport fn symbols(at, chart) {\\n  for (stitch in chart.stitches) {\\n    shape(stitch.symbol, at.x + (stitch.column + 0.5) * cell, at.y + (stitch.row + 0.5) * cell);\\n  }\\n}\\n\\n// The numbers along the top and down the left, at every\\n// tenth square. Lettering comes back as a text block,\\n// measured from the chart's corner: the program places it in\\n// a text layer.\\nexport fn numbers(chart) {\\n  return &{\\n    for (column in 1..\\u003cchart.columns) {\\n      if (column % 10 == 0) {\\n        text(column * cell, -13)\`\${column}\`;\\n      }\\n    }\\n    for (row in 1..\\u003cchart.rows) {\\n      if (row % 10 == 0) {\\n        text(-15, row * cell + 2)\`\${row}\`;\\n      }\\n    }\\n  };\\n}\\n\\n// The key's square for one thread, in that thread's row.\\nexport fn keySquare(at, key, symbol) {\\n  for ([thread, index] in key) {\\n    if (thread.symbol == symbol) {\\n      rect(at.x, at.y + index * keyRow, cell, cell);\\n    }\\n  }\\n}\\n\\n// The symbol in each of the key's squares.\\nexport fn keySymbols(at, key) {\\n  for ([thread, index] in key) {\\n    shape(thread.symbol, at.x + cell / 2, at.y + index * keyRow + cell / 2);\\n  }\\n}\\n\\n// The outline of each of the key's squares.\\nexport fn keyOutlines(at, key) {\\n  for ([thread, index] in key) {\\n    rect(at.x, at.y + index * keyRow, cell, cell);\\n  }\\n}\\n\\n// The key's lettering: each thread's code and name, and its\\n// number of stitches. A text block, measured from the key's\\n// corner.\\nexport fn keyNames(key) {\\n  return &{\\n    for ([thread, index] in key) {\\n      text(cell + 6, index * keyRow + 7)\`\${thread.code}  \${thread.name}\`;\\n      text(cell + 96, index * keyRow + 7)\`\${thread.stitches} stitches\`;\\n    }\\n  };\\n}\\n\\n// The height of a key, for what goes under it.\\nexport fn keyHeight(key) {\\n  return key.length * keyRow;\\n}\\n","kind":"library"},{"path":"parts/motifs.pathogen","text":"// Motifs for a sampler: a border, an alphabet and a heart. A\\n// motif is rows of text: a full stop is an empty square, and\\n// any other character is a stitch.\\nmodule;\\n\\n// Capital letters, each five squares wide and seven tall.\\nconst alphabet = {\\n  A: [\\n    '.XXX.', 'X...X', 'X...X', 'XXXXX',\\n    'X...X', 'X...X', 'X...X',\\n  ],\\n  B: [\\n    'XXXX.', 'X...X', 'X...X', 'XXXX.',\\n    'X...X', 'X...X', 'XXXX.',\\n  ],\\n  C: [\\n    '.XXX.', 'X...X', 'X....', 'X....',\\n    'X....', 'X...X', '.XXX.',\\n  ],\\n  D: [\\n    'XXXX.', 'X...X', 'X...X', 'X...X',\\n    'X...X', 'X...X', 'XXXX.',\\n  ],\\n  E: [\\n    'XXXXX', 'X....', 'X....', 'XXXX.',\\n    'X....', 'X....', 'XXXXX',\\n  ],\\n  F: [\\n    'XXXXX', 'X....', 'X....', 'XXXX.',\\n    'X....', 'X....', 'X....',\\n  ],\\n  G: [\\n    '.XXX.', 'X...X', 'X....', 'X.XXX',\\n    'X...X', 'X...X', '.XXX.',\\n  ],\\n  H: [\\n    'X...X', 'X...X', 'X...X', 'XXXXX',\\n    'X...X', 'X...X', 'X...X',\\n  ],\\n  I: [\\n    'XXXXX', '..X..', '..X..', '..X..',\\n    '..X..', '..X..', 'XXXXX',\\n  ],\\n  J: [\\n    '..XXX', '...X.', '...X.', '...X.',\\n    '...X.', 'X..X.', '.XX..',\\n  ],\\n  K: [\\n    'X...X', 'X..X.', 'X.X..', 'XX...',\\n    'X.X..', 'X..X.', 'X...X',\\n  ],\\n  L: [\\n    'X....', 'X....', 'X....', 'X....',\\n    'X....', 'X....', 'XXXXX',\\n  ],\\n  M: [\\n    'X...X', 'XX.XX', 'X.X.X', 'X.X.X',\\n    'X...X', 'X...X', 'X...X',\\n  ],\\n  N: [\\n    'X...X', 'XX..X', 'X.X.X', 'X..XX',\\n    'X...X', 'X...X', 'X...X',\\n  ],\\n  O: [\\n    '.XXX.', 'X...X', 'X...X', 'X...X',\\n    'X...X', 'X...X', '.XXX.',\\n  ],\\n  P: [\\n    'XXXX.', 'X...X', 'X...X', 'XXXX.',\\n    'X....', 'X....', 'X....',\\n  ],\\n  Q: [\\n    '.XXX.', 'X...X', 'X...X', 'X...X',\\n    'X.X.X', 'X..X.', '.XX.X',\\n  ],\\n  R: [\\n    'XXXX.', 'X...X', 'X...X', 'XXXX.',\\n    'X.X..', 'X..X.', 'X...X',\\n  ],\\n  S: [\\n    '.XXXX', 'X....', 'X....', '.XXX.',\\n    '....X', '....X', 'XXXX.',\\n  ],\\n  T: [\\n    'XXXXX', '..X..', '..X..', '..X..',\\n    '..X..', '..X..', '..X..',\\n  ],\\n  U: [\\n    'X...X', 'X...X', 'X...X', 'X...X',\\n    'X...X', 'X...X', '.XXX.',\\n  ],\\n  V: [\\n    'X...X', 'X...X', 'X...X', 'X...X',\\n    'X...X', '.X.X.', '..X..',\\n  ],\\n  W: [\\n    'X...X', 'X...X', 'X...X', 'X.X.X',\\n    'X.X.X', 'XX.XX', 'X...X',\\n  ],\\n  X: [\\n    'X...X', 'X...X', '.X.X.', '..X..',\\n    '.X.X.', 'X...X', 'X...X',\\n  ],\\n  Y: [\\n    'X...X', 'X...X', '.X.X.', '..X..',\\n    '..X..', '..X..', '..X..',\\n  ],\\n  Z: [\\n    'XXXXX', '....X', '...X.', '..X..',\\n    '.X...', 'X....', 'XXXXX',\\n  ],\\n};\\n\\nexport const letterHeight = 7;\\n\\n// A heart, eleven squares wide and nine tall.\\nconst heartShape = [\\n  '..XX...XX..',\\n  '.XXXX.XXXX.',\\n  'XXXXXXXXXXX',\\n  'XXXXXXXXXXX',\\n  '.XXXXXXXXX.',\\n  '..XXXXXXX..',\\n  '...XXXXX...',\\n  '....XXX....',\\n  '.....X.....',\\n];\\n\\n// One row of a shape, with a thread's symbol in place of\\n// each X.\\nfn inThread(squares, symbol) {\\n  let run = '';\\n  for (mark in squares.split()) {\\n    run = run.append(mark == 'X' ? symbol : '.');\\n  }\\n  return run;\\n}\\n\\n// The heart, in the thread that has a symbol.\\nexport fn heart(symbol) {\\n  let motif = [];\\n  for (squares in heartShape) {\\n    motif.push(inThread(squares, symbol));\\n  }\\n  return motif;\\n}\\n\\n// A word in the alphabet's letters, in one thread, with an\\n// empty column between one letter and the next.\\nexport fn word(letters, symbol) {\\n  let motif = [];\\n  for (row in 0..\\u003cletterHeight) {\\n    let run = '';\\n    for ([letter, index] in letters.split()) {\\n      assert(alphabet.has(letter), \`the alphabet has no \${letter}: its letters are the capitals A to Z\`);\\n      if (index > 0) {\\n        run = run.append('.');\\n      }\\n      run = run.append(inThread(alphabet[letter][row], symbol));\\n    }\\n    motif.push(run);\\n  }\\n  return motif;\\n}\\n\\n// A line of stitches in one thread, with a gap after each\\n// stitch.\\nexport fn dotted(length, symbol) {\\n  let run = '';\\n  for (square in 0..\\u003clength) {\\n    run = run.append(square % 2 == 0 ? symbol : '.');\\n  }\\n  let motif = [];\\n  motif.push(run);\\n  return motif;\\n}\\n\\n// A border for a chart of a given size, by rule. The outside\\n// ring of squares alternates two threads. Two squares in,\\n// every fourth square is a stitch in the first of them. The\\n// fourth squares come out even at all four corners only on a\\n// chart one square more than a multiple of four each way.\\nexport fn border(columns, rows, first, second) {\\n  assert((columns - 1) % 4 == 0 && (rows - 1) % 4 == 0, \`this border fits a chart one square more than a multiple of four each way (53 by 25 fits); \${columns} by \${rows} doesn't\`);\\n  let motif = [];\\n  for (row in 0..\\u003crows) {\\n    let run = '';\\n    for (column in 0..\\u003ccolumns) {\\n      let ring = min(column, row, columns - 1 - column, rows - 1 - row);\\n      let symbol = '.';\\n      if (ring == 0) {\\n        symbol = (column + row) % 2 == 0 ? first : second;\\n      } else if (ring == 2 && (column + row) % 4 == 0) {\\n        symbol = first;\\n      }\\n      run = run.append(symbol);\\n    }\\n    motif.push(run);\\n  }\\n  return motif;\\n}\\n","kind":"library"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post66/03-sampler/main.svg"}]}</script>
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/threads.csv","text":"code,name,symbol,colour\\nK1,Brick,x,#b5483a\\nK2,Moss,+,#5d7a3a\\nK3,Ink,#,#27364f\\nK4,Straw,o,#d9b45a\\nK5,Rose,^,#c9788a\\nK6,Slate,-,#7b8794\\n","kind":"data"},{"path":"main.pathogen","text":"// A small sampler: a border around three initials, charted\\n// for cross-stitch, with a key that counts its stitches.\\nimport * as kit from \\"./parts/chart.pathogen\\";\\nimport * as motifs from \\"./parts/motifs.pathogen\\";\\nimport threads from \\"./data/threads.csv\\" with {\\n  columns: [\\n    { key: \\"code\\", type: String },\\n    { key: \\"name\\", type: String },\\n    { key: \\"symbol\\", type: String },\\n    { key: \\"colour\\", type: String }\\n  ]\\n};\\n\\ndefine ViewBox(0, 0, 500, 400);\\n\\n// The page's layers, each with a look from the kit. The\\n// layers of colour are made further down, one for each\\n// thread.\\nlet paper = PathLayer('paper') #{\\n  fill: #fffdf7;\\n  stroke: none;\\n};\\nlet colour = GroupLayer('colour') #{};\\nlet grid = PathLayer('grid') \\u003c\\u003c kit.gridStyle;\\nlet tens = PathLayer('tens') \\u003c\\u003c kit.tenStyle;\\nlet marks = PathLayer('marks') \\u003c\\u003c kit.symbolStyle;\\nlet arrows = PathLayer('arrows') \\u003c\\u003c kit.arrowStyle;\\nlet title = TextLayer('title') \\u003c\\u003c kit.titleStyle;\\nlet numbers = TextLayer('numbers') \\u003c\\u003c kit.numberStyle;\\nlet names = TextLayer('names') \\u003c\\u003c kit.keyStyle;\\nlet small = TextLayer('small') \\u003c\\u003c kit.smallStyle;\\n\\n// The chart: 53 stitches across and 25 down.\\nlet chart = kit.chartOf(53, 25);\\n\\n// The thread list by code, so that a motif can be asked for\\n// in a thread: \`named.K5.symbol\` is the symbol of thread K5.\\nlet named = kit.byCode(threads);\\n\\n// The border, in two threads.\\nlet border = motifs.border(chart.columns, chart.rows, named.K1.symbol, named.K2.symbol);\\nkit.stamp(chart, border, 0, 0);\\n\\n// The initials, in the middle of the chart.\\nlet initials = motifs.word('EMH', named.K3.symbol);\\nlet left = (chart.columns - initials[0].length) / 2;\\nlet top = (chart.rows - initials.length) / 2;\\nkit.stamp(chart, initials, left, top);\\n\\n// A dotted line over the initials and one under them, each\\n// with two empty rows between it and the initials.\\nlet dots = motifs.dotted(initials[0].length, named.K4.symbol);\\nkit.stamp(chart, dots, left, top - 3);\\nkit.stamp(chart, dots, left, top + initials.length + 2);\\n\\n// A heart on each side, two empty columns from the initials\\n// and level with their middle.\\nlet heart = motifs.heart(named.K5.symbol);\\nlet level = (chart.rows - heart.length) / 2;\\nkit.stamp(chart, heart, left - heart[0].length - 2, level);\\nkit.stamp(chart, heart, left + initials[0].length + 2, level);\\n\\n// The chart and the thread list have to agree. Then the key:\\n// the threads that have stitches, each with how many.\\nkit.check(chart, threads);\\nlet key = kit.keyOf(chart, threads);\\n\\n// Where the chart and its key go on the page.\\nlet page = {\\n  width: 500,\\n  height: 400,\\n};\\nlet at = Point((page.width - kit.chartWidth(chart)) / 2, 68);\\nlet keyAt = Point(at.x, at.y + kit.chartHeight(chart) + 30);\\n\\npaper.apply {\\n  rect(0, 0, page.width, page.height);\\n}\\n\\n// One layer for each thread in the key, in the thread's\\n// colour: its squares on the chart and its square in the key.\\nfor (thread in key) {\\n  let threadLayer = PathLayer(\`thread-\${thread.code}\`) #{\\n    fill: \${thread.colour};\\n    fill-opacity: 0.45;\\n    stroke: none;\\n  };\\n  colour.append(threadLayer);\\n  threadLayer.apply {\\n    kit.squares(at, chart, thread.symbol);\\n    kit.keySquare(keyAt, key, thread.symbol);\\n  }\\n}\\n\\ngrid.apply {\\n  kit.grid(at, chart);\\n  kit.keyOutlines(keyAt, key);\\n}\\n\\ntens.apply {\\n  kit.tens(at, chart);\\n}\\n\\nmarks.apply {\\n  kit.symbols(at, chart);\\n  kit.keySymbols(keyAt, key);\\n}\\n\\narrows.apply {\\n  kit.arrows(at, chart);\\n}\\n\\ntitle.apply {\\n  text(page.width / 2, 34)\`A sampler, \${chart.columns} stitches by \${chart.rows}\`;\\n}\\n\\n// Lettering comes from the kit as a text block; the program\\n// says where it goes.\\nnumbers.apply {\\n  kit.numbers(chart).drawTo(at.x, at.y);\\n}\\n\\nnames.apply {\\n  kit.keyNames(key).drawTo(keyAt.x, keyAt.y);\\n}\\n\\n// The size of the finished piece, on fabric that has 14\\n// stitches to the inch.\\nlet count = 14;\\nlet wide = kit.inches(chart.columns, count);\\nlet tall = kit.inches(chart.rows, count);\\nsmall.apply {\\n  text(page.width / 2, keyAt.y + kit.keyHeight(key) + 14)\`\${chart.stitches.length} stitches in all. On \${count}-count fabric: \${wide} by \${tall} inches\`;\\n}\\n","kind":"program"},{"path":"parts/chart.pathogen","text":"// A kit for cross-stitch charts: the grid a stitcher counts\\n// from, a symbol for each thread, and a key that counts the\\n// stitches.\\nmodule;\\n\\n// One stitch's square on the page, and the height of a row of\\n// the key.\\nexport const cell = 8;\\nexport const keyRow = 13;\\n\\n// The kit's look. A program gives these to its layers.\\nexport const gridStyle = #{\\n  fill: none;\\n  stroke: #cfc9ba;\\n  stroke-width: 0.4;\\n};\\nexport const tenStyle = #{\\n  fill: none;\\n  stroke: #4f4c5a;\\n  stroke-width: 0.9;\\n};\\nexport const symbolStyle = #{\\n  fill: none;\\n  stroke: #2b2a33;\\n  stroke-width: 0.8;\\n  stroke-linecap: round;\\n  stroke-linejoin: round;\\n};\\nexport const arrowStyle = #{\\n  fill: #2b2a33;\\n  stroke: none;\\n};\\nexport const titleStyle = #{\\n  font-family: Georgia, serif;\\n  font-size: 17;\\n  font-weight: 700;\\n  fill: #2b2a33;\\n  text-anchor: middle;\\n};\\nexport const keyStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 9;\\n  fill: #2b2a33;\\n};\\nexport const smallStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 8;\\n  fill: #6b6878;\\n  text-anchor: middle;\\n};\\nexport const numberStyle = smallStyle \\u003c\\u003c #{\\n  font-size: 6;\\n};\\n\\n// The symbols the kit can draw. A thread list gives one to\\n// each thread, and a motif is written in them.\\nconst drawn = ['x', 'o', '#', '^', '/', '-', '+'];\\n\\n// A chart: its size in stitches, and the stitches on it. A\\n// stitch is a square, counted from the top left, and the\\n// symbol of the thread it is worked in.\\nexport fn chartOf(columns, rows) {\\n  return {\\n    columns: columns,\\n    rows: rows,\\n    stitches: [],\\n    taken: {},\\n  };\\n}\\n\\n// Puts a motif on a chart, its top left square at a column\\n// and a row, both counted from 0. A motif is rows of text: a\\n// full stop is an empty square, and any other character is a\\n// stitch in the thread that has that symbol.\\nexport fn stamp(chart, motif, column, row) {\\n  for ([squares, down] in motif) {\\n    for ([symbol, along] in squares.split()) {\\n      if (symbol != '.') {\\n        let across = column + along;\\n        let below = row + down;\\n        let place = \`column \${across + 1}, row \${below + 1}\`;\\n        assert(across >= 0 && across \\u003c chart.columns && below >= 0 && below \\u003c chart.rows, \`a stitch at \${place} is off the chart\`);\\n        assert(!chart.taken.has(place), \`two stitches on one square: \${place}\`);\\n        chart.taken[place] = true;\\n        chart.stitches.push({\\n          column: across,\\n          row: below,\\n          symbol: symbol,\\n        });\\n      }\\n    }\\n  }\\n}\\n\\n// A thread list by code: \`byCode(threads).K5\` is the row\\n// whose code is K5.\\nexport fn byCode(threads) {\\n  let named = {};\\n  for (thread in threads) {\\n    named[thread.code] = thread;\\n  }\\n  return named;\\n}\\n\\nfn isDrawn(symbol) {\\n  for (known in drawn) {\\n    if (known == symbol) {\\n      return true;\\n    }\\n  }\\n  return false;\\n}\\n\\n// Stops with a message when the chart and the thread list\\n// disagree: a symbol the kit can't draw, two threads with one\\n// symbol, or a stitch whose symbol no thread has.\\nexport fn check(chart, threads) {\\n  let owners = {};\\n  for (thread in threads) {\\n    assert(isDrawn(thread.symbol), \`thread \${thread.code} has the symbol \${thread.symbol}, which the kit doesn't draw\`);\\n    assert(!owners.has(thread.symbol), \`threads \${owners[thread.symbol]} and \${thread.code} have the same symbol, \${thread.symbol}\`);\\n    owners[thread.symbol] = thread.code;\\n  }\\n  for (stitch in chart.stitches) {\\n    assert(owners.has(stitch.symbol), \`the stitch at column \${stitch.column + 1}, row \${stitch.row + 1} has the symbol \${stitch.symbol}, and no thread in the list has it\`);\\n  }\\n}\\n\\n// The key: each thread that has stitches on the chart, in\\n// the thread list's order, with how many.\\nexport fn keyOf(chart, threads) {\\n  let counts = {};\\n  for (stitch in chart.stitches) {\\n    let before = counts.has(stitch.symbol) ? counts[stitch.symbol] : 0;\\n    counts[stitch.symbol] = before + 1;\\n  }\\n  let key = [];\\n  for (thread in threads) {\\n    if (counts.has(thread.symbol)) {\\n      key.push({\\n        ...thread,\\n        stitches: counts[thread.symbol],\\n      });\\n    }\\n  }\\n  return key;\\n}\\n\\n// How long a run of stitches is in inches, on fabric with\\n// \`count\` stitches to the inch, to one decimal place.\\nexport fn inches(stitches, count) {\\n  return round(stitches / count * 10) / 10;\\n}\\n\\n// The chart's size on the page.\\nexport fn chartWidth(chart) {\\n  return chart.columns * cell;\\n}\\n\\nexport fn chartHeight(chart) {\\n  return chart.rows * cell;\\n}\\n\\n// Every square's lines.\\nexport fn grid(at, chart) {\\n  for (column in 0..chart.columns) {\\n    M calc(at.x + column * cell) at.y\\n    v chartHeight(chart)\\n  }\\n  for (row in 0..chart.rows) {\\n    M at.x calc(at.y + row * cell)\\n    h chartWidth(chart)\\n  }\\n}\\n\\n// A heavier line every ten squares, to count by, and the\\n// chart's edge.\\nexport fn tens(at, chart) {\\n  rect(at.x,\\n      at.y,\\n      chartWidth(chart),\\n      chartHeight(chart));\\n  for (column in 1..\\u003cchart.columns) {\\n    if (column % 10 == 0) {\\n      M calc(at.x + column * cell) at.y\\n      v chartHeight(chart)\\n    }\\n  }\\n  for (row in 1..\\u003cchart.rows) {\\n    if (row % 10 == 0) {\\n      M at.x calc(at.y + row * cell)\\n      h chartWidth(chart)\\n    }\\n  }\\n}\\n\\n// Four arrows that point at the chart's centre, one outside\\n// each edge: where they would meet is where a stitcher\\n// starts.\\nexport fn arrows(at, chart) {\\n  let middle = at.x + chartWidth(chart) / 2;\\n  let half = at.y + chartHeight(chart) / 2;\\n  let right = at.x + chartWidth(chart);\\n  let bottom = at.y + chartHeight(chart);\\n  M middle calc(at.y - 3)\\n  l -3 -6\\n  h 6\\n  z\\n  M middle calc(bottom + 3)\\n  l -3 6\\n  h 6\\n  z\\n  M calc(at.x - 3) half\\n  l -6 -3\\n  v 6\\n  z\\n  M calc(right + 3) half\\n  l 6 -3\\n  v 6\\n  z\\n}\\n\\n// One thread's squares: a square for each stitch that has\\n// its symbol.\\nexport fn squares(at, chart, symbol) {\\n  for (stitch in chart.stitches) {\\n    if (stitch.symbol == symbol) {\\n      rect(at.x + stitch.column * cell, at.y + stitch.row * cell, cell, cell);\\n    }\\n  }\\n}\\n\\n// One symbol's shape, drawn around the middle of a square.\\nfn shape(symbol, x, y) {\\n  let reach = cell * 0.25;\\n  switch(symbol) {\\n    case 'x' {\\n      M calc(x - reach) calc(y - reach)\\n      l calc(reach * 2) calc(reach * 2)\\n      M calc(x - reach) calc(y + reach)\\n      l calc(reach * 2) calc(-reach * 2)\\n    }\\n    case '+' {\\n      M calc(x - reach) y\\n      h calc(reach * 2)\\n      M x calc(y - reach)\\n      v calc(reach * 2)\\n    }\\n    case '/' {\\n      M calc(x - reach) calc(y + reach)\\n      l calc(reach * 2) calc(-reach * 2)\\n    }\\n    case '-' {\\n      M calc(x - reach) y\\n      h calc(reach * 2)\\n    }\\n    case 'o' {\\n      circle(x, y, reach);\\n    }\\n    case '#' {\\n      rect(x - reach, y - reach, reach * 2, reach * 2);\\n    }\\n    case '^' {\\n      M x calc(y - reach)\\n      l reach calc(reach * 2)\\n      h calc(-reach * 2)\\n      z\\n    }\\n  }\\n}\\n\\n// The symbol of every stitch on the chart.\\nexport fn symbols(at, chart) {\\n  for (stitch in chart.stitches) {\\n    shape(stitch.symbol, at.x + (stitch.column + 0.5) * cell, at.y + (stitch.row + 0.5) * cell);\\n  }\\n}\\n\\n// The numbers along the top and down the left, at every\\n// tenth square. Lettering comes back as a text block,\\n// measured from the chart's corner: the program places it in\\n// a text layer.\\nexport fn numbers(chart) {\\n  return &{\\n    for (column in 1..\\u003cchart.columns) {\\n      if (column % 10 == 0) {\\n        text(column * cell, -13)\`\${column}\`;\\n      }\\n    }\\n    for (row in 1..\\u003cchart.rows) {\\n      if (row % 10 == 0) {\\n        text(-15, row * cell + 2)\`\${row}\`;\\n      }\\n    }\\n  };\\n}\\n\\n// The key's square for one thread, in that thread's row.\\nexport fn keySquare(at, key, symbol) {\\n  for ([thread, index] in key) {\\n    if (thread.symbol == symbol) {\\n      rect(at.x, at.y + index * keyRow, cell, cell);\\n    }\\n  }\\n}\\n\\n// The symbol in each of the key's squares.\\nexport fn keySymbols(at, key) {\\n  for ([thread, index] in key) {\\n    shape(thread.symbol, at.x + cell / 2, at.y + index * keyRow + cell / 2);\\n  }\\n}\\n\\n// The outline of each of the key's squares.\\nexport fn keyOutlines(at, key) {\\n  for ([thread, index] in key) {\\n    rect(at.x, at.y + index * keyRow, cell, cell);\\n  }\\n}\\n\\n// The key's lettering: each thread's code and name, and its\\n// number of stitches. A text block, measured from the key's\\n// corner.\\nexport fn keyNames(key) {\\n  return &{\\n    for ([thread, index] in key) {\\n      text(cell + 6, index * keyRow + 7)\`\${thread.code}  \${thread.name}\`;\\n      text(cell + 96, index * keyRow + 7)\`\${thread.stitches} stitches\`;\\n    }\\n  };\\n}\\n\\n// The height of a key, for what goes under it.\\nexport fn keyHeight(key) {\\n  return key.length * keyRow;\\n}\\n","kind":"library"},{"path":"parts/motifs.pathogen","text":"// Motifs for a sampler: a border, an alphabet and a heart. A\\n// motif is rows of text: a full stop is an empty square, and\\n// any other character is a stitch.\\nmodule;\\n\\n// Capital letters, each five squares wide and seven tall.\\n// The next line keeps the rows as typed, one to a line,\\n// when the file is formatted. Packed four to a line, which\\n// is what formatting does to short rows, a letter can't be\\n// read.\\n// format-ignore\\nconst alphabet = {\\n  A: [\\n    '.XXX.',\\n    'X...X',\\n    'X...X',\\n    'XXXXX',\\n    'X...X',\\n    'X...X',\\n    'X...X',\\n  ],\\n  B: [\\n    'XXXX.',\\n    'X...X',\\n    'X...X',\\n    'XXXX.',\\n    'X...X',\\n    'X...X',\\n    'XXXX.',\\n  ],\\n  C: [\\n    '.XXX.',\\n    'X...X',\\n    'X....',\\n    'X....',\\n    'X....',\\n    'X...X',\\n    '.XXX.',\\n  ],\\n  D: [\\n    'XXXX.',\\n    'X...X',\\n    'X...X',\\n    'X...X',\\n    'X...X',\\n    'X...X',\\n    'XXXX.',\\n  ],\\n  E: [\\n    'XXXXX',\\n    'X....',\\n    'X....',\\n    'XXXX.',\\n    'X....',\\n    'X....',\\n    'XXXXX',\\n  ],\\n  F: [\\n    'XXXXX',\\n    'X....',\\n    'X....',\\n    'XXXX.',\\n    'X....',\\n    'X....',\\n    'X....',\\n  ],\\n  G: [\\n    '.XXX.',\\n    'X...X',\\n    'X....',\\n    'X.XXX',\\n    'X...X',\\n    'X...X',\\n    '.XXX.',\\n  ],\\n  H: [\\n    'X...X',\\n    'X...X',\\n    'X...X',\\n    'XXXXX',\\n    'X...X',\\n    'X...X',\\n    'X...X',\\n  ],\\n  I: [\\n    'XXXXX',\\n    '..X..',\\n    '..X..',\\n    '..X..',\\n    '..X..',\\n    '..X..',\\n    'XXXXX',\\n  ],\\n  J: [\\n    '..XXX',\\n    '...X.',\\n    '...X.',\\n    '...X.',\\n    '...X.',\\n    'X..X.',\\n    '.XX..',\\n  ],\\n  K: [\\n    'X...X',\\n    'X..X.',\\n    'X.X..',\\n    'XX...',\\n    'X.X..',\\n    'X..X.',\\n    'X...X',\\n  ],\\n  L: [\\n    'X....',\\n    'X....',\\n    'X....',\\n    'X....',\\n    'X....',\\n    'X....',\\n    'XXXXX',\\n  ],\\n  M: [\\n    'X...X',\\n    'XX.XX',\\n    'X.X.X',\\n    'X.X.X',\\n    'X...X',\\n    'X...X',\\n    'X...X',\\n  ],\\n  N: [\\n    'X...X',\\n    'XX..X',\\n    'X.X.X',\\n    'X..XX',\\n    'X...X',\\n    'X...X',\\n    'X...X',\\n  ],\\n  O: [\\n    '.XXX.',\\n    'X...X',\\n    'X...X',\\n    'X...X',\\n    'X...X',\\n    'X...X',\\n    '.XXX.',\\n  ],\\n  P: [\\n    'XXXX.',\\n    'X...X',\\n    'X...X',\\n    'XXXX.',\\n    'X....',\\n    'X....',\\n    'X....',\\n  ],\\n  Q: [\\n    '.XXX.',\\n    'X...X',\\n    'X...X',\\n    'X...X',\\n    'X.X.X',\\n    'X..X.',\\n    '.XX.X',\\n  ],\\n  R: [\\n    'XXXX.',\\n    'X...X',\\n    'X...X',\\n    'XXXX.',\\n    'X.X..',\\n    'X..X.',\\n    'X...X',\\n  ],\\n  S: [\\n    '.XXXX',\\n    'X....',\\n    'X....',\\n    '.XXX.',\\n    '....X',\\n    '....X',\\n    'XXXX.',\\n  ],\\n  T: [\\n    'XXXXX',\\n    '..X..',\\n    '..X..',\\n    '..X..',\\n    '..X..',\\n    '..X..',\\n    '..X..',\\n  ],\\n  U: [\\n    'X...X',\\n    'X...X',\\n    'X...X',\\n    'X...X',\\n    'X...X',\\n    'X...X',\\n    '.XXX.',\\n  ],\\n  V: [\\n    'X...X',\\n    'X...X',\\n    'X...X',\\n    'X...X',\\n    'X...X',\\n    '.X.X.',\\n    '..X..',\\n  ],\\n  W: [\\n    'X...X',\\n    'X...X',\\n    'X...X',\\n    'X.X.X',\\n    'X.X.X',\\n    'XX.XX',\\n    'X...X',\\n  ],\\n  X: [\\n    'X...X',\\n    'X...X',\\n    '.X.X.',\\n    '..X..',\\n    '.X.X.',\\n    'X...X',\\n    'X...X',\\n  ],\\n  Y: [\\n    'X...X',\\n    'X...X',\\n    '.X.X.',\\n    '..X..',\\n    '..X..',\\n    '..X..',\\n    '..X..',\\n  ],\\n  Z: [\\n    'XXXXX',\\n    '....X',\\n    '...X.',\\n    '..X..',\\n    '.X...',\\n    'X....',\\n    'XXXXX',\\n  ],\\n};\\n\\nexport const letterHeight = 7;\\n\\n// A heart, eleven squares wide and nine tall. Its rows are\\n// long enough that formatting leaves them one to a line.\\nconst heartShape = [\\n  '..XX...XX..',\\n  '.XXXX.XXXX.',\\n  'XXXXXXXXXXX',\\n  'XXXXXXXXXXX',\\n  '.XXXXXXXXX.',\\n  '..XXXXXXX..',\\n  '...XXXXX...',\\n  '....XXX....',\\n  '.....X.....',\\n];\\n\\n// One row of a shape, with a thread's symbol in place of\\n// each X.\\nfn inThread(squares, symbol) {\\n  let run = '';\\n  for (mark in squares.split()) {\\n    run = run.append(mark == 'X' ? symbol : '.');\\n  }\\n  return run;\\n}\\n\\n// The heart, in the thread that has a symbol.\\nexport fn heart(symbol) {\\n  let motif = [];\\n  for (squares in heartShape) {\\n    motif.push(inThread(squares, symbol));\\n  }\\n  return motif;\\n}\\n\\n// A word in the alphabet's letters, in one thread, with an\\n// empty column between one letter and the next.\\nexport fn word(letters, symbol) {\\n  let motif = [];\\n  for (row in 0..\\u003cletterHeight) {\\n    let run = '';\\n    for ([letter, index] in letters.split()) {\\n      assert(alphabet.has(letter), \`the alphabet has no \${letter}: its letters are the capitals A to Z\`);\\n      if (index > 0) {\\n        run = run.append('.');\\n      }\\n      run = run.append(inThread(alphabet[letter][row], symbol));\\n    }\\n    motif.push(run);\\n  }\\n  return motif;\\n}\\n\\n// A line of stitches in one thread, with a gap after each\\n// stitch.\\nexport fn dotted(length, symbol) {\\n  let run = '';\\n  for (square in 0..\\u003clength) {\\n    run = run.append(square % 2 == 0 ? symbol : '.');\\n  }\\n  let motif = [];\\n  motif.push(run);\\n  return motif;\\n}\\n\\n// A border for a chart of a given size, by rule. The outside\\n// ring of squares alternates two threads. Two squares in,\\n// every fourth square is a stitch in the first of them. The\\n// fourth squares come out even at all four corners only on a\\n// chart one square more than a multiple of four each way.\\nexport fn border(columns, rows, first, second) {\\n  assert((columns - 1) % 4 == 0 && (rows - 1) % 4 == 0, \`this border fits a chart one square more than a multiple of four each way (53 by 25 fits); \${columns} by \${rows} doesn't\`);\\n  let motif = [];\\n  for (row in 0..\\u003crows) {\\n    let run = '';\\n    for (column in 0..\\u003ccolumns) {\\n      let ring = min(column, row, columns - 1 - column, rows - 1 - row);\\n      let symbol = '.';\\n      if (ring == 0) {\\n        symbol = (column + row) % 2 == 0 ? first : second;\\n      } else if (ring == 2 && (column + row) % 4 == 0) {\\n        symbol = first;\\n      }\\n      run = run.append(symbol);\\n    }\\n    motif.push(run);\\n  }\\n  return motif;\\n}\\n","kind":"library"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post66/03-sampler/main.svg"}]}</script>
 </mini-workspace></p>
 <h3>Motifs from a module</h3>
 <p><code>parts/motifs.pathogen</code> holds things to stitch. Each of its functions
@@ -2857,9 +2866,36 @@ above:</p>
 </tr>
 </tbody></table>
 <p>The heart and the letters are kept in the module as text written in
-<code>X</code>, and the other two motifs are worked out. Each function writes its
-motif in the symbol it is given. The program gets that symbol from the
-thread list:</p>
+<code>X</code>, and the other two motifs are worked out. Here is the alphabet, cut
+to its first letter:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/motifs.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="cm">// format-ignore</span>
+<span class="kw">const</span> <span class="id">alphabet</span> = {
+  <span class="id">A</span>: [
+    <span class="str">'.XXX.'</span>,
+    <span class="str">'X...X'</span>,
+    <span class="str">'X...X'</span>,
+    <span class="str">'XXXXX'</span>,
+    <span class="str">'X...X'</span>,
+    <span class="str">'X...X'</span>,
+    <span class="str">'X...X'</span>,
+  ],
+};
+</code></pre><p>The comment <code>// format-ignore</code> is there for <strong>Format Document</strong>, which
+gives a file one style of spacing and line breaks. Format Document packs
+a list of short strings several to a line: a letter&#39;s seven rows would
+come back as four on one line and three on the next, and stop looking
+like a letter. The heart&#39;s rows are just long enough to be left alone.
+The comment tells it to leave the next statement as typed, and here the
+next statement is the whole alphabet, so each of the 26 letters keeps
+its seven rows on seven lines and can be read, and mended, as the
+picture it is.
+<a href="/docs#syntax-keeping-code-as-you-wrote-it-format-ignore">Keeping code as you wrote it</a>
+has the rest.</p>
+<p>Each function writes its motif in the symbol it is given. The program
+gets that symbol from the thread list:</p>
 <pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">named</span> = <span class="id">kit</span>.<span class="mt">byCode</span>(<span class="id">threads</span>);
 <span class="kw">let</span> <span class="id">heart</span> = <span class="id">motifs</span>.<span class="mt">heart</span>(<span class="id">named</span>.<span class="id">K5</span>.<span class="id">symbol</span>);
 </code></pre><p><code>kit.byCode</code> turns the list into an object with a key for each code, so
@@ -2908,7 +2944,7 @@ even at all four corners only when the chart is one square more than a
 multiple of four each way. 53 is 4 × 13 + 1, and the inner stitches
 land on all four corners; on 54 they miss the two on the right. Ask for
 a chart 54 stitches across and the module answers:</p>
-<pre><code class="hljs language-text">Error: parts/motifs.pathogen line 184, col 3: assertion failed: this border fits a chart one square more than a multiple of four each way (53 by 25 fits); 54 by 25 doesn&#x27;t
+<pre><code class="hljs language-text">Error: parts/motifs.pathogen line 320, col 3: assertion failed: this border fits a chart one square more than a multiple of four each way (53 by 25 fits); 54 by 25 doesn&#x27;t
   called from main.pathogen line 41
 </code></pre><h3>Where each motif goes</h3>
 <p>The program places the motifs by arithmetic on their sizes, so nothing
@@ -2985,7 +3021,9 @@ three-quarter stitches&quot;. One character for a square describes none of
 those here.</p>
 <p>The key counts stitches, not thread: the kit doesn&#39;t know how much
 thread a stitch takes.</p>
-<p>Next in the series: place cards for every guest on a list.</p>
+<p>Next in the series:
+<a href="/blog/one-guest-list-every-place-card">One Guest List, Every Place Card</a>,
+a card for every guest on a list.</p>
 <p><a href="/docs#modules-modules">Modules</a> has every rule for a kit, and
 <a href="/docs#data-import-data-imports">Data Imports</a> every rule for a table.</p>
 `,
@@ -3020,9 +3058,10 @@ draft of three lists and a list of yarns.</em></p>
 <li><a href="/blog/one-chord-box-twelve-keys">One Chord Box, Twelve Keys</a> — a worksheet of chord diagrams</li>
 <li><strong>A Weaving Draft Is Three Lists</strong> (this post) — a twill sampler, and houndstooth from a yarn list</li>
 <li><a href="/blog/a-sampler-from-a-thread-list">A Sampler from a Thread List</a> — a cross-stitch chart with a key that counts itself</li>
+<li><a href="/blog/one-guest-list-every-place-card">One Guest List, Every Place Card</a> — a sheet of cards, each cut and lettered for one guest</li>
 </ol>
-<p>Five more follow, one craft each: place cards, a laser-cut box, a
-carton, an origami crease pattern and a route to hang on a wall.</p>
+<p>Four more follow, one craft each: a laser-cut box, a carton, an origami
+crease pattern and a route to hang on a wall.</p>
 </blockquote>
 <blockquote>
 <p><strong>Prerequisites:</strong> This post assumes you can write an <code>import</code>
@@ -3251,20 +3290,12 @@ let size = {
 let at = Point(41, 46);
 
 // Two yarns, written as a yarn list's rows: every warp
-// thread dark, every weft thread light.
+// thread dark, every weft thread light. The next line keeps
+// each row on a line of its own when the file is formatted.
+// format-ignore
 let yarns = [
-  {
-    part: 'warp',
-    count: 1,
-    colour: '#27364f',
-    name: 'indigo',
-  },
-  {
-    part: 'weft',
-    count: 1,
-    colour: '#d9c8a0',
-    name: 'flax',
-  },
+  { part: 'warp', count: 1, colour: '#27364f', name: 'indigo' },
+  { part: 'weft', count: 1, colour: '#d9c8a0', name: 'flax' },
 ];
 
 // The colour of every one of those threads: a list for the
@@ -3311,7 +3342,7 @@ digits.apply {
 }
 </code>
   <img src="/blog/samples/post65/02-draft/main.svg" alt="One draft. Read the threading from the right: the first warp thread is the column nearest the tie-up, on shaft 1, the bottom row." loading="lazy">
-  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/twill.yaml","text":"# A 2/2 twill on four shafts, written for a loom whose shafts\\n# rise.\\nname: A 2/2 twill, treadled four ways\\nshafts: 4\\n\\n# The shaft each warp thread goes through, in the order the\\n# loom is threaded. This is one repeat.\\nthreading: [1, 2, 3, 4]\\n\\n# One list for each treadle: the shafts it lifts.\\ntieUp:\\n  - [1, 2]\\n  - [2, 3]\\n  - [3, 4]\\n  - [1, 4]\\n\\n# Four ways to treadle it. Each treadling is the treadle\\n# pressed for each pick, the weft's pass across: one repeat.\\ntreadlings:\\n  - name: Straight\\n    treadling: [1, 2, 3, 4]\\n  - name: Reversed\\n    treadling: [4, 3, 2, 1]\\n  - name: Point\\n    treadling: [1, 2, 3, 4, 3, 2]\\n  - name: Broken\\n    treadling: [1, 2, 4, 3]\\n","kind":"data"},{"path":"main.pathogen","text":"// One weaving draft, laid out the way weavers draw it: the\\n// threading across the top, the tie-up beside it, the\\n// treadling down the side, and the cloth the three make.\\nimport * as kit from \\"./parts/draft.pathogen\\";\\nimport twill from \\"./data/twill.yaml\\";\\n\\ndefine ViewBox(0, 0, 210, 210);\\n\\n// The page's layers, each with a look from the kit. The\\n// cloth's layers are made further down, one for each colour.\\nlet paper = PathLayer('paper') #{\\n  fill: #fffdf7;\\n  stroke: none;\\n};\\nlet cloth = GroupLayer('cloth') #{};\\nlet lines = PathLayer('lines') \\u003c\\u003c kit.lineStyle;\\nlet ink = PathLayer('ink') \\u003c\\u003c kit.inkStyle;\\nlet rings = PathLayer('rings') \\u003c\\u003c kit.ringStyle;\\nlet small = TextLayer('small') \\u003c\\u003c kit.smallStyle;\\nlet digits = TextLayer('digits') \\u003c\\u003c kit.numberStyle;\\n\\n// The first way of treadling in the file, as a draft.\\nlet draft = kit.draftOf(twill, twill.treadlings[0]);\\nkit.check(draft);\\n\\n// How much cloth to show: 16 warp threads, which weavers\\n// call ends, and 16 passes of the weft, or picks.\\nlet size = {\\n  ends: 16,\\n  picks: 16,\\n};\\n\\n// The draft's top left corner on the page.\\nlet at = Point(41, 46);\\n\\n// Two yarns, written as a yarn list's rows: every warp\\n// thread dark, every weft thread light.\\nlet yarns = [\\n  {\\n    part: 'warp',\\n    count: 1,\\n    colour: '#27364f',\\n    name: 'indigo',\\n  },\\n  {\\n    part: 'weft',\\n    count: 1,\\n    colour: '#d9c8a0',\\n    name: 'flax',\\n  },\\n];\\n\\n// The colour of every one of those threads: a list for the\\n// warp and a list for the weft.\\nlet colours = kit.colours(yarns, size);\\n\\npaper.apply {\\n  rect(0, 0, 210, 210);\\n}\\n\\n// One layer for each colour of yarn.\\nfor (yarn in kit.palette(yarns)) {\\n  let yarnLayer = PathLayer(\`yarn-\${yarn.name}\`) #{\\n    fill: \${yarn.colour};\\n    stroke: none;\\n  };\\n  cloth.append(yarnLayer);\\n  yarnLayer.apply {\\n    kit.cloth(at, draft, colours, yarn.colour);\\n  }\\n}\\n\\nlines.apply {\\n  kit.grids(at, draft, size);\\n}\\n\\nink.apply {\\n  kit.marks(at, draft, size);\\n}\\n\\nrings.apply {\\n  kit.rings(at, draft, size);\\n}\\n\\n// The lettering is the kit's too. It hands each piece back\\n// as a text block, and drawTo places it: the four parts'\\n// names here, and the shafts' and treadles' numbers below.\\nsmall.apply {\\n  kit.partNames(draft, size).drawTo(at.x, at.y);\\n}\\n\\ndigits.apply {\\n  kit.numbers(draft, size).drawTo(at.x, at.y);\\n}\\n","kind":"program"},{"path":"parts/draft.pathogen","text":"// A kit for weaving drafts: the diagram that says how a loom\\n// is threaded and worked, and shows the cloth that comes out.\\nmodule;\\n\\n// One thread's square on the page, and the space between a\\n// draft's four parts.\\nexport const cell = 6;\\nexport const space = 8;\\n\\n// The kit's look. A program gives these to its layers.\\nexport const lineStyle = #{\\n  fill: none;\\n  stroke: #b3ad9d;\\n  stroke-width: 0.5;\\n};\\nexport const inkStyle = #{\\n  fill: #2b2a33;\\n  stroke: none;\\n};\\nexport const ringStyle = #{\\n  fill: none;\\n  stroke: #2b2a33;\\n  stroke-width: 1;\\n};\\nexport const nameStyle = #{\\n  font-family: Georgia, serif;\\n  font-size: 13;\\n  font-weight: 700;\\n  fill: #2b2a33;\\n  text-anchor: middle;\\n};\\nexport const titleStyle = nameStyle \\u003c\\u003c #{\\n  font-size: 17;\\n};\\nexport const smallStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 8;\\n  fill: #6b6878;\\n  text-anchor: middle;\\n};\\nexport const numberStyle = smallStyle \\u003c\\u003c #{\\n  font-size: 5;\\n};\\n\\n// A draft: a draft file's threading and tie-up with one of\\n// its ways of treadling. Three lists, and the number of\\n// shafts.\\nexport fn draftOf(file, way) {\\n  return {\\n    name: way.name,\\n    shafts: file.shafts,\\n    threading: file.threading,\\n    tieUp: file.tieUp,\\n    treadling: way.treadling,\\n  };\\n}\\n\\nfn isShaft(draft, shaft) {\\n  return isInteger(shaft) && shaft >= 1 && shaft \\u003c= draft.shafts;\\n}\\n\\n// Stops with a message when the three lists disagree: a\\n// thread on a shaft the loom doesn't have, or a pick on a\\n// treadle that isn't tied up.\\nexport fn check(draft) {\\n  let treadles = draft.tieUp.length;\\n  for (shaft in draft.threading) {\\n    assert(isShaft(draft, shaft), \`the threading names shaft \${shaft}, and the loom has shafts 1 to \${draft.shafts}\`);\\n  }\\n  for ([tied, index] in draft.tieUp) {\\n    for (shaft in tied) {\\n      assert(isShaft(draft, shaft), \`treadle \${index + 1} lifts shaft \${shaft}, and the loom has shafts 1 to \${draft.shafts}\`);\\n    }\\n  }\\n  for (treadle in draft.treadling) {\\n    assert(isInteger(treadle) && treadle >= 1 && treadle \\u003c= treadles, \`\${draft.name} presses treadle \${treadle}, and the tie-up has treadles 1 to \${treadles}\`);\\n  }\\n}\\n\\n// The rule that makes the cloth. A warp thread shows where\\n// its shaft is lifted; everywhere else the weft crosses over\\n// it. Both lists repeat for as long as the cloth goes on.\\nexport fn warpShows(draft, end, pick) {\\n  let shaft = draft.threading[end % draft.threading.length];\\n  let treadle = draft.treadling[pick % draft.treadling.length];\\n  for (lifted in draft.tieUp[treadle - 1]) {\\n    if (lifted == shaft) {\\n      return true;\\n    }\\n  }\\n  return false;\\n}\\n\\n// Where a draft's parts sit, from its top left corner. A\\n// draft is read from its top right: the first warp thread\\n// is the column nearest the tie-up, and shaft 1 is the row\\n// nearest the cloth.\\nfn across(ends, end) {\\n  return (ends - 1 - end) * cell;\\n}\\nfn clothTop(draft) {\\n  return draft.shafts * cell + space;\\n}\\nfn sideLeft(size) {\\n  return size.ends * cell + space;\\n}\\nexport fn draftWidth(draft, size) {\\n  return sideLeft(size) + draft.tieUp.length * cell;\\n}\\nexport fn draftHeight(draft, size) {\\n  return clothTop(draft) + size.picks * cell;\\n}\\n\\n// The functions below draw a part of a draft into the layer\\n// the program has open. \`at\` is the draft's top left corner.\\n\\n// A grid of squares, as lines.\\nfn grid(left, top, columns, rows) {\\n  for (column in 0..columns) {\\n    M calc(left + column * cell) top\\n    v calc(rows * cell)\\n  }\\n  for (row in 0..rows) {\\n    M left calc(top + row * cell)\\n    h calc(columns * cell)\\n  }\\n}\\n\\n// The lines of the threading, the tie-up and the treadling,\\n// and a frame for the cloth.\\nexport fn grids(at, draft, size) {\\n  let treadles = draft.tieUp.length;\\n  let side = at.x + sideLeft(size);\\n  let below = at.y + clothTop(draft);\\n  grid(at.x, at.y, size.ends, draft.shafts);\\n  grid(side, at.y, treadles, draft.shafts);\\n  grid(side, below, treadles, size.picks);\\n  rect(at.x, below, size.ends * cell, size.picks * cell);\\n}\\n\\n// The black squares: the shaft each warp thread is on, and\\n// the treadle pressed for each pick.\\nexport fn marks(at, draft, size) {\\n  for (end in 0..\\u003csize.ends) {\\n    let shaft = draft.threading[end % draft.threading.length];\\n    let left = at.x + across(size.ends, end);\\n    let top = at.y + (draft.shafts - shaft) * cell;\\n    rect(left, top, cell, cell);\\n  }\\n  let side = at.x + sideLeft(size);\\n  let below = at.y + clothTop(draft);\\n  for (pick in 0..\\u003csize.picks) {\\n    let treadle = draft.treadling[pick % draft.treadling.length];\\n    rect(side + (treadle - 1) * cell, below + pick * cell, cell, cell);\\n  }\\n}\\n\\n// The tie-up: a ring where a treadle lifts a shaft. Rings\\n// say the loom's shafts rise; a draft for a loom whose\\n// shafts sink is written with crosses.\\nexport fn rings(at, draft, size) {\\n  let side = at.x + sideLeft(size);\\n  for ([tied, index] in draft.tieUp) {\\n    for (shaft in tied) {\\n      let middle = side + (index + 0.5) * cell;\\n      let level = at.y + (draft.shafts - shaft + 0.5) * cell;\\n      circle(middle, level, 1.8);\\n    }\\n  }\\n}\\n\\n// The colour of each thread of one part of the cloth, \\"warp\\"\\n// or \\"weft\\". A yarn list gives runs: so many threads of one\\n// colour, then the next row's. The order repeats.\\nfn colourOrder(yarns, part, threads) {\\n  let order = [];\\n  for (yarn in yarns) {\\n    if (yarn.part == part) {\\n      assert(isInteger(yarn.count) && yarn.count > 0, \`the yarn list needs a whole number of threads for \${yarn.name}\`);\\n      for (thread in 0..\\u003cyarn.count) {\\n        order.push(yarn.colour);\\n      }\\n    }\\n  }\\n  assert(order.length > 0, \`the yarn list has no \${part} rows\`);\\n  let colours = [];\\n  for (thread in 0..\\u003cthreads) {\\n    colours.push(order[thread % order.length]);\\n  }\\n  return colours;\\n}\\n\\n// The colour of every warp thread and of every weft thread.\\nexport fn colours(yarns, size) {\\n  return {\\n    warp: colourOrder(yarns, 'warp', size.ends),\\n    weft: colourOrder(yarns, 'weft', size.picks),\\n  };\\n}\\n\\n// Each colour in a yarn list, once, with its name.\\nexport fn palette(yarns) {\\n  let seen = {};\\n  let found = [];\\n  for (yarn in yarns) {\\n    if (!seen.has(yarn.colour)) {\\n      seen[yarn.colour] = true;\\n      found.push({\\n        name: yarn.name,\\n        colour: yarn.colour,\\n      });\\n    }\\n  }\\n  return found;\\n}\\n\\n// The cloth: its threads of one colour. A warp thread is\\n// drawn upright and a weft thread lying across, each a\\n// little narrower than its square, so the weave shows.\\nexport fn cloth(at, draft, colours, colour) {\\n  let ends = colours.warp.length;\\n  let below = at.y + clothTop(draft);\\n  for ([weft, pick] in colours.weft) {\\n    let top = below + pick * cell;\\n    for ([warp, end] in colours.warp) {\\n      let left = at.x + across(ends, end);\\n      if (warpShows(draft, end, pick)) {\\n        if (warp == colour) {\\n          rect(left + 0.25, top, cell - 0.5, cell);\\n        }\\n      } else if (weft == colour) {\\n        rect(left, top + 0.25, cell, cell - 0.5);\\n      }\\n    }\\n  }\\n}\\n\\n// The numbers beside a draft: the shafts, up the left of the\\n// threading, and the treadles, over the tie-up. Lettering\\n// comes back as a text block, measured from the draft's\\n// corner: the program places it in a text layer.\\nexport fn numbers(draft, size) {\\n  return &{\\n    for (shaft in 1..draft.shafts) {\\n      text(-5, (draft.shafts - shaft) * cell + 4.8)\`\${shaft}\`;\\n    }\\n    for (treadle in 1..draft.tieUp.length) {\\n      text(sideLeft(size) + (treadle - 0.5) * cell, -3)\`\${treadle}\`;\\n    }\\n  };\\n}\\n\\n// The names of a draft's four parts, over and under it. A\\n// text block too, measured from the draft's corner.\\nexport fn partNames(draft, size) {\\n  let middle = size.ends * cell / 2;\\n  let side = sideLeft(size) + draft.tieUp.length * cell / 2;\\n  let under = draftHeight(draft, size) + 12;\\n  return &{\\n    text(middle, -11)\`threading\`;\\n    text(side, -11)\`tie-up\`;\\n    text(middle, under)\`drawdown\`;\\n    text(side, under)\`treadling\`;\\n  };\\n}\\n\\n// Every way of treadling in a draft file, each as a draft\\n// with a place on the page: \`page.across\` to a row, each row\\n// centred, starting at \`page.top\`.\\nexport fn sampler(file, size, page) {\\n  let drafts = [];\\n  let ways = file.treadlings.length;\\n  for ([way, index] in file.treadlings) {\\n    let draft = draftOf(file, way);\\n    check(draft);\\n    let wide = draftWidth(draft, size);\\n    let step = wide + 44;\\n    let rowStep = draftHeight(draft, size) + 50;\\n    let column = index % page.across;\\n    let row = floor(index / page.across);\\n    let inRow = min(page.across, ways - row * page.across);\\n    let left = (page.width - inRow * step + 44) / 2;\\n    let at = Point(left + column * step, page.top + row * rowStep);\\n    drafts.push({\\n      ...draft,\\n      at: at,\\n      nameAt: Point(at.x + wide / 2, at.y - 14),\\n    });\\n  }\\n  return drafts;\\n}\\n","kind":"library"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post65/02-draft/main.svg"}]}</script>
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/twill.yaml","text":"# A 2/2 twill on four shafts, written for a loom whose shafts\\n# rise.\\nname: A 2/2 twill, treadled four ways\\nshafts: 4\\n\\n# The shaft each warp thread goes through, in the order the\\n# loom is threaded. This is one repeat.\\nthreading: [1, 2, 3, 4]\\n\\n# One list for each treadle: the shafts it lifts.\\ntieUp:\\n  - [1, 2]\\n  - [2, 3]\\n  - [3, 4]\\n  - [1, 4]\\n\\n# Four ways to treadle it. Each treadling is the treadle\\n# pressed for each pick, the weft's pass across: one repeat.\\ntreadlings:\\n  - name: Straight\\n    treadling: [1, 2, 3, 4]\\n  - name: Reversed\\n    treadling: [4, 3, 2, 1]\\n  - name: Point\\n    treadling: [1, 2, 3, 4, 3, 2]\\n  - name: Broken\\n    treadling: [1, 2, 4, 3]\\n","kind":"data"},{"path":"main.pathogen","text":"// One weaving draft, laid out the way weavers draw it: the\\n// threading across the top, the tie-up beside it, the\\n// treadling down the side, and the cloth the three make.\\nimport * as kit from \\"./parts/draft.pathogen\\";\\nimport twill from \\"./data/twill.yaml\\";\\n\\ndefine ViewBox(0, 0, 210, 210);\\n\\n// The page's layers, each with a look from the kit. The\\n// cloth's layers are made further down, one for each colour.\\nlet paper = PathLayer('paper') #{\\n  fill: #fffdf7;\\n  stroke: none;\\n};\\nlet cloth = GroupLayer('cloth') #{};\\nlet lines = PathLayer('lines') \\u003c\\u003c kit.lineStyle;\\nlet ink = PathLayer('ink') \\u003c\\u003c kit.inkStyle;\\nlet rings = PathLayer('rings') \\u003c\\u003c kit.ringStyle;\\nlet small = TextLayer('small') \\u003c\\u003c kit.smallStyle;\\nlet digits = TextLayer('digits') \\u003c\\u003c kit.numberStyle;\\n\\n// The first way of treadling in the file, as a draft.\\nlet draft = kit.draftOf(twill, twill.treadlings[0]);\\nkit.check(draft);\\n\\n// How much cloth to show: 16 warp threads, which weavers\\n// call ends, and 16 passes of the weft, or picks.\\nlet size = {\\n  ends: 16,\\n  picks: 16,\\n};\\n\\n// The draft's top left corner on the page.\\nlet at = Point(41, 46);\\n\\n// Two yarns, written as a yarn list's rows: every warp\\n// thread dark, every weft thread light. The next line keeps\\n// each row on a line of its own when the file is formatted.\\n// format-ignore\\nlet yarns = [\\n  { part: 'warp', count: 1, colour: '#27364f', name: 'indigo' },\\n  { part: 'weft', count: 1, colour: '#d9c8a0', name: 'flax' },\\n];\\n\\n// The colour of every one of those threads: a list for the\\n// warp and a list for the weft.\\nlet colours = kit.colours(yarns, size);\\n\\npaper.apply {\\n  rect(0, 0, 210, 210);\\n}\\n\\n// One layer for each colour of yarn.\\nfor (yarn in kit.palette(yarns)) {\\n  let yarnLayer = PathLayer(\`yarn-\${yarn.name}\`) #{\\n    fill: \${yarn.colour};\\n    stroke: none;\\n  };\\n  cloth.append(yarnLayer);\\n  yarnLayer.apply {\\n    kit.cloth(at, draft, colours, yarn.colour);\\n  }\\n}\\n\\nlines.apply {\\n  kit.grids(at, draft, size);\\n}\\n\\nink.apply {\\n  kit.marks(at, draft, size);\\n}\\n\\nrings.apply {\\n  kit.rings(at, draft, size);\\n}\\n\\n// The lettering is the kit's too. It hands each piece back\\n// as a text block, and drawTo places it: the four parts'\\n// names here, and the shafts' and treadles' numbers below.\\nsmall.apply {\\n  kit.partNames(draft, size).drawTo(at.x, at.y);\\n}\\n\\ndigits.apply {\\n  kit.numbers(draft, size).drawTo(at.x, at.y);\\n}\\n","kind":"program"},{"path":"parts/draft.pathogen","text":"// A kit for weaving drafts: the diagram that says how a loom\\n// is threaded and worked, and shows the cloth that comes out.\\nmodule;\\n\\n// One thread's square on the page, and the space between a\\n// draft's four parts.\\nexport const cell = 6;\\nexport const space = 8;\\n\\n// The kit's look. A program gives these to its layers.\\nexport const lineStyle = #{\\n  fill: none;\\n  stroke: #b3ad9d;\\n  stroke-width: 0.5;\\n};\\nexport const inkStyle = #{\\n  fill: #2b2a33;\\n  stroke: none;\\n};\\nexport const ringStyle = #{\\n  fill: none;\\n  stroke: #2b2a33;\\n  stroke-width: 1;\\n};\\nexport const nameStyle = #{\\n  font-family: Georgia, serif;\\n  font-size: 13;\\n  font-weight: 700;\\n  fill: #2b2a33;\\n  text-anchor: middle;\\n};\\nexport const titleStyle = nameStyle \\u003c\\u003c #{\\n  font-size: 17;\\n};\\nexport const smallStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 8;\\n  fill: #6b6878;\\n  text-anchor: middle;\\n};\\nexport const numberStyle = smallStyle \\u003c\\u003c #{\\n  font-size: 5;\\n};\\n\\n// A draft: a draft file's threading and tie-up with one of\\n// its ways of treadling. Three lists, and the number of\\n// shafts.\\nexport fn draftOf(file, way) {\\n  return {\\n    name: way.name,\\n    shafts: file.shafts,\\n    threading: file.threading,\\n    tieUp: file.tieUp,\\n    treadling: way.treadling,\\n  };\\n}\\n\\nfn isShaft(draft, shaft) {\\n  return isInteger(shaft) && shaft >= 1 && shaft \\u003c= draft.shafts;\\n}\\n\\n// Stops with a message when the three lists disagree: a\\n// thread on a shaft the loom doesn't have, or a pick on a\\n// treadle that isn't tied up.\\nexport fn check(draft) {\\n  let treadles = draft.tieUp.length;\\n  for (shaft in draft.threading) {\\n    assert(isShaft(draft, shaft), \`the threading names shaft \${shaft}, and the loom has shafts 1 to \${draft.shafts}\`);\\n  }\\n  for ([tied, index] in draft.tieUp) {\\n    for (shaft in tied) {\\n      assert(isShaft(draft, shaft), \`treadle \${index + 1} lifts shaft \${shaft}, and the loom has shafts 1 to \${draft.shafts}\`);\\n    }\\n  }\\n  for (treadle in draft.treadling) {\\n    assert(isInteger(treadle) && treadle >= 1 && treadle \\u003c= treadles, \`\${draft.name} presses treadle \${treadle}, and the tie-up has treadles 1 to \${treadles}\`);\\n  }\\n}\\n\\n// The rule that makes the cloth. A warp thread shows where\\n// its shaft is lifted; everywhere else the weft crosses over\\n// it. Both lists repeat for as long as the cloth goes on.\\nexport fn warpShows(draft, end, pick) {\\n  let shaft = draft.threading[end % draft.threading.length];\\n  let treadle = draft.treadling[pick % draft.treadling.length];\\n  for (lifted in draft.tieUp[treadle - 1]) {\\n    if (lifted == shaft) {\\n      return true;\\n    }\\n  }\\n  return false;\\n}\\n\\n// Where a draft's parts sit, from its top left corner. A\\n// draft is read from its top right: the first warp thread\\n// is the column nearest the tie-up, and shaft 1 is the row\\n// nearest the cloth.\\nfn across(ends, end) {\\n  return (ends - 1 - end) * cell;\\n}\\nfn clothTop(draft) {\\n  return draft.shafts * cell + space;\\n}\\nfn sideLeft(size) {\\n  return size.ends * cell + space;\\n}\\nexport fn draftWidth(draft, size) {\\n  return sideLeft(size) + draft.tieUp.length * cell;\\n}\\nexport fn draftHeight(draft, size) {\\n  return clothTop(draft) + size.picks * cell;\\n}\\n\\n// The functions below draw a part of a draft into the layer\\n// the program has open. \`at\` is the draft's top left corner.\\n\\n// A grid of squares, as lines.\\nfn grid(left, top, columns, rows) {\\n  for (column in 0..columns) {\\n    M calc(left + column * cell) top\\n    v calc(rows * cell)\\n  }\\n  for (row in 0..rows) {\\n    M left calc(top + row * cell)\\n    h calc(columns * cell)\\n  }\\n}\\n\\n// The lines of the threading, the tie-up and the treadling,\\n// and a frame for the cloth.\\nexport fn grids(at, draft, size) {\\n  let treadles = draft.tieUp.length;\\n  let side = at.x + sideLeft(size);\\n  let below = at.y + clothTop(draft);\\n  grid(at.x, at.y, size.ends, draft.shafts);\\n  grid(side, at.y, treadles, draft.shafts);\\n  grid(side, below, treadles, size.picks);\\n  rect(at.x, below, size.ends * cell, size.picks * cell);\\n}\\n\\n// The black squares: the shaft each warp thread is on, and\\n// the treadle pressed for each pick.\\nexport fn marks(at, draft, size) {\\n  for (end in 0..\\u003csize.ends) {\\n    let shaft = draft.threading[end % draft.threading.length];\\n    let left = at.x + across(size.ends, end);\\n    let top = at.y + (draft.shafts - shaft) * cell;\\n    rect(left, top, cell, cell);\\n  }\\n  let side = at.x + sideLeft(size);\\n  let below = at.y + clothTop(draft);\\n  for (pick in 0..\\u003csize.picks) {\\n    let treadle = draft.treadling[pick % draft.treadling.length];\\n    rect(side + (treadle - 1) * cell, below + pick * cell, cell, cell);\\n  }\\n}\\n\\n// The tie-up: a ring where a treadle lifts a shaft. Rings\\n// say the loom's shafts rise; a draft for a loom whose\\n// shafts sink is written with crosses.\\nexport fn rings(at, draft, size) {\\n  let side = at.x + sideLeft(size);\\n  for ([tied, index] in draft.tieUp) {\\n    for (shaft in tied) {\\n      let middle = side + (index + 0.5) * cell;\\n      let level = at.y + (draft.shafts - shaft + 0.5) * cell;\\n      circle(middle, level, 1.8);\\n    }\\n  }\\n}\\n\\n// The colour of each thread of one part of the cloth, \\"warp\\"\\n// or \\"weft\\". A yarn list gives runs: so many threads of one\\n// colour, then the next row's. The order repeats.\\nfn colourOrder(yarns, part, threads) {\\n  let order = [];\\n  for (yarn in yarns) {\\n    if (yarn.part == part) {\\n      assert(isInteger(yarn.count) && yarn.count > 0, \`the yarn list needs a whole number of threads for \${yarn.name}\`);\\n      for (thread in 0..\\u003cyarn.count) {\\n        order.push(yarn.colour);\\n      }\\n    }\\n  }\\n  assert(order.length > 0, \`the yarn list has no \${part} rows\`);\\n  let colours = [];\\n  for (thread in 0..\\u003cthreads) {\\n    colours.push(order[thread % order.length]);\\n  }\\n  return colours;\\n}\\n\\n// The colour of every warp thread and of every weft thread.\\nexport fn colours(yarns, size) {\\n  return {\\n    warp: colourOrder(yarns, 'warp', size.ends),\\n    weft: colourOrder(yarns, 'weft', size.picks),\\n  };\\n}\\n\\n// Each colour in a yarn list, once, with its name.\\nexport fn palette(yarns) {\\n  let seen = {};\\n  let found = [];\\n  for (yarn in yarns) {\\n    if (!seen.has(yarn.colour)) {\\n      seen[yarn.colour] = true;\\n      found.push({\\n        name: yarn.name,\\n        colour: yarn.colour,\\n      });\\n    }\\n  }\\n  return found;\\n}\\n\\n// The cloth: its threads of one colour. A warp thread is\\n// drawn upright and a weft thread lying across, each a\\n// little narrower than its square, so the weave shows.\\nexport fn cloth(at, draft, colours, colour) {\\n  let ends = colours.warp.length;\\n  let below = at.y + clothTop(draft);\\n  for ([weft, pick] in colours.weft) {\\n    let top = below + pick * cell;\\n    for ([warp, end] in colours.warp) {\\n      let left = at.x + across(ends, end);\\n      if (warpShows(draft, end, pick)) {\\n        if (warp == colour) {\\n          rect(left + 0.25, top, cell - 0.5, cell);\\n        }\\n      } else if (weft == colour) {\\n        rect(left, top + 0.25, cell, cell - 0.5);\\n      }\\n    }\\n  }\\n}\\n\\n// The numbers beside a draft: the shafts, up the left of the\\n// threading, and the treadles, over the tie-up. Lettering\\n// comes back as a text block, measured from the draft's\\n// corner: the program places it in a text layer.\\nexport fn numbers(draft, size) {\\n  return &{\\n    for (shaft in 1..draft.shafts) {\\n      text(-5, (draft.shafts - shaft) * cell + 4.8)\`\${shaft}\`;\\n    }\\n    for (treadle in 1..draft.tieUp.length) {\\n      text(sideLeft(size) + (treadle - 0.5) * cell, -3)\`\${treadle}\`;\\n    }\\n  };\\n}\\n\\n// The names of a draft's four parts, over and under it. A\\n// text block too, measured from the draft's corner.\\nexport fn partNames(draft, size) {\\n  let middle = size.ends * cell / 2;\\n  let side = sideLeft(size) + draft.tieUp.length * cell / 2;\\n  let under = draftHeight(draft, size) + 12;\\n  return &{\\n    text(middle, -11)\`threading\`;\\n    text(side, -11)\`tie-up\`;\\n    text(middle, under)\`drawdown\`;\\n    text(side, under)\`treadling\`;\\n  };\\n}\\n\\n// Every way of treadling in a draft file, each as a draft\\n// with a place on the page: \`page.across\` to a row, each row\\n// centred, starting at \`page.top\`.\\nexport fn sampler(file, size, page) {\\n  let drafts = [];\\n  let ways = file.treadlings.length;\\n  for ([way, index] in file.treadlings) {\\n    let draft = draftOf(file, way);\\n    check(draft);\\n    let wide = draftWidth(draft, size);\\n    let step = wide + 44;\\n    let rowStep = draftHeight(draft, size) + 50;\\n    let column = index % page.across;\\n    let row = floor(index / page.across);\\n    let inRow = min(page.across, ways - row * page.across);\\n    let left = (page.width - inRow * step + 44) / 2;\\n    let at = Point(left + column * step, page.top + row * rowStep);\\n    drafts.push({\\n      ...draft,\\n      at: at,\\n      nameAt: Point(at.x + wide / 2, at.y - 14),\\n    });\\n  }\\n  return drafts;\\n}\\n","kind":"library"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post65/02-draft/main.svg"}]}</script>
 </mini-workspace></p>
 <p>A draft has four parts, and the drawing names them:</p>
 <ul>
@@ -3477,7 +3508,18 @@ thread is drawn upright and a weft thread lying across, each a hair
 narrower than its square, which is what makes the picture read as
 threads.</p>
 <p>In this sample the yarns are two rows written in the program: every warp
-thread dark, every weft thread light. The next sample moves them out.</p>
+thread dark, every weft thread light.</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// format-ignore</span>
+<span class="kw">let</span> <span class="id">yarns</span> = [
+  { <span class="id">part</span>: <span class="str">'warp'</span>, <span class="id">count</span>: <span class="num">1</span>, <span class="id">colour</span>: <span class="str">'#27364f'</span>, <span class="id">name</span>: <span class="str">'indigo'</span> },
+  { <span class="id">part</span>: <span class="str">'weft'</span>, <span class="id">count</span>: <span class="num">1</span>, <span class="id">colour</span>: <span class="str">'#d9c8a0'</span>, <span class="id">name</span>: <span class="str">'flax'</span> },
+];
+</code></pre><p>The comment <code>// format-ignore</code> is there for <strong>Format Document</strong>, which
+tidies a file&#39;s spacing and line breaks. It would write each of those
+rows over six lines, a key to a line, and they would stop reading as
+rows. The comment tells it to leave the next statement as typed
+(<a href="/docs#syntax-keeping-code-as-you-wrote-it-format-ignore">Keeping code as you wrote it</a>).
+The next sample moves the rows out of the program.</p>
 <h2>The yarn list</h2>
 <p>A weaver plans colour as an order: so many threads of this, then so
 many of that, and repeat. That is a table with a row for each run, and
@@ -23259,9 +23301,10 @@ module, two tables and one line.</em></p>
 <li><strong>One Chord Box, Twelve Keys</strong> (this post) — a worksheet of chord diagrams</li>
 <li><a href="/blog/a-weaving-draft-is-three-lists">A Weaving Draft Is Three Lists</a> — a twill sampler, and houndstooth from a yarn list</li>
 <li><a href="/blog/a-sampler-from-a-thread-list">A Sampler from a Thread List</a> — a cross-stitch chart with a key that counts itself</li>
+<li><a href="/blog/one-guest-list-every-place-card">One Guest List, Every Place Card</a> — a sheet of cards, each cut and lettered for one guest</li>
 </ol>
-<p>Five more follow, one craft each: place cards, a laser-cut box, a
-carton, an origami crease pattern and a route to hang on a wall.</p>
+<p>Four more follow, one craft each: a laser-cut box, a carton, an origami
+crease pattern and a route to hang on a wall.</p>
 </blockquote>
 <blockquote>
 <p><strong>Prerequisites:</strong> This post assumes you can write an <code>import</code>
@@ -23877,6 +23920,821 @@ here. It is a much larger kit.</p>
 <p>Next in the series:
 <a href="/blog/a-weaving-draft-is-three-lists">A Weaving Draft Is Three Lists</a>,
 where the table is three lists and the kit turns them into cloth.</p>
+<p><a href="/docs#modules-modules">Modules</a> has every rule for a kit, and
+<a href="/docs#data-import-data-imports">Data Imports</a> every rule for a table.</p>
+`,
+  'one-guest-list-every-place-card': `<!--
+  Screenshots (project-docs/modules-articles/b4/shoot-place-cards.ts takes
+  all three, light and dark; take them again when the file tree, the program
+  chip beside the preview's zoom controls or the editor's CSV view change, and
+  when the third sample's two drawings, the first lines of its print.pathogen,
+  its cut.pathogen or its guests.csv change, since they are in the pictures):
+  - images/one-guest-list-every-place-card-files.png: the third sample as a
+    workspace named "Place cards", print.pathogen open and shown, the tree
+    showing every file.
+  - …-cut.png: the same workspace with cut.pathogen open in the editor and
+    chosen with the program chip, so the preview shows the cut lines alone.
+  - …-guests.png: the same workspace with data/guests.csv open in the editor
+    and the printed sheet in the preview.
+  The eleven guests are invented, and the ornament was drawn for the post. The
+  font is Baumans (Cyreal, SIL Open Font License 1.1), the font post's own
+  file, carried with its licence into both samples by b4/copy-kit.ts, which
+  also copies the kit and the ornament from samples/post67/03-sheet to
+  02-card. The post makes no claim about what a cutter or a print shop asks
+  for, and says it hasn't run the cut file on a machine. The third sample was
+  one program until 2026-12-17 (kept in b4/03-sheet-as-one-program); it is two
+  because the export writes every layer, so a file of cut lines alone is a
+  program of its own (note 29). b4/check-cards.ts works each edge out a second
+  time and compares the drawings with it, checks that the two programs'
+  drawings share a page and that the cut file holds nothing but cut lines,
+  that every line of lettering stays in its card's room and which names were
+  made smaller, and counts the ornament. Each compiler message quoted below
+  was produced from the post's samples, changed as the post says:
+  b4/quoted-messages.ts prints them again, and compiles both programs for each
+  change the post tells a reader to make.
+--><p><em>Part 4 of A Kit and a Table — a sheet of place cards, from a kit, a
+guest list, a font file and a drawing.</em></p>
+<blockquote>
+<p><strong>Series: A Kit and a Table</strong></p>
+<ol>
+<li><a href="/blog/one-chord-box-twelve-keys">One Chord Box, Twelve Keys</a> — a worksheet of chord diagrams</li>
+<li><a href="/blog/a-weaving-draft-is-three-lists">A Weaving Draft Is Three Lists</a> — a twill sampler, and houndstooth from a yarn list</li>
+<li><a href="/blog/a-sampler-from-a-thread-list">A Sampler from a Thread List</a> — a cross-stitch chart with a key that counts itself</li>
+<li><strong>One Guest List, Every Place Card</strong> (this post) — a sheet of cards, each cut and lettered for one guest</li>
+</ol>
+<p>Four more follow, one craft each: a laser-cut box, a carton, an origami
+crease pattern and a route to hang on a wall.</p>
+</blockquote>
+<blockquote>
+<p><strong>Prerequisites:</strong> This post uses four kinds of file the first series
+introduced, and assumes you have met each: a module
+(<a href="/blog/move-a-function-into-a-module">Move a Function into a Module</a>),
+a CSV file (<a href="/blog/the-table-says-where">The Table Says Where</a>), a font
+file (<a href="/blog/bring-your-own-font-file">Bring Your Own Font File</a>) and
+an imported drawing
+(<a href="/blog/import-an-svg-and-take-it-apart">Import an SVG and Take It Apart</a>).
+Its finished project is a workspace with two programs, as
+<a href="/blog/one-workspace-several-files">One Workspace, Several Files</a>
+describes.
+The references are <a href="/docs#modules-modules">Modules</a> and
+<a href="/docs#data-import-data-imports">Data Imports</a>.</p>
+</blockquote>
+<p>Each post in this series takes one craft and builds the same two things:
+a <strong>kit</strong>, which is a module of drawing
+<a href="/docs#syntax-functions">functions</a> written once, and a <strong>table</strong>, which
+is a data file a person who doesn&#39;t program can edit. This one is for
+someone who makes the place cards for a dinner or a wedding: the small
+card at each seat with a guest&#39;s name on it. The piece it ends with is
+a sheet of them.</p>
+<h2>The chore</h2>
+<p>A place card is one design, made again for every guest. The design is
+made once. The work is the repeating: a name set on each card, sized
+down where it is too long for the card, a cut line drawn around each
+one, and the whole sheet laid out again when the list changes.</p>
+<p>By hand that is one card copied as many times as there are guests and a
+name typed into each copy. A guest added later is a card made, and a
+sheet rearranged to make room for it.</p>
+<p>Here the guest list is a file, and the sheet is drawn from it. A row
+added to the list is a card to print and a line to cut it along, while
+the sheet has a place for it.</p>
+<h2>The project&#39;s files</h2>
+<p>This is where the post ends up: one workspace, and in it two modules, a
+CSV file, a font file, an SVG drawing and two programs.</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/one-guest-list-every-place-card-files.png" alt="The playground with a workspace named &quot;Place cards&quot;. The file tree lists an art folder with ornament.svg, a data folder with guests.csv, a fonts folder with Baumans-Regular.ttf, a parts folder with edges.pathogen and sheet.pathogen, then cut.pathogen and print.pathogen, which has a badge that reads &quot;main&quot;, and last pathogen.json with a lock beside it. print.pathogen is open in the editor, and the preview shows a page headed &quot;Place cards&quot;: the printing for eleven cards in rows of three, each a table number, a guest&#39;s name, a small green sprig and its mirror image, and a meal, with no line around any of them. The twelfth place is empty. A chip beside the preview&#39;s zoom controls reads &quot;print&quot;" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/one-guest-list-every-place-card-files.dark.png" alt="The playground with a workspace named &quot;Place cards&quot;. The file tree lists an art folder with ornament.svg, a data folder with guests.csv, a fonts folder with Baumans-Regular.ttf, a parts folder with edges.pathogen and sheet.pathogen, then cut.pathogen and print.pathogen, which has a badge that reads &quot;main&quot;, and last pathogen.json with a lock beside it. print.pathogen is open in the editor, and the preview shows a page headed &quot;Place cards&quot;: the printing for eleven cards in rows of three, each a table number, a guest&#39;s name, a small green sprig and its mirror image, and a meal, with no line around any of them. The twelfth place is empty. A chip beside the preview&#39;s zoom controls reads &quot;print&quot;" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>The whole project: a kit, a guest list, a font, an ornament, and two programs. This is the one that draws the sheet to print.</figcaption></figure>
+<ul>
+<li><strong><code>parts/edges.pathogen</code> is the kit:</strong> edges for a cutter to follow,
+lettering that fits its card, and where things go on a card.</li>
+<li><strong><code>parts/sheet.pathogen</code> is a second module,</strong> and holds what the two
+programs have to agree on: the guest list, a card&#39;s size and edge, the
+page, and where each card goes. Each is said once, there, so the
+programs can&#39;t drift apart.</li>
+<li><strong><code>data/guests.csv</code> is the guest list:</strong> a name, a table and a meal on
+each row.</li>
+<li><strong><code>fonts/Baumans-Regular.ttf</code> is the font</strong> the names are set in.</li>
+<li><strong><code>art/ornament.svg</code> is a drawing,</strong> a sprig of leaves, made for
+this post.</li>
+<li><strong><code>print.pathogen</code> is a program.</strong> It draws the sheet that is printed:
+every guest&#39;s lettering and ornament.</li>
+<li><strong><code>cut.pathogen</code> is a second program.</strong> It draws only the line each
+card is cut along.</li>
+<li><strong><code>pathogen.json</code> lists the workspace&#39;s programs,</strong> here two. It has
+a lock because the workspace keeps it up to date.</li>
+</ul>
+<p>The sections below build these one at a time, starting with one edge and
+no kit at all.</p>
+<h2>What to know first</h2>
+<ul>
+<li><strong>Printed, then cut.</strong> A card here has two kinds of line. Some are
+printed: the lettering and the ornament. One is not: the cut line,
+which is where the card is cut out of the sheet. By the end of the
+post each kind has a program of its own, so the printing leaves as
+one file and the cut lines as another.</li>
+<li><strong>Lettering as outlines.</strong> The names are not text that asks for a
+font when the file is opened. Each letter is drawn as its outline,
+taken from the font file, so the sheet looks the same on a machine
+that has never heard of the font
+(<a href="/docs#exporting-exporting-your-work">Exporting</a> says when that
+matters).</li>
+<li><strong>Sizes are in the drawing&#39;s own units.</strong> A card is 150 units wide
+and 90 tall. What that is in inches is decided when the sheet is
+exported, not in the program. &quot;Still missing&quot;, at the end, comes back
+to this.</li>
+</ul>
+<h2>An edge is a function of the card&#39;s size</h2>
+<p>A scalloped edge is a row of half circles, side by side, in place of
+a straight side. Drawn by hand, the row has to be made to fit. Too few
+and there is a gap at the corner; too many and the last one is cut off.
+A function can do that sum every time.</p>
+<p><mini-workspace code-open caption="One function, three cards. Each is asked for scallops about 14 wide and gets a whole number of them: 6, 9 and 12.">
+  <code>// A scalloped edge that fits whatever card it is asked for:
+// three cards of three widths, each with whole scallops.
+define ViewBox(0, 0, 460, 150);
+
+let paper = PathLayer('paper') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+let cut = PathLayer('cut') #{
+  fill: none;
+  stroke: #d9480f;
+  stroke-width: 1;
+  stroke-linejoin: round;
+};
+
+// A scalloped card: a row of half circles along the top and
+// along the bottom, about \`bite\` wide each. The number of
+// them is rounded so that a whole one ends at each corner,
+// and the card stays inside its size.
+fn scallop(at, size, bite) {
+  let count = max(1, round(size.width / bite));
+  let step = size.width / count;
+  let radius = step / 2;
+  M at.x calc(at.y + radius)
+  for (each in 0..&lt;count) {
+    a radius radius 0 0 1 step 0
+  }
+  v calc(size.height - step)
+  for (each in 0..&lt;count) {
+    a radius radius 0 0 1 calc(-step) 0
+  }
+  z
+}
+
+// Three cards of one height and three widths.
+let narrow = {
+  width: 90,
+  height: 80,
+};
+let middling = {
+  width: 130,
+  height: 80,
+};
+let wide = {
+  width: 165,
+  height: 80,
+};
+
+paper.apply {
+  rect(0, 0, 460, 150);
+}
+
+// The same edge for each, asked for scallops about 14 wide.
+// That would be 6.4, 9.3 and 11.8 of them; each card gets
+// the whole number nearest: 6, 9 and 12.
+cut.apply {
+  scallop(Point(20, 35), narrow, 14);
+  scallop(Point(125, 35), middling, 14);
+  scallop(Point(270, 35), wide, 14);
+}
+</code>
+  <img src="/blog/samples/post67/01-edge.svg" alt="One function, three cards. Each is asked for scallops about 14 wide and gets a whole number of them: 6, 9 and 12." loading="lazy">
+</mini-workspace></p>
+<p>The function takes the card&#39;s top left corner, its size, and <code>bite</code>,
+about how wide one scallop should be:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">scallop</span>(<span class="id">at</span>, <span class="id">size</span>, <span class="id">bite</span>) {
+  <span class="kw">let</span> <span class="id">count</span> = <span class="fn">max</span>(<span class="num">1</span>, <span class="fn">round</span>(<span class="id">size</span>.<span class="id">width</span> / <span class="id">bite</span>));
+  <span class="kw">let</span> <span class="id">step</span> = <span class="id">size</span>.<span class="id">width</span> / <span class="id">count</span>;
+  <span class="kw">let</span> <span class="id">radius</span> = <span class="id">step</span> / <span class="num">2</span>;
+  M at.x calc(at.y + radius)
+  <span class="kw">for</span> (<span class="id">each</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..&lt;</span><span class="id">count</span>) {
+    a radius radius 0 0 1 step 0
+  }
+  v calc(size.height - step)
+  <span class="kw">for</span> (<span class="id">each</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..&lt;</span><span class="id">count</span>) {
+    a radius radius 0 0 1 calc(-step) 0
+  }
+  z
+}
+</code></pre><p>The first three lines are the fitting. <code>size.width / bite</code> is how many
+scallops of that width would fit, which is rarely a whole number: 6.4
+for the first card. <code>round</code> takes the nearest whole number, and <code>step</code>
+is then the width each scallop really has, a little more or less than
+was asked for, so that they fill the edge exactly.</p>
+<p>The rest draws, in path commands. <code>M</code> moves the pen to the start, and
+<code>calc(…)</code> lets a sum stand where a number goes. <code>a</code> is the command for
+an arc: <code>a radius radius 0 0 1 step 0</code> is half a circle from where the
+pen is to a point <code>step</code> to the right, and the <code>1</code> makes it bulge
+upward on the way there. The first loop draws <code>count</code> of them along the
+top; <code>0..&lt;count</code> counts from 0 up to, and not including, <code>count</code>.</p>
+<p><code>v</code> runs down the right side. The second loop comes back along the
+bottom: the same arc with <code>-step</code>, which goes left and so bulges
+downward. <code>z</code> closes the shape up the left side. The row starts
+<code>radius</code> below the card&#39;s top, so the scallops rise to the top and no
+further: the card stays inside the size it was given.</p>
+<p>Change a card&#39;s width in the sample and its scallops are counted again.</p>
+<h2>One card</h2>
+<p>The kit has that function and two more like it, and the rest of what a
+card needs.</p>
+<p><mini-workspace code-open caption="One card three ways: the kit's scallop, wave and ticket edges, each fitted to the same size. The third guest's name is too long for the card and is set smaller, to fit.">
+  <code>// One place card, three ways: a guest's lettering and the
+// ornament inside each of the kit's three edges.
+import * as kit from "./parts/edges.pathogen";
+import ornament from "./art/ornament.svg";
+
+// The font is Baumans, Copyright (c) 2011, Cyreal
+// (www.cyreal.org), with Reserved Font Name "Baumans",
+// under the SIL Open Font License, Version 1.1.
+@font "./fonts/Baumans-Regular.ttf";
+
+define ViewBox(0, 0, 520, 150);
+
+// The two parts of the ornament, as the file has them.
+let stem = ornament.querySelector('#stem');
+let leaf = ornament.querySelector('#leaves');
+
+// The page's layers. The printing is three layers in one
+// group, and the cut line is a layer outside it, so that
+// either can be sent on without the other. The ornament's
+// layers take the paint its file gives each part; the stem's
+// line is made finer, since the sprig is drawn at half size.
+let paper = PathLayer('paper') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+let print = GroupLayer('print') #{};
+let ink = PathLayer('ink') &lt;&lt; kit.inkStyle;
+let leaves = PathLayer('leaves') &lt;&lt; leaf.styles;
+let stems = PathLayer('stems') &lt;&lt; stem.styles &lt;&lt; #{
+  stroke-width: 0.7;
+};
+print.append(ink, leaves, stems);
+let cut = PathLayer('cut') &lt;&lt; kit.cutStyle;
+
+// One card's size, and the three edges to show.
+let card = {
+  width: 150,
+  height: 90,
+};
+let edges = ['scallop', 'wave', 'ticket'];
+
+// A guest for each card. The third name is too long for a
+// card at the size the first two are set.
+let names = ['Ada Okafor', 'Bram Visser', 'Katharina Oberholzer-Brandt'];
+
+// The lettering, in the font file's face.
+let nameStyle = #{
+  font-family: Baumans-Regular;
+  font-size: 15;
+};
+let noteStyle = #{
+  font-family: Baumans-Regular;
+  font-size: 8;
+};
+
+// The three cards in a row, in the middle of the page.
+let first = Point((520 - kit.rowWidth(edges.length, card)) / 2, 30);
+let corners = kit.places(edges.length, edges.length, first, card);
+
+paper.apply {
+  rect(0, 0, 520, 150);
+}
+
+// The cut line: each card gets one of the edges.
+cut.apply {
+  for ([edge, index] in edges) {
+    kit.edge(edge, corners[index], card);
+  }
+}
+
+// The lettering: a table, a name and a meal. The last line
+// names the card's edge here, in place of a meal.
+ink.apply {
+  for ([edge, index] in edges) {
+    let spot = kit.layout(corners[index], card);
+    kit.lettering('Table 1', noteStyle, spot.table, spot.room);
+    kit.lettering(names[index], nameStyle, spot.name, spot.room);
+    kit.lettering(edge, noteStyle, spot.meal, spot.room);
+  }
+}
+
+// The ornament under each name: the sprig and its mirror
+// image, at half the size it was drawn.
+let leafShape = leaf.toPathBlock();
+let stemShape = stem.toPathBlock();
+let tall = ornament.viewBox.height;
+leaves.apply {
+  for (corner in corners) {
+    let spot = kit.layout(corner, card);
+    kit.pair(leafShape, spot.sprig, 0.5, tall);
+  }
+}
+
+stems.apply {
+  for (corner in corners) {
+    let spot = kit.layout(corner, card);
+    kit.pair(stemShape, spot.sprig, 0.5, tall);
+  }
+}
+</code>
+  <img src="/blog/samples/post67/02-card/main.svg" alt="One card three ways: the kit's scallop, wave and ticket edges, each fitted to the same size. The third guest's name is too long for the card and is set smaller, to fit." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"art/ornament.svg","text":"\\u003csvg xmlns=\\"http://www.w3.org/2000/svg\\" viewBox=\\"0 0 64 28\\">\\n  \\u003c!-- A sprig: a stem that rises to the right, with three leaves over it and two under. Drawn for the post. -->\\n  \\u003cpath id=\\"stem\\" d=\\"M 2 24 C 18 22, 40 18, 62 6\\" fill=\\"none\\" stroke=\\"#5d7a3a\\" stroke-width=\\"1.4\\" stroke-linecap=\\"round\\"/>\\n  \\u003cpath id=\\"leaves\\" d=\\"M 14 22.4 C 14 16, 18 12, 24 11 C 24 17, 20 21, 14 22.4 Z M 28 19.6 C 27 13.5, 30.5 9, 36 7.5 C 37 13.5, 33.5 18, 28 19.6 Z M 42 15.6 C 40.5 10, 43.5 5.5, 48.5 3.5 C 50 9, 47 13.5, 42 15.6 Z M 20 22 C 23 25.5, 28 26.5, 32.5 24.5 C 29.5 21, 24.5 20, 20 22 Z M 35 18.6 C 38.5 21.6, 43.5 22, 47.5 19.5 C 44 16.5, 39 16, 35 18.6 Z\\" fill=\\"#5d7a3a\\"/>\\n\\u003c/svg>\\n","kind":"svg"},{"path":"main.pathogen","text":"// One place card, three ways: a guest's lettering and the\\n// ornament inside each of the kit's three edges.\\nimport * as kit from \\"./parts/edges.pathogen\\";\\nimport ornament from \\"./art/ornament.svg\\";\\n\\n// The font is Baumans, Copyright (c) 2011, Cyreal\\n// (www.cyreal.org), with Reserved Font Name \\"Baumans\\",\\n// under the SIL Open Font License, Version 1.1.\\n@font \\"./fonts/Baumans-Regular.ttf\\";\\n\\ndefine ViewBox(0, 0, 520, 150);\\n\\n// The two parts of the ornament, as the file has them.\\nlet stem = ornament.querySelector('#stem');\\nlet leaf = ornament.querySelector('#leaves');\\n\\n// The page's layers. The printing is three layers in one\\n// group, and the cut line is a layer outside it, so that\\n// either can be sent on without the other. The ornament's\\n// layers take the paint its file gives each part; the stem's\\n// line is made finer, since the sprig is drawn at half size.\\nlet paper = PathLayer('paper') #{\\n  fill: #fffdf7;\\n  stroke: none;\\n};\\nlet print = GroupLayer('print') #{};\\nlet ink = PathLayer('ink') \\u003c\\u003c kit.inkStyle;\\nlet leaves = PathLayer('leaves') \\u003c\\u003c leaf.styles;\\nlet stems = PathLayer('stems') \\u003c\\u003c stem.styles \\u003c\\u003c #{\\n  stroke-width: 0.7;\\n};\\nprint.append(ink, leaves, stems);\\nlet cut = PathLayer('cut') \\u003c\\u003c kit.cutStyle;\\n\\n// One card's size, and the three edges to show.\\nlet card = {\\n  width: 150,\\n  height: 90,\\n};\\nlet edges = ['scallop', 'wave', 'ticket'];\\n\\n// A guest for each card. The third name is too long for a\\n// card at the size the first two are set.\\nlet names = ['Ada Okafor', 'Bram Visser', 'Katharina Oberholzer-Brandt'];\\n\\n// The lettering, in the font file's face.\\nlet nameStyle = #{\\n  font-family: Baumans-Regular;\\n  font-size: 15;\\n};\\nlet noteStyle = #{\\n  font-family: Baumans-Regular;\\n  font-size: 8;\\n};\\n\\n// The three cards in a row, in the middle of the page.\\nlet first = Point((520 - kit.rowWidth(edges.length, card)) / 2, 30);\\nlet corners = kit.places(edges.length, edges.length, first, card);\\n\\npaper.apply {\\n  rect(0, 0, 520, 150);\\n}\\n\\n// The cut line: each card gets one of the edges.\\ncut.apply {\\n  for ([edge, index] in edges) {\\n    kit.edge(edge, corners[index], card);\\n  }\\n}\\n\\n// The lettering: a table, a name and a meal. The last line\\n// names the card's edge here, in place of a meal.\\nink.apply {\\n  for ([edge, index] in edges) {\\n    let spot = kit.layout(corners[index], card);\\n    kit.lettering('Table 1', noteStyle, spot.table, spot.room);\\n    kit.lettering(names[index], nameStyle, spot.name, spot.room);\\n    kit.lettering(edge, noteStyle, spot.meal, spot.room);\\n  }\\n}\\n\\n// The ornament under each name: the sprig and its mirror\\n// image, at half the size it was drawn.\\nlet leafShape = leaf.toPathBlock();\\nlet stemShape = stem.toPathBlock();\\nlet tall = ornament.viewBox.height;\\nleaves.apply {\\n  for (corner in corners) {\\n    let spot = kit.layout(corner, card);\\n    kit.pair(leafShape, spot.sprig, 0.5, tall);\\n  }\\n}\\n\\nstems.apply {\\n  for (corner in corners) {\\n    let spot = kit.layout(corner, card);\\n    kit.pair(stemShape, spot.sprig, 0.5, tall);\\n  }\\n}\\n","kind":"program"},{"path":"parts/edges.pathogen","text":"// A kit for cards that are printed and then cut: edges for\\n// the cutter to follow, each one worked out from the card's\\n// size, and lettering that is made to fit.\\nmodule;\\n\\n// The kit's look. A program gives these to its layers.\\nexport const cutStyle = #{\\n  fill: none;\\n  stroke: #d9480f;\\n  stroke-width: 0.6;\\n  stroke-linejoin: round;\\n};\\nexport const inkStyle = #{\\n  fill: #2b2a33;\\n  stroke: none;\\n};\\nexport const titleStyle = #{\\n  font-family: Georgia, serif;\\n  font-size: 17;\\n  font-weight: 700;\\n  fill: #2b2a33;\\n  text-anchor: middle;\\n};\\nexport const smallStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 8;\\n  fill: #6b6878;\\n  text-anchor: middle;\\n};\\n\\n// A plain card: four straight sides.\\nexport fn plain(at, size) {\\n  rect(at.x, at.y, size.width, size.height);\\n}\\n\\n// A scalloped card: a row of half circles along the top and\\n// along the bottom, about \`bite\` wide each. The number of\\n// them is rounded so that a whole one ends at each corner,\\n// and the card stays inside its size.\\nexport fn scallop(at, size, bite) {\\n  let count = max(1, round(size.width / bite));\\n  let step = size.width / count;\\n  let radius = step / 2;\\n  M at.x calc(at.y + radius)\\n  for (each in 0..\\u003ccount) {\\n    a radius radius 0 0 1 step 0\\n  }\\n  v calc(size.height - step)\\n  for (each in 0..\\u003ccount) {\\n    a radius radius 0 0 1 calc(-step) 0\\n  }\\n  z\\n}\\n\\n// A wavy card: \`length\` is about how long one wave is, and\\n// a whole number of waves fits the width. A wave rises and\\n// falls an eighth of its length, and stays inside the card.\\nexport fn wave(at, size, length) {\\n  let count = max(1, round(size.width / length));\\n  let step = size.width / count;\\n  let depth = step / 4;\\n  M at.x calc(at.y + depth / 2)\\n  for (each in 0..\\u003ccount) {\\n    q calc(step / 4) calc(-depth) calc(step / 2) 0\\n    t calc(step / 2) 0\\n  }\\n  v calc(size.height - depth)\\n  for (each in 0..\\u003ccount) {\\n    q calc(-step / 4) depth calc(-step / 2) 0\\n    t calc(-step / 2) 0\\n  }\\n  z\\n}\\n\\n// A ticket: each corner is bitten out by a quarter circle.\\nexport fn ticket(at, size, radius) {\\n  M calc(at.x + radius) at.y\\n  h calc(size.width - radius * 2)\\n  a radius radius 0 0 0 radius radius\\n  v calc(size.height - radius * 2)\\n  a radius radius 0 0 0 calc(-radius) radius\\n  h calc(radius * 2 - size.width)\\n  a radius radius 0 0 0 calc(-radius) calc(-radius)\\n  v calc(radius * 2 - size.height)\\n  a radius radius 0 0 0 radius calc(-radius)\\n  z\\n}\\n\\n// The edge a program asks for by name, at the kit's own\\n// measures for each.\\nexport fn edge(name, at, size) {\\n  switch(name) {\\n    case 'plain' {\\n      plain(at, size);\\n    }\\n    case 'scallop' {\\n      scallop(at, size, 10);\\n    }\\n    case 'wave' {\\n      wave(at, size, 25);\\n    }\\n    case 'ticket' {\\n      ticket(at, size, 9);\\n    }\\n    default {\\n      assert(false, \`the kit has no edge named \${name}: it has plain, scallop, wave and ticket\`);\\n    }\\n  }\\n}\\n\\n// One line of lettering, as outlines, with its middle and\\n// its baseline at a point. \`style\` names the font and the\\n// size. A line wider than \`room\` is made smaller until it\\n// fits, so a long name stays on its card.\\nexport fn lettering(words, style, at, room) {\\n  let glyphs = PathBlock.fromGlyph(words, style);\\n  let width = 0;\\n  for (glyph in glyphs) {\\n    width = width + glyph.advanceWidth;\\n  }\\n  let fit = min(1, room / width);\\n  let x = at.x - width * fit / 2;\\n  for (glyph in glyphs) {\\n    if (!glyph.isEmpty) {\\n      glyph.scale(fit, fit).drawTo(x, at.y);\\n    }\\n    x = x + glyph.advanceWidth * fit;\\n  }\\n}\\n\\n// A drawing and its mirror image, side by side: the two meet\\n// at a point, each \`size\` times as big as it was drawn. The\\n// drawing's own height is \`tall\`, and its bottom left corner\\n// is what goes to the point.\\nexport fn pair(part, at, size, tall) {\\n  part.scale(size, size).drawTo(at.x, at.y - tall * size);\\n  part.scale(-size, size).drawTo(at.x, at.y - tall * size);\\n}\\n\\n// Where things go on a card whose corner is \`at\`: a point\\n// for the middle of each line of lettering and for the\\n// ornament, and the room a line has.\\nexport fn layout(at, size) {\\n  let middle = at.x + size.width / 2;\\n  return {\\n    table: Point(middle, at.y + size.height * 0.3),\\n    name: Point(middle, at.y + size.height * 0.55),\\n    sprig: Point(middle, at.y + size.height * 0.78),\\n    meal: Point(middle, at.y + size.height * 0.9),\\n    room: size.width - 26,\\n  };\\n}\\n\\n// The space between two cards on a sheet.\\nexport const gap = 10;\\n\\n// How wide a row of cards is, and how tall a number of rows.\\nexport fn rowWidth(across, size) {\\n  return across * size.width + (across - 1) * gap;\\n}\\n\\nexport fn rowsHeight(down, size) {\\n  return down * size.height + (down - 1) * gap;\\n}\\n\\n// Where each card of a sheet goes: \`across\` cards to a row,\\n// the first with its corner at \`at\`. Gives a list of\\n// corners, one for each of \`count\` cards.\\nexport fn places(count, across, at, size) {\\n  let corners = [];\\n  for (index in 0..\\u003ccount) {\\n    let x = at.x + index % across * (size.width + gap);\\n    let y = at.y + floor(index / across) * (size.height + gap);\\n    corners.push(Point(x, y));\\n  }\\n  return corners;\\n}\\n","kind":"library"}],"fonts":[{"path":"fonts/Baumans-Regular.ttf","url":"/blog/samples/post67/02-card/fonts/Baumans-Regular.ttf","size":49024}],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post67/02-card/main.svg"}]}</script>
+</mini-workspace></p>
+<p>Open the file list in the sample above to see its files: the program,
+the kit, the font and the drawing.</p>
+<h3>An edge by name</h3>
+<p>The kit&#39;s three edges are <code>scallop</code>, <code>wave</code> and <code>ticket</code>, and a fourth,
+<code>plain</code>, with four straight sides. Each is a function of the card&#39;s
+corner and size, as <code>scallop</code> was. A program can call one directly. It
+can also ask for an edge by name, which lets the name be a value: here
+a list of three, later one word in the module the two programs share.</p>
+<pre><code class="hljs language-pathogen"><span class="id">cut</span>.<span class="kw">apply</span> {
+  <span class="kw">for</span> ([<span class="id">edge</span>, <span class="id">index</span>] <span class="kw">in</span> <span class="id">edges</span>) {
+    <span class="id">kit</span>.<span class="mt">edge</span>(<span class="id">edge</span>, <span class="id">corners</span>[<span class="id">index</span>], <span class="id">card</span>);
+  }
+}
+</code></pre><p><code>kit.edge</code> is a <a href="/docs#syntax-switch-statements">switch</a> that calls the
+function with that name, at the kit&#39;s own measure for it: scallops
+about 10 wide, waves about 25 long, corners bitten out by a circle of
+radius 9. Change <code>&#39;ticket&#39;</code> in the sample&#39;s list to a name the kit
+doesn&#39;t know, <code>&#39;deckle&#39;</code>, and it says what it has:</p>
+<pre><code class="hljs language-text">Error: parts/edges.pathogen line 106, col 7: assertion failed: the kit has no edge named deckle: it has plain, scallop, wave and ticket
+  called from main.pathogen line 67
+</code></pre><h3>Lettering that fits</h3>
+<p>A name has to fit its card, and names vary. The third card above shows
+it: Katharina Oberholzer-Brandt is set smaller than the other two
+guests, and stays inside the card. The kit&#39;s <code>lettering</code> draws one line
+of words with its middle at a point on its baseline, the line the
+letters stand on, and makes the line smaller when it is wider than the
+room it is given:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/edges.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">lettering</span>(<span class="id">words</span>, <span class="id">style</span>, <span class="id">at</span>, <span class="id">room</span>) {
+  <span class="kw">let</span> <span class="id">glyphs</span> = <span class="id">PathBlock</span>.<span class="mt">fromGlyph</span>(<span class="id">words</span>, <span class="id">style</span>);
+  <span class="kw">let</span> <span class="id">width</span> = <span class="num">0</span>;
+  <span class="kw">for</span> (<span class="id">glyph</span> <span class="kw">in</span> <span class="id">glyphs</span>) {
+    <span class="id">width</span> = <span class="id">width</span> + <span class="id">glyph</span>.<span class="id">advanceWidth</span>;
+  }
+  <span class="kw">let</span> <span class="id">fit</span> = <span class="fn">min</span>(<span class="num">1</span>, <span class="id">room</span> / <span class="id">width</span>);
+  <span class="kw">let</span> <span class="id">x</span> = <span class="id">at</span>.<span class="id">x</span> - <span class="id">width</span> * <span class="id">fit</span> / <span class="num">2</span>;
+  <span class="kw">for</span> (<span class="id">glyph</span> <span class="kw">in</span> <span class="id">glyphs</span>) {
+    <span class="kw">if</span> (!<span class="id">glyph</span>.<span class="id">isEmpty</span>) {
+      <span class="id">glyph</span>.<span class="mt">scale</span>(<span class="id">fit</span>, <span class="id">fit</span>).<span class="mt">drawTo</span>(<span class="id">x</span>, <span class="id">at</span>.<span class="id">y</span>);
+    }
+    <span class="id">x</span> = <span class="id">x</span> + <span class="id">glyph</span>.<span class="id">advanceWidth</span> * <span class="id">fit</span>;
+  }
+}
+</code></pre><p><a href="/docs#path-blocks-pathblockfromglyphtext-styles"><code>PathBlock.fromGlyph</code></a>
+turns the words into a list of glyphs: one shape for each character, in
+the font and at the size the style names. Each has an <code>advanceWidth</code>:
+how far the pen moves on after that character. Added up, they are the
+line&#39;s width.</p>
+<p><code>fit</code> does the work. <code>room / width</code> is the scale at which the line
+fits, and <code>min(1, …)</code> keeps a line that already fits at its own size:
+nothing is ever made larger. Then each glyph is drawn at that scale,
+starting half the fitted width to the left of the middle, and the pen
+moves on by the fitted advance. A space has an advance and no shape,
+which is what <code>isEmpty</code> asks.</p>
+<p>The font comes from the program. Its <code>@font</code> line loads the file, and
+its styles name the face:</p>
+<pre><code class="hljs language-pathogen">@font <span class="str">"./fonts/Baumans-Regular.ttf"</span>;
+</code></pre><pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">nameStyle</span> = #{
+  <span class="pr">font-family</span>: <span class="id">Baumans-Regular</span>;
+  <span class="pr">font-size</span>: <span class="num">15</span>;
+};
+</code></pre><p>The kit&#39;s lettering has no font of its own. It draws in whatever face
+the style it is handed names, so the same kit sets a card in any font a
+program loads.</p>
+<h3>The ornament, from a drawing</h3>
+<p>The sprig under each name is a drawing of its own, the SVG file
+<code>art/ornament.svg</code>, made for this post. It has two parts with names, a
+stem and its leaves, and the program asks for each:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">stem</span> = <span class="id">ornament</span>.<span class="mt">querySelector</span>(<span class="str">'#stem'</span>);
+<span class="kw">let</span> <span class="id">leaf</span> = <span class="id">ornament</span>.<span class="mt">querySelector</span>(<span class="str">'#leaves'</span>);
+</code></pre><p>Each part brings its own paint. <code>leaf.styles</code> is the fill the file
+gives the leaves, as a style a layer can take
+(<a href="/docs#svg-import-as-a-style">As a style</a>), so the green on the card is
+the green in the drawing, and changing it there changes it here:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">leaves</span> = <span class="tp">PathLayer</span>(<span class="str">'leaves'</span>) &lt;&lt; <span class="id">leaf</span>.<span class="id">styles</span>;
+<span class="kw">let</span> <span class="id">stems</span> = <span class="tp">PathLayer</span>(<span class="str">'stems'</span>) &lt;&lt; <span class="id">stem</span>.<span class="id">styles</span> &lt;&lt; #{
+  <span class="pr">stroke-width</span>: <span class="num">0.7</span>;
+};
+</code></pre><p>The second <code>&lt;&lt;</code> lays one property over the file&#39;s: the stem&#39;s line is
+made finer, because the sprig is drawn at half its size in the file,
+and a line&#39;s width doesn&#39;t shrink with it.</p>
+<p>On the card the sprig appears twice, once as drawn and once mirrored.
+The program turns each part into a shape it can place, and reads the
+drawing&#39;s height from the file:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">leafShape</span> = <span class="id">leaf</span>.<span class="mt">toPathBlock</span>();
+<span class="kw">let</span> <span class="id">stemShape</span> = <span class="id">stem</span>.<span class="mt">toPathBlock</span>();
+<span class="kw">let</span> <span class="id">tall</span> = <span class="id">ornament</span>.<span class="id">viewBox</span>.<span class="id">height</span>;
+</code></pre><p>Then it hands each to the kit, with the point where the two sprigs
+meet, the scale, and that height:</p>
+<pre><code class="hljs language-pathogen">    <span class="id">kit</span>.<span class="mt">pair</span>(<span class="id">leafShape</span>, <span class="id">spot</span>.<span class="id">sprig</span>, <span class="num">0.5</span>, <span class="id">tall</span>);
+</code></pre><p><code>kit.pair</code> is two lines:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/edges.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">pair</span>(<span class="id">part</span>, <span class="id">at</span>, <span class="id">size</span>, <span class="id">tall</span>) {
+  <span class="id">part</span>.<span class="mt">scale</span>(<span class="id">size</span>, <span class="id">size</span>).<span class="mt">drawTo</span>(<span class="id">at</span>.<span class="id">x</span>, <span class="id">at</span>.<span class="id">y</span> - <span class="id">tall</span> * <span class="id">size</span>);
+  <span class="id">part</span>.<span class="mt">scale</span>(-<span class="id">size</span>, <span class="id">size</span>).<span class="mt">drawTo</span>(<span class="id">at</span>.<span class="id">x</span>, <span class="id">at</span>.<span class="id">y</span> - <span class="id">tall</span> * <span class="id">size</span>);
+}
+</code></pre><p><code>scale(size, size)</code> makes the part smaller both ways. <code>scale(-size, size)</code> does the same and flips it left to right, because the first
+number is negative. The flip turns the drawing over the file&#39;s
+(0, 0), its left edge, so the mirror image lands to the left of the
+point and the two sprigs grow away from each other. <code>at.y - tall * size</code> stands the drawing&#39;s foot on the point.</p>
+<h3>Where things go</h3>
+<p>A card&#39;s arrangement is the kit&#39;s too. <code>kit.layout</code> takes a card&#39;s
+corner and size and gives back a point for each thing on it, as
+fractions of the card&#39;s height, and <code>room</code>, the width a line of
+lettering may take:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/edges.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">layout</span>(<span class="id">at</span>, <span class="id">size</span>) {
+  <span class="kw">let</span> <span class="id">middle</span> = <span class="id">at</span>.<span class="id">x</span> + <span class="id">size</span>.<span class="id">width</span> / <span class="num">2</span>;
+  <span class="kw">return</span> {
+    <span class="id">table</span>: <span class="fn">Point</span>(<span class="id">middle</span>, <span class="id">at</span>.<span class="id">y</span> + <span class="id">size</span>.<span class="id">height</span> * <span class="num">0.3</span>),
+    <span class="id">name</span>: <span class="fn">Point</span>(<span class="id">middle</span>, <span class="id">at</span>.<span class="id">y</span> + <span class="id">size</span>.<span class="id">height</span> * <span class="num">0.55</span>),
+    <span class="id">sprig</span>: <span class="fn">Point</span>(<span class="id">middle</span>, <span class="id">at</span>.<span class="id">y</span> + <span class="id">size</span>.<span class="id">height</span> * <span class="num">0.78</span>),
+    <span class="id">meal</span>: <span class="fn">Point</span>(<span class="id">middle</span>, <span class="id">at</span>.<span class="id">y</span> + <span class="id">size</span>.<span class="id">height</span> * <span class="num">0.9</span>),
+    <span class="id">room</span>: <span class="id">size</span>.<span class="id">width</span> - <span class="num">26</span>,
+  };
+}
+</code></pre><p>Because every place is worked out from the size, a card of another size
+is still arranged. The program never writes a coordinate inside a card.</p>
+<h3>Two kinds of layer</h3>
+<p>The program keeps the printing and the cutting apart. The three printed
+layers, <code>ink</code> and the two above, go into a group:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">print</span> = <span class="tp">GroupLayer</span>(<span class="str">'print'</span>) #{};
+</code></pre><pre><code class="hljs language-pathogen"><span class="id">print</span>.<span class="mt">append</span>(<span class="id">ink</span>, <span class="id">leaves</span>, <span class="id">stems</span>);
+<span class="kw">let</span> <span class="id">cut</span> = <span class="tp">PathLayer</span>(<span class="str">'cut'</span>) &lt;&lt; <span class="id">kit</span>.<span class="id">cutStyle</span>;
+</code></pre><p><code>print</code> holds the printing, and <code>cut</code> is a layer outside it. In the SVG
+file the card compiles to, each is an element with its name on it,
+<code>data-layer-name=&quot;print&quot;</code> and <code>data-layer-name=&quot;cut&quot;</code>. The paper&#39;s
+colour is a layer outside both.</p>
+<p>That is still one file. The playground&#39;s export writes the whole
+drawing, every layer of it, whatever the preview&#39;s list of layers has
+hidden, and has no &quot;this layer only&quot;. On a screen that is what you
+want: the card with its edge around it. For a sheet that is printed and
+then cut it isn&#39;t: the cut line should not be printed, and the
+lettering should not be cut. The finished project below answers that
+with two programs.</p>
+<h2>The guest list</h2>
+<p><code>data/guests.csv</code> is the table, a row for each guest:</p>
+<pre><code class="hljs language-text">name,table,meal
+Ada Okafor,1,fish
+Bram Visser,1,beef
+Chidi Anand,1,vegetable
+Delphine Marchetti,1,fish
+Emeka Lindqvist,2,beef
+Fenna de Wolff,2,vegetable
+Gideon Abernathy-Solís,2,fish
+Hana Kobayashi,2,beef
+Ines Fairweather,3,vegetable
+Jomo Castellanos,3,fish
+Katharina Oberholzer-Brandt,3,beef
+</code></pre><p>The eleven guests are made up for this post. A list of your own needs
+these three columns.</p>
+<p>Two programs draw from this list, one for the printing and one for the
+cut lines, and they have to read it the same way. So the list is
+imported once, by the module they share, <code>parts/sheet.pathogen</code>, which
+starts like this:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/sheet.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">import</span> * <span class="kw">as</span> <span class="id">kit</span> <span class="kw">from</span> <span class="str">"./edges.pathogen"</span>;
+<span class="kw">import</span> <span class="id">rows</span> <span class="kw">from</span> <span class="str">"../data/guests.csv"</span> <span class="kw">with</span> {
+  <span class="id">columns</span>: [
+    { <span class="id">key</span>: <span class="str">"name"</span>, <span class="id">type</span>: <span class="id">String</span> },
+    { <span class="id">key</span>: <span class="str">"table"</span>, <span class="id">type</span>: <span class="id">Integer</span> },
+    { <span class="id">key</span>: <span class="str">"meal"</span>, <span class="id">type</span>: <span class="id">String</span> }
+  ]
+};
+
+<span class="kw">export</span> <span class="kw">const</span> <span class="id">guests</span> = <span class="id">rows</span>;
+</code></pre><p>The two paths start differently. <code>./edges.pathogen</code> is in the module&#39;s
+own folder, <code>parts</code>. <code>../data/guests.csv</code> goes out of <code>parts</code> and then
+into <code>data</code>.</p>
+<p>The <code>with</code> part says what each column holds, as part 2 recommended for
+any file somebody else edits. The last line passes the list on. What a
+module imports stays inside it, so to give the rows to the programs the
+module exports them, under a second name, <code>guests</code>.</p>
+<p>With the columns declared, a table number typed as a word is caught at
+the cell, and the message follows the imports back to the program:</p>
+<pre><code class="hljs language-text">Error: data/guests.csv line 3, col 13: top in table isn&#x27;t a whole number. Fix the cell, or empty it.
+  imported from parts/sheet.pathogen line 8
+  imported from print.pathogen line 5
+</code></pre><figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/one-guest-list-every-place-card-guests.png" alt="The same workspace with data/guests.csv open in a second tab of the editor: a header line, &quot;name,table,meal&quot;, and eleven rows, from &quot;Ada Okafor,1,fish&quot; to &quot;Katharina Oberholzer-Brandt,3,beef&quot;. The preview beside it shows the printed sheet for eleven place cards, and under the heading the line &quot;11 guests on a sheet that holds 12&quot;" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/one-guest-list-every-place-card-guests.dark.png" alt="The same workspace with data/guests.csv open in a second tab of the editor: a header line, &quot;name,table,meal&quot;, and eleven rows, from &quot;Ada Okafor,1,fish&quot; to &quot;Katharina Oberholzer-Brandt,3,beef&quot;. The preview beside it shows the printed sheet for eleven place cards, and under the heading the line &quot;11 guests on a sheet that holds 12&quot;" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>The guest list, beside the sheet it makes: a row is a card.</figcaption></figure>
+<h2>The finished project</h2>
+<p>The sheet is printed and then cut, so it leaves as two files: one to
+print, and one that holds the lines to cut along and nothing else. A
+workspace can hold more than one program
+(<a href="/blog/one-workspace-several-files">One Workspace, Several Files</a>), and
+this one holds two, a program for each file.</p>
+<p><mini-workspace code-open caption="print.pathogen: eleven guests on a sheet that holds twelve. The two longest names are set smaller, to fit. Nothing here is a cut line.">
+  <code>// The sheet to print: a card's lettering and ornament for
+// each guest on the list. The line each card is cut along
+// is another program's, cut.pathogen.
+import * as kit from "./parts/edges.pathogen";
+import * as sheet from "./parts/sheet.pathogen";
+import ornament from "./art/ornament.svg";
+
+// The font is Baumans, Copyright (c) 2011, Cyreal
+// (www.cyreal.org), with Reserved Font Name "Baumans",
+// under the SIL Open Font License, Version 1.1.
+@font "./fonts/Baumans-Regular.ttf";
+
+// The drawing's ViewBox is the sheet's page.
+define ViewBox(0, 0, sheet.page.width, sheet.page.height);
+
+// The two parts of the ornament, as the file has them.
+let stem = ornament.querySelector('#stem');
+let leaf = ornament.querySelector('#leaves');
+
+// The page's layers, all of them printed. The ornament's two
+// take the paint its file gives each part; the stem's line
+// is made finer, since the sprig is drawn at half size. The
+// paper's colour is for the screen: set its fill to none to
+// print without it.
+let paper = PathLayer('paper') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+let ink = PathLayer('ink') &lt;&lt; kit.inkStyle;
+let sprigs = GroupLayer('sprigs') #{};
+let leaves = PathLayer('leaves') &lt;&lt; leaf.styles;
+let stems = PathLayer('stems') &lt;&lt; stem.styles &lt;&lt; #{
+  stroke-width: 0.7;
+};
+sprigs.append(leaves, stems);
+let title = TextLayer('title') &lt;&lt; kit.titleStyle;
+let small = TextLayer('small') &lt;&lt; kit.smallStyle;
+
+// The lettering, in the font file's face.
+let nameStyle = #{
+  font-family: Baumans-Regular;
+  font-size: 15;
+};
+let noteStyle = #{
+  font-family: Baumans-Regular;
+  font-size: 8;
+};
+
+paper.apply {
+  rect(0, 0, sheet.page.width, sheet.page.height);
+}
+
+// The lettering: a guest's table, name and meal.
+ink.apply {
+  for ([guest, index] in sheet.guests) {
+    let spot = kit.layout(sheet.corners[index], sheet.card);
+    kit.lettering(\`Table \${guest.table}\`, noteStyle, spot.table, spot.room);
+    kit.lettering(guest.name, nameStyle, spot.name, spot.room);
+    kit.lettering(guest.meal, noteStyle, spot.meal, spot.room);
+  }
+}
+
+// The ornament under each name: the sprig and its mirror
+// image, at half the size it was drawn.
+let leafShape = leaf.toPathBlock();
+let stemShape = stem.toPathBlock();
+let tall = ornament.viewBox.height;
+leaves.apply {
+  for (corner in sheet.corners) {
+    let spot = kit.layout(corner, sheet.card);
+    kit.pair(leafShape, spot.sprig, 0.5, tall);
+  }
+}
+
+stems.apply {
+  for (corner in sheet.corners) {
+    let spot = kit.layout(corner, sheet.card);
+    kit.pair(stemShape, spot.sprig, 0.5, tall);
+  }
+}
+
+// The heading is in the page's top margin, outside every
+// card, so it is cut away with the rest of the sheet.
+title.apply {
+  text(sheet.page.width / 2, 34)\`Place cards\`;
+}
+
+small.apply {
+  text(sheet.page.width / 2, 50)\`\${sheet.guests.length} guests on a sheet that holds \${sheet.holds}\`;
+}
+</code>
+  <img src="/blog/samples/post67/03-sheet/print.svg" alt="print.pathogen: eleven guests on a sheet that holds twelve. The two longest names are set smaller, to fit. Nothing here is a cut line." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"print.pathogen","main":"print.pathogen","files":[{"path":"art/ornament.svg","text":"\\u003csvg xmlns=\\"http://www.w3.org/2000/svg\\" viewBox=\\"0 0 64 28\\">\\n  \\u003c!-- A sprig: a stem that rises to the right, with three leaves over it and two under. Drawn for the post. -->\\n  \\u003cpath id=\\"stem\\" d=\\"M 2 24 C 18 22, 40 18, 62 6\\" fill=\\"none\\" stroke=\\"#5d7a3a\\" stroke-width=\\"1.4\\" stroke-linecap=\\"round\\"/>\\n  \\u003cpath id=\\"leaves\\" d=\\"M 14 22.4 C 14 16, 18 12, 24 11 C 24 17, 20 21, 14 22.4 Z M 28 19.6 C 27 13.5, 30.5 9, 36 7.5 C 37 13.5, 33.5 18, 28 19.6 Z M 42 15.6 C 40.5 10, 43.5 5.5, 48.5 3.5 C 50 9, 47 13.5, 42 15.6 Z M 20 22 C 23 25.5, 28 26.5, 32.5 24.5 C 29.5 21, 24.5 20, 20 22 Z M 35 18.6 C 38.5 21.6, 43.5 22, 47.5 19.5 C 44 16.5, 39 16, 35 18.6 Z\\" fill=\\"#5d7a3a\\"/>\\n\\u003c/svg>\\n","kind":"svg"},{"path":"cut.pathogen","text":"// The cut lines alone: the edge around each guest's card,\\n// on the same page as print.pathogen and at the same places.\\n// Everything this program draws is a line to cut along.\\nimport * as kit from \\"./parts/edges.pathogen\\";\\nimport * as sheet from \\"./parts/sheet.pathogen\\";\\n\\ndefine ViewBox(0, 0, sheet.page.width, sheet.page.height);\\n\\nlet cut = PathLayer('cut') \\u003c\\u003c kit.cutStyle;\\n\\ncut.apply {\\n  for (corner in sheet.corners) {\\n    kit.edge(sheet.edge, corner, sheet.card);\\n  }\\n}\\n","kind":"program"},{"path":"data/guests.csv","text":"name,table,meal\\nAda Okafor,1,fish\\nBram Visser,1,beef\\nChidi Anand,1,vegetable\\nDelphine Marchetti,1,fish\\nEmeka Lindqvist,2,beef\\nFenna de Wolff,2,vegetable\\nGideon Abernathy-Solís,2,fish\\nHana Kobayashi,2,beef\\nInes Fairweather,3,vegetable\\nJomo Castellanos,3,fish\\nKatharina Oberholzer-Brandt,3,beef\\n","kind":"data"},{"path":"parts/edges.pathogen","text":"// A kit for cards that are printed and then cut: edges for\\n// the cutter to follow, each one worked out from the card's\\n// size, and lettering that is made to fit.\\nmodule;\\n\\n// The kit's look. A program gives these to its layers.\\nexport const cutStyle = #{\\n  fill: none;\\n  stroke: #d9480f;\\n  stroke-width: 0.6;\\n  stroke-linejoin: round;\\n};\\nexport const inkStyle = #{\\n  fill: #2b2a33;\\n  stroke: none;\\n};\\nexport const titleStyle = #{\\n  font-family: Georgia, serif;\\n  font-size: 17;\\n  font-weight: 700;\\n  fill: #2b2a33;\\n  text-anchor: middle;\\n};\\nexport const smallStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 8;\\n  fill: #6b6878;\\n  text-anchor: middle;\\n};\\n\\n// A plain card: four straight sides.\\nexport fn plain(at, size) {\\n  rect(at.x, at.y, size.width, size.height);\\n}\\n\\n// A scalloped card: a row of half circles along the top and\\n// along the bottom, about \`bite\` wide each. The number of\\n// them is rounded so that a whole one ends at each corner,\\n// and the card stays inside its size.\\nexport fn scallop(at, size, bite) {\\n  let count = max(1, round(size.width / bite));\\n  let step = size.width / count;\\n  let radius = step / 2;\\n  M at.x calc(at.y + radius)\\n  for (each in 0..\\u003ccount) {\\n    a radius radius 0 0 1 step 0\\n  }\\n  v calc(size.height - step)\\n  for (each in 0..\\u003ccount) {\\n    a radius radius 0 0 1 calc(-step) 0\\n  }\\n  z\\n}\\n\\n// A wavy card: \`length\` is about how long one wave is, and\\n// a whole number of waves fits the width. A wave rises and\\n// falls an eighth of its length, and stays inside the card.\\nexport fn wave(at, size, length) {\\n  let count = max(1, round(size.width / length));\\n  let step = size.width / count;\\n  let depth = step / 4;\\n  M at.x calc(at.y + depth / 2)\\n  for (each in 0..\\u003ccount) {\\n    q calc(step / 4) calc(-depth) calc(step / 2) 0\\n    t calc(step / 2) 0\\n  }\\n  v calc(size.height - depth)\\n  for (each in 0..\\u003ccount) {\\n    q calc(-step / 4) depth calc(-step / 2) 0\\n    t calc(-step / 2) 0\\n  }\\n  z\\n}\\n\\n// A ticket: each corner is bitten out by a quarter circle.\\nexport fn ticket(at, size, radius) {\\n  M calc(at.x + radius) at.y\\n  h calc(size.width - radius * 2)\\n  a radius radius 0 0 0 radius radius\\n  v calc(size.height - radius * 2)\\n  a radius radius 0 0 0 calc(-radius) radius\\n  h calc(radius * 2 - size.width)\\n  a radius radius 0 0 0 calc(-radius) calc(-radius)\\n  v calc(radius * 2 - size.height)\\n  a radius radius 0 0 0 radius calc(-radius)\\n  z\\n}\\n\\n// The edge a program asks for by name, at the kit's own\\n// measures for each.\\nexport fn edge(name, at, size) {\\n  switch(name) {\\n    case 'plain' {\\n      plain(at, size);\\n    }\\n    case 'scallop' {\\n      scallop(at, size, 10);\\n    }\\n    case 'wave' {\\n      wave(at, size, 25);\\n    }\\n    case 'ticket' {\\n      ticket(at, size, 9);\\n    }\\n    default {\\n      assert(false, \`the kit has no edge named \${name}: it has plain, scallop, wave and ticket\`);\\n    }\\n  }\\n}\\n\\n// One line of lettering, as outlines, with its middle and\\n// its baseline at a point. \`style\` names the font and the\\n// size. A line wider than \`room\` is made smaller until it\\n// fits, so a long name stays on its card.\\nexport fn lettering(words, style, at, room) {\\n  let glyphs = PathBlock.fromGlyph(words, style);\\n  let width = 0;\\n  for (glyph in glyphs) {\\n    width = width + glyph.advanceWidth;\\n  }\\n  let fit = min(1, room / width);\\n  let x = at.x - width * fit / 2;\\n  for (glyph in glyphs) {\\n    if (!glyph.isEmpty) {\\n      glyph.scale(fit, fit).drawTo(x, at.y);\\n    }\\n    x = x + glyph.advanceWidth * fit;\\n  }\\n}\\n\\n// A drawing and its mirror image, side by side: the two meet\\n// at a point, each \`size\` times as big as it was drawn. The\\n// drawing's own height is \`tall\`, and its bottom left corner\\n// is what goes to the point.\\nexport fn pair(part, at, size, tall) {\\n  part.scale(size, size).drawTo(at.x, at.y - tall * size);\\n  part.scale(-size, size).drawTo(at.x, at.y - tall * size);\\n}\\n\\n// Where things go on a card whose corner is \`at\`: a point\\n// for the middle of each line of lettering and for the\\n// ornament, and the room a line has.\\nexport fn layout(at, size) {\\n  let middle = at.x + size.width / 2;\\n  return {\\n    table: Point(middle, at.y + size.height * 0.3),\\n    name: Point(middle, at.y + size.height * 0.55),\\n    sprig: Point(middle, at.y + size.height * 0.78),\\n    meal: Point(middle, at.y + size.height * 0.9),\\n    room: size.width - 26,\\n  };\\n}\\n\\n// The space between two cards on a sheet.\\nexport const gap = 10;\\n\\n// How wide a row of cards is, and how tall a number of rows.\\nexport fn rowWidth(across, size) {\\n  return across * size.width + (across - 1) * gap;\\n}\\n\\nexport fn rowsHeight(down, size) {\\n  return down * size.height + (down - 1) * gap;\\n}\\n\\n// Where each card of a sheet goes: \`across\` cards to a row,\\n// the first with its corner at \`at\`. Gives a list of\\n// corners, one for each of \`count\` cards.\\nexport fn places(count, across, at, size) {\\n  let corners = [];\\n  for (index in 0..\\u003ccount) {\\n    let x = at.x + index % across * (size.width + gap);\\n    let y = at.y + floor(index / across) * (size.height + gap);\\n    corners.push(Point(x, y));\\n  }\\n  return corners;\\n}\\n","kind":"library"},{"path":"parts/sheet.pathogen","text":"// The sheet that both programs draw on: the guest list, one\\n// card's size and edge, the page, and where each card goes.\\n// print.pathogen and cut.pathogen read all of it from here,\\n// so the printing and the cut line can't disagree.\\nmodule;\\n\\nimport * as kit from \\"./edges.pathogen\\";\\nimport rows from \\"../data/guests.csv\\" with {\\n  columns: [\\n    { key: \\"name\\", type: String },\\n    { key: \\"table\\", type: Integer },\\n    { key: \\"meal\\", type: String }\\n  ]\\n};\\n\\n// The guests, a row of the list each.\\nexport const guests = rows;\\n\\n// One card's size, how many go on the sheet, and the edge\\n// each is cut with.\\nexport const card = {\\n  width: 150,\\n  height: 90,\\n};\\nexport const across = 3;\\nexport const down = 4;\\nexport const edge = 'scallop';\\n\\n// The page is worked out from the cards: a row's width and\\n// 25 each side, and the heading's 62, the rows' height and\\n// 28 under them. A wider card or another row makes the page\\n// larger.\\nconst top = 62;\\nexport const page = {\\n  width: kit.rowWidth(across, card) + 50,\\n  height: top + kit.rowsHeight(down, card) + 28,\\n};\\n\\n// The sheet has to hold a card for every guest.\\nexport const holds = across * down;\\nassert(guests.length \\u003c= holds, \`the sheet holds \${holds} cards, and the list has \${guests.length} guests\`);\\n\\n// Each card's corner: the rows of cards sit in the middle of\\n// the page, under the heading.\\nconst first = Point((page.width - kit.rowWidth(across, card)) / 2, top);\\nexport const corners = kit.places(guests.length, across, first, card);\\n","kind":"library"},{"path":"pathogen.json","text":"{\\n  \\"entryPoints\\": [\\"print.pathogen\\", \\"cut.pathogen\\"]\\n}\\n","kind":"project"},{"path":"print.pathogen","text":"// The sheet to print: a card's lettering and ornament for\\n// each guest on the list. The line each card is cut along\\n// is another program's, cut.pathogen.\\nimport * as kit from \\"./parts/edges.pathogen\\";\\nimport * as sheet from \\"./parts/sheet.pathogen\\";\\nimport ornament from \\"./art/ornament.svg\\";\\n\\n// The font is Baumans, Copyright (c) 2011, Cyreal\\n// (www.cyreal.org), with Reserved Font Name \\"Baumans\\",\\n// under the SIL Open Font License, Version 1.1.\\n@font \\"./fonts/Baumans-Regular.ttf\\";\\n\\n// The drawing's ViewBox is the sheet's page.\\ndefine ViewBox(0, 0, sheet.page.width, sheet.page.height);\\n\\n// The two parts of the ornament, as the file has them.\\nlet stem = ornament.querySelector('#stem');\\nlet leaf = ornament.querySelector('#leaves');\\n\\n// The page's layers, all of them printed. The ornament's two\\n// take the paint its file gives each part; the stem's line\\n// is made finer, since the sprig is drawn at half size. The\\n// paper's colour is for the screen: set its fill to none to\\n// print without it.\\nlet paper = PathLayer('paper') #{\\n  fill: #fffdf7;\\n  stroke: none;\\n};\\nlet ink = PathLayer('ink') \\u003c\\u003c kit.inkStyle;\\nlet sprigs = GroupLayer('sprigs') #{};\\nlet leaves = PathLayer('leaves') \\u003c\\u003c leaf.styles;\\nlet stems = PathLayer('stems') \\u003c\\u003c stem.styles \\u003c\\u003c #{\\n  stroke-width: 0.7;\\n};\\nsprigs.append(leaves, stems);\\nlet title = TextLayer('title') \\u003c\\u003c kit.titleStyle;\\nlet small = TextLayer('small') \\u003c\\u003c kit.smallStyle;\\n\\n// The lettering, in the font file's face.\\nlet nameStyle = #{\\n  font-family: Baumans-Regular;\\n  font-size: 15;\\n};\\nlet noteStyle = #{\\n  font-family: Baumans-Regular;\\n  font-size: 8;\\n};\\n\\npaper.apply {\\n  rect(0, 0, sheet.page.width, sheet.page.height);\\n}\\n\\n// The lettering: a guest's table, name and meal.\\nink.apply {\\n  for ([guest, index] in sheet.guests) {\\n    let spot = kit.layout(sheet.corners[index], sheet.card);\\n    kit.lettering(\`Table \${guest.table}\`, noteStyle, spot.table, spot.room);\\n    kit.lettering(guest.name, nameStyle, spot.name, spot.room);\\n    kit.lettering(guest.meal, noteStyle, spot.meal, spot.room);\\n  }\\n}\\n\\n// The ornament under each name: the sprig and its mirror\\n// image, at half the size it was drawn.\\nlet leafShape = leaf.toPathBlock();\\nlet stemShape = stem.toPathBlock();\\nlet tall = ornament.viewBox.height;\\nleaves.apply {\\n  for (corner in sheet.corners) {\\n    let spot = kit.layout(corner, sheet.card);\\n    kit.pair(leafShape, spot.sprig, 0.5, tall);\\n  }\\n}\\n\\nstems.apply {\\n  for (corner in sheet.corners) {\\n    let spot = kit.layout(corner, sheet.card);\\n    kit.pair(stemShape, spot.sprig, 0.5, tall);\\n  }\\n}\\n\\n// The heading is in the page's top margin, outside every\\n// card, so it is cut away with the rest of the sheet.\\ntitle.apply {\\n  text(sheet.page.width / 2, 34)\`Place cards\`;\\n}\\n\\nsmall.apply {\\n  text(sheet.page.width / 2, 50)\`\${sheet.guests.length} guests on a sheet that holds \${sheet.holds}\`;\\n}\\n","kind":"program"}],"fonts":[{"path":"fonts/Baumans-Regular.ttf","url":"/blog/samples/post67/03-sheet/fonts/Baumans-Regular.ttf","size":49024}],"drawings":[{"program":"cut.pathogen","url":"/blog/samples/post67/03-sheet/cut.svg"},{"program":"print.pathogen","url":"/blog/samples/post67/03-sheet/print.svg"}]}</script>
+</mini-workspace></p>
+<p><mini-workspace code-open caption="cut.pathogen: the same page, and only the line around each of the eleven cards. The empty band at the top is where the printed sheet has its heading.">
+  <code>// The cut lines alone: the edge around each guest's card,
+// on the same page as print.pathogen and at the same places.
+// Everything this program draws is a line to cut along.
+import * as kit from "./parts/edges.pathogen";
+import * as sheet from "./parts/sheet.pathogen";
+
+define ViewBox(0, 0, sheet.page.width, sheet.page.height);
+
+let cut = PathLayer('cut') &lt;&lt; kit.cutStyle;
+
+cut.apply {
+  for (corner in sheet.corners) {
+    kit.edge(sheet.edge, corner, sheet.card);
+  }
+}
+</code>
+  <img src="/blog/samples/post67/03-sheet/cut.svg" alt="cut.pathogen: the same page, and only the line around each of the eleven cards. The empty band at the top is where the printed sheet has its heading." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"cut.pathogen","main":"print.pathogen","files":[{"path":"art/ornament.svg","text":"\\u003csvg xmlns=\\"http://www.w3.org/2000/svg\\" viewBox=\\"0 0 64 28\\">\\n  \\u003c!-- A sprig: a stem that rises to the right, with three leaves over it and two under. Drawn for the post. -->\\n  \\u003cpath id=\\"stem\\" d=\\"M 2 24 C 18 22, 40 18, 62 6\\" fill=\\"none\\" stroke=\\"#5d7a3a\\" stroke-width=\\"1.4\\" stroke-linecap=\\"round\\"/>\\n  \\u003cpath id=\\"leaves\\" d=\\"M 14 22.4 C 14 16, 18 12, 24 11 C 24 17, 20 21, 14 22.4 Z M 28 19.6 C 27 13.5, 30.5 9, 36 7.5 C 37 13.5, 33.5 18, 28 19.6 Z M 42 15.6 C 40.5 10, 43.5 5.5, 48.5 3.5 C 50 9, 47 13.5, 42 15.6 Z M 20 22 C 23 25.5, 28 26.5, 32.5 24.5 C 29.5 21, 24.5 20, 20 22 Z M 35 18.6 C 38.5 21.6, 43.5 22, 47.5 19.5 C 44 16.5, 39 16, 35 18.6 Z\\" fill=\\"#5d7a3a\\"/>\\n\\u003c/svg>\\n","kind":"svg"},{"path":"cut.pathogen","text":"// The cut lines alone: the edge around each guest's card,\\n// on the same page as print.pathogen and at the same places.\\n// Everything this program draws is a line to cut along.\\nimport * as kit from \\"./parts/edges.pathogen\\";\\nimport * as sheet from \\"./parts/sheet.pathogen\\";\\n\\ndefine ViewBox(0, 0, sheet.page.width, sheet.page.height);\\n\\nlet cut = PathLayer('cut') \\u003c\\u003c kit.cutStyle;\\n\\ncut.apply {\\n  for (corner in sheet.corners) {\\n    kit.edge(sheet.edge, corner, sheet.card);\\n  }\\n}\\n","kind":"program"},{"path":"data/guests.csv","text":"name,table,meal\\nAda Okafor,1,fish\\nBram Visser,1,beef\\nChidi Anand,1,vegetable\\nDelphine Marchetti,1,fish\\nEmeka Lindqvist,2,beef\\nFenna de Wolff,2,vegetable\\nGideon Abernathy-Solís,2,fish\\nHana Kobayashi,2,beef\\nInes Fairweather,3,vegetable\\nJomo Castellanos,3,fish\\nKatharina Oberholzer-Brandt,3,beef\\n","kind":"data"},{"path":"parts/edges.pathogen","text":"// A kit for cards that are printed and then cut: edges for\\n// the cutter to follow, each one worked out from the card's\\n// size, and lettering that is made to fit.\\nmodule;\\n\\n// The kit's look. A program gives these to its layers.\\nexport const cutStyle = #{\\n  fill: none;\\n  stroke: #d9480f;\\n  stroke-width: 0.6;\\n  stroke-linejoin: round;\\n};\\nexport const inkStyle = #{\\n  fill: #2b2a33;\\n  stroke: none;\\n};\\nexport const titleStyle = #{\\n  font-family: Georgia, serif;\\n  font-size: 17;\\n  font-weight: 700;\\n  fill: #2b2a33;\\n  text-anchor: middle;\\n};\\nexport const smallStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 8;\\n  fill: #6b6878;\\n  text-anchor: middle;\\n};\\n\\n// A plain card: four straight sides.\\nexport fn plain(at, size) {\\n  rect(at.x, at.y, size.width, size.height);\\n}\\n\\n// A scalloped card: a row of half circles along the top and\\n// along the bottom, about \`bite\` wide each. The number of\\n// them is rounded so that a whole one ends at each corner,\\n// and the card stays inside its size.\\nexport fn scallop(at, size, bite) {\\n  let count = max(1, round(size.width / bite));\\n  let step = size.width / count;\\n  let radius = step / 2;\\n  M at.x calc(at.y + radius)\\n  for (each in 0..\\u003ccount) {\\n    a radius radius 0 0 1 step 0\\n  }\\n  v calc(size.height - step)\\n  for (each in 0..\\u003ccount) {\\n    a radius radius 0 0 1 calc(-step) 0\\n  }\\n  z\\n}\\n\\n// A wavy card: \`length\` is about how long one wave is, and\\n// a whole number of waves fits the width. A wave rises and\\n// falls an eighth of its length, and stays inside the card.\\nexport fn wave(at, size, length) {\\n  let count = max(1, round(size.width / length));\\n  let step = size.width / count;\\n  let depth = step / 4;\\n  M at.x calc(at.y + depth / 2)\\n  for (each in 0..\\u003ccount) {\\n    q calc(step / 4) calc(-depth) calc(step / 2) 0\\n    t calc(step / 2) 0\\n  }\\n  v calc(size.height - depth)\\n  for (each in 0..\\u003ccount) {\\n    q calc(-step / 4) depth calc(-step / 2) 0\\n    t calc(-step / 2) 0\\n  }\\n  z\\n}\\n\\n// A ticket: each corner is bitten out by a quarter circle.\\nexport fn ticket(at, size, radius) {\\n  M calc(at.x + radius) at.y\\n  h calc(size.width - radius * 2)\\n  a radius radius 0 0 0 radius radius\\n  v calc(size.height - radius * 2)\\n  a radius radius 0 0 0 calc(-radius) radius\\n  h calc(radius * 2 - size.width)\\n  a radius radius 0 0 0 calc(-radius) calc(-radius)\\n  v calc(radius * 2 - size.height)\\n  a radius radius 0 0 0 radius calc(-radius)\\n  z\\n}\\n\\n// The edge a program asks for by name, at the kit's own\\n// measures for each.\\nexport fn edge(name, at, size) {\\n  switch(name) {\\n    case 'plain' {\\n      plain(at, size);\\n    }\\n    case 'scallop' {\\n      scallop(at, size, 10);\\n    }\\n    case 'wave' {\\n      wave(at, size, 25);\\n    }\\n    case 'ticket' {\\n      ticket(at, size, 9);\\n    }\\n    default {\\n      assert(false, \`the kit has no edge named \${name}: it has plain, scallop, wave and ticket\`);\\n    }\\n  }\\n}\\n\\n// One line of lettering, as outlines, with its middle and\\n// its baseline at a point. \`style\` names the font and the\\n// size. A line wider than \`room\` is made smaller until it\\n// fits, so a long name stays on its card.\\nexport fn lettering(words, style, at, room) {\\n  let glyphs = PathBlock.fromGlyph(words, style);\\n  let width = 0;\\n  for (glyph in glyphs) {\\n    width = width + glyph.advanceWidth;\\n  }\\n  let fit = min(1, room / width);\\n  let x = at.x - width * fit / 2;\\n  for (glyph in glyphs) {\\n    if (!glyph.isEmpty) {\\n      glyph.scale(fit, fit).drawTo(x, at.y);\\n    }\\n    x = x + glyph.advanceWidth * fit;\\n  }\\n}\\n\\n// A drawing and its mirror image, side by side: the two meet\\n// at a point, each \`size\` times as big as it was drawn. The\\n// drawing's own height is \`tall\`, and its bottom left corner\\n// is what goes to the point.\\nexport fn pair(part, at, size, tall) {\\n  part.scale(size, size).drawTo(at.x, at.y - tall * size);\\n  part.scale(-size, size).drawTo(at.x, at.y - tall * size);\\n}\\n\\n// Where things go on a card whose corner is \`at\`: a point\\n// for the middle of each line of lettering and for the\\n// ornament, and the room a line has.\\nexport fn layout(at, size) {\\n  let middle = at.x + size.width / 2;\\n  return {\\n    table: Point(middle, at.y + size.height * 0.3),\\n    name: Point(middle, at.y + size.height * 0.55),\\n    sprig: Point(middle, at.y + size.height * 0.78),\\n    meal: Point(middle, at.y + size.height * 0.9),\\n    room: size.width - 26,\\n  };\\n}\\n\\n// The space between two cards on a sheet.\\nexport const gap = 10;\\n\\n// How wide a row of cards is, and how tall a number of rows.\\nexport fn rowWidth(across, size) {\\n  return across * size.width + (across - 1) * gap;\\n}\\n\\nexport fn rowsHeight(down, size) {\\n  return down * size.height + (down - 1) * gap;\\n}\\n\\n// Where each card of a sheet goes: \`across\` cards to a row,\\n// the first with its corner at \`at\`. Gives a list of\\n// corners, one for each of \`count\` cards.\\nexport fn places(count, across, at, size) {\\n  let corners = [];\\n  for (index in 0..\\u003ccount) {\\n    let x = at.x + index % across * (size.width + gap);\\n    let y = at.y + floor(index / across) * (size.height + gap);\\n    corners.push(Point(x, y));\\n  }\\n  return corners;\\n}\\n","kind":"library"},{"path":"parts/sheet.pathogen","text":"// The sheet that both programs draw on: the guest list, one\\n// card's size and edge, the page, and where each card goes.\\n// print.pathogen and cut.pathogen read all of it from here,\\n// so the printing and the cut line can't disagree.\\nmodule;\\n\\nimport * as kit from \\"./edges.pathogen\\";\\nimport rows from \\"../data/guests.csv\\" with {\\n  columns: [\\n    { key: \\"name\\", type: String },\\n    { key: \\"table\\", type: Integer },\\n    { key: \\"meal\\", type: String }\\n  ]\\n};\\n\\n// The guests, a row of the list each.\\nexport const guests = rows;\\n\\n// One card's size, how many go on the sheet, and the edge\\n// each is cut with.\\nexport const card = {\\n  width: 150,\\n  height: 90,\\n};\\nexport const across = 3;\\nexport const down = 4;\\nexport const edge = 'scallop';\\n\\n// The page is worked out from the cards: a row's width and\\n// 25 each side, and the heading's 62, the rows' height and\\n// 28 under them. A wider card or another row makes the page\\n// larger.\\nconst top = 62;\\nexport const page = {\\n  width: kit.rowWidth(across, card) + 50,\\n  height: top + kit.rowsHeight(down, card) + 28,\\n};\\n\\n// The sheet has to hold a card for every guest.\\nexport const holds = across * down;\\nassert(guests.length \\u003c= holds, \`the sheet holds \${holds} cards, and the list has \${guests.length} guests\`);\\n\\n// Each card's corner: the rows of cards sit in the middle of\\n// the page, under the heading.\\nconst first = Point((page.width - kit.rowWidth(across, card)) / 2, top);\\nexport const corners = kit.places(guests.length, across, first, card);\\n","kind":"library"},{"path":"pathogen.json","text":"{\\n  \\"entryPoints\\": [\\"print.pathogen\\", \\"cut.pathogen\\"]\\n}\\n","kind":"project"},{"path":"print.pathogen","text":"// The sheet to print: a card's lettering and ornament for\\n// each guest on the list. The line each card is cut along\\n// is another program's, cut.pathogen.\\nimport * as kit from \\"./parts/edges.pathogen\\";\\nimport * as sheet from \\"./parts/sheet.pathogen\\";\\nimport ornament from \\"./art/ornament.svg\\";\\n\\n// The font is Baumans, Copyright (c) 2011, Cyreal\\n// (www.cyreal.org), with Reserved Font Name \\"Baumans\\",\\n// under the SIL Open Font License, Version 1.1.\\n@font \\"./fonts/Baumans-Regular.ttf\\";\\n\\n// The drawing's ViewBox is the sheet's page.\\ndefine ViewBox(0, 0, sheet.page.width, sheet.page.height);\\n\\n// The two parts of the ornament, as the file has them.\\nlet stem = ornament.querySelector('#stem');\\nlet leaf = ornament.querySelector('#leaves');\\n\\n// The page's layers, all of them printed. The ornament's two\\n// take the paint its file gives each part; the stem's line\\n// is made finer, since the sprig is drawn at half size. The\\n// paper's colour is for the screen: set its fill to none to\\n// print without it.\\nlet paper = PathLayer('paper') #{\\n  fill: #fffdf7;\\n  stroke: none;\\n};\\nlet ink = PathLayer('ink') \\u003c\\u003c kit.inkStyle;\\nlet sprigs = GroupLayer('sprigs') #{};\\nlet leaves = PathLayer('leaves') \\u003c\\u003c leaf.styles;\\nlet stems = PathLayer('stems') \\u003c\\u003c stem.styles \\u003c\\u003c #{\\n  stroke-width: 0.7;\\n};\\nsprigs.append(leaves, stems);\\nlet title = TextLayer('title') \\u003c\\u003c kit.titleStyle;\\nlet small = TextLayer('small') \\u003c\\u003c kit.smallStyle;\\n\\n// The lettering, in the font file's face.\\nlet nameStyle = #{\\n  font-family: Baumans-Regular;\\n  font-size: 15;\\n};\\nlet noteStyle = #{\\n  font-family: Baumans-Regular;\\n  font-size: 8;\\n};\\n\\npaper.apply {\\n  rect(0, 0, sheet.page.width, sheet.page.height);\\n}\\n\\n// The lettering: a guest's table, name and meal.\\nink.apply {\\n  for ([guest, index] in sheet.guests) {\\n    let spot = kit.layout(sheet.corners[index], sheet.card);\\n    kit.lettering(\`Table \${guest.table}\`, noteStyle, spot.table, spot.room);\\n    kit.lettering(guest.name, nameStyle, spot.name, spot.room);\\n    kit.lettering(guest.meal, noteStyle, spot.meal, spot.room);\\n  }\\n}\\n\\n// The ornament under each name: the sprig and its mirror\\n// image, at half the size it was drawn.\\nlet leafShape = leaf.toPathBlock();\\nlet stemShape = stem.toPathBlock();\\nlet tall = ornament.viewBox.height;\\nleaves.apply {\\n  for (corner in sheet.corners) {\\n    let spot = kit.layout(corner, sheet.card);\\n    kit.pair(leafShape, spot.sprig, 0.5, tall);\\n  }\\n}\\n\\nstems.apply {\\n  for (corner in sheet.corners) {\\n    let spot = kit.layout(corner, sheet.card);\\n    kit.pair(stemShape, spot.sprig, 0.5, tall);\\n  }\\n}\\n\\n// The heading is in the page's top margin, outside every\\n// card, so it is cut away with the rest of the sheet.\\ntitle.apply {\\n  text(sheet.page.width / 2, 34)\`Place cards\`;\\n}\\n\\nsmall.apply {\\n  text(sheet.page.width / 2, 50)\`\${sheet.guests.length} guests on a sheet that holds \${sheet.holds}\`;\\n}\\n","kind":"program"}],"fonts":[{"path":"fonts/Baumans-Regular.ttf","url":"/blog/samples/post67/03-sheet/fonts/Baumans-Regular.ttf","size":49024}],"drawings":[{"program":"cut.pathogen","url":"/blog/samples/post67/03-sheet/cut.svg"},{"program":"print.pathogen","url":"/blog/samples/post67/03-sheet/print.svg"}]}</script>
+</mini-workspace></p>
+<p>Both embeds hold the same files, eight with <code>pathogen.json</code>, and each
+opens on its own program. Open in Playground makes the same workspace
+from either, and it opens on <code>print.pathogen</code>, its main.</p>
+<h3>What two programs have to agree on</h3>
+<p>The cut has to land around the lettering. That needs the two programs
+to agree on the page&#39;s size, a card&#39;s size, how many cards there are and
+where each one sits, to the unit. Two copies of those numbers would
+agree until the day one was changed.</p>
+<p>So neither program has them. <code>parts/sheet.pathogen</code> says each once, and
+both programs import it:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/sheet.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">const</span> <span class="id">card</span> = {
+  <span class="id">width</span>: <span class="num">150</span>,
+  <span class="id">height</span>: <span class="num">90</span>,
+};
+<span class="kw">export</span> <span class="kw">const</span> <span class="id">across</span> = <span class="num">3</span>;
+<span class="kw">export</span> <span class="kw">const</span> <span class="id">down</span> = <span class="num">4</span>;
+<span class="kw">export</span> <span class="kw">const</span> <span class="id">edge</span> = <span class="str">'scallop'</span>;
+</code></pre><p>The page is worked out from those, with two sums from the kit: how wide
+a row of cards is, and how tall the rows are together. So the page is
+never a number to keep in step with the cards:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/sheet.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">const</span> <span class="id">top</span> = <span class="num">62</span>;
+<span class="kw">export</span> <span class="kw">const</span> <span class="id">page</span> = {
+  <span class="id">width</span>: <span class="id">kit</span>.<span class="mt">rowWidth</span>(<span class="id">across</span>, <span class="id">card</span>) + <span class="num">50</span>,
+  <span class="id">height</span>: <span class="id">top</span> + <span class="id">kit</span>.<span class="mt">rowsHeight</span>(<span class="id">down</span>, <span class="id">card</span>) + <span class="num">28</span>,
+};
+</code></pre><p>The 50 is a margin of 25 on each side, <code>top</code> is the room the heading
+takes, and 28 is the margin at the foot.</p>
+<p>Then the module asks the kit where each card&#39;s corner goes:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/sheet.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">const</span> <span class="id">first</span> = <span class="fn">Point</span>((<span class="id">page</span>.<span class="id">width</span> - <span class="id">kit</span>.<span class="mt">rowWidth</span>(<span class="id">across</span>, <span class="id">card</span>)) / <span class="num">2</span>, <span class="id">top</span>);
+<span class="kw">export</span> <span class="kw">const</span> <span class="id">corners</span> = <span class="id">kit</span>.<span class="mt">places</span>(<span class="id">guests</span>.<span class="id">length</span>, <span class="id">across</span>, <span class="id">first</span>, <span class="id">card</span>);
+</code></pre><p><code>kit.places</code> gives a list of corners, one for each guest, in rows of
+<code>across</code>. <code>first</code> is the first card&#39;s corner, placed so that a row sits
+in the middle of the page, under the heading. <code>top</code> and <code>first</code> have no
+<code>export</code>: they are the module&#39;s own working, and no program needs them.</p>
+<h3>The sheet has to hold them</h3>
+<p>A sheet has a fixed number of places, and a list can outgrow it. The
+module checks:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/sheet.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">const</span> <span class="id">holds</span> = <span class="id">across</span> * <span class="id">down</span>;
+<span class="fn">assert</span>(<span class="id">guests</span>.<span class="id">length</span> &lt;= <span class="id">holds</span>, \`the sheet holds \${<span class="id">holds</span>} cards, and the list has \${<span class="id">guests</span>.<span class="id">length</span>} guests\`);
+</code></pre><p>The list has eleven guests and the sheet twelve places, so one more row
+in the list is one more card. Add two and both programs stop. This is
+<code>print.pathogen</code>:</p>
+<pre><code class="hljs language-text">Error: parts/sheet.pathogen line 41, col 1: assertion failed: the sheet holds 12 cards, and the list has 13 guests
+  imported from print.pathogen line 5
+</code></pre><p><code>cut.pathogen</code> says the same, since it imports the same module. Without
+the check, the thirteenth card would start 18 units above the foot of
+the page: a strip of scallops, with its name off the page.</p>
+<h3>The program that prints</h3>
+<p><code>print.pathogen</code> imports the kit, the sheet and the ornament, and takes
+its page from the sheet:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">import</span> * <span class="kw">as</span> <span class="id">kit</span> <span class="kw">from</span> <span class="str">"./parts/edges.pathogen"</span>;
+<span class="kw">import</span> * <span class="kw">as</span> <span class="id">sheet</span> <span class="kw">from</span> <span class="str">"./parts/sheet.pathogen"</span>;
+<span class="kw">import</span> <span class="id">ornament</span> <span class="kw">from</span> <span class="str">"./art/ornament.svg"</span>;
+</code></pre><pre><code class="hljs language-pathogen"><span class="kw">define</span> <span class="kw">ViewBox</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="id">sheet</span>.<span class="id">page</span>.<span class="id">width</span>, <span class="id">sheet</span>.<span class="id">page</span>.<span class="id">height</span>);
+</code></pre><p>From there it is three short loops, one for each layer that every card
+draws into: the lettering, the leaves and the stems. This is the
+lettering&#39;s:</p>
+<pre><code class="hljs language-pathogen"><span class="id">ink</span>.<span class="kw">apply</span> {
+  <span class="kw">for</span> ([<span class="id">guest</span>, <span class="id">index</span>] <span class="kw">in</span> <span class="id">sheet</span>.<span class="id">guests</span>) {
+    <span class="kw">let</span> <span class="id">spot</span> = <span class="id">kit</span>.<span class="mt">layout</span>(<span class="id">sheet</span>.<span class="id">corners</span>[<span class="id">index</span>], <span class="id">sheet</span>.<span class="id">card</span>);
+    <span class="id">kit</span>.<span class="mt">lettering</span>(\`Table \${<span class="id">guest</span>.<span class="id">table</span>}\`, <span class="id">noteStyle</span>, <span class="id">spot</span>.<span class="id">table</span>, <span class="id">spot</span>.<span class="id">room</span>);
+    <span class="id">kit</span>.<span class="mt">lettering</span>(<span class="id">guest</span>.<span class="id">name</span>, <span class="id">nameStyle</span>, <span class="id">spot</span>.<span class="id">name</span>, <span class="id">spot</span>.<span class="id">room</span>);
+    <span class="id">kit</span>.<span class="mt">lettering</span>(<span class="id">guest</span>.<span class="id">meal</span>, <span class="id">noteStyle</span>, <span class="id">spot</span>.<span class="id">meal</span>, <span class="id">spot</span>.<span class="id">room</span>);
+  }
+}
+</code></pre><p>For each guest it asks the kit where things go on that guest&#39;s card and
+sets three lines there. Nine of the eleven names fit at the size the
+style asks for. Gideon Abernathy-Solís and Katharina Oberholzer-Brandt
+don&#39;t, and <code>lettering</code> sets each as large as its card allows.</p>
+<p>Two things on this sheet are for the screen. The heading is in the
+page&#39;s top margin, outside every card, so it is cut away with the rest
+of the sheet. The paper&#39;s cream is a layer, <code>paper</code>, and is exported
+like any other: set its fill to <code>none</code> to export the sheet without it.</p>
+<h3>The program that cuts</h3>
+<p>This is all of <code>cut.pathogen</code> but its comment:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">import</span> * <span class="kw">as</span> <span class="id">kit</span> <span class="kw">from</span> <span class="str">"./parts/edges.pathogen"</span>;
+<span class="kw">import</span> * <span class="kw">as</span> <span class="id">sheet</span> <span class="kw">from</span> <span class="str">"./parts/sheet.pathogen"</span>;
+
+<span class="kw">define</span> <span class="kw">ViewBox</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="id">sheet</span>.<span class="id">page</span>.<span class="id">width</span>, <span class="id">sheet</span>.<span class="id">page</span>.<span class="id">height</span>);
+
+<span class="kw">let</span> <span class="id">cut</span> = <span class="tp">PathLayer</span>(<span class="str">'cut'</span>) &lt;&lt; <span class="id">kit</span>.<span class="id">cutStyle</span>;
+
+<span class="id">cut</span>.<span class="kw">apply</span> {
+  <span class="kw">for</span> (<span class="id">corner</span> <span class="kw">in</span> <span class="id">sheet</span>.<span class="id">corners</span>) {
+    <span class="id">kit</span>.<span class="mt">edge</span>(<span class="id">sheet</span>.<span class="id">edge</span>, <span class="id">corner</span>, <span class="id">sheet</span>.<span class="id">card</span>);
+  }
+}
+</code></pre><p>It has one layer, and everything in that layer is a line to cut along:
+no paper, no heading, no lettering. Apart from the corner of its
+ViewBox it has no number of its own. Its page and its corners come from
+<code>parts/sheet.pathogen</code>, the same values <code>print.pathogen</code> reads, so each
+cut line lands around the lettering it belongs to.</p>
+<h3>Two files out</h3>
+<p>In a workspace, the preview shows one program at a time. A chip beside
+its zoom controls names the one shown, and choosing the other there
+changes the drawing:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/one-guest-list-every-place-card-cut.png" alt="The same workspace with cut.pathogen open in a third tab of the editor, fifteen lines long. The chip beside the preview&#39;s zoom controls reads &quot;cut&quot;, and the preview shows eleven scalloped cut lines in orange, in rows of three, and nothing else: no lettering, no heading" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/one-guest-list-every-place-card-cut.dark.png" alt="The same workspace with cut.pathogen open in a third tab of the editor, fifteen lines long. The chip beside the preview&#39;s zoom controls reads &quot;cut&quot;, and the preview shows eleven scalloped cut lines in orange, in rows of three, and nothing else: no lettering, no heading" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>The second program, chosen with the chip: the cut lines alone, on the same page.</figcaption></figure>
+<p>Export takes the program the preview shows, and says which: with
+<code>cut.pathogen</code> chosen, the dialog&#39;s title is &quot;Export cut&quot;. So the two
+files are two exports, one with each program shown. Export both with
+the same settings, so the two pages come out the same size.</p>
+<p>The plan those two files serve is to print the first, put the printed
+sheet in a desktop laser cutter, and give the cutter the second. This
+post has not run it on a machine. One style in the kit, <code>cutStyle</code>,
+sets the cut line&#39;s colour and width, so that is the place to change
+either.</p>
+<h2>A new sheet from a changed line</h2>
+<p>The first three of these are changes to the list or to
+<code>parts/sheet.pathogen</code>. Both files follow the list and the card&#39;s size.
+The edge changes only the cut file.</p>
+<ul>
+<li><strong>Another guest</strong> is a row in the list. The twelfth fills the sheet.
+A thirteenth needs a fifth row of cards: change <code>down</code> to <code>5</code>, and
+the page grows by a row.</li>
+<li><strong>Another edge</strong> is one word. Change <code>&#39;scallop&#39;</code> to <code>&#39;wave&#39;</code> or
+<code>&#39;ticket&#39;</code> and every card is cut that way.</li>
+<li><strong>Another size of card</strong> is <code>card</code>. Make it 170 wide and the scallops
+are counted again, the page widens, and the lettering has more room:
+the two long names shrink less.</li>
+<li><strong>Another font</strong> is a file in <code>fonts</code>, and in <code>print.pathogen</code> its
+<code>@font</code> line and the <code>font-family</code> in the two styles.</li>
+<li><strong>Another ornament</strong> is a drawing with a part to ask for. Ask for one
+it doesn&#39;t have, <code>#stalk</code> for <code>#stem</code>, and the message names the file:
+<code>querySelector(&quot;#stalk&quot;) matched nothing in art/ornament.svg, so there&#39;s no element to read.</code></li>
+</ul>
+<p>One change the compiler warns about instead of stopping. A font has the
+letters its maker drew, and a guest&#39;s name may need one it lacks. Add
+Katarzyna Wiśniewska as the twelfth guest and both programs still
+compile, <code>print.pathogen</code> with this beside it:</p>
+<pre><code class="hljs language-text">print.pathogen: warning: Font &#x27;Baumans-Regular&#x27; (weight 400) has no loaded glyph for: ś — rendered as placeholder boxes
+</code></pre><p>The card is drawn with a box where the letter should be. Read the
+warnings before a sheet goes to print; the fix is a font that has the
+letter.</p>
+<h2>Still missing</h2>
+<p>One drawing is one sheet. Thirty guests on sheets of twelve is three
+sheets, each with its own pair of programs taking its own part of the
+list, and there is no way to say &quot;as many sheets as it takes&quot;. A
+separate file for each guest needs a run for every row of the table,
+and that isn&#39;t built either.</p>
+<p>A file of only some layers needs a program that draws only those. The
+export writes the whole drawing, which is why the cut lines have
+<code>cut.pathogen</code>. The shared module keeps the two programs&#39; numbers in
+step, but which layer goes in which program is yours to write.</p>
+<p>Lining the cut up with the print is outside the two programs. The two files
+share a page and every card&#39;s place on it, and neither draws anything
+to line one up with the other.</p>
+<p>Sizes are the drawing&#39;s units, not inches or millimetres. The PDF export
+gives the sheet a real size
+(<a href="/docs#exporting-page-sizing">Page sizing</a>), and a card&#39;s size follows
+from the sheet&#39;s by proportion. A program can&#39;t say that a card is
+three and a half inches wide.</p>
+<p>A line of lettering is one line. A name too long for its card is set
+smaller, however small that is, and never broken over two lines.</p>
+<p>The font file stays with the workspace&#39;s owner. Publish this workspace
+and a visitor who copies it gets everything but the font, and the copy
+stops at its <code>@font</code> line until they add one, as
+<a href="/blog/bring-your-own-font-file">Bring Your Own Font File</a> explains.
+These samples do carry theirs. Baumans is © 2011 Cyreal
+(<a href="https://www.cyreal.org">www.cyreal.org</a>), with Reserved Font Name
+&quot;Baumans&quot;, under the
+<a href="https://openfontlicense.org">SIL Open Font License</a>, Version 1.1, which
+lets anyone use, copy and pass on the font file as long as its notice
+goes with it. Each program repeats the notice in a comment, and the
+licence&#39;s full text is beside the font in both samples&#39; folders.</p>
+<p>Next in the series: a box cut from plywood, with joints that fit the
+plywood&#39;s thickness.</p>
 <p><a href="/docs#modules-modules">Modules</a> has every rule for a kit, and
 <a href="/docs#data-import-data-imports">Data Imports</a> every rule for a table.</p>
 `,

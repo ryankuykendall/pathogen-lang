@@ -1,0 +1,15 @@
+// The cut lines alone: the edge around each guest's card,
+// on the same page as print.pathogen and at the same places.
+// Everything this program draws is a line to cut along.
+import * as kit from "./parts/edges.pathogen";
+import * as sheet from "./parts/sheet.pathogen";
+
+define ViewBox(0, 0, sheet.page.width, sheet.page.height);
+
+let cut = PathLayer('cut') << kit.cutStyle;
+
+cut.apply {
+  for (corner in sheet.corners) {
+    kit.edge(sheet.edge, corner, sheet.card);
+  }
+}

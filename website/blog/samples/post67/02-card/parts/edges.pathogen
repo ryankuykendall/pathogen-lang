@@ -1,0 +1,177 @@
+// A kit for cards that are printed and then cut: edges for
+// the cutter to follow, each one worked out from the card's
+// size, and lettering that is made to fit.
+module;
+
+// The kit's look. A program gives these to its layers.
+export const cutStyle = #{
+  fill: none;
+  stroke: #d9480f;
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+};
+export const inkStyle = #{
+  fill: #2b2a33;
+  stroke: none;
+};
+export const titleStyle = #{
+  font-family: Georgia, serif;
+  font-size: 17;
+  font-weight: 700;
+  fill: #2b2a33;
+  text-anchor: middle;
+};
+export const smallStyle = #{
+  font-family: system-ui, sans-serif;
+  font-size: 8;
+  fill: #6b6878;
+  text-anchor: middle;
+};
+
+// A plain card: four straight sides.
+export fn plain(at, size) {
+  rect(at.x, at.y, size.width, size.height);
+}
+
+// A scalloped card: a row of half circles along the top and
+// along the bottom, about `bite` wide each. The number of
+// them is rounded so that a whole one ends at each corner,
+// and the card stays inside its size.
+export fn scallop(at, size, bite) {
+  let count = max(1, round(size.width / bite));
+  let step = size.width / count;
+  let radius = step / 2;
+  M at.x calc(at.y + radius)
+  for (each in 0..<count) {
+    a radius radius 0 0 1 step 0
+  }
+  v calc(size.height - step)
+  for (each in 0..<count) {
+    a radius radius 0 0 1 calc(-step) 0
+  }
+  z
+}
+
+// A wavy card: `length` is about how long one wave is, and
+// a whole number of waves fits the width. A wave rises and
+// falls an eighth of its length, and stays inside the card.
+export fn wave(at, size, length) {
+  let count = max(1, round(size.width / length));
+  let step = size.width / count;
+  let depth = step / 4;
+  M at.x calc(at.y + depth / 2)
+  for (each in 0..<count) {
+    q calc(step / 4) calc(-depth) calc(step / 2) 0
+    t calc(step / 2) 0
+  }
+  v calc(size.height - depth)
+  for (each in 0..<count) {
+    q calc(-step / 4) depth calc(-step / 2) 0
+    t calc(-step / 2) 0
+  }
+  z
+}
+
+// A ticket: each corner is bitten out by a quarter circle.
+export fn ticket(at, size, radius) {
+  M calc(at.x + radius) at.y
+  h calc(size.width - radius * 2)
+  a radius radius 0 0 0 radius radius
+  v calc(size.height - radius * 2)
+  a radius radius 0 0 0 calc(-radius) radius
+  h calc(radius * 2 - size.width)
+  a radius radius 0 0 0 calc(-radius) calc(-radius)
+  v calc(radius * 2 - size.height)
+  a radius radius 0 0 0 radius calc(-radius)
+  z
+}
+
+// The edge a program asks for by name, at the kit's own
+// measures for each.
+export fn edge(name, at, size) {
+  switch(name) {
+    case 'plain' {
+      plain(at, size);
+    }
+    case 'scallop' {
+      scallop(at, size, 10);
+    }
+    case 'wave' {
+      wave(at, size, 25);
+    }
+    case 'ticket' {
+      ticket(at, size, 9);
+    }
+    default {
+      assert(false, `the kit has no edge named ${name}: it has plain, scallop, wave and ticket`);
+    }
+  }
+}
+
+// One line of lettering, as outlines, with its middle and
+// its baseline at a point. `style` names the font and the
+// size. A line wider than `room` is made smaller until it
+// fits, so a long name stays on its card.
+export fn lettering(words, style, at, room) {
+  let glyphs = PathBlock.fromGlyph(words, style);
+  let width = 0;
+  for (glyph in glyphs) {
+    width = width + glyph.advanceWidth;
+  }
+  let fit = min(1, room / width);
+  let x = at.x - width * fit / 2;
+  for (glyph in glyphs) {
+    if (!glyph.isEmpty) {
+      glyph.scale(fit, fit).drawTo(x, at.y);
+    }
+    x = x + glyph.advanceWidth * fit;
+  }
+}
+
+// A drawing and its mirror image, side by side: the two meet
+// at a point, each `size` times as big as it was drawn. The
+// drawing's own height is `tall`, and its bottom left corner
+// is what goes to the point.
+export fn pair(part, at, size, tall) {
+  part.scale(size, size).drawTo(at.x, at.y - tall * size);
+  part.scale(-size, size).drawTo(at.x, at.y - tall * size);
+}
+
+// Where things go on a card whose corner is `at`: a point
+// for the middle of each line of lettering and for the
+// ornament, and the room a line has.
+export fn layout(at, size) {
+  let middle = at.x + size.width / 2;
+  return {
+    table: Point(middle, at.y + size.height * 0.3),
+    name: Point(middle, at.y + size.height * 0.55),
+    sprig: Point(middle, at.y + size.height * 0.78),
+    meal: Point(middle, at.y + size.height * 0.9),
+    room: size.width - 26,
+  };
+}
+
+// The space between two cards on a sheet.
+export const gap = 10;
+
+// How wide a row of cards is, and how tall a number of rows.
+export fn rowWidth(across, size) {
+  return across * size.width + (across - 1) * gap;
+}
+
+export fn rowsHeight(down, size) {
+  return down * size.height + (down - 1) * gap;
+}
+
+// Where each card of a sheet goes: `across` cards to a row,
+// the first with its corner at `at`. Gives a list of
+// corners, one for each of `count` cards.
+export fn places(count, across, at, size) {
+  let corners = [];
+  for (index in 0..<count) {
+    let x = at.x + index % across * (size.width + gap);
+    let y = at.y + floor(index / across) * (size.height + gap);
+    corners.push(Point(x, y));
+  }
+  return corners;
+}

@@ -1,0 +1,60 @@
+// A scalloped edge that fits whatever card it is asked for:
+// three cards of three widths, each with whole scallops.
+define ViewBox(0, 0, 460, 150);
+
+let paper = PathLayer('paper') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+let cut = PathLayer('cut') #{
+  fill: none;
+  stroke: #d9480f;
+  stroke-width: 1;
+  stroke-linejoin: round;
+};
+
+// A scalloped card: a row of half circles along the top and
+// along the bottom, about `bite` wide each. The number of
+// them is rounded so that a whole one ends at each corner,
+// and the card stays inside its size.
+fn scallop(at, size, bite) {
+  let count = max(1, round(size.width / bite));
+  let step = size.width / count;
+  let radius = step / 2;
+  M at.x calc(at.y + radius)
+  for (each in 0..<count) {
+    a radius radius 0 0 1 step 0
+  }
+  v calc(size.height - step)
+  for (each in 0..<count) {
+    a radius radius 0 0 1 calc(-step) 0
+  }
+  z
+}
+
+// Three cards of one height and three widths.
+let narrow = {
+  width: 90,
+  height: 80,
+};
+let middling = {
+  width: 130,
+  height: 80,
+};
+let wide = {
+  width: 165,
+  height: 80,
+};
+
+paper.apply {
+  rect(0, 0, 460, 150);
+}
+
+// The same edge for each, asked for scallops about 14 wide.
+// That would be 6.4, 9.3 and 11.8 of them; each card gets
+// the whole number nearest: 6, 9 and 12.
+cut.apply {
+  scallop(Point(20, 35), narrow, 14);
+  scallop(Point(125, 35), middling, 14);
+  scallop(Point(270, 35), wide, 14);
+}

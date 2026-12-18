@@ -1,0 +1,99 @@
+// One place card, three ways: a guest's lettering and the
+// ornament inside each of the kit's three edges.
+import * as kit from "./parts/edges.pathogen";
+import ornament from "./art/ornament.svg";
+
+// The font is Baumans, Copyright (c) 2011, Cyreal
+// (www.cyreal.org), with Reserved Font Name "Baumans",
+// under the SIL Open Font License, Version 1.1.
+@font "./fonts/Baumans-Regular.ttf";
+
+define ViewBox(0, 0, 520, 150);
+
+// The two parts of the ornament, as the file has them.
+let stem = ornament.querySelector('#stem');
+let leaf = ornament.querySelector('#leaves');
+
+// The page's layers. The printing is three layers in one
+// group, and the cut line is a layer outside it, so that
+// either can be sent on without the other. The ornament's
+// layers take the paint its file gives each part; the stem's
+// line is made finer, since the sprig is drawn at half size.
+let paper = PathLayer('paper') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+let print = GroupLayer('print') #{};
+let ink = PathLayer('ink') << kit.inkStyle;
+let leaves = PathLayer('leaves') << leaf.styles;
+let stems = PathLayer('stems') << stem.styles << #{
+  stroke-width: 0.7;
+};
+print.append(ink, leaves, stems);
+let cut = PathLayer('cut') << kit.cutStyle;
+
+// One card's size, and the three edges to show.
+let card = {
+  width: 150,
+  height: 90,
+};
+let edges = ['scallop', 'wave', 'ticket'];
+
+// A guest for each card. The third name is too long for a
+// card at the size the first two are set.
+let names = ['Ada Okafor', 'Bram Visser', 'Katharina Oberholzer-Brandt'];
+
+// The lettering, in the font file's face.
+let nameStyle = #{
+  font-family: Baumans-Regular;
+  font-size: 15;
+};
+let noteStyle = #{
+  font-family: Baumans-Regular;
+  font-size: 8;
+};
+
+// The three cards in a row, in the middle of the page.
+let first = Point((520 - kit.rowWidth(edges.length, card)) / 2, 30);
+let corners = kit.places(edges.length, edges.length, first, card);
+
+paper.apply {
+  rect(0, 0, 520, 150);
+}
+
+// The cut line: each card gets one of the edges.
+cut.apply {
+  for ([edge, index] in edges) {
+    kit.edge(edge, corners[index], card);
+  }
+}
+
+// The lettering: a table, a name and a meal. The last line
+// names the card's edge here, in place of a meal.
+ink.apply {
+  for ([edge, index] in edges) {
+    let spot = kit.layout(corners[index], card);
+    kit.lettering('Table 1', noteStyle, spot.table, spot.room);
+    kit.lettering(names[index], nameStyle, spot.name, spot.room);
+    kit.lettering(edge, noteStyle, spot.meal, spot.room);
+  }
+}
+
+// The ornament under each name: the sprig and its mirror
+// image, at half the size it was drawn.
+let leafShape = leaf.toPathBlock();
+let stemShape = stem.toPathBlock();
+let tall = ornament.viewBox.height;
+leaves.apply {
+  for (corner in corners) {
+    let spot = kit.layout(corner, card);
+    kit.pair(leafShape, spot.sprig, 0.5, tall);
+  }
+}
+
+stems.apply {
+  for (corner in corners) {
+    let spot = kit.layout(corner, card);
+    kit.pair(stemShape, spot.sprig, 0.5, tall);
+  }
+}

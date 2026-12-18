@@ -34,20 +34,12 @@ let size = {
 let at = Point(41, 46);
 
 // Two yarns, written as a yarn list's rows: every warp
-// thread dark, every weft thread light.
+// thread dark, every weft thread light. The next line keeps
+// each row on a line of its own when the file is formatted.
+// format-ignore
 let yarns = [
-  {
-    part: 'warp',
-    count: 1,
-    colour: '#27364f',
-    name: 'indigo',
-  },
-  {
-    part: 'weft',
-    count: 1,
-    colour: '#d9c8a0',
-    name: 'flax',
-  },
+  { part: 'warp', count: 1, colour: '#27364f', name: 'indigo' },
+  { part: 'weft', count: 1, colour: '#d9c8a0', name: 'flax' },
 ];
 
 // The colour of every one of those threads: a list for the

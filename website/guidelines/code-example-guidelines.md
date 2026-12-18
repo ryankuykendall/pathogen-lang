@@ -85,6 +85,25 @@ Standards for code examples embedded in blog posts, documentation, and tutorials
   - Two cases still need the older forms. The **default layer**, where bare path commands go, is `define default PathLayer(…)`: a constructor can't make one. A layer chosen by a **computed name** is `layer(name)`, as in `` layer(`shard${i % 3}`) ``.
   - This is for new samples (decided 2026-12-16). Published posts that use `define` and `layer('…')` stay as they are.
 - **Run the formatter before publication** — `npm run format:samples -- <dir>`; enforced by validate-samples check #6. A list of plain values (numbers, strings, `true`, `false`, `null`) stays on one line when it is short, so write data lists across: `let tuning = [4, 9, 2, 7, 11, 4];`.
+- **`// format-ignore` is for layout that carries meaning** ([docs](../../docs/syntax.md), "Keeping code as you wrote it"). A published sample may use it in two cases, and no others:
+  - **a picture:** a list whose rows draw the thing, such as a cross-stitch letter written as rows of text;
+  - **a table:** a list of objects with the same keys, each read across as one row, such as two rows that stand in for a data file's:
+
+    ```pathogen
+    // format-ignore
+    let yarns = [
+      { part: 'warp', count: 1, colour: '#27364f', name: 'indigo' },
+      { part: 'weft', count: 1, colour: '#d9c8a0', name: 'flax' },
+    ];
+    ```
+
+  It is never the way round a wrap you don't like. A long call, a chain, or a plain list of values that the formatter spreads over lines stays as the formatter writes it; name a part with a `let`, or take fewer arguments.
+  - **Check that it is needed.** Take the comment out and run `format:samples`. If nothing moves, leave it out: the cross-stitch post's heart, eleven squares wide, keeps its rows one to a line without it.
+  - **Prefer the one-statement comment** to the `-start` and `-end` pair. Use the pair only for a run of statements that must stay together, such as path commands lined up in columns.
+  - **Kept code is still held to the rest of this page:** two-space indentation, a kept line no longer than its neighbours (about 64 characters, or the code panel wraps it), and one path command to a line unless the columns are the point.
+  - **The first use in a post is explained** in the post's body, in a sentence, with a link to the docs. A reader who copies the sample copies the comment.
+  - `validate:samples`' formatter check passes a file that uses it, since formatting changes nothing. Whether the use is one of the two cases is for the review.
+  - Decided 2026-12-17, after the cross-stitch post widened a heart to eleven squares only to keep its rows one to a line.
 
 ---
 

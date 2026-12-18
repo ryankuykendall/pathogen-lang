@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One Guest List, Every Place Card — Pathogen Studio</title>
+  <meta name="description" content="A sheet of place cards from one guest list: a module with cut edges that fit any card and lettering that shrinks to fit, a CSV file of guests, a font file and an imported drawing. One program draws the sheet to print and a second draws only the lines to cut along.">
+  <link rel="canonical" href="https://pathogen.studio/blog/one-guest-list-every-place-card">
+  <meta property="og:title" content="One Guest List, Every Place Card — Pathogen Studio">
+  <meta property="og:description" content="A sheet of place cards from one guest list: a module with cut edges that fit any card and lettering that shrinks to fit, a CSV file of guests, a font file and an imported drawing. One program draws the sheet to print and a second draws only the lines to cut along.">
+  <meta property="og:url" content="https://pathogen.studio/blog/one-guest-list-every-place-card">
+  <meta property="og:type" content="article">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baumans&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display:ital@0;1&family=Inconsolata:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/theme.css">
+  <script>
+    // Flash prevention — apply saved theme before paint
+    (function(){var t=localStorage.getItem('pathogen-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-active-theme',t)}else{document.documentElement.setAttribute('data-active-theme',window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}})();
+  </script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"One Guest List, Every Place Card","description":"A sheet of place cards from one guest list: a module with cut edges that fit any card and lettering that shrinks to fit, a CSV file of guests, a font file and an imported drawing. One program draws the sheet to print and a second draws only the lines to cut along.","datePublished":"2026-12-23","url":"https://pathogen.studio/blog/one-guest-list-every-place-card","author":{"@type":"Organization","name":"Pedestal Design","url":"https://pathogen.studio"}}</script>
+  <style>
+    /* Reset */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* body styles (font-family, background, color, atmospheric grain) are
+     * defined globally in /styles/theme.css. */
+
+    /* Site header is shared via /styles/site-header.css */
+    .site-header { position: sticky; top: 0; z-index: 50; }
+
+    /* Breadcrumb */
+    .breadcrumb-bar {
+      border-bottom: 1px solid var(--border-color, #e2e8f0);
+      padding: 0.625rem 1rem;
+      min-height: 32px;
+    }
+    .breadcrumb {
+      display: flex; align-items: center;
+      font-size: 0.8125rem; color: var(--text-secondary, #666);
+      max-width: 800px; margin: 0 auto;
+    }
+    .breadcrumb-link {
+      color: var(--text-secondary, #666); text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .breadcrumb-link:hover { color: var(--accent-color, #10b981); text-decoration: underline; }
+    .breadcrumb-current { color: var(--text-primary, #1a1a2e); font-weight: 500; }
+    .breadcrumb .separator { margin: 0 0.5rem; color: var(--text-tertiary, #94a3b8); }
+
+    /* Blog content area */
+    .blog-main { max-width: 800px; margin: 0 auto; padding: 2rem 1rem; }
+
+    /* Content styling — mirrors docs content area */
+    .blog-content h2 { margin: 1.5rem 0 1rem; font-size: 1.25rem; font-weight: 600; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-color, #e2e8f0); }
+    .blog-content h3 { margin: 1.5rem 0 0.75rem; font-size: 1rem; font-weight: 600; }
+    .blog-content h4 { margin: 1rem 0 0.5rem; font-size: 0.9375rem; font-weight: 600; }
+    .blog-content p { margin: 0 0 1rem; line-height: 1.6; }
+    code { font-family: 'Inconsolata', monospace; font-size: 0.875em; background: var(--bg-tertiary, #f0f1f2); padding: 0.125rem 0.375rem; border-radius: 3px; }
+    pre { border-radius: 8px; overflow-x: auto; font-family: monospace; font-size: 0.875rem; line-height: 1.5; margin: 0 0 1rem; }
+    pre code { background: none; padding: 1rem; display: block; font-size: inherit; font-family: inherit; }
+    .blog-content ul, .blog-content ol { margin: 0 0 1rem; padding-left: 1.5rem; }
+    .blog-content li { margin-bottom: 0.5rem; line-height: 1.5; }
+    table { width: 100%; border-collapse: collapse; margin: 0 0 1rem; font-size: 0.875rem; }
+    th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border-color, #e2e8f0); }
+    th { font-weight: 600; background: var(--bg-secondary, #fff); }
+    td code { white-space: nowrap; }
+    hr { border: none; border-top: 1px solid var(--border-color, #e2e8f0); margin: 2rem 0; }
+    .blog-content a { color: var(--accent-color, #10b981); }
+    .blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+    /* A post's screenshots: the docs' figure, with a dark version (playground/utils/doc-image-css.ts). */
+    
+  .doc-figure {
+    margin: 1rem 0 1.25rem;
+  }
+  .doc-image {
+    display: block;
+    /* The border counts inside max-width. The docs panel's shadow root doesn't
+       get the page's border-box reset, so without this it's 2px too wide. */
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+  }
+  .doc-image-light {
+    display: var(--doc-image-light, block);
+  }
+  .doc-image-dark {
+    display: var(--doc-image-dark, none);
+  }
+  .doc-figure figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-secondary, #666);
+  }
+
+    .blog-content blockquote { border-left: 3px solid var(--accent-color, #10b981); padding-left: 1rem; margin: 0 0 1rem; color: var(--text-secondary, #64748b); }
+    reactive-svg { display: block; margin: 1.5rem 0; }
+
+    /* Blog index cards */
+    .blog-cards { display: flex; flex-direction: column; gap: 1.5rem; }
+    .blog-card {
+      display: block; padding: 1.5rem; border-radius: 12px;
+      border: 1px solid var(--border-color, #e2e8f0);
+      background: var(--bg-secondary, #fff);
+      text-decoration: none; color: inherit;
+      transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .blog-card:hover {
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.04);
+      border-color: var(--accent-color, #10b981);
+    }
+    .blog-card h2, .blog-card h3 { margin: 0 0 0.5rem; font-size: 1.125rem; font-weight: 600; border: none; padding: 0; }
+    .blog-card time, .blog-card-part { font-size: 0.8125rem; color: var(--text-tertiary, #94a3b8); }
+    .blog-card p { margin: 0.5rem 0 0; font-size: 0.9375rem; color: var(--text-secondary, #64748b); line-height: 1.5; }
+
+    /* Series grouping on the index */
+    .blog-series {
+      display: flex; flex-direction: column; gap: 1rem;
+      padding: 1.5rem; border-radius: 12px;
+      border: 1px solid var(--border-color, #e2e8f0);
+      background: var(--bg-primary, #f8fafc);
+    }
+    .blog-series-header h2 { margin: 0 0 0.5rem; font-size: 1.25rem; font-weight: 600; border: none; padding: 0; }
+    .blog-series-eyebrow {
+      margin: 0 0 0.375rem; font-size: 0.75rem; font-weight: 600;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      color: var(--accent-color, #10b981);
+    }
+    .blog-series-description { margin: 0; font-size: 0.9375rem; color: var(--text-secondary, #64748b); line-height: 1.5; }
+    .blog-series-spotlight { border-color: var(--accent-color, #10b981); background: var(--bg-secondary, #fff); }
+    .blog-series-pill {
+      display: inline-block; margin-bottom: 0.5rem; padding: 0.1875rem 0.625rem;
+      border-radius: 999px; font-size: 0.6875rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--bg-secondary, #fff); background: var(--accent-color, #10b981);
+    }
+    .blog-series-earlier-label { margin: 0 0 0.375rem; font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary, #64748b); }
+    .blog-series-earlier ol { margin: 0; padding-left: 1.375rem; display: flex; flex-direction: column; gap: 0.375rem; }
+    .blog-series-earlier li { font-size: 0.9375rem; line-height: 1.4; }
+    .blog-series-earlier a { color: inherit; text-decoration: none; }
+    .blog-series-earlier a:hover { color: var(--accent-color, #10b981); text-decoration: underline; }
+    .blog-series-earlier time { font-size: 0.8125rem; color: var(--text-tertiary, #94a3b8); margin-left: 0.375rem; }
+
+    /* Post header */
+    .post-header { margin-bottom: 2rem; }
+    .post-header h1 { font-size: 1.75rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .post-meta { font-size: 0.875rem; color: var(--text-secondary, #64748b); }
+    .back-link { display: inline-block; margin-bottom: 1.5rem; font-size: 0.875rem; color: var(--accent-color, #10b981); text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+
+    /* Syntax highlighting */
+    pre code.hljs {
+  display: block;
+  overflow-x: auto;
+  padding: 1em
+}
+code.hljs {
+  padding: 3px 5px
+}
+/*!
+  Theme: GitHub Dark
+  Description: Dark theme as seen on github.com
+  Author: github.com
+  Maintainer: @Hirse
+  Updated: 2021-05-15
+
+  Outdated base version: https://github.com/primer/github-syntax-dark
+  Current colors taken from GitHub's CSS
+*/
+.hljs {
+  color: #c9d1d9;
+  background: #0d1117
+}
+.hljs-doctag,
+.hljs-keyword,
+.hljs-meta .hljs-keyword,
+.hljs-template-tag,
+.hljs-template-variable,
+.hljs-type,
+.hljs-variable.language_ {
+  /* prettylights-syntax-keyword */
+  color: #ff7b72
+}
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.class_.inherited__,
+.hljs-title.function_ {
+  /* prettylights-syntax-entity */
+  color: #d2a8ff
+}
+.hljs-attr,
+.hljs-attribute,
+.hljs-literal,
+.hljs-meta,
+.hljs-number,
+.hljs-operator,
+.hljs-variable,
+.hljs-selector-attr,
+.hljs-selector-class,
+.hljs-selector-id {
+  /* prettylights-syntax-constant */
+  color: #79c0ff
+}
+.hljs-regexp,
+.hljs-string,
+.hljs-meta .hljs-string {
+  /* prettylights-syntax-string */
+  color: #a5d6ff
+}
+.hljs-built_in,
+.hljs-symbol {
+  /* prettylights-syntax-variable */
+  color: #ffa657
+}
+.hljs-comment,
+.hljs-code,
+.hljs-formula {
+  /* prettylights-syntax-comment */
+  color: #8b949e
+}
+.hljs-name,
+.hljs-quote,
+.hljs-selector-tag,
+.hljs-selector-pseudo {
+  /* prettylights-syntax-entity-tag */
+  color: #7ee787
+}
+.hljs-subst {
+  /* prettylights-syntax-storage-modifier-import */
+  color: #c9d1d9
+}
+.hljs-section {
+  /* prettylights-syntax-markup-heading */
+  color: #1f6feb;
+  font-weight: bold
+}
+.hljs-bullet {
+  /* prettylights-syntax-markup-list */
+  color: #f2cc60
+}
+.hljs-emphasis {
+  /* prettylights-syntax-markup-italic */
+  color: #c9d1d9;
+  font-style: italic
+}
+.hljs-strong {
+  /* prettylights-syntax-markup-bold */
+  color: #c9d1d9;
+  font-weight: bold
+}
+.hljs-addition {
+  /* prettylights-syntax-markup-inserted */
+  color: #aff5b4;
+  background-color: #033a16
+}
+.hljs-deletion {
+  /* prettylights-syntax-markup-deleted */
+  color: #ffdcd7;
+  background-color: #67060c
+}
+.hljs-char.escape_,
+.hljs-link,
+.hljs-params,
+.hljs-property,
+.hljs-punctuation,
+.hljs-tag {
+  /* purposely ignored */
+  
+}
+    
+/* pathogen fence tokens (highlightPathogen classes) */
+.hljs .kw { color: #ff7b72; }
+.hljs .pr { color: #7ee787; }
+.hljs .fn { color: #d2a8ff; }
+.hljs .mt { color: #f0a8ff; }
+.hljs .tp { color: #ffa657; }
+.hljs .num { color: #79c0ff; }
+.hljs .str { color: #a5d6ff; }
+.hljs .cm { color: #8b949e; font-style: italic; }
+.hljs .op { color: #ff7b72; }
+
+
+    @media (max-width: 768px) {
+      .blog-main { padding: 1.5rem 0.75rem; }
+      .blog-content pre { font-size: 0.8125rem; }
+      .blog-content table { display: block; overflow-x: auto; }
+    }
+  </style>
+  <link rel="stylesheet" href="/styles/site-header.css">
+</head>
+<body>
+  <header class="site-header">
+  <div class="site-header-inner">
+    <a class="logo" href="/">
+      <span class="logo-main">Pathogen <em>Studio</em></span>
+      <span class="logo-sub">built on Pathogen v0.8.0</span>
+    </a>
+    <nav class="tabs-wrap" aria-label="Primary">
+          <a class="nav-link" href="/workspaces">Workspaces</a>
+          <a class="nav-link" href="/docs">Docs</a>
+          <a class="nav-link" href="/explore">Explore</a>
+          <a class="nav-link" href="/featured">Featured</a>
+          <a class="nav-link active" href="/blog">Blog</a>
+          <a class="nav-link" href="/preferences">Preferences</a>
+    </nav>
+    <div class="actions">
+      <theme-toggle></theme-toggle>
+      <account-menu></account-menu>
+    </div>
+  </div>
+</header>
+  <div class="breadcrumb-bar"><nav class="breadcrumb" aria-label="Breadcrumb"><a class="breadcrumb-link" href="/">Home</a><span class="separator">/</span><a class="breadcrumb-link" href="/blog">Blog</a><span class="separator">/</span><span class="breadcrumb-current">One Guest List, Every Place Card</span></nav></div>
+  <main class="blog-main">
+    <article>
+      <header class="post-header">
+        <h1>One Guest List, Every Place Card</h1>
+        <p class="post-meta"><time datetime="2026-12-23">December 23, 2026</time></p>
+      </header>
+      <div class="blog-content">
+        <!--
+  Screenshots (project-docs/modules-articles/b4/shoot-place-cards.ts takes
+  all three, light and dark; take them again when the file tree, the program
+  chip beside the preview's zoom controls or the editor's CSV view change, and
+  when the third sample's two drawings, the first lines of its print.pathogen,
+  its cut.pathogen or its guests.csv change, since they are in the pictures):
+  - images/one-guest-list-every-place-card-files.png: the third sample as a
+    workspace named "Place cards", print.pathogen open and shown, the tree
+    showing every file.
+  - …-cut.png: the same workspace with cut.pathogen open in the editor and
+    chosen with the program chip, so the preview shows the cut lines alone.
+  - …-guests.png: the same workspace with data/guests.csv open in the editor
+    and the printed sheet in the preview.
+  The eleven guests are invented, and the ornament was drawn for the post. The
+  font is Baumans (Cyreal, SIL Open Font License 1.1), the font post's own
+  file, carried with its licence into both samples by b4/copy-kit.ts, which
+  also copies the kit and the ornament from samples/post67/03-sheet to
+  02-card. The post makes no claim about what a cutter or a print shop asks
+  for, and says it hasn't run the cut file on a machine. The third sample was
+  one program until 2026-12-17 (kept in b4/03-sheet-as-one-program); it is two
+  because the export writes every layer, so a file of cut lines alone is a
+  program of its own (note 29). b4/check-cards.ts works each edge out a second
+  time and compares the drawings with it, checks that the two programs'
+  drawings share a page and that the cut file holds nothing but cut lines,
+  that every line of lettering stays in its card's room and which names were
+  made smaller, and counts the ornament. Each compiler message quoted below
+  was produced from the post's samples, changed as the post says:
+  b4/quoted-messages.ts prints them again, and compiles both programs for each
+  change the post tells a reader to make.
+--><p><em>Part 4 of A Kit and a Table — a sheet of place cards, from a kit, a
+guest list, a font file and a drawing.</em></p>
+<blockquote>
+<p><strong>Series: A Kit and a Table</strong></p>
+<ol>
+<li><a href="/blog/one-chord-box-twelve-keys">One Chord Box, Twelve Keys</a> — a worksheet of chord diagrams</li>
+<li><a href="/blog/a-weaving-draft-is-three-lists">A Weaving Draft Is Three Lists</a> — a twill sampler, and houndstooth from a yarn list</li>
+<li><a href="/blog/a-sampler-from-a-thread-list">A Sampler from a Thread List</a> — a cross-stitch chart with a key that counts itself</li>
+<li><strong>One Guest List, Every Place Card</strong> (this post) — a sheet of cards, each cut and lettered for one guest</li>
+</ol>
+<p>Four more follow, one craft each: a laser-cut box, a carton, an origami
+crease pattern and a route to hang on a wall.</p>
+</blockquote>
+<blockquote>
+<p><strong>Prerequisites:</strong> This post uses four kinds of file the first series
+introduced, and assumes you have met each: a module
+(<a href="/blog/move-a-function-into-a-module">Move a Function into a Module</a>),
+a CSV file (<a href="/blog/the-table-says-where">The Table Says Where</a>), a font
+file (<a href="/blog/bring-your-own-font-file">Bring Your Own Font File</a>) and
+an imported drawing
+(<a href="/blog/import-an-svg-and-take-it-apart">Import an SVG and Take It Apart</a>).
+Its finished project is a workspace with two programs, as
+<a href="/blog/one-workspace-several-files">One Workspace, Several Files</a>
+describes.
+The references are <a href="/docs#modules-modules">Modules</a> and
+<a href="/docs#data-import-data-imports">Data Imports</a>.</p>
+</blockquote>
+<p>Each post in this series takes one craft and builds the same two things:
+a <strong>kit</strong>, which is a module of drawing
+<a href="/docs#syntax-functions">functions</a> written once, and a <strong>table</strong>, which
+is a data file a person who doesn&#39;t program can edit. This one is for
+someone who makes the place cards for a dinner or a wedding: the small
+card at each seat with a guest&#39;s name on it. The piece it ends with is
+a sheet of them.</p>
+<h2>The chore</h2>
+<p>A place card is one design, made again for every guest. The design is
+made once. The work is the repeating: a name set on each card, sized
+down where it is too long for the card, a cut line drawn around each
+one, and the whole sheet laid out again when the list changes.</p>
+<p>By hand that is one card copied as many times as there are guests and a
+name typed into each copy. A guest added later is a card made, and a
+sheet rearranged to make room for it.</p>
+<p>Here the guest list is a file, and the sheet is drawn from it. A row
+added to the list is a card to print and a line to cut it along, while
+the sheet has a place for it.</p>
+<h2>The project&#39;s files</h2>
+<p>This is where the post ends up: one workspace, and in it two modules, a
+CSV file, a font file, an SVG drawing and two programs.</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/one-guest-list-every-place-card-files.png" alt="The playground with a workspace named &quot;Place cards&quot;. The file tree lists an art folder with ornament.svg, a data folder with guests.csv, a fonts folder with Baumans-Regular.ttf, a parts folder with edges.pathogen and sheet.pathogen, then cut.pathogen and print.pathogen, which has a badge that reads &quot;main&quot;, and last pathogen.json with a lock beside it. print.pathogen is open in the editor, and the preview shows a page headed &quot;Place cards&quot;: the printing for eleven cards in rows of three, each a table number, a guest&#39;s name, a small green sprig and its mirror image, and a meal, with no line around any of them. The twelfth place is empty. A chip beside the preview&#39;s zoom controls reads &quot;print&quot;" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/one-guest-list-every-place-card-files.dark.png" alt="The playground with a workspace named &quot;Place cards&quot;. The file tree lists an art folder with ornament.svg, a data folder with guests.csv, a fonts folder with Baumans-Regular.ttf, a parts folder with edges.pathogen and sheet.pathogen, then cut.pathogen and print.pathogen, which has a badge that reads &quot;main&quot;, and last pathogen.json with a lock beside it. print.pathogen is open in the editor, and the preview shows a page headed &quot;Place cards&quot;: the printing for eleven cards in rows of three, each a table number, a guest&#39;s name, a small green sprig and its mirror image, and a meal, with no line around any of them. The twelfth place is empty. A chip beside the preview&#39;s zoom controls reads &quot;print&quot;" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>The whole project: a kit, a guest list, a font, an ornament, and two programs. This is the one that draws the sheet to print.</figcaption></figure>
+<ul>
+<li><strong><code>parts/edges.pathogen</code> is the kit:</strong> edges for a cutter to follow,
+lettering that fits its card, and where things go on a card.</li>
+<li><strong><code>parts/sheet.pathogen</code> is a second module,</strong> and holds what the two
+programs have to agree on: the guest list, a card&#39;s size and edge, the
+page, and where each card goes. Each is said once, there, so the
+programs can&#39;t drift apart.</li>
+<li><strong><code>data/guests.csv</code> is the guest list:</strong> a name, a table and a meal on
+each row.</li>
+<li><strong><code>fonts/Baumans-Regular.ttf</code> is the font</strong> the names are set in.</li>
+<li><strong><code>art/ornament.svg</code> is a drawing,</strong> a sprig of leaves, made for
+this post.</li>
+<li><strong><code>print.pathogen</code> is a program.</strong> It draws the sheet that is printed:
+every guest&#39;s lettering and ornament.</li>
+<li><strong><code>cut.pathogen</code> is a second program.</strong> It draws only the line each
+card is cut along.</li>
+<li><strong><code>pathogen.json</code> lists the workspace&#39;s programs,</strong> here two. It has
+a lock because the workspace keeps it up to date.</li>
+</ul>
+<p>The sections below build these one at a time, starting with one edge and
+no kit at all.</p>
+<h2>What to know first</h2>
+<ul>
+<li><strong>Printed, then cut.</strong> A card here has two kinds of line. Some are
+printed: the lettering and the ornament. One is not: the cut line,
+which is where the card is cut out of the sheet. By the end of the
+post each kind has a program of its own, so the printing leaves as
+one file and the cut lines as another.</li>
+<li><strong>Lettering as outlines.</strong> The names are not text that asks for a
+font when the file is opened. Each letter is drawn as its outline,
+taken from the font file, so the sheet looks the same on a machine
+that has never heard of the font
+(<a href="/docs#exporting-exporting-your-work">Exporting</a> says when that
+matters).</li>
+<li><strong>Sizes are in the drawing&#39;s own units.</strong> A card is 150 units wide
+and 90 tall. What that is in inches is decided when the sheet is
+exported, not in the program. &quot;Still missing&quot;, at the end, comes back
+to this.</li>
+</ul>
+<h2>An edge is a function of the card&#39;s size</h2>
+<p>A scalloped edge is a row of half circles, side by side, in place of
+a straight side. Drawn by hand, the row has to be made to fit. Too few
+and there is a gap at the corner; too many and the last one is cut off.
+A function can do that sum every time.</p>
+<p><mini-workspace code-open caption="One function, three cards. Each is asked for scallops about 14 wide and gets a whole number of them: 6, 9 and 12.">
+  <code>// A scalloped edge that fits whatever card it is asked for:
+// three cards of three widths, each with whole scallops.
+define ViewBox(0, 0, 460, 150);
+
+let paper = PathLayer('paper') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+let cut = PathLayer('cut') #{
+  fill: none;
+  stroke: #d9480f;
+  stroke-width: 1;
+  stroke-linejoin: round;
+};
+
+// A scalloped card: a row of half circles along the top and
+// along the bottom, about `bite` wide each. The number of
+// them is rounded so that a whole one ends at each corner,
+// and the card stays inside its size.
+fn scallop(at, size, bite) {
+  let count = max(1, round(size.width / bite));
+  let step = size.width / count;
+  let radius = step / 2;
+  M at.x calc(at.y + radius)
+  for (each in 0..&lt;count) {
+    a radius radius 0 0 1 step 0
+  }
+  v calc(size.height - step)
+  for (each in 0..&lt;count) {
+    a radius radius 0 0 1 calc(-step) 0
+  }
+  z
+}
+
+// Three cards of one height and three widths.
+let narrow = {
+  width: 90,
+  height: 80,
+};
+let middling = {
+  width: 130,
+  height: 80,
+};
+let wide = {
+  width: 165,
+  height: 80,
+};
+
+paper.apply {
+  rect(0, 0, 460, 150);
+}
+
+// The same edge for each, asked for scallops about 14 wide.
+// That would be 6.4, 9.3 and 11.8 of them; each card gets
+// the whole number nearest: 6, 9 and 12.
+cut.apply {
+  scallop(Point(20, 35), narrow, 14);
+  scallop(Point(125, 35), middling, 14);
+  scallop(Point(270, 35), wide, 14);
+}
+</code>
+  <img src="/blog/samples/post67/01-edge.svg" alt="One function, three cards. Each is asked for scallops about 14 wide and gets a whole number of them: 6, 9 and 12." loading="lazy">
+</mini-workspace></p>
+<p>The function takes the card&#39;s top left corner, its size, and <code>bite</code>,
+about how wide one scallop should be:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">scallop</span>(<span class="id">at</span>, <span class="id">size</span>, <span class="id">bite</span>) {
+  <span class="kw">let</span> <span class="id">count</span> = <span class="fn">max</span>(<span class="num">1</span>, <span class="fn">round</span>(<span class="id">size</span>.<span class="id">width</span> / <span class="id">bite</span>));
+  <span class="kw">let</span> <span class="id">step</span> = <span class="id">size</span>.<span class="id">width</span> / <span class="id">count</span>;
+  <span class="kw">let</span> <span class="id">radius</span> = <span class="id">step</span> / <span class="num">2</span>;
+  M at.x calc(at.y + radius)
+  <span class="kw">for</span> (<span class="id">each</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..&lt;</span><span class="id">count</span>) {
+    a radius radius 0 0 1 step 0
+  }
+  v calc(size.height - step)
+  <span class="kw">for</span> (<span class="id">each</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..&lt;</span><span class="id">count</span>) {
+    a radius radius 0 0 1 calc(-step) 0
+  }
+  z
+}
+</code></pre><p>The first three lines are the fitting. <code>size.width / bite</code> is how many
+scallops of that width would fit, which is rarely a whole number: 6.4
+for the first card. <code>round</code> takes the nearest whole number, and <code>step</code>
+is then the width each scallop really has, a little more or less than
+was asked for, so that they fill the edge exactly.</p>
+<p>The rest draws, in path commands. <code>M</code> moves the pen to the start, and
+<code>calc(…)</code> lets a sum stand where a number goes. <code>a</code> is the command for
+an arc: <code>a radius radius 0 0 1 step 0</code> is half a circle from where the
+pen is to a point <code>step</code> to the right, and the <code>1</code> makes it bulge
+upward on the way there. The first loop draws <code>count</code> of them along the
+top; <code>0..&lt;count</code> counts from 0 up to, and not including, <code>count</code>.</p>
+<p><code>v</code> runs down the right side. The second loop comes back along the
+bottom: the same arc with <code>-step</code>, which goes left and so bulges
+downward. <code>z</code> closes the shape up the left side. The row starts
+<code>radius</code> below the card&#39;s top, so the scallops rise to the top and no
+further: the card stays inside the size it was given.</p>
+<p>Change a card&#39;s width in the sample and its scallops are counted again.</p>
+<h2>One card</h2>
+<p>The kit has that function and two more like it, and the rest of what a
+card needs.</p>
+<p><mini-workspace code-open caption="One card three ways: the kit's scallop, wave and ticket edges, each fitted to the same size. The third guest's name is too long for the card and is set smaller, to fit.">
+  <code>// One place card, three ways: a guest's lettering and the
+// ornament inside each of the kit's three edges.
+import * as kit from "./parts/edges.pathogen";
+import ornament from "./art/ornament.svg";
+
+// The font is Baumans, Copyright (c) 2011, Cyreal
+// (www.cyreal.org), with Reserved Font Name "Baumans",
+// under the SIL Open Font License, Version 1.1.
+@font "./fonts/Baumans-Regular.ttf";
+
+define ViewBox(0, 0, 520, 150);
+
+// The two parts of the ornament, as the file has them.
+let stem = ornament.querySelector('#stem');
+let leaf = ornament.querySelector('#leaves');
+
+// The page's layers. The printing is three layers in one
+// group, and the cut line is a layer outside it, so that
+// either can be sent on without the other. The ornament's
+// layers take the paint its file gives each part; the stem's
+// line is made finer, since the sprig is drawn at half size.
+let paper = PathLayer('paper') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+let print = GroupLayer('print') #{};
+let ink = PathLayer('ink') &lt;&lt; kit.inkStyle;
+let leaves = PathLayer('leaves') &lt;&lt; leaf.styles;
+let stems = PathLayer('stems') &lt;&lt; stem.styles &lt;&lt; #{
+  stroke-width: 0.7;
+};
+print.append(ink, leaves, stems);
+let cut = PathLayer('cut') &lt;&lt; kit.cutStyle;
+
+// One card's size, and the three edges to show.
+let card = {
+  width: 150,
+  height: 90,
+};
+let edges = ['scallop', 'wave', 'ticket'];
+
+// A guest for each card. The third name is too long for a
+// card at the size the first two are set.
+let names = ['Ada Okafor', 'Bram Visser', 'Katharina Oberholzer-Brandt'];
+
+// The lettering, in the font file's face.
+let nameStyle = #{
+  font-family: Baumans-Regular;
+  font-size: 15;
+};
+let noteStyle = #{
+  font-family: Baumans-Regular;
+  font-size: 8;
+};
+
+// The three cards in a row, in the middle of the page.
+let first = Point((520 - kit.rowWidth(edges.length, card)) / 2, 30);
+let corners = kit.places(edges.length, edges.length, first, card);
+
+paper.apply {
+  rect(0, 0, 520, 150);
+}
+
+// The cut line: each card gets one of the edges.
+cut.apply {
+  for ([edge, index] in edges) {
+    kit.edge(edge, corners[index], card);
+  }
+}
+
+// The lettering: a table, a name and a meal. The last line
+// names the card's edge here, in place of a meal.
+ink.apply {
+  for ([edge, index] in edges) {
+    let spot = kit.layout(corners[index], card);
+    kit.lettering('Table 1', noteStyle, spot.table, spot.room);
+    kit.lettering(names[index], nameStyle, spot.name, spot.room);
+    kit.lettering(edge, noteStyle, spot.meal, spot.room);
+  }
+}
+
+// The ornament under each name: the sprig and its mirror
+// image, at half the size it was drawn.
+let leafShape = leaf.toPathBlock();
+let stemShape = stem.toPathBlock();
+let tall = ornament.viewBox.height;
+leaves.apply {
+  for (corner in corners) {
+    let spot = kit.layout(corner, card);
+    kit.pair(leafShape, spot.sprig, 0.5, tall);
+  }
+}
+
+stems.apply {
+  for (corner in corners) {
+    let spot = kit.layout(corner, card);
+    kit.pair(stemShape, spot.sprig, 0.5, tall);
+  }
+}
+</code>
+  <img src="/blog/samples/post67/02-card/main.svg" alt="One card three ways: the kit's scallop, wave and ticket edges, each fitted to the same size. The third guest's name is too long for the card and is set smaller, to fit." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"art/ornament.svg","text":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 28\">\n  \u003c!-- A sprig: a stem that rises to the right, with three leaves over it and two under. Drawn for the post. -->\n  \u003cpath id=\"stem\" d=\"M 2 24 C 18 22, 40 18, 62 6\" fill=\"none\" stroke=\"#5d7a3a\" stroke-width=\"1.4\" stroke-linecap=\"round\"/>\n  \u003cpath id=\"leaves\" d=\"M 14 22.4 C 14 16, 18 12, 24 11 C 24 17, 20 21, 14 22.4 Z M 28 19.6 C 27 13.5, 30.5 9, 36 7.5 C 37 13.5, 33.5 18, 28 19.6 Z M 42 15.6 C 40.5 10, 43.5 5.5, 48.5 3.5 C 50 9, 47 13.5, 42 15.6 Z M 20 22 C 23 25.5, 28 26.5, 32.5 24.5 C 29.5 21, 24.5 20, 20 22 Z M 35 18.6 C 38.5 21.6, 43.5 22, 47.5 19.5 C 44 16.5, 39 16, 35 18.6 Z\" fill=\"#5d7a3a\"/>\n\u003c/svg>\n","kind":"svg"},{"path":"main.pathogen","text":"// One place card, three ways: a guest's lettering and the\n// ornament inside each of the kit's three edges.\nimport * as kit from \"./parts/edges.pathogen\";\nimport ornament from \"./art/ornament.svg\";\n\n// The font is Baumans, Copyright (c) 2011, Cyreal\n// (www.cyreal.org), with Reserved Font Name \"Baumans\",\n// under the SIL Open Font License, Version 1.1.\n@font \"./fonts/Baumans-Regular.ttf\";\n\ndefine ViewBox(0, 0, 520, 150);\n\n// The two parts of the ornament, as the file has them.\nlet stem = ornament.querySelector('#stem');\nlet leaf = ornament.querySelector('#leaves');\n\n// The page's layers. The printing is three layers in one\n// group, and the cut line is a layer outside it, so that\n// either can be sent on without the other. The ornament's\n// layers take the paint its file gives each part; the stem's\n// line is made finer, since the sprig is drawn at half size.\nlet paper = PathLayer('paper') #{\n  fill: #fffdf7;\n  stroke: none;\n};\nlet print = GroupLayer('print') #{};\nlet ink = PathLayer('ink') \u003c\u003c kit.inkStyle;\nlet leaves = PathLayer('leaves') \u003c\u003c leaf.styles;\nlet stems = PathLayer('stems') \u003c\u003c stem.styles \u003c\u003c #{\n  stroke-width: 0.7;\n};\nprint.append(ink, leaves, stems);\nlet cut = PathLayer('cut') \u003c\u003c kit.cutStyle;\n\n// One card's size, and the three edges to show.\nlet card = {\n  width: 150,\n  height: 90,\n};\nlet edges = ['scallop', 'wave', 'ticket'];\n\n// A guest for each card. The third name is too long for a\n// card at the size the first two are set.\nlet names = ['Ada Okafor', 'Bram Visser', 'Katharina Oberholzer-Brandt'];\n\n// The lettering, in the font file's face.\nlet nameStyle = #{\n  font-family: Baumans-Regular;\n  font-size: 15;\n};\nlet noteStyle = #{\n  font-family: Baumans-Regular;\n  font-size: 8;\n};\n\n// The three cards in a row, in the middle of the page.\nlet first = Point((520 - kit.rowWidth(edges.length, card)) / 2, 30);\nlet corners = kit.places(edges.length, edges.length, first, card);\n\npaper.apply {\n  rect(0, 0, 520, 150);\n}\n\n// The cut line: each card gets one of the edges.\ncut.apply {\n  for ([edge, index] in edges) {\n    kit.edge(edge, corners[index], card);\n  }\n}\n\n// The lettering: a table, a name and a meal. The last line\n// names the card's edge here, in place of a meal.\nink.apply {\n  for ([edge, index] in edges) {\n    let spot = kit.layout(corners[index], card);\n    kit.lettering('Table 1', noteStyle, spot.table, spot.room);\n    kit.lettering(names[index], nameStyle, spot.name, spot.room);\n    kit.lettering(edge, noteStyle, spot.meal, spot.room);\n  }\n}\n\n// The ornament under each name: the sprig and its mirror\n// image, at half the size it was drawn.\nlet leafShape = leaf.toPathBlock();\nlet stemShape = stem.toPathBlock();\nlet tall = ornament.viewBox.height;\nleaves.apply {\n  for (corner in corners) {\n    let spot = kit.layout(corner, card);\n    kit.pair(leafShape, spot.sprig, 0.5, tall);\n  }\n}\n\nstems.apply {\n  for (corner in corners) {\n    let spot = kit.layout(corner, card);\n    kit.pair(stemShape, spot.sprig, 0.5, tall);\n  }\n}\n","kind":"program"},{"path":"parts/edges.pathogen","text":"// A kit for cards that are printed and then cut: edges for\n// the cutter to follow, each one worked out from the card's\n// size, and lettering that is made to fit.\nmodule;\n\n// The kit's look. A program gives these to its layers.\nexport const cutStyle = #{\n  fill: none;\n  stroke: #d9480f;\n  stroke-width: 0.6;\n  stroke-linejoin: round;\n};\nexport const inkStyle = #{\n  fill: #2b2a33;\n  stroke: none;\n};\nexport const titleStyle = #{\n  font-family: Georgia, serif;\n  font-size: 17;\n  font-weight: 700;\n  fill: #2b2a33;\n  text-anchor: middle;\n};\nexport const smallStyle = #{\n  font-family: system-ui, sans-serif;\n  font-size: 8;\n  fill: #6b6878;\n  text-anchor: middle;\n};\n\n// A plain card: four straight sides.\nexport fn plain(at, size) {\n  rect(at.x, at.y, size.width, size.height);\n}\n\n// A scalloped card: a row of half circles along the top and\n// along the bottom, about `bite` wide each. The number of\n// them is rounded so that a whole one ends at each corner,\n// and the card stays inside its size.\nexport fn scallop(at, size, bite) {\n  let count = max(1, round(size.width / bite));\n  let step = size.width / count;\n  let radius = step / 2;\n  M at.x calc(at.y + radius)\n  for (each in 0..\u003ccount) {\n    a radius radius 0 0 1 step 0\n  }\n  v calc(size.height - step)\n  for (each in 0..\u003ccount) {\n    a radius radius 0 0 1 calc(-step) 0\n  }\n  z\n}\n\n// A wavy card: `length` is about how long one wave is, and\n// a whole number of waves fits the width. A wave rises and\n// falls an eighth of its length, and stays inside the card.\nexport fn wave(at, size, length) {\n  let count = max(1, round(size.width / length));\n  let step = size.width / count;\n  let depth = step / 4;\n  M at.x calc(at.y + depth / 2)\n  for (each in 0..\u003ccount) {\n    q calc(step / 4) calc(-depth) calc(step / 2) 0\n    t calc(step / 2) 0\n  }\n  v calc(size.height - depth)\n  for (each in 0..\u003ccount) {\n    q calc(-step / 4) depth calc(-step / 2) 0\n    t calc(-step / 2) 0\n  }\n  z\n}\n\n// A ticket: each corner is bitten out by a quarter circle.\nexport fn ticket(at, size, radius) {\n  M calc(at.x + radius) at.y\n  h calc(size.width - radius * 2)\n  a radius radius 0 0 0 radius radius\n  v calc(size.height - radius * 2)\n  a radius radius 0 0 0 calc(-radius) radius\n  h calc(radius * 2 - size.width)\n  a radius radius 0 0 0 calc(-radius) calc(-radius)\n  v calc(radius * 2 - size.height)\n  a radius radius 0 0 0 radius calc(-radius)\n  z\n}\n\n// The edge a program asks for by name, at the kit's own\n// measures for each.\nexport fn edge(name, at, size) {\n  switch(name) {\n    case 'plain' {\n      plain(at, size);\n    }\n    case 'scallop' {\n      scallop(at, size, 10);\n    }\n    case 'wave' {\n      wave(at, size, 25);\n    }\n    case 'ticket' {\n      ticket(at, size, 9);\n    }\n    default {\n      assert(false, `the kit has no edge named ${name}: it has plain, scallop, wave and ticket`);\n    }\n  }\n}\n\n// One line of lettering, as outlines, with its middle and\n// its baseline at a point. `style` names the font and the\n// size. A line wider than `room` is made smaller until it\n// fits, so a long name stays on its card.\nexport fn lettering(words, style, at, room) {\n  let glyphs = PathBlock.fromGlyph(words, style);\n  let width = 0;\n  for (glyph in glyphs) {\n    width = width + glyph.advanceWidth;\n  }\n  let fit = min(1, room / width);\n  let x = at.x - width * fit / 2;\n  for (glyph in glyphs) {\n    if (!glyph.isEmpty) {\n      glyph.scale(fit, fit).drawTo(x, at.y);\n    }\n    x = x + glyph.advanceWidth * fit;\n  }\n}\n\n// A drawing and its mirror image, side by side: the two meet\n// at a point, each `size` times as big as it was drawn. The\n// drawing's own height is `tall`, and its bottom left corner\n// is what goes to the point.\nexport fn pair(part, at, size, tall) {\n  part.scale(size, size).drawTo(at.x, at.y - tall * size);\n  part.scale(-size, size).drawTo(at.x, at.y - tall * size);\n}\n\n// Where things go on a card whose corner is `at`: a point\n// for the middle of each line of lettering and for the\n// ornament, and the room a line has.\nexport fn layout(at, size) {\n  let middle = at.x + size.width / 2;\n  return {\n    table: Point(middle, at.y + size.height * 0.3),\n    name: Point(middle, at.y + size.height * 0.55),\n    sprig: Point(middle, at.y + size.height * 0.78),\n    meal: Point(middle, at.y + size.height * 0.9),\n    room: size.width - 26,\n  };\n}\n\n// The space between two cards on a sheet.\nexport const gap = 10;\n\n// How wide a row of cards is, and how tall a number of rows.\nexport fn rowWidth(across, size) {\n  return across * size.width + (across - 1) * gap;\n}\n\nexport fn rowsHeight(down, size) {\n  return down * size.height + (down - 1) * gap;\n}\n\n// Where each card of a sheet goes: `across` cards to a row,\n// the first with its corner at `at`. Gives a list of\n// corners, one for each of `count` cards.\nexport fn places(count, across, at, size) {\n  let corners = [];\n  for (index in 0..\u003ccount) {\n    let x = at.x + index % across * (size.width + gap);\n    let y = at.y + floor(index / across) * (size.height + gap);\n    corners.push(Point(x, y));\n  }\n  return corners;\n}\n","kind":"library"}],"fonts":[{"path":"fonts/Baumans-Regular.ttf","url":"/blog/samples/post67/02-card/fonts/Baumans-Regular.ttf","size":49024}],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post67/02-card/main.svg"}]}</script>
+</mini-workspace></p>
+<p>Open the file list in the sample above to see its files: the program,
+the kit, the font and the drawing.</p>
+<h3>An edge by name</h3>
+<p>The kit&#39;s three edges are <code>scallop</code>, <code>wave</code> and <code>ticket</code>, and a fourth,
+<code>plain</code>, with four straight sides. Each is a function of the card&#39;s
+corner and size, as <code>scallop</code> was. A program can call one directly. It
+can also ask for an edge by name, which lets the name be a value: here
+a list of three, later one word in the module the two programs share.</p>
+<pre><code class="hljs language-pathogen"><span class="id">cut</span>.<span class="kw">apply</span> {
+  <span class="kw">for</span> ([<span class="id">edge</span>, <span class="id">index</span>] <span class="kw">in</span> <span class="id">edges</span>) {
+    <span class="id">kit</span>.<span class="mt">edge</span>(<span class="id">edge</span>, <span class="id">corners</span>[<span class="id">index</span>], <span class="id">card</span>);
+  }
+}
+</code></pre><p><code>kit.edge</code> is a <a href="/docs#syntax-switch-statements">switch</a> that calls the
+function with that name, at the kit&#39;s own measure for it: scallops
+about 10 wide, waves about 25 long, corners bitten out by a circle of
+radius 9. Change <code>&#39;ticket&#39;</code> in the sample&#39;s list to a name the kit
+doesn&#39;t know, <code>&#39;deckle&#39;</code>, and it says what it has:</p>
+<pre><code class="hljs language-text">Error: parts/edges.pathogen line 106, col 7: assertion failed: the kit has no edge named deckle: it has plain, scallop, wave and ticket
+  called from main.pathogen line 67
+</code></pre><h3>Lettering that fits</h3>
+<p>A name has to fit its card, and names vary. The third card above shows
+it: Katharina Oberholzer-Brandt is set smaller than the other two
+guests, and stays inside the card. The kit&#39;s <code>lettering</code> draws one line
+of words with its middle at a point on its baseline, the line the
+letters stand on, and makes the line smaller when it is wider than the
+room it is given:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/edges.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">lettering</span>(<span class="id">words</span>, <span class="id">style</span>, <span class="id">at</span>, <span class="id">room</span>) {
+  <span class="kw">let</span> <span class="id">glyphs</span> = <span class="id">PathBlock</span>.<span class="mt">fromGlyph</span>(<span class="id">words</span>, <span class="id">style</span>);
+  <span class="kw">let</span> <span class="id">width</span> = <span class="num">0</span>;
+  <span class="kw">for</span> (<span class="id">glyph</span> <span class="kw">in</span> <span class="id">glyphs</span>) {
+    <span class="id">width</span> = <span class="id">width</span> + <span class="id">glyph</span>.<span class="id">advanceWidth</span>;
+  }
+  <span class="kw">let</span> <span class="id">fit</span> = <span class="fn">min</span>(<span class="num">1</span>, <span class="id">room</span> / <span class="id">width</span>);
+  <span class="kw">let</span> <span class="id">x</span> = <span class="id">at</span>.<span class="id">x</span> - <span class="id">width</span> * <span class="id">fit</span> / <span class="num">2</span>;
+  <span class="kw">for</span> (<span class="id">glyph</span> <span class="kw">in</span> <span class="id">glyphs</span>) {
+    <span class="kw">if</span> (!<span class="id">glyph</span>.<span class="id">isEmpty</span>) {
+      <span class="id">glyph</span>.<span class="mt">scale</span>(<span class="id">fit</span>, <span class="id">fit</span>).<span class="mt">drawTo</span>(<span class="id">x</span>, <span class="id">at</span>.<span class="id">y</span>);
+    }
+    <span class="id">x</span> = <span class="id">x</span> + <span class="id">glyph</span>.<span class="id">advanceWidth</span> * <span class="id">fit</span>;
+  }
+}
+</code></pre><p><a href="/docs#path-blocks-pathblockfromglyphtext-styles"><code>PathBlock.fromGlyph</code></a>
+turns the words into a list of glyphs: one shape for each character, in
+the font and at the size the style names. Each has an <code>advanceWidth</code>:
+how far the pen moves on after that character. Added up, they are the
+line&#39;s width.</p>
+<p><code>fit</code> does the work. <code>room / width</code> is the scale at which the line
+fits, and <code>min(1, …)</code> keeps a line that already fits at its own size:
+nothing is ever made larger. Then each glyph is drawn at that scale,
+starting half the fitted width to the left of the middle, and the pen
+moves on by the fitted advance. A space has an advance and no shape,
+which is what <code>isEmpty</code> asks.</p>
+<p>The font comes from the program. Its <code>@font</code> line loads the file, and
+its styles name the face:</p>
+<pre><code class="hljs language-pathogen">@font <span class="str">"./fonts/Baumans-Regular.ttf"</span>;
+</code></pre><pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">nameStyle</span> = #{
+  <span class="pr">font-family</span>: <span class="id">Baumans-Regular</span>;
+  <span class="pr">font-size</span>: <span class="num">15</span>;
+};
+</code></pre><p>The kit&#39;s lettering has no font of its own. It draws in whatever face
+the style it is handed names, so the same kit sets a card in any font a
+program loads.</p>
+<h3>The ornament, from a drawing</h3>
+<p>The sprig under each name is a drawing of its own, the SVG file
+<code>art/ornament.svg</code>, made for this post. It has two parts with names, a
+stem and its leaves, and the program asks for each:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">stem</span> = <span class="id">ornament</span>.<span class="mt">querySelector</span>(<span class="str">'#stem'</span>);
+<span class="kw">let</span> <span class="id">leaf</span> = <span class="id">ornament</span>.<span class="mt">querySelector</span>(<span class="str">'#leaves'</span>);
+</code></pre><p>Each part brings its own paint. <code>leaf.styles</code> is the fill the file
+gives the leaves, as a style a layer can take
+(<a href="/docs#svg-import-as-a-style">As a style</a>), so the green on the card is
+the green in the drawing, and changing it there changes it here:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">leaves</span> = <span class="tp">PathLayer</span>(<span class="str">'leaves'</span>) &lt;&lt; <span class="id">leaf</span>.<span class="id">styles</span>;
+<span class="kw">let</span> <span class="id">stems</span> = <span class="tp">PathLayer</span>(<span class="str">'stems'</span>) &lt;&lt; <span class="id">stem</span>.<span class="id">styles</span> &lt;&lt; #{
+  <span class="pr">stroke-width</span>: <span class="num">0.7</span>;
+};
+</code></pre><p>The second <code>&lt;&lt;</code> lays one property over the file&#39;s: the stem&#39;s line is
+made finer, because the sprig is drawn at half its size in the file,
+and a line&#39;s width doesn&#39;t shrink with it.</p>
+<p>On the card the sprig appears twice, once as drawn and once mirrored.
+The program turns each part into a shape it can place, and reads the
+drawing&#39;s height from the file:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">leafShape</span> = <span class="id">leaf</span>.<span class="mt">toPathBlock</span>();
+<span class="kw">let</span> <span class="id">stemShape</span> = <span class="id">stem</span>.<span class="mt">toPathBlock</span>();
+<span class="kw">let</span> <span class="id">tall</span> = <span class="id">ornament</span>.<span class="id">viewBox</span>.<span class="id">height</span>;
+</code></pre><p>Then it hands each to the kit, with the point where the two sprigs
+meet, the scale, and that height:</p>
+<pre><code class="hljs language-pathogen">    <span class="id">kit</span>.<span class="mt">pair</span>(<span class="id">leafShape</span>, <span class="id">spot</span>.<span class="id">sprig</span>, <span class="num">0.5</span>, <span class="id">tall</span>);
+</code></pre><p><code>kit.pair</code> is two lines:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/edges.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">pair</span>(<span class="id">part</span>, <span class="id">at</span>, <span class="id">size</span>, <span class="id">tall</span>) {
+  <span class="id">part</span>.<span class="mt">scale</span>(<span class="id">size</span>, <span class="id">size</span>).<span class="mt">drawTo</span>(<span class="id">at</span>.<span class="id">x</span>, <span class="id">at</span>.<span class="id">y</span> - <span class="id">tall</span> * <span class="id">size</span>);
+  <span class="id">part</span>.<span class="mt">scale</span>(-<span class="id">size</span>, <span class="id">size</span>).<span class="mt">drawTo</span>(<span class="id">at</span>.<span class="id">x</span>, <span class="id">at</span>.<span class="id">y</span> - <span class="id">tall</span> * <span class="id">size</span>);
+}
+</code></pre><p><code>scale(size, size)</code> makes the part smaller both ways. <code>scale(-size, size)</code> does the same and flips it left to right, because the first
+number is negative. The flip turns the drawing over the file&#39;s
+(0, 0), its left edge, so the mirror image lands to the left of the
+point and the two sprigs grow away from each other. <code>at.y - tall * size</code> stands the drawing&#39;s foot on the point.</p>
+<h3>Where things go</h3>
+<p>A card&#39;s arrangement is the kit&#39;s too. <code>kit.layout</code> takes a card&#39;s
+corner and size and gives back a point for each thing on it, as
+fractions of the card&#39;s height, and <code>room</code>, the width a line of
+lettering may take:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/edges.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">layout</span>(<span class="id">at</span>, <span class="id">size</span>) {
+  <span class="kw">let</span> <span class="id">middle</span> = <span class="id">at</span>.<span class="id">x</span> + <span class="id">size</span>.<span class="id">width</span> / <span class="num">2</span>;
+  <span class="kw">return</span> {
+    <span class="id">table</span>: <span class="fn">Point</span>(<span class="id">middle</span>, <span class="id">at</span>.<span class="id">y</span> + <span class="id">size</span>.<span class="id">height</span> * <span class="num">0.3</span>),
+    <span class="id">name</span>: <span class="fn">Point</span>(<span class="id">middle</span>, <span class="id">at</span>.<span class="id">y</span> + <span class="id">size</span>.<span class="id">height</span> * <span class="num">0.55</span>),
+    <span class="id">sprig</span>: <span class="fn">Point</span>(<span class="id">middle</span>, <span class="id">at</span>.<span class="id">y</span> + <span class="id">size</span>.<span class="id">height</span> * <span class="num">0.78</span>),
+    <span class="id">meal</span>: <span class="fn">Point</span>(<span class="id">middle</span>, <span class="id">at</span>.<span class="id">y</span> + <span class="id">size</span>.<span class="id">height</span> * <span class="num">0.9</span>),
+    <span class="id">room</span>: <span class="id">size</span>.<span class="id">width</span> - <span class="num">26</span>,
+  };
+}
+</code></pre><p>Because every place is worked out from the size, a card of another size
+is still arranged. The program never writes a coordinate inside a card.</p>
+<h3>Two kinds of layer</h3>
+<p>The program keeps the printing and the cutting apart. The three printed
+layers, <code>ink</code> and the two above, go into a group:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">print</span> = <span class="tp">GroupLayer</span>(<span class="str">'print'</span>) #{};
+</code></pre><pre><code class="hljs language-pathogen"><span class="id">print</span>.<span class="mt">append</span>(<span class="id">ink</span>, <span class="id">leaves</span>, <span class="id">stems</span>);
+<span class="kw">let</span> <span class="id">cut</span> = <span class="tp">PathLayer</span>(<span class="str">'cut'</span>) &lt;&lt; <span class="id">kit</span>.<span class="id">cutStyle</span>;
+</code></pre><p><code>print</code> holds the printing, and <code>cut</code> is a layer outside it. In the SVG
+file the card compiles to, each is an element with its name on it,
+<code>data-layer-name=&quot;print&quot;</code> and <code>data-layer-name=&quot;cut&quot;</code>. The paper&#39;s
+colour is a layer outside both.</p>
+<p>That is still one file. The playground&#39;s export writes the whole
+drawing, every layer of it, whatever the preview&#39;s list of layers has
+hidden, and has no &quot;this layer only&quot;. On a screen that is what you
+want: the card with its edge around it. For a sheet that is printed and
+then cut it isn&#39;t: the cut line should not be printed, and the
+lettering should not be cut. The finished project below answers that
+with two programs.</p>
+<h2>The guest list</h2>
+<p><code>data/guests.csv</code> is the table, a row for each guest:</p>
+<pre><code class="hljs language-text">name,table,meal
+Ada Okafor,1,fish
+Bram Visser,1,beef
+Chidi Anand,1,vegetable
+Delphine Marchetti,1,fish
+Emeka Lindqvist,2,beef
+Fenna de Wolff,2,vegetable
+Gideon Abernathy-Solís,2,fish
+Hana Kobayashi,2,beef
+Ines Fairweather,3,vegetable
+Jomo Castellanos,3,fish
+Katharina Oberholzer-Brandt,3,beef
+</code></pre><p>The eleven guests are made up for this post. A list of your own needs
+these three columns.</p>
+<p>Two programs draw from this list, one for the printing and one for the
+cut lines, and they have to read it the same way. So the list is
+imported once, by the module they share, <code>parts/sheet.pathogen</code>, which
+starts like this:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/sheet.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">import</span> * <span class="kw">as</span> <span class="id">kit</span> <span class="kw">from</span> <span class="str">"./edges.pathogen"</span>;
+<span class="kw">import</span> <span class="id">rows</span> <span class="kw">from</span> <span class="str">"../data/guests.csv"</span> <span class="kw">with</span> {
+  <span class="id">columns</span>: [
+    { <span class="id">key</span>: <span class="str">"name"</span>, <span class="id">type</span>: <span class="id">String</span> },
+    { <span class="id">key</span>: <span class="str">"table"</span>, <span class="id">type</span>: <span class="id">Integer</span> },
+    { <span class="id">key</span>: <span class="str">"meal"</span>, <span class="id">type</span>: <span class="id">String</span> }
+  ]
+};
+
+<span class="kw">export</span> <span class="kw">const</span> <span class="id">guests</span> = <span class="id">rows</span>;
+</code></pre><p>The two paths start differently. <code>./edges.pathogen</code> is in the module&#39;s
+own folder, <code>parts</code>. <code>../data/guests.csv</code> goes out of <code>parts</code> and then
+into <code>data</code>.</p>
+<p>The <code>with</code> part says what each column holds, as part 2 recommended for
+any file somebody else edits. The last line passes the list on. What a
+module imports stays inside it, so to give the rows to the programs the
+module exports them, under a second name, <code>guests</code>.</p>
+<p>With the columns declared, a table number typed as a word is caught at
+the cell, and the message follows the imports back to the program:</p>
+<pre><code class="hljs language-text">Error: data/guests.csv line 3, col 13: top in table isn&#x27;t a whole number. Fix the cell, or empty it.
+  imported from parts/sheet.pathogen line 8
+  imported from print.pathogen line 5
+</code></pre><figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/one-guest-list-every-place-card-guests.png" alt="The same workspace with data/guests.csv open in a second tab of the editor: a header line, &quot;name,table,meal&quot;, and eleven rows, from &quot;Ada Okafor,1,fish&quot; to &quot;Katharina Oberholzer-Brandt,3,beef&quot;. The preview beside it shows the printed sheet for eleven place cards, and under the heading the line &quot;11 guests on a sheet that holds 12&quot;" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/one-guest-list-every-place-card-guests.dark.png" alt="The same workspace with data/guests.csv open in a second tab of the editor: a header line, &quot;name,table,meal&quot;, and eleven rows, from &quot;Ada Okafor,1,fish&quot; to &quot;Katharina Oberholzer-Brandt,3,beef&quot;. The preview beside it shows the printed sheet for eleven place cards, and under the heading the line &quot;11 guests on a sheet that holds 12&quot;" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>The guest list, beside the sheet it makes: a row is a card.</figcaption></figure>
+<h2>The finished project</h2>
+<p>The sheet is printed and then cut, so it leaves as two files: one to
+print, and one that holds the lines to cut along and nothing else. A
+workspace can hold more than one program
+(<a href="/blog/one-workspace-several-files">One Workspace, Several Files</a>), and
+this one holds two, a program for each file.</p>
+<p><mini-workspace code-open caption="print.pathogen: eleven guests on a sheet that holds twelve. The two longest names are set smaller, to fit. Nothing here is a cut line.">
+  <code>// The sheet to print: a card's lettering and ornament for
+// each guest on the list. The line each card is cut along
+// is another program's, cut.pathogen.
+import * as kit from "./parts/edges.pathogen";
+import * as sheet from "./parts/sheet.pathogen";
+import ornament from "./art/ornament.svg";
+
+// The font is Baumans, Copyright (c) 2011, Cyreal
+// (www.cyreal.org), with Reserved Font Name "Baumans",
+// under the SIL Open Font License, Version 1.1.
+@font "./fonts/Baumans-Regular.ttf";
+
+// The drawing's ViewBox is the sheet's page.
+define ViewBox(0, 0, sheet.page.width, sheet.page.height);
+
+// The two parts of the ornament, as the file has them.
+let stem = ornament.querySelector('#stem');
+let leaf = ornament.querySelector('#leaves');
+
+// The page's layers, all of them printed. The ornament's two
+// take the paint its file gives each part; the stem's line
+// is made finer, since the sprig is drawn at half size. The
+// paper's colour is for the screen: set its fill to none to
+// print without it.
+let paper = PathLayer('paper') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+let ink = PathLayer('ink') &lt;&lt; kit.inkStyle;
+let sprigs = GroupLayer('sprigs') #{};
+let leaves = PathLayer('leaves') &lt;&lt; leaf.styles;
+let stems = PathLayer('stems') &lt;&lt; stem.styles &lt;&lt; #{
+  stroke-width: 0.7;
+};
+sprigs.append(leaves, stems);
+let title = TextLayer('title') &lt;&lt; kit.titleStyle;
+let small = TextLayer('small') &lt;&lt; kit.smallStyle;
+
+// The lettering, in the font file's face.
+let nameStyle = #{
+  font-family: Baumans-Regular;
+  font-size: 15;
+};
+let noteStyle = #{
+  font-family: Baumans-Regular;
+  font-size: 8;
+};
+
+paper.apply {
+  rect(0, 0, sheet.page.width, sheet.page.height);
+}
+
+// The lettering: a guest's table, name and meal.
+ink.apply {
+  for ([guest, index] in sheet.guests) {
+    let spot = kit.layout(sheet.corners[index], sheet.card);
+    kit.lettering(`Table ${guest.table}`, noteStyle, spot.table, spot.room);
+    kit.lettering(guest.name, nameStyle, spot.name, spot.room);
+    kit.lettering(guest.meal, noteStyle, spot.meal, spot.room);
+  }
+}
+
+// The ornament under each name: the sprig and its mirror
+// image, at half the size it was drawn.
+let leafShape = leaf.toPathBlock();
+let stemShape = stem.toPathBlock();
+let tall = ornament.viewBox.height;
+leaves.apply {
+  for (corner in sheet.corners) {
+    let spot = kit.layout(corner, sheet.card);
+    kit.pair(leafShape, spot.sprig, 0.5, tall);
+  }
+}
+
+stems.apply {
+  for (corner in sheet.corners) {
+    let spot = kit.layout(corner, sheet.card);
+    kit.pair(stemShape, spot.sprig, 0.5, tall);
+  }
+}
+
+// The heading is in the page's top margin, outside every
+// card, so it is cut away with the rest of the sheet.
+title.apply {
+  text(sheet.page.width / 2, 34)`Place cards`;
+}
+
+small.apply {
+  text(sheet.page.width / 2, 50)`${sheet.guests.length} guests on a sheet that holds ${sheet.holds}`;
+}
+</code>
+  <img src="/blog/samples/post67/03-sheet/print.svg" alt="print.pathogen: eleven guests on a sheet that holds twelve. The two longest names are set smaller, to fit. Nothing here is a cut line." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"print.pathogen","main":"print.pathogen","files":[{"path":"art/ornament.svg","text":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 28\">\n  \u003c!-- A sprig: a stem that rises to the right, with three leaves over it and two under. Drawn for the post. -->\n  \u003cpath id=\"stem\" d=\"M 2 24 C 18 22, 40 18, 62 6\" fill=\"none\" stroke=\"#5d7a3a\" stroke-width=\"1.4\" stroke-linecap=\"round\"/>\n  \u003cpath id=\"leaves\" d=\"M 14 22.4 C 14 16, 18 12, 24 11 C 24 17, 20 21, 14 22.4 Z M 28 19.6 C 27 13.5, 30.5 9, 36 7.5 C 37 13.5, 33.5 18, 28 19.6 Z M 42 15.6 C 40.5 10, 43.5 5.5, 48.5 3.5 C 50 9, 47 13.5, 42 15.6 Z M 20 22 C 23 25.5, 28 26.5, 32.5 24.5 C 29.5 21, 24.5 20, 20 22 Z M 35 18.6 C 38.5 21.6, 43.5 22, 47.5 19.5 C 44 16.5, 39 16, 35 18.6 Z\" fill=\"#5d7a3a\"/>\n\u003c/svg>\n","kind":"svg"},{"path":"cut.pathogen","text":"// The cut lines alone: the edge around each guest's card,\n// on the same page as print.pathogen and at the same places.\n// Everything this program draws is a line to cut along.\nimport * as kit from \"./parts/edges.pathogen\";\nimport * as sheet from \"./parts/sheet.pathogen\";\n\ndefine ViewBox(0, 0, sheet.page.width, sheet.page.height);\n\nlet cut = PathLayer('cut') \u003c\u003c kit.cutStyle;\n\ncut.apply {\n  for (corner in sheet.corners) {\n    kit.edge(sheet.edge, corner, sheet.card);\n  }\n}\n","kind":"program"},{"path":"data/guests.csv","text":"name,table,meal\nAda Okafor,1,fish\nBram Visser,1,beef\nChidi Anand,1,vegetable\nDelphine Marchetti,1,fish\nEmeka Lindqvist,2,beef\nFenna de Wolff,2,vegetable\nGideon Abernathy-Solís,2,fish\nHana Kobayashi,2,beef\nInes Fairweather,3,vegetable\nJomo Castellanos,3,fish\nKatharina Oberholzer-Brandt,3,beef\n","kind":"data"},{"path":"parts/edges.pathogen","text":"// A kit for cards that are printed and then cut: edges for\n// the cutter to follow, each one worked out from the card's\n// size, and lettering that is made to fit.\nmodule;\n\n// The kit's look. A program gives these to its layers.\nexport const cutStyle = #{\n  fill: none;\n  stroke: #d9480f;\n  stroke-width: 0.6;\n  stroke-linejoin: round;\n};\nexport const inkStyle = #{\n  fill: #2b2a33;\n  stroke: none;\n};\nexport const titleStyle = #{\n  font-family: Georgia, serif;\n  font-size: 17;\n  font-weight: 700;\n  fill: #2b2a33;\n  text-anchor: middle;\n};\nexport const smallStyle = #{\n  font-family: system-ui, sans-serif;\n  font-size: 8;\n  fill: #6b6878;\n  text-anchor: middle;\n};\n\n// A plain card: four straight sides.\nexport fn plain(at, size) {\n  rect(at.x, at.y, size.width, size.height);\n}\n\n// A scalloped card: a row of half circles along the top and\n// along the bottom, about `bite` wide each. The number of\n// them is rounded so that a whole one ends at each corner,\n// and the card stays inside its size.\nexport fn scallop(at, size, bite) {\n  let count = max(1, round(size.width / bite));\n  let step = size.width / count;\n  let radius = step / 2;\n  M at.x calc(at.y + radius)\n  for (each in 0..\u003ccount) {\n    a radius radius 0 0 1 step 0\n  }\n  v calc(size.height - step)\n  for (each in 0..\u003ccount) {\n    a radius radius 0 0 1 calc(-step) 0\n  }\n  z\n}\n\n// A wavy card: `length` is about how long one wave is, and\n// a whole number of waves fits the width. A wave rises and\n// falls an eighth of its length, and stays inside the card.\nexport fn wave(at, size, length) {\n  let count = max(1, round(size.width / length));\n  let step = size.width / count;\n  let depth = step / 4;\n  M at.x calc(at.y + depth / 2)\n  for (each in 0..\u003ccount) {\n    q calc(step / 4) calc(-depth) calc(step / 2) 0\n    t calc(step / 2) 0\n  }\n  v calc(size.height - depth)\n  for (each in 0..\u003ccount) {\n    q calc(-step / 4) depth calc(-step / 2) 0\n    t calc(-step / 2) 0\n  }\n  z\n}\n\n// A ticket: each corner is bitten out by a quarter circle.\nexport fn ticket(at, size, radius) {\n  M calc(at.x + radius) at.y\n  h calc(size.width - radius * 2)\n  a radius radius 0 0 0 radius radius\n  v calc(size.height - radius * 2)\n  a radius radius 0 0 0 calc(-radius) radius\n  h calc(radius * 2 - size.width)\n  a radius radius 0 0 0 calc(-radius) calc(-radius)\n  v calc(radius * 2 - size.height)\n  a radius radius 0 0 0 radius calc(-radius)\n  z\n}\n\n// The edge a program asks for by name, at the kit's own\n// measures for each.\nexport fn edge(name, at, size) {\n  switch(name) {\n    case 'plain' {\n      plain(at, size);\n    }\n    case 'scallop' {\n      scallop(at, size, 10);\n    }\n    case 'wave' {\n      wave(at, size, 25);\n    }\n    case 'ticket' {\n      ticket(at, size, 9);\n    }\n    default {\n      assert(false, `the kit has no edge named ${name}: it has plain, scallop, wave and ticket`);\n    }\n  }\n}\n\n// One line of lettering, as outlines, with its middle and\n// its baseline at a point. `style` names the font and the\n// size. A line wider than `room` is made smaller until it\n// fits, so a long name stays on its card.\nexport fn lettering(words, style, at, room) {\n  let glyphs = PathBlock.fromGlyph(words, style);\n  let width = 0;\n  for (glyph in glyphs) {\n    width = width + glyph.advanceWidth;\n  }\n  let fit = min(1, room / width);\n  let x = at.x - width * fit / 2;\n  for (glyph in glyphs) {\n    if (!glyph.isEmpty) {\n      glyph.scale(fit, fit).drawTo(x, at.y);\n    }\n    x = x + glyph.advanceWidth * fit;\n  }\n}\n\n// A drawing and its mirror image, side by side: the two meet\n// at a point, each `size` times as big as it was drawn. The\n// drawing's own height is `tall`, and its bottom left corner\n// is what goes to the point.\nexport fn pair(part, at, size, tall) {\n  part.scale(size, size).drawTo(at.x, at.y - tall * size);\n  part.scale(-size, size).drawTo(at.x, at.y - tall * size);\n}\n\n// Where things go on a card whose corner is `at`: a point\n// for the middle of each line of lettering and for the\n// ornament, and the room a line has.\nexport fn layout(at, size) {\n  let middle = at.x + size.width / 2;\n  return {\n    table: Point(middle, at.y + size.height * 0.3),\n    name: Point(middle, at.y + size.height * 0.55),\n    sprig: Point(middle, at.y + size.height * 0.78),\n    meal: Point(middle, at.y + size.height * 0.9),\n    room: size.width - 26,\n  };\n}\n\n// The space between two cards on a sheet.\nexport const gap = 10;\n\n// How wide a row of cards is, and how tall a number of rows.\nexport fn rowWidth(across, size) {\n  return across * size.width + (across - 1) * gap;\n}\n\nexport fn rowsHeight(down, size) {\n  return down * size.height + (down - 1) * gap;\n}\n\n// Where each card of a sheet goes: `across` cards to a row,\n// the first with its corner at `at`. Gives a list of\n// corners, one for each of `count` cards.\nexport fn places(count, across, at, size) {\n  let corners = [];\n  for (index in 0..\u003ccount) {\n    let x = at.x + index % across * (size.width + gap);\n    let y = at.y + floor(index / across) * (size.height + gap);\n    corners.push(Point(x, y));\n  }\n  return corners;\n}\n","kind":"library"},{"path":"parts/sheet.pathogen","text":"// The sheet that both programs draw on: the guest list, one\n// card's size and edge, the page, and where each card goes.\n// print.pathogen and cut.pathogen read all of it from here,\n// so the printing and the cut line can't disagree.\nmodule;\n\nimport * as kit from \"./edges.pathogen\";\nimport rows from \"../data/guests.csv\" with {\n  columns: [\n    { key: \"name\", type: String },\n    { key: \"table\", type: Integer },\n    { key: \"meal\", type: String }\n  ]\n};\n\n// The guests, a row of the list each.\nexport const guests = rows;\n\n// One card's size, how many go on the sheet, and the edge\n// each is cut with.\nexport const card = {\n  width: 150,\n  height: 90,\n};\nexport const across = 3;\nexport const down = 4;\nexport const edge = 'scallop';\n\n// The page is worked out from the cards: a row's width and\n// 25 each side, and the heading's 62, the rows' height and\n// 28 under them. A wider card or another row makes the page\n// larger.\nconst top = 62;\nexport const page = {\n  width: kit.rowWidth(across, card) + 50,\n  height: top + kit.rowsHeight(down, card) + 28,\n};\n\n// The sheet has to hold a card for every guest.\nexport const holds = across * down;\nassert(guests.length \u003c= holds, `the sheet holds ${holds} cards, and the list has ${guests.length} guests`);\n\n// Each card's corner: the rows of cards sit in the middle of\n// the page, under the heading.\nconst first = Point((page.width - kit.rowWidth(across, card)) / 2, top);\nexport const corners = kit.places(guests.length, across, first, card);\n","kind":"library"},{"path":"pathogen.json","text":"{\n  \"entryPoints\": [\"print.pathogen\", \"cut.pathogen\"]\n}\n","kind":"project"},{"path":"print.pathogen","text":"// The sheet to print: a card's lettering and ornament for\n// each guest on the list. The line each card is cut along\n// is another program's, cut.pathogen.\nimport * as kit from \"./parts/edges.pathogen\";\nimport * as sheet from \"./parts/sheet.pathogen\";\nimport ornament from \"./art/ornament.svg\";\n\n// The font is Baumans, Copyright (c) 2011, Cyreal\n// (www.cyreal.org), with Reserved Font Name \"Baumans\",\n// under the SIL Open Font License, Version 1.1.\n@font \"./fonts/Baumans-Regular.ttf\";\n\n// The drawing's ViewBox is the sheet's page.\ndefine ViewBox(0, 0, sheet.page.width, sheet.page.height);\n\n// The two parts of the ornament, as the file has them.\nlet stem = ornament.querySelector('#stem');\nlet leaf = ornament.querySelector('#leaves');\n\n// The page's layers, all of them printed. The ornament's two\n// take the paint its file gives each part; the stem's line\n// is made finer, since the sprig is drawn at half size. The\n// paper's colour is for the screen: set its fill to none to\n// print without it.\nlet paper = PathLayer('paper') #{\n  fill: #fffdf7;\n  stroke: none;\n};\nlet ink = PathLayer('ink') \u003c\u003c kit.inkStyle;\nlet sprigs = GroupLayer('sprigs') #{};\nlet leaves = PathLayer('leaves') \u003c\u003c leaf.styles;\nlet stems = PathLayer('stems') \u003c\u003c stem.styles \u003c\u003c #{\n  stroke-width: 0.7;\n};\nsprigs.append(leaves, stems);\nlet title = TextLayer('title') \u003c\u003c kit.titleStyle;\nlet small = TextLayer('small') \u003c\u003c kit.smallStyle;\n\n// The lettering, in the font file's face.\nlet nameStyle = #{\n  font-family: Baumans-Regular;\n  font-size: 15;\n};\nlet noteStyle = #{\n  font-family: Baumans-Regular;\n  font-size: 8;\n};\n\npaper.apply {\n  rect(0, 0, sheet.page.width, sheet.page.height);\n}\n\n// The lettering: a guest's table, name and meal.\nink.apply {\n  for ([guest, index] in sheet.guests) {\n    let spot = kit.layout(sheet.corners[index], sheet.card);\n    kit.lettering(`Table ${guest.table}`, noteStyle, spot.table, spot.room);\n    kit.lettering(guest.name, nameStyle, spot.name, spot.room);\n    kit.lettering(guest.meal, noteStyle, spot.meal, spot.room);\n  }\n}\n\n// The ornament under each name: the sprig and its mirror\n// image, at half the size it was drawn.\nlet leafShape = leaf.toPathBlock();\nlet stemShape = stem.toPathBlock();\nlet tall = ornament.viewBox.height;\nleaves.apply {\n  for (corner in sheet.corners) {\n    let spot = kit.layout(corner, sheet.card);\n    kit.pair(leafShape, spot.sprig, 0.5, tall);\n  }\n}\n\nstems.apply {\n  for (corner in sheet.corners) {\n    let spot = kit.layout(corner, sheet.card);\n    kit.pair(stemShape, spot.sprig, 0.5, tall);\n  }\n}\n\n// The heading is in the page's top margin, outside every\n// card, so it is cut away with the rest of the sheet.\ntitle.apply {\n  text(sheet.page.width / 2, 34)`Place cards`;\n}\n\nsmall.apply {\n  text(sheet.page.width / 2, 50)`${sheet.guests.length} guests on a sheet that holds ${sheet.holds}`;\n}\n","kind":"program"}],"fonts":[{"path":"fonts/Baumans-Regular.ttf","url":"/blog/samples/post67/03-sheet/fonts/Baumans-Regular.ttf","size":49024}],"drawings":[{"program":"cut.pathogen","url":"/blog/samples/post67/03-sheet/cut.svg"},{"program":"print.pathogen","url":"/blog/samples/post67/03-sheet/print.svg"}]}</script>
+</mini-workspace></p>
+<p><mini-workspace code-open caption="cut.pathogen: the same page, and only the line around each of the eleven cards. The empty band at the top is where the printed sheet has its heading.">
+  <code>// The cut lines alone: the edge around each guest's card,
+// on the same page as print.pathogen and at the same places.
+// Everything this program draws is a line to cut along.
+import * as kit from "./parts/edges.pathogen";
+import * as sheet from "./parts/sheet.pathogen";
+
+define ViewBox(0, 0, sheet.page.width, sheet.page.height);
+
+let cut = PathLayer('cut') &lt;&lt; kit.cutStyle;
+
+cut.apply {
+  for (corner in sheet.corners) {
+    kit.edge(sheet.edge, corner, sheet.card);
+  }
+}
+</code>
+  <img src="/blog/samples/post67/03-sheet/cut.svg" alt="cut.pathogen: the same page, and only the line around each of the eleven cards. The empty band at the top is where the printed sheet has its heading." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"cut.pathogen","main":"print.pathogen","files":[{"path":"art/ornament.svg","text":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 28\">\n  \u003c!-- A sprig: a stem that rises to the right, with three leaves over it and two under. Drawn for the post. -->\n  \u003cpath id=\"stem\" d=\"M 2 24 C 18 22, 40 18, 62 6\" fill=\"none\" stroke=\"#5d7a3a\" stroke-width=\"1.4\" stroke-linecap=\"round\"/>\n  \u003cpath id=\"leaves\" d=\"M 14 22.4 C 14 16, 18 12, 24 11 C 24 17, 20 21, 14 22.4 Z M 28 19.6 C 27 13.5, 30.5 9, 36 7.5 C 37 13.5, 33.5 18, 28 19.6 Z M 42 15.6 C 40.5 10, 43.5 5.5, 48.5 3.5 C 50 9, 47 13.5, 42 15.6 Z M 20 22 C 23 25.5, 28 26.5, 32.5 24.5 C 29.5 21, 24.5 20, 20 22 Z M 35 18.6 C 38.5 21.6, 43.5 22, 47.5 19.5 C 44 16.5, 39 16, 35 18.6 Z\" fill=\"#5d7a3a\"/>\n\u003c/svg>\n","kind":"svg"},{"path":"cut.pathogen","text":"// The cut lines alone: the edge around each guest's card,\n// on the same page as print.pathogen and at the same places.\n// Everything this program draws is a line to cut along.\nimport * as kit from \"./parts/edges.pathogen\";\nimport * as sheet from \"./parts/sheet.pathogen\";\n\ndefine ViewBox(0, 0, sheet.page.width, sheet.page.height);\n\nlet cut = PathLayer('cut') \u003c\u003c kit.cutStyle;\n\ncut.apply {\n  for (corner in sheet.corners) {\n    kit.edge(sheet.edge, corner, sheet.card);\n  }\n}\n","kind":"program"},{"path":"data/guests.csv","text":"name,table,meal\nAda Okafor,1,fish\nBram Visser,1,beef\nChidi Anand,1,vegetable\nDelphine Marchetti,1,fish\nEmeka Lindqvist,2,beef\nFenna de Wolff,2,vegetable\nGideon Abernathy-Solís,2,fish\nHana Kobayashi,2,beef\nInes Fairweather,3,vegetable\nJomo Castellanos,3,fish\nKatharina Oberholzer-Brandt,3,beef\n","kind":"data"},{"path":"parts/edges.pathogen","text":"// A kit for cards that are printed and then cut: edges for\n// the cutter to follow, each one worked out from the card's\n// size, and lettering that is made to fit.\nmodule;\n\n// The kit's look. A program gives these to its layers.\nexport const cutStyle = #{\n  fill: none;\n  stroke: #d9480f;\n  stroke-width: 0.6;\n  stroke-linejoin: round;\n};\nexport const inkStyle = #{\n  fill: #2b2a33;\n  stroke: none;\n};\nexport const titleStyle = #{\n  font-family: Georgia, serif;\n  font-size: 17;\n  font-weight: 700;\n  fill: #2b2a33;\n  text-anchor: middle;\n};\nexport const smallStyle = #{\n  font-family: system-ui, sans-serif;\n  font-size: 8;\n  fill: #6b6878;\n  text-anchor: middle;\n};\n\n// A plain card: four straight sides.\nexport fn plain(at, size) {\n  rect(at.x, at.y, size.width, size.height);\n}\n\n// A scalloped card: a row of half circles along the top and\n// along the bottom, about `bite` wide each. The number of\n// them is rounded so that a whole one ends at each corner,\n// and the card stays inside its size.\nexport fn scallop(at, size, bite) {\n  let count = max(1, round(size.width / bite));\n  let step = size.width / count;\n  let radius = step / 2;\n  M at.x calc(at.y + radius)\n  for (each in 0..\u003ccount) {\n    a radius radius 0 0 1 step 0\n  }\n  v calc(size.height - step)\n  for (each in 0..\u003ccount) {\n    a radius radius 0 0 1 calc(-step) 0\n  }\n  z\n}\n\n// A wavy card: `length` is about how long one wave is, and\n// a whole number of waves fits the width. A wave rises and\n// falls an eighth of its length, and stays inside the card.\nexport fn wave(at, size, length) {\n  let count = max(1, round(size.width / length));\n  let step = size.width / count;\n  let depth = step / 4;\n  M at.x calc(at.y + depth / 2)\n  for (each in 0..\u003ccount) {\n    q calc(step / 4) calc(-depth) calc(step / 2) 0\n    t calc(step / 2) 0\n  }\n  v calc(size.height - depth)\n  for (each in 0..\u003ccount) {\n    q calc(-step / 4) depth calc(-step / 2) 0\n    t calc(-step / 2) 0\n  }\n  z\n}\n\n// A ticket: each corner is bitten out by a quarter circle.\nexport fn ticket(at, size, radius) {\n  M calc(at.x + radius) at.y\n  h calc(size.width - radius * 2)\n  a radius radius 0 0 0 radius radius\n  v calc(size.height - radius * 2)\n  a radius radius 0 0 0 calc(-radius) radius\n  h calc(radius * 2 - size.width)\n  a radius radius 0 0 0 calc(-radius) calc(-radius)\n  v calc(radius * 2 - size.height)\n  a radius radius 0 0 0 radius calc(-radius)\n  z\n}\n\n// The edge a program asks for by name, at the kit's own\n// measures for each.\nexport fn edge(name, at, size) {\n  switch(name) {\n    case 'plain' {\n      plain(at, size);\n    }\n    case 'scallop' {\n      scallop(at, size, 10);\n    }\n    case 'wave' {\n      wave(at, size, 25);\n    }\n    case 'ticket' {\n      ticket(at, size, 9);\n    }\n    default {\n      assert(false, `the kit has no edge named ${name}: it has plain, scallop, wave and ticket`);\n    }\n  }\n}\n\n// One line of lettering, as outlines, with its middle and\n// its baseline at a point. `style` names the font and the\n// size. A line wider than `room` is made smaller until it\n// fits, so a long name stays on its card.\nexport fn lettering(words, style, at, room) {\n  let glyphs = PathBlock.fromGlyph(words, style);\n  let width = 0;\n  for (glyph in glyphs) {\n    width = width + glyph.advanceWidth;\n  }\n  let fit = min(1, room / width);\n  let x = at.x - width * fit / 2;\n  for (glyph in glyphs) {\n    if (!glyph.isEmpty) {\n      glyph.scale(fit, fit).drawTo(x, at.y);\n    }\n    x = x + glyph.advanceWidth * fit;\n  }\n}\n\n// A drawing and its mirror image, side by side: the two meet\n// at a point, each `size` times as big as it was drawn. The\n// drawing's own height is `tall`, and its bottom left corner\n// is what goes to the point.\nexport fn pair(part, at, size, tall) {\n  part.scale(size, size).drawTo(at.x, at.y - tall * size);\n  part.scale(-size, size).drawTo(at.x, at.y - tall * size);\n}\n\n// Where things go on a card whose corner is `at`: a point\n// for the middle of each line of lettering and for the\n// ornament, and the room a line has.\nexport fn layout(at, size) {\n  let middle = at.x + size.width / 2;\n  return {\n    table: Point(middle, at.y + size.height * 0.3),\n    name: Point(middle, at.y + size.height * 0.55),\n    sprig: Point(middle, at.y + size.height * 0.78),\n    meal: Point(middle, at.y + size.height * 0.9),\n    room: size.width - 26,\n  };\n}\n\n// The space between two cards on a sheet.\nexport const gap = 10;\n\n// How wide a row of cards is, and how tall a number of rows.\nexport fn rowWidth(across, size) {\n  return across * size.width + (across - 1) * gap;\n}\n\nexport fn rowsHeight(down, size) {\n  return down * size.height + (down - 1) * gap;\n}\n\n// Where each card of a sheet goes: `across` cards to a row,\n// the first with its corner at `at`. Gives a list of\n// corners, one for each of `count` cards.\nexport fn places(count, across, at, size) {\n  let corners = [];\n  for (index in 0..\u003ccount) {\n    let x = at.x + index % across * (size.width + gap);\n    let y = at.y + floor(index / across) * (size.height + gap);\n    corners.push(Point(x, y));\n  }\n  return corners;\n}\n","kind":"library"},{"path":"parts/sheet.pathogen","text":"// The sheet that both programs draw on: the guest list, one\n// card's size and edge, the page, and where each card goes.\n// print.pathogen and cut.pathogen read all of it from here,\n// so the printing and the cut line can't disagree.\nmodule;\n\nimport * as kit from \"./edges.pathogen\";\nimport rows from \"../data/guests.csv\" with {\n  columns: [\n    { key: \"name\", type: String },\n    { key: \"table\", type: Integer },\n    { key: \"meal\", type: String }\n  ]\n};\n\n// The guests, a row of the list each.\nexport const guests = rows;\n\n// One card's size, how many go on the sheet, and the edge\n// each is cut with.\nexport const card = {\n  width: 150,\n  height: 90,\n};\nexport const across = 3;\nexport const down = 4;\nexport const edge = 'scallop';\n\n// The page is worked out from the cards: a row's width and\n// 25 each side, and the heading's 62, the rows' height and\n// 28 under them. A wider card or another row makes the page\n// larger.\nconst top = 62;\nexport const page = {\n  width: kit.rowWidth(across, card) + 50,\n  height: top + kit.rowsHeight(down, card) + 28,\n};\n\n// The sheet has to hold a card for every guest.\nexport const holds = across * down;\nassert(guests.length \u003c= holds, `the sheet holds ${holds} cards, and the list has ${guests.length} guests`);\n\n// Each card's corner: the rows of cards sit in the middle of\n// the page, under the heading.\nconst first = Point((page.width - kit.rowWidth(across, card)) / 2, top);\nexport const corners = kit.places(guests.length, across, first, card);\n","kind":"library"},{"path":"pathogen.json","text":"{\n  \"entryPoints\": [\"print.pathogen\", \"cut.pathogen\"]\n}\n","kind":"project"},{"path":"print.pathogen","text":"// The sheet to print: a card's lettering and ornament for\n// each guest on the list. The line each card is cut along\n// is another program's, cut.pathogen.\nimport * as kit from \"./parts/edges.pathogen\";\nimport * as sheet from \"./parts/sheet.pathogen\";\nimport ornament from \"./art/ornament.svg\";\n\n// The font is Baumans, Copyright (c) 2011, Cyreal\n// (www.cyreal.org), with Reserved Font Name \"Baumans\",\n// under the SIL Open Font License, Version 1.1.\n@font \"./fonts/Baumans-Regular.ttf\";\n\n// The drawing's ViewBox is the sheet's page.\ndefine ViewBox(0, 0, sheet.page.width, sheet.page.height);\n\n// The two parts of the ornament, as the file has them.\nlet stem = ornament.querySelector('#stem');\nlet leaf = ornament.querySelector('#leaves');\n\n// The page's layers, all of them printed. The ornament's two\n// take the paint its file gives each part; the stem's line\n// is made finer, since the sprig is drawn at half size. The\n// paper's colour is for the screen: set its fill to none to\n// print without it.\nlet paper = PathLayer('paper') #{\n  fill: #fffdf7;\n  stroke: none;\n};\nlet ink = PathLayer('ink') \u003c\u003c kit.inkStyle;\nlet sprigs = GroupLayer('sprigs') #{};\nlet leaves = PathLayer('leaves') \u003c\u003c leaf.styles;\nlet stems = PathLayer('stems') \u003c\u003c stem.styles \u003c\u003c #{\n  stroke-width: 0.7;\n};\nsprigs.append(leaves, stems);\nlet title = TextLayer('title') \u003c\u003c kit.titleStyle;\nlet small = TextLayer('small') \u003c\u003c kit.smallStyle;\n\n// The lettering, in the font file's face.\nlet nameStyle = #{\n  font-family: Baumans-Regular;\n  font-size: 15;\n};\nlet noteStyle = #{\n  font-family: Baumans-Regular;\n  font-size: 8;\n};\n\npaper.apply {\n  rect(0, 0, sheet.page.width, sheet.page.height);\n}\n\n// The lettering: a guest's table, name and meal.\nink.apply {\n  for ([guest, index] in sheet.guests) {\n    let spot = kit.layout(sheet.corners[index], sheet.card);\n    kit.lettering(`Table ${guest.table}`, noteStyle, spot.table, spot.room);\n    kit.lettering(guest.name, nameStyle, spot.name, spot.room);\n    kit.lettering(guest.meal, noteStyle, spot.meal, spot.room);\n  }\n}\n\n// The ornament under each name: the sprig and its mirror\n// image, at half the size it was drawn.\nlet leafShape = leaf.toPathBlock();\nlet stemShape = stem.toPathBlock();\nlet tall = ornament.viewBox.height;\nleaves.apply {\n  for (corner in sheet.corners) {\n    let spot = kit.layout(corner, sheet.card);\n    kit.pair(leafShape, spot.sprig, 0.5, tall);\n  }\n}\n\nstems.apply {\n  for (corner in sheet.corners) {\n    let spot = kit.layout(corner, sheet.card);\n    kit.pair(stemShape, spot.sprig, 0.5, tall);\n  }\n}\n\n// The heading is in the page's top margin, outside every\n// card, so it is cut away with the rest of the sheet.\ntitle.apply {\n  text(sheet.page.width / 2, 34)`Place cards`;\n}\n\nsmall.apply {\n  text(sheet.page.width / 2, 50)`${sheet.guests.length} guests on a sheet that holds ${sheet.holds}`;\n}\n","kind":"program"}],"fonts":[{"path":"fonts/Baumans-Regular.ttf","url":"/blog/samples/post67/03-sheet/fonts/Baumans-Regular.ttf","size":49024}],"drawings":[{"program":"cut.pathogen","url":"/blog/samples/post67/03-sheet/cut.svg"},{"program":"print.pathogen","url":"/blog/samples/post67/03-sheet/print.svg"}]}</script>
+</mini-workspace></p>
+<p>Both embeds hold the same files, eight with <code>pathogen.json</code>, and each
+opens on its own program. Open in Playground makes the same workspace
+from either, and it opens on <code>print.pathogen</code>, its main.</p>
+<h3>What two programs have to agree on</h3>
+<p>The cut has to land around the lettering. That needs the two programs
+to agree on the page&#39;s size, a card&#39;s size, how many cards there are and
+where each one sits, to the unit. Two copies of those numbers would
+agree until the day one was changed.</p>
+<p>So neither program has them. <code>parts/sheet.pathogen</code> says each once, and
+both programs import it:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/sheet.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">const</span> <span class="id">card</span> = {
+  <span class="id">width</span>: <span class="num">150</span>,
+  <span class="id">height</span>: <span class="num">90</span>,
+};
+<span class="kw">export</span> <span class="kw">const</span> <span class="id">across</span> = <span class="num">3</span>;
+<span class="kw">export</span> <span class="kw">const</span> <span class="id">down</span> = <span class="num">4</span>;
+<span class="kw">export</span> <span class="kw">const</span> <span class="id">edge</span> = <span class="str">'scallop'</span>;
+</code></pre><p>The page is worked out from those, with two sums from the kit: how wide
+a row of cards is, and how tall the rows are together. So the page is
+never a number to keep in step with the cards:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/sheet.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">const</span> <span class="id">top</span> = <span class="num">62</span>;
+<span class="kw">export</span> <span class="kw">const</span> <span class="id">page</span> = {
+  <span class="id">width</span>: <span class="id">kit</span>.<span class="mt">rowWidth</span>(<span class="id">across</span>, <span class="id">card</span>) + <span class="num">50</span>,
+  <span class="id">height</span>: <span class="id">top</span> + <span class="id">kit</span>.<span class="mt">rowsHeight</span>(<span class="id">down</span>, <span class="id">card</span>) + <span class="num">28</span>,
+};
+</code></pre><p>The 50 is a margin of 25 on each side, <code>top</code> is the room the heading
+takes, and 28 is the margin at the foot.</p>
+<p>Then the module asks the kit where each card&#39;s corner goes:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/sheet.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">const</span> <span class="id">first</span> = <span class="fn">Point</span>((<span class="id">page</span>.<span class="id">width</span> - <span class="id">kit</span>.<span class="mt">rowWidth</span>(<span class="id">across</span>, <span class="id">card</span>)) / <span class="num">2</span>, <span class="id">top</span>);
+<span class="kw">export</span> <span class="kw">const</span> <span class="id">corners</span> = <span class="id">kit</span>.<span class="mt">places</span>(<span class="id">guests</span>.<span class="id">length</span>, <span class="id">across</span>, <span class="id">first</span>, <span class="id">card</span>);
+</code></pre><p><code>kit.places</code> gives a list of corners, one for each guest, in rows of
+<code>across</code>. <code>first</code> is the first card&#39;s corner, placed so that a row sits
+in the middle of the page, under the heading. <code>top</code> and <code>first</code> have no
+<code>export</code>: they are the module&#39;s own working, and no program needs them.</p>
+<h3>The sheet has to hold them</h3>
+<p>A sheet has a fixed number of places, and a list can outgrow it. The
+module checks:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/sheet.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">const</span> <span class="id">holds</span> = <span class="id">across</span> * <span class="id">down</span>;
+<span class="fn">assert</span>(<span class="id">guests</span>.<span class="id">length</span> &lt;= <span class="id">holds</span>, `the sheet holds ${<span class="id">holds</span>} cards, and the list has ${<span class="id">guests</span>.<span class="id">length</span>} guests`);
+</code></pre><p>The list has eleven guests and the sheet twelve places, so one more row
+in the list is one more card. Add two and both programs stop. This is
+<code>print.pathogen</code>:</p>
+<pre><code class="hljs language-text">Error: parts/sheet.pathogen line 41, col 1: assertion failed: the sheet holds 12 cards, and the list has 13 guests
+  imported from print.pathogen line 5
+</code></pre><p><code>cut.pathogen</code> says the same, since it imports the same module. Without
+the check, the thirteenth card would start 18 units above the foot of
+the page: a strip of scallops, with its name off the page.</p>
+<h3>The program that prints</h3>
+<p><code>print.pathogen</code> imports the kit, the sheet and the ornament, and takes
+its page from the sheet:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">import</span> * <span class="kw">as</span> <span class="id">kit</span> <span class="kw">from</span> <span class="str">"./parts/edges.pathogen"</span>;
+<span class="kw">import</span> * <span class="kw">as</span> <span class="id">sheet</span> <span class="kw">from</span> <span class="str">"./parts/sheet.pathogen"</span>;
+<span class="kw">import</span> <span class="id">ornament</span> <span class="kw">from</span> <span class="str">"./art/ornament.svg"</span>;
+</code></pre><pre><code class="hljs language-pathogen"><span class="kw">define</span> <span class="kw">ViewBox</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="id">sheet</span>.<span class="id">page</span>.<span class="id">width</span>, <span class="id">sheet</span>.<span class="id">page</span>.<span class="id">height</span>);
+</code></pre><p>From there it is three short loops, one for each layer that every card
+draws into: the lettering, the leaves and the stems. This is the
+lettering&#39;s:</p>
+<pre><code class="hljs language-pathogen"><span class="id">ink</span>.<span class="kw">apply</span> {
+  <span class="kw">for</span> ([<span class="id">guest</span>, <span class="id">index</span>] <span class="kw">in</span> <span class="id">sheet</span>.<span class="id">guests</span>) {
+    <span class="kw">let</span> <span class="id">spot</span> = <span class="id">kit</span>.<span class="mt">layout</span>(<span class="id">sheet</span>.<span class="id">corners</span>[<span class="id">index</span>], <span class="id">sheet</span>.<span class="id">card</span>);
+    <span class="id">kit</span>.<span class="mt">lettering</span>(`Table ${<span class="id">guest</span>.<span class="id">table</span>}`, <span class="id">noteStyle</span>, <span class="id">spot</span>.<span class="id">table</span>, <span class="id">spot</span>.<span class="id">room</span>);
+    <span class="id">kit</span>.<span class="mt">lettering</span>(<span class="id">guest</span>.<span class="id">name</span>, <span class="id">nameStyle</span>, <span class="id">spot</span>.<span class="id">name</span>, <span class="id">spot</span>.<span class="id">room</span>);
+    <span class="id">kit</span>.<span class="mt">lettering</span>(<span class="id">guest</span>.<span class="id">meal</span>, <span class="id">noteStyle</span>, <span class="id">spot</span>.<span class="id">meal</span>, <span class="id">spot</span>.<span class="id">room</span>);
+  }
+}
+</code></pre><p>For each guest it asks the kit where things go on that guest&#39;s card and
+sets three lines there. Nine of the eleven names fit at the size the
+style asks for. Gideon Abernathy-Solís and Katharina Oberholzer-Brandt
+don&#39;t, and <code>lettering</code> sets each as large as its card allows.</p>
+<p>Two things on this sheet are for the screen. The heading is in the
+page&#39;s top margin, outside every card, so it is cut away with the rest
+of the sheet. The paper&#39;s cream is a layer, <code>paper</code>, and is exported
+like any other: set its fill to <code>none</code> to export the sheet without it.</p>
+<h3>The program that cuts</h3>
+<p>This is all of <code>cut.pathogen</code> but its comment:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">import</span> * <span class="kw">as</span> <span class="id">kit</span> <span class="kw">from</span> <span class="str">"./parts/edges.pathogen"</span>;
+<span class="kw">import</span> * <span class="kw">as</span> <span class="id">sheet</span> <span class="kw">from</span> <span class="str">"./parts/sheet.pathogen"</span>;
+
+<span class="kw">define</span> <span class="kw">ViewBox</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="id">sheet</span>.<span class="id">page</span>.<span class="id">width</span>, <span class="id">sheet</span>.<span class="id">page</span>.<span class="id">height</span>);
+
+<span class="kw">let</span> <span class="id">cut</span> = <span class="tp">PathLayer</span>(<span class="str">'cut'</span>) &lt;&lt; <span class="id">kit</span>.<span class="id">cutStyle</span>;
+
+<span class="id">cut</span>.<span class="kw">apply</span> {
+  <span class="kw">for</span> (<span class="id">corner</span> <span class="kw">in</span> <span class="id">sheet</span>.<span class="id">corners</span>) {
+    <span class="id">kit</span>.<span class="mt">edge</span>(<span class="id">sheet</span>.<span class="id">edge</span>, <span class="id">corner</span>, <span class="id">sheet</span>.<span class="id">card</span>);
+  }
+}
+</code></pre><p>It has one layer, and everything in that layer is a line to cut along:
+no paper, no heading, no lettering. Apart from the corner of its
+ViewBox it has no number of its own. Its page and its corners come from
+<code>parts/sheet.pathogen</code>, the same values <code>print.pathogen</code> reads, so each
+cut line lands around the lettering it belongs to.</p>
+<h3>Two files out</h3>
+<p>In a workspace, the preview shows one program at a time. A chip beside
+its zoom controls names the one shown, and choosing the other there
+changes the drawing:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/one-guest-list-every-place-card-cut.png" alt="The same workspace with cut.pathogen open in a third tab of the editor, fifteen lines long. The chip beside the preview&#39;s zoom controls reads &quot;cut&quot;, and the preview shows eleven scalloped cut lines in orange, in rows of three, and nothing else: no lettering, no heading" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/one-guest-list-every-place-card-cut.dark.png" alt="The same workspace with cut.pathogen open in a third tab of the editor, fifteen lines long. The chip beside the preview&#39;s zoom controls reads &quot;cut&quot;, and the preview shows eleven scalloped cut lines in orange, in rows of three, and nothing else: no lettering, no heading" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>The second program, chosen with the chip: the cut lines alone, on the same page.</figcaption></figure>
+<p>Export takes the program the preview shows, and says which: with
+<code>cut.pathogen</code> chosen, the dialog&#39;s title is &quot;Export cut&quot;. So the two
+files are two exports, one with each program shown. Export both with
+the same settings, so the two pages come out the same size.</p>
+<p>The plan those two files serve is to print the first, put the printed
+sheet in a desktop laser cutter, and give the cutter the second. This
+post has not run it on a machine. One style in the kit, <code>cutStyle</code>,
+sets the cut line&#39;s colour and width, so that is the place to change
+either.</p>
+<h2>A new sheet from a changed line</h2>
+<p>The first three of these are changes to the list or to
+<code>parts/sheet.pathogen</code>. Both files follow the list and the card&#39;s size.
+The edge changes only the cut file.</p>
+<ul>
+<li><strong>Another guest</strong> is a row in the list. The twelfth fills the sheet.
+A thirteenth needs a fifth row of cards: change <code>down</code> to <code>5</code>, and
+the page grows by a row.</li>
+<li><strong>Another edge</strong> is one word. Change <code>&#39;scallop&#39;</code> to <code>&#39;wave&#39;</code> or
+<code>&#39;ticket&#39;</code> and every card is cut that way.</li>
+<li><strong>Another size of card</strong> is <code>card</code>. Make it 170 wide and the scallops
+are counted again, the page widens, and the lettering has more room:
+the two long names shrink less.</li>
+<li><strong>Another font</strong> is a file in <code>fonts</code>, and in <code>print.pathogen</code> its
+<code>@font</code> line and the <code>font-family</code> in the two styles.</li>
+<li><strong>Another ornament</strong> is a drawing with a part to ask for. Ask for one
+it doesn&#39;t have, <code>#stalk</code> for <code>#stem</code>, and the message names the file:
+<code>querySelector(&quot;#stalk&quot;) matched nothing in art/ornament.svg, so there&#39;s no element to read.</code></li>
+</ul>
+<p>One change the compiler warns about instead of stopping. A font has the
+letters its maker drew, and a guest&#39;s name may need one it lacks. Add
+Katarzyna Wiśniewska as the twelfth guest and both programs still
+compile, <code>print.pathogen</code> with this beside it:</p>
+<pre><code class="hljs language-text">print.pathogen: warning: Font &#x27;Baumans-Regular&#x27; (weight 400) has no loaded glyph for: ś — rendered as placeholder boxes
+</code></pre><p>The card is drawn with a box where the letter should be. Read the
+warnings before a sheet goes to print; the fix is a font that has the
+letter.</p>
+<h2>Still missing</h2>
+<p>One drawing is one sheet. Thirty guests on sheets of twelve is three
+sheets, each with its own pair of programs taking its own part of the
+list, and there is no way to say &quot;as many sheets as it takes&quot;. A
+separate file for each guest needs a run for every row of the table,
+and that isn&#39;t built either.</p>
+<p>A file of only some layers needs a program that draws only those. The
+export writes the whole drawing, which is why the cut lines have
+<code>cut.pathogen</code>. The shared module keeps the two programs&#39; numbers in
+step, but which layer goes in which program is yours to write.</p>
+<p>Lining the cut up with the print is outside the two programs. The two files
+share a page and every card&#39;s place on it, and neither draws anything
+to line one up with the other.</p>
+<p>Sizes are the drawing&#39;s units, not inches or millimetres. The PDF export
+gives the sheet a real size
+(<a href="/docs#exporting-page-sizing">Page sizing</a>), and a card&#39;s size follows
+from the sheet&#39;s by proportion. A program can&#39;t say that a card is
+three and a half inches wide.</p>
+<p>A line of lettering is one line. A name too long for its card is set
+smaller, however small that is, and never broken over two lines.</p>
+<p>The font file stays with the workspace&#39;s owner. Publish this workspace
+and a visitor who copies it gets everything but the font, and the copy
+stops at its <code>@font</code> line until they add one, as
+<a href="/blog/bring-your-own-font-file">Bring Your Own Font File</a> explains.
+These samples do carry theirs. Baumans is © 2011 Cyreal
+(<a href="https://www.cyreal.org">www.cyreal.org</a>), with Reserved Font Name
+&quot;Baumans&quot;, under the
+<a href="https://openfontlicense.org">SIL Open Font License</a>, Version 1.1, which
+lets anyone use, copy and pass on the font file as long as its notice
+goes with it. Each program repeats the notice in a comment, and the
+licence&#39;s full text is beside the font in both samples&#39; folders.</p>
+<p>Next in the series: a box cut from plywood, with joints that fit the
+plywood&#39;s thickness.</p>
+<p><a href="/docs#modules-modules">Modules</a> has every rule for a kit, and
+<a href="/docs#data-import-data-imports">Data Imports</a> every rule for a table.</p>
+
+      </div>
+    </article>
+  </main>
+  <auth-modal></auth-modal>
+  <!-- Eagerly register the <color-input> custom element so the chip and inspector
+       color pickers can mount. Same load pattern as playground/index.html.
+       Without this, <pathogen-color-input> waits on whenDefined('color-input')
+       indefinitely and renders an empty shadow root — the bug was that the
+       inspector chips and mini-workspace glass-bar chips both looked blank and
+       didn't respond to clicks on blog pages. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "hdr-color-input": "/vendor/hdr-color-input.js"
+      }
+    }
+  </script>
+  <script type="module" src="/vendor/hdr-color-input.js"></script>
+  <script src="/components/shared/theme-toggle.js" type="module"></script>
+  <script src="/components/shared/account-menu.js" type="module"></script>
+  <script src="/components/shared/auth-modal.js" type="module"></script>
+  <script src="/components/blog/reactive-svg.js" type="module"></script>
+  <!-- shared pan/zoom controller (window.PathogenPanZoom) — load before mini-preview -->
+  <script src="/dist/pan-zoom.global.js"></script>
+  <script src="/components/blog/mini-workspace.js" type="module"></script>
+  <script src="/components/blog/mini-preview.js" type="module"></script>
+</body>
+</html>
