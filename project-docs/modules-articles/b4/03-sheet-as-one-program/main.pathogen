@@ -1,0 +1,135 @@
+// KEPT FOR THE RECORD (2026-12-17): the third sample as it was reviewed in
+// note 28, one program that draws the printing and the cut line together.
+// The user's answer in note 29 made it two programs, print.pathogen and
+// cut.pathogen, over a shared module, parts/sheet.pathogen. This file is not
+// a sample and is not compiled.
+//
+// A sheet of place cards: one for each guest on the list,
+// with a line for the cutter and the printing in its own
+// layers.
+import * as kit from "./parts/edges.pathogen";
+import ornament from "./art/ornament.svg";
+import guests from "./data/guests.csv" with {
+  columns: [
+    { key: "name", type: String },
+    { key: "table", type: Integer },
+    { key: "meal", type: String }
+  ]
+};
+
+// The font is Baumans, Copyright (c) 2011, Cyreal
+// (www.cyreal.org), with Reserved Font Name "Baumans",
+// under the SIL Open Font License, Version 1.1.
+@font "./fonts/Baumans-Regular.ttf";
+
+// One card's size, how many go on the sheet, and the edge
+// the cutter gives each.
+let card = {
+  width: 150,
+  height: 90,
+};
+let across = 3;
+let down = 4;
+let edge = 'scallop';
+
+// The page is worked out from the cards: a row's width and
+// 25 each side, and the heading's 62, the rows' height and
+// 28 under them. A wider card or another row makes the page
+// larger. The drawing's ViewBox is the page.
+let top = 62;
+let page = {
+  width: kit.rowWidth(across, card) + 50,
+  height: top + kit.rowsHeight(down, card) + 28,
+};
+define ViewBox(0, 0, page.width, page.height);
+
+// The two parts of the ornament, as the file has them.
+let stem = ornament.querySelector('#stem');
+let leaf = ornament.querySelector('#leaves');
+
+// The page's layers. The printing is three layers in one
+// group, and the cut line is a layer outside it, so that
+// either can be sent on without the other. The ornament's
+// layers take the paint its file gives each part; the stem's
+// line is made finer, since the sprig is drawn at half size.
+let paper = PathLayer('paper') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+let print = GroupLayer('print') #{};
+let ink = PathLayer('ink') << kit.inkStyle;
+let leaves = PathLayer('leaves') << leaf.styles;
+let stems = PathLayer('stems') << stem.styles << #{
+  stroke-width: 0.7;
+};
+print.append(ink, leaves, stems);
+let cut = PathLayer('cut') << kit.cutStyle;
+let title = TextLayer('title') << kit.titleStyle;
+let small = TextLayer('small') << kit.smallStyle;
+
+// The lettering, in the font file's face.
+let nameStyle = #{
+  font-family: Baumans-Regular;
+  font-size: 15;
+};
+let noteStyle = #{
+  font-family: Baumans-Regular;
+  font-size: 8;
+};
+
+// The sheet has to hold a card for every guest.
+let holds = across * down;
+assert(guests.length <= holds, `the sheet holds ${holds} cards, and the list has ${guests.length} guests`);
+
+// Each card's corner: the rows of cards sit in the middle of
+// the page, under the heading.
+let first = Point((page.width - kit.rowWidth(across, card)) / 2, top);
+let corners = kit.places(guests.length, across, first, card);
+
+paper.apply {
+  rect(0, 0, page.width, page.height);
+}
+
+// The cut line: an edge around every card.
+cut.apply {
+  for (corner in corners) {
+    kit.edge(edge, corner, card);
+  }
+}
+
+// The lettering: a guest's table, name and meal.
+ink.apply {
+  for ([guest, index] in guests) {
+    let spot = kit.layout(corners[index], card);
+    kit.lettering(`Table ${guest.table}`, noteStyle, spot.table, spot.room);
+    kit.lettering(guest.name, nameStyle, spot.name, spot.room);
+    kit.lettering(guest.meal, noteStyle, spot.meal, spot.room);
+  }
+}
+
+// The ornament under each name: the sprig and its mirror
+// image, at half the size it was drawn.
+let leafShape = leaf.toPathBlock();
+let stemShape = stem.toPathBlock();
+let tall = ornament.viewBox.height;
+leaves.apply {
+  for (corner in corners) {
+    let spot = kit.layout(corner, card);
+    kit.pair(leafShape, spot.sprig, 0.5, tall);
+  }
+}
+
+stems.apply {
+  for (corner in corners) {
+    let spot = kit.layout(corner, card);
+    kit.pair(stemShape, spot.sprig, 0.5, tall);
+  }
+}
+
+title.apply {
+  text(page.width / 2, 34)`Place cards`;
+}
+
+small.apply {
+  text(page.width / 2, 50)`${guests.length} guests on a sheet that holds ${holds}`;
+}

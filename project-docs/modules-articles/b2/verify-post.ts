@@ -110,8 +110,19 @@ const other = read('03-sampler/houndstooth.pathogen');
 const programListings = pathogen.filter((listing) => !listing.startsWith(KIT_HEAD));
 check(
   'every line of a program the post quotes is in a program, to the letter',
-  programListings.length === 5 && programListings.every((listing) => [one, main, other].some((program) => program.includes(listing))),
+  programListings.length === 6 && programListings.every((listing) => [one, main, other].some((program) => program.includes(listing))),
   programListings.filter((listing) => ![one, main, other].some((program) => program.includes(listing))),
+);
+// Added 2026-12-17 with the `// format-ignore` comment: the one draft's two yarns are
+// written as two rows, kept as typed, and the post shows them whole and says why.
+const YARN_ROWS =
+  "// format-ignore\nlet yarns = [\n  { part: 'warp', count: 1, colour: '#27364f', name: 'indigo' },\n  { part: 'weft', count: 1, colour: '#d9c8a0', name: 'flax' },\n];\n";
+check(
+  'the one draft’s yarns are two rows kept as typed, the post prints them whole, names the comment and links its docs',
+  one.includes(YARN_ROWS) &&
+    programListings.includes(YARN_ROWS) &&
+    flat.includes('The comment `// format-ignore` is there for **Format Document**') &&
+    post.includes('(/docs#syntax-keeping-code-as-you-wrote-it-format-ignore)'),
 );
 check(
   'the one line the post says differs between the two programs is the line that differs',

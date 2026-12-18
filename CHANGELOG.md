@@ -5,6 +5,54 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-12-17 (`// format-ignore`: code the formatter leaves as written)
+
+A lesson from writing the domain posts. The formatter decides how a list is laid out, and a list that is a picture or a table loses: the cross-stitch post's heart was made eleven squares wide only so that its rows would stay one to a line. Now the author can say so. No new built-in names: the three comments are comments.
+
+### Added
+
+#### Core
+
+- **`// format-ignore`** on a line of its own keeps the next statement as written when the file is formatted: a list of rows, a table of objects, or a whole function down to its closing brace. **`// format-ignore-start`** and **`// format-ignore-end`** keep everything between them (several path commands on a line, values lined up in columns, blank lines); with no end comment, the start reaches the end of its block. Kept code still moves with its block when the indentation around it changes. The comments work between statements and between the items of a text body; at the end of a line of code, with other words after them, or between the cases of a `switch`, they are ordinary comments. One formatter serves every tool, so this is Format Document in the playground and in VS Code, `format:samples` and `format:pathogen`. ([docs](docs/syntax.md), "Keeping code as you wrote it")
+- **Hover** on one of the three comments says what it keeps, in the playground and in VS Code, and only when the formatter will act on it: a comment that is in the wrong place or misspelled shows nothing, which is how to tell.
+
+#### Documentation
+
+- **`docs/syntax.md`:** a new section under Comments, "Keeping code as you wrote it: `// format-ignore`".
+- **`website/guidelines/code-example-guidelines.md`:** when a published sample may use the comment (a picture or a table, never to get round a wrap, and only where taking it out changes what the formatter writes), and that a post explains its first use.
+- **"A Sampler from a Thread List"** (part 3 of "A Kit and a Table"): the module's alphabet is now written seven rows to seven lines, so a letter can be read as a picture, and the post shows the letter A and explains the comment there. The hearts need none: their rows are long enough that the formatter leaves them one to a line, and the post says so. One quoted message names a new line number. The drawings are the same, byte for byte.
+- **"A Weaving Draft Is Three Lists"** (part 2): the one draft's two yarns are written as two rows, as the yarn list's rows they stand in for, and the post shows them. The drawing is the same.
+
+### Fixed
+
+#### Core
+
+- **An error inside a `{|…| }` block that is part of a `return` named a line too early.** A return's value is parsed on its own and its positions are then moved to where it sits in the file; the move stopped at a block, so `return list.map() {|value| … }` reported an error on the block's fourth line as "Line 4" counted from the `return`, not from the top of the file. Every position under the value is moved now. Blocks in a `let`, an `if` and elsewhere were always right.
+- **Formatting added a blank line after a body that had a blank line in it,** one on each format, up to two: after a function, a loop or a list spread over lines. The blank lines between two statements were counted from the start of the first, so a blank line inside it was taken for one after it. Only the blank lines directly above a statement count now. A file that was formatter-clean still is (checked over the 366 published sample programs: none that was clean is changed).
+- **Formatting added a blank line after a statement that lacked its semicolon and was followed by a comment,** again one on each format.
+
+#### Development
+
+- **`project-docs/developer-experience/format-ignore/`:** `compare-with-head.ts` (every published sample formatted with the committed formatter and the working one), `verify-playground.ts` (Format Document and the three hovers on a real workspace on the dev stack) and `verify-language-server.ts` (the same through the language server the VS Code extension bundles, in the editor's protocol), with a README of what was measured.
+- **`project-docs/modules-articles/b3/alphabet-rows.ts`** rewrote the alphabet and checks that the letters it wrote are the letters it read. Notes 29 and 30, and the backlog entry, record the decision: the user chose the words `// format-ignore` and both reaches (2026-12-17).
+- **Backlog:** a new bug, "Format Selection in VS Code can replace the selection with the wrong lines".
+
+## [Unreleased] - 2026-12-17 (blog series "A Kit and a Table", part 4)
+
+The fourth of the eight posts. No change to the language or the tools.
+
+### Added
+
+#### Documentation
+
+- **Blog post: "One Guest List, Every Place Card",** part 4 of "A Kit and a Table": a sheet of place cards, and the post where four kinds of file from the first series meet: a module, a CSV file, a font file and an imported SVG drawing. The post builds it in three steps: a scalloped edge as a function of a card's size, which always fits a whole number of scallops; one card three ways, with a kit that has three edges, lettering drawn as outlines that is made smaller when a name is too long for its card, and a sprig from a drawing, placed with its mirror image in the drawing's own paint; and a sheet with a card for every row of a guest list. The sheet is two programs in one workspace: `print.pathogen` draws what is printed, and `cut.pathogen` draws only the line each card is cut along, because the export writes every layer of a drawing and a file of cut lines alone has to be a drawing of its own. A second module, `parts/sheet.pathogen`, holds what the two must agree on (the guest list, the card's size and edge, the page, each card's place), so a change shows in both files. Both programs stop with one sentence when the list outgrows the sheet. The guests are invented and the ornament was drawn for the post, and it says so; it also says the cut file has not been run on a machine.
+- **Parts 1 to 3** list part 4 in their series lists, and part 3's closing line links it.
+
+#### Development
+
+- **`project-docs/modules-articles/b4/`:** `check-cards.ts` (each edge worked out a second time and compared with the drawings; every line of lettering inside its card's room; which names were made smaller, from widths the compiler measured; the ornament counted; the font's licence beside the font; the two programs' drawings on one page, the cut file holding nothing but cut lines), `widths-probe.ts`, `quoted-messages.ts` (each change made, and both programs compiled), `copy-kit.ts`, `shoot-place-cards.ts` and `verify-post.ts` (which also chooses the second program with the program chip and reads the Export dialog's title); the sheet as the one program it first was is kept in `03-sheet-as-one-program/`; the review record is `reviews/b4-one-guest-list-every-place-card-review.md`.
+- **Backlog (`project-docs/modules/backlog.md`):** two entries under Language, "Fitting and wrapping a line of lettering" and "A comment that tells the formatter to leave a statement as written".
+
 ## [Unreleased] - 2026-12-16 (blog series "A Kit and a Table", part 3)
 
 The third of the eight posts. No change to the language or the tools.

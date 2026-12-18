@@ -16,6 +16,22 @@
     "ok": true
   },
   {
+    "label": "the alphabet the post prints is the module’s, cut to the letter A: its comment, its first letter to the letter, and its closing brace",
+    "ok": true
+  },
+  {
+    "label": "in the module all 26 letters are seven rows to seven lines, under one // format-ignore",
+    "ok": true
+  },
+  {
+    "label": "the comment is on the alphabet and nowhere else in the post’s samples; the post explains it there, says why the heart needs none, and links its docs",
+    "ok": true
+  },
+  {
+    "label": "without the comment Format Document packs a letter four rows and three, and leaves the module’s heart one row to a line",
+    "ok": true
+  },
+  {
     "label": "the kit’s drawing functions take a corner and draw; its two lettering functions return a text block; none returns a path block",
     "ok": true
   },

@@ -40,6 +40,10 @@
     "ok": true
   },
   {
+    "label": "the one draft’s yarns are two rows kept as typed, the post prints them whole, names the comment and links its docs",
+    "ok": true
+  },
+  {
     "label": "the one line the post says differs between the two programs is the line that differs",
     "ok": true
   },

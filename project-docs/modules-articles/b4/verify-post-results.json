@@ -1,0 +1,178 @@
+[
+  {
+    "label": "the guest list the post shows is guests.csv, whole",
+    "ok": true
+  },
+  {
+    "label": "each kit function the post prints is in the kit to the letter (lettering, pair, layout)",
+    "ok": true
+  },
+  {
+    "label": "both samples that use the kit have the same kit and the same ornament",
+    "ok": true
+  },
+  {
+    "label": "the kit’s edges take a corner and a size and draw; none returns a path block; the kit loads no font of its own",
+    "ok": true
+  },
+  {
+    "label": "the kit’s measures are the ones the post states: scallops about 10 wide, waves about 25 long, a corner bitten by 9, and room 26 less than the card",
+    "ok": true
+  },
+  {
+    "label": "every line the post prints of the shared module is a line of parts/sheet.pathogen, to the letter (five listings)",
+    "ok": true
+  },
+  {
+    "label": "every line of a program the post quotes is a line of a program, to the letter",
+    "ok": true
+  },
+  {
+    "label": "the post’s listing of cut.pathogen is the whole program but its comment",
+    "ok": true
+  },
+  {
+    "label": "the scallop function the post prints is the first sample’s, whole, and the kit’s is the same function exported",
+    "ok": true
+  },
+  {
+    "label": "every program keeps its layers in variables: none looks a layer up by its name, and none uses define for one",
+    "ok": true
+  },
+  {
+    "label": "the sheet’s two programs keep to their halves: print.pathogen has no cut layer and draws no edge, cut.pathogen has one layer and neither a font nor the ornament",
+    "ok": true
+  },
+  {
+    "label": "no call in a program is broken over lines by the formatter",
+    "ok": true
+  },
+  {
+    "label": "in the drawing the one card compiles to, the printing is a group named print and the cut line an element named cut, as the post says",
+    "ok": true
+  },
+  {
+    "label": "of the sheet’s two drawings, the one to print has no cut layer, and the cut lines’ has no other: no paper, no heading, no lettering",
+    "ok": true
+  },
+  {
+    "label": "the numbers the post gives are the samples’: 6, 9 and 12 scallops; a card 150 by 90; three across and four down; eleven guests on a sheet of twelve; nine names that fit; a thirteenth card 18 units from the foot",
+    "ok": true
+  },
+  {
+    "label": "the page is worked out from the cards in the shared module, and both programs take it as their ViewBox: both drawings are 520 by 480",
+    "ok": true
+  },
+  {
+    "label": "the files the post lists are the sample’s: eight with pathogen.json, whose programs are print.pathogen then cut.pathogen",
+    "ok": true
+  },
+  {
+    "label": "what the post says of the font’s licence is in the licence’s text beside the font: the copyright line, the reserved name, the licence’s name and version",
+    "ok": true
+  },
+  {
+    "label": "each compiler message the post quotes is what the compiler says for the sample, changed as the post says",
+    "ok": true
+  },
+  {
+    "label": "the warning the post quotes, for a letter the font lacks, is the compiler’s for the program that letters, and both programs still compile",
+    "ok": true
+  },
+  {
+    "label": "the list too long for the sheet stops both programs with the one message, as the post says",
+    "ok": true
+  },
+  {
+    "label": "the message the post quotes in a sentence, for a part the drawing doesn’t have, is the compiler’s",
+    "ok": true
+  },
+  {
+    "label": "the changes the post tells a reader to try compile, in both programs: a twelfth guest, thirteen with a fifth row, the wave edge, the ticket edge, a card 170 wide",
+    "ok": true
+  },
+  {
+    "label": "every edge is its rule’s outline, every line of lettering is in its room, and two names are made smaller",
+    "ok": true
+  },
+  {
+    "label": "[light] four embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[light] each embed shows the drawing compile:samples wrote for it, lettering and all",
+    "ok": true
+  },
+  {
+    "label": "[light] the first embed is one file, and the others name their program and count their files",
+    "ok": true
+  },
+  {
+    "label": "[light] the sheet to print is headed, and counts its guests and its places; the cut lines have no text",
+    "ok": true
+  },
+  {
+    "label": "[light] three screenshots show in their light version, loaded",
+    "ok": true
+  },
+  {
+    "label": "[light] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[phone] the four embeds draw and the page doesn’t scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "Open in Playground on the sheet to print: the card lists its files in four folders, the font and both programs among them",
+    "ok": true
+  },
+  {
+    "label": "its workspace holds the seven files and draws the sheet to print, headed and counted, its lettering as outlines, with no error",
+    "ok": true
+  },
+  {
+    "label": "the program list holds print.pathogen, the main, and cut.pathogen; with cut chosen the chip reads \"cut\" and the preview is one layer of eleven outlines and no text",
+    "ok": true
+  },
+  {
+    "label": "with cut.pathogen shown, the Export dialog’s title is \"Export cut\", as the post says",
+    "ok": true
+  },
+  {
+    "label": "the playground draws the one card three ways, its lettering as outlines, with no error",
+    "ok": true
+  },
+  {
+    "label": "Open in Playground on the cut lines’ embed makes the same workspace: print.pathogen is its main, and the preview opens on the sheet to print",
+    "ok": true
+  },
+  {
+    "label": "[dark] four embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[dark] each embed shows the drawing compile:samples wrote for it, lettering and all",
+    "ok": true
+  },
+  {
+    "label": "[dark] the first embed is one file, and the others name their program and count their files",
+    "ok": true
+  },
+  {
+    "label": "[dark] the sheet to print is headed, and counts its guests and its places; the cut lines have no text",
+    "ok": true
+  },
+  {
+    "label": "[dark] three screenshots show in their dark version, loaded",
+    "ok": true
+  },
+  {
+    "label": "[dark] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "no page errors",
+    "ok": true
+  }
+]

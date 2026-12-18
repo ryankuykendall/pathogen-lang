@@ -15,6 +15,9 @@ import { join } from 'node:path';
 
 import puppeteer from 'puppeteer';
 
+import { StringTextDocument } from '../../../src/language-services/document';
+import { formatDocument } from '../../../src/language-services/formatter';
+
 import type { Page } from 'puppeteer';
 
 const ROOT = process.cwd();
@@ -70,7 +73,42 @@ const pathogen = fences('pathogen');
 const kitListings = pathogen.filter((listing) => listing.startsWith(KIT_HEAD)).map((listing) => listing.slice(KIT_HEAD.length));
 const motifListings = pathogen.filter((listing) => listing.startsWith(MOTIFS_HEAD)).map((listing) => listing.slice(MOTIFS_HEAD.length));
 check('each kit function the post prints is in the kit to the letter (stamp, keyOf)', kitListings.length === 2 && kitListings.every((listing) => kit.includes(listing)), kitListings);
-check('the border the post prints is in the motifs module to the letter', motifListings.length === 1 && motifs.includes(motifListings[0]), motifListings);
+// Two listings of the motifs module since 2026-12-17: the alphabet cut to its first
+// letter (added with the `// format-ignore` comment), then the border.
+check('the border the post prints is in the motifs module to the letter', motifListings.length === 2 && motifs.includes(motifListings[1]), motifListings);
+const letterA = motifListings[0] ?? '';
+check(
+  'the alphabet the post prints is the module’s, cut to the letter A: its comment, its first letter to the letter, and its closing brace',
+  letterA.startsWith('// format-ignore\nconst alphabet = {\n  A: [\n') && letterA.endsWith('  ],\n};\n') && motifs.includes(letterA.slice(0, -'};\n'.length)) && flat.includes('Here is the alphabet, cut to its first letter:'),
+  letterA,
+);
+const letterBlocks = [...motifs.matchAll(/^ {2}[A-Z]: \[\n(?: {4}'[.X]{5}',\n){7} {2}\],$/gm)];
+check('in the module all 26 letters are seven rows to seven lines, under one // format-ignore', letterBlocks.length === 26 && motifs.split('// format-ignore\nconst alphabet = {').length === 2 && flat.includes('each of the 26 letters keeps its seven rows on seven lines'), letterBlocks.length);
+// The comment is only where it does something (the review's finding): the hearts' rows
+// are 13 characters as written, which the formatter leaves one to a line without it.
+const comments = (source: string): number => source.split('// format-ignore\n').length - 1;
+check(
+  'the comment is on the alphabet and nowhere else in the post’s samples; the post explains it there, says why the heart needs none, and links its docs',
+  comments(motifs) === 1 &&
+    comments(read('01-motif.pathogen')) === 0 &&
+    comments(read('02-chart/main.pathogen')) === 0 &&
+    comments(read('03-sampler/main.pathogen')) === 0 &&
+    flat.includes('The comment `// format-ignore` is there for **Format Document**') &&
+    flat.includes("The heart's rows are just long enough to be left alone.") &&
+    post.split('(/docs#syntax-keeping-code-as-you-wrote-it-format-ignore)').length === 2,
+  { motifs: comments(motifs) },
+);
+// What the post says the formatter would do, asked of the formatter: without the comment
+// a letter comes back four rows to a line and three, and the hearts come back as they are.
+const formatted = (source: string): string => formatDocument(new StringTextDocument(source))[0]?.newText ?? source;
+const withoutComment = formatted(motifs.replace('// format-ignore\n', ''));
+check(
+  'without the comment Format Document packs a letter four rows and three, and leaves the module’s heart one row to a line',
+  withoutComment.includes("  A: [\n    '.XXX.', 'X...X', 'X...X', 'XXXXX',\n    'X...X', 'X...X', 'X...X',\n  ],") &&
+    withoutComment.includes("const heartShape = [\n  '..XX...XX..',\n  '.XXXX.XXXX.',") &&
+    formatted(motifs) === motifs &&
+    formatted(read('01-motif.pathogen')) === read('01-motif.pathogen'),
+);
 check(
   'the kit’s drawing functions take a corner and draw; its two lettering functions return a text block; none returns a path block',
   ['grid', 'tens', 'arrows', 'symbols'].every((name) => new RegExp(`export fn ${name}\\(at, chart\\)`).test(kit)) &&
