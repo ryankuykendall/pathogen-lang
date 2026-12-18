@@ -768,6 +768,49 @@ describe('getHoverInfo: module', () => {
   });
 });
 
+// docs/syntax.md "Keeping code as you wrote it: // format-ignore". The hover
+// shows only on a comment the formatter acts on, so its author can tell.
+describe('getHoverInfo: // format-ignore', () => {
+  it('the comment before a statement says the next statement is kept, over the whole comment', () => {
+    const info = hover("  // format-ignore\n  let heart = [\n    '.X.',\n  ];\n", 0, 9);
+    expect(info?.contents).toMatch(/^\*\*\/\/ format-ignore\*\* — Format Document leaves the next statement as you wrote it/);
+    expect(info?.range).toEqual({ start: { line: 0, character: 2 }, end: { line: 0, character: 18 } });
+  });
+
+  it('the start and the end of a pair each say their part', () => {
+    const src = '// format-ignore-start\nM 0 0   h 10\n// format-ignore-end\nlet a = 1;\n';
+    expect(hover(src, 0, 5)?.contents).toMatch(/^\*\*\/\/ format-ignore-start\*\* — Format Document leaves everything from here to `\/\/ format-ignore-end`/);
+    expect(hover(src, 2, 5)?.contents).toMatch(/^\*\*\/\/ format-ignore-end\*\* — Ends the code/);
+    expect(hover(src, 2, 5)?.range).toEqual({ start: { line: 2, character: 0 }, end: { line: 2, character: 20 } });
+  });
+
+  it('a start with no end still says what it keeps', () => {
+    expect(hover('fn f() {\n  // format-ignore-start\n  M 0 0   h 10\n}\n', 1, 8)?.contents).toContain('it reaches the end of the block');
+  });
+
+  it.each([
+    ['at the end of a line of code', 'let a = 1; // format-ignore\nlet b = 2;\n', 0, 16],
+    ['with other words after it', '// format-ignore the list\nlet b = 2;\n', 0, 6],
+    ['with nothing after it in its block', 'fn f() {\n  M 0 0\n  // format-ignore\n}\n', 2, 8],
+    ['an end with no start', '// format-ignore-end\nlet b = 2;\n', 0, 6],
+    ['between the cases of a switch', 'switch (x) {\n  // format-ignore\n  case 1 { M 0 0 }\n  default { M 1 1 }\n}\n', 1, 8],
+    ['inside code another comment keeps', '// format-ignore-start\n// format-ignore\nlet a   = 1;\n// format-ignore-end\n', 1, 6],
+    ['the same words in a template', 'let words = `one\n// format-ignore\ntwo`;\nlet b = 2;\n', 1, 6],
+  ])('an ordinary comment gets none: %s', (_label, source, line, character) => {
+    const info = hover(source, line, character);
+    expect(info === null || !info.contents.includes('Format Document')).toBe(true);
+  });
+
+  it('answers while the file is being typed and does not parse', () => {
+    const info = hover("// format-ignore\nlet heart = [\n  '.X.',\n];\nlet broken = (;\n", 0, 4);
+    expect(info?.contents).toContain('Format Document leaves the next statement');
+  });
+
+  it('the statement after the comment hovers as itself', () => {
+    expect(hover('// format-ignore\nlet heart = [1];\nlog(heart);\n', 2, 5)?.contents).toContain('**heart**');
+  });
+});
+
 describe('getHoverInfo: range values', () => {
   function at(source: string, needle: string) {
     const offset = source.indexOf(needle);

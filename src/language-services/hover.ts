@@ -1,5 +1,6 @@
 import { STDLIB_COMPLETIONS, TYPE_ELEMENT_TYPES, TYPE_PROPERTY_TYPES } from './completion-data.generated';
 import { dataOfDeclaration, describeReach, notReadLineOf } from './data-shapes';
+import { formatIgnoreCommentAt } from './formatter';
 import { regexNameResolver, resolveMemberAccess } from './member-resolution';
 import {
   declarationSignature,
@@ -114,6 +115,15 @@ export const PATH_COMMAND_SET = new Set(Object.keys(PATH_COMMAND_HOVER));
 const MODULE_HEADER_HOVER =
   "**module;** — Makes this file a module, which other files can import\n```\nmodule;\n\nexport const toothDepth = 6;\nexport fn gear(center, radius, teeth) { ... }\n```\nIt must be the file's first statement. A module makes things but doesn't draw: path commands, layers, `define ViewBox` and reading `ctx` or `viewbox` are errors at its top level. Its exported fns draw into the drawing that calls them.";
 
+/** Hover for the comments that tell the formatter to keep code as written (docs/syntax.md, Comments). */
+const FORMAT_IGNORE_HOVER: Record<'next' | 'start' | 'end', string> = {
+  next:
+    '**// format-ignore** — Format Document leaves the next statement as you wrote it\n```\n// format-ignore\nlet heart = [\n  \'.X.X.\',\n  \'XXXXX\',\n  \'.XXX.\',\n  \'..X..\',\n];\n```\nThe whole statement is kept: before a `fn` or a loop, everything down to its closing brace. For a run of statements, use `// format-ignore-start` and `// format-ignore-end`.',
+  start:
+    '**// format-ignore-start** — Format Document leaves everything from here to `// format-ignore-end` as you wrote it\n```\n// format-ignore-start\nM 10 10   h 80   v 60   h -80   z\nM 30 30   h 40   v 20   h -40   z\n// format-ignore-end\n```\nWith no end comment after it in this block, it reaches the end of the block.',
+  end: '**// format-ignore-end** — Ends the code that `// format-ignore-start` keeps as you wrote it. Format Document formats what comes after this line.',
+};
+
 /** Whether `offset` is in a `module;` line. The keyword is a token inside a rule node, so walk up. */
 function isInModuleHeader(source: string, offset: number): boolean {
   for (let node: SyntaxNode | null = lezerParser.parse(source).resolveInner(offset, 1); node; node = node.parent) {
@@ -140,6 +150,17 @@ export function getHoverInfo(
 ): HoverInfo | null {
   const source = document.getText();
   const offset = document.offsetAt(position);
+
+  // A `// format-ignore…` comment the formatter acts on says what it keeps
+  // (docs/syntax.md "Keeping code as you wrote it"). One that only looks like
+  // it gets no hover, which is how its author can tell.
+  const ignore = formatIgnoreCommentAt(source, offset);
+  if (ignore) {
+    return {
+      contents: FORMAT_IGNORE_HOVER[ignore.kind],
+      range: { start: document.positionAt(ignore.from), end: document.positionAt(ignore.to) },
+    };
+  }
 
   // Extract the word at the cursor position
   const word = getWordAt(source, offset);

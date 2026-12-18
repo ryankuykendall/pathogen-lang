@@ -166,11 +166,157 @@ interface VerbatimSpan {
   templates: { from: number; to: number }[];
 }
 
-function verbatimSpans(source: string, ast: Program): Map<number, VerbatimSpan> {
+// ─── // format-ignore ───────────────────────────────────────────────────────
+//
+// docs/syntax.md "Keeping code as you wrote it". Three comments, each on a
+// line of its own, among the statements of a list or the items of a text body:
+//
+//   // format-ignore         the next statement is printed from its source text
+//   // format-ignore-start   everything down to the end comment is, as one piece
+//   // format-ignore-end     (or down to the end of the list, when there is none)
+//
+// Anywhere else (at the end of a line of code, between the cases of a switch,
+// with other words after it) the comment is an ordinary one.
+
+const IGNORE_NEXT = /^\/\/\s*format-ignore\s*$/;
+const IGNORE_START = /^\/\/\s*format-ignore-start\s*$/;
+const IGNORE_END = /^\/\/\s*format-ignore-end\s*$/;
+
+/** Source text to print as written. Keyed in `directives` by the offset of the comment that asks for it. */
+interface IgnoreDirective extends VerbatimSpan {
+  /** `next`: one statement, from its first character. `range`: from the start comment itself. */
+  kind: 'next' | 'range';
+  from: number;
+  /** A range's `// format-ignore-end`, when it has one. */
+  endComment?: { from: number; to: number };
+}
+
+/** A `// format-ignore…` comment the formatter acts on, for the editors' hover. */
+export interface FormatIgnoreComment {
+  kind: 'next' | 'start' | 'end';
+  /** The comment's own extent. */
+  from: number;
+  to: number;
+}
+
+/**
+ * The format-ignore comment at `offset`, or null: for a comment that only
+ * looks like one (at the end of a line of code, between the cases of a
+ * switch, an end with no start) as for any other text. Read with the
+ * recovering parser, so it answers in a file that is being typed.
+ */
+export function formatIgnoreCommentAt(source: string, offset: number): FormatIgnoreComment | null {
+  // Each of the three comments is alone on its line, so only a line that holds
+  // the words can answer: a hover anywhere else in the file costs no parse.
+  const lineStart = source.lastIndexOf('\n', offset - 1) + 1;
+  const lineEnd = source.indexOf('\n', offset);
+  if (!source.slice(lineStart, lineEnd === -1 ? source.length : lineEnd).includes('format-ignore')) return null;
+  let parsed: { tree: Tree; ast: Program };
+  try {
+    parsed = parseLezer(source);
+  } catch {
+    return null;
+  }
+  const directives = ignoreDirectives(source, parsed.tree, capturedCommentOffsets(parsed.ast, new Set<number>()));
+  // In document order. A comment inside code that an earlier one already
+  // keeps is part of that text, and asks for nothing itself.
+  let keptTo = -1;
+  for (const [commentFrom, directive] of directives) {
+    if (commentFrom < keptTo) continue;
+    keptTo = directive.to;
+    const commentTo = source.indexOf('\n', commentFrom) === -1 ? source.length : source.indexOf('\n', commentFrom);
+    if (offset >= commentFrom && offset <= commentTo) {
+      const to = commentFrom + source.slice(commentFrom, commentTo).trimEnd().length;
+      return { kind: directive.kind === 'next' ? 'next' : 'start', from: commentFrom, to };
+    }
+    const end = directive.endComment;
+    if (end && offset >= end.from && offset <= end.to) return { kind: 'end', from: end.from, to: end.to };
+  }
+  return null;
+}
+
+/** The multi-line templates between two offsets (their continuation lines are content). */
+function multilineTemplates(tree: Tree, source: string, from: number, to: number): { from: number; to: number }[] {
+  const templates: { from: number; to: number }[] = [];
+  tree.iterate({
+    from,
+    to,
+    enter: (n) => {
+      if (n.name === 'TemplateLiteral' && n.from >= from && n.to <= to && source.slice(n.from, n.to).includes('\n')) {
+        templates.push({ from: n.from, to: n.to });
+      }
+    },
+  });
+  return templates;
+}
+
+/** True when nothing but spaces shares the comment's line before it. (Nothing can follow it: a comment runs to the end of its line.) */
+function aloneOnLine(source: string, offset: number): boolean {
+  return source.slice(source.lastIndexOf('\n', offset - 1) + 1, offset).trim() === '';
+}
+
+/** A statement, a text-body item, or a stretch the recovering parser could not read: anything but a comment or a brace. */
+function isListItem(node: SyntaxNode): boolean {
+  return node.name !== 'LineComment' && (/^[A-Z]/.test(node.name) || node.type.isError);
+}
+
+function ignoreDirectives(source: string, tree: Tree, captured: Set<number>): Map<number, IgnoreDirective> {
+  const directives = new Map<number, IgnoreDirective>();
+  if (!source.includes('format-ignore')) return directives;
+  const cursor = tree.cursor();
+  do {
+    // Only a comment the AST keeps as an item of a list (so the list's printer
+    // meets it), and only in a statement list or a text body: a comment in a
+    // loop's header, or between the cases of a switch, is not one of those.
+    if (cursor.name !== 'LineComment' || !captured.has(cursor.from)) continue;
+    const comment = cursor.node;
+    if (!comment.parent || !LIST_CONTAINERS.has(comment.parent.name) || !aloneOnLine(source, comment.from)) continue;
+    const text = source.slice(comment.from, comment.to);
+    if (IGNORE_NEXT.test(text)) {
+      let item = comment.nextSibling;
+      while (item && item.name === 'LineComment') item = item.nextSibling;
+      if (!item || !isListItem(item)) continue;
+      directives.set(comment.from, {
+        kind: 'next',
+        from: item.from,
+        to: item.to,
+        templates: multilineTemplates(tree, source, item.from, item.to),
+      });
+    } else if (IGNORE_START.test(text)) {
+      let to = comment.to;
+      let endComment: { from: number; to: number } | undefined;
+      for (let item = comment.nextSibling; item; item = item.nextSibling) {
+        if (item.name === 'LineComment') {
+          to = item.to;
+          if (IGNORE_END.test(source.slice(item.from, item.to)) && aloneOnLine(source, item.from)) {
+            endComment = { from: item.from, to: item.to };
+            break;
+          }
+        } else if (isListItem(item)) {
+          to = item.to;
+        }
+      }
+      directives.set(comment.from, {
+        kind: 'range',
+        from: comment.from,
+        to,
+        templates: multilineTemplates(tree, source, comment.from, to),
+        ...(endComment ? { endComment } : {}),
+      });
+    }
+  } while (cursor.next());
+  return directives;
+}
+
+function verbatimSpans(
+  source: string,
+  ast: Program,
+): { spans: Map<number, VerbatimSpan>; directives: Map<number, IgnoreDirective> } {
   const spans = new Map<number, VerbatimSpan>();
-  if (!source.includes('//')) return spans;
+  if (!source.includes('//')) return { spans, directives: new Map() };
   const captured = capturedCommentOffsets(ast, new Set<number>());
   const tree = lezerParser.parse(source);
+  const directives = ignoreDirectives(source, tree, captured);
   const cursor = tree.cursor();
   do {
     // Three places a comment can be that the AST does not carry: a tree
@@ -193,41 +339,103 @@ function verbatimSpans(source: string, ast: Program): Map<number, VerbatimSpan> 
       item = item.parent;
     }
     if (!item?.parent) continue;
-    const templates: { from: number; to: number }[] = [];
-    item.cursor().iterate((n) => {
-      if (n.name === 'TemplateLiteral' && source.slice(n.from, n.to).includes('\n')) {
-        templates.push({ from: n.from, to: n.to });
-      }
-    });
-    spans.set(item.from, { to: item.to, templates });
+    spans.set(item.from, { to: item.to, templates: multilineTemplates(tree, source, item.from, item.to) });
   } while (cursor.next());
-  return spans;
+  return { spans, directives };
 }
 
 /** Set for the duration of one formatDocument call (the formatter is synchronous and single-entry). */
-let activeVerbatim: { source: string; spans: Map<number, VerbatimSpan> } | null = null;
+let activeVerbatim: {
+  source: string;
+  spans: Map<number, VerbatimSpan>;
+  directives: Map<number, IgnoreDirective>;
+} | null = null;
+
+/**
+ * Where a statement or a text-body item starts in the source. Not every type
+ * declares a `loc`. An exported declaration's tree node (ExportDeclaration)
+ * starts at `export`, not at its `loc`.
+ */
+function startOffset(node: object): number | undefined {
+  const located = node as { loc?: { offset?: number }; exportLoc?: { offset?: number } };
+  return located.exportLoc?.offset ?? located.loc?.offset;
+}
 
 /**
  * The source text of a statement that must not be reprinted, moved to `prefix`.
+ */
+function verbatimText(node: object, prefix: string): string | null {
+  const offset = startOffset(node);
+  if (!activeVerbatim || typeof offset !== 'number') return null;
+  const span = activeVerbatim.spans.get(offset);
+  if (!span) return null;
+  return sourceText(activeVerbatim.source, offset, span, prefix);
+}
+
+/**
+ * What `// format-ignore…` asks of item `i` of a list being printed: the text
+ * to print in place of items `i` to `last`, or null to print item `i` the usual
+ * way. `keeper.next` carries `// format-ignore` from its comment to the
+ * statement after it (other comments may sit between the two).
+ */
+interface Keeper {
+  next: IgnoreDirective | null;
+}
+function keptAsWritten(
+  items: readonly object[],
+  i: number,
+  keeper: Keeper,
+  prefix: string,
+): { text: string; last: number } | null {
+  if (!activeVerbatim || activeVerbatim.directives.size === 0) return null;
+  const { source, directives } = activeVerbatim;
+  const item = items[i] as { type?: string };
+  const offset = startOffset(item);
+  if (item.type === 'Comment') {
+    const directive = typeof offset === 'number' ? directives.get(offset) : undefined;
+    if (directive?.kind === 'range') {
+      // Everything the text covers is skipped, the end comment with it: up to
+      // that comment (a comment always has its place), or, with no end
+      // comment, the rest of the list. An end comment the tree has and the
+      // list does not would mean the two disagree: print the usual way then,
+      // and lose nothing.
+      let last = items.length - 1;
+      if (directive.endComment) {
+        const endsAt = directive.endComment.from;
+        last = items.findIndex((other, at) => at > i && (other as { type?: string }).type === 'Comment' && startOffset(other) === endsAt);
+        if (last < 0) return null;
+      }
+      keeper.next = null;
+      return { text: sourceText(source, directive.from, directive, prefix), last };
+    }
+    if (directive) keeper.next = directive;
+    return null;
+  }
+  const directive = keeper.next;
+  keeper.next = null;
+  // The statement must be the one the tree found after the comment; if the two
+  // disagree, print it the usual way and lose nothing.
+  if (!directive || typeof offset !== 'number' || offset < directive.from || offset >= directive.to) return null;
+  return { text: sourceText(source, directive.from, directive, prefix), last: i };
+}
+
+/**
+ * Source text from `offset` to `span.to`, moved to `prefix`.
  * Continuation lines keep their shape: the statement's original indent is
  * swapped for the new one, a line that did not have it is left alone, and a
  * line that is the inside of a multi-line template is never touched.
  */
-function verbatimText(node: object, prefix: string): string | null {
-  // Not every statement / text-body item type declares a `loc`. An exported
-  // declaration's tree node (ExportDeclaration) starts at `export`, not at its `loc`.
-  const located = node as { loc?: { offset?: number }; exportLoc?: { offset?: number } };
-  const offset = located.exportLoc?.offset ?? located.loc?.offset;
-  if (!activeVerbatim || typeof offset !== 'number') return null;
-  const span = activeVerbatim.spans.get(offset);
-  if (!span) return null;
-  const { source } = activeVerbatim;
+function sourceText(source: string, offset: number, span: VerbatimSpan, prefix: string): string {
   const lineStart = source.lastIndexOf('\n', offset - 1) + 1;
   const lead = source.slice(lineStart, offset);
   const originalIndent = /^[ \t]*$/.test(lead) ? lead : null;
   let position = offset;
+  // A statement that lacks its semicolon runs, in the recovering parser's
+  // tree, up to the next statement, line breaks included; printed with them
+  // it gained a blank line after it on each format.
   return source
     .slice(offset, span.to)
+    .trimEnd()
     .split('\n')
     .map((line, i) => {
       const at = position;
@@ -264,8 +472,15 @@ function pushComment(lines: string[], comment: Comment, prefix: string, source?:
 /** Print the items of a text body, keeping a trailing comment on its item's line. */
 function formatTextBodyItems(items: TextBodyItem[], depth: number, indent: string, source?: string): string {
   const lines: string[] = [];
-  for (const item of items) {
-    if (item.type === 'Comment') pushComment(lines, item, indent.repeat(depth), source);
+  const prefix = indent.repeat(depth);
+  const keeper: Keeper = { next: null };
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    const kept = keptAsWritten(items, i, keeper, prefix);
+    if (kept) {
+      lines.push(kept.text);
+      i = kept.last;
+    } else if (item.type === 'Comment') pushComment(lines, item, prefix, source);
     else lines.push(formatTextBodyItem(item, depth, indent, source));
   }
   return lines.join('\n');
@@ -296,7 +511,7 @@ export function formatDocument(document: TextDocument, options?: FormatOptions):
   }
 
   let raw: string;
-  activeVerbatim = { source, spans: verbatimSpans(source, ast) };
+  activeVerbatim = { source, ...verbatimSpans(source, ast) };
   try {
     raw = formatStatements(ast.body, 0, indent, source);
   } finally {
@@ -332,14 +547,20 @@ export function formatDocument(document: TextDocument, options?: FormatOptions):
 
 // --- Blank line helpers ---
 
+/**
+ * The blank lines directly above the statement at `toOffset`, back to the
+ * statement that starts at `fromOffset`. Counted upward from the statement and
+ * stopped at the first line with anything on it: a blank line INSIDE the
+ * previous statement (in a function's body, in a list spread over lines) is
+ * not one between the two. Counting every blank line from `fromOffset` gave a
+ * body with a blank line in it one more after its closing brace on each format.
+ */
 function countBlankLinesBetween(source: string, fromOffset: number, toOffset: number): number {
   const segment = source.slice(fromOffset, toOffset);
   const lines = segment.split('\n');
-  // Skip first line (belongs to previous stmt) and last line (belongs to current stmt)
+  // The first line belongs to the previous statement and the last to this one.
   let blanks = 0;
-  for (let i = 1; i < lines.length - 1; i++) {
-    if (lines[i].trim() === '') blanks++;
-  }
+  for (let i = lines.length - 2; i >= 1 && lines[i].trim() === ''; i--) blanks++;
   return blanks;
 }
 
@@ -348,6 +569,7 @@ function countBlankLinesBetween(source: string, fromOffset: number, toOffset: nu
 function formatStatements(stmts: Statement[], depth: number, indent: string, source?: string): string {
   const lines: string[] = [];
   const prefix = indent.repeat(depth);
+  const keeper: Keeper = { next: null };
 
   for (let i = 0; i < stmts.length; i++) {
     const stmt = stmts[i];
@@ -363,6 +585,14 @@ function formatStatements(stmts: Statement[], depth: number, indent: string, sou
           lines.push('');
         }
       }
+    }
+
+    // `// format-ignore`: this statement, or a run from a start comment, as written.
+    const kept = keptAsWritten(stmts, i, keeper, prefix);
+    if (kept) {
+      lines.push(kept.text);
+      i = kept.last;
+      continue;
     }
 
     // Text-form if/for/switch bodies are TextBodyItem[] cast to Statement[]

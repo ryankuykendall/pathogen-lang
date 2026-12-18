@@ -1110,3 +1110,333 @@ describe('formatDocument: range values', () => {
     expect(format(once)).toBe(once);
   });
 });
+
+// A blank line INSIDE a statement is not a blank line after it. The count
+// used to run from the start of the previous statement, so a body holding a
+// blank line gained one after its closing brace on each format, up to two.
+describe('formatDocument: blank lines between statements', () => {
+  it.each([
+    ['a function body', 'fn f() {\n  M 0 0\n\n  L 1 1\n}\nlet x = 1;\n'],
+    ['a loop body', 'for (i in 0..3) {\n  M i 0\n\n  L 1 1\n}\nlet x = 1;\n'],
+    ['two blank lines in a body', 'fn f() {\n  M 0 0\n\n\n  L 1 1\n}\nlet x = 1;\n'],
+    ['a list with a comment in it', 'let rows = [\n  1, // one\n\n  2,\n];\nlet x = 1;\n'],
+  ])('a blank line inside %s adds none after it', (_label, source) => {
+    expect(format(source)).toBe(source);
+  });
+
+  it('keeps the blank lines that are between two statements, at most two', () => {
+    expect(format('fn f() {\n  M 0 0\n\n  L 1 1\n}\n\nlet x = 1;\n')).toBe('fn f() {\n  M 0 0\n\n  L 1 1\n}\n\nlet x = 1;\n');
+    expect(format('let a = 1;\n\n\n\n\nlet b = 2;\n')).toBe('let a = 1;\n\n\nlet b = 2;\n');
+  });
+
+  it('counts the blank lines above a comment, and above the statement after it', () => {
+    const source = 'let a = 1;\n\n// note\n\nlet b = 2;\n';
+    expect(format(source)).toBe(source);
+  });
+
+  // The statements of a block in a return's value once carried positions
+  // counted from the `return` (tests/errors.test.ts "positions inside a value
+  // written over several lines"), so their blank lines were read from the top
+  // of the file: here, from among the three lets.
+  it('reads the blank lines of a block in a return from the block, not from the top of the file', () => {
+    const top = 'let a = 1;\n\nlet b = 2;\n\nlet c = 3;\n';
+    const block = 'fn f(list) {\n  return list.map() {|value|\n    let twice = value * 2;\n    let thrice = value * 3;\n\n    return twice + thrice;\n  };\n}\n';
+    expect(format(top + block)).toBe(top + block);
+  });
+});
+
+// docs/syntax.md "Keeping code as you wrote it: // format-ignore".
+describe('formatDocument: // format-ignore', () => {
+  const heart = "let heart = [\n  '.X.X.',\n  'XXXXX',\n  '.XXX.',\n  '..X..',\n];";
+
+  describe('the next statement', () => {
+    it('keeps the list of the docs as written, which the formatter otherwise puts on one line', () => {
+      expect(format(`${heart}\n`)).toBe("let heart = ['.X.X.', 'XXXXX', '.XXX.', '..X..'];\n");
+      const kept = `// format-ignore\n${heart}\n`;
+      expect(format(kept)).toBe(kept);
+    });
+
+    it('formats the statement after the kept one', () => {
+      expect(format(`// format-ignore\n${heart}\nlet after   =   [\n  1,\n  2,\n];\n`)).toBe(
+        `// format-ignore\n${heart}\nlet after = [1, 2];\n`,
+      );
+    });
+
+    it('formats the statement before the comment', () => {
+      expect(format(`let before   = 1;\n// format-ignore\n${heart}\n`)).toBe(`let before = 1;\n// format-ignore\n${heart}\n`);
+    });
+
+    it('reaches over other comments to the next statement', () => {
+      const source = `// format-ignore\n// a heart, one row of squares to a line\n${heart}\n`;
+      expect(format(source)).toBe(source);
+    });
+
+    it('keeps a comment at the end of the kept statement on its line', () => {
+      const source = `// format-ignore\n${heart} // five squares wide\nlet after = 1;\n`;
+      expect(format(source)).toBe(source);
+    });
+
+    it('is the same after a second format', () => {
+      const once = format(`fn f() {\n// format-ignore\nlet m = [\n  1,   0,\n  0,   1,\n];\nlet y   = 2;\n}\n`);
+      expect(format(once)).toBe(once);
+    });
+
+    it('moves the kept statement with its block: the first line takes the new indent, the rest shift with it', () => {
+      const source = 'fn f() {\n      // format-ignore\n      let m = [\n        1,   0,\n        0,   1,\n      ];\n    let y   = 2;\n}\n';
+      expect(format(source)).toBe('fn f() {\n  // format-ignore\n  let m = [\n    1,   0,\n    0,   1,\n  ];\n  let y = 2;\n}\n');
+    });
+
+    it('never re-indents the inside of a template that runs over lines', () => {
+      const source = 'fn f() {\n    // format-ignore\n    let words = `one\n    two`;\n}\n';
+      expect(format(source)).toBe('fn f() {\n  // format-ignore\n  let words = `one\n    two`;\n}\n');
+    });
+
+    it('keeps a whole function, body and all', () => {
+      const source = '// format-ignore\nfn corner( x,y ) {\n    M x y   h 10\n      v 10\n}\nlet after   = 1;\n';
+      expect(format(source)).toBe('// format-ignore\nfn corner( x,y ) {\n    M x y   h 10\n      v 10\n}\nlet after = 1;\n');
+    });
+
+    it('keeps one path command: a command is a statement of its own', () => {
+      expect(format('// format-ignore\nM   0   0 L   10   10\n')).toBe('// format-ignore\nM   0   0\nL 10 10\n');
+    });
+
+    it('removes spaces at the end of a kept line', () => {
+      expect(format('// format-ignore\nlet m = [   \n  1,   0,  \n];\n')).toBe('// format-ignore\nlet m = [\n  1,   0,\n];\n');
+    });
+
+    // Every kind of statement, written as the formatter would not write it.
+    // Each case is also formatted without the comment, to show the comment is
+    // what keeps it.
+    const kinds: [string, string, { before?: string; after?: string }?][] = [
+      ['let', 'let x   =   1;'],
+      ['const', 'const y   =   2;'],
+      ['an export', 'export const z   =   1;', { before: 'module;\n' }],
+      ['an import', 'import { a,b } from "./a.pathogen";'],
+      ['an assignment', 'x   =   3;'],
+      ['an assignment to an item', 'list[0]   =   2;'],
+      ['an assignment to a member', 'spot.x   =   2;'],
+      ['a function', 'fn f( a,b ) { return a+b; }'],
+      ['an enum', 'enum Kind { A, B }'],
+      ['a for loop', 'for (i in 0..3) { M i 0 }'],
+      ['a for-each loop', 'for (v in [1,2]) { M v 0 }'],
+      ['an if', 'if (1>0) { M 0 0 } else { M 1 1 }'],
+      ['a switch', 'switch (x) { case 1 { M 0 0 } default { M 1 1 } }'],
+      ['a path command', 'M   0   0'],
+      ['a call', 'circle( 1,1,1 );'],
+      ['a return', 'return   a+b;', { before: 'fn f(a, b) {\n', after: '}\n' }],
+      ['a layer definition', "define PathLayer('p') #{ stroke:red; }"],
+      ['a viewBox', 'define ViewBox( 0,0,10,10 );'],
+      ['an apply block', 'lines.apply { M 0 0 }'],
+      ['a text statement', 'text( 1,2 )`a`;'],
+      ['a text statement with a body', 'text( 1,2 ) { `a` }'],
+      ['a path block in a let', 'let block = @{ h 10   v 10 };'],
+      ['a method chain', 'let sorted = scores.sort {|a, b| return a-b; }.reverse();'],
+    ];
+    it.each(kinds)('keeps %s as written', (_label, statement, around) => {
+      const before = around?.before ?? '';
+      const after = around?.after ?? '';
+      const pad = around?.after ? '  ' : '';
+      const plain = `${before}${pad}${statement}\n${after}`;
+      expect(format(plain), 'the formatter rewrites it without the comment').not.toBe(plain);
+      const kept = `${before}${pad}// format-ignore\n${pad}${statement}\n${after}`;
+      expect(format(kept)).toBe(kept);
+    });
+
+    it('keeps an item of a text body', () => {
+      const source = 'text(10, 20) {\n  // format-ignore\n  tspan( 0,16 )`second`\n  tspan( 0,16 )`third`\n}\n';
+      expect(format(source)).toBe('text(10, 20) {\n  // format-ignore\n  tspan( 0,16 )`second`\n  tspan(0, 16)`third`;\n}\n');
+    });
+
+    it('keeps a statement of a block in a return', () => {
+      const source = 'fn f(list) {\n  return list.map() {|value|\n    // format-ignore\n    let twice   = value * 2;\n    return twice   + 1;\n  };\n}\n';
+      expect(format(source)).toBe('fn f(list) {\n  return list.map() {|value|\n    // format-ignore\n    let twice   = value * 2;\n    return twice + 1;\n  };\n}\n');
+    });
+
+    it('keeps a command inside a path block', () => {
+      const source = 'let block = @{\n  // format-ignore\n  h   10\n  v   10\n};\n';
+      expect(format(source)).toBe('let block = @{\n  // format-ignore\n  h   10\n  v 10\n};\n');
+    });
+  });
+
+  describe('an ordinary comment', () => {
+    it('at the end of a line of code', () => {
+      expect(format('let a   = 1; // format-ignore\nlet b   = 2;\n')).toBe('let a = 1; // format-ignore\nlet b = 2;\n');
+    });
+
+    it.each([
+      ['words after it', '// format-ignore the next list'],
+      ['a colon and a reason', '// format-ignore: a picture'],
+      ['another spelling', '// format ignore'],
+      ['capitals', '// Format-Ignore'],
+      ['an end with no start', '// format-ignore-end'],
+    ])('with %s', (_label, comment) => {
+      expect(format(`${comment}\nlet a   = 1;\n`)).toBe(`${comment}\nlet a = 1;\n`);
+    });
+
+    it('with nothing after it in its block', () => {
+      const source = 'fn f() {\n  M 0 0\n  // format-ignore\n}\nlet a   = 1;\n';
+      expect(format(source)).toBe('fn f() {\n  M 0 0\n  // format-ignore\n}\nlet a = 1;\n');
+    });
+
+    it('between the cases of a switch', () => {
+      const source = 'switch (x) {\n  // format-ignore\n  case 1 { M   0 0 }\n  default {\n    M 1 1\n  }\n}\n';
+      expect(format(source)).toBe('switch(x) {\n  // format-ignore\n  case 1 {\n    M 0 0\n  }\n  default {\n    M 1 1\n  }\n}\n');
+    });
+  });
+
+  it.each([
+    ['no space after the slashes', '//format-ignore'],
+    ['more spaces', '//   format-ignore   '],
+  ])('reads the comment with %s', (_label, comment) => {
+    const once = format(`${comment}\nlet a   = 1;\nlet b   = 2;\n`);
+    expect(once).toBe(`${comment.trimEnd()}\nlet a   = 1;\nlet b = 2;\n`);
+  });
+
+  describe('the pair', () => {
+    const rects = 'M 10 10   h 80   v 60   h -80   z\nM 30 30   h 40   v 20   h -40   z';
+
+    it('keeps the commands of the docs on their two lines, which the formatter otherwise writes on ten', () => {
+      expect(format(`${rects}\n`).trimEnd().split('\n')).toHaveLength(10);
+      const kept = `// format-ignore-start\n${rects}\n// format-ignore-end\n`;
+      expect(format(kept)).toBe(kept);
+    });
+
+    it('formats what is before the start and after the end', () => {
+      expect(format(`let a   = 1;\n// format-ignore-start\n${rects}\n// format-ignore-end\nlet b   = 2;\n`)).toBe(
+        `let a = 1;\n// format-ignore-start\n${rects}\n// format-ignore-end\nlet b = 2;\n`,
+      );
+    });
+
+    it('keeps columns, blank lines and comments between the two', () => {
+      const source = '// format-ignore-start\nlet a   = 1;\nlet bcd = 2;\n\n\n\n// widths\nlet e   = [1,2];   // two\n// format-ignore-end\n';
+      expect(format(source)).toBe(source);
+    });
+
+    it('with no end, reaches the end of its block and no further', () => {
+      const source = 'fn f() {\n  // format-ignore-start\n  M 0 0   h 10\n  v 10   z\n}\nlet a   = 1;\n';
+      expect(format(source)).toBe('fn f() {\n  // format-ignore-start\n  M 0 0   h 10\n  v 10   z\n}\nlet a = 1;\n');
+    });
+
+    it('with no end at the top of a file, reaches the end of the file', () => {
+      const source = 'let a   = 1;\n// format-ignore-start\nlet b   = 2;\nfn f() { M 0 0 }\n';
+      expect(format(source)).toBe('let a = 1;\n// format-ignore-start\nlet b   = 2;\nfn f() { M 0 0 }\n');
+    });
+
+    it('is not ended by an end comment in a deeper block', () => {
+      const source = '// format-ignore-start\nfn f() {\n  // format-ignore-end\n  M 0 0   h 10\n}\nlet a   = 1;\n';
+      expect(format(source)).toBe(source);
+    });
+
+    it('is not ended by an end comment in an outer block', () => {
+      const source = 'fn f() {\n  // format-ignore-start\n  M 0 0   h 10\n}\n// format-ignore-end\nlet a   = 1;\n';
+      expect(format(source)).toBe('fn f() {\n  // format-ignore-start\n  M 0 0   h 10\n}\n// format-ignore-end\nlet a = 1;\n');
+    });
+
+    it('moves with its block as one piece', () => {
+      const source = 'fn f() {\n      // format-ignore-start\n      M 0 0   h 10\n        v 10   z\n      // format-ignore-end\n    L   1 1\n}\n';
+      expect(format(source)).toBe('fn f() {\n  // format-ignore-start\n  M 0 0   h 10\n    v 10   z\n  // format-ignore-end\n  L 1 1\n}\n');
+    });
+
+    it('can be used twice in one block', () => {
+      const source = '// format-ignore-start\nlet a   = 1;\n// format-ignore-end\nlet b   = 2;\n// format-ignore-start\nlet c   = 3;\n// format-ignore-end\nlet d   = 4;\n';
+      expect(format(source)).toBe('// format-ignore-start\nlet a   = 1;\n// format-ignore-end\nlet b = 2;\n// format-ignore-start\nlet c   = 3;\n// format-ignore-end\nlet d = 4;\n');
+    });
+
+    it('works between the items of a text body', () => {
+      const source = 'text(10, 20) {\n  // format-ignore-start\n  tspan( 0,16 )`second`\n  tspan( 0,16 )`third`\n  // format-ignore-end\n  tspan( 0,16 )`fourth`\n}\n';
+      expect(format(source)).toBe('text(10, 20) {\n  // format-ignore-start\n  tspan( 0,16 )`second`\n  tspan( 0,16 )`third`\n  // format-ignore-end\n  tspan(0, 16)`fourth`;\n}\n');
+    });
+
+    it('a start at the end of a line of code is an ordinary comment', () => {
+      expect(format('let a   = 1; // format-ignore-start\nlet b   = 2;\n')).toBe('let a = 1; // format-ignore-start\nlet b = 2;\n');
+    });
+
+    it('is the same after a second format', () => {
+      const once = format('fn f() {\n// format-ignore-start\nM 0 0   h 10\n\n\n\nv 10   z\n// format-ignore-end\nL   1 1\n}\n');
+      expect(format(once)).toBe(once);
+    });
+
+    it('takes a // format-ignore inside it as part of the kept text', () => {
+      const source = '// format-ignore-start\n// format-ignore\nlet a   = 1;\nlet b   = 2;\n// format-ignore-end\nlet c   = 3;\n';
+      expect(format(source)).toBe('// format-ignore-start\n// format-ignore\nlet a   = 1;\nlet b   = 2;\n// format-ignore-end\nlet c = 3;\n');
+    });
+
+    it('takes a second start inside it as part of the kept text, and ends at the first end', () => {
+      const source = '// format-ignore-start\nlet a   = 1;\n// format-ignore-start\nlet b   = 2;\n// format-ignore-end\nlet c   = 3;\n// format-ignore-end\nlet d   = 4;\n';
+      expect(format(source)).toBe('// format-ignore-start\nlet a   = 1;\n// format-ignore-start\nlet b   = 2;\n// format-ignore-end\nlet c = 3;\n// format-ignore-end\nlet d = 4;\n');
+    });
+
+    it('wins over a // format-ignore on the line before it, and nothing is printed twice', () => {
+      const source = '// format-ignore\n// format-ignore-start\nlet a   = 1;\nlet b   = 2;\n// format-ignore-end\nlet c   = 3;\n';
+      expect(format(source)).toBe('// format-ignore\n// format-ignore-start\nlet a   = 1;\nlet b   = 2;\n// format-ignore-end\nlet c = 3;\n');
+    });
+  });
+
+  describe('in the body of a loop or an if inside a text body', () => {
+    it('keeps the next item', () => {
+      const source = 'text(10, 20) {\n  for (i in 0..2) {\n    // format-ignore\n    tspan( 0,16 )`a`\n    tspan( 0,16 )`b`\n  }\n}\n';
+      expect(format(source)).toBe('text(10, 20) {\n  for (i in 0..2) {\n    // format-ignore\n    tspan( 0,16 )`a`\n    tspan(0, 16)`b`;\n  }\n}\n');
+    });
+
+    it('keeps a pair, and formats the item after it', () => {
+      const source = 'text(10, 20) {\n  if (wide) {\n    // format-ignore-start\n    tspan( 0,16 )`a`\n    tspan( 0,16 )`b`\n    // format-ignore-end\n    tspan( 0,16 )`c`\n  }\n}\n';
+      expect(format(source)).toBe('text(10, 20) {\n  if (wide) {\n    // format-ignore-start\n    tspan( 0,16 )`a`\n    tspan( 0,16 )`b`\n    // format-ignore-end\n    tspan(0, 16)`c`;\n  }\n}\n');
+    });
+
+    it('a comment in the loop’s own header is an ordinary comment', () => {
+      const source = 'text(10, 20) {\n  for (i in 0..2 // format-ignore\n  ) {\n    tspan( 0,16 )`a`\n  }\n}\n';
+      const once = format(source);
+      expect(once).toContain('// format-ignore');
+      expect(format(once)).toBe(once);
+    });
+  });
+
+  describe('line endings and indentation', () => {
+    it('writes a kept statement with the line endings of the rest of the file (CRLF comes out LF, as everywhere)', () => {
+      const source = "let a   = 1;\r\n// format-ignore\r\nlet heart = [\r\n  '.X.',\r\n  'XXX',\r\n];\r\nlet b   = 2;\r\n";
+      expect(format(source)).toBe("let a = 1;\n// format-ignore\nlet heart = [\n  '.X.',\n  'XXX',\n];\nlet b = 2;\n");
+    });
+
+    it('writes a kept pair the same way', () => {
+      const source = '// format-ignore-start\r\nM 0 0   h 10\r\nv 10   z\r\n// format-ignore-end\r\nL   1 1\r\n';
+      expect(format(source)).toBe('// format-ignore-start\nM 0 0   h 10\nv 10   z\n// format-ignore-end\nL 1 1\n');
+    });
+
+    it('moves a kept statement by tabs when the file is indented with tabs', () => {
+      const source = "fn f() {\n\t\t// format-ignore\n\t\tlet m = [\n\t\t\t1,   0,\n\t\t];\n\tlet y   = 2;\n}\n";
+      expect(format(source, '\t')).toBe("fn f() {\n\t// format-ignore\n\tlet m = [\n\t\t1,   0,\n\t];\n\tlet y = 2;\n}\n");
+    });
+  });
+
+  // A kept statement is never reprinted, so one that is half typed comes
+  // back as it was, to the letter, while the lines around it are formatted.
+  it('keeps a statement that does not parse yet exactly as typed, and loses nothing', () => {
+    const source = '// format-ignore\nlet a   = (1 + ;\nlet b   = 2;\n';
+    const once = format(source);
+    expect(once).toBe('// format-ignore\nlet a   = (1 + ;\nlet b = 2;\n');
+    expect(format(once)).toBe(once);
+  });
+
+  it('draws the same program, kept or formatted', () => {
+    const kept = `// format-ignore-start\nM 10 10   h 80   v 60   h -80   z\n// format-ignore-end\n// format-ignore\nfor (i in 0..3) { M calc(i * 10) 0   v 5 }\n`;
+    const plain = kept.replace(/\/\/ format-ignore[^\n]*\n/g, '');
+    expect(format(kept)).toBe(kept);
+    expect(format(plain)).not.toBe(plain);
+    expect(compile(format(kept)).layers[0].data).toBe(compile(format(plain)).layers[0].data);
+  });
+
+  it('still works in a file with a missing semicolon, which the formatter repairs', () => {
+    expect(format(`let a = 1\nlet b   = 2;\n// format-ignore\n${heart}\n`)).toBe(
+      `let a = 1;\nlet b = 2;\n// format-ignore\n${heart}\n`,
+    );
+  });
+
+  // The recovering parser reads a comment straight after an unfinished
+  // statement as part of that statement, which is then printed as written:
+  // the comment is not a statement of the list, so it asks for nothing.
+  it('straight after a statement with no semicolon it is part of that statement, and nothing is lost', () => {
+    const once = format(`let a = 1\n// format-ignore\n${heart}\n`);
+    expect(once).toBe("let a = 1\n// format-ignore\nlet heart = ['.X.X.', 'XXXXX', '.XXX.', '..X..'];\n");
+    expect(format(once)).toBe(once);
+  });
+});

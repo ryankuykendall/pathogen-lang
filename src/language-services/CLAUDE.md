@@ -78,7 +78,7 @@ npm run check:completions             # strict drift check + git-diff sync check
 | `navigation.ts` | `getDefinition()` (a `Location.file` project path for another file), `getReferences()` (this file only) | New declaration types |
 | `rename.ts` | `prepareRename()`, `getRenameEdits()`, `renameRefusal()` (imported and exported names can't be renamed across files yet; this says why) | Rarely |
 | `semantic-tokens.ts` | `getSemanticTokens()` — scope-aware highlighting | New token categories |
-| `formatter.ts` | `formatDocument()` — AST-based code formatting | New statement/block types |
+| `formatter.ts` | `formatDocument()` — AST-based code formatting. A statement is printed from its source text, not from the AST, in two cases: it holds a comment the AST has no place for, or `// format-ignore` (or a `-start` / `-end` pair) asks for it (docs/syntax.md "Keeping code as you wrote it"). `formatIgnoreCommentAt()` tells hover which of those comments the formatter acts on | New statement/block types |
 | `code-actions.ts` | `getCodeActions()` — quick fixes for diagnostics | New diagnostic-to-fix mappings |
 | `inlay-hints.ts` | `getInlayHints()` — parameter names, type hints | New function signatures |
 | `index.ts` | Re-exports all language-services | New capabilities added |

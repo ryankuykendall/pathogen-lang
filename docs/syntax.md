@@ -2491,6 +2491,54 @@ There is no block-comment form (`/* … */`). To switch off several lines, put `
 
 **Formatting keeps every comment, where you put it.** A comment on its own line between statements, between the cases of a `switch`, or between the items of a text body is re-indented with its neighbours, and a comment at the end of a line stays at the end of that line. A statement that has a comment *inside* it — in the middle of a list or a chain — is never reflowed: the formatter re-indents the whole statement if its block moves, but leaves its insides exactly as you wrote them, so the comment stays attached to the thing it describes.
 
+### Keeping code as you wrote it: `// format-ignore`
+
+**Format Document** gives a file one style of spacing, indentation and line breaks. It is in the playground's workspace menu, and in VS Code it is the Format Document command. Sometimes the layout you typed carries meaning the formatter can't see: a list written as a picture, a table with its columns lined up. A comment tells the formatter to leave such code alone, in one of two forms.
+
+**`// format-ignore`** keeps the next statement as written. The rows of this motif stay one to a line:
+
+```
+// A heart, one row of squares to a line.
+// format-ignore
+let heart = [
+  '.X.X.',
+  'XXXXX',
+  '.XXX.',
+  '..X..',
+];
+```
+
+Without the comment, the formatter puts a short list of plain values on one line, and the picture is gone:
+
+```
+let heart = ['.X.X.', 'XXXXX', '.XXX.', '..X..'];
+```
+
+A longer list of short strings is packed several to a line, which loses a picture the same way.
+
+The comment keeps the whole of the next statement. Before a `fn`, a loop or an `if`, that is everything down to the closing brace. Other comments may sit between `// format-ignore` and its statement. A path command is a statement on its own, so the comment before `M 0 0 L 10 10` keeps only the `M 0 0`; for a run of statements, use the pair.
+
+**`// format-ignore-start`** and **`// format-ignore-end`** keep everything between them as written: several statements on a line, values lined up with spaces, blank lines.
+
+```
+// format-ignore-start
+M 10 10   h 80   v 60   h -80   z
+M 30 30   h 40   v 20   h -40   z
+// format-ignore-end
+```
+
+Without the pair, the formatter writes those ten commands on ten lines. A `// format-ignore-start` with no end comment after it reaches the end of the block it is in, or the end of the file.
+
+What to know:
+
+- **The comment goes on a line of its own, with exactly these words.** At the end of a line of code, or with other words after it, it is an ordinary comment. Say why on another comment line, as the heart above does.
+- **A comment inside a statement already keeps that statement as written,** as the paragraph before this section says. Use `// format-ignore` when there is nothing to say inside, and the pair for a run of statements.
+- **It works between statements and between the items of a text body.** Between the cases of a `switch` it is an ordinary comment: put it before the `switch`, or inside a case.
+- **Kept code still moves with its block.** If formatting changes the indentation around it, the first kept line takes the new indentation and the lines after it shift by the same amount. Spaces at the end of a line are removed.
+- **The pair is matched within one block.** A `// format-ignore-end` in a deeper or an outer block doesn't end it.
+- **It changes nothing about what the program draws.** The comments are read only by the formatter.
+- **Hover over the comment to check it.** In the playground and in VS Code, a comment the formatter will act on says what it keeps. An ordinary comment says nothing.
+
 ## Path Context (ctx)
 
 When using `compileWithContext()`, a `ctx` object tracks the current drawing state:
