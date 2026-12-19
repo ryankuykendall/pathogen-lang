@@ -5,6 +5,46 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-12-18 (blog series "A Kit and a Table", part 5; boolean operations and the direction a shape is drawn; an SVG export of the drawing alone)
+
+The fifth domain post: a box for a laser cutter. Its joints are a module, its sheets are a table, and its cut lines and etched lines are two named layers of one file. Drawing its cable slot found a fault in the boolean operations, fixed here. Reading its exported file found that an export is not the drawing alone, and the Export dialog now has a choice for that. No new built-in names.
+
+### Added
+
+#### Playground
+
+- **Drawing only**, a checkbox in the Export dialog under Advanced Export Settings, there while SVG is the format. With it on, the file holds the program's layers and nothing the export adds: no background rectangle, no *Created in pathogen.studio* line, no legend, no grid, and no embedded fonts, which were only for the legend and the branding line. Each layer's element is a child of the `<svg>` and carries its layer's name as `id` as well as `data-layer-name`, as the command line's `--output-svg-file` writes it. A layer hidden in the inspector is left out. It is for software that takes every shape in a file as something to cut or draw: a laser cutter's, a plotter's, a cutting machine's. While it is on, Include legend is hidden, Show Grid is off, and the preview shows the drawing without the branding line. The dialog keeps the choice while the same workspace is exported again, and opens Advanced Export Settings when it is on. PNG and PDF are unchanged, and so is an SVG exported without it. ([docs](docs/exporting.md), "Drawing only")
+
+### Changed
+
+#### Playground
+
+- **The Export dialog starts from its defaults in each workspace.** The format, the PNG scale and transparency, the PDF's page size, units, margins and bleed, and Drawing only stay from one export to the next of the same workspace, as before. Opening Export in another workspace (or on another workspace's snapshots page) now starts them again, where a choice made for one drawing used to carry to the next until the page was reloaded.
+
+#### Documentation
+
+- **`docs/exporting.md`:** a new section, "Drawing only", under "SVG export": what the file leaves out and holds, what the dialog does while it is on, and that the file's size is in plain numbers, which an SVG reader takes as pixels. "Branding" names it as the one export without the branding line.
+
+- **"A Box That Fits Its Plywood"** (`/blog/a-box-that-fits-its-plywood`, part 5 of "A Kit and a Table"): four samples in `website/blog/samples/post68/`. A finger joint as a function of the sheet's thickness; a panel as four edges, from a kit, `parts/joints.pathogen`; a table of sheets, `data/materials.csv`, with the thickness and kerf of each; the cut line as `offset(kerf / 2)`, so a piece is drawn at its true size and the beam's width is allowed for once; and an open box of five panels with a cable slot taken out by `difference`. Cut lines and etched lines are on two layers, `cut` and `etch`, in one file. Nothing was cut on a machine, and the post says so; what it says of the craft is from pages read and listed in `project-docs/modules-articles/b5/sources.md`. Parts 1 to 4 name it in their series lists.
+- **"One Guest List, Every Place Card"** (part 4): one paragraph added under "Two files out". An exported SVG holds two things the export adds, a rectangle in the canvas's background colour and the line "Created in pathogen.studio", and in a cut file neither is a line to cut along, so the paragraph says to turn on Drawing only for that file. Read from the real export dialog while checking part 5.
+- **`docs/path-blocks.md`:** under "Boolean Operations", two lines in "Requirements and behavior": which way round a shape is drawn doesn't change what a result covers, and a cutter that opens an edge should start outside the shape (a known fault, below). And two older sentences corrected, under `offset` and `normal(t)`: they said every boolean result is wound with its material on the left, which was only ever true when the first shape was drawn clockwise, as `rect()` and `circle()` are. A result runs the way its first shape was drawn, and both sentences now say so.
+
+### Fixed
+
+#### Core
+
+- **A boolean operation gave a wrong outline when its two shapes were drawn in opposite directions,** one clockwise and one anticlockwise. `plate.difference(slot)` ran a line across the slot's mouth and then traced the slot backwards, so a stroke showed the mouth closed and `offset` widened the slot where it should have narrowed it; `union` and `intersection` doubled back along an edge; and a cutter wholly inside its plate left a hole wound the same way as the plate, which fills. A shape is the same shape drawn either way round, so the second operand is now read as wound like the first, and a hole is always wound against the shape it is in. Results that were right before are unchanged: the 16 published samples that use these operations compile to the same bytes. A result that hands one operand back whole (a `union` of two shapes that don't touch) still returns it as it was drawn. ([docs](docs/path-blocks.md), "Boolean Operations")
+
+#### Playground
+
+- **A drawing whose ViewBox doesn't start at 0 0 was cut in everything copied from the preview.** With `define ViewBox(-100, -50, 200, 100)`, the workspace's preview showed the whole drawing, and the Export dialog showed half of it: every SVG, PNG and PDF it wrote was framed from 0 0, so only the drawing's lower right quarter was inside the file's frame, with the background and the branding line in the wrong places. A snapshot's stored drawing and card, a workspace's thumbnail and its larger picture, and the thumbnail's crop dialog had the same fault; the command line's file was always whole. Each copy now takes its frame's corner from the drawing itself (`canvasOrigin` in `playground/utils/svg-snapshot.ts`): the Export dialog's preview, legend, branding line and files, the export-size estimate in the breadcrumb, snapshots, thumbnails and the crop dialog. A drawing whose ViewBox starts at 0 0 comes out byte for byte as before. Snapshots and thumbnails made before this keep their cut pictures until they are made again; exporting an old snapshot now gives the whole drawing.
+
+#### Development
+
+- **`project-docs/modules-articles/b5/`:** `check-box.ts` works every piece of the box out a second way, stands the five up as solids and checks that they fill the box's shell with nothing shared and nothing missing, for four sheets and six sizes (252 checks), and writes the numbers the post states to `facts.json`; `quoted-messages.ts` produces each compiler message the post quotes; `copy-kit.ts` keeps the three project samples' kit and table the same; `shoot-box.ts` takes the screenshots; `verify-post.ts` reads the post on the dev site; `sources.md` lists each page read; `boolean-winding/compare-samples.ts` compiles every published sample that uses a boolean operation, before and after a change.
+- **Backlog, three new bugs:** `difference` leaves a line across the opening when the cutter starts exactly on the edge; a boolean result follows the first shape's direction (the docs now say so; whether it should is the open question); a path command swallows a call on the next line. The second holds the user's answer (revisit, with diagrams) and what to bring next time. **One found checking Drawing only and fixed above:** a ViewBox that doesn't start at 0 0 was cut in every export from the playground. **Five smaller ones:** `rotate` at a right angle leaves numbers like `-1.776e-15`; the formatter wraps a call by its number of arguments; `compile:bbwp` prints the default ViewBox for one the program works out; three type errors in the playground that this work didn't make; a branch of the boolean operations that nothing reaches. **And "An SVG export of the drawing alone, for a machine"**, now built, with what is still open (keeping the choice for each program and not for the workspace, which needs a place to store it; a real size; Copy SVG; `id` in every SVG export).
+- **`project-docs/export-drawing-only/`:** `verify-drawing-only.ts` opens the Export dialog on the dev site, downloads the file with and without Drawing only, reads both, compares the first with the command line's file for the same program, and takes the screenshots. `tests/export-drawing-only.test.ts`: ten tests of what is stripped and what is named.
+
 ## [Unreleased] - 2026-12-17 (`// format-ignore`: code the formatter leaves as written)
 
 A lesson from writing the domain posts. The formatter decides how a list is laid out, and a list that is a picture or a table loses: the cross-stitch post's heart was made eleven squares wide only so that its rows would stay one to a line. Now the author can say so. No new built-in names: the three comments are comments.

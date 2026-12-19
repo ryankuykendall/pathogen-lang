@@ -1,0 +1,1262 @@
+[
+  {
+    "name": "birch-3, 120 by 80 by 50: five cut lines",
+    "ok": true,
+    "detail": "5"
+  },
+  {
+    "name": "birch-3, 120 by 80 by 50: every panel is on the page, clear of its edge",
+    "ok": true,
+    "detail": "page 328 by 170"
+  },
+  {
+    "name": "birch-3, 120 by 80 by 50: each cut line is half a kerf outside the piece worked out a second way",
+    "ok": true,
+    "detail": "largest difference 0.0e+0 square units"
+  },
+  {
+    "name": "birch-3, 120 by 80 by 50: no two pieces share any wood",
+    "ok": true,
+    "detail": "0.0e+0 cubic units shared"
+  },
+  {
+    "name": "birch-3, 120 by 80 by 50: together the pieces fill the shell",
+    "ok": true,
+    "detail": "88707.072 of 88707.072 cubic units"
+  },
+  {
+    "name": "birch-3, 120 by 80 by 50: the back panel's slot has one arc",
+    "ok": true,
+    "detail": "1"
+  },
+  {
+    "name": "birch-3, 120 by 80 by 50: the slot is cut 9.85 wide, a kerf less than drawn",
+    "ok": true,
+    "detail": "9.8500"
+  },
+  {
+    "name": "birch-3, 120 by 80 by 50: the slot is in the middle of the panel",
+    "ok": true,
+    "detail": "60.0000"
+  },
+  {
+    "name": "birch-3, 120 by 80 by 50: the slot's foot is cut 17.925 down, half a kerf short of its depth",
+    "ok": true,
+    "detail": "17.9250"
+  },
+  {
+    "name": "birch-3, 120 by 80 by 50: but for the slot, the back panel is the front panel",
+    "ok": true,
+    "detail": "4 corners of its own"
+  },
+  {
+    "name": "birch-3, 200 by 140 by 90: five cut lines",
+    "ok": true,
+    "detail": "5"
+  },
+  {
+    "name": "birch-3, 200 by 140 by 90: every panel is on the page, clear of its edge",
+    "ok": true,
+    "detail": "page 528 by 270"
+  },
+  {
+    "name": "birch-3, 200 by 140 by 90: each cut line is half a kerf outside the piece worked out a second way",
+    "ok": true,
+    "detail": "largest difference 0.0e+0 square units"
+  },
+  {
+    "name": "birch-3, 200 by 140 by 90: no two pieces share any wood",
+    "ok": true,
+    "detail": "0.0e+0 cubic units shared"
+  },
+  {
+    "name": "birch-3, 200 by 140 by 90: together the pieces fill the shell",
+    "ok": true,
+    "detail": "274921.472 of 274921.472 cubic units"
+  },
+  {
+    "name": "birch-3, 200 by 140 by 90: the back panel's slot has one arc",
+    "ok": true,
+    "detail": "1"
+  },
+  {
+    "name": "birch-3, 200 by 140 by 90: the slot is cut 9.85 wide, a kerf less than drawn",
+    "ok": true,
+    "detail": "9.8500"
+  },
+  {
+    "name": "birch-3, 200 by 140 by 90: the slot is in the middle of the panel",
+    "ok": true,
+    "detail": "100.0000"
+  },
+  {
+    "name": "birch-3, 200 by 140 by 90: the slot's foot is cut 17.925 down, half a kerf short of its depth",
+    "ok": true,
+    "detail": "17.9250"
+  },
+  {
+    "name": "birch-3, 200 by 140 by 90: but for the slot, the back panel is the front panel",
+    "ok": true,
+    "detail": "4 corners of its own"
+  },
+  {
+    "name": "birch-3, 60 by 60 by 40: five cut lines",
+    "ok": true,
+    "detail": "5"
+  },
+  {
+    "name": "birch-3, 60 by 60 by 40: every panel is on the page, clear of its edge",
+    "ok": true,
+    "detail": "page 228 by 140"
+  },
+  {
+    "name": "birch-3, 60 by 60 by 40: each cut line is half a kerf outside the piece worked out a second way",
+    "ok": true,
+    "detail": "largest difference 0.0e+0 square units"
+  },
+  {
+    "name": "birch-3, 60 by 60 by 40: no two pieces share any wood",
+    "ok": true,
+    "detail": "0.0e+0 cubic units shared"
+  },
+  {
+    "name": "birch-3, 60 by 60 by 40: together the pieces fill the shell",
+    "ok": true,
+    "detail": "38275.072 of 38275.072 cubic units"
+  },
+  {
+    "name": "birch-3, 60 by 60 by 40: the back panel's slot has one arc",
+    "ok": true,
+    "detail": "1"
+  },
+  {
+    "name": "birch-3, 60 by 60 by 40: the slot is cut 9.85 wide, a kerf less than drawn",
+    "ok": true,
+    "detail": "9.8500"
+  },
+  {
+    "name": "birch-3, 60 by 60 by 40: the slot is in the middle of the panel",
+    "ok": true,
+    "detail": "30.0000"
+  },
+  {
+    "name": "birch-3, 60 by 60 by 40: the slot's foot is cut 17.925 down, half a kerf short of its depth",
+    "ok": true,
+    "detail": "17.9250"
+  },
+  {
+    "name": "birch-3, 60 by 60 by 40: but for the slot, the back panel is the front panel",
+    "ok": true,
+    "detail": "4 corners of its own"
+  },
+  {
+    "name": "birch-3, 155 by 95 by 33: five cut lines",
+    "ok": true,
+    "detail": "5"
+  },
+  {
+    "name": "birch-3, 155 by 95 by 33: every panel is on the page, clear of its edge",
+    "ok": true,
+    "detail": "page 393 by 168"
+  },
+  {
+    "name": "birch-3, 155 by 95 by 33: each cut line is half a kerf outside the piece worked out a second way",
+    "ok": true,
+    "detail": "largest difference 0.0e+0 square units"
+  },
+  {
+    "name": "birch-3, 155 by 95 by 33: no two pieces share any wood",
+    "ok": true,
+    "detail": "0.0e+0 cubic units shared"
+  },
+  {
+    "name": "birch-3, 155 by 95 by 33: together the pieces fill the shell",
+    "ok": true,
+    "detail": "93579.392 of 93579.392 cubic units"
+  },
+  {
+    "name": "birch-3, 155 by 95 by 33: the back panel's slot has one arc",
+    "ok": true,
+    "detail": "1"
+  },
+  {
+    "name": "birch-3, 155 by 95 by 33: the slot is cut 9.85 wide, a kerf less than drawn",
+    "ok": true,
+    "detail": "9.8500"
+  },
+  {
+    "name": "birch-3, 155 by 95 by 33: the slot is in the middle of the panel",
+    "ok": true,
+    "detail": "77.5000"
+  },
+  {
+    "name": "birch-3, 155 by 95 by 33: the slot's foot is cut 17.925 down, half a kerf short of its depth",
+    "ok": true,
+    "detail": "17.9250"
+  },
+  {
+    "name": "birch-3, 155 by 95 by 33: but for the slot, the back panel is the front panel",
+    "ok": true,
+    "detail": "4 corners of its own"
+  },
+  {
+    "name": "birch-3, 60 by 40 by 90: five cut lines",
+    "ok": true,
+    "detail": "5"
+  },
+  {
+    "name": "birch-3, 60 by 40 by 90: every panel is on the page, clear of its edge",
+    "ok": true,
+    "detail": "page 188 by 220"
+  },
+  {
+    "name": "birch-3, 60 by 40 by 90: each cut line is half a kerf outside the piece worked out a second way",
+    "ok": true,
+    "detail": "largest difference 0.0e+0 square units"
+  },
+  {
+    "name": "birch-3, 60 by 40 by 90: no two pieces share any wood",
+    "ok": true,
+    "detail": "0.0e+0 cubic units shared"
+  },
+  {
+    "name": "birch-3, 60 by 40 by 90: together the pieces fill the shell",
+    "ok": true,
+    "detail": "59676.672 of 59676.672 cubic units"
+  },
+  {
+    "name": "birch-3, 60 by 40 by 90: the back panel's slot has one arc",
+    "ok": true,
+    "detail": "1"
+  },
+  {
+    "name": "birch-3, 60 by 40 by 90: the slot is cut 9.85 wide, a kerf less than drawn",
+    "ok": true,
+    "detail": "9.8500"
+  },
+  {
+    "name": "birch-3, 60 by 40 by 90: the slot is in the middle of the panel",
+    "ok": true,
+    "detail": "30.0000"
+  },
+  {
+    "name": "birch-3, 60 by 40 by 90: the slot's foot is cut 17.925 down, half a kerf short of its depth",
+    "ok": true,
+    "detail": "17.9250"
+  },
+  {
+    "name": "birch-3, 60 by 40 by 90: but for the slot, the back panel is the front panel",
+    "ok": true,
+    "detail": "4 corners of its own"
+  },
+  {
+    "name": "birch-3, 200 by 60 by 40: five cut lines",
+    "ok": true,
+    "detail": "5"
+  },
+  {
+    "name": "birch-3, 200 by 60 by 40: every panel is on the page, clear of its edge",
+    "ok": true,
+    "detail": "page 440 by 140"
+  },
+  {
+    "name": "birch-3, 200 by 60 by 40: each cut line is half a kerf outside the piece worked out a second way",
+    "ok": true,
+    "detail": "largest difference 0.0e+0 square units"
+  },
+  {
+    "name": "birch-3, 200 by 60 by 40: no two pieces share any wood",
+    "ok": true,
+    "detail": "0.0e+0 cubic units shared"
+  },
+  {
+    "name": "birch-3, 200 by 60 by 40: together the pieces fill the shell",
+    "ok": true,
+    "detail": "98127.872 of 98127.872 cubic units"
+  },
+  {
+    "name": "birch-3, 200 by 60 by 40: the back panel's slot has one arc",
+    "ok": true,
+    "detail": "1"
+  },
+  {
+    "name": "birch-3, 200 by 60 by 40: the slot is cut 9.85 wide, a kerf less than drawn",
+    "ok": true,
+    "detail": "9.8500"
+  },
+  {
+    "name": "birch-3, 200 by 60 by 40: the slot is in the middle of the panel",
+    "ok": true,
+    "detail": "100.0000"
+  },
+  {
+    "name": "birch-3, 200 by 60 by 40: the slot's foot is cut 17.925 down, half a kerf short of its depth",
+    "ok": true,
+    "detail": "17.9250"
+  },
+  {
+    "name": "birch-3, 200 by 60 by 40: but for the slot, the back panel is the front panel",
+    "ok": true,
+    "detail": "4 corners of its own"
+  },
+  {
+    "name": "poplar-3, 120 by 80 by 50: five cut lines",
+    "ok": true,
+    "detail": "5"
+  },
+  {
+    "name": "poplar-3, 120 by 80 by 50: every panel is on the page, clear of its edge",
+    "ok": true,
+    "detail": "page 328 by 170"
+  },
+  {
+    "name": "poplar-3, 120 by 80 by 50: each cut line is half a kerf outside the piece worked out a second way",
+    "ok": true,
+    "detail": "largest difference 0.0e+0 square units"
+  },
+  {
+    "name": "poplar-3, 120 by 80 by 50: no two pieces share any wood",
+    "ok": true,
+    "detail": "0.0e+0 cubic units shared"
+  },
+  {
+    "name": "poplar-3, 120 by 80 by 50: together the pieces fill the shell",
+    "ok": true,
+    "detail": "83508.000 of 83508.000 cubic units"
+  },
+  {
+    "name": "poplar-3, 120 by 80 by 50: the back panel's slot has one arc",
+    "ok": true,
+    "detail": "1"
+  },
+  {
+    "name": "poplar-3, 120 by 80 by 50: the slot is cut 9.82 wide, a kerf less than drawn",
+    "ok": true,
+    "detail": "9.8200"
+  },
+  {
+    "name": "poplar-3, 120 by 80 by 50: the slot is in the middle of the panel",
+    "ok": true,
+    "detail": "60.0000"
+  },
+  {
+    "name": "poplar-3, 120 by 80 by 50: the slot's foot is cut 17.910 down, half a kerf short of its depth",
+    "ok": true,
+    "detail": "17.9100"
+  },
+  {
+    "name": "poplar-3, 120 by 80 by 50: but for the slot, the back panel is the front panel",
+    "ok": true,
+    "detail": "4 corners of its own"
+  },
+  {
+    "name": "poplar-3, 200 by 140 by 90: five cut lines",
+    "ok": true,
+    "detail": "5"
+  },
+  {
+    "name": "poplar-3, 200 by 140 by 90: every panel is on the page, clear of its edge",
+    "ok": true,
+    "detail": "page 528 by 270"
+  },
+  {
+    "name": "poplar-3, 200 by 140 by 90: each cut line is half a kerf outside the piece worked out a second way",
+    "ok": true,
+    "detail": "largest difference 0.0e+0 square units"
+  },
+  {
+    "name": "poplar-3, 200 by 140 by 90: no two pieces share any wood",
+    "ok": true,
+    "detail": "0.0e+0 cubic units shared"
+  },
+  {
+    "name": "poplar-3, 200 by 140 by 90: together the pieces fill the shell",
+    "ok": true,
+    "detail": "258348.000 of 258348.000 cubic units"
+  },
+  {
+    "name": "poplar-3, 200 by 140 by 90: the back panel's slot has one arc",
+    "ok": true,
+    "detail": "1"
+  },
+  {
+    "name": "poplar-3, 200 by 140 by 90: the slot is cut 9.82 wide, a kerf less than drawn",
+    "ok": true,
+    "detail": "9.8200"
+  },
+  {
+    "name": "poplar-3, 200 by 140 by 90: the slot is in the middle of the panel",
+    "ok": true,
+    "detail": "100.0000"
+  },
+  {
+    "name": "poplar-3, 200 by 140 by 90: the slot's foot is cut 17.910 down, half a kerf short of its depth",
+    "ok": true,
+    "detail": "17.9100"
+  },
+  {
+    "name": "poplar-3, 200 by 140 by 90: but for the slot, the back panel is the front panel",
+    "ok": true,
+    "detail": "4 corners of its own"
+  },
+  {
+    "name": "poplar-3, 60 by 60 by 40: five cut lines",
+    "ok": true,
+    "detail": "5"
+  },
+  {
+    "name": "poplar-3, 60 by 60 by 40: every panel is on the page, clear of its edge",
+    "ok": true,
+    "detail": "page 228 by 140"
+  },
+  {
+    "name": "poplar-3, 60 by 60 by 40: each cut line is half a kerf outside the piece worked out a second way",
+    "ok": true,
+    "detail": "largest difference 0.0e+0 square units"
+  },
+  {
+    "name": "poplar-3, 60 by 60 by 40: no two pieces share any wood",
+    "ok": true,
+    "detail": "0.0e+0 cubic units shared"
+  },
+  {
+    "name": "poplar-3, 60 by 60 by 40: together the pieces fill the shell",
+    "ok": true,
+    "detail": "36108.000 of 36108.000 cubic units"
+  },
+  {
+    "name": "poplar-3, 60 by 60 by 40: the back panel's slot has one arc",
+    "ok": true,
+    "detail": "1"
+  },
+  {
+    "name": "poplar-3, 60 by 60 by 40: the slot is cut 9.82 wide, a kerf less than drawn",
+    "ok": true,
+    "detail": "9.8200"
+  },
+  {
+    "name": "poplar-3, 60 by 60 by 40: the slot is in the middle of the panel",
+    "ok": true,
+    "detail": "30.0000"
+  },
+  {
+    "name": "poplar-3, 60 by 60 by 40: the slot's foot is cut 17.910 down, half a kerf short of its depth",
+    "ok": true,
+    "detail": "17.9100"
+  },
+  {
+    "name": "poplar-3, 60 by 60 by 40: but for the slot, the back panel is the front panel",
+    "ok": true,
+    "detail": "4 corners of its own"
+  },
+  {
+    "name": "poplar-3, 155 by 95 by 33: five cut lines",
+    "ok": true,
+    "detail": "5"
+  },
+  {
+    "name": "poplar-3, 155 by 95 by 33: every panel is on the page, clear of its edge",
+    "ok": true,
+    "detail": "page 393 by 168"
+  },
+  {
+    "name": "poplar-3, 155 by 95 by 33: each cut line is half a kerf outside the piece worked out a second way",
+    "ok": true,
+    "detail": "largest difference 0.0e+0 square units"
+  },
+  {
+    "name": "poplar-3, 155 by 95 by 33: no two pieces share any wood",
+    "ok": true,
+    "detail": "0.0e+0 cubic units shared"
+  },
+  {
+    "name": "poplar-3, 155 by 95 by 33: together the pieces fill the shell",
+    "ok": true,
+    "detail": "88095.000 of 88095.000 cubic units"
+  },
+  {
+    "name": "poplar-3, 155 by 95 by 33: the back panel's slot has one arc",
+    "ok": true,
+    "detail": "1"
+  },
+  {
+    "name": "poplar-3, 155 by 95 by 33: the slot is cut 9.82 wide, a kerf less than drawn",
+    "ok": true,
+    "detail": "9.8200"
+  },
+  {
+    "name": "poplar-3, 155 by 95 by 33: the slot is in the middle of the panel",
+    "ok": true,
+    "detail": "77.5000"
+  },
+  {
+    "name": "poplar-3, 155 by 95 by 33: the slot's foot is cut 17.910 down, half a kerf short of its depth",
+    "ok": true,
+    "detail": "17.9100"
+  },
+  {
+    "name": "poplar-3, 155 by 95 by 33: but for the slot, the back panel is the front panel",
+    "ok": true,
+    "detail": "4 corners of its own"
+  },
+  {
+    "name": "poplar-3, 60 by 40 by 90: five cut lines",
+    "ok": true,
+    "detail": "5"
+  },
+  {
+    "name": "poplar-3, 60 by 40 by 90: every panel is on the page, clear of its edge",
+    "ok": true,
+    "detail": "page 188 by 220"
+  },
+  {
+    "name": "poplar-3, 60 by 40 by 90: each cut line is half a kerf outside the piece worked out a second way",
+    "ok": true,
+    "detail": "largest difference 0.0e+0 square units"
+  },
+  {
+    "name": "poplar-3, 60 by 40 by 90: no two pieces share any wood",
+    "ok": true,
+    "detail": "0.0e+0 cubic units shared"
+  },
+  {
+    "name": "poplar-3, 60 by 40 by 90: together the pieces fill the shell",
+    "ok": true,
+    "detail": "56268.000 of 56268.000 cubic units"
+  },
+  {
+    "name": "poplar-3, 60 by 40 by 90: the back panel's slot has one arc",
+    "ok": true,
+    "detail": "1"
+  },
+  {
+    "name": "poplar-3, 60 by 40 by 90: the slot is cut 9.82 wide, a kerf less than drawn",
+    "ok": true,
+    "detail": "9.8200"
+  },
+  {
+    "name": "poplar-3, 60 by 40 by 90: the slot is in the middle of the panel",
+    "ok": true,
+    "detail": "30.0000"
+  },
+  {
+    "name": "poplar-3, 60 by 40 by 90: the slot's foot is cut 17.910 down, half a kerf short of its depth",
+    "ok": true,
+    "detail": "17.9100"
+  },
+  {
+    "name": "poplar-3, 60 by 40 by 90: but for the slot, the back panel is the front panel",
+    "ok": true,
+    "detail": "4 corners of its own"
+  },
+  {
+    "name": "poplar-3, 200 by 60 by 40: five cut lines",
+    "ok": true,
+    "detail": "5"
+  },
+  {
+    "name": "poplar-3, 200 by 60 by 40: every panel is on the page, clear of its edge",
+    "ok": true,
+    "detail": "page 440 by 140"
+  },
+  {
+    "name": "poplar-3, 200 by 60 by 40: each cut line is half a kerf outside the piece worked out a second way",
+    "ok": true,
+    "detail": "largest difference 0.0e+0 square units"
+  },
+  {
+    "name": "poplar-3, 200 by 60 by 40: no two pieces share any wood",
+    "ok": true,
+    "detail": "0.0e+0 cubic units shared"
+  },
+  {
+    "name": "poplar-3, 200 by 60 by 40: together the pieces fill the shell",
+    "ok": true,
+    "detail": "92388.000 of 92388.000 cubic units"
+  },
+  {
+    "name": "poplar-3, 200 by 60 by 40: the back panel's slot has one arc",
+    "ok": true,
+    "detail": "1"
+  },
+  {
+    "name": "poplar-3, 200 by 60 by 40: the slot is cut 9.82 wide, a kerf less than drawn",
+    "ok": true,
+    "detail": "9.8200"
+  },
+  {
+    "name": "poplar-3, 200 by 60 by 40: the slot is in the middle of the panel",
+    "ok": true,
+    "detail": "100.0000"
+  },
+  {
+    "name": "poplar-3, 200 by 60 by 40: the slot's foot is cut 17.910 down, half a kerf short of its depth",
+    "ok": true,
+    "detail": "17.9100"
+  },
+  {
+    "name": "poplar-3, 200 by 60 by 40: but for the slot, the back panel is the front panel",
+    "ok": true,
+    "detail": "4 corners of its own"
+  },
+  {
+    "name": "mdf-6, 120 by 80 by 50: five cut lines",
+    "ok": true,
+    "detail": "5"
+  },
+  {
+    "name": "mdf-6, 120 by 80 by 50: every panel is on the page, clear of its edge",
+    "ok": true,
+    "detail": "page 328 by 170"
+  },
+  {
+    "name": "mdf-6, 120 by 80 by 50: each cut line is half a kerf outside the piece worked out a second way",
+    "ok": true,
+    "detail": "largest difference 0.0e+0 square units"
+  },
+  {
+    "name": "mdf-6, 120 by 80 by 50: no two pieces share any wood",
+    "ok": true,
+    "detail": "0.0e+0 cubic units shared"
+  },
+  {
+    "name": "mdf-6, 120 by 80 by 50: together the pieces fill the shell",
+    "ok": true,
+    "detail": "159141.924 of 159141.924 cubic units"
+  },
+  {
+    "name": "mdf-6, 120 by 80 by 50: the back panel's slot has one arc",
+    "ok": true,
+    "detail": "1"
+  },
+  {
+    "name": "mdf-6, 120 by 80 by 50: the slot is cut 9.80 wide, a kerf less than drawn",
+    "ok": true,
+    "detail": "9.8000"
+  },
+  {
+    "name": "mdf-6, 120 by 80 by 50: the slot is in the middle of the panel",
+    "ok": true,
+    "detail": "60.0000"
+  },
+  {
+    "name": "mdf-6, 120 by 80 by 50: the slot's foot is cut 17.900 down, half a kerf short of its depth",
+    "ok": true,
+    "detail": "17.9000"
+  },
+  {
+    "name": "mdf-6, 120 by 80 by 50: but for the slot, the back panel is the front panel",
+    "ok": true,
+    "detail": "4 corners of its own"
+  },
+  {
+    "name": "mdf-6, 200 by 140 by 90: five cut lines",
+    "ok": true,
+    "detail": "5"
+  },
+  {
+    "name": "mdf-6, 200 by 140 by 90: every panel is on the page, clear of its edge",
+    "ok": true,
+    "detail": "page 528 by 270"
+  },
+  {
+    "name": "mdf-6, 200 by 140 by 90: each cut line is half a kerf outside the piece worked out a second way",
+    "ok": true,
+    "detail": "largest difference 0.0e+0 square units"
+  },
+  {
+    "name": "mdf-6, 200 by 140 by 90: no two pieces share any wood",
+    "ok": true,
+    "detail": "0.0e+0 cubic units shared"
+  },
+  {
+    "name": "mdf-6, 200 by 140 by 90: together the pieces fill the shell",
+    "ok": true,
+    "detail": "506329.524 of 506329.524 cubic units"
+  },
+  {
+    "name": "mdf-6, 200 by 140 by 90: the back panel's slot has one arc",
+    "ok": true,
+    "detail": "1"
+  },
+  {
+    "name": "mdf-6, 200 by 140 by 90: the slot is cut 9.80 wide, a kerf less than drawn",
+    "ok": true,
+    "detail": "9.8000"
+  },
+  {
+    "name": "mdf-6, 200 by 140 by 90: the slot is in the middle of the panel",
+    "ok": true,
+    "detail": "100.0000"
+  },
+  {
+    "name": "mdf-6, 200 by 140 by 90: the slot's foot is cut 17.900 down, half a kerf short of its depth",
+    "ok": true,
+    "detail": "17.9000"
+  },
+  {
+    "name": "mdf-6, 200 by 140 by 90: but for the slot, the back panel is the front panel",
+    "ok": true,
+    "detail": "4 corners of its own"
+  },
+  {
+    "name": "mdf-6, 60 by 60 by 40: five cut lines",
+    "ok": true,
+    "detail": "5"
+  },
+  {
+    "name": "mdf-6, 60 by 60 by 40: every panel is on the page, clear of its edge",
+    "ok": true,
+    "detail": "page 228 by 140"
+  },
+  {
+    "name": "mdf-6, 60 by 60 by 40: each cut line is half a kerf outside the piece worked out a second way",
+    "ok": true,
+    "detail": "largest difference 0.0e+0 square units"
+  },
+  {
+    "name": "mdf-6, 60 by 60 by 40: no two pieces share any wood",
+    "ok": true,
+    "detail": "0.0e+0 cubic units shared"
+  },
+  {
+    "name": "mdf-6, 60 by 60 by 40: together the pieces fill the shell",
+    "ok": true,
+    "detail": "66543.924 of 66543.924 cubic units"
+  },
+  {
+    "name": "mdf-6, 60 by 60 by 40: the back panel's slot has one arc",
+    "ok": true,
+    "detail": "1"
+  },
+  {
+    "name": "mdf-6, 60 by 60 by 40: the slot is cut 9.80 wide, a kerf less than drawn",
+    "ok": true,
+    "detail": "9.8000"
+  },
+  {
+    "name": "mdf-6, 60 by 60 by 40: the slot is in the middle of the panel",
+    "ok": true,
+    "detail": "30.0000"
+  },
+  {
+    "name": "mdf-6, 60 by 60 by 40: the slot's foot is cut 17.900 down, half a kerf short of its depth",
+    "ok": true,
+    "detail": "17.9000"
+  },
+  {
+    "name": "mdf-6, 60 by 60 by 40: but for the slot, the back panel is the front panel",
+    "ok": true,
+    "detail": "4 corners of its own"
+  },
+  {
+    "name": "mdf-6, 155 by 95 by 33: five cut lines",
+    "ok": true,
+    "detail": "5"
+  },
+  {
+    "name": "mdf-6, 155 by 95 by 33: every panel is on the page, clear of its edge",
+    "ok": true,
+    "detail": "page 393 by 168"
+  },
+  {
+    "name": "mdf-6, 155 by 95 by 33: each cut line is half a kerf outside the piece worked out a second way",
+    "ok": true,
+    "detail": "largest difference 0.0e+0 square units"
+  },
+  {
+    "name": "mdf-6, 155 by 95 by 33: no two pieces share any wood",
+    "ok": true,
+    "detail": "0.0e+0 cubic units shared"
+  },
+  {
+    "name": "mdf-6, 155 by 95 by 33: together the pieces fill the shell",
+    "ok": true,
+    "detail": "167863.704 of 167863.704 cubic units"
+  },
+  {
+    "name": "mdf-6, 155 by 95 by 33: the back panel's slot has one arc",
+    "ok": true,
+    "detail": "1"
+  },
+  {
+    "name": "mdf-6, 155 by 95 by 33: the slot is cut 9.80 wide, a kerf less than drawn",
+    "ok": true,
+    "detail": "9.8000"
+  },
+  {
+    "name": "mdf-6, 155 by 95 by 33: the slot is in the middle of the panel",
+    "ok": true,
+    "detail": "77.5000"
+  },
+  {
+    "name": "mdf-6, 155 by 95 by 33: the slot's foot is cut 17.900 down, half a kerf short of its depth",
+    "ok": true,
+    "detail": "17.9000"
+  },
+  {
+    "name": "mdf-6, 155 by 95 by 33: but for the slot, the back panel is the front panel",
+    "ok": true,
+    "detail": "4 corners of its own"
+  },
+  {
+    "name": "mdf-6, 60 by 40 by 90: five cut lines",
+    "ok": true,
+    "detail": "5"
+  },
+  {
+    "name": "mdf-6, 60 by 40 by 90: every panel is on the page, clear of its edge",
+    "ok": true,
+    "detail": "page 188 by 220"
+  },
+  {
+    "name": "mdf-6, 60 by 40 by 90: each cut line is half a kerf outside the piece worked out a second way",
+    "ok": true,
+    "detail": "largest difference 0.0e+0 square units"
+  },
+  {
+    "name": "mdf-6, 60 by 40 by 90: no two pieces share any wood",
+    "ok": true,
+    "detail": "0.0e+0 cubic units shared"
+  },
+  {
+    "name": "mdf-6, 60 by 40 by 90: together the pieces fill the shell",
+    "ok": true,
+    "detail": "104510.324 of 104510.324 cubic units"
+  },
+  {
+    "name": "mdf-6, 60 by 40 by 90: the back panel's slot has one arc",
+    "ok": true,
+    "detail": "1"
+  },
+  {
+    "name": "mdf-6, 60 by 40 by 90: the slot is cut 9.80 wide, a kerf less than drawn",
+    "ok": true,
+    "detail": "9.8000"
+  },
+  {
+    "name": "mdf-6, 60 by 40 by 90: the slot is in the middle of the panel",
+    "ok": true,
+    "detail": "30.0000"
+  },
+  {
+    "name": "mdf-6, 60 by 40 by 90: the slot's foot is cut 17.900 down, half a kerf short of its depth",
+    "ok": true,
+    "detail": "17.9000"
+  },
+  {
+    "name": "mdf-6, 60 by 40 by 90: but for the slot, the back panel is the front panel",
+    "ok": true,
+    "detail": "4 corners of its own"
+  },
+  {
+    "name": "mdf-6, 200 by 60 by 40: five cut lines",
+    "ok": true,
+    "detail": "5"
+  },
+  {
+    "name": "mdf-6, 200 by 60 by 40: every panel is on the page, clear of its edge",
+    "ok": true,
+    "detail": "page 440 by 140"
+  },
+  {
+    "name": "mdf-6, 200 by 60 by 40: each cut line is half a kerf outside the piece worked out a second way",
+    "ok": true,
+    "detail": "largest difference 0.0e+0 square units"
+  },
+  {
+    "name": "mdf-6, 200 by 60 by 40: no two pieces share any wood",
+    "ok": true,
+    "detail": "0.0e+0 cubic units shared"
+  },
+  {
+    "name": "mdf-6, 200 by 60 by 40: together the pieces fill the shell",
+    "ok": true,
+    "detail": "175685.124 of 175685.124 cubic units"
+  },
+  {
+    "name": "mdf-6, 200 by 60 by 40: the back panel's slot has one arc",
+    "ok": true,
+    "detail": "1"
+  },
+  {
+    "name": "mdf-6, 200 by 60 by 40: the slot is cut 9.80 wide, a kerf less than drawn",
+    "ok": true,
+    "detail": "9.8000"
+  },
+  {
+    "name": "mdf-6, 200 by 60 by 40: the slot is in the middle of the panel",
+    "ok": true,
+    "detail": "100.0000"
+  },
+  {
+    "name": "mdf-6, 200 by 60 by 40: the slot's foot is cut 17.900 down, half a kerf short of its depth",
+    "ok": true,
+    "detail": "17.9000"
+  },
+  {
+    "name": "mdf-6, 200 by 60 by 40: but for the slot, the back panel is the front panel",
+    "ok": true,
+    "detail": "4 corners of its own"
+  },
+  {
+    "name": "acrylic-3, 120 by 80 by 50: five cut lines",
+    "ok": true,
+    "detail": "5"
+  },
+  {
+    "name": "acrylic-3, 120 by 80 by 50: every panel is on the page, clear of its edge",
+    "ok": true,
+    "detail": "page 328 by 170"
+  },
+  {
+    "name": "acrylic-3, 120 by 80 by 50: each cut line is half a kerf outside the piece worked out a second way",
+    "ok": true,
+    "detail": "largest difference 0.0e+0 square units"
+  },
+  {
+    "name": "acrylic-3, 120 by 80 by 50: no two pieces share any wood",
+    "ok": true,
+    "detail": "0.0e+0 cubic units shared"
+  },
+  {
+    "name": "acrylic-3, 120 by 80 by 50: together the pieces fill the shell",
+    "ok": true,
+    "detail": "80891.556 of 80891.556 cubic units"
+  },
+  {
+    "name": "acrylic-3, 120 by 80 by 50: the back panel's slot has one arc",
+    "ok": true,
+    "detail": "1"
+  },
+  {
+    "name": "acrylic-3, 120 by 80 by 50: the slot is cut 9.80 wide, a kerf less than drawn",
+    "ok": true,
+    "detail": "9.8000"
+  },
+  {
+    "name": "acrylic-3, 120 by 80 by 50: the slot is in the middle of the panel",
+    "ok": true,
+    "detail": "60.0000"
+  },
+  {
+    "name": "acrylic-3, 120 by 80 by 50: the slot's foot is cut 17.900 down, half a kerf short of its depth",
+    "ok": true,
+    "detail": "17.9000"
+  },
+  {
+    "name": "acrylic-3, 120 by 80 by 50: but for the slot, the back panel is the front panel",
+    "ok": true,
+    "detail": "4 corners of its own"
+  },
+  {
+    "name": "acrylic-3, 200 by 140 by 90: five cut lines",
+    "ok": true,
+    "detail": "5"
+  },
+  {
+    "name": "acrylic-3, 200 by 140 by 90: every panel is on the page, clear of its edge",
+    "ok": true,
+    "detail": "page 528 by 270"
+  },
+  {
+    "name": "acrylic-3, 200 by 140 by 90: each cut line is half a kerf outside the piece worked out a second way",
+    "ok": true,
+    "detail": "largest difference 0.0e+0 square units"
+  },
+  {
+    "name": "acrylic-3, 200 by 140 by 90: no two pieces share any wood",
+    "ok": true,
+    "detail": "0.0e+0 cubic units shared"
+  },
+  {
+    "name": "acrylic-3, 200 by 140 by 90: together the pieces fill the shell",
+    "ok": true,
+    "detail": "250031.156 of 250031.156 cubic units"
+  },
+  {
+    "name": "acrylic-3, 200 by 140 by 90: the back panel's slot has one arc",
+    "ok": true,
+    "detail": "1"
+  },
+  {
+    "name": "acrylic-3, 200 by 140 by 90: the slot is cut 9.80 wide, a kerf less than drawn",
+    "ok": true,
+    "detail": "9.8000"
+  },
+  {
+    "name": "acrylic-3, 200 by 140 by 90: the slot is in the middle of the panel",
+    "ok": true,
+    "detail": "100.0000"
+  },
+  {
+    "name": "acrylic-3, 200 by 140 by 90: the slot's foot is cut 17.900 down, half a kerf short of its depth",
+    "ok": true,
+    "detail": "17.9000"
+  },
+  {
+    "name": "acrylic-3, 200 by 140 by 90: but for the slot, the back panel is the front panel",
+    "ok": true,
+    "detail": "4 corners of its own"
+  },
+  {
+    "name": "acrylic-3, 60 by 60 by 40: five cut lines",
+    "ok": true,
+    "detail": "5"
+  },
+  {
+    "name": "acrylic-3, 60 by 60 by 40: every panel is on the page, clear of its edge",
+    "ok": true,
+    "detail": "page 228 by 140"
+  },
+  {
+    "name": "acrylic-3, 60 by 60 by 40: each cut line is half a kerf outside the piece worked out a second way",
+    "ok": true,
+    "detail": "largest difference 0.0e+0 square units"
+  },
+  {
+    "name": "acrylic-3, 60 by 60 by 40: no two pieces share any wood",
+    "ok": true,
+    "detail": "0.0e+0 cubic units shared"
+  },
+  {
+    "name": "acrylic-3, 60 by 60 by 40: together the pieces fill the shell",
+    "ok": true,
+    "detail": "35013.556 of 35013.556 cubic units"
+  },
+  {
+    "name": "acrylic-3, 60 by 60 by 40: the back panel's slot has one arc",
+    "ok": true,
+    "detail": "1"
+  },
+  {
+    "name": "acrylic-3, 60 by 60 by 40: the slot is cut 9.80 wide, a kerf less than drawn",
+    "ok": true,
+    "detail": "9.8000"
+  },
+  {
+    "name": "acrylic-3, 60 by 60 by 40: the slot is in the middle of the panel",
+    "ok": true,
+    "detail": "30.0000"
+  },
+  {
+    "name": "acrylic-3, 60 by 60 by 40: the slot's foot is cut 17.900 down, half a kerf short of its depth",
+    "ok": true,
+    "detail": "17.9000"
+  },
+  {
+    "name": "acrylic-3, 60 by 60 by 40: but for the slot, the back panel is the front panel",
+    "ok": true,
+    "detail": "4 corners of its own"
+  },
+  {
+    "name": "acrylic-3, 155 by 95 by 33: five cut lines",
+    "ok": true,
+    "detail": "5"
+  },
+  {
+    "name": "acrylic-3, 155 by 95 by 33: every panel is on the page, clear of its edge",
+    "ok": true,
+    "detail": "page 393 by 168"
+  },
+  {
+    "name": "acrylic-3, 155 by 95 by 33: each cut line is half a kerf outside the piece worked out a second way",
+    "ok": true,
+    "detail": "largest difference 0.0e+0 square units"
+  },
+  {
+    "name": "acrylic-3, 155 by 95 by 33: no two pieces share any wood",
+    "ok": true,
+    "detail": "0.0e+0 cubic units shared"
+  },
+  {
+    "name": "acrylic-3, 155 by 95 by 33: together the pieces fill the shell",
+    "ok": true,
+    "detail": "85334.936 of 85334.936 cubic units"
+  },
+  {
+    "name": "acrylic-3, 155 by 95 by 33: the back panel's slot has one arc",
+    "ok": true,
+    "detail": "1"
+  },
+  {
+    "name": "acrylic-3, 155 by 95 by 33: the slot is cut 9.80 wide, a kerf less than drawn",
+    "ok": true,
+    "detail": "9.8000"
+  },
+  {
+    "name": "acrylic-3, 155 by 95 by 33: the slot is in the middle of the panel",
+    "ok": true,
+    "detail": "77.5000"
+  },
+  {
+    "name": "acrylic-3, 155 by 95 by 33: the slot's foot is cut 17.900 down, half a kerf short of its depth",
+    "ok": true,
+    "detail": "17.9000"
+  },
+  {
+    "name": "acrylic-3, 155 by 95 by 33: but for the slot, the back panel is the front panel",
+    "ok": true,
+    "detail": "4 corners of its own"
+  },
+  {
+    "name": "acrylic-3, 60 by 40 by 90: five cut lines",
+    "ok": true,
+    "detail": "5"
+  },
+  {
+    "name": "acrylic-3, 60 by 40 by 90: every panel is on the page, clear of its edge",
+    "ok": true,
+    "detail": "page 188 by 220"
+  },
+  {
+    "name": "acrylic-3, 60 by 40 by 90: each cut line is half a kerf outside the piece worked out a second way",
+    "ok": true,
+    "detail": "largest difference 0.0e+0 square units"
+  },
+  {
+    "name": "acrylic-3, 60 by 40 by 90: no two pieces share any wood",
+    "ok": true,
+    "detail": "0.0e+0 cubic units shared"
+  },
+  {
+    "name": "acrylic-3, 60 by 40 by 90: together the pieces fill the shell",
+    "ok": true,
+    "detail": "54547.956 of 54547.956 cubic units"
+  },
+  {
+    "name": "acrylic-3, 60 by 40 by 90: the back panel's slot has one arc",
+    "ok": true,
+    "detail": "1"
+  },
+  {
+    "name": "acrylic-3, 60 by 40 by 90: the slot is cut 9.80 wide, a kerf less than drawn",
+    "ok": true,
+    "detail": "9.8000"
+  },
+  {
+    "name": "acrylic-3, 60 by 40 by 90: the slot is in the middle of the panel",
+    "ok": true,
+    "detail": "30.0000"
+  },
+  {
+    "name": "acrylic-3, 60 by 40 by 90: the slot's foot is cut 17.900 down, half a kerf short of its depth",
+    "ok": true,
+    "detail": "17.9000"
+  },
+  {
+    "name": "acrylic-3, 60 by 40 by 90: but for the slot, the back panel is the front panel",
+    "ok": true,
+    "detail": "4 corners of its own"
+  },
+  {
+    "name": "acrylic-3, 200 by 60 by 40: five cut lines",
+    "ok": true,
+    "detail": "5"
+  },
+  {
+    "name": "acrylic-3, 200 by 60 by 40: every panel is on the page, clear of its edge",
+    "ok": true,
+    "detail": "page 440 by 140"
+  },
+  {
+    "name": "acrylic-3, 200 by 60 by 40: each cut line is half a kerf outside the piece worked out a second way",
+    "ok": true,
+    "detail": "largest difference 0.0e+0 square units"
+  },
+  {
+    "name": "acrylic-3, 200 by 60 by 40: no two pieces share any wood",
+    "ok": true,
+    "detail": "0.0e+0 cubic units shared"
+  },
+  {
+    "name": "acrylic-3, 200 by 60 by 40: together the pieces fill the shell",
+    "ok": true,
+    "detail": "89498.756 of 89498.756 cubic units"
+  },
+  {
+    "name": "acrylic-3, 200 by 60 by 40: the back panel's slot has one arc",
+    "ok": true,
+    "detail": "1"
+  },
+  {
+    "name": "acrylic-3, 200 by 60 by 40: the slot is cut 9.80 wide, a kerf less than drawn",
+    "ok": true,
+    "detail": "9.8000"
+  },
+  {
+    "name": "acrylic-3, 200 by 60 by 40: the slot is in the middle of the panel",
+    "ok": true,
+    "detail": "100.0000"
+  },
+  {
+    "name": "acrylic-3, 200 by 60 by 40: the slot's foot is cut 17.900 down, half a kerf short of its depth",
+    "ok": true,
+    "detail": "17.9000"
+  },
+  {
+    "name": "acrylic-3, 200 by 60 by 40: but for the slot, the back panel is the front panel",
+    "ok": true,
+    "detail": "4 corners of its own"
+  },
+  {
+    "name": "the pulled-apart joint: four boards",
+    "ok": true,
+    "detail": "4"
+  },
+  {
+    "name": "the pulled-apart joint, sheet 3: pushed together, no wood is in two boards and no gap is left",
+    "ok": true,
+    "detail": "0 shared, 0 empty, 5399.999999999998 of 5400"
+  },
+  {
+    "name": "the pulled-apart joint, sheet 3: 13 fingers and notches along it",
+    "ok": true,
+    "detail": "13"
+  },
+  {
+    "name": "the pulled-apart joint, sheet 6: pushed together, no wood is in two boards and no gap is left",
+    "ok": true,
+    "detail": "0 shared, 0 empty, 5040 of 5040"
+  },
+  {
+    "name": "the pulled-apart joint, sheet 6: 7 fingers and notches along it",
+    "ok": true,
+    "detail": "7"
+  },
+  {
+    "name": "the wall for two sheets: two walls",
+    "ok": true,
+    "detail": "2"
+  },
+  {
+    "name": "the wall for birch-3 is the wall worked out a second way",
+    "ok": true,
+    "detail": "difference 0.0e+0 square units"
+  },
+  {
+    "name": "the wall for mdf-6 is the wall worked out a second way",
+    "ok": true,
+    "detail": "difference 0.0e+0 square units"
+  },
+  {
+    "name": "the magnified piece: its cut line is half a kerf outside it all the way round",
+    "ok": true,
+    "detail": "8 corners"
+  },
+  {
+    "name": "the magnified piece: the burnt band is one kerf wide",
+    "ok": true,
+    "detail": "3"
+  },
+  {
+    "name": "the magnified piece: the notch is 4 wide and is cut 3.85 wide",
+    "ok": true,
+    "detail": "4 and 3.85"
+  },
+  {
+    "name": "the magnified piece: the piece is 12 wide and is cut 12.15 wide",
+    "ok": true,
+    "detail": "12 and 12.15"
+  }
+]

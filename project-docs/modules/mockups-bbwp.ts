@@ -777,6 +777,51 @@ const SETS: MockupSet[] = [
       },
     ],
   },
+  {
+    dir: '../export-drawing-only/screens',
+    // v1 of this set (the checkbox under Format) was written as
+    // 2026-12-18-18:30:00--modules--export-drawing-only.bbwp.html and is kept as it is:
+    // its screenshots were retaken for v2, so that page can't be made again.
+    stamp: '2026-12-18-19:30:00',
+    slug: 'export-drawing-only-v2',
+    title: 'Export: Drawing only under Advanced Export Settings, and a ViewBox that doesn’t start at 0 0',
+    lede: 'Your answers of 2026-12-18 to the first version of this page: move the option into Advanced Export Settings; keep it while the same workspace is exported again, and reset the export’s forms from one workspace to another; a hidden layer left out is fine; the copy is approved; fix the ViewBox fault now. All built on the dev site and not committed. These are the real dialog, from <code>verify-drawing-only.ts</code>, with nothing put into the page. Figures 1 to 5 are the box post’s fourth sample; 6 to 9 are a small program whose ViewBox is <code>(-100, -50, 200, 100)</code>, a rectangle around 0 0 with a line down its middle. The first version of this page is kept beside this one in the gallery.',
+    figures: [
+      { base: '1-opens', caption: '1 · The dialog as it opens', note: 'As before your change: nothing new shows until Advanced Export Settings is opened. The branding line is in the preview’s bottom right corner.' },
+      { base: '5-row', caption: '2 · Advanced Export Settings, opened', note: 'Drawing only is the first row, its name at the left and its box at the right, as Show Grid’s; the approved note is under it. The row and its note are there while SVG is the format.' },
+      { base: '3-advanced', caption: '3 · The whole dialog, the section open and the box off', note: '' },
+      { base: '2-drawing-only', caption: '4 · Drawing only, on', note: 'The preview loses the branding line and keeps the canvas’s background. Include legend is gone from above, and Show Grid is off with a line that says why. The file is 6,861 characters where the ordinary one is 21,675. Exporting this workspace again opens the dialog with the section open and the box still on.' },
+      { base: '4-png', caption: '5 · PNG chosen, with Drawing only still on', note: 'The row is the SVG’s, so it goes; Include legend and the branding line come back.' },
+      { base: 'origin-preview', caption: '6 · A ViewBox that starts at -100 -50: the workspace', note: 'The workspace’s own preview always showed the whole drawing.', lightOnly: true },
+      { base: 'origin-export', caption: '7 · The same drawing in the Export dialog, fixed', note: 'Before the fix the dialog showed the rectangle’s right half with its top cut off, the background covered only the upper left of the page, and the branding line sat outside it; every file it wrote was framed the same way. Now the frame is the canvas’s own: the SVG has <code>viewBox="-100 -50 200 100"</code>, as the command line’s file has, and the PNG and the PDF show the whole rectangle (measured from the downloaded files).' },
+      { base: 'origin-snapshot', caption: '8 · Its snapshot', note: 'The stored drawing and the card are framed from the same corner. A snapshot taken before the fix keeps its cut picture; exporting it now gives the whole drawing.', lightOnly: true },
+      { base: 'origin-crop', caption: '9 · Set Thumbnail', note: 'The crop square starts centred on the canvas, at -50 -50, and stays inside it.', lightOnly: true },
+    ],
+    after: `
+  <section class="questions">
+    <h2>What the file holds</h2>
+    <p>With the box on, for the box post’s drawing, the whole file is:</p>
+    <pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;svg xmlns="http://www.w3.org/2000/svg" width="328" height="170" viewBox="0 0 328 170"&gt;
+  &lt;path data-layer-name="cut" id="cut" d="M 16 16 …" fill="none" stroke="#228be6" stroke-width="0.5"/&gt;
+  &lt;path data-layer-name="etch" id="etch" d="M 68.04 57.16 …" fill="none" stroke="#e03131" stroke-width="0.5"/&gt;
+&lt;/svg&gt;</code></pre>
+    <p>Left out: the background rectangle, the branding line, the legend, the grid, the embedded fonts (they were only for the legend and the branding line), the preview’s group around the layers, its empty path, and the attributes the preview keeps for itself. A layer hidden in the inspector is left out too.</p>
+    <h2>Your answers, as built</h2>
+    <ol>
+      <li><b>In Advanced Export Settings</b> (figures 2 to 4). One thing added: when Drawing only is on from an earlier export of the same workspace, the dialog opens with the section open, so the reason the legend and the branding line are gone is on the screen.</li>
+      <li><b>Kept for the workspace, reset between workspaces.</b> The format, Drawing only, the PNG’s scale and transparency and the PDF’s page settings stay from one export to the next of one workspace. Opening Export in another workspace starts them, and the advanced section, from their defaults. Before, they carried from one workspace to the next until the page was reloaded. A new workspace’s first save doesn’t count as another workspace.</li>
+      <li><b>A hidden layer is left out of the file:</b> as built.</li>
+      <li><b>The name and the note:</b> as approved.</li>
+      <li><b>The ViewBox fault:</b> fixed in the Export dialog (its preview, legend, branding line, grid, SVG, PNG and PDF), the size shown in the breadcrumb, snapshots, thumbnails and the Set Thumbnail dialog. A drawing whose ViewBox starts at 0 0 exports character for character as before.</li>
+    </ol>
+    <h2>Not built</h2>
+    <ul>
+      <li><b>A real size.</b> The file’s width and height are plain numbers, which an SVG reader takes as pixels (96 to an inch), so 328 units may open about 87 mm wide. The docs section says so and what to do. Writing <code>width="328mm"</code> needs a place to say what one unit is.</li>
+      <li><b>Snapshots and thumbnails made before the fix</b> keep their cut pictures until they are made again.</li>
+    </ul>
+  </section>`,
+  },
 ];
 
 const STYLE = `
@@ -799,6 +844,7 @@ const STYLE = `
   .questions { margin-top: 24px; }
   .questions li { margin: 6px 0; }
   code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  pre { overflow-x: auto; margin: 8px 0; }
   :root:not([data-theme="dark"]) img.dark, :root[data-theme="dark"] img.light { display: none; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .pair .tag { font-size: 13px; color: var(--muted); margin-bottom: 6px; }

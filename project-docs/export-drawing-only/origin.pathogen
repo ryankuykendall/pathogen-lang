@@ -1,0 +1,6 @@
+define ViewBox(-100, -50, 200, 100);
+let marks = PathLayer('marks') << #{ fill: none; stroke: #228be6; stroke-width: 1; };
+marks.apply {
+  M -90 -40 h 180 v 80 h -180 z
+  M 0 -50 v 100
+}

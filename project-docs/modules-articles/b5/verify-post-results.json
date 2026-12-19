@@ -1,0 +1,556 @@
+[
+  {
+    "label": "the table the post shows is data/materials.csv, whole",
+    "ok": true
+  },
+  {
+    "label": "the three samples that use the kit have the same kit and the same table, byte for byte",
+    "ok": true
+  },
+  {
+    "label": "each of those samples is the three files the post names (the program, the kit and the table), and none has a pathogen.json of its own",
+    "ok": true
+  },
+  {
+    "label": "each piece of the kit the post prints is in parts/joints.pathogen to the letter (5 listings)",
+    "ok": true
+  },
+  {
+    "label": "every other listing of code in the post is a run of whole lines of a file under samples/post68, to the letter (13 listings)",
+    "ok": true
+  },
+  {
+    "label": "the count function the post prints is the first sample’s, whole, and the kit’s is the same function exported",
+    "ok": true
+  },
+  {
+    "label": "every program keeps its layers in variables: none looks a layer up by its name, and none uses define for one",
+    "ok": true
+  },
+  {
+    "label": "no call in a program is broken over lines by the formatter",
+    "ok": true
+  },
+  {
+    "label": "the file the post shows is an <svg> holding two elements, the cut layer in the kit’s #228be6 and the etch layer in its #e03131, and the post’s words name the same two colours",
+    "ok": true
+  },
+  {
+    "label": "the drawing the finished box compiles to is two path elements, cut and etch, each in its colour, on a page the size facts.json gives",
+    "ok": true
+  },
+  {
+    "label": "each compiler message the post quotes is what the compiler says for the sample, changed as the post says, its \"called from\" or \"imported from\" line with it (3 messages)",
+    "ok": true
+  },
+  {
+    "label": "the changes the post tells a reader to try compile: another sheet, a sheet of your own, a bigger box, a kerf of 0, a wider slot, a small box, a thinner first joint",
+    "ok": true
+  },
+  {
+    "label": "facts.json has \"sheets in the table\" as 4, and the post says so (/four rows/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json has \"pulled-apart joint, sheet 3: parts\" as 13, and the post says so (/sheet 3 thick gives 13 parts/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json has \"pulled-apart joint, sheet 6: parts\" as 7, and the post says so (/sheet 6 thick gives 7\\b/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json has \"pulled-apart joint, sheet 4: parts\" as 11, and the post says so (/with 11 parts/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json has \"wall 120 by 45, birch-3: parts along the foot\" as 13, and the post says so (/13 parts along its foot/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json has \"wall 120 by 45, birch-3: parts up a side\" as 5, and the post says so (/5 up each side/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json has \"wall 120 by 45, mdf-6: parts along the foot\" as 7, and the post says so (/in the thicker, 7 and 3/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json has \"wall 120 by 45, mdf-6: parts up a side\" as 3, and the post says so (/in the thicker, 7 and 3/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json has \"box, birch-3: parts along the width\" as 13, and the post says so (/13 parts along its width/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json has \"box, birch-3: parts along the depth\" as 9, and the post says so (/9 along its depth/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json has \"box, birch-3: parts up the height\" as 5, and the post says so (/5 up its height/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json has \"box, birch-3: a part along the width, as drawn\" as \"9.23\", and the post says so (/part along the width is 9\\.23/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json has \"box, birch-3: a finger along the width, as cut\" as \"9.38\", and the post says so (/finger is cut 9\\.38/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json has \"box, birch-3: a notch along the width, as cut\" as \"9.08\", and the post says so (/notch 9\\.08/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json has \"box, mdf-6: parts along the width\" as 7, and the post says so (/7, 5 and 3/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json has \"box, mdf-6: parts along the depth\" as 5, and the post says so (/7, 5 and 3/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json has \"box, mdf-6: parts up the height\" as 3, and the post says so (/7, 5 and 3/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json has \"box, birch-3: inside, width by depth by height\" as \"113.6 by 73.6 by 46.8\", and the post says so (/113\\.6 by 73\\.6 by 46\\.8/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json has \"box, birch-3: page width\" as 328, and the post says so (/328 by 170/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json has \"box, birch-3: page height\" as 170, and the post says so (/328 by 170/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json has \"slot, birch-3: cut width\" as \"9.85\", and the post says so (/cut 9\\.85 wide/)",
+    "ok": true
+  },
+  {
+    "label": "every entry of facts.json has a row in this script’s table",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: a box drawn for a sheet 3 thick, cut from birch-3 (3.2): each notch 0.2 too shallow; the post says so (/0\\.2 too shallow/)",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: the first sample: an edge 120 long, in sheets 3 and 6 thick; the post says so (/edge 120 long in the sample, a sheet 3 thick/)",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: the wall of the second sample: 120 by 45; the post says so (/One wall, 120 by 45/)",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: the two sheets of the second sample: 3.2 and 6.1 thick; the post says so (/is 3\\.2 for one wall here and 6\\.1 for the other/)",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: a short wall's plain top: 80 less a thickness at each end; the post says so (/80 − 3\\.2 − 3\\.2 = 73\\.6/)",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: mdf-6 is the thickest sheet in the table, and the message is for a box 15 tall; the post says so (/15 tall and cut it from `mdf-6`, the thickest sheet/)",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: the row named birch-3: thickness 3.2, kerf 0.15; the post says so (/`sheet\\.thickness` is then 3\\.2 and `sheet\\.kerf` is 0\\.15/)",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: a piece 12 wide cut along its own line, kerf 0.15: it comes out 11.85; the post says so (/with a kerf of 0\\.15, and the piece comes out 11\\.85/)",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: the third sample: a piece 12 wide, a notch 4 wide (one of 3 parts), 20 times its size; the post says so (/A piece 12 wide with a notch 4 wide, drawn 20 times its size/)",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: the burnt band: 0.15 wide; the post says so (/what it burns: 0\\.15 wide/)",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: the piece's outline is cut 12.15 wide and its notch 3.85; the post says so (/cut 12\\.15 wide and its notch 3\\.85 wide/)",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: what is left after the burn: 12 and 4; the post says so (/is 12 and 4\\./)",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: Boxes.py's burn is half the kerf: 0.15 here, 0.075 there; the post says so (/0\\.15 here and 0\\.075 there/)",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: the box, outside to outside: 120 by 80 by 50; the post says so (/The box, 120 by 80 by 50/)",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: a part along the width: 120 / 13 = 9.23; cut wider and narrower by the kerf, both are 9.23 again; the post says so (/both are 9\\.23 once the beam has passed/)",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: a finger and its notch, as drawn: both 9.23; the post says so (/finger 9\\.23 wide for a notch 9\\.23 wide/)",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: the slot: 10 wide, 18 deep; the post says so (/10 wide, 18 deep/)",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: the slot's shape starts 5 above the panel's top edge; the post says so (/starts 5 above the panel's top edge/)",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: the slot drawn 10 wide is cut 9.85 wide (facts.json's value, worked out again); the post says so (/drawn 10 wide is cut 9\\.85 wide/)",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: the kit's lines are 0.5 wide: half a unit; the post says so (/half a unit/)",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: the rays: 15 of them (the compiled etch layer has 15 strokes), kept 8 inside the panel; the post says so (/fifteen lines fanned/)",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: the layout: 8 between panels and 16 around the edge; the post says so (/8 between panels and 16 around the edge/)",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: the page is as wide as the wider row: 328 by 170 (facts.json's page, worked out again); the post says so (/328 by 170/)",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: with mdf-6 every finger is 6.1 long; the post says so (/every finger is 6\\.1 long/)",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: with mdf-6 every cut line moves out by 0.1 where it was 0.075; the post says so (/moves out by 0\\.1 where it was 0\\.075/)",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: the base's outline in the compiled drawing measures 120.15 by 80.15: 120 by 80 and a kerf; the post says so (/120\\.15 by 80\\.15, which is 120 by 80 and a kerf/)",
+    "ok": true
+  },
+  {
+    "label": "worked out from the samples: the PDF's real size: 32.8 centimetres wide makes it 17 tall, a unit a millimetre; the post says so (/a width of 32\\.8 centimetres makes the height 17/)",
+    "ok": true
+  },
+  {
+    "label": "the post shows three screenshots (files, materials, layers), each with alt text, and each has a dark version beside it of the same pixel size",
+    "ok": true
+  },
+  {
+    "label": "[light] the page is headed \"A Box That Fits Its Plywood\", with the \"Part 5 of A Kit and a Table\" subtitle",
+    "ok": true
+  },
+  {
+    "label": "[light] the series list has the series’ five titles in order, this post’s in bold and not a link, the other four as links that answer 200",
+    "ok": true
+  },
+  {
+    "label": "[light] four embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[light] the embeds are 01-fingers, 02-sheets, 03-kerf and 04-box, in that order: each holds its sample’s program as it is in the samples folder",
+    "ok": true
+  },
+  {
+    "label": "[light] each embed shows the drawing compile:samples wrote for it: the same layers, each on the same element in the same colour, and the same paths and text",
+    "ok": true
+  },
+  {
+    "label": "[light] the finished box’s embed draws two layers, cut in #228be6 and etch in #e03131",
+    "ok": true
+  },
+  {
+    "label": "[light] the first embed is one file, and the others name their program and count their files: \"main.pathogen\" and \"3 files\"",
+    "ok": true
+  },
+  {
+    "label": "[light] each embed with several files lists main.pathogen, parts/joints.pathogen and data/materials.csv, each as it is in the samples folder",
+    "ok": true
+  },
+  {
+    "label": "[light] three screenshots show in their light version, loaded, each with the alt text the post gives it",
+    "ok": true
+  },
+  {
+    "label": "[light] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "every link in the post’s body to a page of the site answers 200, and each link into the docs names a heading the docs page has (16 links)",
+    "ok": true
+  },
+  {
+    "label": "the links on the page are the links the post’s file has",
+    "ok": true
+  },
+  {
+    "label": "[light] the page loads with no console error and no request that fails (a favicon let off)",
+    "ok": true
+  },
+  {
+    "label": "[phone] the page is headed, the four embeds draw and the page doesn’t scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[phone] the page loads with no console error and no request that fails (a favicon let off)",
+    "ok": true
+  },
+  {
+    "label": "Open in Playground on the finished box: the card lists its three files in two folders, the kit as a module, the table as data and the program as the main, and the pathogen.json the workspace will write",
+    "ok": true
+  },
+  {
+    "label": "its workspace opens with no error panel, and its preview draws the two layers, cut and etch, each in its colour",
+    "ok": true
+  },
+  {
+    "label": "the workspace’s preview is the drawing compile:samples wrote, path for path",
+    "ok": true
+  },
+  {
+    "label": "the workspace’s files are the sample’s three, each to the letter, with the pathogen.json the workspace writes itself and nothing else",
+    "ok": true
+  },
+  {
+    "label": "the Export dialog opens on SVG with the legend off, and its Download button writes an SVG file that parses",
+    "ok": true
+  },
+  {
+    "label": "an ordinary export also holds a background rectangle the size of the page and the line \"Created in pathogen.studio\", neither of them in a layer, as the post says",
+    "ok": true
+  },
+  {
+    "label": "the Export dialog has a checkbox named \"Drawing only\" under \"Advanced Export Settings\" while SVG is chosen, as the post says, and with it on the Download button writes an SVG file that parses",
+    "ok": true
+  },
+  {
+    "label": "with Drawing only on, the file is the two layers and nothing else: no rectangle, no text, no other element",
+    "ok": true
+  },
+  {
+    "label": "in that file each layer is one path element that carries its name and its colour: cut in #228be6, etch in #e03131",
+    "ok": true
+  },
+  {
+    "label": "the first line and the <svg> tag the post shows are the file’s: the same first line, the same attributes, and the file’s tag has no other",
+    "ok": true
+  },
+  {
+    "label": "the two elements the post shows are the file’s: each attribute shown has the file’s value, and the path data begins as shown",
+    "ok": true
+  },
+  {
+    "label": "the post says the listing is all of the file: the file’s two elements carry no attribute the listing leaves out",
+    "ok": true
+  },
+  {
+    "label": "the exported file’s <svg> gives its size as plain numbers with no unit: width=\"328\" height=\"170\"",
+    "ok": true
+  },
+  {
+    "label": "the workspace this check made is deleted again",
+    "ok": true
+  },
+  {
+    "label": "[dark] the page is headed \"A Box That Fits Its Plywood\", with the \"Part 5 of A Kit and a Table\" subtitle",
+    "ok": true
+  },
+  {
+    "label": "[dark] the series list has the series’ five titles in order, this post’s in bold and not a link, the other four as links that answer 200",
+    "ok": true
+  },
+  {
+    "label": "[dark] four embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[dark] the embeds are 01-fingers, 02-sheets, 03-kerf and 04-box, in that order: each holds its sample’s program as it is in the samples folder",
+    "ok": true
+  },
+  {
+    "label": "[dark] each embed shows the drawing compile:samples wrote for it: the same layers, each on the same element in the same colour, and the same paths and text",
+    "ok": true
+  },
+  {
+    "label": "[dark] the finished box’s embed draws two layers, cut in #228be6 and etch in #e03131",
+    "ok": true
+  },
+  {
+    "label": "[dark] the first embed is one file, and the others name their program and count their files: \"main.pathogen\" and \"3 files\"",
+    "ok": true
+  },
+  {
+    "label": "[dark] each embed with several files lists main.pathogen, parts/joints.pathogen and data/materials.csv, each as it is in the samples folder",
+    "ok": true
+  },
+  {
+    "label": "[dark] three screenshots show in their dark version, loaded, each with the alt text the post gives it",
+    "ok": true
+  },
+  {
+    "label": "[dark] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[dark] the page loads with no console error and no request that fails (a favicon let off)",
+    "ok": true
+  },
+  {
+    "label": "no page errors",
+    "ok": true
+  },
+  {
+    "label": "NOTE: where each listing of code is found",
+    "ok": true,
+    "detail": [
+      "fn count(length, thickness) { (7 lines): 01-fingers.pathogen",
+      "fn edge(length, depth) { (12 lines): 01-fingers.pathogen",
+      "let fingers = edge(length, thickness).rotate(180deg); (2 lines): 01-fingers.pathogen",
+      "import * as kit from \"./parts/joints.pathogen\"; (1 lines): 02-sheets/main.pathogen, 03-kerf/main.pathogen, 04-box/main.pathogen",
+      "let wall = { (10 lines): 02-sheets/main.pathogen",
+      "let shape = kit.panel(wall, sheet.thickness, sides); (1 lines): 02-sheets/main.pathogen",
+      "export fn panel(size, thickness, sides) { (31 lines): 02-sheets/parts/joints.pathogen, 03-kerf/parts/joints.pathogen, 04-box/parts/joints.pathogen",
+      "export fn edge(length, depth, before, after) { (20 lines): 02-sheets/parts/joints.pathogen, 03-kerf/parts/joints.pathogen, 04-box/parts/joints.pathogen",
+      "import materials from \"./data/materials.csv\" with { (7 lines): 02-sheets/main.pathogen, 03-kerf/main.pathogen, 04-box/main.pathogen",
+      "let sheet = kit.sheetNamed(materials, 'birch-3'); (1 lines): 03-kerf/main.pathogen, 04-box/main.pathogen",
+      "export fn cut(shape, at, kerf) { (4 lines): 02-sheets/parts/joints.pathogen, 03-kerf/parts/joints.pathogen, 04-box/parts/joints.pathogen",
+      "let box = { (6 lines): 04-box/main.pathogen",
+      "export fn openBox(box, thickness) { (39 lines): 02-sheets/parts/joints.pathogen, 03-kerf/parts/joints.pathogen, 04-box/parts/joints.pathogen",
+      "let slot = { (14 lines): 04-box/main.pathogen",
+      "let cut = PathLayer('cut') << kit.cutStyle; (2 lines): 04-box/main.pathogen",
+      "cut.apply { (7 lines): 04-box/main.pathogen",
+      "export const cutStyle = #{ (10 lines): 02-sheets/parts/joints.pathogen, 03-kerf/parts/joints.pathogen, 04-box/parts/joints.pathogen",
+      "let gap = 8; (10 lines): 04-box/main.pathogen"
+    ]
+  },
+  {
+    "label": "NOTE: numbers in the post’s prose that are in neither facts.json, a sample, quoted-messages.ts’ output nor the sums above",
+    "ok": true,
+    "detail": [
+      "3.3: \"…over: one cutting service [puts it at 3.2 to 3.3]. Boxes.py's manual says the…\""
+    ]
+  },
+  {
+    "label": "NOTE: what each embed’s file label reads (the file shown, and the count)",
+    "ok": true,
+    "detail": [
+      "01-fingers: one file, no label",
+      "02-sheets: \"main.pathogen\" and \"3 files\"",
+      "03-kerf: \"main.pathogen\" and \"3 files\"",
+      "04-box: \"main.pathogen\" and \"3 files\""
+    ]
+  },
+  {
+    "label": "NOTE: the post’s links to other sites, each with what it answered a request from this script",
+    "ok": true,
+    "detail": [
+      "200  https://en.wikipedia.org/wiki/Box_joint",
+      "200  https://florianfesti.github.io/boxes/html/usermanual.html",
+      "200  https://laserflair.co.uk/plywood-pitfalls/",
+      "200  https://courses.ideate.cmu.edu/16-223/f2017/text/flatpack/boxes.html",
+      "200  https://help.ponoko.com/en/articles/4442594-how-much-material-does-the-laser-burn-away",
+      "200  https://docs.lightburnsoftware.com/latest/GetStarted/ColorsAndLayers/",
+      "200  https://help.ponoko.com/en/articles/2688732-how-should-i-specify-laser-actions",
+      "200  https://docs.lightburnsoftware.com/latest/Reference/CutSettingsEditor/LineMode/",
+      "200  https://support.glowforge.com/hc/en-us/articles/360033633394-make-a-gift-tag-from-scratch-using-inkscape"
+    ]
+  },
+  {
+    "label": "NOTE: what the New Workspace page lists for the finished box",
+    "ok": true,
+    "detail": {
+      "what": "3 files in 2 folders",
+      "rows": [
+        "data",
+        "  materials.csv data",
+        "parts",
+        "  joints.pathogen module",
+        "main.pathogen main",
+        "pathogen.json new"
+      ]
+    }
+  },
+  {
+    "label": "NOTE: the new workspace: its tree’s rows, and the files the API holds for it",
+    "ok": true,
+    "detail": {
+      "tree": [
+        "data",
+        "data/materials.csv",
+        "parts",
+        "parts/joints.pathogen",
+        "main.pathogen",
+        "pathogen.json"
+      ],
+      "stored": [
+        "data/materials.csv",
+        "main.pathogen",
+        "parts/joints.pathogen"
+      ]
+    }
+  },
+  {
+    "label": "NOTE: the two exported files",
+    "ok": true,
+    "detail": {
+      "openedBy": "the breadcrumb’s \"More actions\" menu, then Export",
+      "dialog": {
+        "title": "Export",
+        "format": "SVGvector file",
+        "legend": "false",
+        "button": "Download SVG ↓"
+      },
+      "ordinary": {
+        "name": "A-small-open-box-for-a-desk-cut-from-one-sheet-five.svg",
+        "characters": 21675,
+        "svg": {
+          "xmlns": "http://www.w3.org/2000/svg",
+          "width": "328",
+          "height": "170",
+          "viewBox": "0 0 328 170"
+        },
+        "rects": [
+          {
+            "id": "preview-bg",
+            "width": "328",
+            "height": "170",
+            "fill": "#f5f5f5",
+            "x": "0",
+            "y": "0",
+            "inLayer": "false"
+          }
+        ],
+        "texts": [
+          {
+            "words": "Created in pathogen.studio",
+            "inLayer": false
+          }
+        ],
+        "keptAt": "tmp/b5/verify-export.svg"
+      },
+      "drawingOnly": {
+        "name": "A-small-open-box-for-a-desk-cut-from-one-sheet-five.svg",
+        "characters": 6861,
+        "svg": {
+          "xmlns": "http://www.w3.org/2000/svg",
+          "width": "328",
+          "height": "170",
+          "viewBox": "0 0 328 170"
+        },
+        "keptAt": "tmp/b5/verify-export-drawing-only.svg"
+      }
+    }
+  }
+]

@@ -1,0 +1,1588 @@
+{
+  "ran": "2026-12-19T03:24:22.745Z",
+  "passed": 123,
+  "of": 123,
+  "checks": [
+    {
+      "theme": "light",
+      "name": "A1 the page is in this theme",
+      "pass": true,
+      "seen": "data-theme=\"light\""
+    },
+    {
+      "theme": "light",
+      "name": "A2 SVG is the format chosen; no .svg-settings block is left",
+      "pass": true,
+      "seen": "format svg; title \"Export\"; button \"Download SVG ↓\""
+    },
+    {
+      "theme": "light",
+      "name": "A3 on a fresh open the Advanced section is closed and the Drawing only box unchecked",
+      "pass": true,
+      "seen": "section open false; checked false; label \"Drawing only\"; row showing false"
+    },
+    {
+      "theme": "light",
+      "name": "A4 the note reads",
+      "pass": true,
+      "seen": "For a laser cutter, a plotter or a cutting machine. With this on, the file holds the layers the preview shows and nothing else: no background, no Created in pathogen.studio line, no legend."
+    },
+    {
+      "theme": "light",
+      "name": "A5 the preview has #pathogen-watermark",
+      "pass": true,
+      "seen": "watermark true: \"Created inpathogen.studio\" at 1163,649,1243,658; the page's rectangle at 353,198,1248,662"
+    },
+    {
+      "theme": "light",
+      "name": "A6 the Include legend row and its note show",
+      "pass": true,
+      "seen": "legend row true, note true"
+    },
+    {
+      "theme": "light",
+      "name": "A7 the Drawing only box names its note with aria-describedby (an element has that id); Show Grid names none while Drawing only is off",
+      "pass": true,
+      "seen": "#svg-drawing-only aria-describedby=\"svg-drawing-only-note\": \"For a laser cutter, a plotter or a cutting machine…\"; #export-grid-enabled aria-describedby: absent"
+    },
+    {
+      "theme": "light",
+      "name": "1-opens: the branding line is in the bottom right corner of the page, in the window",
+      "pass": true,
+      "seen": "the line at 1163,649,1243,658; the page's rectangle at 353,198,1248,662"
+    },
+    {
+      "theme": "light",
+      "name": "5-row: the section open, the box off: the Drawing only row is first, with its note; Show Grid is enabled, its note hidden; all in view",
+      "pass": true,
+      "seen": "section open true; row true, note true, checked false; grid disabled false, grid note false; in view: {\"#svg-drawing-only-row\":true,\"#svg-drawing-only-note\":true,\"#export-grid-enabled\":true,\"details.advanced-settings\":true}"
+    },
+    {
+      "theme": "light",
+      "name": "B1 the default file parses, and has rect#preview-bg",
+      "pass": true,
+      "seen": "Desk-box.svg, 21675 characters; children: defs rect#preview-bg g#preview-layers path#preview-path g#pathogen-watermark"
+    },
+    {
+      "theme": "light",
+      "name": "B2 it has g#pathogen-watermark, with the branding words",
+      "pass": true,
+      "seen": "\"pathogen.studio\" in the file: true"
+    },
+    {
+      "theme": "light",
+      "name": "B3 it has a <style> with @font-face",
+      "pass": true,
+      "seen": "@font-face { font-family: 'Baumans'; src: url(data:font/woff2;base64,d09GMgABAAAAAAVkAAsAAAAACYgAAAUWAAEAAAAAAAAAAAAAAAA"
+    },
+    {
+      "theme": "light",
+      "name": "B4 it has g#preview-layers",
+      "pass": true,
+      "seen": "counts: {\"svg\":1,\"defs\":1,\"style\":1,\"rect\":1,\"g\":2,\"path\":3,\"text\":1,\"tspan\":2}"
+    },
+    {
+      "theme": "light",
+      "name": "B5 its two layer elements carry data-layer-name and no id",
+      "pass": true,
+      "seen": "path in g#preview-layers: id=(none) data-layer-name=cut; path in g#preview-layers: id=(none) data-layer-name=etch"
+    },
+    {
+      "theme": "light",
+      "name": "B6 the default file is, character for character, the one downloaded before the ViewBox fix",
+      "pass": true,
+      "seen": "21675 characters in both (kept as tmp/export-drawing-only/default-before-origin-fix.svg, the second run's file)"
+    },
+    {
+      "theme": "light",
+      "name": "C1 the section is open and the box checked",
+      "pass": true,
+      "seen": "section open true; checked true"
+    },
+    {
+      "theme": "light",
+      "name": "C2 .legend-toggle-row and #legend-note are not displayed",
+      "pass": true,
+      "seen": "legend row shown false; note shown false"
+    },
+    {
+      "theme": "light",
+      "name": "C3 the preview has no #pathogen-watermark",
+      "pass": true,
+      "seen": "watermark false"
+    },
+    {
+      "theme": "light",
+      "name": "C4 the preview still has #preview-bg",
+      "pass": true,
+      "seen": "#preview-bg true, fill #f5f5f5"
+    },
+    {
+      "theme": "light",
+      "name": "C5 Show Grid is disabled and unchecked, and its note shows",
+      "pass": true,
+      "seen": "disabled true, checked false, note shown true: \"Off while Drawing only is on: the grid isn’t part of the drawing.\""
+    },
+    {
+      "theme": "light",
+      "name": "C6 while Drawing only is on, Show Grid names its note with aria-describedby (an element has that id); the Drawing only box still names its own",
+      "pass": true,
+      "seen": "#export-grid-enabled aria-describedby: \"export-grid-note\"; #svg-drawing-only aria-describedby=\"svg-drawing-only-note\""
+    },
+    {
+      "theme": "light",
+      "name": "2-drawing-only: the Drawing only row and its note are in view",
+      "pass": true,
+      "seen": "{\"#svg-drawing-only-row\":true,\"#svg-drawing-only-note\":true,\"#export-grid-enabled\":true,\"#export-grid-note\":true}"
+    },
+    {
+      "theme": "light",
+      "name": "D1 the file starts with the <?xml line and parses",
+      "pass": true,
+      "seen": "first line: <?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+    },
+    {
+      "theme": "light",
+      "name": "D2 the root is <svg> with xmlns, width 328, height 170, viewBox 0 0 328 170",
+      "pass": true,
+      "seen": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"328\" height=\"170\" viewBox=\"0 0 328 170\">"
+    },
+    {
+      "theme": "light",
+      "name": "D3 its children are exactly path#cut then path#etch, each with its data-layer-name",
+      "pass": true,
+      "seen": "path#cut[layer cut] path#etch[layer etch]"
+    },
+    {
+      "theme": "light",
+      "name": "D4 no rect, text, style, defs or g anywhere",
+      "pass": true,
+      "seen": "counts: {\"svg\":1,\"path\":2}"
+    },
+    {
+      "theme": "light",
+      "name": "D5 no attribute starts data-has-",
+      "pass": true,
+      "seen": "none"
+    },
+    {
+      "theme": "light",
+      "name": "D6 \"pathogen.studio\" is nowhere in the file",
+      "pass": true,
+      "seen": "in the file: false"
+    },
+    {
+      "theme": "light",
+      "name": "D8 the cut layer's text starts <path data-layer-name=\"cut\" id=\"cut\" d=\"",
+      "pass": true,
+      "seen": "<path data-layer-name=\"cut\" id=\"cut\" d=\"M 16 16 m -0.0749999"
+    },
+    {
+      "theme": "light",
+      "name": "D9 the only attribute starting data- anywhere in the file is data-layer-name",
+      "pass": true,
+      "seen": "data-layer-name"
+    },
+    {
+      "theme": "light",
+      "name": "D7 the dialog reports no error",
+      "pass": true,
+      "seen": "status \"\"; Desk-box.svg (image/svg+xml), 6861 characters, the default 21675"
+    },
+    {
+      "theme": "light",
+      "name": "E1 the dialog file and the CLI file agree: root viewBox, width, height; each layer d, fill, stroke, stroke-width",
+      "pass": true,
+      "seen": "no difference; cut d 5614 characters, etch d 915; root {\"xmlns\":\"http://www.w3.org/2000/svg\",\"width\":\"328\",\"height\":\"170\",\"viewBox\":\"0 0 328 170\"}"
+    },
+    {
+      "theme": "light",
+      "name": "H1 PNG: the section is open, the Drawing only row and note are not displayed, the legend row shows, the preview has the watermark",
+      "pass": true,
+      "seen": "format png; section open true; row shown false (hidden attribute true), note shown false (hidden true); legend row true; watermark true; button \"Download PNG ↓\""
+    },
+    {
+      "theme": "light",
+      "name": "4-png: the Include legend row and the open Advanced section are both in view",
+      "pass": true,
+      "seen": "{\".legend-toggle-row\":true,\"details.advanced-settings\":true}"
+    },
+    {
+      "theme": "light",
+      "name": "H2 PDF: the Drawing only row and note are not displayed, the legend row shows, the preview has the watermark",
+      "pass": true,
+      "seen": "format pdf; section open true; row shown false, note shown false; legend row true; watermark true; button \"Download PDF ↓\""
+    },
+    {
+      "theme": "light",
+      "name": "H3 SVG again: the row and its note are back, the box still checked, the watermark gone",
+      "pass": true,
+      "seen": "format svg; section open true; row shown true, note shown true; checked true; watermark false; legend row false"
+    },
+    {
+      "theme": "light",
+      "name": "F1 unchecked, Include legend on: the preview has #pathogen-legend",
+      "pass": true,
+      "seen": "legend true, transform translate(240, -120); switch true; .legend-settings shown true; watermark false"
+    },
+    {
+      "theme": "light",
+      "name": "F2 checked: no #pathogen-legend, no #pathogen-watermark, .legend-settings hidden",
+      "pass": true,
+      "seen": "legend false; watermark false; .legend-settings shown false; legend row shown false"
+    },
+    {
+      "theme": "light",
+      "name": "F3 unchecked: #pathogen-legend is back with the same transform, the switch still on",
+      "pass": true,
+      "seen": "legend true, transform translate(240, -120) (was translate(240, -120)); switch true; .legend-settings shown true; watermark false"
+    },
+    {
+      "theme": "light",
+      "name": "F4 the legend turned off again: the watermark is back",
+      "pass": true,
+      "seen": "legend false; watermark true; switch false"
+    },
+    {
+      "theme": "light",
+      "name": "G1 Show Grid checked: the preview shows a grid",
+      "pass": true,
+      "seen": "box checked true; #preview-grid {\"styleDisplay\":\"block\",\"computedDisplay\":\"block\",\"fill\":\"url(#snapshot-grid)\",\"x\":\"0\",\"y\":\"0\",\"width\":\"328\",\"height\":\"170\",\"box\":[353,198,1248,662]}; patterns: snapshot-grid"
+    },
+    {
+      "theme": "light",
+      "name": "G2 Drawing only checked: the grid is gone from the preview",
+      "pass": true,
+      "seen": "#preview-grid null; patterns: none; watermark false"
+    },
+    {
+      "theme": "light",
+      "name": "G3 #export-grid-enabled is disabled and unchecked, #export-grid-note shows",
+      "pass": true,
+      "seen": "disabled true; checked false; note shown true"
+    },
+    {
+      "theme": "light",
+      "name": "G4 the file has no grid rect and no pattern",
+      "pass": true,
+      "seen": "children: path#cut[layer cut] path#etch[layer etch]; counts: {\"svg\":1,\"path\":2}; \"grid\" in the file: false; 6861 characters"
+    },
+    {
+      "theme": "light",
+      "name": "G5 unchecked: the grid is back, the box enabled and checked",
+      "pass": true,
+      "seen": "#preview-grid {\"styleDisplay\":\"block\",\"computedDisplay\":\"block\",\"fill\":\"url(#snapshot-grid)\",\"x\":\"0\",\"y\":\"0\",\"width\":\"328\",\"height\":\"170\",\"box\":[353,198,1248,662]}; disabled false; checked true; note shown false; watermark true"
+    },
+    {
+      "theme": "light",
+      "name": "G6 the grid turned off again",
+      "pass": true,
+      "seen": "#preview-grid null; checked false"
+    },
+    {
+      "theme": "light",
+      "name": "I1 the box on, Cancel, Export again: the section is open, the box checked, the preview has no watermark",
+      "pass": true,
+      "seen": "section open true; checked true; row shown true; watermark false; format svg; legend row shown false"
+    },
+    {
+      "theme": "light",
+      "name": "I2 the page reloaded: the box is unchecked, the section closed",
+      "pass": true,
+      "seen": "checked false; section open false; watermark true; legend row shown true"
+    },
+    {
+      "theme": "light",
+      "name": "J1 the etch layer is hidden with its eye",
+      "pass": true,
+      "seen": "the eye reads \"Show layer\"; the preview's etch element: style=\"display: none;\""
+    },
+    {
+      "theme": "light",
+      "name": "J2 the file's only layer element is cut",
+      "pass": true,
+      "seen": "children: path#cut[layer cut]; 5853 characters; the dialog's preview held: cut, etch [style display: none;]"
+    },
+    {
+      "theme": "light",
+      "name": "J3 the layer is shown again",
+      "pass": true,
+      "seen": "the eye reads \"Hide layer\"; style=\"\""
+    },
+    {
+      "theme": "light",
+      "name": "N1 in A: Transparent background on (PNG), then SVG with Drawing only on",
+      "pass": true,
+      "seen": "transparent true; format svg; Drawing only true; section open true"
+    },
+    {
+      "theme": "light",
+      "name": "N2 workspace B opened in the same page (history.pushState and a popstate event): window.__marker is still there",
+      "pass": true,
+      "seen": "marker kept; the store's workspace is B; path /workspace/origin-check--<B>"
+    },
+    {
+      "theme": "light",
+      "name": "N3 in B: the format is SVG, Drawing only is off, the section closed",
+      "pass": true,
+      "seen": "format svg; Drawing only false; section open false; watermark true; title \"Export\""
+    },
+    {
+      "theme": "light",
+      "name": "N3b in B: PNG chosen, Transparent background is off",
+      "pass": true,
+      "seen": "format png; transparent false"
+    },
+    {
+      "theme": "light",
+      "name": "N4 back in A the same way: window.__marker is still there",
+      "pass": true,
+      "seen": "marker kept; the store's workspace is A"
+    },
+    {
+      "theme": "light",
+      "name": "N5 back in A: the format is SVG, Drawing only is off, the section closed",
+      "pass": true,
+      "seen": "format svg; Drawing only false; section open false; watermark true; title \"Export\""
+    },
+    {
+      "theme": "light",
+      "name": "N5b back in A: PNG chosen, Transparent background is off",
+      "pass": true,
+      "seen": "format png; transparent false"
+    },
+    {
+      "theme": "light",
+      "name": "L1 no page error",
+      "pass": true,
+      "seen": "none"
+    },
+    {
+      "theme": "light",
+      "name": "L2 no console error (the browser's own request for /favicon.ico aside)",
+      "pass": true,
+      "seen": "none; not counted: 1 404 for http://localhost:3000/favicon.ico"
+    },
+    {
+      "theme": "light",
+      "name": "M0 the CLI file: viewBox -100 -50 200 100, and the whole rectangle on its page",
+      "pass": true,
+      "seen": "root viewBox=\"-100 -50 200 100\" width=\"200\" height=\"100\"; drawn: shows the whole rectangle: its corners land at 10,10 and 190,90; the <svg> covers 0,0,200,100 (overflow hidden), inside 0,0,640,420"
+    },
+    {
+      "theme": "light",
+      "name": "M1 the workspace: the store's origin is -100, -50, and its own preview shows the whole rectangle",
+      "pass": true,
+      "seen": "store {\"viewBoxOriginX\":-100,\"viewBoxOriginY\":-50,\"width\":200,\"height\":100,\"error\":null,\"warnings\":0}; preview viewBox=\"-112 -62 224 124\"; shows the whole rectangle: its corners land at 816.4,290.9 and 1228.6,474.1; the <svg> covers 766,0,1279,765 (overflow hidden), inside 0,0,1280,765"
+    },
+    {
+      "theme": "light",
+      "name": "M2 the dialog's preview: viewBox -100 -50 200 100 at zoom 100%",
+      "pass": true,
+      "seen": "viewBox=\"-100 -50 200 100\"; zoom 1"
+    },
+    {
+      "theme": "light",
+      "name": "M3 the dialog's preview shows the whole rectangle",
+      "pass": true,
+      "seen": "shows the whole rectangle: its corners land at 397.8,251 and 1203.3,609; the <svg> covers 353,32,1248,828 (overflow hidden), inside 321,0,1280,860; #preview-bg {\"id\":\"preview-bg\",\"width\":\"200\",\"height\":\"100\",\"fill\":\"#f5f5f5\",\"x\":\"-100\",\"y\":\"-50\"}"
+    },
+    {
+      "theme": "light",
+      "name": "M4 the branding line's text is at x 98, y 48",
+      "pass": true,
+      "seen": "x=98 y=48"
+    },
+    {
+      "theme": "light",
+      "name": "M5 the ordinary SVG: root viewBox -100 -50 200 100, width 200, height 100",
+      "pass": true,
+      "seen": "viewBox=\"-100 -50 200 100\" width=\"200\" height=\"100\""
+    },
+    {
+      "theme": "light",
+      "name": "M6 its #preview-bg is at x -100, y -50",
+      "pass": true,
+      "seen": "{\"id\":\"preview-bg\",\"width\":\"200\",\"height\":\"100\",\"fill\":\"#f5f5f5\",\"x\":\"-100\",\"y\":\"-50\"}"
+    },
+    {
+      "theme": "light",
+      "name": "M7 drawn in a frame, the rectangle's corners land at 10,10 and 190,90 of a 200 by 100 page",
+      "pass": true,
+      "seen": "shows the whole rectangle: its corners land at 10,10 and 190,90; the <svg> covers 0,0,200,100 (overflow hidden), inside 0,0,640,420"
+    },
+    {
+      "theme": "light",
+      "name": "M8 the Drawing only SVG: root viewBox -100 -50 200 100, and the whole rectangle on its page",
+      "pass": true,
+      "seen": "viewBox=\"-100 -50 200 100\" width=\"200\" height=\"100\"; children: path#marks[layer marks]; drawn: shows the whole rectangle: its corners land at 10,10 and 190,90; the <svg> covers 0,0,200,100 (overflow hidden), inside 0,0,640,420"
+    },
+    {
+      "theme": "light",
+      "name": "M9 it equals the CLI's file: root viewBox, width, height; the path's d, fill, stroke, stroke-width, and every other attribute",
+      "pass": true,
+      "seen": "no difference; path attributes: data-layer-name, id, d, fill, stroke, stroke-width"
+    },
+    {
+      "theme": "light",
+      "name": "M10 the legend lies inside the frame (x -100…100, y -50…50), or is larger than this canvas",
+      "pass": true,
+      "seen": "transform=\"translate(-20, 0)\"; its box (getBBox plus the translate) x -20…92, y 0…38.91, 112 by 38.91 (the card 112 by 34.6); overhang {\"left\":0,\"top\":0,\"right\":0,\"bottom\":0}"
+    },
+    {
+      "theme": "light",
+      "name": "M10b the legend's translate is on the snap grid's lines in x and in y",
+      "pass": true,
+      "seen": "transform=\"translate(-20, 0)\"; Snap is on, size 20 (the workspace's grid size: 20)"
+    },
+    {
+      "theme": "light",
+      "name": "M11 the SVG downloaded with the legend: the same viewBox, and the legend's translate is the preview's",
+      "pass": true,
+      "seen": "root viewBox=\"-100 -50 200 100\"; #pathogen-legend transform=\"translate(-20, 0)\" (the preview's: \"translate(-20, 0)\")"
+    },
+    {
+      "theme": "light",
+      "name": "M12 Show Grid on: the preview shows #preview-grid at x -100, y -50",
+      "pass": true,
+      "seen": "{\"styleDisplay\":\"block\",\"computedDisplay\":\"block\",\"fill\":\"url(#snapshot-grid)\",\"x\":\"-100\",\"y\":\"-50\",\"width\":\"200\",\"height\":\"100\",\"box\":[353,206,1248,654]}"
+    },
+    {
+      "theme": "light",
+      "name": "M13 the PNG at scale 1 is 200 by 100 px",
+      "pass": true,
+      "seen": "200 by 100; the dialog said \"Artwork 200 × 100 units — exports at 200 × 100 px.\""
+    },
+    {
+      "theme": "light",
+      "name": "M14 its stroke crosses row y=50 near x=10 and x=190 (and x=100, the centre line), and column x=60 near y=10 and y=90",
+      "pass": true,
+      "seen": "blue on row 50 at x = 9, 10, 99, 100, 189, 190; on column 60 at y = 9, 10, 89, 90; all the blue lies in x 9…190, y 0…99"
+    },
+    {
+      "theme": "light",
+      "name": "M15 the PDF's page holds the whole rectangle and its centre line: the blue spans 180 of the page's units across and 100 down, clear of the edges",
+      "pass": true,
+      "seen": "the page as a PNG is 1800 by 936 px (/tmp/export-drawing-only/origin-pdf.png); the blue lies in x 118…1681, y 36…899: 86.9% of the width (whole: 86.4%), 92.3% of the height (whole: 92.3%)"
+    },
+    {
+      "theme": "light",
+      "name": "M16 the crop dialog: the crop square is x -50, y -50, size 100, and its preview shows the whole rectangle",
+      "pass": true,
+      "seen": "\"Set Thumbnail\": preview viewBox=\"-100 -50 200 100\"; crop x -50, y -50, size 100; shows the whole rectangle: its corners land at 374,275.5 and 1202,643.5; the <svg> covers 328,91,1248,828 (overflow hidden), inside 296,59,1280,860"
+    },
+    {
+      "theme": "light",
+      "name": "M17 the snapshot's stored SVG: root viewBox -100 -50 200 100, and the whole rectangle on its page",
+      "pass": true,
+      "seen": "GET /snapshot/<id>/svg answered 200, 486 bytes; root viewBox=\"-100 -50 200 100\" width=\"200\" height=\"100\"; drawn: shows the whole rectangle: its corners land at 10,10 and 190,90; the <svg> covers 0,0,200,100 (overflow hidden), inside 0,0,640,420"
+    },
+    {
+      "theme": "light",
+      "name": "M19 the thumbnail holds the middle of the rectangle: its centre line down the middle, its top and bottom edges a tenth in",
+      "pass": true,
+      "seen": "256 by 256 px; blue on row 128 at x = 126, 127, 128, 129; on column 60 at y = 24, 25, 26, 229, 230, 231; all the blue lies in x 0…255, y 0…255"
+    },
+    {
+      "theme": "light",
+      "name": "M18 the snapshot's page: the large picture shows the whole rectangle",
+      "pass": true,
+      "seen": "the largest of 2 drawings of the layer on the page: viewBox=\"-100 -50 200 100\" (in a frame of its own, whose coordinates these are); shows the whole rectangle: its corners land at 180.4,48.9 and 1060.6,440.1; the <svg> covers 0,0,1241,489 (overflow hidden), inside 0,0,1241,489; <img> elements on the page: none"
+    },
+    {
+      "theme": "light",
+      "name": "M-L1 no page error",
+      "pass": true,
+      "seen": "none"
+    },
+    {
+      "theme": "light",
+      "name": "M-L2 no console error (the browser's own request for /favicon.ico aside)",
+      "pass": true,
+      "seen": "none"
+    },
+    {
+      "theme": "dark",
+      "name": "A1 the page is in this theme",
+      "pass": true,
+      "seen": "data-theme=\"dark\""
+    },
+    {
+      "theme": "dark",
+      "name": "A2 SVG is the format chosen; no .svg-settings block is left",
+      "pass": true,
+      "seen": "format svg; title \"Export\"; button \"Download SVG ↓\""
+    },
+    {
+      "theme": "dark",
+      "name": "A3 on a fresh open the Advanced section is closed and the Drawing only box unchecked",
+      "pass": true,
+      "seen": "section open false; checked false; label \"Drawing only\"; row showing false"
+    },
+    {
+      "theme": "dark",
+      "name": "A4 the note reads",
+      "pass": true,
+      "seen": "For a laser cutter, a plotter or a cutting machine. With this on, the file holds the layers the preview shows and nothing else: no background, no Created in pathogen.studio line, no legend."
+    },
+    {
+      "theme": "dark",
+      "name": "A5 the preview has #pathogen-watermark",
+      "pass": true,
+      "seen": "watermark true: \"Created inpathogen.studio\" at 1163,649,1243,658; the page's rectangle at 353,198,1248,662"
+    },
+    {
+      "theme": "dark",
+      "name": "A6 the Include legend row and its note show",
+      "pass": true,
+      "seen": "legend row true, note true"
+    },
+    {
+      "theme": "dark",
+      "name": "A7 the Drawing only box names its note with aria-describedby (an element has that id); Show Grid names none while Drawing only is off",
+      "pass": true,
+      "seen": "#svg-drawing-only aria-describedby=\"svg-drawing-only-note\": \"For a laser cutter, a plotter or a cutting machine…\"; #export-grid-enabled aria-describedby: absent"
+    },
+    {
+      "theme": "dark",
+      "name": "1-opens: the branding line is in the bottom right corner of the page, in the window",
+      "pass": true,
+      "seen": "the line at 1163,649,1243,658; the page's rectangle at 353,198,1248,662"
+    },
+    {
+      "theme": "dark",
+      "name": "5-row: the section open, the box off: the Drawing only row is first, with its note; Show Grid is enabled, its note hidden; all in view",
+      "pass": true,
+      "seen": "section open true; row true, note true, checked false; grid disabled false, grid note false; in view: {\"#svg-drawing-only-row\":true,\"#svg-drawing-only-note\":true,\"#export-grid-enabled\":true,\"details.advanced-settings\":true}"
+    },
+    {
+      "theme": "dark",
+      "name": "C1 the section is open and the box checked",
+      "pass": true,
+      "seen": "section open true; checked true"
+    },
+    {
+      "theme": "dark",
+      "name": "C2 .legend-toggle-row and #legend-note are not displayed",
+      "pass": true,
+      "seen": "legend row shown false; note shown false"
+    },
+    {
+      "theme": "dark",
+      "name": "C3 the preview has no #pathogen-watermark",
+      "pass": true,
+      "seen": "watermark false"
+    },
+    {
+      "theme": "dark",
+      "name": "C4 the preview still has #preview-bg",
+      "pass": true,
+      "seen": "#preview-bg true, fill #f5f5f5"
+    },
+    {
+      "theme": "dark",
+      "name": "C5 Show Grid is disabled and unchecked, and its note shows",
+      "pass": true,
+      "seen": "disabled true, checked false, note shown true: \"Off while Drawing only is on: the grid isn’t part of the drawing.\""
+    },
+    {
+      "theme": "dark",
+      "name": "C6 while Drawing only is on, Show Grid names its note with aria-describedby (an element has that id); the Drawing only box still names its own",
+      "pass": true,
+      "seen": "#export-grid-enabled aria-describedby: \"export-grid-note\"; #svg-drawing-only aria-describedby=\"svg-drawing-only-note\""
+    },
+    {
+      "theme": "dark",
+      "name": "2-drawing-only: the Drawing only row and its note are in view",
+      "pass": true,
+      "seen": "{\"#svg-drawing-only-row\":true,\"#svg-drawing-only-note\":true,\"#export-grid-enabled\":true,\"#export-grid-note\":true}"
+    },
+    {
+      "theme": "dark",
+      "name": "D1 the file starts with the <?xml line and parses",
+      "pass": true,
+      "seen": "first line: <?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+    },
+    {
+      "theme": "dark",
+      "name": "D2 the root is <svg> with xmlns, width 328, height 170, viewBox 0 0 328 170",
+      "pass": true,
+      "seen": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"328\" height=\"170\" viewBox=\"0 0 328 170\">"
+    },
+    {
+      "theme": "dark",
+      "name": "D3 its children are exactly path#cut then path#etch, each with its data-layer-name",
+      "pass": true,
+      "seen": "path#cut[layer cut] path#etch[layer etch]"
+    },
+    {
+      "theme": "dark",
+      "name": "D4 no rect, text, style, defs or g anywhere",
+      "pass": true,
+      "seen": "counts: {\"svg\":1,\"path\":2}"
+    },
+    {
+      "theme": "dark",
+      "name": "D5 no attribute starts data-has-",
+      "pass": true,
+      "seen": "none"
+    },
+    {
+      "theme": "dark",
+      "name": "D6 \"pathogen.studio\" is nowhere in the file",
+      "pass": true,
+      "seen": "in the file: false"
+    },
+    {
+      "theme": "dark",
+      "name": "D8 the cut layer's text starts <path data-layer-name=\"cut\" id=\"cut\" d=\"",
+      "pass": true,
+      "seen": "<path data-layer-name=\"cut\" id=\"cut\" d=\"M 16 16 m -0.0749999"
+    },
+    {
+      "theme": "dark",
+      "name": "D9 the only attribute starting data- anywhere in the file is data-layer-name",
+      "pass": true,
+      "seen": "data-layer-name"
+    },
+    {
+      "theme": "dark",
+      "name": "D7 the dialog reports no error",
+      "pass": true,
+      "seen": "status \"\"; Desk-box.svg (image/svg+xml), 6861 characters"
+    },
+    {
+      "theme": "dark",
+      "name": "4-png: PNG: the section is open, the Drawing only row and note are not displayed, the legend row shows, the preview has the watermark",
+      "pass": true,
+      "seen": "format png; section open true; row shown false (hidden attribute true), note shown false (hidden true); legend row true; watermark true; button \"Download PNG ↓\""
+    },
+    {
+      "theme": "dark",
+      "name": "4-png: the Include legend row and the open Advanced section are both in view",
+      "pass": true,
+      "seen": "{\".legend-toggle-row\":true,\"details.advanced-settings\":true}"
+    },
+    {
+      "theme": "dark",
+      "name": "L1 no page error",
+      "pass": true,
+      "seen": "none"
+    },
+    {
+      "theme": "dark",
+      "name": "L2 no console error (the browser's own request for /favicon.ico aside)",
+      "pass": true,
+      "seen": "none"
+    },
+    {
+      "theme": "dark",
+      "name": "M2 the dialog's preview: viewBox -100 -50 200 100 at zoom 100%",
+      "pass": true,
+      "seen": "viewBox=\"-100 -50 200 100\"; zoom 1"
+    },
+    {
+      "theme": "dark",
+      "name": "M3 the dialog's preview shows the whole rectangle",
+      "pass": true,
+      "seen": "shows the whole rectangle: its corners land at 397.8,251 and 1203.3,609; the <svg> covers 353,32,1248,828 (overflow hidden), inside 321,0,1280,860; #preview-bg {\"id\":\"preview-bg\",\"width\":\"200\",\"height\":\"100\",\"fill\":\"#f5f5f5\",\"x\":\"-100\",\"y\":\"-50\"}"
+    },
+    {
+      "theme": "dark",
+      "name": "M4 the branding line's text is at x 98, y 48",
+      "pass": true,
+      "seen": "x=98 y=48"
+    },
+    {
+      "theme": "dark",
+      "name": "M-L1 no page error",
+      "pass": true,
+      "seen": "none"
+    },
+    {
+      "theme": "dark",
+      "name": "M-L2 no console error (the browser's own request for /favicon.ico aside)",
+      "pass": true,
+      "seen": "none"
+    },
+    {
+      "theme": "both",
+      "name": "1-opens: both versions are saved, the same size",
+      "pass": true,
+      "seen": "light 1920x1290, dark 1920x1290"
+    },
+    {
+      "theme": "both",
+      "name": "2-drawing-only: both versions are saved, the same size",
+      "pass": true,
+      "seen": "light 1920x1290, dark 1920x1290"
+    },
+    {
+      "theme": "both",
+      "name": "3-advanced: both versions are saved, the same size",
+      "pass": true,
+      "seen": "light 1920x1290, dark 1920x1290"
+    },
+    {
+      "theme": "both",
+      "name": "4-png: both versions are saved, the same size",
+      "pass": true,
+      "seen": "light 1920x1290, dark 1920x1290"
+    },
+    {
+      "theme": "both",
+      "name": "5-row: both versions are saved, the same size",
+      "pass": true,
+      "seen": "light 642x644, dark 642x644"
+    },
+    {
+      "theme": "both",
+      "name": "origin-export: both versions are saved, the same size",
+      "pass": true,
+      "seen": "light 1920x1290, dark 1920x1290"
+    }
+  ],
+  "notes": [
+    {
+      "name": "E: other differences between the two files (not failures)",
+      "seen": "none; the CLI file is 6814 characters, children path#cut[layer cut] path#etch[layer etch], comments 0"
+    },
+    {
+      "name": "I: the section opened by hand, the box turned off, Cancel, Export again (same workspace)",
+      "seen": "the section is OPEN; box checked false; watermark true"
+    },
+    {
+      "name": "M: the legend's translate against the third run's",
+      "seen": "CHANGED: now translate(-20, 0), then translate(-20, 10); the snap size is 20, so y 10 was not on a grid line and 0 is"
+    },
+    {
+      "name": "M: the PDF",
+      "seen": "settings {\"pageSize\":\"Match artwork — exact print size\",\"unit\":\"in\",\"width\":\"24\",\"height\":\"12\",\"margin\":\"0.5\",\"bleed\":false,\"cover\":false,\"artwork\":\"Vector\",\"summary\":\"Artwork 200 × 100 units prints at 24 × 12 in — page 25 × 13 in with margins.\"}; 10705 bytes; the dialog said \"\""
+    },
+    {
+      "name": "M: the thumbnail: the edit that makes one due",
+      "seen": "\"// checked\" typed at the end of main.pathogen; the stored file holds it (saved); error in the store: null"
+    }
+  ],
+  "facts": {
+    "note": "For a laser cutter, a plotter or a cutting machine. With this on, the file holds the layers the preview shows and nothing else: no background, no Created in pathogen.studio line, no legend.",
+    "default": {
+      "name": "Desk-box.svg",
+      "type": "image/svg+xml",
+      "characters": 21675,
+      "status": "",
+      "outline": [
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"328\" height=\"170\" viewBox=\"0 0 328 170\">",
+        "  <defs>",
+        "    <style> @font-face { font-family: 'Baumans'; src: url(data:font/woff2;base64,d09GMgABAAAAAAVkAAsAAAAACYgAAAUWAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAZBE… (14151 characters)",
+        "  <rect id=\"preview-bg\" width=\"328\" height=\"170\" fill=\"#f5f5f5\" x=\"0\" y=\"0\">",
+        "  <g id=\"preview-layers\">",
+        "    <path data-layer-name=\"cut\" d=\"M 16 16 m -0.07499999999995736 -0.075 l 120.14999999999996 0… (5614 characters)\" fill=\"none\" stroke=\"#228be6\" stroke-width=\"0.5\" data-has-layer-stroke=\"true\" data-has-layer-stroke-width=\"true\">",
+        "    <path data-layer-name=\"etch\" d=\"M 68.04382483705382 57.163772293858784 L 24 52.5345797661848… (915 characters)\" fill=\"none\" stroke=\"#e03131\" stroke-width=\"0.5\" data-has-layer-stroke=\"true\" data-has-layer-stroke-width=\"true\">",
+        "  <path id=\"preview-path\" fill=\"none\" stroke=\"#000000\" stroke-width=\"2\" d=\"\">",
+        "  <g id=\"pathogen-watermark\">",
+        "    <text x=\"326\" y=\"168\" dominant-baseline=\"auto\" fill=\"#94a3b8\" text-anchor=\"end\">",
+        "      <tspan font-size=\"1.8\" font-family=\"'Inter', -apple-system, BlinkMacSystemFont, sans-serif\"> Created in",
+        "      <tspan font-size=\"2.64\" font-weight=\"400\" font-family=\"'Baumans', cursive\" dx=\"1.08\"> pathogen.studio"
+      ]
+    },
+    "gridNote": "Off while Drawing only is on: the grid isn’t part of the drawing.",
+    "shot3": "the section open with the box off, since 2-drawing-only shows Show Grid disabled with its note",
+    "drawingOnly": {
+      "name": "Desk-box.svg",
+      "type": "image/svg+xml",
+      "characters": 6861,
+      "defaultCharacters": 21675,
+      "status": "",
+      "outline": [
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"328\" height=\"170\" viewBox=\"0 0 328 170\">",
+        "  <path data-layer-name=\"cut\" id=\"cut\" d=\"M 16 16 m -0.07499999999995736 -0.075 l 120.14999999999996 0… (5614 characters)\" fill=\"none\" stroke=\"#228be6\" stroke-width=\"0.5\">",
+        "  <path data-layer-name=\"etch\" id=\"etch\" d=\"M 68.04382483705382 57.163772293858784 L 24 52.5345797661848… (915 characters)\" fill=\"none\" stroke=\"#e03131\" stroke-width=\"0.5\">"
+      ]
+    },
+    "cli": {
+      "said": "SVG written to: tmp/export-drawing-only/cli.svg\nPath data: M 16 16 m -0.07499999999995736 -0.075 l 120.14999999999996 0 l 0 10.149999999999999 l -3.200000000000003 0 l 0 9.850000000000001 l 3.200000000000003 0 l 0 10.149999999999999 l -3.200000000000003 0 l 0 9.849999999999998 l 3.200000000000003 0 ",
+      "characters": 6814,
+      "children": "path#cut[layer cut] path#etch[layer etch]",
+      "comments": [],
+      "outline": [
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 328 170\" width=\"328\" height=\"170\">",
+        "  <path data-layer-name=\"cut\" id=\"cut\" d=\"M 16 16 m -0.07499999999995736 -0.075 l 120.14999999999996 0… (5614 characters)\" fill=\"none\" stroke=\"#228be6\" stroke-width=\"0.5\">",
+        "  <path data-layer-name=\"etch\" id=\"etch\" d=\"M 68.04382483705382 57.163772293858784 L 24 52.5345797661848… (915 characters)\" fill=\"none\" stroke=\"#e03131\" stroke-width=\"0.5\">"
+      ],
+      "differencesChecked": [],
+      "otherDifferences": []
+    },
+    "hiddenEtch": {
+      "characters": 5853,
+      "outline": [
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"328\" height=\"170\" viewBox=\"0 0 328 170\">",
+        "  <path data-layer-name=\"cut\" id=\"cut\" d=\"M 16 16 m -0.07499999999995736 -0.075 l 120.14999999999996 0… (5614 characters)\" fill=\"none\" stroke=\"#228be6\" stroke-width=\"0.5\">"
+      ],
+      "dialogPreviewLayers": [
+        "cut",
+        "etch [style display: none;]"
+      ]
+    },
+    "troubles-light": {
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found) (http://localhost:3000/favicon.ico)"
+      ],
+      "consoleWarnings": [
+        "The resource http://localhost:3000/pathogen/assets/material-icons-sprite.svg was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+        "The resource http://localhost:3000/pathogen/assets/material-icons-sprite.svg was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+        "The resource http://localhost:3000/pathogen/assets/material-icons-sprite.svg was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+        "The resource http://localhost:3000/pathogen/assets/material-icons-sprite.svg was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+        "The resource http://localhost:3000/pathogen/assets/material-icons-sprite.svg was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+        "The resource http://localhost:3000/pathogen/assets/material-icons-sprite.svg was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally."
+      ],
+      "failedResponses": [
+        "404 GET http://localhost:3000/favicon.ico"
+      ],
+      "dialogs": []
+    },
+    "origin-light": {
+      "cli": {
+        "said": "SVG written to: tmp/export-drawing-only/origin-cli.svg\nPath data: M -90 -40 h 180 v 80 h -180 z M 0 -50 v 100",
+        "root": {
+          "xmlns": "http://www.w3.org/2000/svg",
+          "viewBox": "-100 -50 200 100",
+          "width": "200",
+          "height": "100"
+        },
+        "outline": [
+          "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-100 -50 200 100\" width=\"200\" height=\"100\">",
+          "  <path data-layer-name=\"marks\" id=\"marks\" d=\"M -90 -40 h 180 v 80 h -180 z M 0 -50 v 100\" fill=\"none\" stroke=\"#228be6\" stroke-width=\"1\">"
+        ],
+        "drawn": {
+          "viewBox": "-100 -50 200 100",
+          "width": "200",
+          "height": "100",
+          "overflow": "hidden",
+          "svgBox": [
+            0,
+            0,
+            200,
+            100
+          ],
+          "clipBox": [
+            0,
+            0,
+            640,
+            420
+          ],
+          "corners": [
+            [
+              10,
+              10
+            ],
+            [
+              190,
+              90
+            ]
+          ],
+          "bg": null,
+          "transforms": [],
+          "d": "M -90 -40 h 180 v 80 h -180 z M 0 -50 v 100"
+        }
+      },
+      "store": {
+        "viewBoxOriginX": -100,
+        "viewBoxOriginY": -50,
+        "width": 200,
+        "height": 100,
+        "error": null,
+        "warnings": 0
+      },
+      "workspacePreview": {
+        "viewBox": "-112 -62 224 124",
+        "width": "200",
+        "height": "100",
+        "overflow": "hidden",
+        "svgBox": [
+          766,
+          0,
+          1279,
+          765
+        ],
+        "clipBox": [
+          0,
+          0,
+          1280,
+          765
+        ],
+        "corners": [
+          [
+            816.4,
+            290.9
+          ],
+          [
+            1228.6,
+            474.1
+          ]
+        ],
+        "bg": {
+          "id": "preview-bg",
+          "width": "200",
+          "height": "100",
+          "fill": "#f5f5f5",
+          "x": "-100",
+          "y": "-50"
+        },
+        "transforms": [],
+        "d": "M -90 -40 h 180 v 80 h -180 z M 0 -50 v 100"
+      },
+      "dialogPreview-light": {
+        "state": {
+          "theme": "light",
+          "open": true,
+          "title": "Export",
+          "format": "svg",
+          "advancedOpen": false,
+          "checkbox": true,
+          "checked": false,
+          "label": "Drawing only",
+          "note": "For a laser cutter, a plotter or a cutting machine. With this on, the file holds the layers the preview shows and nothing else: no background, no Created in pathogen.studio line, no legend.",
+          "row": false,
+          "rowHidden": false,
+          "noteShown": false,
+          "noteHidden": false,
+          "describedBy": "svg-drawing-only-note",
+          "describedByWords": "For a laser cutter, a plotter or a cutting machine. With this on, the file holds the layers the preview shows and nothing else: no background, no Created in pathogen.studio line, no legend.",
+          "gridDescribedBy": null,
+          "gridDescribedByWords": null,
+          "legendRow": true,
+          "legendNote": true,
+          "legendSettings": false,
+          "legendSwitch": "false",
+          "transparent": false,
+          "viewBox": "-100 -50 200 100",
+          "zoom": 1,
+          "watermark": true,
+          "watermarkWords": "Created inpathogen.studio",
+          "watermarkBox": [
+            1108,
+            634,
+            1239,
+            648
+          ],
+          "watermarkText": "x=98 y=48",
+          "previewBox": [
+            353,
+            206,
+            1248,
+            654
+          ],
+          "legend": false,
+          "legendTransform": null,
+          "bg": true,
+          "bgFill": "#f5f5f5",
+          "grid": null,
+          "patterns": [],
+          "gridDisabled": false,
+          "gridChecked": false,
+          "gridNote": false,
+          "gridNoteWords": "Off while Drawing only is on: the grid isn’t part of the drawing.",
+          "button": "Download SVG ↓",
+          "status": "",
+          "layers": [
+            "marks"
+          ]
+        },
+        "placed": {
+          "viewBox": "-100 -50 200 100",
+          "width": "200",
+          "height": "100",
+          "overflow": "hidden",
+          "svgBox": [
+            353,
+            32,
+            1248,
+            828
+          ],
+          "clipBox": [
+            321,
+            0,
+            1280,
+            860
+          ],
+          "corners": [
+            [
+              397.8,
+              251
+            ],
+            [
+              1203.3,
+              609
+            ]
+          ],
+          "bg": {
+            "id": "preview-bg",
+            "width": "200",
+            "height": "100",
+            "fill": "#f5f5f5",
+            "x": "-100",
+            "y": "-50"
+          },
+          "transforms": [],
+          "d": "M -90 -40 h 180 v 80 h -180 z M 0 -50 v 100"
+        }
+      },
+      "default": {
+        "root": {
+          "xmlns": "http://www.w3.org/2000/svg",
+          "width": "200",
+          "height": "100",
+          "viewBox": "-100 -50 200 100"
+        },
+        "bg": {
+          "id": "preview-bg",
+          "width": "200",
+          "height": "100",
+          "fill": "#f5f5f5",
+          "x": "-100",
+          "y": "-50"
+        },
+        "transforms": [],
+        "d": "M -90 -40 h 180 v 80 h -180 z M 0 -50 v 100",
+        "outline": [
+          "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"100\" viewBox=\"-100 -50 200 100\">",
+          "  <defs>",
+          "    <style> @font-face { font-family: 'Baumans'; src: url(data:font/woff2;base64,d09GMgABAAAAAAVkAAsAAAAACYgAAAUWAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAZBE… (14151 characters)",
+          "  <rect id=\"preview-bg\" width=\"200\" height=\"100\" fill=\"#f5f5f5\" x=\"-100\" y=\"-50\">",
+          "  <g id=\"preview-layers\">",
+          "    <path data-layer-name=\"marks\" d=\"M -90 -40 h 180 v 80 h -180 z M 0 -50 v 100\" fill=\"none\" stroke=\"#228be6\" stroke-width=\"1\" data-has-layer-stroke=\"true\" data-has-layer-stroke-width=\"true\">",
+          "  <path id=\"preview-path\" fill=\"none\" stroke=\"#000000\" stroke-width=\"2\" d=\"\">",
+          "  <g id=\"pathogen-watermark\">",
+          "    <text x=\"98\" y=\"48\" dominant-baseline=\"auto\" fill=\"#94a3b8\" text-anchor=\"end\">",
+          "      <tspan font-size=\"1.8\" font-family=\"'Inter', -apple-system, BlinkMacSystemFont, sans-serif\"> Created in",
+          "      <tspan font-size=\"2.64\" font-weight=\"400\" font-family=\"'Baumans', cursive\" dx=\"1.08\"> pathogen.studio"
+        ],
+        "drawn": {
+          "viewBox": "-100 -50 200 100",
+          "width": "200",
+          "height": "100",
+          "overflow": "hidden",
+          "svgBox": [
+            0,
+            0,
+            200,
+            100
+          ],
+          "clipBox": [
+            0,
+            0,
+            640,
+            420
+          ],
+          "corners": [
+            [
+              10,
+              10
+            ],
+            [
+              190,
+              90
+            ]
+          ],
+          "bg": {
+            "id": "preview-bg",
+            "width": "200",
+            "height": "100",
+            "fill": "#f5f5f5",
+            "x": "-100",
+            "y": "-50"
+          },
+          "transforms": [],
+          "d": "M -90 -40 h 180 v 80 h -180 z M 0 -50 v 100"
+        },
+        "status": ""
+      },
+      "drawingOnly": {
+        "root": {
+          "xmlns": "http://www.w3.org/2000/svg",
+          "width": "200",
+          "height": "100",
+          "viewBox": "-100 -50 200 100"
+        },
+        "outline": [
+          "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"100\" viewBox=\"-100 -50 200 100\">",
+          "  <path data-layer-name=\"marks\" id=\"marks\" d=\"M -90 -40 h 180 v 80 h -180 z M 0 -50 v 100\" fill=\"none\" stroke=\"#228be6\" stroke-width=\"1\">"
+        ],
+        "drawn": {
+          "viewBox": "-100 -50 200 100",
+          "width": "200",
+          "height": "100",
+          "overflow": "hidden",
+          "svgBox": [
+            0,
+            0,
+            200,
+            100
+          ],
+          "clipBox": [
+            0,
+            0,
+            640,
+            420
+          ],
+          "corners": [
+            [
+              10,
+              10
+            ],
+            [
+              190,
+              90
+            ]
+          ],
+          "bg": null,
+          "transforms": [],
+          "d": "M -90 -40 h 180 v 80 h -180 z M 0 -50 v 100"
+        },
+        "status": "",
+        "text": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"100\" viewBox=\"-100 -50 200 100\">\n  \n  \n  \n  <path data-layer-name=\"marks\" id=\"marks\" d=\"M -90 -40 h 180 v 80 h -180 z M 0 -50 v 100\" fill=\"none\" stroke=\"#228be6\" stroke-width=\"1\"/>\n  \n</svg>"
+      },
+      "legend": {
+        "transform": "translate(-20, 0)",
+        "bbox": [
+          0,
+          0,
+          112,
+          38.91039276123047
+        ],
+        "card": [
+          112,
+          34.6
+        ],
+        "box": [
+          -20,
+          0,
+          92,
+          38.91
+        ],
+        "over": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        }
+      },
+      "legendSnap": {
+        "size": "20",
+        "on": "true",
+        "grid": 20
+      },
+      "png": {
+        "summary": "Artwork 200 × 100 units — exports at 200 × 100 px.",
+        "status": "",
+        "width": 200,
+        "height": 100,
+        "blueBox": [
+          9,
+          0,
+          190,
+          99
+        ],
+        "blueCount": 1232,
+        "rows": {
+          "50": [
+            9,
+            10,
+            99,
+            100,
+            189,
+            190
+          ]
+        },
+        "cols": {
+          "60": [
+            9,
+            10,
+            89,
+            90
+          ]
+        },
+        "corner": [
+          245,
+          245,
+          245,
+          255
+        ]
+      },
+      "pdf": {
+        "settings": {
+          "pageSize": "Match artwork — exact print size",
+          "unit": "in",
+          "width": "24",
+          "height": "12",
+          "margin": "0.5",
+          "bleed": false,
+          "cover": false,
+          "artwork": "Vector",
+          "summary": "Artwork 200 × 100 units prints at 24 × 12 in — page 25 × 13 in with margins."
+        },
+        "status": "",
+        "bytes": 10705,
+        "page": {
+          "width": 1800,
+          "height": 936,
+          "blueBox": [
+            118,
+            36,
+            1681,
+            899
+          ],
+          "blueCount": 48888,
+          "rows": {},
+          "cols": {},
+          "corner": [
+            245,
+            245,
+            245,
+            255
+          ]
+        }
+      },
+      "crop": {
+        "viewBox": "-100 -50 200 100",
+        "x": -50,
+        "y": -50,
+        "size": 100,
+        "title": "Set Thumbnail",
+        "placed": {
+          "viewBox": "-100 -50 200 100",
+          "width": "200",
+          "height": "100",
+          "overflow": "hidden",
+          "svgBox": [
+            328,
+            91,
+            1248,
+            828
+          ],
+          "clipBox": [
+            296,
+            59,
+            1280,
+            860
+          ],
+          "corners": [
+            [
+              374,
+              275.5
+            ],
+            [
+              1202,
+              643.5
+            ]
+          ],
+          "bg": {
+            "id": "preview-bg",
+            "width": "200",
+            "height": "100",
+            "fill": "#f5f5f5",
+            "x": "-100",
+            "y": "-50"
+          },
+          "transforms": [],
+          "d": "M -90 -40 h 180 v 80 h -180 z M 0 -50 v 100"
+        }
+      },
+      "snapshot": {
+        "n": 1,
+        "width": 200,
+        "height": 100,
+        "root": {
+          "xmlns": "http://www.w3.org/2000/svg",
+          "width": "200",
+          "height": "100",
+          "viewBox": "-100 -50 200 100"
+        },
+        "drawn": {
+          "viewBox": "-100 -50 200 100",
+          "width": "200",
+          "height": "100",
+          "overflow": "hidden",
+          "svgBox": [
+            0,
+            0,
+            200,
+            100
+          ],
+          "clipBox": [
+            0,
+            0,
+            640,
+            420
+          ],
+          "corners": [
+            [
+              10,
+              10
+            ],
+            [
+              190,
+              90
+            ]
+          ],
+          "bg": {
+            "id": "preview-bg",
+            "width": "200",
+            "height": "100",
+            "fill": "#f5f5f5",
+            "x": "-100",
+            "y": "-50"
+          },
+          "transforms": [],
+          "d": "M -90 -40 h 180 v 80 h -180 z M 0 -50 v 100"
+        },
+        "bytes": 486,
+        "card": "1015 bytes"
+      },
+      "thumbnail": {
+        "width": 256,
+        "height": 256,
+        "blueBox": [
+          0,
+          0,
+          255,
+          255
+        ],
+        "blueCount": 2536,
+        "rows": {
+          "128": [
+            126,
+            127,
+            128,
+            129
+          ]
+        },
+        "cols": {
+          "60": [
+            24,
+            25,
+            26,
+            229,
+            230,
+            231
+          ]
+        },
+        "corner": [
+          245,
+          245,
+          245,
+          255
+        ]
+      },
+      "snapshotPage": {
+        "large": {
+          "viewBox": "-100 -50 200 100",
+          "width": "200",
+          "height": "100",
+          "overflow": "hidden",
+          "svgBox": [
+            0,
+            0,
+            1241,
+            489
+          ],
+          "clipBox": [
+            0,
+            0,
+            1241,
+            489
+          ],
+          "corners": [
+            [
+              180.4,
+              48.9
+            ],
+            [
+              1060.6,
+              440.1
+            ]
+          ],
+          "bg": {
+            "id": "preview-bg",
+            "width": "200",
+            "height": "100",
+            "fill": "transparent",
+            "x": "-100",
+            "y": "-50"
+          },
+          "transforms": [],
+          "d": "M -90 -40 h 180 v 80 h -180 z M 0 -50 v 100",
+          "framed": true,
+          "found": 2
+        },
+        "cards": ""
+      },
+      "troubles-light": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "consoleWarnings": [
+          "The resource http://localhost:3000/pathogen/assets/material-icons-sprite.svg was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "The resource http://localhost:3000/pathogen/assets/material-icons-sprite.svg was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "The resource http://localhost:3000/pathogen/assets/material-icons-sprite.svg was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.",
+          "The resource http://localhost:3000/pathogen/assets/material-icons-sprite.svg was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally."
+        ],
+        "failedResponses": [],
+        "dialogs": []
+      }
+    },
+    "drawingOnlyDark": {
+      "characters": 6861,
+      "outline": [
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"328\" height=\"170\" viewBox=\"0 0 328 170\">",
+        "  <path data-layer-name=\"cut\" id=\"cut\" d=\"M 16 16 m -0.07499999999995736 -0.075 l 120.14999999999996 0… (5614 characters)\" fill=\"none\" stroke=\"#228be6\" stroke-width=\"0.5\">",
+        "  <path data-layer-name=\"etch\" id=\"etch\" d=\"M 68.04382483705382 57.163772293858784 L 24 52.5345797661848… (915 characters)\" fill=\"none\" stroke=\"#e03131\" stroke-width=\"0.5\">"
+      ]
+    },
+    "troubles-dark": {
+      "pageErrors": [],
+      "consoleErrors": [],
+      "consoleWarnings": [
+        "The resource http://localhost:3000/pathogen/assets/material-icons-sprite.svg was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally."
+      ],
+      "failedResponses": [],
+      "dialogs": []
+    },
+    "origin-dark": {
+      "dialogPreview-dark": {
+        "state": {
+          "theme": "dark",
+          "open": true,
+          "title": "Export",
+          "format": "svg",
+          "advancedOpen": false,
+          "checkbox": true,
+          "checked": false,
+          "label": "Drawing only",
+          "note": "For a laser cutter, a plotter or a cutting machine. With this on, the file holds the layers the preview shows and nothing else: no background, no Created in pathogen.studio line, no legend.",
+          "row": false,
+          "rowHidden": false,
+          "noteShown": false,
+          "noteHidden": false,
+          "describedBy": "svg-drawing-only-note",
+          "describedByWords": "For a laser cutter, a plotter or a cutting machine. With this on, the file holds the layers the preview shows and nothing else: no background, no Created in pathogen.studio line, no legend.",
+          "gridDescribedBy": null,
+          "gridDescribedByWords": null,
+          "legendRow": true,
+          "legendNote": true,
+          "legendSettings": false,
+          "legendSwitch": "false",
+          "transparent": false,
+          "viewBox": "-100 -50 200 100",
+          "zoom": 1,
+          "watermark": true,
+          "watermarkWords": "Created inpathogen.studio",
+          "watermarkBox": [
+            1108,
+            634,
+            1239,
+            648
+          ],
+          "watermarkText": "x=98 y=48",
+          "previewBox": [
+            353,
+            206,
+            1248,
+            654
+          ],
+          "legend": false,
+          "legendTransform": null,
+          "bg": true,
+          "bgFill": "#f5f5f5",
+          "grid": null,
+          "patterns": [],
+          "gridDisabled": false,
+          "gridChecked": false,
+          "gridNote": false,
+          "gridNoteWords": "Off while Drawing only is on: the grid isn’t part of the drawing.",
+          "button": "Download SVG ↓",
+          "status": "",
+          "layers": [
+            "marks"
+          ]
+        },
+        "placed": {
+          "viewBox": "-100 -50 200 100",
+          "width": "200",
+          "height": "100",
+          "overflow": "hidden",
+          "svgBox": [
+            353,
+            32,
+            1248,
+            828
+          ],
+          "clipBox": [
+            321,
+            0,
+            1280,
+            860
+          ],
+          "corners": [
+            [
+              397.8,
+              251
+            ],
+            [
+              1203.3,
+              609
+            ]
+          ],
+          "bg": {
+            "id": "preview-bg",
+            "width": "200",
+            "height": "100",
+            "fill": "#f5f5f5",
+            "x": "-100",
+            "y": "-50"
+          },
+          "transforms": [],
+          "d": "M -90 -40 h 180 v 80 h -180 z M 0 -50 v 100"
+        }
+      },
+      "troubles-dark": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "consoleWarnings": [],
+        "failedResponses": [],
+        "dialogs": []
+      }
+    },
+    "screens": {
+      "1-opens": "1920x1290",
+      "2-drawing-only": "1920x1290",
+      "3-advanced": "1920x1290",
+      "4-png": "1920x1290",
+      "5-row": "642x644",
+      "origin-export": "1920x1290"
+    },
+    "notes": [
+      {
+        "name": "E: other differences between the two files (not failures)",
+        "seen": "none; the CLI file is 6814 characters, children path#cut[layer cut] path#etch[layer etch], comments 0"
+      },
+      {
+        "name": "I: the section opened by hand, the box turned off, Cancel, Export again (same workspace)",
+        "seen": "the section is OPEN; box checked false; watermark true"
+      },
+      {
+        "name": "M: the legend's translate against the third run's",
+        "seen": "CHANGED: now translate(-20, 0), then translate(-20, 10); the snap size is 20, so y 10 was not on a grid line and 0 is"
+      },
+      {
+        "name": "M: the PDF",
+        "seen": "settings {\"pageSize\":\"Match artwork — exact print size\",\"unit\":\"in\",\"width\":\"24\",\"height\":\"12\",\"margin\":\"0.5\",\"bleed\":false,\"cover\":false,\"artwork\":\"Vector\",\"summary\":\"Artwork 200 × 100 units prints at 24 × 12 in — page 25 × 13 in with margins.\"}; 10705 bytes; the dialog said \"\""
+      },
+      {
+        "name": "M: the thumbnail: the edit that makes one due",
+        "seen": "\"// checked\" typed at the end of main.pathogen; the stored file holds it (saved); error in the store: null"
+      }
+    ]
+  }
+}
