@@ -3,7 +3,7 @@
 
 import { thumbnailApi } from './api.js';
 import type { ThumbnailKind } from './api.js';
-import { createSvgSnapshot } from '../utils/svg-snapshot.js';
+import { canvasOrigin, createSvgSnapshot } from '../utils/svg-snapshot.js';
 import { aspectFit, rasterizeSvgString } from '../utils/svg-raster.js';
 import { embedTextFonts, embedTextFontsInString, readTextFonts } from '../utils/text-fonts.js';
 import type { TextFontSource } from '../utils/text-fonts.js';
@@ -172,6 +172,9 @@ export function buildRenderSnapshots(
 ): { thumbSvgString: string; heroSvgString: string; canvasWidth: number; canvasHeight: number } {
   const canvasWidth = (storeState.width as number) || 200;
   const canvasHeight = (storeState.height as number) || 200;
+  // Where the canvas starts: a program's ViewBox needn't begin at 0 0, and a
+  // frame counted from 0 0 cuts a drawing centred there.
+  const origin = canvasOrigin(svgElement);
 
   // Square crop for the card thumbnails: explicit region or auto center-crop.
   let cropX: number;
@@ -183,8 +186,8 @@ export function buildRenderSnapshots(
     cropSize = cropRegion.size;
   } else {
     cropSize = Math.min(canvasWidth, canvasHeight);
-    cropX = (canvasWidth - cropSize) / 2;
-    cropY = (canvasHeight - cropSize) / 2;
+    cropX = origin.x + (canvasWidth - cropSize) / 2;
+    cropY = origin.y + (canvasHeight - cropSize) / 2;
   }
   // Supersample: rasterize at up to 1:1 SVG-unit-to-pixel, capped at MAX_RASTER_SIZE.
   const rasterSize = Math.max(1024, Math.min(Math.ceil(cropSize), MAX_RASTER_SIZE));
@@ -202,7 +205,7 @@ export function buildRenderSnapshots(
   const heroClone = createSvgSnapshot(svgElement, {
     width: heroW,
     height: heroH,
-    viewBox: `0 0 ${canvasWidth} ${canvasHeight}`,
+    viewBox: `${origin.x} ${origin.y} ${canvasWidth} ${canvasHeight}`,
   });
   embedTextFonts(thumbClone, fonts);
   embedTextFonts(heroClone, fonts);

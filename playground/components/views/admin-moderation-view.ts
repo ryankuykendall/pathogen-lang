@@ -1225,9 +1225,11 @@ class AdminModerationView extends HTMLElement {
       if (doc.querySelector('parsererror')) throw new Error('Compiled SVG failed to parse');
       const svgEl = document.importNode(doc.documentElement, true) as unknown as SVGSVGElement;
 
-      // The crop modal assumes a (0,0) viewBox origin throughout its crop
-      // and pan/zoom math, but `define ViewBox` allows any origin — shift
-      // the content so the origin lands on (0,0).
+      // `define ViewBox` allows any origin — shift the content so the origin
+      // lands on (0,0). The crop modal once needed that; it now follows a
+      // drawing's own corner (utils/svg-snapshot.ts `canvasOrigin`), and a
+      // corner of 0 0, with the background rectangle below saying so, is
+      // still right.
       const norm = computeOriginNormalization(dims.viewBox);
       svgEl.setAttribute('viewBox', `0 0 ${norm.width} ${norm.height}`);
       svgEl.setAttribute('width', String(norm.width));

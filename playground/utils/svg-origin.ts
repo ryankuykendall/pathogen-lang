@@ -1,10 +1,13 @@
 // Normalize an SVG viewBox to a (0,0) origin.
 //
-// The thumbnail crop modal assumes the artwork's viewBox starts at the
-// origin: its crop math, pan/zoom canvas, snapshot viewBox reset, and the
-// hero render all use `0 0 w h`. `define ViewBox(-100, -100, 200, 200)` is
-// legal Pathogen, so callers that feed the modal a compiled SVG must first
-// shift the content so the origin lands on (0,0).
+// Written when the thumbnail crop modal assumed the artwork's viewBox started
+// at the origin: `define ViewBox(-100, -100, 200, 200)` is legal Pathogen, so
+// the review screen, which feeds the modal a compiled SVG, shifts the content
+// so the origin lands on (0,0). Since 2026-12-18 the modal and everything else
+// that copies a drawing follow the drawing's own corner (`canvasOrigin` in
+// utils/svg-snapshot.ts), so this shift is no longer needed for the modal's
+// sake. The review screen keeps it: its drawing then has a corner of 0 0,
+// which is still right.
 //
 // Pure string math so it can be unit-tested in the node-only vitest env.
 

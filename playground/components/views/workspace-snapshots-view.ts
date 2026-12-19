@@ -496,6 +496,8 @@ export class WorkspaceSnapshotsView extends HTMLElement {
     modal.open(
       svg,
       {
+        // The dialog's settings start again in another workspace's snapshots.
+        workspaceId: this._workspaceId,
         width,
         height,
         background: snap.background ?? '#ffffff',

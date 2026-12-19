@@ -2,7 +2,7 @@
 // workspace (SVG / PNG / PDF, optional legend, brand watermark).
 // Opens via custom event, not routed. Component-local state (not persisted in store).
 
-import { createSvgSnapshot } from '../utils/svg-snapshot.js';
+import { canvasOrigin, createSvgSnapshot } from '../utils/svg-snapshot.js';
 import {
   PAGE_PRESETS,
   PT_PER_CM,
@@ -31,6 +31,7 @@ import {
   computeExportScaleFactor,
   createBrandText,
 } from '../utils/export-chrome.js';
+import { stripToDrawing } from '../utils/export-drawing-only.js';
 import { fetchChromeFontRules, injectFontRules } from '../utils/export-fonts.js';
 import { embedTextFonts, readTextFonts, showTextFontsOnPage, withRealFontNames } from '../utils/text-fonts.js';
 import type { ShownTextFonts, TextFontSource } from '../utils/text-fonts.js';
@@ -123,6 +124,13 @@ interface ExportSettings {
    * false on every open() — the legend is opt-in per export.
    */
   includeLegend: boolean;
+  /**
+   * SVG only (docs/exporting.md "Drawing only"): the file holds the program's
+   * layers and nothing the export adds: no background, branding line, legend
+   * or grid. For a machine's software. Kept for the session, like the PNG's
+   * transparent background; it has no effect while another format is chosen.
+   */
+  drawingOnly: boolean;
   /** Color the legend's code listing with the print palette. */
   highlightCode: boolean;
   /** PNG output scale relative to the viewBox, or 'custom' (pixel width). */
@@ -170,6 +178,31 @@ interface ExportSettings {
    */
   coverSheet: boolean;
 }
+
+/** The dialog's settings as a workspace first meets them. */
+const DEFAULT_EXPORT_SETTINGS: Readonly<ExportSettings> = {
+  format: 'svg',
+  includeLegend: false,
+  drawingOnly: false,
+  highlightCode: true,
+  pngScale: 2,
+  pngCustomWidth: 1600,
+  pngTransparent: false,
+  sizing: 'match',
+  orientation: 'portrait',
+  artW: 24,
+  artH: 18,
+  pageW: 18,
+  pageH: 24,
+  ratioLocked: true,
+  unit: 'in',
+  margin: 0.5,
+  printPrep: true,
+  artworkMode: 'vector',
+  exportPrecision: null,
+  detail: 'full',
+  coverSheet: false,
+};
 
 /** Artwork above either threshold defaults the PDF export to raster mode. */
 const COMPLEXITY_D_LENGTH = 1_500_000;
@@ -265,6 +298,9 @@ class ExportModal extends HTMLElement {
 
   private _canvasHeight = 200;
 
+  /** Where the canvas starts: the first two numbers of the program's ViewBox. */
+  private _origin = { x: 0, y: 0 };
+
   // Scale factor: all legend dimensions are multiplied by this
   private _scaleFactor = 1;
 
@@ -292,28 +328,11 @@ class ExportModal extends HTMLElement {
   // Export format + PDF print settings. Sizing/unit/margin choices are sticky
   // for the session; artworkMode, detail, and exportPrecision are re-seeded on
   // every open() (complexity heuristic / match-workspace defaults).
-  private _exportSettings: ExportSettings = {
-    format: 'svg',
-    includeLegend: false,
-    highlightCode: true,
-    pngScale: 2,
-    pngCustomWidth: 1600,
-    pngTransparent: false,
-    sizing: 'match',
-    orientation: 'portrait',
-    artW: 24,
-    artH: 18,
-    pageW: 18,
-    pageH: 24,
-    ratioLocked: true,
-    unit: 'in',
-    margin: 0.5,
-    printPrep: true,
-    artworkMode: 'vector',
-    exportPrecision: null,
-    detail: 'full',
-    coverSheet: false,
-  };
+  private _exportSettings: ExportSettings = { ...DEFAULT_EXPORT_SETTINGS };
+
+  // The workspace these settings were chosen in. They stay from one export to
+  // the next of the same workspace, and start again in another (open()).
+  private _settingsWorkspace: string | null = null;
 
   // Export overrides (non-null values override workspace state in preview)
   private _exportOverrides: ExportOverrides = { gridEnabled: null, gridColor: null };
@@ -398,16 +417,31 @@ class ExportModal extends HTMLElement {
     return baseValue * this._scaleFactor;
   }
 
-  _snap(value: number): number {
+  /**
+   * Snap a legend coordinate to the grid. The legend's coordinates count from
+   * the canvas's corner (`_legendTransform`) and the grid's lines from the
+   * drawing's 0 0, so the corner is added before rounding and taken off after:
+   * a snapped legend sits on the grid's lines wherever the ViewBox starts.
+   */
+  _snap(value: number, corner = 0): number {
     if (!this._snapEnabled || this._snapSize <= 0) return value;
-    return Math.round(value / this._snapSize) * this._snapSize;
+    return Math.round((value + corner) / this._snapSize) * this._snapSize - corner;
   }
 
   _updateLegendPosition(): void {
     const legendG = this._svg?.querySelector('#pathogen-legend');
     if (legendG) {
-      legendG.setAttribute('transform', `translate(${this._legendX}, ${this._legendY})`);
+      legendG.setAttribute('transform', this._legendTransform());
     }
+  }
+
+  /**
+   * Where the legend sits in the drawing. `_legendX` and `_legendY` count from
+   * the canvas's top left corner, which is where the program's ViewBox starts
+   * and needn't be 0 0, so the corner is added here and nowhere else.
+   */
+  _legendTransform(): string {
+    return `translate(${this._legendX + this._origin.x}, ${this._legendY + this._origin.y})`;
   }
 
   // --- Public API ---
@@ -430,8 +464,27 @@ class ExportModal extends HTMLElement {
     this._workspaceState = { ...storeState };
     this._exportOverrides = { gridEnabled: false, gridColor: null };
 
+    // The format, Drawing only, the PNG and PDF settings and the snap stay
+    // while you export the same workspace again, and start from their defaults
+    // in another: a choice made for one drawing isn't carried to the next.
+    // In place: the listeners hold this object. A workspace that isn't saved
+    // yet has no id, and gets one at its first save: going from none to an id
+    // is not counted as another workspace, so a first save doesn't undo the
+    // choices made a moment before it.
+    const workspace = typeof storeState.workspaceId === 'string' ? storeState.workspaceId : null;
+    if (this._settingsWorkspace !== null && workspace !== this._settingsWorkspace) {
+      Object.assign(this._exportSettings, DEFAULT_EXPORT_SETTINGS);
+      this._snapEnabled = true;
+      // The advanced section closes too: it is part of how the form was left.
+      (this.shadowRoot!.querySelector('.advanced-settings') as HTMLDetailsElement).open = false;
+    }
+    this._settingsWorkspace = workspace;
+
     this._canvasWidth = storeState.width;
     this._canvasHeight = storeState.height;
+    // Read from the drawing being exported, so a snapshot's stored drawing
+    // gives its own (utils/svg-snapshot.ts).
+    this._origin = canvasOrigin(svgElement);
 
     // Pre-populate form
     this._formData = {
@@ -485,6 +538,12 @@ class ExportModal extends HTMLElement {
     this._buildPreviewSvg(svgElement, this._getEffectiveState());
     this._populateForm();
     this._updatePdfUi();
+    // Drawing only kept from the last export of this workspace: open the
+    // section that holds it, so the reason the branding line and the legend
+    // are gone is on the screen.
+    if (this._drawingOnly()) {
+      (this.shadowRoot!.querySelector('.advanced-settings') as HTMLDetailsElement).open = true;
+    }
     const title = this.shadowRoot!.querySelector('.form-header h2');
     if (title) title.textContent = exportTitle(storeState);
 
@@ -509,7 +568,19 @@ class ExportModal extends HTMLElement {
     for (const [key, val] of Object.entries(this._exportOverrides)) {
       if (val !== null) (s as Record<string, unknown>)[key] = val;
     }
+    // A drawing-only file has no grid, so the preview shows none.
+    if (this._drawingOnly()) s.gridEnabled = false;
     return s;
+  }
+
+  /** True while the file being made is an SVG of the drawing alone. */
+  _drawingOnly(): boolean {
+    return this._exportSettings.format === 'svg' && this._exportSettings.drawingOnly;
+  }
+
+  /** True while the file being made carries the legend. */
+  _showsLegend(): boolean {
+    return this._exportSettings.includeLegend && !this._drawingOnly();
   }
 
   _scheduleRebuild(): void {
@@ -571,9 +642,9 @@ class ExportModal extends HTMLElement {
     // (note 110, trap 4); _prepareExportClone gives the files the real names.
     this._shownTextFonts?.show(svg);
 
-    if (this._exportSettings.includeLegend) {
+    if (this._showsLegend()) {
       this._appendLegendPositioned(svg);
-    } else {
+    } else if (!this._drawingOnly()) {
       svg.appendChild(this._buildWatermarkGroup());
     }
 
@@ -622,10 +693,10 @@ class ExportModal extends HTMLElement {
     const legendG = this._buildLegendGroup();
 
     // Now position at bottom-right using measured height, snapped to grid
-    this._legendX = this._snap(this._canvasWidth - this._legendWidth - margin);
-    this._legendY = this._snap(this._canvasHeight - this._legendTotalHeight - margin);
+    this._legendX = this._snap(this._canvasWidth - this._legendWidth - margin, this._origin.x);
+    this._legendY = this._snap(this._canvasHeight - this._legendTotalHeight - margin, this._origin.y);
     this._clampLegendPos();
-    legendG.setAttribute('transform', `translate(${this._legendX}, ${this._legendY})`);
+    legendG.setAttribute('transform', this._legendTransform());
     svg.appendChild(legendG);
   }
 
@@ -649,7 +720,7 @@ class ExportModal extends HTMLElement {
    * utils/export-chrome.ts.
    */
   _buildWatermarkGroup(): SVGGElement {
-    return buildWatermarkGroup(this._canvasWidth, this._canvasHeight, this._scaleFactor);
+    return buildWatermarkGroup(this._canvasWidth, this._canvasHeight, this._scaleFactor, this._origin);
   }
 
   /**
@@ -814,7 +885,7 @@ class ExportModal extends HTMLElement {
     // Store box height for initial positioning
     this._legendBoxHeight = boxHeight;
     this._legendTotalHeight = boxHeight + brandGap + pathogenFontSize + this._s(4);
-    g.setAttribute('transform', `translate(${this._legendX}, ${this._legendY})`);
+    g.setAttribute('transform', this._legendTransform());
 
     return g;
   }
@@ -988,7 +1059,7 @@ class ExportModal extends HTMLElement {
   _updateLegendFromForm(): void {
     if (!this._svg) return;
     this._svg.querySelector('#pathogen-legend')?.remove();
-    if (!this._exportSettings.includeLegend) return;
+    if (!this._showsLegend()) return;
 
     this._legendWidth = this._computeBaseWidth() * this._scaleFactor;
     const legendG = this._buildLegendGroup();
@@ -1004,10 +1075,31 @@ class ExportModal extends HTMLElement {
     if (!this._svg) return;
     this._svg.querySelector('#pathogen-legend')?.remove();
     this._svg.querySelector('#pathogen-watermark')?.remove();
-    if (this._exportSettings.includeLegend) {
+    if (this._showsLegend()) {
       this._appendLegendPositioned(this._svg);
-    } else {
+    } else if (!this._drawingOnly()) {
       this._svg.appendChild(this._buildWatermarkGroup());
+    }
+  }
+
+  /**
+   * After Drawing only or the format changes: show what the file will now
+   * hold. A legend that comes back keeps the place it was dragged to, and the
+   * grid needs the whole preview rebuilt, since the snapshot strips it.
+   */
+  _applyDrawingOnly(): void {
+    if (!this._svg) return;
+    if (this._exportOverrides.gridEnabled) {
+      this._rebuildPreview();
+      return;
+    }
+    this._svg.querySelector('#pathogen-watermark')?.remove();
+    const hasLegend = !!this._svg.querySelector('#pathogen-legend');
+    if (this._showsLegend()) {
+      if (!hasLegend) this._updateLegendFromForm();
+    } else {
+      this._svg.querySelector('#pathogen-legend')?.remove();
+      if (!this._drawingOnly()) this._svg.appendChild(this._buildWatermarkGroup());
     }
   }
 
@@ -1042,9 +1134,9 @@ class ExportModal extends HTMLElement {
 
   // --- Zoom / Pan ---
 
-  /** Canvas dims for the shared pan/zoom math (this modal's viewBox origin is 0,0). */
+  /** The canvas's frame for the shared pan/zoom math: it starts where the program's ViewBox does. */
   _pzCanvas(): { originX: number; originY: number; width: number; height: number } {
-    return { originX: 0, originY: 0, width: this._canvasWidth, height: this._canvasHeight };
+    return { originX: this._origin.x, originY: this._origin.y, width: this._canvasWidth, height: this._canvasHeight };
   }
 
   // Zoom in/out/fit, the % input, wheel zoom, and panning are all owned by
@@ -1115,7 +1207,9 @@ class ExportModal extends HTMLElement {
     // SVG/PNG/PDF. All three formats funnel through this method.
     this._panZoom?.endGesture();
     const clone = this._svg!.cloneNode(true) as SVGSVGElement;
-    clone.setAttribute('viewBox', `0 0 ${this._canvasWidth} ${this._canvasHeight}`);
+    // The whole canvas, from where the program's ViewBox starts: a frame
+    // counted from 0 0 cut every drawing whose ViewBox began anywhere else.
+    clone.setAttribute('viewBox', `${this._origin.x} ${this._origin.y} ${this._canvasWidth} ${this._canvasHeight}`);
     for (const prop of ['transform', 'transform-origin', 'will-change', 'touch-action']) {
       clone.style.removeProperty(prop);
     }
@@ -1221,8 +1315,14 @@ class ExportModal extends HTMLElement {
     const clone = this._prepareExportClone();
     this._optimizeArtworkPaths(clone, null);
 
-    // Embed fonts for self-contained SVG
-    await this._embedFonts(clone);
+    if (this._drawingOnly()) {
+      // The layers and nothing else. The embedded fonts are the legend's and
+      // the branding line's, so a file without those two carries none.
+      stripToDrawing(clone);
+    } else {
+      // Embed fonts for self-contained SVG
+      await this._embedFonts(clone);
+    }
 
     const serializer = new XMLSerializer();
     const svgString = `<?xml version="1.0" encoding="UTF-8"?>\n${serializer.serializeToString(clone)}`;
@@ -2219,12 +2319,30 @@ class ExportModal extends HTMLElement {
 
     // Legend on/off: the fields, the switch, and the snap controls (which
     // only matter while a legend can be dragged).
-    (root.querySelector('.legend-settings') as HTMLElement).hidden = !s.includeLegend;
+    const drawingOnly = this._drawingOnly();
+    const showsLegend = this._showsLegend();
+    (root.querySelector('.legend-settings') as HTMLElement).hidden = !showsLegend;
     const legendSwitch = root.querySelector('#include-legend') as HTMLButtonElement;
     legendSwitch.classList.toggle('active', s.includeLegend);
     legendSwitch.setAttribute('aria-checked', String(s.includeLegend));
-    (root.querySelector('.snap-chip') as HTMLElement).hidden = !s.includeLegend;
+    (root.querySelector('.snap-chip') as HTMLElement).hidden = !showsLegend;
     (root.querySelector('#legend-highlight') as HTMLInputElement).checked = s.highlightCode;
+
+    // Drawing only (SVG): a row of the advanced settings while SVG is chosen,
+    // and no legend or grid to choose while it is on.
+    (root.querySelector('#svg-drawing-only-row') as HTMLElement).hidden = s.format !== 'svg';
+    (root.querySelector('#svg-drawing-only-note') as HTMLElement).hidden = s.format !== 'svg';
+    (root.querySelector('#svg-drawing-only') as HTMLInputElement).checked = s.drawingOnly;
+    (root.querySelector('.legend-toggle-row') as HTMLElement).hidden = drawingOnly;
+    (root.querySelector('#legend-note') as HTMLElement).hidden = drawingOnly;
+    const gridCheckbox = root.querySelector('#export-grid-enabled') as HTMLInputElement;
+    gridCheckbox.disabled = drawingOnly;
+    gridCheckbox.checked = !drawingOnly && (this._exportOverrides.gridEnabled ?? false);
+    (root.querySelector('#export-grid-note') as HTMLElement).hidden = !drawingOnly;
+    // The note describes the checkbox only while it shows: a hidden element
+    // named by aria-describedby is still read out.
+    if (drawingOnly) gridCheckbox.setAttribute('aria-describedby', 'export-grid-note');
+    else gridCheckbox.removeAttribute('aria-describedby');
 
     // PNG controls
     (root.querySelector('#png-scale') as HTMLSelectElement).value = String(s.pngScale);
@@ -2418,10 +2536,20 @@ class ExportModal extends HTMLElement {
 
     root.querySelectorAll('.format-toggle button').forEach((btn) => {
       btn.addEventListener('click', () => {
+        const wasDrawingOnly = this._drawingOnly();
         s.format = (btn as HTMLElement).dataset.format as 'svg' | 'png' | 'pdf';
         this._setExportStatus('');
+        // Drawing only is the SVG's: leaving or reaching SVG changes what the file holds.
+        if (this._drawingOnly() !== wasDrawingOnly) this._applyDrawingOnly();
         this._updatePdfUi();
       });
+    });
+
+    // Drawing only: the preview drops (or regains) the branding line, legend and grid.
+    (root.querySelector('#svg-drawing-only') as HTMLInputElement).addEventListener('change', (e: Event) => {
+      s.drawingOnly = (e.target as HTMLInputElement).checked;
+      this._applyDrawingOnly();
+      this._updatePdfUi();
     });
 
     // Include legend: swap the preview overlay and reveal/hide the fields.
@@ -2598,8 +2726,8 @@ class ExportModal extends HTMLElement {
       // Legend drag (panning is the PanZoomController's job)
       if (this._isDragging) {
         const svgPt = this._screenToSvg(e.clientX, e.clientY);
-        this._legendX = this._snap(svgPt.x - this._dragStartX);
-        this._legendY = this._snap(svgPt.y - this._dragStartY);
+        this._legendX = this._snap(svgPt.x - this._dragStartX, this._origin.x);
+        this._legendY = this._snap(svgPt.y - this._dragStartY, this._origin.y);
         this._clampLegendPos();
         this._updateLegendPosition();
       }
@@ -2636,7 +2764,7 @@ class ExportModal extends HTMLElement {
         ArrowRight: [1, 0],
       };
       const dir = arrowMap[e.key];
-      if (dir && this._svg && this._exportSettings.includeLegend) {
+      if (dir && this._svg && this._showsLegend()) {
         e.preventDefault();
         const multiplier = e.shiftKey ? 10 : 1;
         const base = this._snapEnabled && this._snapSize > 0 ? this._snapSize : 1;
@@ -2705,7 +2833,7 @@ class ExportModal extends HTMLElement {
             <label for="include-legend">Include legend</label>
             <button type="button" class="switch" id="include-legend" role="switch" aria-checked="false"></button>
           </div>
-          <p class="row-note">Adds a title card with your name, notes, and source code. Without it, a small <em>Created in pathogen.studio</em> line marks the corner of the artwork.</p>
+          <p class="row-note" id="legend-note">Adds a title card with your name, notes, and source code. Without it, a small <em>Created in pathogen.studio</em> line marks the corner of the artwork.</p>
           <div class="legend-settings" hidden>
           <div class="form-group">
             <label for="legend-name">Name</label>
@@ -2816,10 +2944,16 @@ class ExportModal extends HTMLElement {
           <details class="advanced-settings">
             <summary>Advanced Export Settings</summary>
             <div class="advanced-body">
+              <div class="advanced-row" id="svg-drawing-only-row">
+                <label for="svg-drawing-only">Drawing only</label>
+                <input type="checkbox" id="svg-drawing-only" aria-describedby="svg-drawing-only-note">
+              </div>
+              <p class="row-note" id="svg-drawing-only-note">For a laser cutter, a plotter or a cutting machine. With this on, the file holds the layers the preview shows and nothing else: no background, no <em>Created in pathogen.studio</em> line, no legend.</p>
               <div class="advanced-row">
                 <label for="export-grid-enabled">Show Grid</label>
                 <input type="checkbox" id="export-grid-enabled">
               </div>
+              <p class="row-note" id="export-grid-note" hidden>Off while <strong>Drawing only</strong> is on: the grid isn&rsquo;t part of the drawing.</p>
               <div class="advanced-row">
                 <label for="export-grid-color">Grid Color</label>
                 <pathogen-color-input id="export-grid-color" compact no-alpha></pathogen-color-input>

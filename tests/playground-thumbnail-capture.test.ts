@@ -100,6 +100,39 @@ describe('buildRenderSnapshots (synchronous thumbnail/hero capture)', () => {
     expect(heroSvgString).toContain('height="720"');
   });
 
+  // A program's ViewBox needn't start at 0 0: `define ViewBox(-100, -50, 200, 100)`
+  // centres its drawing on 0 0. The preview records that corner on its
+  // background rectangle; its own viewBox holds the zoom and the fit margin.
+  function makeCentredPreviewSvg(): SVGElement {
+    const svg = makePreviewSvg(200, 100);
+    svg.setAttribute('viewBox', '-112 -62 224 124');
+    const bg = document.createElementNS(SVG_NS, 'rect');
+    bg.setAttribute('id', 'preview-bg');
+    bg.setAttribute('x', '-100');
+    bg.setAttribute('y', '-50');
+    bg.setAttribute('width', '200');
+    bg.setAttribute('height', '100');
+    svg.insertBefore(bg, svg.querySelector('circle'));
+    return svg;
+  }
+
+  it('frames a canvas that doesn’t start at 0 0 from its own corner: the hero whole, the thumbnail its centred square', () => {
+    const { thumbSvgString, heroSvgString } = buildRenderSnapshots(makeCentredPreviewSvg(), { width: 200, height: 100 });
+    expect(heroSvgString).toContain('viewBox="-100 -50 200 100"');
+    // The square is the canvas's height, 100, centred across its width: from -100 + (200 - 100) / 2.
+    expect(thumbSvgString).toContain('viewBox="-50 -50 100 100"');
+  });
+
+  it('takes the corner from a drawing’s own viewBox when it isn’t a copy of the preview', () => {
+    const compiled = document.createElementNS(SVG_NS, 'svg');
+    compiled.setAttribute('width', '200');
+    compiled.setAttribute('height', '100');
+    compiled.setAttribute('viewBox', '-100 -50 200 100');
+    const { thumbSvgString, heroSvgString } = buildRenderSnapshots(compiled, { width: 200, height: 100 });
+    expect(heroSvgString).toContain('viewBox="-100 -50 200 100"');
+    expect(thumbSvgString).toContain('viewBox="-50 -50 100 100"');
+  });
+
   it('captures go through createSvgSnapshot (grid chrome stripped)', () => {
     const { thumbSvgString, heroSvgString } = buildRenderSnapshots(makePreviewSvg(300, 200), {
       width: 300,

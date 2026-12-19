@@ -2,7 +2,8 @@
  * Create a clean SVG snapshot by cloning the live preview SVG.
  *
  * Strips grid elements, UI chrome (crop overlay), inline styles, and ID
- * collisions. Resets viewBox to full canvas (removing zoom/pan state).
+ * collisions. Resets viewBox to full canvas (removing zoom/pan state): the
+ * canvas's own frame, which starts where the program's ViewBox does.
  */
 
 interface SnapshotOptions {
@@ -12,6 +13,29 @@ interface SnapshotOptions {
   height?: number;
   viewBox?: string;
   background?: string;
+}
+
+/**
+ * Where the canvas starts: the first two numbers of the program's
+ * `define ViewBox(x, y, width, height)`, which needn't be 0 0. The preview
+ * records them on its background rectangle (svg-preview-pane.ts), and every
+ * copy of the preview keeps that rectangle, a stored snapshot's too, so the
+ * drawing itself says where its frame starts. A copy framed from 0 0 cuts a
+ * drawing that is centred on 0 0.
+ *
+ * A drawing that isn't a copy of the preview has no such rectangle (the review
+ * screen's, compiled to a complete SVG): its own `viewBox` is its frame. The
+ * preview's `viewBox` is never read, since it holds the zoom and the pan.
+ */
+export function canvasOrigin(svgElement: Element | null | undefined): { x: number; y: number } {
+  const number = (text: string | null | undefined): number => {
+    const value = parseFloat(text ?? '');
+    return Number.isFinite(value) ? value : 0;
+  };
+  const bg = svgElement?.querySelector('#preview-bg');
+  if (bg) return { x: number(bg.getAttribute('x')), y: number(bg.getAttribute('y')) };
+  const [x, y] = (svgElement?.getAttribute('viewBox') ?? '').trim().split(/[\s,]+/);
+  return { x: number(x), y: number(y) };
 }
 
 export function createSvgSnapshot(svgElement: SVGElement, options: SnapshotOptions = {}): SVGElement {
@@ -63,8 +87,9 @@ export function createSvgSnapshot(svgElement: SVGElement, options: SnapshotOptio
   const canvasWidth = parseInt(clone.getAttribute('width') || '') || 200;
   const canvasHeight = parseInt(clone.getAttribute('height') || '') || 200;
 
-  // Reset viewBox (removes zoom/pan state), or use override
-  clone.setAttribute('viewBox', options.viewBox || `0 0 ${canvasWidth} ${canvasHeight}`);
+  // Reset viewBox to the canvas's own frame (removes zoom/pan state), or use override
+  const origin = canvasOrigin(clone);
+  clone.setAttribute('viewBox', options.viewBox || `${origin.x} ${origin.y} ${canvasWidth} ${canvasHeight}`);
 
   // Apply dimension overrides
   if (options.width != null) clone.setAttribute('width', String(options.width));

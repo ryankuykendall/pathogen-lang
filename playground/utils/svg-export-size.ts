@@ -5,7 +5,7 @@
 // cached. Path optimization is legitimately skipped: the default export has
 // exportPrecision null, which makes _optimizeArtworkPaths a no-op.
 
-import { createSvgSnapshot } from './svg-snapshot.js';
+import { canvasOrigin, createSvgSnapshot } from './svg-snapshot.js';
 import { buildWatermarkGroup, computeExportScaleFactor } from './export-chrome.js';
 import { injectFontRules } from './export-fonts.js';
 
@@ -24,13 +24,17 @@ export interface ExportSizeOptions {
 export function buildDefaultExportSvgString(previewSvg: SVGElement, opts: ExportSizeOptions): string {
   const { width, height, background, fontRules } = opts;
 
+  // The frame starts where the program's ViewBox does, as the dialog's does
+  // (export-modal.ts `_prepareExportClone`), and the branding line sits in
+  // that frame's corner.
+  const origin = canvasOrigin(previewSvg);
   const clone = createSvgSnapshot(previewSvg, {
     includeGrid: false,
     background,
-    viewBox: `0 0 ${width} ${height}`,
+    viewBox: `${origin.x} ${origin.y} ${width} ${height}`,
   });
 
-  clone.appendChild(buildWatermarkGroup(width, height, computeExportScaleFactor(width, height)));
+  clone.appendChild(buildWatermarkGroup(width, height, computeExportScaleFactor(width, height), origin));
 
   // Parity with _prepareExportClone (a no-op for the watermark, which has no
   // interactive chrome — only the legend does).

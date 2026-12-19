@@ -344,6 +344,11 @@
   cursor: pointer;
 }
 
+/* Hidden while Drawing only is on: that file has no legend. */
+.legend-toggle-row[hidden] {
+  display: none;
+}
+
 .legend-settings {
   display: flex;
   flex-direction: column;
@@ -447,6 +452,11 @@
   gap: 0.5rem;
 }
 
+/* Drawing only is the SVG's: its row goes while another format is chosen. */
+.advanced-row[hidden] {
+  display: none;
+}
+
 .advanced-row label {
   font-size: 0.75rem;
   font-weight: 500;
@@ -462,6 +472,11 @@
   height: 16px;
   accent-color: var(--accent-color, #c0518e);
   cursor: pointer;
+}
+
+.advanced-row input[type="checkbox"]:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 /* Format segmented control */

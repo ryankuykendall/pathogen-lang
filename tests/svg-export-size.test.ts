@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { buildDefaultExportSvgString, computeDefaultExportSvgBytes } from '../playground/utils/svg-export-size.ts';
+import { canvasOrigin, createSvgSnapshot } from '../playground/utils/svg-snapshot.ts';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -68,11 +69,74 @@ describe('buildDefaultExportSvgString', () => {
     expect(out).not.toContain('id="preview"');
   });
 
+  it('frames a canvas that doesn’t start at 0 0 from its own corner, with the branding line in that frame’s corner', () => {
+    // `define ViewBox(-100, -50, 300, 200)`: the preview records the corner on
+    // its background rectangle, and its own viewBox holds the zoom.
+    const fixture = buildPreviewFixture();
+    fixture.setAttribute('viewBox', '-118 -68 336 236');
+    const bg = fixture.querySelector('#preview-bg')!;
+    bg.setAttribute('x', '-100');
+    bg.setAttribute('y', '-50');
+
+    const out = buildDefaultExportSvgString(fixture, baseOpts);
+    expect(out).toContain('viewBox="-100 -50 300 200"');
+    // The branding line's inset is 10 × the scale factor, which is 0.2 for a
+    // canvas this small: 2 units in from the frame's right and bottom edges.
+    const doc = new DOMParser().parseFromString(out, 'image/svg+xml');
+    const brand = doc.querySelector('#pathogen-watermark text')!;
+    expect(Number(brand.getAttribute('x'))).toBe(-100 + 300 - 2);
+    expect(Number(brand.getAttribute('y'))).toBe(-50 + 200 - 2);
+  });
+
   it('does not mutate the source SVG', () => {
     const fixture = buildPreviewFixture();
     const before = fixture.outerHTML;
     buildDefaultExportSvgString(fixture, baseOpts);
     expect(fixture.outerHTML).toBe(before);
+  });
+});
+
+describe('createSvgSnapshot and canvasOrigin', () => {
+  it('frames a copy from the canvas’s own corner when it is given no viewBox, as a snapshot and the Export dialog take it', () => {
+    const fixture = buildPreviewFixture();
+    fixture.setAttribute('viewBox', '-118 -68 336 236');
+    const bg = fixture.querySelector('#preview-bg')!;
+    bg.setAttribute('x', '-100');
+    bg.setAttribute('y', '-50.5');
+    expect(canvasOrigin(fixture)).toEqual({ x: -100, y: -50.5 });
+    expect(createSvgSnapshot(fixture).getAttribute('viewBox')).toBe('-100 -50.5 300 200');
+  });
+
+  it('counts from 0 0 for a preview that records no corner, whatever its zoom', () => {
+    const fixture = buildPreviewFixture();
+    fixture.setAttribute('viewBox', '40 30 150 100');
+    expect(canvasOrigin(fixture)).toEqual({ x: 0, y: 0 });
+    expect(createSvgSnapshot(fixture).getAttribute('viewBox')).toBe('0 0 300 200');
+  });
+
+  it('reads nothing as 0 0', () => {
+    expect(canvasOrigin(null)).toEqual({ x: 0, y: 0 });
+    expect(canvasOrigin(document.createElementNS(NS, 'svg'))).toEqual({ x: 0, y: 0 });
+  });
+
+  it('takes the corner from the drawing’s own viewBox when it has no background rectangle: a compiled drawing, not the preview', () => {
+    const compiled = document.createElementNS(NS, 'svg');
+    compiled.setAttribute('viewBox', '-100,-50, 200 100');
+    expect(canvasOrigin(compiled)).toEqual({ x: -100, y: -50 });
+    compiled.setAttribute('viewBox', '-7');
+    expect(canvasOrigin(compiled)).toEqual({ x: -7, y: 0 });
+  });
+
+  it('writes a canvas at 0 0 exactly as before the corner was read: the same viewBox text', () => {
+    const fixture = buildPreviewFixture();
+    const bg = fixture.querySelector('#preview-bg')!;
+    bg.setAttribute('x', '0');
+    bg.setAttribute('y', '0');
+    expect(createSvgSnapshot(fixture).getAttribute('viewBox')).toBe('0 0 300 200');
+    const out = buildDefaultExportSvgString(fixture, baseOpts);
+    const brand = new DOMParser().parseFromString(out, 'image/svg+xml').querySelector('#pathogen-watermark text')!;
+    expect(brand.getAttribute('x')).toBe('298');
+    expect(brand.getAttribute('y')).toBe('198');
   });
 });
 

@@ -61,16 +61,23 @@ export function createBrandText(
 /**
  * Brand watermark for legend-less exports: the same two-tspan pattern as
  * the legend footer, tucked into the artwork's bottom-right corner. Fixed
- * and non-interactive — it IS the export's attribution.
+ * and non-interactive — it IS the export's attribution. `origin` is where the
+ * canvas starts (utils/svg-snapshot.ts `canvasOrigin`): the corner is the
+ * canvas's own, wherever its ViewBox begins.
  */
-export function buildWatermarkGroup(canvasWidth: number, canvasHeight: number, scaleFactor: number): SVGGElement {
+export function buildWatermarkGroup(
+  canvasWidth: number,
+  canvasHeight: number,
+  scaleFactor: number,
+  origin: { x: number; y: number } = { x: 0, y: 0 },
+): SVGGElement {
   const g = document.createElementNS(SVG_NS, 'g');
   g.setAttribute('id', 'pathogen-watermark');
 
   const inset = 10 * scaleFactor;
   const brandText = createBrandText(
-    canvasWidth - inset,
-    canvasHeight - inset,
+    origin.x + canvasWidth - inset,
+    origin.y + canvasHeight - inset,
     BASE_BRAND_FONT_SIZE * scaleFactor,
     BASE_SMALL_FONT_SIZE * scaleFactor * 1.2,
     'end',

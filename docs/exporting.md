@@ -2,7 +2,7 @@
 
 Pathogen Studio exports any workspace from a single **Export** dialog — open it from the overflow menu (`⋮` → **Export**) or press **Ctrl/Cmd+Shift+E**. Three formats are available:
 
-- **SVG** — a vector file for the web, further editing, or re-import into design tools. It carries the legend's fonts but not your artwork's ([SVG export](#exporting-svg-export)).
+- **SVG** — a vector file for the web, further editing, or re-import into design tools. It carries the legend's fonts but not your artwork's ([SVG export](#exporting-svg-export)). With **Drawing only**, it's a file for a laser cutter or a plotter.
 - **PNG** — a raster image at the resolution you choose, with optional transparency.
 - **PDF** — a print-ready document with real page sizes, margins, bleed and crop marks, and all text converted to vector outlines.
 
@@ -22,20 +22,49 @@ A **legend** is a caption card embedded in the export — title, creator, date, 
 
 **Syntax highlighting** (on by default) colors the legend's source listing with Pathogen's print palette — the same token colors used across pathogen.studio, tuned for the legend's white card. The colors are baked into the file as literal fills, so they survive PDF text outlining and PNG rasterization identically. Turn the checkbox off for a plain monochrome listing.
 
-Under **Advanced Export Settings** you can include the workspace grid in the export and set its color.
+**Advanced Export Settings** holds **Drawing only**, for an SVG that a machine reads ([Drawing only](#exporting-drawing-only)), the workspace grid and its color, and **Precision** ([Optimizing output](#exporting-optimizing-output)).
 
 ## Branding
 
-Every export carries a small *Created in pathogen.studio* attribution:
+Every export but one carries a small *Created in pathogen.studio* attribution:
 
 - With the legend **on**, it appears as the legend card's footer.
 - With the legend **off**, a quiet single line marks the artwork's bottom-right corner.
 
 The line is shown in the live preview, so its placement is never a surprise.
 
+The one without it is an SVG with **Drawing only** turned on, which is a file for a machine ([Drawing only](#exporting-drawing-only)).
+
 ## SVG export
 
 The fonts used by the legend and branding line are embedded directly in the file as data URIs, so they render identically offline, in any browser, with no font substitution. Your artwork's text is different: text from a text layer asks for its font by name, without carrying it, and wherever no font of that name is installed, it shows in another font. That's true of a Google Fonts family and of a [font file in the workspace](#workspace-files-font-files) alike. For text that keeps its font everywhere, export a PNG or a PDF, or draw the text as paths ([Text to Path Conversion](#text-block-text-to-path-conversion)): glyphs from `PathBlock.fromGlyph` and `TextBlock.toPathBlock()` look the same everywhere. Use SVG when you want to keep the export editable, embed it in a web page, or re-import it into design tools.
+
+### Drawing only
+
+The software for a laser cutter, a plotter or a cutting machine takes every shape in a file as something to cut or draw. An SVG export holds two things you didn't draw: a rectangle the size of the page, in the canvas's background color, and the branding line. For a file without them, open **Advanced Export Settings** and turn on **Drawing only**, which is there while SVG is the format. The file then holds your program's layers and nothing else:
+
+- no background rectangle, so the file is transparent where nothing is drawn;
+- no branding line and no legend;
+- no grid;
+- no embedded fonts, which were only for the legend and the branding line.
+
+What the file does hold:
+
+- The `<svg>` element, with its `viewBox`, `width` and `height`.
+- The definitions your layers use, such as gradients, markers and masks.
+- One element for each layer, in the program's order: a `path` for a path layer, a `text` for each piece of text in a text layer, a `g` for a group layer with its layers inside it. Each carries the layer's name as `data-layer-name`, and a layer you named has it as `id` too, on its first element, so whoever opens the file can find the lines of a layer named `cut` by that name. Without **Drawing only**, an element has `data-layer-name` alone.
+
+A layer you've hidden in the inspector is left out of the file. Text from a text layer is still text that names its font, as in any SVG export, and a machine's software may set it in another font or pass over it: for a machine, draw lettering as paths ([Text to Path Conversion](#text-block-text-to-path-conversion)). The command line writes the same kind of file with [`--output-svg-file`](#cli-output-as-complete-svg-file).
+
+While **Drawing only** is on:
+
+- **Include legend** is hidden, and **Show Grid** is off and can't be turned on.
+- The preview shows the drawing without the branding line. It keeps the canvas's background color so that pale lines can still be seen; the file has no background.
+- **Precision** works as it does for any export.
+
+The choice applies to SVG alone: a PNG or a PDF carries the branding line whether it's on or off. The dialog keeps it, with the format, the PNG settings and the PDF's page size and margins, while you export the same workspace again, so you don't set it for every cut, and it opens **Advanced Export Settings** when it's on, so you can see why the branding line is gone. That holds for every program in the workspace: turn it off before you export a drawing that should keep its background. The legend and the grid are off, and **Precision** is **Match workspace**, at every export. In another workspace, and after the page is reloaded, the dialog starts from its defaults.
+
+The file's `width` and `height` are plain numbers: your `ViewBox`'s width and height. In an SVG a plain number is a pixel, 96 to an inch, so a drawing 328 units wide that you meant as 328 mm may open about 87 mm wide, a little over a quarter of its size. In the machine's software, set its width to 328 mm, or scale it by 3.78 (96 ÷ 25.4). A PDF with **Match artwork** does carry an exact size ([Page sizing](#exporting-page-sizing)), but it also carries the background and the branding line: use it to check a size on paper, not as the machine's file.
 
 ## PNG export
 

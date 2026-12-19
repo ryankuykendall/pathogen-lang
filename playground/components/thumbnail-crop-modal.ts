@@ -4,7 +4,7 @@
 import { thumbnailApi } from '../services/api.js';
 import thumbnailService from '../services/thumbnail-service.js';
 import { store } from '../state/store.js';
-import { createSvgSnapshot } from '../utils/svg-snapshot.js';
+import { canvasOrigin, createSvgSnapshot } from '../utils/svg-snapshot.js';
 import { embedTextFonts, readTextFonts, showTextFontsOnPage } from '../utils/text-fonts.js';
 import type { ShownTextFonts, TextFontSource } from '../utils/text-fonts.js';
 import type { PanZoomController } from '../../dist/pan-zoom';
@@ -324,6 +324,9 @@ class ThumbnailCropModal extends HTMLElement {
 
   private _canvasHeight = 200;
 
+  /** Where the canvas starts (utils/svg-snapshot.ts `canvasOrigin`). */
+  private _origin = { x: 0, y: 0 };
+
   // Live preview update throttle
   private _previewRafId: number | null = null;
 
@@ -382,6 +385,9 @@ class ThumbnailCropModal extends HTMLElement {
     this._shownTextFonts = showTextFontsOnPage(svgElement, readTextFonts(this._textFontSource));
     this._canvasWidth = storeState.width || 200;
     this._canvasHeight = storeState.height || 200;
+    // The crop is in the drawing's own coordinates, and its canvas starts
+    // where the program's ViewBox does, which needn't be 0 0.
+    this._origin = canvasOrigin(svgElement);
     this._saving = false;
 
     // textContent, not innerHTML — the name is untrusted workspace data.
@@ -442,16 +448,17 @@ class ThumbnailCropModal extends HTMLElement {
 
   _resetCrop(): void {
     const cropSize = Math.min(this._canvasWidth, this._canvasHeight);
-    this._cropX = (this._canvasWidth - cropSize) / 2;
-    this._cropY = (this._canvasHeight - cropSize) / 2;
+    this._cropX = this._origin.x + (this._canvasWidth - cropSize) / 2;
+    this._cropY = this._origin.y + (this._canvasHeight - cropSize) / 2;
     this._cropSize = cropSize;
   }
 
   _constrainCrop(): void {
     // Ensure crop stays within canvas bounds
+    const { x: left, y: top } = this._origin;
     this._cropSize = Math.max(MIN_CROP_SIZE, Math.min(this._cropSize, this._canvasWidth, this._canvasHeight));
-    this._cropX = Math.max(0, Math.min(this._cropX, this._canvasWidth - this._cropSize));
-    this._cropY = Math.max(0, Math.min(this._cropY, this._canvasHeight - this._cropSize));
+    this._cropX = Math.max(left, Math.min(this._cropX, left + this._canvasWidth - this._cropSize));
+    this._cropY = Math.max(top, Math.min(this._cropY, top + this._canvasHeight - this._cropSize));
   }
 
   // --- SVG building ---
@@ -530,43 +537,47 @@ class ThumbnailCropModal extends HTMLElement {
     const cy = this._cropY;
     const cs = this._cropSize;
 
-    // Draw 4 dark rects around the crop area
+    // Draw 4 dark rects around the crop area, inside the canvas's own frame
+    const left = this._origin.x;
+    const top = this._origin.y;
+    const right = left + this._canvasWidth;
+    const bottom = top + this._canvasHeight;
     // Top
-    if (cy > 0) {
+    if (cy > top) {
       const r = document.createElementNS(ns, 'rect');
-      r.setAttribute('x', '0');
-      r.setAttribute('y', '0');
+      r.setAttribute('x', String(left));
+      r.setAttribute('y', String(top));
       r.setAttribute('width', String(this._canvasWidth));
-      r.setAttribute('height', String(cy));
+      r.setAttribute('height', String(cy - top));
       r.setAttribute('fill', OVERLAY_COLOR);
       group.appendChild(r);
     }
     // Bottom
-    if (cy + cs < this._canvasHeight) {
+    if (cy + cs < bottom) {
       const r = document.createElementNS(ns, 'rect');
-      r.setAttribute('x', '0');
+      r.setAttribute('x', String(left));
       r.setAttribute('y', String(cy + cs));
       r.setAttribute('width', String(this._canvasWidth));
-      r.setAttribute('height', String(this._canvasHeight - cy - cs));
+      r.setAttribute('height', String(bottom - cy - cs));
       r.setAttribute('fill', OVERLAY_COLOR);
       group.appendChild(r);
     }
     // Left
-    if (cx > 0) {
+    if (cx > left) {
       const r = document.createElementNS(ns, 'rect');
-      r.setAttribute('x', '0');
+      r.setAttribute('x', String(left));
       r.setAttribute('y', String(cy));
-      r.setAttribute('width', String(cx));
+      r.setAttribute('width', String(cx - left));
       r.setAttribute('height', String(cs));
       r.setAttribute('fill', OVERLAY_COLOR);
       group.appendChild(r);
     }
     // Right
-    if (cx + cs < this._canvasWidth) {
+    if (cx + cs < right) {
       const r = document.createElementNS(ns, 'rect');
       r.setAttribute('x', String(cx + cs));
       r.setAttribute('y', String(cy));
-      r.setAttribute('width', String(this._canvasWidth - cx - cs));
+      r.setAttribute('width', String(right - cx - cs));
       r.setAttribute('height', String(cs));
       r.setAttribute('fill', OVERLAY_COLOR);
       group.appendChild(r);
@@ -750,9 +761,9 @@ class ThumbnailCropModal extends HTMLElement {
 
   // --- Zoom / Pan ---
 
-  /** Canvas dims for the shared pan/zoom math (this modal's viewBox origin is 0,0). */
+  /** The canvas's frame for the shared pan/zoom math: it starts where the program's ViewBox does. */
   _pzCanvas(): { originX: number; originY: number; width: number; height: number } {
-    return { originX: 0, originY: 0, width: this._canvasWidth, height: this._canvasHeight };
+    return { originX: this._origin.x, originY: this._origin.y, width: this._canvasWidth, height: this._canvasHeight };
   }
 
   // Zoom in/out/fit, the % input, wheel zoom, and panning are owned by the
