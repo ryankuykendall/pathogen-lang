@@ -1,0 +1,174 @@
+// A kit for boxes cut from sheet with a laser: panels whose
+// edges lock together with finger joints, each worked out
+// from the sheet's thickness, and the line the beam follows
+// to cut one out.
+module;
+
+// The kit's look: one style for each thing the laser does.
+// A program gives these to its layers. Blue for a line to
+// cut along and red for one to mark: change both to the
+// colours your laser's software expects.
+export const cutStyle = #{
+  fill: none;
+  stroke: #228be6;
+  stroke-width: 0.5;
+};
+export const etchStyle = #{
+  fill: none;
+  stroke: #e03131;
+  stroke-width: 0.5;
+};
+
+// Two more for a drawing that explains: a part at its true
+// size, as a piece of wood, and a note beside it.
+export const partStyle = #{
+  fill: #f1dfbf;
+  stroke: none;
+};
+export const noteStyle = #{
+  font-family: system-ui, sans-serif;
+  font-size: 8;
+  fill: #6b6878;
+  text-anchor: middle;
+};
+
+// One row of a table of sheets, by its name.
+export fn sheetNamed(sheets, name) {
+  let names = [];
+  for (sheet in sheets) {
+    if (sheet.name == name) {
+      return sheet;
+    }
+    names.push(sheet.name);
+  }
+  assert(false, `the table has no sheet named ${name}: it has ${names}`);
+}
+
+// How many fingers and notches an edge has, counted together:
+// each about three times as long as the sheet is thick, and
+// an odd number of them, so that an edge ends as it starts.
+export fn count(length, thickness) {
+  let fit = round(length / (thickness * 3));
+  if (fit % 2 == 0) {
+    fit = fit + 1;
+  }
+  return max(3, fit);
+}
+
+// One edge, drawn from left to right, the panel below it.
+// `depth` says which edge: the sheet's thickness for an edge
+// that starts and ends with a finger; the thickness with a
+// minus sign for its mate, which starts and ends with a
+// notch; and 0 for a straight edge. `before` and `after` are
+// how far the edge stops short of its first corner and of
+// its last, where the edge it meets there is set in.
+export fn edge(length, depth, before, after) {
+  let parts = depth == 0 ? 1 : count(length, abs(depth));
+  let step = length / parts;
+  assert(step > abs(depth), `an edge ${length} long is too short for a joint in a sheet ${abs(depth)} thick`);
+  return @{
+    for (index in 0..<parts) {
+      let run = step;
+      if (index == 0) {
+        run = run - before;
+      }
+      if (index == parts - 1) {
+        run = run - after;
+      }
+      h run
+      if (index < parts - 1) {
+        v calc(index % 2 == 0 ? depth : -depth)
+      }
+    }
+  };
+}
+
+// A panel: four edges, clockwise from the top left corner.
+// `sides` names the kind of each: 'finger', 'notch' or
+// 'plain'. The shape is the panel at its true size, and
+// starts from the corner of the rectangle the panel fits in.
+export fn panel(size, thickness, sides) {
+  let depth = {
+    plain: 0,
+    finger: thickness,
+    notch: -thickness,
+  };
+  let inset = {
+    plain: 0,
+    finger: 0,
+    notch: thickness,
+  };
+  let top = inset[sides.top];
+  let right = inset[sides.right];
+  let bottom = inset[sides.bottom];
+  let left = inset[sides.left];
+  let wide = size.width;
+  let tall = size.height;
+  let across = edge(wide, depth[sides.top], left, right);
+  let down = edge(tall, depth[sides.right], top, bottom);
+  let back = edge(wide, depth[sides.bottom], right, left);
+  let up = edge(tall, depth[sides.left], bottom, top);
+  let start = @{
+    m left top
+  };
+  let close = @{
+    z
+  };
+  let upper = calc(start << across << down.rotate(90deg));
+  let lower = calc(back.rotate(180deg) << up.rotate(270deg));
+  return calc(upper << lower << close);
+}
+
+// The five panels of a box with no lid, each at its true
+// size. `box` is the box outside to outside. The base has
+// fingers on all four edges, so it owns the four corners.
+// The walls stand around it.
+export fn openBox(box, thickness) {
+  let long = {
+    width: box.width,
+    height: box.height,
+  };
+  let short = {
+    width: box.depth,
+    height: box.height,
+  };
+  let flat = {
+    width: box.width,
+    height: box.depth,
+  };
+  let longSides = {
+    top: 'plain',
+    right: 'finger',
+    bottom: 'notch',
+    left: 'finger',
+  };
+  let shortSides = {
+    top: 'plain',
+    right: 'notch',
+    bottom: 'notch',
+    left: 'notch',
+  };
+  let flatSides = {
+    top: 'finger',
+    right: 'finger',
+    bottom: 'finger',
+    left: 'finger',
+  };
+  return {
+    front: panel(long, thickness, longSides),
+    back: panel(long, thickness, longSides),
+    left: panel(short, thickness, shortSides),
+    right: panel(short, thickness, shortSides),
+    base: panel(flat, thickness, flatSides),
+  };
+}
+
+// The line to cut a shape out along, with the shape's corner
+// at a point. The beam burns away a strip as wide as `kerf`,
+// half of it on each side of the line it follows. So the
+// line runs half a kerf outside the shape, and half a kerf
+// inside any hole in it.
+export fn cut(shape, at, kerf) {
+  let path = shape.offset(kerf / 2);
+  path.drawTo(at.x + path.anchor.x, at.y + path.anchor.y);
+}

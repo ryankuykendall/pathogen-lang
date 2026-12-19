@@ -1,0 +1,54 @@
+// One wall of a box, drawn for two sheets from the table:
+// the same wall, with joints that follow each sheet's
+// thickness. One unit is a millimetre.
+import * as kit from "./parts/joints.pathogen";
+import materials from "./data/materials.csv" with {
+  columns: [
+    { key: "name", type: String },
+    { key: "thickness", type: Number },
+    { key: "kerf", type: Number }
+  ]
+};
+
+define ViewBox(0, 0, 300, 100);
+
+// The kit's look for a part, with an outline added so that
+// the joints show on a light page.
+let parts = PathLayer('parts') << kit.partStyle << #{
+  stroke: #8a6a3b;
+  stroke-width: 0.5;
+};
+let notes = TextLayer('notes') << kit.noteStyle;
+
+// The wall: straight along the top, fingers down each side,
+// and notches along the foot, where it stands on the base.
+let wall = {
+  width: 120,
+  height: 45,
+};
+let sides = {
+  top: 'plain',
+  right: 'finger',
+  bottom: 'notch',
+  left: 'finger',
+};
+
+// Two rows of the table, by name, and where each one's wall
+// goes.
+let names = ['birch-3', 'mdf-6'];
+let corners = [
+  Point(20, 20),
+  Point(160, 20),
+];
+
+for ([name, index] in names) {
+  let sheet = kit.sheetNamed(materials, name);
+  let shape = kit.panel(wall, sheet.thickness, sides);
+  let corner = corners[index];
+  parts.apply {
+    shape.drawTo(corner.x, corner.y);
+  }
+  notes.apply {
+    text(corner.x + wall.width / 2, 82)`${name}: ${sheet.thickness} thick`;
+  }
+}

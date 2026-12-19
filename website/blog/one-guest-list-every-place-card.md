@@ -46,9 +46,10 @@ guest list, a font file and a drawing.*
 > 2. [A Weaving Draft Is Three Lists](/blog/a-weaving-draft-is-three-lists) — a twill sampler, and houndstooth from a yarn list
 > 3. [A Sampler from a Thread List](/blog/a-sampler-from-a-thread-list) — a cross-stitch chart with a key that counts itself
 > 4. **One Guest List, Every Place Card** (this post) — a sheet of cards, each cut and lettered for one guest
+> 5. [A Box That Fits Its Plywood](/blog/a-box-that-fits-its-plywood) — five panels whose joints follow the sheet they are cut from
 >
-> Four more follow, one craft each: a laser-cut box, a carton, an origami
-> crease pattern and a route to hang on a wall.
+> Three more follow, one craft each: a carton, an origami crease pattern
+> and a route to hang on a wall.
 
 > **Prerequisites:** This post uses four kinds of file the first series
 > introduced, and assumes you have met each: a module
@@ -635,6 +636,17 @@ Export takes the program the preview shows, and says which: with
 files are two exports, one with each program shown. Export both with
 the same settings, so the two pages come out the same size.
 
+Besides the program's layers, an exported SVG holds two things the
+export adds: a rectangle the size of the page, in the canvas's
+background colour, and a small line of text in the bottom right corner
+that reads "Created in pathogen.studio"
+([Branding](/docs#exporting-branding)). In the cut file neither is a
+line to cut along. So for that file alone, turn on **Drawing only**,
+under "Advanced Export Settings" in the Export dialog, which leaves
+both out ([Drawing only](/docs#exporting-drawing-only)). It doesn't
+change the page's size. The dialog keeps the choice for the workspace,
+so turn it off again before you export the sheet to print as an SVG.
+
 The plan those two files serve is to print the first, put the printed
 sheet in a desktop laser cutter, and give the cutter the second. This
 post has not run it on a machine. One style in the kit, `cutStyle`,
@@ -713,8 +725,9 @@ lets anyone use, copy and pass on the font file as long as its notice
 goes with it. Each program repeats the notice in a comment, and the
 licence's full text is beside the font in both samples' folders.
 
-Next in the series: a box cut from plywood, with joints that fit the
-plywood's thickness.
+Next in the series:
+[A Box That Fits Its Plywood](/blog/a-box-that-fits-its-plywood), a box
+for a laser cutter, with joints that fit the plywood's thickness.
 
 [Modules](/docs#modules-modules) has every rule for a kit, and
 [Data Imports](/docs#data-import-data-imports) every rule for a table.

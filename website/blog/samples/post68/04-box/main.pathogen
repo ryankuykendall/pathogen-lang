@@ -1,0 +1,104 @@
+// A small open box for a desk, cut from one sheet: five
+// panels that lock together, a slot for a cable in the back,
+// and rays marked on the front. One unit is a millimetre.
+import * as kit from "./parts/joints.pathogen";
+import materials from "./data/materials.csv" with {
+  columns: [
+    { key: "name", type: String },
+    { key: "thickness", type: Number },
+    { key: "kerf", type: Number }
+  ]
+};
+
+// The sheet the box is cut from: a row of the table.
+let sheet = kit.sheetNamed(materials, 'birch-3');
+
+// The box, outside to outside.
+let box = {
+  width: 120,
+  depth: 80,
+  height: 50,
+};
+let parts = kit.openBox(box, sheet.thickness);
+
+// A slot for a cable, cut down from the top of the back
+// panel: straight sides and a round foot. Its shape starts
+// `over` above the panel's top edge, so that taking it away
+// opens the edge.
+let slot = {
+  width: 10,
+  depth: 18,
+  over: 5,
+};
+let radius = slot.width / 2;
+let cable = @{
+  m calc(box.width / 2 - radius) calc(-slot.over)
+  v calc(slot.over + slot.depth - radius)
+  a radius radius 0 0 0 slot.width 0
+  v calc(radius - slot.depth - slot.over)
+  z
+};
+let back = parts.back.difference(cable);
+
+// Where each panel's corner goes on the sheet: the two long
+// walls above, the two short walls and the base below.
+let gap = 8;
+let border = 16;
+let lower = border + box.height + gap;
+let spots = {
+  front: Point(border, border),
+  back: Point(border + box.width + gap, border),
+  left: Point(border, lower),
+  right: Point(border + box.depth + gap, lower),
+  base: Point(border + (box.depth + gap) * 2, lower),
+};
+
+// The page holds the wider of the two rows, and the taller
+// of the lower row's panels.
+let upperRow = box.width * 2 + gap;
+let lowerRow = box.depth * 2 + box.width + gap * 2;
+let page = {
+  width: border * 2 + max(upperRow, lowerRow),
+  height: lower + max(box.height, box.depth) + border,
+};
+
+define ViewBox(0, 0, page.width, page.height);
+
+// Two layers, named for what the laser does with each: it
+// cuts through along one, and marks the surface along the
+// other.
+let cut = PathLayer('cut') << kit.cutStyle;
+let etch = PathLayer('etch') << kit.etchStyle;
+
+cut.apply {
+  kit.cut(parts.front, spots.front, sheet.kerf);
+  kit.cut(back, spots.back, sheet.kerf);
+  kit.cut(parts.left, spots.left, sheet.kerf);
+  kit.cut(parts.right, spots.right, sheet.kerf);
+  kit.cut(parts.base, spots.base, sheet.kerf);
+}
+
+// Rays on the front panel, fanned out from the middle of its
+// foot and kept `margin` inside the panel. Each ray starts 8
+// from the foot and runs until it would leave the room it
+// has: `reach` to either side, and `rise` upward.
+fn rays(at, size, margin, number) {
+  let middle = at.x + size.width / 2;
+  let foot = Point(middle, at.y + size.height - margin);
+  let reach = size.width / 2 - margin;
+  let rise = size.height - margin * 2;
+  for (index in 0..<number) {
+    let angle = 180deg * (index + 0.5) / number;
+    let across = cos(angle);
+    let up = sin(angle);
+    let far = min(reach / abs(across), rise / up);
+    M calc(foot.x - across * 8) calc(foot.y - up * 8)
+    L calc(foot.x - across * far) calc(foot.y - up * far)
+  }
+}
+
+let face = parts.front.boundingBox();
+
+etch.apply {
+  rays(spots.front, face, 8, 15);
+}

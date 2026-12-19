@@ -1,0 +1,89 @@
+// A finger joint, pulled apart: the edge of one board and
+// the edge of its mate, for two thicknesses of sheet. One
+// unit is a millimetre.
+define ViewBox(0, 0, 300, 124);
+
+let boards = PathLayer('boards') #{
+  fill: #f1dfbf;
+  stroke: #8a6a3b;
+  stroke-width: 0.6;
+};
+let notes = TextLayer('notes') #{
+  font-family: system-ui, sans-serif;
+  font-size: 8;
+  fill: #6b6878;
+  text-anchor: middle;
+};
+
+// How many fingers and notches an edge has, counted together:
+// each about three times as long as the sheet is thick, and
+// an odd number of them, so that an edge ends as it starts.
+fn count(length, thickness) {
+  let fit = round(length / (thickness * 3));
+  if (fit % 2 == 0) {
+    fit = fit + 1;
+  }
+  return max(3, fit);
+}
+
+// One edge, drawn from left to right, the board below it.
+// `depth` is the sheet's thickness for an edge that starts
+// and ends with a finger, and the thickness with a minus
+// sign for its mate, which starts and ends with a notch.
+fn edge(length, depth) {
+  let parts = count(length, abs(depth));
+  let step = length / parts;
+  return @{
+    for (index in 0..<parts) {
+      h step
+      if (index < parts - 1) {
+        v calc(index % 2 == 0 ? depth : -depth)
+      }
+    }
+  };
+}
+
+// Two boards, one above the other, with the joint between
+// them pulled apart. `at` is the top left corner of the
+// upper board, and `tall` is how tall each board is.
+fn pair(at, length, thickness, tall) {
+  let apart = 10;
+  let top = @{
+    h length
+    v tall
+  };
+  let close = @{
+    z
+  };
+  let foot = @{
+    v calc(tall - thickness)
+    h calc(-length)
+    z
+  };
+  // The upper board's joint is along its bottom, so its edge
+  // is turned half way round: drawn right to left, with the
+  // board above it.
+  let fingers = edge(length, thickness).rotate(180deg);
+  let mate = edge(length, -thickness);
+  let upper = calc(top << fingers << close);
+  let lower = calc(mate << foot);
+  upper.drawTo(at.x, at.y);
+  lower.drawTo(at.x, at.y + tall + apart);
+}
+
+// Two sheets, and a joint 120 long in each.
+let thin = 3;
+let thick = 6;
+let length = 120;
+let left = Point(20, 20);
+let right = Point(160, 20);
+
+boards.apply {
+  pair(left, length, thin, 24);
+  pair(right, length, thick, 24);
+}
+
+notes.apply {
+  text(80, 100)`a sheet ${thin} thick`;
+  text(220, 100)`a sheet ${thick} thick`;
+}

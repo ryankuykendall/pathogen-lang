@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 224" width="300" height="224">
+
+  <path data-layer-name="parts" id="parts" d="M 30 22 m 0 0 l 80 0 l 0 64 l 80 0 l 0 -64 l 80 0 l 0 160 l -240 0 l 0 -160 z" fill="#f1dfbf" stroke="none" stroke-width="2"/>
+  <g data-layer-name="beam" id="beam">
+    <path data-layer-name="burnt" id="burnt" d="M 30 22 m -1.5 -1.5 l 83 0 l 0 64 l 77 0 l 0 -64 l 83 0 l 0 163 l -243 0 l 0 -163 z" fill="none" stroke="#a8703c" stroke-width="3"/>
+    <path data-layer-name="cut" id="cut" d="M 30 22 m -1.5 -1.5 l 83 0 l 0 64 l 77 0 l 0 -64 l 83 0 l 0 163 l -243 0 l 0 -163 z" fill="none" stroke="#228be6" stroke-width="0.5"/>
+  </g>
+  <text data-layer-name="notes" id="notes" x="150" y="206" font-family="system-ui, sans-serif" font-size="8" fill="#6b6878" text-anchor="middle">birch-3, kerf 0.15, drawn 20 times its size</text>
+<script type="application/json" id="pathogen-metadata"><![CDATA[{"layers":[{"name":"parts","type":"path","styles":{"fill":"#f1dfbf","stroke":"none"},"isDefault":false},{"name":"beam","type":"group","styles":{},"isDefault":false,"children":[{"name":"burnt","type":"path","styles":{"fill":"none","stroke":"#a8703c","stroke-width":"3"},"isDefault":false},{"name":"cut","type":"path","styles":{"fill":"none","stroke":"#228be6","stroke-width":"0.5"},"isDefault":false}]},{"name":"notes","type":"text","styles":{"font-family":"system-ui, sans-serif","font-size":"8","fill":"#6b6878","text-anchor":"middle"},"isDefault":false}],"masks":[],"clipPaths":[],"gradients":[],"cssProperties":[],"viewBox":{"originX":0,"originY":0,"width":300,"height":224}}]]></script>
+</svg>

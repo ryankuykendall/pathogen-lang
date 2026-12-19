@@ -1,0 +1,66 @@
+// What the laser's kerf does to a cut line: a small piece
+// with one notch, drawn twenty times its size. The wood is
+// the piece wanted. The line is where the beam has to run,
+// and the brown band along it is what the beam burns away.
+import * as kit from "./parts/joints.pathogen";
+import materials from "./data/materials.csv" with {
+  columns: [
+    { key: "name", type: String },
+    { key: "thickness", type: Number },
+    { key: "kerf", type: Number }
+  ]
+};
+
+define ViewBox(0, 0, 300, 224);
+
+let sheet = kit.sheetNamed(materials, 'birch-3');
+
+// Twenty times larger, the kerf with it.
+let times = 20;
+let kerf = sheet.kerf * times;
+
+// The burnt band is the cut line again, drawn as wide as the
+// kerf.
+let parts = PathLayer('parts') << kit.partStyle;
+let burnt = PathLayer('burnt') #{
+  fill: none;
+  stroke: #a8703c;
+  stroke-width: ${kerf};
+};
+let cut = PathLayer('cut') << kit.cutStyle;
+let beam = GroupLayer('beam') #{};
+beam.append(burnt, cut);
+let notes = TextLayer('notes') << kit.noteStyle;
+
+// The piece: 12 wide and 8 tall, with a finger, a notch and
+// a finger along its top.
+let piece = {
+  width: 12,
+  height: 8,
+};
+let sides = {
+  top: 'finger',
+  right: 'plain',
+  bottom: 'plain',
+  left: 'plain',
+};
+let shape = kit.panel(piece, sheet.thickness, sides);
+
+let large = shape.scale(times, times);
+let corner = Point(30, 22);
+
+parts.apply {
+  large.drawTo(corner.x, corner.y);
+}
+
+burnt.apply {
+  kit.cut(large, corner, kerf);
+}
+
+cut.apply {
+  kit.cut(large, corner, kerf);
+}
+
+notes.apply {
+  text(150, 206)`${sheet.name}, kerf ${sheet.kerf}, drawn ${times} times its size`;
+}
