@@ -3831,6 +3831,41 @@ function unionIntersectingSameWindingSubpaths(cmds: TransformCmd[]): TransformCm
 
 // ─── Core Boolean Operation ─────────────────────────────────────────────────
 
+/**
+ * Which way a path is wound: the sign of its largest ring's area, positive
+ * for clockwise on screen. The largest ring is an outline, never a counter,
+ * so its sign speaks for the whole path. 0 for a path with no area.
+ */
+function pathWindingSign(cmds: TransformCmd[]): number {
+  let largest = 0;
+  for (const subpath of splitCmdsIntoSubpaths(cmds)) {
+    const area = subpathSignedArea(includeClosingSegment(extractDrawCmds(subpath)));
+    if (Math.abs(area) > Math.abs(largest)) largest = area;
+  }
+  return Math.sign(largest);
+}
+
+/**
+ * `cmdsB` wound the way `cmdsA` is: itself when the two already agree, and
+ * every ring of it reversed when they don't, which keeps its counters
+ * opposite to its outlines. A shape is the same shape drawn either way
+ * round, so which way a program drew one must not change a result. Before
+ * this, two operands drawn opposite ways gave an outline that ran across the
+ * mouth of every bite and around it backwards, and a hole wound like the
+ * shape it was cut from (so it filled, and `offset` grew it).
+ */
+function woundLike(cmdsA: TransformCmd[], cmdsB: TransformCmd[]): TransformCmd[] {
+  return pathWindingSign(cmdsA) * pathWindingSign(cmdsB) < 0 ? reverseEntirePath(cmdsB) : cmdsB;
+}
+
+/**
+ * `inner` as a hole in `outer`: wound the other way. Reversed when the two
+ * agree, and itself when the program already drew it the other way round.
+ */
+function woundAgainst(outer: TransformCmd[], inner: TransformCmd[]): TransformCmd[] {
+  return pathWindingSign(outer) * pathWindingSign(inner) < 0 ? inner : reverseEntirePath(inner);
+}
+
 function booleanOp(
   cmdsA: TransformCmd[], cmdsB: TransformCmd[], op: BooleanOp,
   options: { normalize?: boolean } = {},
@@ -3861,9 +3896,16 @@ function booleanOp(
     cmdsB = unionIntersectingSameWindingSubpaths(cmdsB);
   }
 
+  // Everything from here to the assembly reads the two operands as wound the
+  // same way: the classifier's inside/outside walk and the reversal of B's
+  // kept runs for a difference. So the crossing pipeline works on B wound
+  // like A. `cmdsB` itself stays as the program drew it, for the results
+  // below that hand an operand back whole.
+  const bLikeA = woundLike(cmdsA, cmdsB);
+
   // Extract draw-only segments, converting z to lines where needed
   let segsA = extractDrawCmds(cmdsA);
-  let segsB = extractDrawCmds(cmdsB);
+  let segsB = extractDrawCmds(bLikeA);
 
   // Ensure closing segments
   segsA = includeClosingSegment(segsA);
@@ -3934,19 +3976,17 @@ function handleNoIntersections(
     case 'difference':
       if (aInsideB) return []; // A inside B, nothing left
       if (bInsideA) {
-        // Hole: A minus B = A with B reversed as hole
-        const reversedB = reverseEntirePath(cmdsB);
-        return [...cmdsA, ...reversedB];
+        // Hole: A minus B = A with B as a hole, wound against A
+        return [...cmdsA, ...woundAgainst(cmdsA, cmdsB)];
       }
       return [...cmdsA]; // Disjoint: A unchanged
 
     case 'xor':
       if (aInsideB || bInsideA) {
-        // One inside other: result is outer with inner reversed as hole
+        // One inside other: result is outer with inner as a hole, wound against it
         const outer = aInsideB ? cmdsB : cmdsA;
         const inner = aInsideB ? cmdsA : cmdsB;
-        const reversedInner = reverseEntirePath(inner);
-        return [...outer, ...reversedInner];
+        return [...outer, ...woundAgainst(outer, inner)];
       }
       // Disjoint: both paths
       return [...cmdsA, ...cmdsB];

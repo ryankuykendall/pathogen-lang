@@ -325,7 +325,7 @@ let q = @{ l -100 -100 };
 log(q.normal(0.5).angle);    // ~2.3562 (0.75π, pointing down-left)
 ```
 
-**On cut and boolean results, the normal points away from the piece's material — guaranteed.** [`cut()`](#path-blocks-cutcutter-array-of-pathblock) and the [boolean operations](#path-blocks-boolean-operations) each canonicalize their result's winding so material always lies on the same side of the direction of travel, and the normal is a fixed rotation of that travel — so on any seam or boundary edge of a piece, `normal(t)` faces *out* of the piece: glue tabs, ticks, and offsets aimed along it point away from the material with no direction test needed. Two footnotes: on a **hole's** boundary, "away from the material" points *into* the hole (that is the outside of the material there); and on **hand-authored** paths there is no such guarantee — the normal is simply left-of-travel, and which side is "outside" depends on how you wound the path.
+**On cut results, the normal points away from the piece's material — guaranteed.** [`cut()`](#path-blocks-cutcutter-array-of-pathblock) canonicalizes its result's winding so material always lies on the same side of the direction of travel, and the normal is a fixed rotation of that travel — so on any seam or boundary edge of a piece, `normal(t)` faces *out* of the piece: glue tabs, ticks, and offsets aimed along it point away from the material with no direction test needed. The result of a [boolean operation](#path-blocks-boolean-operations) runs the way its first shape was drawn, so the same holds for it when that shape was drawn clockwise, as `rect()` and `circle()` are. Two footnotes: on a **hole's** boundary, "away from the material" points *into* the hole (that is the outside of the material there); and on **hand-authored** paths there is no such guarantee — the normal is simply left-of-travel, and which side is "outside" depends on how you wound the path.
 
 ### `partition(n)` → OrientedPoint[]
 
@@ -665,7 +665,7 @@ log(pts.length);                     // 0
 
 ### `offset(distance, options?)` → PathBlock / ProjectedPath
 
-Creates a parallel path offset by `distance` units. Positive values offset to the left of the travel direction, negative to the right. On pieces produced by [`cut()`](#path-blocks-cutting-paths) and results of boolean operations, winding is canonicalized with material on the left, so a positive distance always grows the piece outward — including through hole boundaries.
+Creates a parallel path offset by `distance` units. Positive values offset to the left of the travel direction, negative to the right. On pieces produced by [`cut()`](#path-blocks-cutting-paths), winding is canonicalized with material on the left, so a positive distance always grows the piece outward — including through hole boundaries. The result of a [boolean operation](#path-blocks-boolean-operations) runs the way its first shape was drawn: when that shape was drawn clockwise, as `rect()` and `circle()` are, a positive distance grows the result, and when it was drawn counter-clockwise, a positive distance shrinks it.
 
 ```
 let p = @{ h 60 v 40 };
@@ -1147,6 +1147,8 @@ let exclusive = a.project(50, 50).xor(b.project(70, 50));
 
 - Both paths must be closed for `union`, `difference`, `intersection`, and `xor`. Open paths throw an error. ([`cut()`](#path-blocks-cutting-paths) is the exception — its cutter is usually open, and its subject may be too.)
 - The `other` argument can be a PathBlock or ProjectedPath.
+- Which way round you draw either shape doesn't change what the result covers. Clockwise or counter-clockwise, the same area is filled, and a hole runs the opposite way round to the outline it sits in, so it stays empty when filled. Which way the result runs does depend on how the shapes were drawn: a new outline runs the way the first shape was drawn, and a shape handed back whole (a `union` of shapes that don't touch, an `intersection` of one inside the other) runs as it was drawn. That direction is what [`offset`](#path-blocks-offsetdistance-options-pathblock-projectedpath) and `normal(t)` go by.
+- Start a cutter that opens an edge outside the shape, not on the edge. If it starts exactly on the edge, `difference` fills correctly but its outline keeps a line across the opening (a known fault).
 - Multi-component results produce multiple subpaths (`M...z M...z`).
 - All curve types (lines, cubics, quadratics, arcs) are preserved through the operation.
 - The receiver decides the result: a PathBlock in, a PathBlock out, sharing the operands' frame; a ProjectedPath in, a ProjectedPath out, in page coordinates.

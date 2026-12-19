@@ -1531,3 +1531,199 @@ for (p in projected) { p.draw(); }
     expect(mismatches).toEqual([]);
   });
 });
+
+describe('operands drawn in opposite directions', () => {
+  // A shape is the same shape drawn clockwise or anticlockwise, so which way
+  // a program drew one must not change a result. Before the fix the pipeline
+  // read both operands as wound the same way: with one drawn each way, a
+  // difference ran its outline straight across the mouth of the bite and
+  // then around the bite backwards (`l 55 0 l 10 0 l 0 18 l -10 0 l 0 -18 z`
+  // for the first case below), union and intersection doubled back along an
+  // edge, and a cutter wholly inside left a hole wound like its plate, which
+  // fills under the nonzero rule and which `offset` grows instead of shrinks.
+  // Found drawing a cable slot for a laser-cut box (modules articles, B5).
+  const plates = {
+    clockwise: '@{ h 120 v 50 h -120 z }',
+    anticlockwise: '@{ v 50 h 120 v -50 z }',
+  };
+  // A cutter that crosses the plate's top edge (x 55 to 65, y -5 to 18) and
+  // one wholly inside the plate (x 55 to 65, y 10 to 33), each drawn both ways.
+  const cutters = {
+    'crossing, clockwise': '@{ m 55 -5 h 10 v 23 h -10 z }',
+    'crossing, anticlockwise': '@{ m 55 -5 v 23 h 10 v -23 z }',
+    'inside, clockwise': '@{ m 55 10 h 10 v 23 h -10 z }',
+    'inside, anticlockwise': '@{ m 55 10 v 23 h 10 v -23 z }',
+  };
+  const onlyPlate: [number, number] = [20, 25];
+  const outsideBoth: [number, number] = [150, 25];
+  // Where a point lies for each cutter position: in both shapes, and in the cutter alone.
+  const points = {
+    crossing: { both: [60, 10] as [number, number], onlyCutter: [[60, -2]] as [number, number][] },
+    inside: { both: [60, 20] as [number, number], onlyCutter: [] as [number, number][] },
+  };
+  const filledBy: Record<string, (where: 'plate' | 'both' | 'cutter') => boolean> = {
+    difference: (where) => where === 'plate',
+    union: () => true,
+    intersection: (where) => where === 'both',
+    xor: (where) => where !== 'both',
+  };
+
+  const cases: [string, string, string][] = [];
+  for (const op of Object.keys(filledBy)) {
+    for (const plate of Object.keys(plates)) {
+      for (const cutter of Object.keys(cutters)) cases.push([op, plate, cutter]);
+    }
+  }
+
+  function resultOf(op: string, plate: string, cutter: string): string {
+    return compilePath(`
+      let plate = ${plates[plate as keyof typeof plates]};
+      let cutter = ${cutters[cutter as keyof typeof cutters]};
+      plate.${op}(cutter).drawTo(0, 0);
+    `);
+  }
+
+  it.each(cases)('%s of a plate drawn %s and a cutter %s covers the right area', (op, plate, cutter) => {
+    const position = cutter.startsWith('crossing') ? 'crossing' : 'inside';
+    const rings = flattenToRings(resultOf(op, plate, cutter));
+    const inside: [number, number][] = [];
+    const outside: [number, number][] = [outsideBoth];
+    (filledBy[op]('plate') ? inside : outside).push(onlyPlate);
+    (filledBy[op]('both') ? inside : outside).push(points[position].both);
+    for (const point of points[position].onlyCutter) (filledBy[op]('cutter') ? inside : outside).push(point);
+    expectFill(rings, inside, outside);
+  });
+
+  it.each(cases)('%s of a plate drawn %s and a cutter %s has the outline its same-way pair has', (op, plate, cutter) => {
+    // The same two shapes with the cutter drawn the plate's way: the result
+    // must have as many rings and the same total length, so no stretch of
+    // the outline is drawn twice.
+    const position = cutter.split(',')[0];
+    const sameWay = resultOf(op, plate, `${position}, ${plate}`);
+    const result = resultOf(op, plate, cutter);
+    const lengthOf = (d: string) =>
+      flattenToRings(d).reduce(
+        (total, ring) => total + ring.reduce((sum, [x, y], i) => sum + Math.hypot(ring[(i + 1) % ring.length][0] - x, ring[(i + 1) % ring.length][1] - y), 0),
+        0,
+      );
+    expect(flattenToRings(result).length).toBe(flattenToRings(sameWay).length);
+    expect(lengthOf(result)).toBeCloseTo(lengthOf(sameWay), 9);
+  });
+
+  it('a hole is wound against its plate whichever way the cutter was drawn', () => {
+    const signedArea = (ring: Ring) => ring.reduce((sum, [x, y], i) => sum + x * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * y, 0) / 2;
+    for (const plate of Object.keys(plates)) {
+      for (const cutter of ['inside, clockwise', 'inside, anticlockwise']) {
+        const [outline, hole] = flattenToRings(resultOf('difference', plate, cutter));
+        expect(signedArea(outline) * signedArea(hole), `${plate} plate, cutter ${cutter}`).toBeLessThan(0);
+        expect(Math.abs(signedArea(hole))).toBeCloseTo(230, 9);
+      }
+    }
+  });
+
+  it('offset() grows the material around a bite and a hole whichever way the cutter was drawn', () => {
+    // The plate is 120 by 50 and the cutter 10 wide; grown by 1, the material
+    // reaches 1 further on every side, so the bite and the hole are 8 wide.
+    for (const cutter of Object.keys(cutters)) {
+      const d = compilePath(`
+        let plate = ${plates.clockwise};
+        let cutter = ${cutters[cutter as keyof typeof cutters]};
+        let grown = plate.difference(cutter).offset(1);
+        grown.drawTo(grown.anchor.x, grown.anchor.y);
+      `);
+      const rings = flattenToRings(d);
+      const y = cutter.startsWith('crossing') ? 10 : 20;
+      expectFill(rings, [[55.5, y], [64.5, y], [-0.5, 25], [120.5, 25]], [[56.5, y], [63.5, y], [-1.5, 25], [121.5, 25]]);
+    }
+  });
+
+  it('a cutter with a counter keeps its island whichever way it was drawn', () => {
+    // A ring 40 by 30 with a 20 by 10 island in it, taken out of the plate:
+    // the ring is gone and the island stays. Reading the cutter's direction
+    // from its largest ring is what keeps the counter a counter.
+    const rings = {
+      'inside, outline anticlockwise': '@{ m 40 10 v 30 h 40 v -30 z m 10 10 h 20 v 10 h -20 z }',
+      'inside, outline clockwise': '@{ m 40 10 h 40 v 30 h -40 z m 10 10 v 10 h 20 v -10 z }',
+      'crossing, outline anticlockwise': '@{ m 40 -10 v 40 h 40 v -40 z m 10 15 h 20 v 15 h -20 z }',
+      'crossing, outline clockwise': '@{ m 40 -10 h 40 v 40 h -40 z m 10 15 v 15 h 20 v -15 z }',
+    };
+    for (const [name, cutter] of Object.entries(rings)) {
+      const d = compilePath(`
+        let plate = ${plates.clockwise};
+        let cutter = ${cutter};
+        plate.difference(cutter).drawTo(0, 0);
+      `);
+      const band: [number, number] = name.startsWith('inside') ? [45, 25] : [45, 15];
+      const island: [number, number] = name.startsWith('inside') ? [60, 25] : [60, 12];
+      expectFill(flattenToRings(d), [onlyPlate, island], [band, outsideBoth]);
+    }
+  });
+
+  it('a label on the cutter stays on its own edge whichever way the cutter was drawn', () => {
+    // The cutter's foot is the edge from (55, 18) to (65, 18). Drawn either
+    // way, the result has one segment labelled 'foot', and it is that edge.
+    const footOf = (cutter: string): number[] => {
+      const result = compile(`
+        let plate = @{
+          h 120 as segment('top')
+          v 50
+          h -120
+          z
+        };
+        let cutter = ${cutter};
+        let slotted = plate.difference(cutter);
+        log(slotted.segmentAll('foot').length, slotted.segmentAll('top').length);
+        for (cmd in slotted.commands) {
+          if (cmd.segment == 'foot') {
+            log(cmd.start.x, cmd.start.y, cmd.end.x, cmd.end.y);
+          }
+        }
+        slotted.drawTo(0, 0);
+      `);
+      const counts = result.logs[0].parts.map((part) => Number(part.value));
+      expect(counts[0]).toBe(1);
+      expect(counts[1]).toBe(2);
+      expect(result.logs.length).toBe(2);
+      return result.logs[1].parts.map((part) => Number(part.value));
+    };
+    const clockwise = footOf("@{ m 55 -5 h 10 v 23 h -10 as segment('foot') z }");
+    const anticlockwise = footOf("@{ m 55 -5 v 23 h 10 as segment('foot') v -23 z }");
+    for (const [x0, y0, x1, y1] of [clockwise, anticlockwise]) {
+      expect([Math.min(x0, x1), Math.max(x0, x1)]).toEqual([55, 65]);
+      expect([y0, y1]).toEqual([18, 18]);
+    }
+    // Both results run the same way round, since both follow the plate.
+    expect(anticlockwise).toEqual(clockwise);
+  });
+
+  it('a slot with a curved foot comes out the same drawn either way', () => {
+    const slotted = (cutter: string) =>
+      compilePath(`
+        let plate = @{ h 120 v 50 h -120 z };
+        let cutter = ${cutter};
+        plate.difference(cutter).drawTo(0, 0);
+      `);
+    const clockwise = slotted('@{ m 55 -5 h 10 v 15 c 0 10 -10 10 -10 0 z }');
+    const anticlockwise = slotted('@{ m 55 -5 v 15 c 0 10 10 10 10 0 v -15 z }');
+    expectSVGPathCommandSequence(anticlockwise, parseSVGPath(clockwise).map(({ command, args }) => [command, ...args]) as [string, ...number[]][], { precision: 9 });
+    // The foot's lowest point is three quarters of the way to its control points: y = 10 + 7.5.
+    expectFill(flattenToRings(clockwise), [[60, 18], [50, 5], [70, 5]], [[60, 17], [60, 5]]);
+  });
+
+  it('a round-footed slot through an edge comes out the same drawn either way', () => {
+    // The slot of the box post: straight sides and a half-circle foot.
+    const slotted = (cutter: string) =>
+      compilePath(`
+        let plate = @{ h 120 v 50 h -120 z };
+        let cutter = ${cutter};
+        plate.difference(cutter).drawTo(0, 0);
+      `);
+    const clockwise = slotted('@{ m 55 -5 h 10 v 18 a 5 5 0 0 1 -10 0 z }');
+    const anticlockwise = slotted('@{ m 55 -5 v 18 a 5 5 0 0 0 10 0 v -18 z }');
+    expect(anticlockwise).toBe(clockwise);
+    expectSVGPathCommandSequence(clockwise, [
+      ['M', 0, 0], ['m', 65, 0], ['l', 55, 0], ['v', 50], ['h', -120], ['l', 0, -50], ['l', 55, 0],
+      ['l', 0, 13], ['a', 5, 5, 0, 0, 0, 10, 0], ['l', 0, -13], ['z'],
+    ]);
+  });
+});
