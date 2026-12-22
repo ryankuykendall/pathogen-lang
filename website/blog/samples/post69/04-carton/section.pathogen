@@ -1,0 +1,109 @@
+// A check you can look at: a section through a top corner
+// of the closed box, ten times its size, for one board of
+// the table. It is one way to see the kit's rule, not a
+// measurement of a real box.
+import * as kit from "./parts/carton.pathogen";
+import table from "./data/board.yaml";
+
+let board = kit.boardNamed(table.boards, 'B flute');
+
+let zoom = 10;
+let thick = board.caliper * zoom;
+
+// Where the wall's upright crease meets the crease its flap
+// folds on, and how far the picture runs from there.
+let corner = Point(120, 95);
+let reach = {
+  across: 250,
+  down: 160,
+};
+let right = corner.x + reach.across;
+let foot = corner.y + reach.down;
+
+define ViewBox(0, 0, right + 30, foot + 66);
+
+let paper = PathLayer('paper') #{
+  fill: #fbf7ee;
+  stroke: none;
+};
+let wall = PathLayer('wall') #{
+  fill: #ead2ac;
+  stroke: #6b5a3c;
+  stroke-width: 1.5;
+};
+let under = PathLayer('under') #{
+  fill: #f3e4c8;
+  stroke: #6b5a3c;
+  stroke-width: 1.5;
+};
+let boards = GroupLayer('boards') #{};
+boards.append(wall, under);
+let crease = PathLayer('crease') #{
+  fill: none;
+  stroke: #e03131;
+  stroke-width: 2;
+  stroke-dasharray: 8 5;
+};
+let asked = PathLayer('asked') #{
+  fill: none;
+  stroke: #228be6;
+  stroke-width: 2;
+  stroke-dasharray: 2 5;
+};
+// Named apart from the cartons' `notes` group: hiding that
+// one in the inspector leaves these words showing.
+let words = TextLayer('words') #{
+  font-family: system-ui, sans-serif;
+  font-size: 13;
+  fill: #6b5a3c;
+};
+
+paper.apply {
+  rect(0, 0, right + 30, foot + 66);
+}
+
+// One piece of board, folded: the side wall, and the outer
+// flap lying over the top of the box.
+wall.apply {
+  M calc(corner.x - thick / 2) calc(corner.y - thick)
+  H right
+  v thick
+  H calc(corner.x + thick / 2)
+  V foot
+  h calc(-thick)
+  z
+}
+
+// The inner flap, from a neighbouring wall, lies under it.
+under.apply {
+  rect(corner.x + thick / 2, corner.y, reach.across - thick / 2, thick);
+}
+
+// The creases as the kit's rule places them: one down the
+// middle of the wall, one between the two flaps.
+crease.apply {
+  M corner.x calc(corner.y - thick - 20)
+  V foot
+  M calc(corner.x - thick / 2 - 20) corner.y
+  H right
+}
+
+// The room that was asked for: half of each allowance in
+// from the creases. Where the dots lie on the board's faces,
+// the box holds exactly what was asked.
+let room = Point(corner.x + board.panel / 2 * zoom, corner.y + board.height / 2 * zoom);
+
+asked.apply {
+  M room.x foot
+  V room.y
+  H right
+}
+
+words.apply {
+  text(corner.x + 150, corner.y - thick / 2 + 5)`outer flap`;
+  text(corner.x + 150, corner.y + thick / 2 + 5)`inner flap`;
+  text(corner.x + 150, corner.y + thick + 70)`the room inside`;
+  text(corner.x - thick / 2 - 66, foot - 40)`side wall`;
+  text(30, foot + 28)`Side wall: the room starts ${board.panel / 2} from the crease.`;
+  text(30, foot + 48)`Closed end: ${board.height / 2}. The board is ${board.caliper} thick.`;
+}

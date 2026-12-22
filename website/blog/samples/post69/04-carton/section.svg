@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 321" width="400" height="321">
+
+  <path data-layer-name="paper" id="paper" d="M 0 0 l 400 0 l 0 321 l -400 0 z" fill="#fbf7ee" stroke="none" stroke-width="2"/>
+  <g data-layer-name="boards" id="boards">
+    <path data-layer-name="wall" id="wall" d="M 104 63 H 370 v 32 H 136 V 255 h -32 z" fill="#ead2ac" stroke="#6b5a3c" stroke-width="1.5"/>
+    <path data-layer-name="under" id="under" d="M 136 95 l 234 0 l 0 32 l -234 0 z" fill="#f3e4c8" stroke="#6b5a3c" stroke-width="1.5"/>
+  </g>
+  <path data-layer-name="crease" id="crease" d="M 120 43 V 255 M 84 95 H 370" fill="none" stroke="#e03131" stroke-width="2" stroke-dasharray="8 5"/>
+  <path data-layer-name="asked" id="asked" d="M 136 255 V 127 H 370" fill="none" stroke="#228be6" stroke-width="2" stroke-dasharray="2 5"/>
+  <text data-layer-name="words" id="words" x="270" y="84" font-family="system-ui, sans-serif" font-size="13" fill="#6b5a3c">outer flap</text>
+  <text data-layer-name="words" x="270" y="116" font-family="system-ui, sans-serif" font-size="13" fill="#6b5a3c">inner flap</text>
+  <text data-layer-name="words" x="270" y="197" font-family="system-ui, sans-serif" font-size="13" fill="#6b5a3c">the room inside</text>
+  <text data-layer-name="words" x="38" y="215" font-family="system-ui, sans-serif" font-size="13" fill="#6b5a3c">side wall</text>
+  <text data-layer-name="words" x="30" y="283" font-family="system-ui, sans-serif" font-size="13" fill="#6b5a3c">Side wall: the room starts 1.6 from the crease.</text>
+  <text data-layer-name="words" x="30" y="303" font-family="system-ui, sans-serif" font-size="13" fill="#6b5a3c">Closed end: 3.2. The board is 3.2 thick.</text>
+<script type="application/json" id="pathogen-metadata"><![CDATA[{"layers":[{"name":"paper","type":"path","styles":{"fill":"#fbf7ee","stroke":"none"},"isDefault":false},{"name":"boards","type":"group","styles":{},"isDefault":false,"children":[{"name":"wall","type":"path","styles":{"fill":"#ead2ac","stroke":"#6b5a3c","stroke-width":"1.5"},"isDefault":false},{"name":"under","type":"path","styles":{"fill":"#f3e4c8","stroke":"#6b5a3c","stroke-width":"1.5"},"isDefault":false}]},{"name":"crease","type":"path","styles":{"fill":"none","stroke":"#e03131","stroke-width":"2","stroke-dasharray":"8 5"},"isDefault":false},{"name":"asked","type":"path","styles":{"fill":"none","stroke":"#228be6","stroke-width":"2","stroke-dasharray":"2 5"},"isDefault":false},{"name":"words","type":"text","styles":{"font-family":"system-ui, sans-serif","font-size":"13","fill":"#6b5a3c"},"isDefault":false}],"masks":[],"clipPaths":[],"gradients":[],"cssProperties":[],"viewBox":{"originX":0,"originY":0,"width":400,"height":321}}]]></script>
+</svg>

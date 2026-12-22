@@ -1,0 +1,49 @@
+// A carton's blank: 300 by 200 by 150 inside, B flute.
+// One unit is a millimetre.
+import * as kit from "./parts/carton.pathogen";
+import table from "./data/board.yaml";
+
+// The room inside the closed box.
+let inside = {
+  long: 300,
+  wide: 200,
+  high: 150,
+};
+
+// The board it is cut from: a row of the table.
+let board = kit.boardNamed(table.boards, 'B flute');
+let blank = kit.blank(inside, board, table);
+
+// The page is the blank and a border round it.
+let border = 30;
+let at = Point(border, border);
+
+define ViewBox(0, 0, blank.width + border * 2, blank.height + border * 2);
+
+// Notes for people, kept together in a group: the blank as
+// a sheet of board, and a name on each part of it.
+let sheet = PathLayer('sheet') << kit.sheetStyle;
+let names = TextLayer('names') << kit.nameStyle;
+let notes = GroupLayer('notes') #{};
+notes.append(sheet, names);
+
+// Two layers for the box maker, named for what is done
+// along each.
+let cut = PathLayer('cut') << kit.cutStyle;
+let crease = PathLayer('crease') << kit.creaseStyle;
+
+sheet.apply {
+  kit.cutLine(at, blank);
+}
+
+names.apply {
+  kit.names(blank).drawTo(at.x, at.y);
+}
+
+cut.apply {
+  kit.cutLine(at, blank);
+}
+
+crease.apply {
+  kit.creaseLines(at, blank);
+}

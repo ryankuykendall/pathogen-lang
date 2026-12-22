@@ -47,9 +47,10 @@ guest list, a font file and a drawing.*
 > 3. [A Sampler from a Thread List](/blog/a-sampler-from-a-thread-list) — a cross-stitch chart with a key that counts itself
 > 4. **One Guest List, Every Place Card** (this post) — a sheet of cards, each cut and lettered for one guest
 > 5. [A Box That Fits Its Plywood](/blog/a-box-that-fits-its-plywood) — five panels whose joints follow the sheet they are cut from
+> 6. [A Carton from Three Numbers](/blog/a-carton-from-three-numbers) — a shipping carton's blank, from the size of its inside and the board it is cut from
 >
-> Three more follow, one craft each: a carton, an origami crease pattern
-> and a route to hang on a wall.
+> Two more follow, one craft each: an origami crease pattern and a route
+> to hang on a wall.
 
 > **Prerequisites:** This post uses four kinds of file the first series
 > introduced, and assumes you have met each: a module

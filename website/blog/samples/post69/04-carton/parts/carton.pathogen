@@ -1,0 +1,191 @@
+// A kit for one style of shipping carton, the regular slotted
+// case: four side panels in a row, a glue flap that joins
+// the first to the last, and a flap above and below each
+// panel. It works a flat blank out from the size of the
+// box's inside and the board it is cut from.
+module;
+
+// The kit's look: one style for each thing done to the
+// board. A program gives these to its layers. Blue for a
+// line to cut along and red for one to crease: change both
+// to the colours your box maker asks for.
+export const cutStyle = #{
+  fill: none;
+  stroke: #228be6;
+  stroke-width: 2;
+};
+export const creaseStyle = #{
+  fill: none;
+  stroke: #e03131;
+  stroke-width: 2;
+};
+
+// Two more for a drawing that explains: the blank as a sheet
+// of board, and a name written on a part of it.
+export const sheetStyle = #{
+  fill: #ead2ac;
+  stroke: none;
+};
+export const nameStyle = #{
+  font-family: system-ui, sans-serif;
+  font-size: 20;
+  fill: #6b5a3c;
+  text-anchor: middle;
+};
+
+// One of a row's two allowances. A row that leaves it out
+// gets the rule's number. A row that has one keeps it, and
+// it has to be a number: `4.8mm` or `4,8` stops the program.
+fn allowance(row, column, byRule) {
+  let own = row[column];
+  if (isNull(own)) {
+    return byRule;
+  }
+  assert(isNumber(own), `${row.name}: ${column} is ${own}, which is not a number. Write digits alone, as in 4.8`);
+  return own;
+}
+
+// One row of the table of boards, by its name, with its two
+// allowances filled in. The rule: a side panel is one
+// caliper longer than the inside of the box, and the body
+// two calipers taller.
+export fn boardNamed(boards, name) {
+  let names = [];
+  for (row in boards) {
+    if (row.name == name) {
+      assert(isNumber(row.caliper), `${name}: caliper is ${row.caliper}, which is not a number. Write digits alone, as in 3.2`);
+      return {
+        name: row.name,
+        caliper: row.caliper,
+        panel: allowance(row, 'panel', row.caliper),
+        height: allowance(row, 'height', row.caliper * 2),
+      };
+    }
+    names.push(row.name);
+  }
+  assert(false, `the table has no board named ${name}: it has ${names}`);
+}
+
+// The flat blank for a box, as its measurements. `inside` is
+// the room in the closed box: how long, how wide and how
+// high. Every distance here is from crease to crease, or
+// from a crease to a cut edge.
+export fn blank(inside, board, table) {
+  assert(inside.long >= inside.wide, `the length is the longer side of the opening: ${inside.long} is shorter than the width, ${inside.wide}`);
+  let lengthPanel = inside.long + board.panel;
+  let widthPanel = inside.wide + board.panel;
+  let body = inside.high + board.height;
+  // Every flap is half as long as the box is wide, so the two
+  // flaps on the length panels meet in the middle.
+  let flap = widthPanel / 2;
+  assert(table.slot < widthPanel, `a slot ${table.slot} wide leaves no flap on a panel ${widthPanel} wide`);
+  assert(table.joint < widthPanel, `a glue flap ${table.joint} wide is wider than the panel it is glued to, ${widthPanel}`);
+  assert(table.joint < body, `a glue flap ${table.joint} wide needs a body taller than ${body}`);
+  return {
+    panels: [
+      lengthPanel,
+      widthPanel,
+      lengthPanel,
+      widthPanel,
+    ],
+    joint: table.joint,
+    slot: table.slot,
+    flap: flap,
+    body: body,
+    width: table.joint + (lengthPanel + widthPanel) * 2,
+    height: body + flap * 2,
+  };
+}
+
+// How long a flap's outer edge is: its panel's width, less
+// half a slot at each side where another flap stands beside
+// it. The first flap has none on its left and the last none
+// on its right.
+fn flapEdge(blank, index) {
+  let last = blank.panels.length - 1;
+  let half = blank.slot / 2;
+  let edge = blank.panels[index];
+  if (index > 0) {
+    edge = edge - half;
+  }
+  if (index < last) {
+    edge = edge - half;
+  }
+  return edge;
+}
+
+// The line to cut along: all the way round the blank, with
+// its top left corner at a point. It runs across the tops of
+// the four flaps, dropping into a slot between each two;
+// down the right side; back along the bottom the same way;
+// and up the left side, out round the glue flap, whose ends
+// are cut back at a slant.
+export fn cutLine(at, blank) {
+  let last = blank.panels.length - 1;
+  let slant = blank.joint / 3;
+  M calc(at.x + blank.joint) at.y
+  for (index in 0..last) {
+    h flapEdge(blank, index)
+    if (index < last) {
+      v blank.flap
+      h blank.slot
+      v calc(-blank.flap)
+    }
+  }
+  v blank.height
+  for (step in 0..last) {
+    let index = last - step;
+    h calc(-flapEdge(blank, index))
+    if (index > 0) {
+      v calc(-blank.flap)
+      h calc(-blank.slot)
+      v blank.flap
+    }
+  }
+  v calc(-blank.flap)
+  l calc(-blank.joint) calc(-slant)
+  v calc(slant * 2 - blank.body)
+  l blank.joint calc(-slant)
+  z
+}
+
+// The lines to crease along. An upright one at the glue flap
+// and between each two panels, as tall as the body. And
+// across the top and the bottom of the body, one under each
+// flap and one over, each as long as its flap's edge.
+export fn creaseLines(at, blank) {
+  let top = at.y + blank.flap;
+  let foot = top + blank.body;
+  let left = at.x + blank.joint;
+  for ([panel, index] in blank.panels) {
+    M left top
+    v blank.body
+    let start = left;
+    if (index > 0) {
+      start = start + blank.slot / 2;
+    }
+    M start top
+    h flapEdge(blank, index)
+    M start foot
+    h flapEdge(blank, index)
+    left = left + panel;
+  }
+}
+
+// A name for each part of the blank, set in its middle, with
+// its size from crease to crease.
+export fn names(blank) {
+  let sides = ['length', 'width', 'length', 'width'];
+  return &{
+    let left = blank.joint;
+    for ([panel, index] in blank.panels) {
+      let middle = left + panel / 2;
+      let flap = index % 2 == 0 ? 'outer flap' : 'inner flap';
+      text(middle, blank.flap / 2 + 7)`${flap}`;
+      text(middle, blank.flap + blank.body / 2 - 6)`${sides[index]}`;
+      text(middle, blank.flap + blank.body / 2 + 20)`${panel} by ${blank.body}`;
+      text(middle, blank.height - blank.flap / 2 + 7)`${flap}`;
+      left = left + panel;
+    }
+  };
+}

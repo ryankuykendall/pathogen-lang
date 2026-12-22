@@ -3,6 +3,14 @@
 
 export const blogIndex = [
   {
+    "slug": "a-carton-from-three-numbers",
+    "title": "A Carton from Three Numbers",
+    "date": "2026-12-25",
+    "description": "The flat blank for a shipping carton, from a kit and a table: a module that works the regular slotted case out from the length, width and height of its inside, and a YAML file of boards with the thickness of each and the room a fold in it takes. Cut lines and crease lines are two named layers, a second program draws a second carton from the same kit, and a third draws a corner of the box in section, to check the rule by eye.",
+    "series": "A Kit and a Table",
+    "seriesPart": 6
+  },
+  {
     "slug": "a-box-that-fits-its-plywood",
     "title": "A Box That Fits Its Plywood",
     "date": "2026-12-24",
@@ -521,9 +529,10 @@ joints and a table of sheets.</em></p>
 <li><a href="/blog/a-sampler-from-a-thread-list">A Sampler from a Thread List</a> — a cross-stitch chart with a key that counts itself</li>
 <li><a href="/blog/one-guest-list-every-place-card">One Guest List, Every Place Card</a> — a sheet of cards, each cut and lettered for one guest</li>
 <li><strong>A Box That Fits Its Plywood</strong> (this post) — five panels whose joints follow the sheet they are cut from</li>
+<li><a href="/blog/a-carton-from-three-numbers">A Carton from Three Numbers</a> — a shipping carton&#39;s blank, from the size of its inside and the board it is cut from</li>
 </ol>
-<p>Three more follow, one craft each: a carton, an origami crease pattern
-and a route to hang on a wall.</p>
+<p>Two more follow, one craft each: an origami crease pattern and a route
+to hang on a wall.</p>
 </blockquote>
 <blockquote>
 <p><strong>Prerequisites:</strong> This post uses a module
@@ -672,8 +681,8 @@ fn pair(at, length, thickness, tall) {
   // board above it.
   let fingers = edge(length, thickness).rotate(180deg);
   let mate = edge(length, -thickness);
-  let upper = calc(top &lt;&lt; fingers &lt;&lt; close);
-  let lower = calc(mate &lt;&lt; foot);
+  let upper = top &lt;&lt; fingers &lt;&lt; close;
+  let lower = mate &lt;&lt; foot;
   upper.drawTo(at.x, at.y);
   lower.drawTo(at.x, at.y + tall + apart);
 }
@@ -813,7 +822,7 @@ for ([name, index] in names) {
 }
 </code>
   <img src="/blog/samples/post68/02-sheets/main.svg" alt="One wall, 120 by 45, drawn for two rows of the table. In the thinner sheet it has 13 parts along its foot and 5 up each side; in the thicker, 7 and 3, each finger nearly twice as long." loading="lazy">
-  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/materials.csv","text":"name,thickness,kerf\\nbirch-3,3.2,0.15\\npoplar-3,3,0.18\\nmdf-6,6.1,0.2\\nacrylic-3,2.9,0.2\\n","kind":"data"},{"path":"main.pathogen","text":"// One wall of a box, drawn for two sheets from the table:\\n// the same wall, with joints that follow each sheet's\\n// thickness. One unit is a millimetre.\\nimport * as kit from \\"./parts/joints.pathogen\\";\\nimport materials from \\"./data/materials.csv\\" with {\\n  columns: [\\n    { key: \\"name\\", type: String },\\n    { key: \\"thickness\\", type: Number },\\n    { key: \\"kerf\\", type: Number }\\n  ]\\n};\\n\\ndefine ViewBox(0, 0, 300, 100);\\n\\n// The kit's look for a part, with an outline added so that\\n// the joints show on a light page.\\nlet parts = PathLayer('parts') \\u003c\\u003c kit.partStyle \\u003c\\u003c #{\\n  stroke: #8a6a3b;\\n  stroke-width: 0.5;\\n};\\nlet notes = TextLayer('notes') \\u003c\\u003c kit.noteStyle;\\n\\n// The wall: straight along the top, fingers down each side,\\n// and notches along the foot, where it stands on the base.\\nlet wall = {\\n  width: 120,\\n  height: 45,\\n};\\nlet sides = {\\n  top: 'plain',\\n  right: 'finger',\\n  bottom: 'notch',\\n  left: 'finger',\\n};\\n\\n// Two rows of the table, by name, and where each one's wall\\n// goes.\\nlet names = ['birch-3', 'mdf-6'];\\nlet corners = [\\n  Point(20, 20),\\n  Point(160, 20),\\n];\\n\\nfor ([name, index] in names) {\\n  let sheet = kit.sheetNamed(materials, name);\\n  let shape = kit.panel(wall, sheet.thickness, sides);\\n  let corner = corners[index];\\n  parts.apply {\\n    shape.drawTo(corner.x, corner.y);\\n  }\\n  notes.apply {\\n    text(corner.x + wall.width / 2, 82)\`\${name}: \${sheet.thickness} thick\`;\\n  }\\n}\\n","kind":"program"},{"path":"parts/joints.pathogen","text":"// A kit for boxes cut from sheet with a laser: panels whose\\n// edges lock together with finger joints, each worked out\\n// from the sheet's thickness, and the line the beam follows\\n// to cut one out.\\nmodule;\\n\\n// The kit's look: one style for each thing the laser does.\\n// A program gives these to its layers. Blue for a line to\\n// cut along and red for one to mark: change both to the\\n// colours your laser's software expects.\\nexport const cutStyle = #{\\n  fill: none;\\n  stroke: #228be6;\\n  stroke-width: 0.5;\\n};\\nexport const etchStyle = #{\\n  fill: none;\\n  stroke: #e03131;\\n  stroke-width: 0.5;\\n};\\n\\n// Two more for a drawing that explains: a part at its true\\n// size, as a piece of wood, and a note beside it.\\nexport const partStyle = #{\\n  fill: #f1dfbf;\\n  stroke: none;\\n};\\nexport const noteStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 8;\\n  fill: #6b6878;\\n  text-anchor: middle;\\n};\\n\\n// One row of a table of sheets, by its name.\\nexport fn sheetNamed(sheets, name) {\\n  let names = [];\\n  for (sheet in sheets) {\\n    if (sheet.name == name) {\\n      return sheet;\\n    }\\n    names.push(sheet.name);\\n  }\\n  assert(false, \`the table has no sheet named \${name}: it has \${names}\`);\\n}\\n\\n// How many fingers and notches an edge has, counted together:\\n// each about three times as long as the sheet is thick, and\\n// an odd number of them, so that an edge ends as it starts.\\nexport fn count(length, thickness) {\\n  let fit = round(length / (thickness * 3));\\n  if (fit % 2 == 0) {\\n    fit = fit + 1;\\n  }\\n  return max(3, fit);\\n}\\n\\n// One edge, drawn from left to right, the panel below it.\\n// \`depth\` says which edge: the sheet's thickness for an edge\\n// that starts and ends with a finger; the thickness with a\\n// minus sign for its mate, which starts and ends with a\\n// notch; and 0 for a straight edge. \`before\` and \`after\` are\\n// how far the edge stops short of its first corner and of\\n// its last, where the edge it meets there is set in.\\nexport fn edge(length, depth, before, after) {\\n  let parts = depth == 0 ? 1 : count(length, abs(depth));\\n  let step = length / parts;\\n  assert(step > abs(depth), \`an edge \${length} long is too short for a joint in a sheet \${abs(depth)} thick\`);\\n  return @{\\n    for (index in 0..\\u003cparts) {\\n      let run = step;\\n      if (index == 0) {\\n        run = run - before;\\n      }\\n      if (index == parts - 1) {\\n        run = run - after;\\n      }\\n      h run\\n      if (index \\u003c parts - 1) {\\n        v calc(index % 2 == 0 ? depth : -depth)\\n      }\\n    }\\n  };\\n}\\n\\n// A panel: four edges, clockwise from the top left corner.\\n// \`sides\` names the kind of each: 'finger', 'notch' or\\n// 'plain'. The shape is the panel at its true size, and\\n// starts from the corner of the rectangle the panel fits in.\\nexport fn panel(size, thickness, sides) {\\n  let depth = {\\n    plain: 0,\\n    finger: thickness,\\n    notch: -thickness,\\n  };\\n  let inset = {\\n    plain: 0,\\n    finger: 0,\\n    notch: thickness,\\n  };\\n  let top = inset[sides.top];\\n  let right = inset[sides.right];\\n  let bottom = inset[sides.bottom];\\n  let left = inset[sides.left];\\n  let wide = size.width;\\n  let tall = size.height;\\n  let across = edge(wide, depth[sides.top], left, right);\\n  let down = edge(tall, depth[sides.right], top, bottom);\\n  let back = edge(wide, depth[sides.bottom], right, left);\\n  let up = edge(tall, depth[sides.left], bottom, top);\\n  let start = @{\\n    m left top\\n  };\\n  let close = @{\\n    z\\n  };\\n  let upper = calc(start \\u003c\\u003c across \\u003c\\u003c down.rotate(90deg));\\n  let lower = calc(back.rotate(180deg) \\u003c\\u003c up.rotate(270deg));\\n  return calc(upper \\u003c\\u003c lower \\u003c\\u003c close);\\n}\\n\\n// The five panels of a box with no lid, each at its true\\n// size. \`box\` is the box outside to outside. The base has\\n// fingers on all four edges, so it owns the four corners.\\n// The walls stand around it.\\nexport fn openBox(box, thickness) {\\n  let long = {\\n    width: box.width,\\n    height: box.height,\\n  };\\n  let short = {\\n    width: box.depth,\\n    height: box.height,\\n  };\\n  let flat = {\\n    width: box.width,\\n    height: box.depth,\\n  };\\n  let longSides = {\\n    top: 'plain',\\n    right: 'finger',\\n    bottom: 'notch',\\n    left: 'finger',\\n  };\\n  let shortSides = {\\n    top: 'plain',\\n    right: 'notch',\\n    bottom: 'notch',\\n    left: 'notch',\\n  };\\n  let flatSides = {\\n    top: 'finger',\\n    right: 'finger',\\n    bottom: 'finger',\\n    left: 'finger',\\n  };\\n  return {\\n    front: panel(long, thickness, longSides),\\n    back: panel(long, thickness, longSides),\\n    left: panel(short, thickness, shortSides),\\n    right: panel(short, thickness, shortSides),\\n    base: panel(flat, thickness, flatSides),\\n  };\\n}\\n\\n// The line to cut a shape out along, with the shape's corner\\n// at a point. The beam burns away a strip as wide as \`kerf\`,\\n// half of it on each side of the line it follows. So the\\n// line runs half a kerf outside the shape, and half a kerf\\n// inside any hole in it.\\nexport fn cut(shape, at, kerf) {\\n  let path = shape.offset(kerf / 2);\\n  path.drawTo(at.x + path.anchor.x, at.y + path.anchor.y);\\n}\\n","kind":"library"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post68/02-sheets/main.svg"}]}</script>
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/materials.csv","text":"name,thickness,kerf\\nbirch-3,3.2,0.15\\npoplar-3,3,0.18\\nmdf-6,6.1,0.2\\nacrylic-3,2.9,0.2\\n","kind":"data"},{"path":"main.pathogen","text":"// One wall of a box, drawn for two sheets from the table:\\n// the same wall, with joints that follow each sheet's\\n// thickness. One unit is a millimetre.\\nimport * as kit from \\"./parts/joints.pathogen\\";\\nimport materials from \\"./data/materials.csv\\" with {\\n  columns: [\\n    { key: \\"name\\", type: String },\\n    { key: \\"thickness\\", type: Number },\\n    { key: \\"kerf\\", type: Number }\\n  ]\\n};\\n\\ndefine ViewBox(0, 0, 300, 100);\\n\\n// The kit's look for a part, with an outline added so that\\n// the joints show on a light page.\\nlet parts = PathLayer('parts') \\u003c\\u003c kit.partStyle \\u003c\\u003c #{\\n  stroke: #8a6a3b;\\n  stroke-width: 0.5;\\n};\\nlet notes = TextLayer('notes') \\u003c\\u003c kit.noteStyle;\\n\\n// The wall: straight along the top, fingers down each side,\\n// and notches along the foot, where it stands on the base.\\nlet wall = {\\n  width: 120,\\n  height: 45,\\n};\\nlet sides = {\\n  top: 'plain',\\n  right: 'finger',\\n  bottom: 'notch',\\n  left: 'finger',\\n};\\n\\n// Two rows of the table, by name, and where each one's wall\\n// goes.\\nlet names = ['birch-3', 'mdf-6'];\\nlet corners = [\\n  Point(20, 20),\\n  Point(160, 20),\\n];\\n\\nfor ([name, index] in names) {\\n  let sheet = kit.sheetNamed(materials, name);\\n  let shape = kit.panel(wall, sheet.thickness, sides);\\n  let corner = corners[index];\\n  parts.apply {\\n    shape.drawTo(corner.x, corner.y);\\n  }\\n  notes.apply {\\n    text(corner.x + wall.width / 2, 82)\`\${name}: \${sheet.thickness} thick\`;\\n  }\\n}\\n","kind":"program"},{"path":"parts/joints.pathogen","text":"// A kit for boxes cut from sheet with a laser: panels whose\\n// edges lock together with finger joints, each worked out\\n// from the sheet's thickness, and the line the beam follows\\n// to cut one out.\\nmodule;\\n\\n// The kit's look: one style for each thing the laser does.\\n// A program gives these to its layers. Blue for a line to\\n// cut along and red for one to mark: change both to the\\n// colours your laser's software expects.\\nexport const cutStyle = #{\\n  fill: none;\\n  stroke: #228be6;\\n  stroke-width: 0.5;\\n};\\nexport const etchStyle = #{\\n  fill: none;\\n  stroke: #e03131;\\n  stroke-width: 0.5;\\n};\\n\\n// Two more for a drawing that explains: a part at its true\\n// size, as a piece of wood, and a note beside it.\\nexport const partStyle = #{\\n  fill: #f1dfbf;\\n  stroke: none;\\n};\\nexport const noteStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 8;\\n  fill: #6b6878;\\n  text-anchor: middle;\\n};\\n\\n// One row of a table of sheets, by its name.\\nexport fn sheetNamed(sheets, name) {\\n  let names = [];\\n  for (sheet in sheets) {\\n    if (sheet.name == name) {\\n      return sheet;\\n    }\\n    names.push(sheet.name);\\n  }\\n  assert(false, \`the table has no sheet named \${name}: it has \${names}\`);\\n}\\n\\n// How many fingers and notches an edge has, counted together:\\n// each about three times as long as the sheet is thick, and\\n// an odd number of them, so that an edge ends as it starts.\\nexport fn count(length, thickness) {\\n  let fit = round(length / (thickness * 3));\\n  if (fit % 2 == 0) {\\n    fit = fit + 1;\\n  }\\n  return max(3, fit);\\n}\\n\\n// One edge, drawn from left to right, the panel below it.\\n// \`depth\` says which edge: the sheet's thickness for an edge\\n// that starts and ends with a finger; the thickness with a\\n// minus sign for its mate, which starts and ends with a\\n// notch; and 0 for a straight edge. \`before\` and \`after\` are\\n// how far the edge stops short of its first corner and of\\n// its last, where the edge it meets there is set in.\\nexport fn edge(length, depth, before, after) {\\n  let parts = depth == 0 ? 1 : count(length, abs(depth));\\n  let step = length / parts;\\n  assert(step > abs(depth), \`an edge \${length} long is too short for a joint in a sheet \${abs(depth)} thick\`);\\n  return @{\\n    for (index in 0..\\u003cparts) {\\n      let run = step;\\n      if (index == 0) {\\n        run = run - before;\\n      }\\n      if (index == parts - 1) {\\n        run = run - after;\\n      }\\n      h run\\n      if (index \\u003c parts - 1) {\\n        v calc(index % 2 == 0 ? depth : -depth)\\n      }\\n    }\\n  };\\n}\\n\\n// A panel: four edges, clockwise from the top left corner.\\n// \`sides\` names the kind of each: 'finger', 'notch' or\\n// 'plain'. The shape is the panel at its true size, and\\n// starts from the corner of the rectangle the panel fits in.\\nexport fn panel(size, thickness, sides) {\\n  let depth = {\\n    plain: 0,\\n    finger: thickness,\\n    notch: -thickness,\\n  };\\n  let inset = {\\n    plain: 0,\\n    finger: 0,\\n    notch: thickness,\\n  };\\n  let top = inset[sides.top];\\n  let right = inset[sides.right];\\n  let bottom = inset[sides.bottom];\\n  let left = inset[sides.left];\\n  let wide = size.width;\\n  let tall = size.height;\\n  let across = edge(wide, depth[sides.top], left, right);\\n  let down = edge(tall, depth[sides.right], top, bottom);\\n  let back = edge(wide, depth[sides.bottom], right, left);\\n  let up = edge(tall, depth[sides.left], bottom, top);\\n  let start = @{\\n    m left top\\n  };\\n  let close = @{\\n    z\\n  };\\n  let upper = start \\u003c\\u003c across \\u003c\\u003c down.rotate(90deg);\\n  let lower = back.rotate(180deg) \\u003c\\u003c up.rotate(270deg);\\n  return upper \\u003c\\u003c lower \\u003c\\u003c close;\\n}\\n\\n// The five panels of a box with no lid, each at its true\\n// size. \`box\` is the box outside to outside. The base has\\n// fingers on all four edges, so it owns the four corners.\\n// The walls stand around it.\\nexport fn openBox(box, thickness) {\\n  let long = {\\n    width: box.width,\\n    height: box.height,\\n  };\\n  let short = {\\n    width: box.depth,\\n    height: box.height,\\n  };\\n  let flat = {\\n    width: box.width,\\n    height: box.depth,\\n  };\\n  let longSides = {\\n    top: 'plain',\\n    right: 'finger',\\n    bottom: 'notch',\\n    left: 'finger',\\n  };\\n  let shortSides = {\\n    top: 'plain',\\n    right: 'notch',\\n    bottom: 'notch',\\n    left: 'notch',\\n  };\\n  let flatSides = {\\n    top: 'finger',\\n    right: 'finger',\\n    bottom: 'finger',\\n    left: 'finger',\\n  };\\n  return {\\n    front: panel(long, thickness, longSides),\\n    back: panel(long, thickness, longSides),\\n    left: panel(short, thickness, shortSides),\\n    right: panel(short, thickness, shortSides),\\n    base: panel(flat, thickness, flatSides),\\n  };\\n}\\n\\n// The line to cut a shape out along, with the shape's corner\\n// at a point. The beam burns away a strip as wide as \`kerf\`,\\n// half of it on each side of the line it follows. So the\\n// line runs half a kerf outside the shape, and half a kerf\\n// inside any hole in it.\\nexport fn cut(shape, at, kerf) {\\n  let path = shape.offset(kerf / 2);\\n  path.drawTo(at.x + path.anchor.x, at.y + path.anchor.y);\\n}\\n","kind":"library"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post68/02-sheets/main.svg"}]}</script>
 </mini-workspace></p>
 <p>The sample above has three files: the program, the kit and the table.
 Click the file&#39;s name above the code to list them.</p>
@@ -876,9 +885,9 @@ end to end:</p>
   <span class="kw">let</span> <span class="id">close</span> = @{
     z
   };
-  <span class="kw">let</span> <span class="id">upper</span> = <span class="kw">calc</span>(<span class="id">start</span> &lt;&lt; <span class="id">across</span> &lt;&lt; <span class="id">down</span>.<span class="mt">rotate</span>(<span class="num">90deg</span>));
-  <span class="kw">let</span> <span class="id">lower</span> = <span class="kw">calc</span>(<span class="id">back</span>.<span class="mt">rotate</span>(<span class="num">180deg</span>) &lt;&lt; <span class="id">up</span>.<span class="mt">rotate</span>(<span class="num">270deg</span>));
-  <span class="kw">return</span> <span class="kw">calc</span>(<span class="id">upper</span> &lt;&lt; <span class="id">lower</span> &lt;&lt; <span class="id">close</span>);
+  <span class="kw">let</span> <span class="id">upper</span> = <span class="id">start</span> &lt;&lt; <span class="id">across</span> &lt;&lt; <span class="id">down</span>.<span class="mt">rotate</span>(<span class="num">90deg</span>);
+  <span class="kw">let</span> <span class="id">lower</span> = <span class="id">back</span>.<span class="mt">rotate</span>(<span class="num">180deg</span>) &lt;&lt; <span class="id">up</span>.<span class="mt">rotate</span>(<span class="num">270deg</span>);
+  <span class="kw">return</span> <span class="id">upper</span> &lt;&lt; <span class="id">lower</span> &lt;&lt; <span class="id">close</span>;
 }
 </code></pre><p><code>depth</code> turns a side&#39;s name into the number <code>edge</code> wants: the
 thickness, the thickness with a minus sign, or 0 for a straight edge.
@@ -886,8 +895,7 @@ thickness, the thickness with a minus sign, or 0 for a straight edge.
 <p><code>&lt;&lt;</code> between two path blocks
 <a href="/docs#path-blocks-concatenation">joins them end to end</a>: the second
 starts where the first stopped. The four edges make one outline, and
-<code>z</code> closes it. A chain of <code>&lt;&lt;</code> is an expression, so it goes in
-<code>calc(…)</code> too.</p>
+<code>z</code> closes it.</p>
 <p>The kit&#39;s <code>edge</code> takes two more numbers than the first sample&#39;s did,
 and they are there for the corners. Look at the wall&#39;s two bottom
 corners in the drawing above. Its foot is a <code>&#39;notch&#39;</code> edge, which
@@ -1056,7 +1064,7 @@ notes.apply {
 }
 </code>
   <img src="/blog/samples/post68/03-kerf/main.svg" alt="A piece 12 wide with a notch 4 wide, drawn 20 times its size. The blue line is where the beam runs, and the brown band is what it burns: 0.15 wide, with its inner edge on the edge of the piece." loading="lazy">
-  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/materials.csv","text":"name,thickness,kerf\\nbirch-3,3.2,0.15\\npoplar-3,3,0.18\\nmdf-6,6.1,0.2\\nacrylic-3,2.9,0.2\\n","kind":"data"},{"path":"main.pathogen","text":"// What the laser's kerf does to a cut line: a small piece\\n// with one notch, drawn twenty times its size. The wood is\\n// the piece wanted. The line is where the beam has to run,\\n// and the brown band along it is what the beam burns away.\\nimport * as kit from \\"./parts/joints.pathogen\\";\\nimport materials from \\"./data/materials.csv\\" with {\\n  columns: [\\n    { key: \\"name\\", type: String },\\n    { key: \\"thickness\\", type: Number },\\n    { key: \\"kerf\\", type: Number }\\n  ]\\n};\\n\\ndefine ViewBox(0, 0, 300, 224);\\n\\nlet sheet = kit.sheetNamed(materials, 'birch-3');\\n\\n// Twenty times larger, the kerf with it.\\nlet times = 20;\\nlet kerf = sheet.kerf * times;\\n\\n// The burnt band is the cut line again, drawn as wide as the\\n// kerf.\\nlet parts = PathLayer('parts') \\u003c\\u003c kit.partStyle;\\nlet burnt = PathLayer('burnt') #{\\n  fill: none;\\n  stroke: #a8703c;\\n  stroke-width: \${kerf};\\n};\\nlet cut = PathLayer('cut') \\u003c\\u003c kit.cutStyle;\\nlet beam = GroupLayer('beam') #{};\\nbeam.append(burnt, cut);\\nlet notes = TextLayer('notes') \\u003c\\u003c kit.noteStyle;\\n\\n// The piece: 12 wide and 8 tall, with a finger, a notch and\\n// a finger along its top.\\nlet piece = {\\n  width: 12,\\n  height: 8,\\n};\\nlet sides = {\\n  top: 'finger',\\n  right: 'plain',\\n  bottom: 'plain',\\n  left: 'plain',\\n};\\nlet shape = kit.panel(piece, sheet.thickness, sides);\\n\\nlet large = shape.scale(times, times);\\nlet corner = Point(30, 22);\\n\\nparts.apply {\\n  large.drawTo(corner.x, corner.y);\\n}\\n\\nburnt.apply {\\n  kit.cut(large, corner, kerf);\\n}\\n\\ncut.apply {\\n  kit.cut(large, corner, kerf);\\n}\\n\\nnotes.apply {\\n  text(150, 206)\`\${sheet.name}, kerf \${sheet.kerf}, drawn \${times} times its size\`;\\n}\\n","kind":"program"},{"path":"parts/joints.pathogen","text":"// A kit for boxes cut from sheet with a laser: panels whose\\n// edges lock together with finger joints, each worked out\\n// from the sheet's thickness, and the line the beam follows\\n// to cut one out.\\nmodule;\\n\\n// The kit's look: one style for each thing the laser does.\\n// A program gives these to its layers. Blue for a line to\\n// cut along and red for one to mark: change both to the\\n// colours your laser's software expects.\\nexport const cutStyle = #{\\n  fill: none;\\n  stroke: #228be6;\\n  stroke-width: 0.5;\\n};\\nexport const etchStyle = #{\\n  fill: none;\\n  stroke: #e03131;\\n  stroke-width: 0.5;\\n};\\n\\n// Two more for a drawing that explains: a part at its true\\n// size, as a piece of wood, and a note beside it.\\nexport const partStyle = #{\\n  fill: #f1dfbf;\\n  stroke: none;\\n};\\nexport const noteStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 8;\\n  fill: #6b6878;\\n  text-anchor: middle;\\n};\\n\\n// One row of a table of sheets, by its name.\\nexport fn sheetNamed(sheets, name) {\\n  let names = [];\\n  for (sheet in sheets) {\\n    if (sheet.name == name) {\\n      return sheet;\\n    }\\n    names.push(sheet.name);\\n  }\\n  assert(false, \`the table has no sheet named \${name}: it has \${names}\`);\\n}\\n\\n// How many fingers and notches an edge has, counted together:\\n// each about three times as long as the sheet is thick, and\\n// an odd number of them, so that an edge ends as it starts.\\nexport fn count(length, thickness) {\\n  let fit = round(length / (thickness * 3));\\n  if (fit % 2 == 0) {\\n    fit = fit + 1;\\n  }\\n  return max(3, fit);\\n}\\n\\n// One edge, drawn from left to right, the panel below it.\\n// \`depth\` says which edge: the sheet's thickness for an edge\\n// that starts and ends with a finger; the thickness with a\\n// minus sign for its mate, which starts and ends with a\\n// notch; and 0 for a straight edge. \`before\` and \`after\` are\\n// how far the edge stops short of its first corner and of\\n// its last, where the edge it meets there is set in.\\nexport fn edge(length, depth, before, after) {\\n  let parts = depth == 0 ? 1 : count(length, abs(depth));\\n  let step = length / parts;\\n  assert(step > abs(depth), \`an edge \${length} long is too short for a joint in a sheet \${abs(depth)} thick\`);\\n  return @{\\n    for (index in 0..\\u003cparts) {\\n      let run = step;\\n      if (index == 0) {\\n        run = run - before;\\n      }\\n      if (index == parts - 1) {\\n        run = run - after;\\n      }\\n      h run\\n      if (index \\u003c parts - 1) {\\n        v calc(index % 2 == 0 ? depth : -depth)\\n      }\\n    }\\n  };\\n}\\n\\n// A panel: four edges, clockwise from the top left corner.\\n// \`sides\` names the kind of each: 'finger', 'notch' or\\n// 'plain'. The shape is the panel at its true size, and\\n// starts from the corner of the rectangle the panel fits in.\\nexport fn panel(size, thickness, sides) {\\n  let depth = {\\n    plain: 0,\\n    finger: thickness,\\n    notch: -thickness,\\n  };\\n  let inset = {\\n    plain: 0,\\n    finger: 0,\\n    notch: thickness,\\n  };\\n  let top = inset[sides.top];\\n  let right = inset[sides.right];\\n  let bottom = inset[sides.bottom];\\n  let left = inset[sides.left];\\n  let wide = size.width;\\n  let tall = size.height;\\n  let across = edge(wide, depth[sides.top], left, right);\\n  let down = edge(tall, depth[sides.right], top, bottom);\\n  let back = edge(wide, depth[sides.bottom], right, left);\\n  let up = edge(tall, depth[sides.left], bottom, top);\\n  let start = @{\\n    m left top\\n  };\\n  let close = @{\\n    z\\n  };\\n  let upper = calc(start \\u003c\\u003c across \\u003c\\u003c down.rotate(90deg));\\n  let lower = calc(back.rotate(180deg) \\u003c\\u003c up.rotate(270deg));\\n  return calc(upper \\u003c\\u003c lower \\u003c\\u003c close);\\n}\\n\\n// The five panels of a box with no lid, each at its true\\n// size. \`box\` is the box outside to outside. The base has\\n// fingers on all four edges, so it owns the four corners.\\n// The walls stand around it.\\nexport fn openBox(box, thickness) {\\n  let long = {\\n    width: box.width,\\n    height: box.height,\\n  };\\n  let short = {\\n    width: box.depth,\\n    height: box.height,\\n  };\\n  let flat = {\\n    width: box.width,\\n    height: box.depth,\\n  };\\n  let longSides = {\\n    top: 'plain',\\n    right: 'finger',\\n    bottom: 'notch',\\n    left: 'finger',\\n  };\\n  let shortSides = {\\n    top: 'plain',\\n    right: 'notch',\\n    bottom: 'notch',\\n    left: 'notch',\\n  };\\n  let flatSides = {\\n    top: 'finger',\\n    right: 'finger',\\n    bottom: 'finger',\\n    left: 'finger',\\n  };\\n  return {\\n    front: panel(long, thickness, longSides),\\n    back: panel(long, thickness, longSides),\\n    left: panel(short, thickness, shortSides),\\n    right: panel(short, thickness, shortSides),\\n    base: panel(flat, thickness, flatSides),\\n  };\\n}\\n\\n// The line to cut a shape out along, with the shape's corner\\n// at a point. The beam burns away a strip as wide as \`kerf\`,\\n// half of it on each side of the line it follows. So the\\n// line runs half a kerf outside the shape, and half a kerf\\n// inside any hole in it.\\nexport fn cut(shape, at, kerf) {\\n  let path = shape.offset(kerf / 2);\\n  path.drawTo(at.x + path.anchor.x, at.y + path.anchor.y);\\n}\\n","kind":"library"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post68/03-kerf/main.svg"}]}</script>
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/materials.csv","text":"name,thickness,kerf\\nbirch-3,3.2,0.15\\npoplar-3,3,0.18\\nmdf-6,6.1,0.2\\nacrylic-3,2.9,0.2\\n","kind":"data"},{"path":"main.pathogen","text":"// What the laser's kerf does to a cut line: a small piece\\n// with one notch, drawn twenty times its size. The wood is\\n// the piece wanted. The line is where the beam has to run,\\n// and the brown band along it is what the beam burns away.\\nimport * as kit from \\"./parts/joints.pathogen\\";\\nimport materials from \\"./data/materials.csv\\" with {\\n  columns: [\\n    { key: \\"name\\", type: String },\\n    { key: \\"thickness\\", type: Number },\\n    { key: \\"kerf\\", type: Number }\\n  ]\\n};\\n\\ndefine ViewBox(0, 0, 300, 224);\\n\\nlet sheet = kit.sheetNamed(materials, 'birch-3');\\n\\n// Twenty times larger, the kerf with it.\\nlet times = 20;\\nlet kerf = sheet.kerf * times;\\n\\n// The burnt band is the cut line again, drawn as wide as the\\n// kerf.\\nlet parts = PathLayer('parts') \\u003c\\u003c kit.partStyle;\\nlet burnt = PathLayer('burnt') #{\\n  fill: none;\\n  stroke: #a8703c;\\n  stroke-width: \${kerf};\\n};\\nlet cut = PathLayer('cut') \\u003c\\u003c kit.cutStyle;\\nlet beam = GroupLayer('beam') #{};\\nbeam.append(burnt, cut);\\nlet notes = TextLayer('notes') \\u003c\\u003c kit.noteStyle;\\n\\n// The piece: 12 wide and 8 tall, with a finger, a notch and\\n// a finger along its top.\\nlet piece = {\\n  width: 12,\\n  height: 8,\\n};\\nlet sides = {\\n  top: 'finger',\\n  right: 'plain',\\n  bottom: 'plain',\\n  left: 'plain',\\n};\\nlet shape = kit.panel(piece, sheet.thickness, sides);\\n\\nlet large = shape.scale(times, times);\\nlet corner = Point(30, 22);\\n\\nparts.apply {\\n  large.drawTo(corner.x, corner.y);\\n}\\n\\nburnt.apply {\\n  kit.cut(large, corner, kerf);\\n}\\n\\ncut.apply {\\n  kit.cut(large, corner, kerf);\\n}\\n\\nnotes.apply {\\n  text(150, 206)\`\${sheet.name}, kerf \${sheet.kerf}, drawn \${times} times its size\`;\\n}\\n","kind":"program"},{"path":"parts/joints.pathogen","text":"// A kit for boxes cut from sheet with a laser: panels whose\\n// edges lock together with finger joints, each worked out\\n// from the sheet's thickness, and the line the beam follows\\n// to cut one out.\\nmodule;\\n\\n// The kit's look: one style for each thing the laser does.\\n// A program gives these to its layers. Blue for a line to\\n// cut along and red for one to mark: change both to the\\n// colours your laser's software expects.\\nexport const cutStyle = #{\\n  fill: none;\\n  stroke: #228be6;\\n  stroke-width: 0.5;\\n};\\nexport const etchStyle = #{\\n  fill: none;\\n  stroke: #e03131;\\n  stroke-width: 0.5;\\n};\\n\\n// Two more for a drawing that explains: a part at its true\\n// size, as a piece of wood, and a note beside it.\\nexport const partStyle = #{\\n  fill: #f1dfbf;\\n  stroke: none;\\n};\\nexport const noteStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 8;\\n  fill: #6b6878;\\n  text-anchor: middle;\\n};\\n\\n// One row of a table of sheets, by its name.\\nexport fn sheetNamed(sheets, name) {\\n  let names = [];\\n  for (sheet in sheets) {\\n    if (sheet.name == name) {\\n      return sheet;\\n    }\\n    names.push(sheet.name);\\n  }\\n  assert(false, \`the table has no sheet named \${name}: it has \${names}\`);\\n}\\n\\n// How many fingers and notches an edge has, counted together:\\n// each about three times as long as the sheet is thick, and\\n// an odd number of them, so that an edge ends as it starts.\\nexport fn count(length, thickness) {\\n  let fit = round(length / (thickness * 3));\\n  if (fit % 2 == 0) {\\n    fit = fit + 1;\\n  }\\n  return max(3, fit);\\n}\\n\\n// One edge, drawn from left to right, the panel below it.\\n// \`depth\` says which edge: the sheet's thickness for an edge\\n// that starts and ends with a finger; the thickness with a\\n// minus sign for its mate, which starts and ends with a\\n// notch; and 0 for a straight edge. \`before\` and \`after\` are\\n// how far the edge stops short of its first corner and of\\n// its last, where the edge it meets there is set in.\\nexport fn edge(length, depth, before, after) {\\n  let parts = depth == 0 ? 1 : count(length, abs(depth));\\n  let step = length / parts;\\n  assert(step > abs(depth), \`an edge \${length} long is too short for a joint in a sheet \${abs(depth)} thick\`);\\n  return @{\\n    for (index in 0..\\u003cparts) {\\n      let run = step;\\n      if (index == 0) {\\n        run = run - before;\\n      }\\n      if (index == parts - 1) {\\n        run = run - after;\\n      }\\n      h run\\n      if (index \\u003c parts - 1) {\\n        v calc(index % 2 == 0 ? depth : -depth)\\n      }\\n    }\\n  };\\n}\\n\\n// A panel: four edges, clockwise from the top left corner.\\n// \`sides\` names the kind of each: 'finger', 'notch' or\\n// 'plain'. The shape is the panel at its true size, and\\n// starts from the corner of the rectangle the panel fits in.\\nexport fn panel(size, thickness, sides) {\\n  let depth = {\\n    plain: 0,\\n    finger: thickness,\\n    notch: -thickness,\\n  };\\n  let inset = {\\n    plain: 0,\\n    finger: 0,\\n    notch: thickness,\\n  };\\n  let top = inset[sides.top];\\n  let right = inset[sides.right];\\n  let bottom = inset[sides.bottom];\\n  let left = inset[sides.left];\\n  let wide = size.width;\\n  let tall = size.height;\\n  let across = edge(wide, depth[sides.top], left, right);\\n  let down = edge(tall, depth[sides.right], top, bottom);\\n  let back = edge(wide, depth[sides.bottom], right, left);\\n  let up = edge(tall, depth[sides.left], bottom, top);\\n  let start = @{\\n    m left top\\n  };\\n  let close = @{\\n    z\\n  };\\n  let upper = start \\u003c\\u003c across \\u003c\\u003c down.rotate(90deg);\\n  let lower = back.rotate(180deg) \\u003c\\u003c up.rotate(270deg);\\n  return upper \\u003c\\u003c lower \\u003c\\u003c close;\\n}\\n\\n// The five panels of a box with no lid, each at its true\\n// size. \`box\` is the box outside to outside. The base has\\n// fingers on all four edges, so it owns the four corners.\\n// The walls stand around it.\\nexport fn openBox(box, thickness) {\\n  let long = {\\n    width: box.width,\\n    height: box.height,\\n  };\\n  let short = {\\n    width: box.depth,\\n    height: box.height,\\n  };\\n  let flat = {\\n    width: box.width,\\n    height: box.depth,\\n  };\\n  let longSides = {\\n    top: 'plain',\\n    right: 'finger',\\n    bottom: 'notch',\\n    left: 'finger',\\n  };\\n  let shortSides = {\\n    top: 'plain',\\n    right: 'notch',\\n    bottom: 'notch',\\n    left: 'notch',\\n  };\\n  let flatSides = {\\n    top: 'finger',\\n    right: 'finger',\\n    bottom: 'finger',\\n    left: 'finger',\\n  };\\n  return {\\n    front: panel(long, thickness, longSides),\\n    back: panel(long, thickness, longSides),\\n    left: panel(short, thickness, shortSides),\\n    right: panel(short, thickness, shortSides),\\n    base: panel(flat, thickness, flatSides),\\n  };\\n}\\n\\n// The line to cut a shape out along, with the shape's corner\\n// at a point. The beam burns away a strip as wide as \`kerf\`,\\n// half of it on each side of the line it follows. So the\\n// line runs half a kerf outside the shape, and half a kerf\\n// inside any hole in it.\\nexport fn cut(shape, at, kerf) {\\n  let path = shape.offset(kerf / 2);\\n  path.drawTo(at.x + path.anchor.x, at.y + path.anchor.y);\\n}\\n","kind":"library"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post68/03-kerf/main.svg"}]}</script>
 </mini-workspace></p>
 <p>The line runs outside the piece everywhere, and that includes inside
 the notch, where &quot;outside the piece&quot; is toward the middle of the gap.
@@ -1199,7 +1207,7 @@ etch.apply {
 }
 </code>
   <img src="/blog/samples/post68/04-box/main.svg" alt="The box, 120 by 80 by 50, for the sheet named birch-3. Top row: the front, with rays to mark on it, and the back, with its cable slot. Bottom row: the two sides and the base. Blue lines are cut through; red lines are marked on the surface." loading="lazy">
-  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/materials.csv","text":"name,thickness,kerf\\nbirch-3,3.2,0.15\\npoplar-3,3,0.18\\nmdf-6,6.1,0.2\\nacrylic-3,2.9,0.2\\n","kind":"data"},{"path":"main.pathogen","text":"// A small open box for a desk, cut from one sheet: five\\n// panels that lock together, a slot for a cable in the back,\\n// and rays marked on the front. One unit is a millimetre.\\nimport * as kit from \\"./parts/joints.pathogen\\";\\nimport materials from \\"./data/materials.csv\\" with {\\n  columns: [\\n    { key: \\"name\\", type: String },\\n    { key: \\"thickness\\", type: Number },\\n    { key: \\"kerf\\", type: Number }\\n  ]\\n};\\n\\n// The sheet the box is cut from: a row of the table.\\nlet sheet = kit.sheetNamed(materials, 'birch-3');\\n\\n// The box, outside to outside.\\nlet box = {\\n  width: 120,\\n  depth: 80,\\n  height: 50,\\n};\\nlet parts = kit.openBox(box, sheet.thickness);\\n\\n// A slot for a cable, cut down from the top of the back\\n// panel: straight sides and a round foot. Its shape starts\\n// \`over\` above the panel's top edge, so that taking it away\\n// opens the edge.\\nlet slot = {\\n  width: 10,\\n  depth: 18,\\n  over: 5,\\n};\\nlet radius = slot.width / 2;\\nlet cable = @{\\n  m calc(box.width / 2 - radius) calc(-slot.over)\\n  v calc(slot.over + slot.depth - radius)\\n  a radius radius 0 0 0 slot.width 0\\n  v calc(radius - slot.depth - slot.over)\\n  z\\n};\\nlet back = parts.back.difference(cable);\\n\\n// Where each panel's corner goes on the sheet: the two long\\n// walls above, the two short walls and the base below.\\nlet gap = 8;\\nlet border = 16;\\nlet lower = border + box.height + gap;\\nlet spots = {\\n  front: Point(border, border),\\n  back: Point(border + box.width + gap, border),\\n  left: Point(border, lower),\\n  right: Point(border + box.depth + gap, lower),\\n  base: Point(border + (box.depth + gap) * 2, lower),\\n};\\n\\n// The page holds the wider of the two rows, and the taller\\n// of the lower row's panels.\\nlet upperRow = box.width * 2 + gap;\\nlet lowerRow = box.depth * 2 + box.width + gap * 2;\\nlet page = {\\n  width: border * 2 + max(upperRow, lowerRow),\\n  height: lower + max(box.height, box.depth) + border,\\n};\\n\\ndefine ViewBox(0, 0, page.width, page.height);\\n\\n// Two layers, named for what the laser does with each: it\\n// cuts through along one, and marks the surface along the\\n// other.\\nlet cut = PathLayer('cut') \\u003c\\u003c kit.cutStyle;\\nlet etch = PathLayer('etch') \\u003c\\u003c kit.etchStyle;\\n\\ncut.apply {\\n  kit.cut(parts.front, spots.front, sheet.kerf);\\n  kit.cut(back, spots.back, sheet.kerf);\\n  kit.cut(parts.left, spots.left, sheet.kerf);\\n  kit.cut(parts.right, spots.right, sheet.kerf);\\n  kit.cut(parts.base, spots.base, sheet.kerf);\\n}\\n\\n// Rays on the front panel, fanned out from the middle of its\\n// foot and kept \`margin\` inside the panel. Each ray starts 8\\n// from the foot and runs until it would leave the room it\\n// has: \`reach\` to either side, and \`rise\` upward.\\nfn rays(at, size, margin, number) {\\n  let middle = at.x + size.width / 2;\\n  let foot = Point(middle, at.y + size.height - margin);\\n  let reach = size.width / 2 - margin;\\n  let rise = size.height - margin * 2;\\n  for (index in 0..\\u003cnumber) {\\n    let angle = 180deg * (index + 0.5) / number;\\n    let across = cos(angle);\\n    let up = sin(angle);\\n    let far = min(reach / abs(across), rise / up);\\n    M calc(foot.x - across * 8) calc(foot.y - up * 8)\\n    L calc(foot.x - across * far) calc(foot.y - up * far)\\n  }\\n}\\n\\nlet face = parts.front.boundingBox();\\n\\netch.apply {\\n  rays(spots.front, face, 8, 15);\\n}\\n","kind":"program"},{"path":"parts/joints.pathogen","text":"// A kit for boxes cut from sheet with a laser: panels whose\\n// edges lock together with finger joints, each worked out\\n// from the sheet's thickness, and the line the beam follows\\n// to cut one out.\\nmodule;\\n\\n// The kit's look: one style for each thing the laser does.\\n// A program gives these to its layers. Blue for a line to\\n// cut along and red for one to mark: change both to the\\n// colours your laser's software expects.\\nexport const cutStyle = #{\\n  fill: none;\\n  stroke: #228be6;\\n  stroke-width: 0.5;\\n};\\nexport const etchStyle = #{\\n  fill: none;\\n  stroke: #e03131;\\n  stroke-width: 0.5;\\n};\\n\\n// Two more for a drawing that explains: a part at its true\\n// size, as a piece of wood, and a note beside it.\\nexport const partStyle = #{\\n  fill: #f1dfbf;\\n  stroke: none;\\n};\\nexport const noteStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 8;\\n  fill: #6b6878;\\n  text-anchor: middle;\\n};\\n\\n// One row of a table of sheets, by its name.\\nexport fn sheetNamed(sheets, name) {\\n  let names = [];\\n  for (sheet in sheets) {\\n    if (sheet.name == name) {\\n      return sheet;\\n    }\\n    names.push(sheet.name);\\n  }\\n  assert(false, \`the table has no sheet named \${name}: it has \${names}\`);\\n}\\n\\n// How many fingers and notches an edge has, counted together:\\n// each about three times as long as the sheet is thick, and\\n// an odd number of them, so that an edge ends as it starts.\\nexport fn count(length, thickness) {\\n  let fit = round(length / (thickness * 3));\\n  if (fit % 2 == 0) {\\n    fit = fit + 1;\\n  }\\n  return max(3, fit);\\n}\\n\\n// One edge, drawn from left to right, the panel below it.\\n// \`depth\` says which edge: the sheet's thickness for an edge\\n// that starts and ends with a finger; the thickness with a\\n// minus sign for its mate, which starts and ends with a\\n// notch; and 0 for a straight edge. \`before\` and \`after\` are\\n// how far the edge stops short of its first corner and of\\n// its last, where the edge it meets there is set in.\\nexport fn edge(length, depth, before, after) {\\n  let parts = depth == 0 ? 1 : count(length, abs(depth));\\n  let step = length / parts;\\n  assert(step > abs(depth), \`an edge \${length} long is too short for a joint in a sheet \${abs(depth)} thick\`);\\n  return @{\\n    for (index in 0..\\u003cparts) {\\n      let run = step;\\n      if (index == 0) {\\n        run = run - before;\\n      }\\n      if (index == parts - 1) {\\n        run = run - after;\\n      }\\n      h run\\n      if (index \\u003c parts - 1) {\\n        v calc(index % 2 == 0 ? depth : -depth)\\n      }\\n    }\\n  };\\n}\\n\\n// A panel: four edges, clockwise from the top left corner.\\n// \`sides\` names the kind of each: 'finger', 'notch' or\\n// 'plain'. The shape is the panel at its true size, and\\n// starts from the corner of the rectangle the panel fits in.\\nexport fn panel(size, thickness, sides) {\\n  let depth = {\\n    plain: 0,\\n    finger: thickness,\\n    notch: -thickness,\\n  };\\n  let inset = {\\n    plain: 0,\\n    finger: 0,\\n    notch: thickness,\\n  };\\n  let top = inset[sides.top];\\n  let right = inset[sides.right];\\n  let bottom = inset[sides.bottom];\\n  let left = inset[sides.left];\\n  let wide = size.width;\\n  let tall = size.height;\\n  let across = edge(wide, depth[sides.top], left, right);\\n  let down = edge(tall, depth[sides.right], top, bottom);\\n  let back = edge(wide, depth[sides.bottom], right, left);\\n  let up = edge(tall, depth[sides.left], bottom, top);\\n  let start = @{\\n    m left top\\n  };\\n  let close = @{\\n    z\\n  };\\n  let upper = calc(start \\u003c\\u003c across \\u003c\\u003c down.rotate(90deg));\\n  let lower = calc(back.rotate(180deg) \\u003c\\u003c up.rotate(270deg));\\n  return calc(upper \\u003c\\u003c lower \\u003c\\u003c close);\\n}\\n\\n// The five panels of a box with no lid, each at its true\\n// size. \`box\` is the box outside to outside. The base has\\n// fingers on all four edges, so it owns the four corners.\\n// The walls stand around it.\\nexport fn openBox(box, thickness) {\\n  let long = {\\n    width: box.width,\\n    height: box.height,\\n  };\\n  let short = {\\n    width: box.depth,\\n    height: box.height,\\n  };\\n  let flat = {\\n    width: box.width,\\n    height: box.depth,\\n  };\\n  let longSides = {\\n    top: 'plain',\\n    right: 'finger',\\n    bottom: 'notch',\\n    left: 'finger',\\n  };\\n  let shortSides = {\\n    top: 'plain',\\n    right: 'notch',\\n    bottom: 'notch',\\n    left: 'notch',\\n  };\\n  let flatSides = {\\n    top: 'finger',\\n    right: 'finger',\\n    bottom: 'finger',\\n    left: 'finger',\\n  };\\n  return {\\n    front: panel(long, thickness, longSides),\\n    back: panel(long, thickness, longSides),\\n    left: panel(short, thickness, shortSides),\\n    right: panel(short, thickness, shortSides),\\n    base: panel(flat, thickness, flatSides),\\n  };\\n}\\n\\n// The line to cut a shape out along, with the shape's corner\\n// at a point. The beam burns away a strip as wide as \`kerf\`,\\n// half of it on each side of the line it follows. So the\\n// line runs half a kerf outside the shape, and half a kerf\\n// inside any hole in it.\\nexport fn cut(shape, at, kerf) {\\n  let path = shape.offset(kerf / 2);\\n  path.drawTo(at.x + path.anchor.x, at.y + path.anchor.y);\\n}\\n","kind":"library"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post68/04-box/main.svg"}]}</script>
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/materials.csv","text":"name,thickness,kerf\\nbirch-3,3.2,0.15\\npoplar-3,3,0.18\\nmdf-6,6.1,0.2\\nacrylic-3,2.9,0.2\\n","kind":"data"},{"path":"main.pathogen","text":"// A small open box for a desk, cut from one sheet: five\\n// panels that lock together, a slot for a cable in the back,\\n// and rays marked on the front. One unit is a millimetre.\\nimport * as kit from \\"./parts/joints.pathogen\\";\\nimport materials from \\"./data/materials.csv\\" with {\\n  columns: [\\n    { key: \\"name\\", type: String },\\n    { key: \\"thickness\\", type: Number },\\n    { key: \\"kerf\\", type: Number }\\n  ]\\n};\\n\\n// The sheet the box is cut from: a row of the table.\\nlet sheet = kit.sheetNamed(materials, 'birch-3');\\n\\n// The box, outside to outside.\\nlet box = {\\n  width: 120,\\n  depth: 80,\\n  height: 50,\\n};\\nlet parts = kit.openBox(box, sheet.thickness);\\n\\n// A slot for a cable, cut down from the top of the back\\n// panel: straight sides and a round foot. Its shape starts\\n// \`over\` above the panel's top edge, so that taking it away\\n// opens the edge.\\nlet slot = {\\n  width: 10,\\n  depth: 18,\\n  over: 5,\\n};\\nlet radius = slot.width / 2;\\nlet cable = @{\\n  m calc(box.width / 2 - radius) calc(-slot.over)\\n  v calc(slot.over + slot.depth - radius)\\n  a radius radius 0 0 0 slot.width 0\\n  v calc(radius - slot.depth - slot.over)\\n  z\\n};\\nlet back = parts.back.difference(cable);\\n\\n// Where each panel's corner goes on the sheet: the two long\\n// walls above, the two short walls and the base below.\\nlet gap = 8;\\nlet border = 16;\\nlet lower = border + box.height + gap;\\nlet spots = {\\n  front: Point(border, border),\\n  back: Point(border + box.width + gap, border),\\n  left: Point(border, lower),\\n  right: Point(border + box.depth + gap, lower),\\n  base: Point(border + (box.depth + gap) * 2, lower),\\n};\\n\\n// The page holds the wider of the two rows, and the taller\\n// of the lower row's panels.\\nlet upperRow = box.width * 2 + gap;\\nlet lowerRow = box.depth * 2 + box.width + gap * 2;\\nlet page = {\\n  width: border * 2 + max(upperRow, lowerRow),\\n  height: lower + max(box.height, box.depth) + border,\\n};\\n\\ndefine ViewBox(0, 0, page.width, page.height);\\n\\n// Two layers, named for what the laser does with each: it\\n// cuts through along one, and marks the surface along the\\n// other.\\nlet cut = PathLayer('cut') \\u003c\\u003c kit.cutStyle;\\nlet etch = PathLayer('etch') \\u003c\\u003c kit.etchStyle;\\n\\ncut.apply {\\n  kit.cut(parts.front, spots.front, sheet.kerf);\\n  kit.cut(back, spots.back, sheet.kerf);\\n  kit.cut(parts.left, spots.left, sheet.kerf);\\n  kit.cut(parts.right, spots.right, sheet.kerf);\\n  kit.cut(parts.base, spots.base, sheet.kerf);\\n}\\n\\n// Rays on the front panel, fanned out from the middle of its\\n// foot and kept \`margin\` inside the panel. Each ray starts 8\\n// from the foot and runs until it would leave the room it\\n// has: \`reach\` to either side, and \`rise\` upward.\\nfn rays(at, size, margin, number) {\\n  let middle = at.x + size.width / 2;\\n  let foot = Point(middle, at.y + size.height - margin);\\n  let reach = size.width / 2 - margin;\\n  let rise = size.height - margin * 2;\\n  for (index in 0..\\u003cnumber) {\\n    let angle = 180deg * (index + 0.5) / number;\\n    let across = cos(angle);\\n    let up = sin(angle);\\n    let far = min(reach / abs(across), rise / up);\\n    M calc(foot.x - across * 8) calc(foot.y - up * 8)\\n    L calc(foot.x - across * far) calc(foot.y - up * far)\\n  }\\n}\\n\\nlet face = parts.front.boundingBox();\\n\\netch.apply {\\n  rays(spots.front, face, 8, 15);\\n}\\n","kind":"program"},{"path":"parts/joints.pathogen","text":"// A kit for boxes cut from sheet with a laser: panels whose\\n// edges lock together with finger joints, each worked out\\n// from the sheet's thickness, and the line the beam follows\\n// to cut one out.\\nmodule;\\n\\n// The kit's look: one style for each thing the laser does.\\n// A program gives these to its layers. Blue for a line to\\n// cut along and red for one to mark: change both to the\\n// colours your laser's software expects.\\nexport const cutStyle = #{\\n  fill: none;\\n  stroke: #228be6;\\n  stroke-width: 0.5;\\n};\\nexport const etchStyle = #{\\n  fill: none;\\n  stroke: #e03131;\\n  stroke-width: 0.5;\\n};\\n\\n// Two more for a drawing that explains: a part at its true\\n// size, as a piece of wood, and a note beside it.\\nexport const partStyle = #{\\n  fill: #f1dfbf;\\n  stroke: none;\\n};\\nexport const noteStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 8;\\n  fill: #6b6878;\\n  text-anchor: middle;\\n};\\n\\n// One row of a table of sheets, by its name.\\nexport fn sheetNamed(sheets, name) {\\n  let names = [];\\n  for (sheet in sheets) {\\n    if (sheet.name == name) {\\n      return sheet;\\n    }\\n    names.push(sheet.name);\\n  }\\n  assert(false, \`the table has no sheet named \${name}: it has \${names}\`);\\n}\\n\\n// How many fingers and notches an edge has, counted together:\\n// each about three times as long as the sheet is thick, and\\n// an odd number of them, so that an edge ends as it starts.\\nexport fn count(length, thickness) {\\n  let fit = round(length / (thickness * 3));\\n  if (fit % 2 == 0) {\\n    fit = fit + 1;\\n  }\\n  return max(3, fit);\\n}\\n\\n// One edge, drawn from left to right, the panel below it.\\n// \`depth\` says which edge: the sheet's thickness for an edge\\n// that starts and ends with a finger; the thickness with a\\n// minus sign for its mate, which starts and ends with a\\n// notch; and 0 for a straight edge. \`before\` and \`after\` are\\n// how far the edge stops short of its first corner and of\\n// its last, where the edge it meets there is set in.\\nexport fn edge(length, depth, before, after) {\\n  let parts = depth == 0 ? 1 : count(length, abs(depth));\\n  let step = length / parts;\\n  assert(step > abs(depth), \`an edge \${length} long is too short for a joint in a sheet \${abs(depth)} thick\`);\\n  return @{\\n    for (index in 0..\\u003cparts) {\\n      let run = step;\\n      if (index == 0) {\\n        run = run - before;\\n      }\\n      if (index == parts - 1) {\\n        run = run - after;\\n      }\\n      h run\\n      if (index \\u003c parts - 1) {\\n        v calc(index % 2 == 0 ? depth : -depth)\\n      }\\n    }\\n  };\\n}\\n\\n// A panel: four edges, clockwise from the top left corner.\\n// \`sides\` names the kind of each: 'finger', 'notch' or\\n// 'plain'. The shape is the panel at its true size, and\\n// starts from the corner of the rectangle the panel fits in.\\nexport fn panel(size, thickness, sides) {\\n  let depth = {\\n    plain: 0,\\n    finger: thickness,\\n    notch: -thickness,\\n  };\\n  let inset = {\\n    plain: 0,\\n    finger: 0,\\n    notch: thickness,\\n  };\\n  let top = inset[sides.top];\\n  let right = inset[sides.right];\\n  let bottom = inset[sides.bottom];\\n  let left = inset[sides.left];\\n  let wide = size.width;\\n  let tall = size.height;\\n  let across = edge(wide, depth[sides.top], left, right);\\n  let down = edge(tall, depth[sides.right], top, bottom);\\n  let back = edge(wide, depth[sides.bottom], right, left);\\n  let up = edge(tall, depth[sides.left], bottom, top);\\n  let start = @{\\n    m left top\\n  };\\n  let close = @{\\n    z\\n  };\\n  let upper = start \\u003c\\u003c across \\u003c\\u003c down.rotate(90deg);\\n  let lower = back.rotate(180deg) \\u003c\\u003c up.rotate(270deg);\\n  return upper \\u003c\\u003c lower \\u003c\\u003c close;\\n}\\n\\n// The five panels of a box with no lid, each at its true\\n// size. \`box\` is the box outside to outside. The base has\\n// fingers on all four edges, so it owns the four corners.\\n// The walls stand around it.\\nexport fn openBox(box, thickness) {\\n  let long = {\\n    width: box.width,\\n    height: box.height,\\n  };\\n  let short = {\\n    width: box.depth,\\n    height: box.height,\\n  };\\n  let flat = {\\n    width: box.width,\\n    height: box.depth,\\n  };\\n  let longSides = {\\n    top: 'plain',\\n    right: 'finger',\\n    bottom: 'notch',\\n    left: 'finger',\\n  };\\n  let shortSides = {\\n    top: 'plain',\\n    right: 'notch',\\n    bottom: 'notch',\\n    left: 'notch',\\n  };\\n  let flatSides = {\\n    top: 'finger',\\n    right: 'finger',\\n    bottom: 'finger',\\n    left: 'finger',\\n  };\\n  return {\\n    front: panel(long, thickness, longSides),\\n    back: panel(long, thickness, longSides),\\n    left: panel(short, thickness, shortSides),\\n    right: panel(short, thickness, shortSides),\\n    base: panel(flat, thickness, flatSides),\\n  };\\n}\\n\\n// The line to cut a shape out along, with the shape's corner\\n// at a point. The beam burns away a strip as wide as \`kerf\`,\\n// half of it on each side of the line it follows. So the\\n// line runs half a kerf outside the shape, and half a kerf\\n// inside any hole in it.\\nexport fn cut(shape, at, kerf) {\\n  let path = shape.offset(kerf / 2);\\n  path.drawTo(at.x + path.anchor.x, at.y + path.anchor.y);\\n}\\n","kind":"library"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post68/04-box/main.svg"}]}</script>
 </mini-workspace></p>
 <h3>Five panels from a box and a sheet</h3>
 <p>The program says how big the box is, outside to outside, and asks the
@@ -1438,9 +1446,1141 @@ makes every joint tighter. Cut a small box first: 40 by 40 by 30 has
 every joint this one has.</p>
 <p>One kind of joint, and one kind of box. No lid, no hinge and no
 dividers.</p>
-<p>Next in the series: a carton, folded from one piece of board.</p>
+<p>Next in the series:
+<a href="/blog/a-carton-from-three-numbers">A Carton from Three Numbers</a>, a
+shipping carton folded from one piece of board.</p>
 <p><a href="/docs#modules-modules">Modules</a> has every rule for a kit, and
 <a href="/docs#data-import-data-imports">Data Imports</a> every rule for a table.</p>
+`,
+  'a-carton-from-three-numbers': `<!--
+  Screenshots (project-docs/modules-articles/b6/shoot-carton.ts takes them,
+  light and dark; take them again when the file tree, the editor's YAML
+  colours or the program chip change, and when the fourth sample's drawings,
+  its board.yaml, the first lines of main.pathogen or large.pathogen, or
+  the list of its programs change, since they are in the pictures):
+  - images/a-carton-from-three-numbers-files.png: the fourth sample as a
+    workspace named "Cartons", main.pathogen open, the tree showing every
+    file, the blank in the preview.
+  - …-board.png: the same workspace with data/board.yaml open in the editor
+    beside the drawing.
+  - …-programs.png: the same workspace with large.pathogen open in the
+    editor and the program list open from the chip beside the preview's
+    zoom controls, large chosen.
+  Nothing in this post was cut, creased or folded, and the post says so. What
+  it says about the craft comes from pages opened and read on 2026-12-19,
+  listed with what each says in project-docs/modules-articles/b6/sources.md;
+  the post paraphrases and links them and quotes none. The table's three
+  boards are examples: their calipers are one encyclopedia table's, and the
+  C flute row's two allowances are one published table's.
+  b6/check-carton.ts works every blank out a second way (rectangles for the
+  body, the flaps and the glue flap, where the kit walks round the outline),
+  folds the box up by arithmetic, and writes the numbers this post states to
+  b6/facts.json. Each compiler message quoted below was produced from the
+  post's samples, changed as the post says: b6/quoted-messages.ts prints them
+  again, and compiles each change the post tells a reader to make.
+  b6/verify-post.ts reads the page as a reader meets it, on the dev stack:
+  every listing against the samples, every number against facts.json, the
+  embeds, the screenshots, the links, and Open in Playground through to the
+  exported file.
+--><p><em>Part 6 of A Kit and a Table — the flat blank for a shipping carton, from
+a kit that knows one box style and a table of boards.</em></p>
+<blockquote>
+<p><strong>Series: A Kit and a Table</strong></p>
+<ol>
+<li><a href="/blog/one-chord-box-twelve-keys">One Chord Box, Twelve Keys</a> — a worksheet of chord diagrams</li>
+<li><a href="/blog/a-weaving-draft-is-three-lists">A Weaving Draft Is Three Lists</a> — a twill sampler, and houndstooth from a yarn list</li>
+<li><a href="/blog/a-sampler-from-a-thread-list">A Sampler from a Thread List</a> — a cross-stitch chart with a key that counts itself</li>
+<li><a href="/blog/one-guest-list-every-place-card">One Guest List, Every Place Card</a> — a sheet of cards, each cut and lettered for one guest</li>
+<li><a href="/blog/a-box-that-fits-its-plywood">A Box That Fits Its Plywood</a> — five panels whose joints follow the sheet they are cut from</li>
+<li><strong>A Carton from Three Numbers</strong> (this post) — a shipping carton&#39;s blank, from the size of its inside and the board it is cut from</li>
+</ol>
+<p>Two more follow, one craft each: an origami crease pattern and a route
+to hang on a wall.</p>
+</blockquote>
+<blockquote>
+<p><strong>Prerequisites:</strong> This post uses a module
+(<a href="/blog/move-a-function-into-a-module">Move a Function into a Module</a>)
+and a YAML file (<a href="/blog/the-table-says-where">The Table Says Where</a>),
+and assumes you have met both. Its finished project has three programs
+in one workspace, as
+<a href="/blog/one-workspace-several-files">One Workspace, Several Files</a>
+explains. The references are <a href="/docs#modules-modules">Modules</a> and
+<a href="/docs#data-import-data-imports">Data Imports</a>.</p>
+</blockquote>
+<p>Each post in this series takes one craft and builds the same two things:
+a <strong>kit</strong>, which is a module of drawing
+<a href="/docs#syntax-functions">functions</a> written once, and a <strong>table</strong>, which
+is a data file a person who doesn&#39;t program can edit. This one is for
+someone who ships things in corrugated boxes and wants a box made to the
+size of the thing. The piece it ends with is a <strong>blank</strong>: a carton drawn
+flat, as the one piece of board it is cut and creased from.</p>
+<h2>The chore</h2>
+<p>The commonest shipping box has a name. American makers call it the
+<a href="https://en.wikipedia.org/wiki/Corrugated_box_design">regular slotted container</a>,
+or RSC, and in the
+<a href="https://www.fefco.org/technical-information/fefco-code">code that FEFCO, the European makers&#39; federation, keeps</a>
+for box styles it is
+<a href="https://www.fibrebox.org/what-is-corrugated/">number 0201</a>. It is one
+piece of board: four side panels in a row, a flap above and below
+each, and a narrow flap at one end that is glued, stitched or taped to
+the other end to make a tube.</p>
+<p>You usually order one by three numbers: the length, the width and the
+height of its inside. The blank is more than those three numbers laid out,
+because board has a thickness. Every fold takes some of it, so each
+panel is drawn a little longer than the room it gives.</p>
+<p>Generators do this arithmetic for you.
+<a href="https://govisually.com/free-tools/dieline/rsc-box-dieline">GoVisually&#39;s</a>,
+a free one, asks for the three sizes, the board&#39;s thickness and the
+width of the glue flap, and draws the blank. Its own page also says
+where a generator stops: the allowances depend on the board and on the
+machines that make the box, and the box plant has to apply its own.</p>
+<p>So the numbers that matter most are the box plant&#39;s own allowances.
+Here they sit in a table you can read and change, the box style
+is a function you can read and change, and the three numbers are three
+lines of a program.</p>
+<h2>The project&#39;s files</h2>
+<p>This is where the post ends up: one workspace, and in it a module, a
+YAML file and three programs.</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/a-carton-from-three-numbers-files.png" alt="The playground with a workspace named &quot;Cartons&quot;. The file tree lists a data folder with board.yaml, a parts folder with carton.pathogen, then large.pathogen, main.pathogen, section.pathogen and last pathogen.json with a lock beside it. main.pathogen is open in the editor, and the preview shows a carton&#39;s blank as a pale brown shape outlined in blue: four panels in a row with a flap above and below each, narrow slots between the flaps, and a small slanted flap at the left end. Red lines cross it where it folds, and each part has its name written on it" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/a-carton-from-three-numbers-files.dark.png" alt="The playground with a workspace named &quot;Cartons&quot;. The file tree lists a data folder with board.yaml, a parts folder with carton.pathogen, then large.pathogen, main.pathogen, section.pathogen and last pathogen.json with a lock beside it. main.pathogen is open in the editor, and the preview shows a carton&#39;s blank as a pale brown shape outlined in blue: four panels in a row with a flap above and below each, narrow slots between the flaps, and a small slanted flap at the left end. Red lines cross it where it folds, and each part has its name written on it" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>The whole project: a kit for one box style, a table of boards, two programs that each draw a carton, and one that checks the rule by eye.</figcaption></figure>
+<ul>
+<li><strong><code>parts/carton.pathogen</code> is the kit:</strong> the blank&#39;s measurements, the
+line to cut along, the lines to crease along, and a name for each
+part.</li>
+<li><strong><code>data/board.yaml</code> is the table:</strong> a row for each board, with its
+thickness and, if you have them, the allowances your box maker uses.</li>
+<li><strong><code>main.pathogen</code> and <code>large.pathogen</code> are the cartons.</strong> Each says
+how big one carton&#39;s inside is and which board it is cut from.</li>
+<li><strong><code>section.pathogen</code> is a check you can look at:</strong> a corner of the
+closed box drawn in section, for one board of the table.</li>
+<li><strong><code>pathogen.json</code> lists the workspace&#39;s programs.</strong> It has a lock
+because the workspace keeps it up to date.</li>
+</ul>
+<p>The sections below build these one at a time, starting with no kit at
+all.</p>
+<h2>What to know first</h2>
+<ul>
+<li><strong>Nothing here was cut, creased or folded.</strong> The arithmetic is
+checked: for three boards and six sizes of box, the blank the kit
+draws is the blank worked out a second way. Folded up by arithmetic,
+the two boards on the kit&#39;s rule give the room that was asked for,
+and C flute, with its larger allowances, a little more. Whether a
+real box from it closes squarely is a question for a sample, and
+&quot;Still missing&quot; comes back to it.</li>
+<li><strong>One unit is a millimetre,</strong> by agreement. Nothing in a drawing makes
+that so. Two suppliers in the United Kingdom,
+<a href="https://www.whskinner.co.uk/guide-to-fefco-box-styles/">a box maker</a>
+and <a href="https://www.kitepackaging.co.uk/mcp/box-style-guide/">a box seller</a>,
+state a box&#39;s size in millimetres, inside, as length by width by
+height.</li>
+<li><strong>The length is the longer side of the opening,</strong> as the second of
+those puts it, and the width the shorter. The height is the distance
+between the two sets of flaps.</li>
+<li><strong>Measure the board, or ask.</strong> Board is named by its <strong>flute</strong>, the
+wave of paper in its middle. One table gives
+<a href="https://en.wikipedia.org/wiki/Corrugated_fiberboard">B flute as 3.2 thick, C flute as 4.0 and E flute as 1.6</a>,
+and says makers&#39; figures vary slightly. A German maker
+<a href="https://thimm.com/en/knowledge/corrugated-cardboard">gives ranges</a>:
+2.2 to 3.0 for the wave of B flute alone. This post calls the
+thickness the <strong>caliper</strong>.</li>
+</ul>
+<h2>A carton is a strip of four panels</h2>
+<p>Stand a carton on a table and look at its four sides. Unfold them and
+they are four rectangles in a row: a long one, a short one, a long one
+and a short one, each as tall as the box. One more piece, the <strong>glue
+flap</strong>, joins the last to the first.</p>
+<p><mini-workspace code-open caption="A carton's body laid flat, for a box 300 long, 200 wide and 150 high: four panels, with a glue flap at the left end. Blue is where the board is cut and red is where it is creased.">
+  <code>// The body of a carton laid flat: four side panels in a row
+// and a glue flap, from the three sizes of the box. There
+// are no flaps yet, and the board has no thickness.
+let inside = {
+  long: 300,
+  wide: 200,
+  high: 150,
+};
+let joint = 35;
+
+// The panels in the order they wrap round the box: a long
+// one, a short one, and the same again.
+let panels = [
+  inside.long,
+  inside.wide,
+  inside.long,
+  inside.wide,
+];
+let names = ['length', 'width', 'length', 'width'];
+
+let border = 30;
+let width = joint + (inside.long + inside.wide) * 2;
+
+define ViewBox(0, 0, width + border * 2, inside.high + border * 2);
+
+let board = PathLayer('board') #{
+  fill: #ead2ac;
+  stroke: none;
+};
+let cut = PathLayer('cut') #{
+  fill: none;
+  stroke: #228be6;
+  stroke-width: 2;
+};
+let crease = PathLayer('crease') #{
+  fill: none;
+  stroke: #e03131;
+  stroke-width: 2;
+};
+let lines = GroupLayer('lines') #{};
+lines.append(cut, crease);
+let notes = TextLayer('notes') #{
+  font-family: system-ui, sans-serif;
+  font-size: 20;
+  fill: #6b5a3c;
+  text-anchor: middle;
+};
+
+// The outside of the strip, once as a piece of board and
+// once as the line to cut along.
+fn outside() {
+  M border border
+  h width
+  v inside.high
+  h calc(-width)
+  z
+}
+
+board.apply {
+  outside();
+}
+
+cut.apply {
+  outside();
+}
+
+// A crease where the glue flap meets the first panel, and
+// one between each two panels.
+crease.apply {
+  let left = border + joint;
+  for (panel in panels) {
+    M left border
+    v inside.high
+    left = left + panel;
+  }
+}
+
+notes.apply {
+  let middle = border + inside.high / 2;
+  let left = border + joint;
+  for ([panel, index] in panels) {
+    text(left + panel / 2, middle - 6)\`\${names[index]}\`;
+    text(left + panel / 2, middle + 20)\`\${panel} by \${inside.high}\`;
+    left = left + panel;
+  }
+}
+</code>
+  <img src="/blog/samples/post69/01-body.svg" alt="A carton's body laid flat, for a box 300 long, 200 wide and 150 high: four panels, with a glue flap at the left end. Blue is where the board is cut and red is where it is creased." loading="lazy">
+</mini-workspace></p>
+<p>The program starts from the three numbers and puts the panels in the
+order they wrap round the box:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">inside</span> = {
+  <span class="id">long</span>: <span class="num">300</span>,
+  <span class="id">wide</span>: <span class="num">200</span>,
+  <span class="id">high</span>: <span class="num">150</span>,
+};
+<span class="kw">let</span> <span class="id">joint</span> = <span class="num">35</span>;
+
+<span class="cm">// The panels in the order they wrap round the box: a long</span>
+<span class="cm">// one, a short one, and the same again.</span>
+<span class="kw">let</span> <span class="id">panels</span> = [
+  <span class="id">inside</span>.<span class="id">long</span>,
+  <span class="id">inside</span>.<span class="id">wide</span>,
+  <span class="id">inside</span>.<span class="id">long</span>,
+  <span class="id">inside</span>.<span class="id">wide</span>,
+];
+</code></pre><p><code>joint</code> is the glue flap&#39;s width. The trade calls the seam it makes the
+manufacturer&#39;s joint, and a freight rule in the United States, as
+<a href="https://ipack.com/blog/corrugated-manufacturers-joint">one packaging seller reports it</a>,
+asks for at least 1¼ inches of overlap, which is about 32 mm.</p>
+<p>A blank has two kinds of line, and the drawing keeps them on two
+<a href="/docs#layers-layers">layers</a> named for what happens along each. The
+blade follows <code>cut</code>, all the way round the outside. A blunt rule or a
+wheel presses along <code>crease</code>, and the board folds there:</p>
+<pre><code class="hljs language-pathogen"><span class="id">crease</span>.<span class="kw">apply</span> {
+  <span class="kw">let</span> <span class="id">left</span> = <span class="id">border</span> + <span class="id">joint</span>;
+  <span class="kw">for</span> (<span class="id">panel</span> <span class="kw">in</span> <span class="id">panels</span>) {
+    M left border
+    v inside.high
+    <span class="id">left</span> = <span class="id">left</span> + <span class="id">panel</span>;
+  }
+}
+</code></pre><p>What is drawn inside <code>crease.apply { }</code> goes into the <code>crease</code> layer.
+<code>M</code> moves the pen to a point and <code>v</code> draws straight down. The loop
+draws a crease at the left edge of each panel and then steps <code>left</code>
+along by that panel&#39;s width, so the first crease is the glue flap&#39;s and
+the other three fall between panels.</p>
+<h2>Every flap is half the width</h2>
+<p>Each panel has a flap above it and a flap below. On this style of box
+<a href="https://en.wikipedia.org/wiki/Corrugated_box_design">all the flaps are one length</a>,
+and that length is
+<a href="https://www.packsize.com/blog/7-variants-on-the-regular-slotted-container-box">half the box&#39;s width</a>.</p>
+<p><mini-workspace code-open caption="The top of the same box, seen from above, closing in two steps. The two flaps on the short sides fold in first and leave the middle open. The two on the long sides fold over them and meet; the dashed lines are the edges of the flaps underneath.">
+  <code>// A carton's top, seen from above, as its flaps close. On
+// the left the two inner flaps are folded in, one from each
+// short side. On the right the two outer flaps are folded
+// over them, one from each long side, and the inner flaps'
+// edges show dashed. Every flap is half as long as the box
+// is wide.
+let inside = {
+  long: 300,
+  wide: 200,
+};
+
+// A flap's length, and what the two inner flaps leave open
+// between them: the length, less two flaps.
+let flap = inside.wide / 2;
+let open = inside.long - flap * 2;
+
+let border = 30;
+let gap = 60;
+let first = Point(border, border);
+let second = Point(border + inside.long + gap, border);
+
+let page = {
+  width: border * 2 + inside.long * 2 + gap,
+  height: border * 2 + inside.wide + 36,
+};
+
+define ViewBox(0, 0, page.width, page.height);
+
+let paper = PathLayer('paper') #{
+  fill: #fbf7ee;
+  stroke: none;
+};
+let board = PathLayer('board') #{
+  fill: #ead2ac;
+  stroke: #228be6;
+  stroke-width: 2;
+};
+let opening = PathLayer('opening') #{
+  fill: none;
+  stroke: #6b5a3c;
+  stroke-width: 2;
+};
+let under = PathLayer('under') #{
+  fill: none;
+  stroke: #a8946c;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+};
+let top = GroupLayer('top') #{};
+top.append(board, under, opening);
+let notes = TextLayer('notes') #{
+  font-family: system-ui, sans-serif;
+  font-size: 15;
+  fill: #6b5a3c;
+  text-anchor: middle;
+};
+
+// The two flaps on the short sides: each reaches \`flap\` in
+// from its end.
+fn innerFlaps(at) {
+  rect(at.x, at.y, flap, inside.wide);
+  rect(at.x + inside.long - flap, at.y, flap, inside.wide);
+}
+
+// The two flaps on the long sides: each reaches \`flap\` in
+// from its side, which is half way across.
+fn outerFlaps(at) {
+  rect(at.x, at.y, inside.long, flap);
+  rect(at.x, at.y + flap, inside.long, flap);
+}
+
+paper.apply {
+  rect(0, 0, page.width, page.height);
+}
+
+board.apply {
+  innerFlaps(first);
+  outerFlaps(second);
+}
+
+// On the right the inner flaps are underneath: their two
+// free edges, dashed.
+under.apply {
+  M calc(second.x + flap) second.y
+  v inside.wide
+  M calc(second.x + inside.long - flap) second.y
+  v inside.wide
+}
+
+opening.apply {
+  rect(first.x, first.y, inside.long, inside.wide);
+  rect(second.x, second.y, inside.long, inside.wide);
+}
+
+let below = border + inside.wide + 28;
+
+notes.apply {
+  text(first.x + inside.long / 2, first.y + inside.wide / 2 + 5)\`\${open} open\`;
+  text(first.x + inside.long / 2, below)\`Inner flaps: \${flap} in from each end\`;
+  text(second.x + inside.long / 2, below)\`Outer flaps: \${flap} each, meeting\`;
+}
+</code>
+  <img src="/blog/samples/post69/02-flaps.svg" alt="The top of the same box, seen from above, closing in two steps. The two flaps on the short sides fold in first and leave the middle open. The two on the long sides fold over them and meet; the dashed lines are the edges of the flaps underneath." loading="lazy">
+</mini-workspace></p>
+<p>The flaps on the two long sides fold toward each other across the
+width. Half the width each, and they meet in the middle with nothing
+over: that seam is where the tape goes. The flaps on the two short
+sides are the same length, and they fold toward each other along the
+length, which is longer. So they stop short and leave a gap:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">flap</span> = <span class="id">inside</span>.<span class="id">wide</span> / <span class="num">2</span>;
+<span class="kw">let</span> <span class="id">open</span> = <span class="id">inside</span>.<span class="id">long</span> - <span class="id">flap</span> * <span class="num">2</span>;
+</code></pre><p>For this box <code>open</code> is 100. Only a box as wide as it is long has inner
+flaps that meet. The trade calls the pair that meets the outer or major
+flaps, and the pair underneath the inner or minor flaps.</p>
+<h2>The board has a thickness</h2>
+<p>So far the board has been a sheet with no thickness, and a panel 300
+long gave a box 300 long. Real board is a few millimetres thick, and a
+box&#39;s size is the room inside it.</p>
+<p><mini-workspace code-open caption="A carton's four walls seen from above, with the board drawn 12 thick so that it shows. The room inside is 150 long. The creases, in dashed red, are 162 apart.">
+  <code>// A carton's four walls, seen from above, with the board
+// drawn far too thick so that its thickness shows. The room
+// inside is measured between the walls' inner faces. A
+// crease runs along the middle of the board, so the creases
+// are further apart than the walls' inner faces are.
+let inside = {
+  long: 150,
+  wide: 100,
+};
+let caliper = 12;
+
+let border = 30;
+let at = Point(border + 20, border + 40);
+
+let page = {
+  width: inside.long + caliper * 2 + border * 2 + 40,
+  height: inside.wide + caliper * 2 + border * 2 + 70,
+};
+
+define ViewBox(0, 0, page.width, page.height);
+
+let paper = PathLayer('paper') #{
+  fill: #fbf7ee;
+  stroke: none;
+};
+let board = PathLayer('board') #{
+  fill: #ead2ac;
+  fill-rule: evenodd;
+  stroke: #6b5a3c;
+  stroke-width: 1;
+};
+let crease = PathLayer('crease') #{
+  fill: none;
+  stroke: #e03131;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 3;
+};
+let walls = GroupLayer('walls') #{};
+walls.append(board, crease);
+let sizes = PathLayer('sizes') #{
+  fill: none;
+  stroke: #6b5a3c;
+  stroke-width: 1;
+};
+let room = PathLayer('room') #{
+  fill: none;
+  stroke: #a8946c;
+  stroke-width: 1;
+};
+let measures = GroupLayer('measures') #{};
+measures.append(sizes, room);
+let notes = TextLayer('notes') #{
+  font-family: system-ui, sans-serif;
+  font-size: 9;
+  fill: #6b5a3c;
+  text-anchor: middle;
+};
+
+paper.apply {
+  rect(0, 0, page.width, page.height);
+}
+
+// The walls: the outside of the board, and the room inside
+// it, which the fill leaves empty.
+board.apply {
+  rect(at.x, at.y, inside.long + caliper * 2, inside.wide + caliper * 2);
+  rect(at.x + caliper, at.y + caliper, inside.long, inside.wide);
+}
+
+// Where the creases are: half a caliper in from the outside,
+// all the way round.
+let between = {
+  long: inside.long + caliper,
+  wide: inside.wide + caliper,
+};
+
+crease.apply {
+  rect(at.x + caliper / 2, at.y + caliper / 2, between.long, between.wide);
+}
+
+// A line with a tick at each end, to show a size.
+fn measure(from, length) {
+  M from.x calc(from.y - 4)
+  v 8
+  M from.x from.y
+  h length
+  M calc(from.x + length) calc(from.y - 4)
+  v 8
+}
+
+// A line with an arrowhead at each end, for a size measured
+// between two walls: a tick there would be lost in the wall.
+fn reach(from, length) {
+  M from.x from.y
+  h length
+  M calc(from.x + 6) calc(from.y - 4)
+  l -6 4
+  l 6 4
+  M calc(from.x + length - 6) calc(from.y - 4)
+  l 6 4
+  l -6 4
+}
+
+let above = Point(at.x + caliper / 2, at.y - 14);
+let within = Point(at.x + caliper, at.y + caliper + inside.wide / 2);
+
+sizes.apply {
+  measure(above, between.long);
+}
+
+room.apply {
+  reach(within, inside.long);
+}
+
+notes.apply {
+  text(above.x + between.long / 2, above.y - 7)\`\${between.long} from crease to crease\`;
+  text(within.x + inside.long / 2, within.y + 14)\`\${inside.long} inside\`;
+  text(at.x + caliper + inside.long / 2, at.y + inside.wide + caliper * 2 + 20)\`Board drawn \${caliper} thick: a crease is \${caliper / 2} in from each face.\`;
+}
+</code>
+  <img src="/blog/samples/post69/03-thickness.svg" alt="A carton's four walls seen from above, with the board drawn 12 thick so that it shows. The room inside is 150 long. The creases, in dashed red, are 162 apart." loading="lazy">
+</mini-workspace></p>
+<p>A crease folds the board
+<a href="https://automateprint.com/docs/estimating/board-and-allowances/">about the middle of its thickness</a>.
+So at each corner the crease is half a caliper outside the wall&#39;s inner
+face, and a panel that reaches from one corner&#39;s crease to the next is
+longer than the room by half a caliper at each end:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">between</span> = {
+  <span class="id">long</span>: <span class="id">inside</span>.<span class="id">long</span> + <span class="id">caliper</span>,
+  <span class="id">wide</span>: <span class="id">inside</span>.<span class="id">wide</span> + <span class="id">caliper</span>,
+};
+</code></pre><p>That is this kit&#39;s rule for a side panel: <strong>the inside, plus one
+caliper.</strong> It is also a reason to ask what a quoted size means. Not
+every maker states the inside: the German maker quoted above
+<a href="https://www.thimm.com/en/packaging/fefco/">gives a box&#39;s dimensions from the middle of the board to the middle of the board</a>,
+which is the distance between creases and not the room.</p>
+<p>The height gets more. The page that gives the half-caliper rule is the
+documentation of a print-estimating program, and it has a table of
+allowances that it says most plants use. In that table the height&#39;s
+allowance is twice the length&#39;s and the width&#39;s. The page doesn&#39;t say
+why. One way to see it: at the top and the bottom of the box two flaps
+lie one over the other, where a side wall is one thickness of board.
+The project&#39;s third program draws that, further down. So this kit&#39;s
+rule for the body is <strong>the inside height, plus two calipers.</strong></p>
+<p>These are one simple rule, and a box plant&#39;s own differ. In that table
+E flute and B flute get what the rule gives, to the nearest tenth of a
+millimetre. C flute gets more: 4.8 for a panel and 9.5 for the height,
+on a board 4.0 thick. A rule gets you a first sample. The numbers that
+come back from cutting it belong in a table.</p>
+<h2>The table</h2>
+<p>The table is a <a href="/docs#data-import-yaml">YAML</a> file. YAML is a way of
+writing a list or a set of named values as plain text, and unlike a CSV
+file it takes comments, which is why this post uses it: an allowance
+needs a line saying what it is.</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/a-carton-from-three-numbers-board.png" alt="The same workspace with data/board.yaml open in a second tab of the editor, all 28 lines of it: a comment at the top explaining caliper, panel and height, then three rows named E flute, B flute and C flute, the last with two more numbers, then joint: 35 and slot: 6. The preview beside it shows the blank" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/a-carton-from-three-numbers-board.dark.png" alt="The same workspace with data/board.yaml open in a second tab of the editor, all 28 lines of it: a comment at the top explaining caliper, panel and height, then three rows named E flute, B flute and C flute, the last with two more numbers, then joint: 35 and slot: 6. The preview beside it shows the blank" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>The table, open in the editor beside the drawing it sizes.</figcaption></figure>
+<pre><code class="hljs language-yaml"><span class="hljs-comment"># The boards a carton can be cut from. One unit is a</span>
+<span class="hljs-comment"># millimetre. These rows are examples: put your supplier&#x27;s</span>
+<span class="hljs-comment"># numbers in their place.</span>
+<span class="hljs-comment">#</span>
+<span class="hljs-comment"># caliper: how thick the board is.</span>
+<span class="hljs-comment"># panel:   how much longer than the inside of the box a side</span>
+<span class="hljs-comment">#          panel is, from crease to crease.</span>
+<span class="hljs-comment"># height:  the same for the body, between the flaps&#x27; creases.</span>
+<span class="hljs-comment">#</span>
+<span class="hljs-comment"># A row that leaves out panel and height gets the kit&#x27;s rule:</span>
+<span class="hljs-comment"># one caliper for a panel, two for the height.</span>
+<span class="hljs-attr">boards:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">E</span> <span class="hljs-string">flute</span>
+    <span class="hljs-attr">caliper:</span> <span class="hljs-number">1.6</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">B</span> <span class="hljs-string">flute</span>
+    <span class="hljs-attr">caliper:</span> <span class="hljs-number">3.2</span>
+  <span class="hljs-comment"># A row with allowances of its own, from a published table:</span>
+  <span class="hljs-comment"># more than the rule would give this board.</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">C</span> <span class="hljs-string">flute</span>
+    <span class="hljs-attr">caliper:</span> <span class="hljs-number">4</span>
+    <span class="hljs-attr">panel:</span> <span class="hljs-number">4.8</span>
+    <span class="hljs-attr">height:</span> <span class="hljs-number">9.5</span>
+
+<span class="hljs-comment"># The glue flap that closes the box into a tube.</span>
+<span class="hljs-attr">joint:</span> <span class="hljs-number">35</span>
+
+<span class="hljs-comment"># The gap cut between two flaps that stand side by side.</span>
+<span class="hljs-attr">slot:</span> <span class="hljs-number">6</span>
+</code></pre><p>A line that starts with <code>#</code> is a comment. <code>boards:</code> is a list, each
+item starting with a dash, and each item is a row: a name, a caliper,
+and for the last row two allowances of its own. <code>joint</code> and <code>slot</code> are
+single values. The slot&#39;s 6 is this post&#39;s own example, not a trade
+figure.</p>
+<p>A program imports the whole file under one name:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">import</span> <span class="id">table</span> <span class="kw">from</span> <span class="str">"./data/board.yaml"</span>;
+</code></pre><p><code>table.boards</code> is then the list, and <code>table.joint</code> is 35.</p>
+<p>The kit turns a row into a board with both allowances filled in:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/carton.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">fn</span> <span class="fn">allowance</span>(<span class="id">row</span>, <span class="id">column</span>, <span class="id">byRule</span>) {
+  <span class="kw">let</span> <span class="id">own</span> = <span class="id">row</span>[<span class="id">column</span>];
+  <span class="kw">if</span> (<span class="fn">isNull</span>(<span class="id">own</span>)) {
+    <span class="kw">return</span> <span class="id">byRule</span>;
+  }
+  <span class="fn">assert</span>(<span class="fn">isNumber</span>(<span class="id">own</span>), \`\${<span class="id">row</span>.<span class="id">name</span>}: \${<span class="id">column</span>} is \${<span class="id">own</span>}, which is not a number. Write digits alone, as in 4.8\`);
+  <span class="kw">return</span> <span class="id">own</span>;
+}
+
+<span class="cm">// One row of the table of boards, by its name, with its two</span>
+<span class="cm">// allowances filled in. The rule: a side panel is one</span>
+<span class="cm">// caliper longer than the inside of the box, and the body</span>
+<span class="cm">// two calipers taller.</span>
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">boardNamed</span>(<span class="id">boards</span>, <span class="id">name</span>) {
+  <span class="kw">let</span> <span class="id">names</span> = [];
+  <span class="kw">for</span> (<span class="id">row</span> <span class="kw">in</span> <span class="id">boards</span>) {
+    <span class="kw">if</span> (<span class="id">row</span>.<span class="id">name</span> == <span class="id">name</span>) {
+      <span class="fn">assert</span>(<span class="fn">isNumber</span>(<span class="id">row</span>.<span class="id">caliper</span>), \`\${<span class="id">name</span>}: caliper is \${<span class="id">row</span>.<span class="id">caliper</span>}, which is not a number. Write digits alone, as in 3.2\`);
+      <span class="kw">return</span> {
+        <span class="id">name</span>: <span class="id">row</span>.<span class="id">name</span>,
+        <span class="id">caliper</span>: <span class="id">row</span>.<span class="id">caliper</span>,
+        <span class="id">panel</span>: <span class="fn">allowance</span>(<span class="id">row</span>, <span class="str">'panel'</span>, <span class="id">row</span>.<span class="id">caliper</span>),
+        <span class="id">height</span>: <span class="fn">allowance</span>(<span class="id">row</span>, <span class="str">'height'</span>, <span class="id">row</span>.<span class="id">caliper</span> * <span class="num">2</span>),
+      };
+    }
+    <span class="id">names</span>.<span class="mt">push</span>(<span class="id">row</span>.<span class="id">name</span>);
+  }
+  <span class="fn">assert</span>(<span class="num">false</span>, \`the table has no board named \${<span class="id">name</span>}: it has \${<span class="id">names</span>}\`);
+}
+</code></pre><p><code>allowance</code> reads one of a row&#39;s two allowances. <code>row[column]</code> looks a
+value up by a name held in a variable, so one function serves <code>&#39;panel&#39;</code>
+and <code>&#39;height&#39;</code>. A key that a row leaves out reads as <code>null</code>, which is
+Pathogen&#39;s word for &quot;nothing here&quot;, and
+<a href="/docs#stdlib-type-tests"><code>isNull</code></a> asks whether a value is that. So a
+row without a <code>panel</code> gets the rule&#39;s number, which for a panel is its
+caliper, and a row with one keeps it. The rule is in one place, and a
+row that knows better overrides it.</p>
+<p>A number somebody typed is not always a number. <code>panel: 4.8mm</code> and
+<code>panel: 4,8</code> are both text to a YAML file, and a kit that quietly used
+the rule in their place would draw a blank nobody asked for.
+<a href="/docs#debug-assert"><code>assert</code></a> stops the program with a message when
+its first argument is false, and <a href="/docs#stdlib-type-tests"><code>isNumber</code></a>
+is the test. Type <code>4.8mm</code> in the C flute row and <code>large.pathogen</code>
+stops with:</p>
+<pre><code class="hljs language-text">Error: parts/carton.pathogen line 44, col 3: assertion failed: C flute: panel is 4.8mm, which is not a number. Write digits alone, as in 4.8
+  called from large.pathogen line 13
+</code></pre><p><code>main.pathogen</code> still draws, because it reads another row. The caliper
+gets the same test.</p>
+<p>The last line of <code>boardNamed</code> runs only when no row has the name, and
+its message lists the names the table does have. Ask for <code>&#39;A flute&#39;</code>
+and the program stops with:</p>
+<pre><code class="hljs language-text">Error: parts/carton.pathogen line 66, col 3: assertion failed: the table has no board named A flute: it has [E flute, B flute, C flute]
+  called from main.pathogen line 14
+</code></pre><h2>The kit</h2>
+<h3>The blank, as measurements</h3>
+<p>One function turns the three numbers and a board into every distance
+the drawing needs:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/carton.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">blank</span>(<span class="id">inside</span>, <span class="id">board</span>, <span class="id">table</span>) {
+  <span class="fn">assert</span>(<span class="id">inside</span>.<span class="id">long</span> &gt;= <span class="id">inside</span>.<span class="id">wide</span>, \`the length is the longer side of the opening: \${<span class="id">inside</span>.<span class="id">long</span>} is shorter than the width, \${<span class="id">inside</span>.<span class="id">wide</span>}\`);
+  <span class="kw">let</span> <span class="id">lengthPanel</span> = <span class="id">inside</span>.<span class="id">long</span> + <span class="id">board</span>.<span class="id">panel</span>;
+  <span class="kw">let</span> <span class="id">widthPanel</span> = <span class="id">inside</span>.<span class="id">wide</span> + <span class="id">board</span>.<span class="id">panel</span>;
+  <span class="kw">let</span> <span class="id">body</span> = <span class="id">inside</span>.<span class="id">high</span> + <span class="id">board</span>.<span class="id">height</span>;
+  <span class="cm">// Every flap is half as long as the box is wide, so the two</span>
+  <span class="cm">// flaps on the length panels meet in the middle.</span>
+  <span class="kw">let</span> <span class="id">flap</span> = <span class="id">widthPanel</span> / <span class="num">2</span>;
+  <span class="fn">assert</span>(<span class="id">table</span>.<span class="id">slot</span> &lt; <span class="id">widthPanel</span>, \`a slot \${<span class="id">table</span>.<span class="id">slot</span>} wide leaves no flap on a panel \${<span class="id">widthPanel</span>} wide\`);
+  <span class="fn">assert</span>(<span class="id">table</span>.<span class="id">joint</span> &lt; <span class="id">widthPanel</span>, \`a glue flap \${<span class="id">table</span>.<span class="id">joint</span>} wide is wider than the panel it is glued to, \${<span class="id">widthPanel</span>}\`);
+  <span class="fn">assert</span>(<span class="id">table</span>.<span class="id">joint</span> &lt; <span class="id">body</span>, \`a glue flap \${<span class="id">table</span>.<span class="id">joint</span>} wide needs a body taller than \${<span class="id">body</span>}\`);
+  <span class="kw">return</span> {
+    <span class="id">panels</span>: [
+      <span class="id">lengthPanel</span>,
+      <span class="id">widthPanel</span>,
+      <span class="id">lengthPanel</span>,
+      <span class="id">widthPanel</span>,
+    ],
+    <span class="id">joint</span>: <span class="id">table</span>.<span class="id">joint</span>,
+    <span class="id">slot</span>: <span class="id">table</span>.<span class="id">slot</span>,
+    <span class="id">flap</span>: <span class="id">flap</span>,
+    <span class="id">body</span>: <span class="id">body</span>,
+    <span class="id">width</span>: <span class="id">table</span>.<span class="id">joint</span> + (<span class="id">lengthPanel</span> + <span class="id">widthPanel</span>) * <span class="num">2</span>,
+    <span class="id">height</span>: <span class="id">body</span> + <span class="id">flap</span> * <span class="num">2</span>,
+  };
+}
+</code></pre><p>These are the three sections above, in order. Each panel is the inside
+plus the board&#39;s allowance. The body is the inside height plus its
+allowance. A flap is half the width panel, measured from crease to
+crease like everything else here, so the outer flaps meet over the
+middle of the walls and not short of it.</p>
+<p>The first <code>assert</code> holds the program to the way of naming the sides
+given above. Swap the first two numbers of the box and it stops:</p>
+<pre><code class="hljs language-text">Error: parts/carton.pathogen line 74, col 3: assertion failed: the length is the longer side of the opening: 200 is shorter than the width, 300
+  called from main.pathogen line 15
+</code></pre><p>The other three refuse a blank that couldn&#39;t be made or glued: a slot
+wider than its flap, a glue flap wider than the panel it is glued to,
+or a body no taller than the glue flap is wide.</p>
+<p>For the box 300 by 200 by 150 in B flute, the long panels are 303.2,
+the short ones 203.2, the body 156.4 and each flap 101.6. The whole
+blank is 1047.8 wide and 359.6 tall.</p>
+<h3>The line to cut along</h3>
+<p>The cut line goes once round the outside of the blank. Most of it is
+the flaps:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/carton.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">cutLine</span>(<span class="id">at</span>, <span class="id">blank</span>) {
+  <span class="kw">let</span> <span class="id">last</span> = <span class="id">blank</span>.<span class="id">panels</span>.<span class="id">length</span> - <span class="num">1</span>;
+  <span class="kw">let</span> <span class="id">slant</span> = <span class="id">blank</span>.<span class="id">joint</span> / <span class="num">3</span>;
+  M calc(at.x + blank.joint) at.y
+  <span class="kw">for</span> (<span class="id">index</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..</span><span class="id">last</span>) {
+    h flapEdge(blank, index)
+    <span class="kw">if</span> (<span class="id">index</span> &lt; <span class="id">last</span>) {
+      v blank.flap
+      h blank.slot
+      v calc(-blank.flap)
+    }
+  }
+  v blank.height
+  <span class="kw">for</span> (<span class="id">step</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..</span><span class="id">last</span>) {
+    <span class="kw">let</span> <span class="id">index</span> = <span class="id">last</span> - <span class="id">step</span>;
+    h calc(-flapEdge(blank, index))
+    <span class="kw">if</span> (<span class="id">index</span> &gt; <span class="num">0</span>) {
+      v calc(-blank.flap)
+      h calc(-blank.slot)
+      v blank.flap
+    }
+  }
+  v calc(-blank.flap)
+  l calc(-blank.joint) calc(-slant)
+  v calc(slant * 2 - blank.body)
+  l blank.joint calc(-slant)
+  z
+}
+</code></pre><p><code>h</code> draws across and <code>v</code> draws down, each by a distance, and a minus
+sign turns either round. <code>l</code> draws a straight line across and down at
+once. <code>calc( … )</code> is how a path command takes a sum. <code>0..last</code> counts
+from 0 to <code>last</code>, both included.</p>
+<p>The first loop runs along the top. For each panel it draws the outer
+edge of that panel&#39;s flap, and after every flap but the last it drops
+down to the crease, crosses the slot and comes back up. A <strong>slot</strong> is
+the gap between two flaps: without it, neighbouring flaps would be one
+piece and couldn&#39;t fold separately.</p>
+<p><code>v blank.height</code> runs down the right side. The second loop is the first
+one backwards, along the bottom: <code>last - step</code> counts the panels from
+right to left. The last five lines climb the left side, out round the
+glue flap and back. The glue flap&#39;s two ends are cut at a slant, a
+third of its width, so that its corners stay clear of the flaps&#39;
+creases when it is folded in. <code>z</code> closes the outline.</p>
+<p><code>flapEdge</code> is a small function that the kit keeps to itself, since it
+has no <code>export</code>. A flap&#39;s edge is its panel&#39;s width, less half a slot
+on each side where another flap stands beside it.</p>
+<h3>The lines to crease along</h3>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/carton.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">creaseLines</span>(<span class="id">at</span>, <span class="id">blank</span>) {
+  <span class="kw">let</span> <span class="id">top</span> = <span class="id">at</span>.<span class="id">y</span> + <span class="id">blank</span>.<span class="id">flap</span>;
+  <span class="kw">let</span> <span class="id">foot</span> = <span class="id">top</span> + <span class="id">blank</span>.<span class="id">body</span>;
+  <span class="kw">let</span> <span class="id">left</span> = <span class="id">at</span>.<span class="id">x</span> + <span class="id">blank</span>.<span class="id">joint</span>;
+  <span class="kw">for</span> ([<span class="id">panel</span>, <span class="id">index</span>] <span class="kw">in</span> <span class="id">blank</span>.<span class="id">panels</span>) {
+    M left top
+    v blank.body
+    <span class="kw">let</span> <span class="id">start</span> = <span class="id">left</span>;
+    <span class="kw">if</span> (<span class="id">index</span> &gt; <span class="num">0</span>) {
+      <span class="id">start</span> = <span class="id">start</span> + <span class="id">blank</span>.<span class="id">slot</span> / <span class="num">2</span>;
+    }
+    M start top
+    h flapEdge(blank, index)
+    M start foot
+    h flapEdge(blank, index)
+    <span class="id">left</span> = <span class="id">left</span> + <span class="id">panel</span>;
+  }
+}
+</code></pre><p>This is the first sample&#39;s loop, drawing two more creases for each
+panel. It draws the upright crease at the panel&#39;s left edge, as tall as
+the body, and then the two creases its flaps fold on: one across the
+top of the body and one across the foot, each exactly as long as the
+flap&#39;s edge. So each runs from slot to slot, except at the blank&#39;s two
+ends, where there is no slot. The <code>if</code> moves the start past half a slot
+for every panel but the first. <code>[panel, index]</code> gives the loop each
+panel together with its place in the list.</p>
+<p>Both functions draw into whichever layer the program has open. That is
+what lets a program use <code>cutLine</code> twice.</p>
+<h2>The finished carton</h2>
+<p><mini-workspace caption="The blank for a carton 300 by 200 by 150 inside, in B flute. Each side panel is 3.2 longer than the room it gives, and the body 6.4 taller. Open the code to read the kit and the table, large.pathogen for the second carton, or section.pathogen for a corner of the box in section.">
+  <code>// A carton's blank: 300 by 200 by 150 inside, B flute.
+// One unit is a millimetre.
+import * as kit from "./parts/carton.pathogen";
+import table from "./data/board.yaml";
+
+// The room inside the closed box.
+let inside = {
+  long: 300,
+  wide: 200,
+  high: 150,
+};
+
+// The board it is cut from: a row of the table.
+let board = kit.boardNamed(table.boards, 'B flute');
+let blank = kit.blank(inside, board, table);
+
+// The page is the blank and a border round it.
+let border = 30;
+let at = Point(border, border);
+
+define ViewBox(0, 0, blank.width + border * 2, blank.height + border * 2);
+
+// Notes for people, kept together in a group: the blank as
+// a sheet of board, and a name on each part of it.
+let sheet = PathLayer('sheet') &lt;&lt; kit.sheetStyle;
+let names = TextLayer('names') &lt;&lt; kit.nameStyle;
+let notes = GroupLayer('notes') #{};
+notes.append(sheet, names);
+
+// Two layers for the box maker, named for what is done
+// along each.
+let cut = PathLayer('cut') &lt;&lt; kit.cutStyle;
+let crease = PathLayer('crease') &lt;&lt; kit.creaseStyle;
+
+sheet.apply {
+  kit.cutLine(at, blank);
+}
+
+names.apply {
+  kit.names(blank).drawTo(at.x, at.y);
+}
+
+cut.apply {
+  kit.cutLine(at, blank);
+}
+
+crease.apply {
+  kit.creaseLines(at, blank);
+}
+</code>
+  <img src="/blog/samples/post69/04-carton/main.svg" alt="The blank for a carton 300 by 200 by 150 inside, in B flute. Each side panel is 3.2 longer than the room it gives, and the body 6.4 taller. Open the code to read the kit and the table, large.pathogen for the second carton, or section.pathogen for a corner of the box in section." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/board.yaml","text":"# The boards a carton can be cut from. One unit is a\\n# millimetre. These rows are examples: put your supplier's\\n# numbers in their place.\\n#\\n# caliper: how thick the board is.\\n# panel:   how much longer than the inside of the box a side\\n#          panel is, from crease to crease.\\n# height:  the same for the body, between the flaps' creases.\\n#\\n# A row that leaves out panel and height gets the kit's rule:\\n# one caliper for a panel, two for the height.\\nboards:\\n  - name: E flute\\n    caliper: 1.6\\n  - name: B flute\\n    caliper: 3.2\\n  # A row with allowances of its own, from a published table:\\n  # more than the rule would give this board.\\n  - name: C flute\\n    caliper: 4\\n    panel: 4.8\\n    height: 9.5\\n\\n# The glue flap that closes the box into a tube.\\njoint: 35\\n\\n# The gap cut between two flaps that stand side by side.\\nslot: 6\\n","kind":"data"},{"path":"large.pathogen","text":"// A second carton from the same kit: 400 by 300 by 250\\n// inside, cut from C flute board, whose row in the table\\n// has allowances of its own. One unit is a millimetre.\\nimport * as kit from \\"./parts/carton.pathogen\\";\\nimport table from \\"./data/board.yaml\\";\\n\\nlet inside = {\\n  long: 400,\\n  wide: 300,\\n  high: 250,\\n};\\n\\nlet board = kit.boardNamed(table.boards, 'C flute');\\nlet blank = kit.blank(inside, board, table);\\n\\nlet border = 30;\\nlet at = Point(border, border);\\n\\ndefine ViewBox(0, 0, blank.width + border * 2, blank.height + border * 2);\\n\\nlet sheet = PathLayer('sheet') \\u003c\\u003c kit.sheetStyle;\\nlet names = TextLayer('names') \\u003c\\u003c kit.nameStyle;\\nlet notes = GroupLayer('notes') #{};\\nnotes.append(sheet, names);\\n\\nlet cut = PathLayer('cut') \\u003c\\u003c kit.cutStyle;\\nlet crease = PathLayer('crease') \\u003c\\u003c kit.creaseStyle;\\n\\nsheet.apply {\\n  kit.cutLine(at, blank);\\n}\\n\\nnames.apply {\\n  kit.names(blank).drawTo(at.x, at.y);\\n}\\n\\ncut.apply {\\n  kit.cutLine(at, blank);\\n}\\n\\ncrease.apply {\\n  kit.creaseLines(at, blank);\\n}\\n","kind":"program"},{"path":"main.pathogen","text":"// A carton's blank: 300 by 200 by 150 inside, B flute.\\n// One unit is a millimetre.\\nimport * as kit from \\"./parts/carton.pathogen\\";\\nimport table from \\"./data/board.yaml\\";\\n\\n// The room inside the closed box.\\nlet inside = {\\n  long: 300,\\n  wide: 200,\\n  high: 150,\\n};\\n\\n// The board it is cut from: a row of the table.\\nlet board = kit.boardNamed(table.boards, 'B flute');\\nlet blank = kit.blank(inside, board, table);\\n\\n// The page is the blank and a border round it.\\nlet border = 30;\\nlet at = Point(border, border);\\n\\ndefine ViewBox(0, 0, blank.width + border * 2, blank.height + border * 2);\\n\\n// Notes for people, kept together in a group: the blank as\\n// a sheet of board, and a name on each part of it.\\nlet sheet = PathLayer('sheet') \\u003c\\u003c kit.sheetStyle;\\nlet names = TextLayer('names') \\u003c\\u003c kit.nameStyle;\\nlet notes = GroupLayer('notes') #{};\\nnotes.append(sheet, names);\\n\\n// Two layers for the box maker, named for what is done\\n// along each.\\nlet cut = PathLayer('cut') \\u003c\\u003c kit.cutStyle;\\nlet crease = PathLayer('crease') \\u003c\\u003c kit.creaseStyle;\\n\\nsheet.apply {\\n  kit.cutLine(at, blank);\\n}\\n\\nnames.apply {\\n  kit.names(blank).drawTo(at.x, at.y);\\n}\\n\\ncut.apply {\\n  kit.cutLine(at, blank);\\n}\\n\\ncrease.apply {\\n  kit.creaseLines(at, blank);\\n}\\n","kind":"program"},{"path":"parts/carton.pathogen","text":"// A kit for one style of shipping carton, the regular slotted\\n// case: four side panels in a row, a glue flap that joins\\n// the first to the last, and a flap above and below each\\n// panel. It works a flat blank out from the size of the\\n// box's inside and the board it is cut from.\\nmodule;\\n\\n// The kit's look: one style for each thing done to the\\n// board. A program gives these to its layers. Blue for a\\n// line to cut along and red for one to crease: change both\\n// to the colours your box maker asks for.\\nexport const cutStyle = #{\\n  fill: none;\\n  stroke: #228be6;\\n  stroke-width: 2;\\n};\\nexport const creaseStyle = #{\\n  fill: none;\\n  stroke: #e03131;\\n  stroke-width: 2;\\n};\\n\\n// Two more for a drawing that explains: the blank as a sheet\\n// of board, and a name written on a part of it.\\nexport const sheetStyle = #{\\n  fill: #ead2ac;\\n  stroke: none;\\n};\\nexport const nameStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 20;\\n  fill: #6b5a3c;\\n  text-anchor: middle;\\n};\\n\\n// One of a row's two allowances. A row that leaves it out\\n// gets the rule's number. A row that has one keeps it, and\\n// it has to be a number: \`4.8mm\` or \`4,8\` stops the program.\\nfn allowance(row, column, byRule) {\\n  let own = row[column];\\n  if (isNull(own)) {\\n    return byRule;\\n  }\\n  assert(isNumber(own), \`\${row.name}: \${column} is \${own}, which is not a number. Write digits alone, as in 4.8\`);\\n  return own;\\n}\\n\\n// One row of the table of boards, by its name, with its two\\n// allowances filled in. The rule: a side panel is one\\n// caliper longer than the inside of the box, and the body\\n// two calipers taller.\\nexport fn boardNamed(boards, name) {\\n  let names = [];\\n  for (row in boards) {\\n    if (row.name == name) {\\n      assert(isNumber(row.caliper), \`\${name}: caliper is \${row.caliper}, which is not a number. Write digits alone, as in 3.2\`);\\n      return {\\n        name: row.name,\\n        caliper: row.caliper,\\n        panel: allowance(row, 'panel', row.caliper),\\n        height: allowance(row, 'height', row.caliper * 2),\\n      };\\n    }\\n    names.push(row.name);\\n  }\\n  assert(false, \`the table has no board named \${name}: it has \${names}\`);\\n}\\n\\n// The flat blank for a box, as its measurements. \`inside\` is\\n// the room in the closed box: how long, how wide and how\\n// high. Every distance here is from crease to crease, or\\n// from a crease to a cut edge.\\nexport fn blank(inside, board, table) {\\n  assert(inside.long >= inside.wide, \`the length is the longer side of the opening: \${inside.long} is shorter than the width, \${inside.wide}\`);\\n  let lengthPanel = inside.long + board.panel;\\n  let widthPanel = inside.wide + board.panel;\\n  let body = inside.high + board.height;\\n  // Every flap is half as long as the box is wide, so the two\\n  // flaps on the length panels meet in the middle.\\n  let flap = widthPanel / 2;\\n  assert(table.slot \\u003c widthPanel, \`a slot \${table.slot} wide leaves no flap on a panel \${widthPanel} wide\`);\\n  assert(table.joint \\u003c widthPanel, \`a glue flap \${table.joint} wide is wider than the panel it is glued to, \${widthPanel}\`);\\n  assert(table.joint \\u003c body, \`a glue flap \${table.joint} wide needs a body taller than \${body}\`);\\n  return {\\n    panels: [\\n      lengthPanel,\\n      widthPanel,\\n      lengthPanel,\\n      widthPanel,\\n    ],\\n    joint: table.joint,\\n    slot: table.slot,\\n    flap: flap,\\n    body: body,\\n    width: table.joint + (lengthPanel + widthPanel) * 2,\\n    height: body + flap * 2,\\n  };\\n}\\n\\n// How long a flap's outer edge is: its panel's width, less\\n// half a slot at each side where another flap stands beside\\n// it. The first flap has none on its left and the last none\\n// on its right.\\nfn flapEdge(blank, index) {\\n  let last = blank.panels.length - 1;\\n  let half = blank.slot / 2;\\n  let edge = blank.panels[index];\\n  if (index > 0) {\\n    edge = edge - half;\\n  }\\n  if (index \\u003c last) {\\n    edge = edge - half;\\n  }\\n  return edge;\\n}\\n\\n// The line to cut along: all the way round the blank, with\\n// its top left corner at a point. It runs across the tops of\\n// the four flaps, dropping into a slot between each two;\\n// down the right side; back along the bottom the same way;\\n// and up the left side, out round the glue flap, whose ends\\n// are cut back at a slant.\\nexport fn cutLine(at, blank) {\\n  let last = blank.panels.length - 1;\\n  let slant = blank.joint / 3;\\n  M calc(at.x + blank.joint) at.y\\n  for (index in 0..last) {\\n    h flapEdge(blank, index)\\n    if (index \\u003c last) {\\n      v blank.flap\\n      h blank.slot\\n      v calc(-blank.flap)\\n    }\\n  }\\n  v blank.height\\n  for (step in 0..last) {\\n    let index = last - step;\\n    h calc(-flapEdge(blank, index))\\n    if (index > 0) {\\n      v calc(-blank.flap)\\n      h calc(-blank.slot)\\n      v blank.flap\\n    }\\n  }\\n  v calc(-blank.flap)\\n  l calc(-blank.joint) calc(-slant)\\n  v calc(slant * 2 - blank.body)\\n  l blank.joint calc(-slant)\\n  z\\n}\\n\\n// The lines to crease along. An upright one at the glue flap\\n// and between each two panels, as tall as the body. And\\n// across the top and the bottom of the body, one under each\\n// flap and one over, each as long as its flap's edge.\\nexport fn creaseLines(at, blank) {\\n  let top = at.y + blank.flap;\\n  let foot = top + blank.body;\\n  let left = at.x + blank.joint;\\n  for ([panel, index] in blank.panels) {\\n    M left top\\n    v blank.body\\n    let start = left;\\n    if (index > 0) {\\n      start = start + blank.slot / 2;\\n    }\\n    M start top\\n    h flapEdge(blank, index)\\n    M start foot\\n    h flapEdge(blank, index)\\n    left = left + panel;\\n  }\\n}\\n\\n// A name for each part of the blank, set in its middle, with\\n// its size from crease to crease.\\nexport fn names(blank) {\\n  let sides = ['length', 'width', 'length', 'width'];\\n  return &{\\n    let left = blank.joint;\\n    for ([panel, index] in blank.panels) {\\n      let middle = left + panel / 2;\\n      let flap = index % 2 == 0 ? 'outer flap' : 'inner flap';\\n      text(middle, blank.flap / 2 + 7)\`\${flap}\`;\\n      text(middle, blank.flap + blank.body / 2 - 6)\`\${sides[index]}\`;\\n      text(middle, blank.flap + blank.body / 2 + 20)\`\${panel} by \${blank.body}\`;\\n      text(middle, blank.height - blank.flap / 2 + 7)\`\${flap}\`;\\n      left = left + panel;\\n    }\\n  };\\n}\\n","kind":"library"},{"path":"pathogen.json","text":"{\\n  \\"entryPoints\\": [\\"main.pathogen\\", \\"large.pathogen\\", \\"section.pathogen\\"]\\n}\\n","kind":"project"},{"path":"section.pathogen","text":"// A check you can look at: a section through a top corner\\n// of the closed box, ten times its size, for one board of\\n// the table. It is one way to see the kit's rule, not a\\n// measurement of a real box.\\nimport * as kit from \\"./parts/carton.pathogen\\";\\nimport table from \\"./data/board.yaml\\";\\n\\nlet board = kit.boardNamed(table.boards, 'B flute');\\n\\nlet zoom = 10;\\nlet thick = board.caliper * zoom;\\n\\n// Where the wall's upright crease meets the crease its flap\\n// folds on, and how far the picture runs from there.\\nlet corner = Point(120, 95);\\nlet reach = {\\n  across: 250,\\n  down: 160,\\n};\\nlet right = corner.x + reach.across;\\nlet foot = corner.y + reach.down;\\n\\ndefine ViewBox(0, 0, right + 30, foot + 66);\\n\\nlet paper = PathLayer('paper') #{\\n  fill: #fbf7ee;\\n  stroke: none;\\n};\\nlet wall = PathLayer('wall') #{\\n  fill: #ead2ac;\\n  stroke: #6b5a3c;\\n  stroke-width: 1.5;\\n};\\nlet under = PathLayer('under') #{\\n  fill: #f3e4c8;\\n  stroke: #6b5a3c;\\n  stroke-width: 1.5;\\n};\\nlet boards = GroupLayer('boards') #{};\\nboards.append(wall, under);\\nlet crease = PathLayer('crease') #{\\n  fill: none;\\n  stroke: #e03131;\\n  stroke-width: 2;\\n  stroke-dasharray: 8 5;\\n};\\nlet asked = PathLayer('asked') #{\\n  fill: none;\\n  stroke: #228be6;\\n  stroke-width: 2;\\n  stroke-dasharray: 2 5;\\n};\\n// Named apart from the cartons' \`notes\` group: hiding that\\n// one in the inspector leaves these words showing.\\nlet words = TextLayer('words') #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 13;\\n  fill: #6b5a3c;\\n};\\n\\npaper.apply {\\n  rect(0, 0, right + 30, foot + 66);\\n}\\n\\n// One piece of board, folded: the side wall, and the outer\\n// flap lying over the top of the box.\\nwall.apply {\\n  M calc(corner.x - thick / 2) calc(corner.y - thick)\\n  H right\\n  v thick\\n  H calc(corner.x + thick / 2)\\n  V foot\\n  h calc(-thick)\\n  z\\n}\\n\\n// The inner flap, from a neighbouring wall, lies under it.\\nunder.apply {\\n  rect(corner.x + thick / 2, corner.y, reach.across - thick / 2, thick);\\n}\\n\\n// The creases as the kit's rule places them: one down the\\n// middle of the wall, one between the two flaps.\\ncrease.apply {\\n  M corner.x calc(corner.y - thick - 20)\\n  V foot\\n  M calc(corner.x - thick / 2 - 20) corner.y\\n  H right\\n}\\n\\n// The room that was asked for: half of each allowance in\\n// from the creases. Where the dots lie on the board's faces,\\n// the box holds exactly what was asked.\\nlet room = Point(corner.x + board.panel / 2 * zoom, corner.y + board.height / 2 * zoom);\\n\\nasked.apply {\\n  M room.x foot\\n  V room.y\\n  H right\\n}\\n\\nwords.apply {\\n  text(corner.x + 150, corner.y - thick / 2 + 5)\`outer flap\`;\\n  text(corner.x + 150, corner.y + thick / 2 + 5)\`inner flap\`;\\n  text(corner.x + 150, corner.y + thick + 70)\`the room inside\`;\\n  text(corner.x - thick / 2 - 66, foot - 40)\`side wall\`;\\n  text(30, foot + 28)\`Side wall: the room starts \${board.panel / 2} from the crease.\`;\\n  text(30, foot + 48)\`Closed end: \${board.height / 2}. The board is \${board.caliper} thick.\`;\\n}\\n","kind":"program"}],"fonts":[],"drawings":[{"program":"large.pathogen","url":"/blog/samples/post69/04-carton/large.svg"},{"program":"main.pathogen","url":"/blog/samples/post69/04-carton/main.svg"},{"program":"section.pathogen","url":"/blog/samples/post69/04-carton/section.svg"}]}</script>
+</mini-workspace></p>
+<p>The program is short, because the kit and the table hold everything
+that isn&#39;t about this one box:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">import</span> * <span class="kw">as</span> <span class="id">kit</span> <span class="kw">from</span> <span class="str">"./parts/carton.pathogen"</span>;
+<span class="kw">import</span> <span class="id">table</span> <span class="kw">from</span> <span class="str">"./data/board.yaml"</span>;
+
+<span class="cm">// The room inside the closed box.</span>
+<span class="kw">let</span> <span class="id">inside</span> = {
+  <span class="id">long</span>: <span class="num">300</span>,
+  <span class="id">wide</span>: <span class="num">200</span>,
+  <span class="id">high</span>: <span class="num">150</span>,
+};
+
+<span class="cm">// The board it is cut from: a row of the table.</span>
+<span class="kw">let</span> <span class="id">board</span> = <span class="id">kit</span>.<span class="mt">boardNamed</span>(<span class="id">table</span>.<span class="id">boards</span>, <span class="str">'B flute'</span>);
+<span class="kw">let</span> <span class="id">blank</span> = <span class="id">kit</span>.<span class="mt">blank</span>(<span class="id">inside</span>, <span class="id">board</span>, <span class="id">table</span>);
+
+<span class="cm">// The page is the blank and a border round it.</span>
+<span class="kw">let</span> <span class="id">border</span> = <span class="num">30</span>;
+<span class="kw">let</span> <span class="id">at</span> = <span class="fn">Point</span>(<span class="id">border</span>, <span class="id">border</span>);
+
+<span class="kw">define</span> <span class="kw">ViewBox</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="id">blank</span>.<span class="id">width</span> + <span class="id">border</span> * <span class="num">2</span>, <span class="id">blank</span>.<span class="id">height</span> + <span class="id">border</span> * <span class="num">2</span>);
+</code></pre><p><code>import * as kit</code> brings in everything the kit exports under one name,
+so <code>kit.blank</code> is the kit&#39;s <code>blank</code>. The page is worked out from the
+blank: <a href="/docs#viewbox-viewbox"><code>define ViewBox</code></a> sets the drawing&#39;s
+size, and here it is whatever this box needs.</p>
+<h3>Layers for the box maker, and a group for people</h3>
+<pre><code class="hljs language-pathogen"><span class="cm">// Notes for people, kept together in a group: the blank as</span>
+<span class="cm">// a sheet of board, and a name on each part of it.</span>
+<span class="kw">let</span> <span class="id">sheet</span> = <span class="tp">PathLayer</span>(<span class="str">'sheet'</span>) &lt;&lt; <span class="id">kit</span>.<span class="id">sheetStyle</span>;
+<span class="kw">let</span> <span class="id">names</span> = <span class="tp">TextLayer</span>(<span class="str">'names'</span>) &lt;&lt; <span class="id">kit</span>.<span class="id">nameStyle</span>;
+<span class="kw">let</span> <span class="id">notes</span> = <span class="tp">GroupLayer</span>(<span class="str">'notes'</span>) #{};
+<span class="id">notes</span>.<span class="mt">append</span>(<span class="id">sheet</span>, <span class="id">names</span>);
+
+<span class="cm">// Two layers for the box maker, named for what is done</span>
+<span class="cm">// along each.</span>
+<span class="kw">let</span> <span class="id">cut</span> = <span class="tp">PathLayer</span>(<span class="str">'cut'</span>) &lt;&lt; <span class="id">kit</span>.<span class="id">cutStyle</span>;
+<span class="kw">let</span> <span class="id">crease</span> = <span class="tp">PathLayer</span>(<span class="str">'crease'</span>) &lt;&lt; <span class="id">kit</span>.<span class="id">creaseStyle</span>;
+
+<span class="id">sheet</span>.<span class="kw">apply</span> {
+  <span class="id">kit</span>.<span class="mt">cutLine</span>(<span class="id">at</span>, <span class="id">blank</span>);
+}
+
+<span class="id">names</span>.<span class="kw">apply</span> {
+  <span class="id">kit</span>.<span class="mt">names</span>(<span class="id">blank</span>).<span class="mt">drawTo</span>(<span class="id">at</span>.<span class="id">x</span>, <span class="id">at</span>.<span class="id">y</span>);
+}
+
+<span class="id">cut</span>.<span class="kw">apply</span> {
+  <span class="id">kit</span>.<span class="mt">cutLine</span>(<span class="id">at</span>, <span class="id">blank</span>);
+}
+
+<span class="id">crease</span>.<span class="kw">apply</span> {
+  <span class="id">kit</span>.<span class="mt">creaseLines</span>(<span class="id">at</span>, <span class="id">blank</span>);
+}
+</code></pre><p><code>&lt;&lt;</code> gives a layer a style, and <code>#{}</code> is an empty one, for the group.</p>
+<p><code>kit.cutLine</code> is drawn twice. In the <code>sheet</code> layer, whose style has a
+fill and no line, the same outline is a sheet of brown board. In the
+<code>cut</code> layer it is a blue line with no fill.</p>
+<p><code>cut</code> and <code>crease</code> are the two layers a box maker needs, and their
+names say what each is for. The names are not a standard. One packaging
+maker&#39;s <a href="https://pakfactory.com/blog/what-is-a-dieline/">guide to dielines</a>
+puts each kind of line in a spot colour named &quot;cut&quot; or &quot;crease&quot;. A
+layer&#39;s name isn&#39;t a spot colour, so ask your maker what their software
+reads. The colours are house rules too. That guide draws cuts in black
+and creases in red, <a href="https://packhelp.co.uk/packaging-dieline/">another</a>
+draws cuts in green and folds in red, and the first says to check the
+key on whatever template you are given. So the kit sets its two colours
+in one place, <code>cutStyle</code> and <code>creaseStyle</code>, for you to change.</p>
+<p>The other two layers are for people: the board&#39;s colour and the names.
+A <a href="/docs#layers-grouplayer"><code>GroupLayer</code></a> holds layers together, and
+<code>notes.append(sheet, names)</code> puts both in a group called <code>notes</code>.</p>
+<p>That group is one switch. The preview&#39;s inspector, opened with the
+button at the preview&#39;s top right corner, lists <code>notes</code>, <code>cut</code> and
+<code>crease</code>, each with an eye. For a file to send to a machine, close the
+eye beside <code>notes</code>, then export an SVG with <strong>Drawing only</strong> turned on,
+under &quot;Advanced Export Settings&quot;
+(<a href="/docs#exporting-drawing-only">Drawing only</a>). The file then holds the
+<code>cut</code> and <code>crease</code> layers and nothing else: a layer hidden in the
+inspector is left out, and so are the background and the line of text
+an ordinary export adds. In the same section, set <strong>Precision</strong> to 2
+decimals: sums of numbers such as 3.2 leave figures like
+874.5999999999999 in a file, and that setting writes 874.6. Set it at
+each export: unlike Drawing only, it isn&#39;t kept for the next one.</p>
+<h3>The names</h3>
+<p><code>kit.names(blank)</code> doesn&#39;t draw. It returns the lettering as a block of
+text, and the program places it with <code>drawTo</code>, at the blank&#39;s corner.
+Each side panel gets its name and its size from crease to crease (the
+last panel&#39;s runs from its crease to the cut edge), and each flap gets
+&quot;outer flap&quot; or &quot;inner flap&quot;. Those sizes are what you would check a
+sample against with a ruler.</p>
+<h2>A second carton from the same kit</h2>
+<p><code>large.pathogen</code> is the same program with four things changed:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">inside</span> = {
+  <span class="id">long</span>: <span class="num">400</span>,
+  <span class="id">wide</span>: <span class="num">300</span>,
+  <span class="id">high</span>: <span class="num">250</span>,
+};
+
+<span class="kw">let</span> <span class="id">board</span> = <span class="id">kit</span>.<span class="mt">boardNamed</span>(<span class="id">table</span>.<span class="id">boards</span>, <span class="str">'C flute'</span>);
+</code></pre><p>C flute is the row with allowances of its own, so this blank&#39;s panels
+are 404.8 and 304.8, its body 259.5, and the page it sits on 1514.2 by
+624.3. Nothing in the kit changed.</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/a-carton-from-three-numbers-programs.png" alt="The same workspace with large.pathogen open in a third tab of the editor, its three numbers 400, 300 and 250 and its board &#39;C flute&#39; in view, and the program list open above a chip beside the preview&#39;s zoom controls. The chip reads &quot;large&quot;. The list is headed &quot;Programs 3&quot; and has three rows, each with a small picture of its drawing: &quot;main&quot;, with main.pathogen under it, &quot;large&quot;, with large.pathogen under it and a check at its right, and &quot;section&quot;, with section.pathogen under it. The preview shows the larger blank, its panels marked 404.8 by 259.5 and 304.8 by 259.5" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/a-carton-from-three-numbers-programs.dark.png" alt="The same workspace with large.pathogen open in a third tab of the editor, its three numbers 400, 300 and 250 and its board &#39;C flute&#39; in view, and the program list open above a chip beside the preview&#39;s zoom controls. The chip reads &quot;large&quot;. The list is headed &quot;Programs 3&quot; and has three rows, each with a small picture of its drawing: &quot;main&quot;, with main.pathogen under it, &quot;large&quot;, with large.pathogen under it and a check at its right, and &quot;section&quot;, with section.pathogen under it. The preview shows the larger blank, its panels marked 404.8 by 259.5 and 304.8 by 259.5" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>Three programs, one kit: the chip beside the zoom controls chooses which drawing the preview shows.</figcaption></figure>
+<p>A workspace with more than one program shows a chip beside the
+preview&#39;s zoom controls, and the chip&#39;s list chooses which one the
+preview draws
+(<a href="/docs#workspace-files-the-preview-and-the-program-list">The preview and the program list</a>).
+Export takes the program shown, so two cartons are two exports, and
+each file is named for its program: in a workspace called Cartons,
+<code>cartons--main.svg</code> and <code>cartons--large.svg</code>. In the sample above, open
+the code and choose <code>large.pathogen</code> in the file list, and the preview
+draws the larger blank.</p>
+<p>Why a program for each carton, and not one that draws both? A blank is
+a file that goes to a machine or a maker, one box to a file. A program
+is one drawing. <code>pathogen.json</code> lists the project&#39;s programs in order,
+the two cartons and a third that the next section is about:</p>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;entryPoints&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;main.pathogen&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;large.pathogen&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;section.pathogen&quot;</span><span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span>
+</code></pre><h2>A check you can look at</h2>
+<p>The rule for the height, two calipers, came from a table that gives no
+reason. A program can at least draw what the rule means.
+<code>section.pathogen</code> is the project&#39;s third program: a section through a
+top corner of the closed box, ten times its size.</p>
+<p><mini-workspace caption="One way to see the rule, not a measurement of a real box: a top corner of the closed carton in section, in B flute, ten times its size. The side wall and the outer flap are one piece of board, folded, and the inner flap lies under the outer one. Red dashes are the creases. Blue dots mark the room that was asked for.">
+  <code>// A check you can look at: a section through a top corner
+// of the closed box, ten times its size, for one board of
+// the table. It is one way to see the kit's rule, not a
+// measurement of a real box.
+import * as kit from "./parts/carton.pathogen";
+import table from "./data/board.yaml";
+
+let board = kit.boardNamed(table.boards, 'B flute');
+
+let zoom = 10;
+let thick = board.caliper * zoom;
+
+// Where the wall's upright crease meets the crease its flap
+// folds on, and how far the picture runs from there.
+let corner = Point(120, 95);
+let reach = {
+  across: 250,
+  down: 160,
+};
+let right = corner.x + reach.across;
+let foot = corner.y + reach.down;
+
+define ViewBox(0, 0, right + 30, foot + 66);
+
+let paper = PathLayer('paper') #{
+  fill: #fbf7ee;
+  stroke: none;
+};
+let wall = PathLayer('wall') #{
+  fill: #ead2ac;
+  stroke: #6b5a3c;
+  stroke-width: 1.5;
+};
+let under = PathLayer('under') #{
+  fill: #f3e4c8;
+  stroke: #6b5a3c;
+  stroke-width: 1.5;
+};
+let boards = GroupLayer('boards') #{};
+boards.append(wall, under);
+let crease = PathLayer('crease') #{
+  fill: none;
+  stroke: #e03131;
+  stroke-width: 2;
+  stroke-dasharray: 8 5;
+};
+let asked = PathLayer('asked') #{
+  fill: none;
+  stroke: #228be6;
+  stroke-width: 2;
+  stroke-dasharray: 2 5;
+};
+// Named apart from the cartons' \`notes\` group: hiding that
+// one in the inspector leaves these words showing.
+let words = TextLayer('words') #{
+  font-family: system-ui, sans-serif;
+  font-size: 13;
+  fill: #6b5a3c;
+};
+
+paper.apply {
+  rect(0, 0, right + 30, foot + 66);
+}
+
+// One piece of board, folded: the side wall, and the outer
+// flap lying over the top of the box.
+wall.apply {
+  M calc(corner.x - thick / 2) calc(corner.y - thick)
+  H right
+  v thick
+  H calc(corner.x + thick / 2)
+  V foot
+  h calc(-thick)
+  z
+}
+
+// The inner flap, from a neighbouring wall, lies under it.
+under.apply {
+  rect(corner.x + thick / 2, corner.y, reach.across - thick / 2, thick);
+}
+
+// The creases as the kit's rule places them: one down the
+// middle of the wall, one between the two flaps.
+crease.apply {
+  M corner.x calc(corner.y - thick - 20)
+  V foot
+  M calc(corner.x - thick / 2 - 20) corner.y
+  H right
+}
+
+// The room that was asked for: half of each allowance in
+// from the creases. Where the dots lie on the board's faces,
+// the box holds exactly what was asked.
+let room = Point(corner.x + board.panel / 2 * zoom, corner.y + board.height / 2 * zoom);
+
+asked.apply {
+  M room.x foot
+  V room.y
+  H right
+}
+
+words.apply {
+  text(corner.x + 150, corner.y - thick / 2 + 5)\`outer flap\`;
+  text(corner.x + 150, corner.y + thick / 2 + 5)\`inner flap\`;
+  text(corner.x + 150, corner.y + thick + 70)\`the room inside\`;
+  text(corner.x - thick / 2 - 66, foot - 40)\`side wall\`;
+  text(30, foot + 28)\`Side wall: the room starts \${board.panel / 2} from the crease.\`;
+  text(30, foot + 48)\`Closed end: \${board.height / 2}. The board is \${board.caliper} thick.\`;
+}
+</code>
+  <img src="/blog/samples/post69/04-carton/section.svg" alt="One way to see the rule, not a measurement of a real box: a top corner of the closed carton in section, in B flute, ten times its size. The side wall and the outer flap are one piece of board, folded, and the inner flap lies under the outer one. Red dashes are the creases. Blue dots mark the room that was asked for." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"section.pathogen","main":"main.pathogen","files":[{"path":"data/board.yaml","text":"# The boards a carton can be cut from. One unit is a\\n# millimetre. These rows are examples: put your supplier's\\n# numbers in their place.\\n#\\n# caliper: how thick the board is.\\n# panel:   how much longer than the inside of the box a side\\n#          panel is, from crease to crease.\\n# height:  the same for the body, between the flaps' creases.\\n#\\n# A row that leaves out panel and height gets the kit's rule:\\n# one caliper for a panel, two for the height.\\nboards:\\n  - name: E flute\\n    caliper: 1.6\\n  - name: B flute\\n    caliper: 3.2\\n  # A row with allowances of its own, from a published table:\\n  # more than the rule would give this board.\\n  - name: C flute\\n    caliper: 4\\n    panel: 4.8\\n    height: 9.5\\n\\n# The glue flap that closes the box into a tube.\\njoint: 35\\n\\n# The gap cut between two flaps that stand side by side.\\nslot: 6\\n","kind":"data"},{"path":"large.pathogen","text":"// A second carton from the same kit: 400 by 300 by 250\\n// inside, cut from C flute board, whose row in the table\\n// has allowances of its own. One unit is a millimetre.\\nimport * as kit from \\"./parts/carton.pathogen\\";\\nimport table from \\"./data/board.yaml\\";\\n\\nlet inside = {\\n  long: 400,\\n  wide: 300,\\n  high: 250,\\n};\\n\\nlet board = kit.boardNamed(table.boards, 'C flute');\\nlet blank = kit.blank(inside, board, table);\\n\\nlet border = 30;\\nlet at = Point(border, border);\\n\\ndefine ViewBox(0, 0, blank.width + border * 2, blank.height + border * 2);\\n\\nlet sheet = PathLayer('sheet') \\u003c\\u003c kit.sheetStyle;\\nlet names = TextLayer('names') \\u003c\\u003c kit.nameStyle;\\nlet notes = GroupLayer('notes') #{};\\nnotes.append(sheet, names);\\n\\nlet cut = PathLayer('cut') \\u003c\\u003c kit.cutStyle;\\nlet crease = PathLayer('crease') \\u003c\\u003c kit.creaseStyle;\\n\\nsheet.apply {\\n  kit.cutLine(at, blank);\\n}\\n\\nnames.apply {\\n  kit.names(blank).drawTo(at.x, at.y);\\n}\\n\\ncut.apply {\\n  kit.cutLine(at, blank);\\n}\\n\\ncrease.apply {\\n  kit.creaseLines(at, blank);\\n}\\n","kind":"program"},{"path":"main.pathogen","text":"// A carton's blank: 300 by 200 by 150 inside, B flute.\\n// One unit is a millimetre.\\nimport * as kit from \\"./parts/carton.pathogen\\";\\nimport table from \\"./data/board.yaml\\";\\n\\n// The room inside the closed box.\\nlet inside = {\\n  long: 300,\\n  wide: 200,\\n  high: 150,\\n};\\n\\n// The board it is cut from: a row of the table.\\nlet board = kit.boardNamed(table.boards, 'B flute');\\nlet blank = kit.blank(inside, board, table);\\n\\n// The page is the blank and a border round it.\\nlet border = 30;\\nlet at = Point(border, border);\\n\\ndefine ViewBox(0, 0, blank.width + border * 2, blank.height + border * 2);\\n\\n// Notes for people, kept together in a group: the blank as\\n// a sheet of board, and a name on each part of it.\\nlet sheet = PathLayer('sheet') \\u003c\\u003c kit.sheetStyle;\\nlet names = TextLayer('names') \\u003c\\u003c kit.nameStyle;\\nlet notes = GroupLayer('notes') #{};\\nnotes.append(sheet, names);\\n\\n// Two layers for the box maker, named for what is done\\n// along each.\\nlet cut = PathLayer('cut') \\u003c\\u003c kit.cutStyle;\\nlet crease = PathLayer('crease') \\u003c\\u003c kit.creaseStyle;\\n\\nsheet.apply {\\n  kit.cutLine(at, blank);\\n}\\n\\nnames.apply {\\n  kit.names(blank).drawTo(at.x, at.y);\\n}\\n\\ncut.apply {\\n  kit.cutLine(at, blank);\\n}\\n\\ncrease.apply {\\n  kit.creaseLines(at, blank);\\n}\\n","kind":"program"},{"path":"parts/carton.pathogen","text":"// A kit for one style of shipping carton, the regular slotted\\n// case: four side panels in a row, a glue flap that joins\\n// the first to the last, and a flap above and below each\\n// panel. It works a flat blank out from the size of the\\n// box's inside and the board it is cut from.\\nmodule;\\n\\n// The kit's look: one style for each thing done to the\\n// board. A program gives these to its layers. Blue for a\\n// line to cut along and red for one to crease: change both\\n// to the colours your box maker asks for.\\nexport const cutStyle = #{\\n  fill: none;\\n  stroke: #228be6;\\n  stroke-width: 2;\\n};\\nexport const creaseStyle = #{\\n  fill: none;\\n  stroke: #e03131;\\n  stroke-width: 2;\\n};\\n\\n// Two more for a drawing that explains: the blank as a sheet\\n// of board, and a name written on a part of it.\\nexport const sheetStyle = #{\\n  fill: #ead2ac;\\n  stroke: none;\\n};\\nexport const nameStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 20;\\n  fill: #6b5a3c;\\n  text-anchor: middle;\\n};\\n\\n// One of a row's two allowances. A row that leaves it out\\n// gets the rule's number. A row that has one keeps it, and\\n// it has to be a number: \`4.8mm\` or \`4,8\` stops the program.\\nfn allowance(row, column, byRule) {\\n  let own = row[column];\\n  if (isNull(own)) {\\n    return byRule;\\n  }\\n  assert(isNumber(own), \`\${row.name}: \${column} is \${own}, which is not a number. Write digits alone, as in 4.8\`);\\n  return own;\\n}\\n\\n// One row of the table of boards, by its name, with its two\\n// allowances filled in. The rule: a side panel is one\\n// caliper longer than the inside of the box, and the body\\n// two calipers taller.\\nexport fn boardNamed(boards, name) {\\n  let names = [];\\n  for (row in boards) {\\n    if (row.name == name) {\\n      assert(isNumber(row.caliper), \`\${name}: caliper is \${row.caliper}, which is not a number. Write digits alone, as in 3.2\`);\\n      return {\\n        name: row.name,\\n        caliper: row.caliper,\\n        panel: allowance(row, 'panel', row.caliper),\\n        height: allowance(row, 'height', row.caliper * 2),\\n      };\\n    }\\n    names.push(row.name);\\n  }\\n  assert(false, \`the table has no board named \${name}: it has \${names}\`);\\n}\\n\\n// The flat blank for a box, as its measurements. \`inside\` is\\n// the room in the closed box: how long, how wide and how\\n// high. Every distance here is from crease to crease, or\\n// from a crease to a cut edge.\\nexport fn blank(inside, board, table) {\\n  assert(inside.long >= inside.wide, \`the length is the longer side of the opening: \${inside.long} is shorter than the width, \${inside.wide}\`);\\n  let lengthPanel = inside.long + board.panel;\\n  let widthPanel = inside.wide + board.panel;\\n  let body = inside.high + board.height;\\n  // Every flap is half as long as the box is wide, so the two\\n  // flaps on the length panels meet in the middle.\\n  let flap = widthPanel / 2;\\n  assert(table.slot \\u003c widthPanel, \`a slot \${table.slot} wide leaves no flap on a panel \${widthPanel} wide\`);\\n  assert(table.joint \\u003c widthPanel, \`a glue flap \${table.joint} wide is wider than the panel it is glued to, \${widthPanel}\`);\\n  assert(table.joint \\u003c body, \`a glue flap \${table.joint} wide needs a body taller than \${body}\`);\\n  return {\\n    panels: [\\n      lengthPanel,\\n      widthPanel,\\n      lengthPanel,\\n      widthPanel,\\n    ],\\n    joint: table.joint,\\n    slot: table.slot,\\n    flap: flap,\\n    body: body,\\n    width: table.joint + (lengthPanel + widthPanel) * 2,\\n    height: body + flap * 2,\\n  };\\n}\\n\\n// How long a flap's outer edge is: its panel's width, less\\n// half a slot at each side where another flap stands beside\\n// it. The first flap has none on its left and the last none\\n// on its right.\\nfn flapEdge(blank, index) {\\n  let last = blank.panels.length - 1;\\n  let half = blank.slot / 2;\\n  let edge = blank.panels[index];\\n  if (index > 0) {\\n    edge = edge - half;\\n  }\\n  if (index \\u003c last) {\\n    edge = edge - half;\\n  }\\n  return edge;\\n}\\n\\n// The line to cut along: all the way round the blank, with\\n// its top left corner at a point. It runs across the tops of\\n// the four flaps, dropping into a slot between each two;\\n// down the right side; back along the bottom the same way;\\n// and up the left side, out round the glue flap, whose ends\\n// are cut back at a slant.\\nexport fn cutLine(at, blank) {\\n  let last = blank.panels.length - 1;\\n  let slant = blank.joint / 3;\\n  M calc(at.x + blank.joint) at.y\\n  for (index in 0..last) {\\n    h flapEdge(blank, index)\\n    if (index \\u003c last) {\\n      v blank.flap\\n      h blank.slot\\n      v calc(-blank.flap)\\n    }\\n  }\\n  v blank.height\\n  for (step in 0..last) {\\n    let index = last - step;\\n    h calc(-flapEdge(blank, index))\\n    if (index > 0) {\\n      v calc(-blank.flap)\\n      h calc(-blank.slot)\\n      v blank.flap\\n    }\\n  }\\n  v calc(-blank.flap)\\n  l calc(-blank.joint) calc(-slant)\\n  v calc(slant * 2 - blank.body)\\n  l blank.joint calc(-slant)\\n  z\\n}\\n\\n// The lines to crease along. An upright one at the glue flap\\n// and between each two panels, as tall as the body. And\\n// across the top and the bottom of the body, one under each\\n// flap and one over, each as long as its flap's edge.\\nexport fn creaseLines(at, blank) {\\n  let top = at.y + blank.flap;\\n  let foot = top + blank.body;\\n  let left = at.x + blank.joint;\\n  for ([panel, index] in blank.panels) {\\n    M left top\\n    v blank.body\\n    let start = left;\\n    if (index > 0) {\\n      start = start + blank.slot / 2;\\n    }\\n    M start top\\n    h flapEdge(blank, index)\\n    M start foot\\n    h flapEdge(blank, index)\\n    left = left + panel;\\n  }\\n}\\n\\n// A name for each part of the blank, set in its middle, with\\n// its size from crease to crease.\\nexport fn names(blank) {\\n  let sides = ['length', 'width', 'length', 'width'];\\n  return &{\\n    let left = blank.joint;\\n    for ([panel, index] in blank.panels) {\\n      let middle = left + panel / 2;\\n      let flap = index % 2 == 0 ? 'outer flap' : 'inner flap';\\n      text(middle, blank.flap / 2 + 7)\`\${flap}\`;\\n      text(middle, blank.flap + blank.body / 2 - 6)\`\${sides[index]}\`;\\n      text(middle, blank.flap + blank.body / 2 + 20)\`\${panel} by \${blank.body}\`;\\n      text(middle, blank.height - blank.flap / 2 + 7)\`\${flap}\`;\\n      left = left + panel;\\n    }\\n  };\\n}\\n","kind":"library"},{"path":"pathogen.json","text":"{\\n  \\"entryPoints\\": [\\"main.pathogen\\", \\"large.pathogen\\", \\"section.pathogen\\"]\\n}\\n","kind":"project"},{"path":"section.pathogen","text":"// A check you can look at: a section through a top corner\\n// of the closed box, ten times its size, for one board of\\n// the table. It is one way to see the kit's rule, not a\\n// measurement of a real box.\\nimport * as kit from \\"./parts/carton.pathogen\\";\\nimport table from \\"./data/board.yaml\\";\\n\\nlet board = kit.boardNamed(table.boards, 'B flute');\\n\\nlet zoom = 10;\\nlet thick = board.caliper * zoom;\\n\\n// Where the wall's upright crease meets the crease its flap\\n// folds on, and how far the picture runs from there.\\nlet corner = Point(120, 95);\\nlet reach = {\\n  across: 250,\\n  down: 160,\\n};\\nlet right = corner.x + reach.across;\\nlet foot = corner.y + reach.down;\\n\\ndefine ViewBox(0, 0, right + 30, foot + 66);\\n\\nlet paper = PathLayer('paper') #{\\n  fill: #fbf7ee;\\n  stroke: none;\\n};\\nlet wall = PathLayer('wall') #{\\n  fill: #ead2ac;\\n  stroke: #6b5a3c;\\n  stroke-width: 1.5;\\n};\\nlet under = PathLayer('under') #{\\n  fill: #f3e4c8;\\n  stroke: #6b5a3c;\\n  stroke-width: 1.5;\\n};\\nlet boards = GroupLayer('boards') #{};\\nboards.append(wall, under);\\nlet crease = PathLayer('crease') #{\\n  fill: none;\\n  stroke: #e03131;\\n  stroke-width: 2;\\n  stroke-dasharray: 8 5;\\n};\\nlet asked = PathLayer('asked') #{\\n  fill: none;\\n  stroke: #228be6;\\n  stroke-width: 2;\\n  stroke-dasharray: 2 5;\\n};\\n// Named apart from the cartons' \`notes\` group: hiding that\\n// one in the inspector leaves these words showing.\\nlet words = TextLayer('words') #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 13;\\n  fill: #6b5a3c;\\n};\\n\\npaper.apply {\\n  rect(0, 0, right + 30, foot + 66);\\n}\\n\\n// One piece of board, folded: the side wall, and the outer\\n// flap lying over the top of the box.\\nwall.apply {\\n  M calc(corner.x - thick / 2) calc(corner.y - thick)\\n  H right\\n  v thick\\n  H calc(corner.x + thick / 2)\\n  V foot\\n  h calc(-thick)\\n  z\\n}\\n\\n// The inner flap, from a neighbouring wall, lies under it.\\nunder.apply {\\n  rect(corner.x + thick / 2, corner.y, reach.across - thick / 2, thick);\\n}\\n\\n// The creases as the kit's rule places them: one down the\\n// middle of the wall, one between the two flaps.\\ncrease.apply {\\n  M corner.x calc(corner.y - thick - 20)\\n  V foot\\n  M calc(corner.x - thick / 2 - 20) corner.y\\n  H right\\n}\\n\\n// The room that was asked for: half of each allowance in\\n// from the creases. Where the dots lie on the board's faces,\\n// the box holds exactly what was asked.\\nlet room = Point(corner.x + board.panel / 2 * zoom, corner.y + board.height / 2 * zoom);\\n\\nasked.apply {\\n  M room.x foot\\n  V room.y\\n  H right\\n}\\n\\nwords.apply {\\n  text(corner.x + 150, corner.y - thick / 2 + 5)\`outer flap\`;\\n  text(corner.x + 150, corner.y + thick / 2 + 5)\`inner flap\`;\\n  text(corner.x + 150, corner.y + thick + 70)\`the room inside\`;\\n  text(corner.x - thick / 2 - 66, foot - 40)\`side wall\`;\\n  text(30, foot + 28)\`Side wall: the room starts \${board.panel / 2} from the crease.\`;\\n  text(30, foot + 48)\`Closed end: \${board.height / 2}. The board is \${board.caliper} thick.\`;\\n}\\n","kind":"program"}],"fonts":[],"drawings":[{"program":"large.pathogen","url":"/blog/samples/post69/04-carton/large.svg"},{"program":"main.pathogen","url":"/blog/samples/post69/04-carton/main.svg"},{"program":"section.pathogen","url":"/blog/samples/post69/04-carton/section.svg"}]}</script>
+</mini-workspace></p>
+<p>The picture is a model, and it assumes two things. A side wall folds
+about the middle of its own thickness. A closed end folds about the
+middle of the two flaps that lie there, one over the other. On that
+reading the room starts half a caliper from a wall&#39;s crease and a whole
+caliper from an end&#39;s, which is where one caliper for a panel and two
+for the height come from. Nobody has checked it against a box.</p>
+<p>What makes it a check is the dotted line. It is drawn from the board&#39;s
+two allowances, not from its thickness:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">room</span> = <span class="fn">Point</span>(<span class="id">corner</span>.<span class="id">x</span> + <span class="id">board</span>.<span class="id">panel</span> / <span class="num">2</span> * <span class="id">zoom</span>, <span class="id">corner</span>.<span class="id">y</span> + <span class="id">board</span>.<span class="id">height</span> / <span class="num">2</span> * <span class="id">zoom</span>);
+</code></pre><p>For B flute the dots lie on the board&#39;s faces: by this model the box
+holds exactly what was asked. Change <code>&#39;B flute&#39;</code> to <code>&#39;C flute&#39;</code> in this
+file and the dots move into the room, 0.4 from the wall and 0.75 from
+the flap. That row asks for more than the board&#39;s thickness needs, so
+its box comes out a little roomy: 0.8 longer and wider and 1.5 higher,
+as &quot;What to know first&quot; said. A row whose dots fell inside the board
+would be a box too small for what it has to hold.</p>
+<p>A program like this draws nothing a box maker needs. It is for you: an
+assumption, drawn, and kept beside the drawings that depend on it.
+<strong>Open in Playground</strong> here opens the whole project on its first
+carton. Choose <code>section</code> in the chip beside the zoom controls to see
+this drawing there.</p>
+<h2>Change it</h2>
+<p>Each of these is a small change. Use <strong>Open in Playground</strong> on the
+finished sample to try them.</p>
+<ul>
+<li><strong>Another board.</strong> In <code>main.pathogen</code>, change <code>&#39;B flute&#39;</code> to
+<code>&#39;E flute&#39;</code>. Every panel shrinks by 1.6 and the body by 3.2.</li>
+<li><strong>Your box maker&#39;s numbers.</strong> In <code>board.yaml</code>, give the B flute row a
+<code>panel:</code> and a <code>height:</code> of its own. Every program that uses that row
+follows: here that is <code>main.pathogen</code>, and <code>section.pathogen</code>, which
+shows where the new numbers put the room.</li>
+<li><strong>A new board.</strong> Add a row with a name and a caliper, and use its
+name in a program.</li>
+<li><strong>A wider glue flap, or wider slots.</strong> Change <code>joint</code> or <code>slot</code> in the
+table. Every carton in the workspace changes.</li>
+<li><strong>Check another board by eye.</strong> In <code>section.pathogen</code>, change
+<code>&#39;B flute&#39;</code> to another row&#39;s name.</li>
+<li><strong>A third carton.</strong> In the file tree, choose <strong>Duplicate</strong> in
+<code>large.pathogen</code>&#39;s menu and change the three numbers in the copy,
+<code>large-2.pathogen</code>. It joins the end of the program list.</li>
+</ul>
+<h2>Still missing</h2>
+<p>A millimetre is an agreement, and the file doesn&#39;t carry it. An
+exported SVG gives the drawing&#39;s size as plain numbers, which other
+software may read as pixels
+(<a href="/docs#exporting-drawing-only">Drawing only</a> says what to do about
+it). A program can&#39;t say that a panel is 303.2 mm long.</p>
+<p>The drawing leaves as SVG, PDF or PNG. There is no DXF, which the
+generator named above also writes.</p>
+<p>This is one box style. FEFCO&#39;s code numbers many. Structural design
+software such as
+<a href="https://www.esko.com/en/products/artioscad">ArtiosCAD</a> comes with a
+library of box styles, and
+<a href="https://www.engview.com/en/packaging/packaging-design-library">EngView&#39;s</a>
+holds FEFCO&#39;s standard designs, each one resizable. Here a second style
+is a second function to write.</p>
+<p>Nothing folds the box. The check behind this post folds it by
+arithmetic, for one model of how board bends. Nothing in Pathogen shows
+the closed box, or warns that a flap would hit another on the way
+down.</p>
+<p>The rule is simple, and the trade&#39;s isn&#39;t. How much a fold takes
+depends on the board and on the machines that make the box. That is
+what a row with numbers of its own is for, and a sample is what fills
+it in.</p>
+<p>No row can allow for the glue flap. It adds a thickness of board to one
+side of the box, inside or outside, and a row&#39;s allowance goes on all
+four panels alike. That would take a change to the kit.</p>
+<p>Next in the series: an origami crease pattern, built from parts.</p>
 `,
   'a-linkage-that-dimensions-itself': `<p><em>Part 3 of 5 in Drawing Without Bookkeeping — a form on one side, its
 annotated twin on the other, and nothing copied between them.</em></p>
@@ -3189,9 +4329,10 @@ few motifs written as text and a list of threads.</em></p>
 <li><strong>A Sampler from a Thread List</strong> (this post) — a cross-stitch chart with a key that counts itself</li>
 <li><a href="/blog/one-guest-list-every-place-card">One Guest List, Every Place Card</a> — a sheet of cards, each cut and lettered for one guest</li>
 <li><a href="/blog/a-box-that-fits-its-plywood">A Box That Fits Its Plywood</a> — five panels whose joints follow the sheet they are cut from</li>
+<li><a href="/blog/a-carton-from-three-numbers">A Carton from Three Numbers</a> — a shipping carton&#39;s blank, from the size of its inside and the board it is cut from</li>
 </ol>
-<p>Three more follow, one craft each: a carton, an origami crease pattern
-and a route to hang on a wall.</p>
+<p>Two more follow, one craft each: an origami crease pattern and a route
+to hang on a wall.</p>
 </blockquote>
 <blockquote>
 <p><strong>Prerequisites:</strong> This post assumes you can write an <code>import</code>
@@ -4035,9 +5176,10 @@ draft of three lists and a list of yarns.</em></p>
 <li><a href="/blog/a-sampler-from-a-thread-list">A Sampler from a Thread List</a> — a cross-stitch chart with a key that counts itself</li>
 <li><a href="/blog/one-guest-list-every-place-card">One Guest List, Every Place Card</a> — a sheet of cards, each cut and lettered for one guest</li>
 <li><a href="/blog/a-box-that-fits-its-plywood">A Box That Fits Its Plywood</a> — five panels whose joints follow the sheet they are cut from</li>
+<li><a href="/blog/a-carton-from-three-numbers">A Carton from Three Numbers</a> — a shipping carton&#39;s blank, from the size of its inside and the board it is cut from</li>
 </ol>
-<p>Three more follow, one craft each: a carton, an origami crease pattern
-and a route to hang on a wall.</p>
+<p>Two more follow, one craft each: an origami crease pattern and a route
+to hang on a wall.</p>
 </blockquote>
 <blockquote>
 <p><strong>Prerequisites:</strong> This post assumes you can write an <code>import</code>
@@ -24279,9 +25421,10 @@ module, two tables and one line.</em></p>
 <li><a href="/blog/a-sampler-from-a-thread-list">A Sampler from a Thread List</a> — a cross-stitch chart with a key that counts itself</li>
 <li><a href="/blog/one-guest-list-every-place-card">One Guest List, Every Place Card</a> — a sheet of cards, each cut and lettered for one guest</li>
 <li><a href="/blog/a-box-that-fits-its-plywood">A Box That Fits Its Plywood</a> — five panels whose joints follow the sheet they are cut from</li>
+<li><a href="/blog/a-carton-from-three-numbers">A Carton from Three Numbers</a> — a shipping carton&#39;s blank, from the size of its inside and the board it is cut from</li>
 </ol>
-<p>Three more follow, one craft each: a carton, an origami crease pattern
-and a route to hang on a wall.</p>
+<p>Two more follow, one craft each: an origami crease pattern and a route
+to hang on a wall.</p>
 </blockquote>
 <blockquote>
 <p><strong>Prerequisites:</strong> This post assumes you can write an <code>import</code>
@@ -24939,9 +26082,10 @@ guest list, a font file and a drawing.</em></p>
 <li><a href="/blog/a-sampler-from-a-thread-list">A Sampler from a Thread List</a> — a cross-stitch chart with a key that counts itself</li>
 <li><strong>One Guest List, Every Place Card</strong> (this post) — a sheet of cards, each cut and lettered for one guest</li>
 <li><a href="/blog/a-box-that-fits-its-plywood">A Box That Fits Its Plywood</a> — five panels whose joints follow the sheet they are cut from</li>
+<li><a href="/blog/a-carton-from-three-numbers">A Carton from Three Numbers</a> — a shipping carton&#39;s blank, from the size of its inside and the board it is cut from</li>
 </ol>
-<p>Three more follow, one craft each: a carton, an origami crease pattern
-and a route to hang on a wall.</p>
+<p>Two more follow, one craft each: an origami crease pattern and a route
+to hang on a wall.</p>
 </blockquote>
 <blockquote>
 <p><strong>Prerequisites:</strong> This post uses four kinds of file the first series

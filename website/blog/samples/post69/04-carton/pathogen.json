@@ -1,0 +1,3 @@
+{
+  "entryPoints": ["main.pathogen", "large.pathogen", "section.pathogen"]
+}

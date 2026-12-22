@@ -1,0 +1,101 @@
+// A carton's top, seen from above, as its flaps close. On
+// the left the two inner flaps are folded in, one from each
+// short side. On the right the two outer flaps are folded
+// over them, one from each long side, and the inner flaps'
+// edges show dashed. Every flap is half as long as the box
+// is wide.
+let inside = {
+  long: 300,
+  wide: 200,
+};
+
+// A flap's length, and what the two inner flaps leave open
+// between them: the length, less two flaps.
+let flap = inside.wide / 2;
+let open = inside.long - flap * 2;
+
+let border = 30;
+let gap = 60;
+let first = Point(border, border);
+let second = Point(border + inside.long + gap, border);
+
+let page = {
+  width: border * 2 + inside.long * 2 + gap,
+  height: border * 2 + inside.wide + 36,
+};
+
+define ViewBox(0, 0, page.width, page.height);
+
+let paper = PathLayer('paper') #{
+  fill: #fbf7ee;
+  stroke: none;
+};
+let board = PathLayer('board') #{
+  fill: #ead2ac;
+  stroke: #228be6;
+  stroke-width: 2;
+};
+let opening = PathLayer('opening') #{
+  fill: none;
+  stroke: #6b5a3c;
+  stroke-width: 2;
+};
+let under = PathLayer('under') #{
+  fill: none;
+  stroke: #a8946c;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+};
+let top = GroupLayer('top') #{};
+top.append(board, under, opening);
+let notes = TextLayer('notes') #{
+  font-family: system-ui, sans-serif;
+  font-size: 15;
+  fill: #6b5a3c;
+  text-anchor: middle;
+};
+
+// The two flaps on the short sides: each reaches `flap` in
+// from its end.
+fn innerFlaps(at) {
+  rect(at.x, at.y, flap, inside.wide);
+  rect(at.x + inside.long - flap, at.y, flap, inside.wide);
+}
+
+// The two flaps on the long sides: each reaches `flap` in
+// from its side, which is half way across.
+fn outerFlaps(at) {
+  rect(at.x, at.y, inside.long, flap);
+  rect(at.x, at.y + flap, inside.long, flap);
+}
+
+paper.apply {
+  rect(0, 0, page.width, page.height);
+}
+
+board.apply {
+  innerFlaps(first);
+  outerFlaps(second);
+}
+
+// On the right the inner flaps are underneath: their two
+// free edges, dashed.
+under.apply {
+  M calc(second.x + flap) second.y
+  v inside.wide
+  M calc(second.x + inside.long - flap) second.y
+  v inside.wide
+}
+
+opening.apply {
+  rect(first.x, first.y, inside.long, inside.wide);
+  rect(second.x, second.y, inside.long, inside.wide);
+}
+
+let below = border + inside.wide + 28;
+
+notes.apply {
+  text(first.x + inside.long / 2, first.y + inside.wide / 2 + 5)`${open} open`;
+  text(first.x + inside.long / 2, below)`Inner flaps: ${flap} in from each end`;
+  text(second.x + inside.long / 2, below)`Outer flaps: ${flap} each, meeting`;
+}

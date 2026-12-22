@@ -1,0 +1,86 @@
+// The body of a carton laid flat: four side panels in a row
+// and a glue flap, from the three sizes of the box. There
+// are no flaps yet, and the board has no thickness.
+let inside = {
+  long: 300,
+  wide: 200,
+  high: 150,
+};
+let joint = 35;
+
+// The panels in the order they wrap round the box: a long
+// one, a short one, and the same again.
+let panels = [
+  inside.long,
+  inside.wide,
+  inside.long,
+  inside.wide,
+];
+let names = ['length', 'width', 'length', 'width'];
+
+let border = 30;
+let width = joint + (inside.long + inside.wide) * 2;
+
+define ViewBox(0, 0, width + border * 2, inside.high + border * 2);
+
+let board = PathLayer('board') #{
+  fill: #ead2ac;
+  stroke: none;
+};
+let cut = PathLayer('cut') #{
+  fill: none;
+  stroke: #228be6;
+  stroke-width: 2;
+};
+let crease = PathLayer('crease') #{
+  fill: none;
+  stroke: #e03131;
+  stroke-width: 2;
+};
+let lines = GroupLayer('lines') #{};
+lines.append(cut, crease);
+let notes = TextLayer('notes') #{
+  font-family: system-ui, sans-serif;
+  font-size: 20;
+  fill: #6b5a3c;
+  text-anchor: middle;
+};
+
+// The outside of the strip, once as a piece of board and
+// once as the line to cut along.
+fn outside() {
+  M border border
+  h width
+  v inside.high
+  h calc(-width)
+  z
+}
+
+board.apply {
+  outside();
+}
+
+cut.apply {
+  outside();
+}
+
+// A crease where the glue flap meets the first panel, and
+// one between each two panels.
+crease.apply {
+  let left = border + joint;
+  for (panel in panels) {
+    M left border
+    v inside.high
+    left = left + panel;
+  }
+}
+
+notes.apply {
+  let middle = border + inside.high / 2;
+  let left = border + joint;
+  for ([panel, index] in panels) {
+    text(left + panel / 2, middle - 6)`${names[index]}`;
+    text(left + panel / 2, middle + 20)`${panel} by ${inside.high}`;
+    left = left + panel;
+  }
+}

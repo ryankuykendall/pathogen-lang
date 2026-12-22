@@ -1,0 +1,119 @@
+// A carton's four walls, seen from above, with the board
+// drawn far too thick so that its thickness shows. The room
+// inside is measured between the walls' inner faces. A
+// crease runs along the middle of the board, so the creases
+// are further apart than the walls' inner faces are.
+let inside = {
+  long: 150,
+  wide: 100,
+};
+let caliper = 12;
+
+let border = 30;
+let at = Point(border + 20, border + 40);
+
+let page = {
+  width: inside.long + caliper * 2 + border * 2 + 40,
+  height: inside.wide + caliper * 2 + border * 2 + 70,
+};
+
+define ViewBox(0, 0, page.width, page.height);
+
+let paper = PathLayer('paper') #{
+  fill: #fbf7ee;
+  stroke: none;
+};
+let board = PathLayer('board') #{
+  fill: #ead2ac;
+  fill-rule: evenodd;
+  stroke: #6b5a3c;
+  stroke-width: 1;
+};
+let crease = PathLayer('crease') #{
+  fill: none;
+  stroke: #e03131;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 3;
+};
+let walls = GroupLayer('walls') #{};
+walls.append(board, crease);
+let sizes = PathLayer('sizes') #{
+  fill: none;
+  stroke: #6b5a3c;
+  stroke-width: 1;
+};
+let room = PathLayer('room') #{
+  fill: none;
+  stroke: #a8946c;
+  stroke-width: 1;
+};
+let measures = GroupLayer('measures') #{};
+measures.append(sizes, room);
+let notes = TextLayer('notes') #{
+  font-family: system-ui, sans-serif;
+  font-size: 9;
+  fill: #6b5a3c;
+  text-anchor: middle;
+};
+
+paper.apply {
+  rect(0, 0, page.width, page.height);
+}
+
+// The walls: the outside of the board, and the room inside
+// it, which the fill leaves empty.
+board.apply {
+  rect(at.x, at.y, inside.long + caliper * 2, inside.wide + caliper * 2);
+  rect(at.x + caliper, at.y + caliper, inside.long, inside.wide);
+}
+
+// Where the creases are: half a caliper in from the outside,
+// all the way round.
+let between = {
+  long: inside.long + caliper,
+  wide: inside.wide + caliper,
+};
+
+crease.apply {
+  rect(at.x + caliper / 2, at.y + caliper / 2, between.long, between.wide);
+}
+
+// A line with a tick at each end, to show a size.
+fn measure(from, length) {
+  M from.x calc(from.y - 4)
+  v 8
+  M from.x from.y
+  h length
+  M calc(from.x + length) calc(from.y - 4)
+  v 8
+}
+
+// A line with an arrowhead at each end, for a size measured
+// between two walls: a tick there would be lost in the wall.
+fn reach(from, length) {
+  M from.x from.y
+  h length
+  M calc(from.x + 6) calc(from.y - 4)
+  l -6 4
+  l 6 4
+  M calc(from.x + length - 6) calc(from.y - 4)
+  l 6 4
+  l -6 4
+}
+
+let above = Point(at.x + caliper / 2, at.y - 14);
+let within = Point(at.x + caliper, at.y + caliper + inside.wide / 2);
+
+sizes.apply {
+  measure(above, between.long);
+}
+
+room.apply {
+  reach(within, inside.long);
+}
+
+notes.apply {
+  text(above.x + between.long / 2, above.y - 7)`${between.long} from crease to crease`;
+  text(within.x + inside.long / 2, within.y + 14)`${inside.long} inside`;
+  text(at.x + caliper + inside.long / 2, at.y + inside.wide + caliper * 2 + 20)`Board drawn ${caliper} thick: a crease is ${caliper / 2} in from each face.`;
+}

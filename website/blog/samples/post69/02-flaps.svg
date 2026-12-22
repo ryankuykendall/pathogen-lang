@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 296" width="720" height="296">
+
+  <path data-layer-name="paper" id="paper" d="M 0 0 l 720 0 l 0 296 l -720 0 z" fill="#fbf7ee" stroke="none" stroke-width="2"/>
+  <g data-layer-name="top" id="top">
+    <path data-layer-name="board" id="board" d="M 30 30 l 100 0 l 0 200 l -100 0 z M 230 30 l 100 0 l 0 200 l -100 0 z M 390 30 l 300 0 l 0 100 l -300 0 z M 390 130 l 300 0 l 0 100 l -300 0 z" fill="#ead2ac" stroke="#228be6" stroke-width="2"/>
+    <path data-layer-name="under" id="under" d="M 490 30 v 200 M 590 30 v 200" fill="none" stroke="#a8946c" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <path data-layer-name="opening" id="opening" d="M 30 30 l 300 0 l 0 200 l -300 0 z M 390 30 l 300 0 l 0 200 l -300 0 z" fill="none" stroke="#6b5a3c" stroke-width="2"/>
+  </g>
+  <text data-layer-name="notes" id="notes" x="180" y="135" font-family="system-ui, sans-serif" font-size="15" fill="#6b5a3c" text-anchor="middle">100 open</text>
+  <text data-layer-name="notes" x="180" y="258" font-family="system-ui, sans-serif" font-size="15" fill="#6b5a3c" text-anchor="middle">Inner flaps: 100 in from each end</text>
+  <text data-layer-name="notes" x="540" y="258" font-family="system-ui, sans-serif" font-size="15" fill="#6b5a3c" text-anchor="middle">Outer flaps: 100 each, meeting</text>
+<script type="application/json" id="pathogen-metadata"><![CDATA[{"layers":[{"name":"paper","type":"path","styles":{"fill":"#fbf7ee","stroke":"none"},"isDefault":false},{"name":"top","type":"group","styles":{},"isDefault":false,"children":[{"name":"board","type":"path","styles":{"fill":"#ead2ac","stroke":"#228be6","stroke-width":"2"},"isDefault":false},{"name":"under","type":"path","styles":{"fill":"none","stroke":"#a8946c","stroke-width":"1.5","stroke-dasharray":"6 4"},"isDefault":false},{"name":"opening","type":"path","styles":{"fill":"none","stroke":"#6b5a3c","stroke-width":"2"},"isDefault":false}]},{"name":"notes","type":"text","styles":{"font-family":"system-ui, sans-serif","font-size":"15","fill":"#6b5a3c","text-anchor":"middle"},"isDefault":false}],"masks":[],"clipPaths":[],"gradients":[],"cssProperties":[],"viewBox":{"originX":0,"originY":0,"width":720,"height":296}}]]></script>
+</svg>

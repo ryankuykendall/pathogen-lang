@@ -1,0 +1,43 @@
+// A second carton from the same kit: 400 by 300 by 250
+// inside, cut from C flute board, whose row in the table
+// has allowances of its own. One unit is a millimetre.
+import * as kit from "./parts/carton.pathogen";
+import table from "./data/board.yaml";
+
+let inside = {
+  long: 400,
+  wide: 300,
+  high: 250,
+};
+
+let board = kit.boardNamed(table.boards, 'C flute');
+let blank = kit.blank(inside, board, table);
+
+let border = 30;
+let at = Point(border, border);
+
+define ViewBox(0, 0, blank.width + border * 2, blank.height + border * 2);
+
+let sheet = PathLayer('sheet') << kit.sheetStyle;
+let names = TextLayer('names') << kit.nameStyle;
+let notes = GroupLayer('notes') #{};
+notes.append(sheet, names);
+
+let cut = PathLayer('cut') << kit.cutStyle;
+let crease = PathLayer('crease') << kit.creaseStyle;
+
+sheet.apply {
+  kit.cutLine(at, blank);
+}
+
+names.apply {
+  kit.names(blank).drawTo(at.x, at.y);
+}
+
+cut.apply {
+  kit.cutLine(at, blank);
+}
+
+crease.apply {
+  kit.creaseLines(at, blank);
+}

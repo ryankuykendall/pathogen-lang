@@ -1,0 +1,28 @@
+# The boards a carton can be cut from. One unit is a
+# millimetre. These rows are examples: put your supplier's
+# numbers in their place.
+#
+# caliper: how thick the board is.
+# panel:   how much longer than the inside of the box a side
+#          panel is, from crease to crease.
+# height:  the same for the body, between the flaps' creases.
+#
+# A row that leaves out panel and height gets the kit's rule:
+# one caliper for a panel, two for the height.
+boards:
+  - name: E flute
+    caliper: 1.6
+  - name: B flute
+    caliper: 3.2
+  # A row with allowances of its own, from a published table:
+  # more than the rule would give this board.
+  - name: C flute
+    caliper: 4
+    panel: 4.8
+    height: 9.5
+
+# The glue flap that closes the box into a tube.
+joint: 35
+
+# The gap cut between two flaps that stand side by side.
+slot: 6

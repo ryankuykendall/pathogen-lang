@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1095 210" width="1095" height="210">
+
+  <path data-layer-name="board" id="board" d="M 30 30 h 1035 v 150 h -1035 z" fill="#ead2ac" stroke="none" stroke-width="2"/>
+  <g data-layer-name="lines" id="lines">
+    <path data-layer-name="cut" id="cut" d="M 30 30 h 1035 v 150 h -1035 z" fill="none" stroke="#228be6" stroke-width="2"/>
+    <path data-layer-name="crease" id="crease" d="M 65 30 v 150 M 365 30 v 150 M 565 30 v 150 M 865 30 v 150" fill="none" stroke="#e03131" stroke-width="2"/>
+  </g>
+  <text data-layer-name="notes" id="notes" x="215" y="99" font-family="system-ui, sans-serif" font-size="20" fill="#6b5a3c" text-anchor="middle">length</text>
+  <text data-layer-name="notes" x="215" y="125" font-family="system-ui, sans-serif" font-size="20" fill="#6b5a3c" text-anchor="middle">300 by 150</text>
+  <text data-layer-name="notes" x="465" y="99" font-family="system-ui, sans-serif" font-size="20" fill="#6b5a3c" text-anchor="middle">width</text>
+  <text data-layer-name="notes" x="465" y="125" font-family="system-ui, sans-serif" font-size="20" fill="#6b5a3c" text-anchor="middle">200 by 150</text>
+  <text data-layer-name="notes" x="715" y="99" font-family="system-ui, sans-serif" font-size="20" fill="#6b5a3c" text-anchor="middle">length</text>
+  <text data-layer-name="notes" x="715" y="125" font-family="system-ui, sans-serif" font-size="20" fill="#6b5a3c" text-anchor="middle">300 by 150</text>
+  <text data-layer-name="notes" x="965" y="99" font-family="system-ui, sans-serif" font-size="20" fill="#6b5a3c" text-anchor="middle">width</text>
+  <text data-layer-name="notes" x="965" y="125" font-family="system-ui, sans-serif" font-size="20" fill="#6b5a3c" text-anchor="middle">200 by 150</text>
+<script type="application/json" id="pathogen-metadata"><![CDATA[{"layers":[{"name":"board","type":"path","styles":{"fill":"#ead2ac","stroke":"none"},"isDefault":false},{"name":"lines","type":"group","styles":{},"isDefault":false,"children":[{"name":"cut","type":"path","styles":{"fill":"none","stroke":"#228be6","stroke-width":"2"},"isDefault":false},{"name":"crease","type":"path","styles":{"fill":"none","stroke":"#e03131","stroke-width":"2"},"isDefault":false}]},{"name":"notes","type":"text","styles":{"font-family":"system-ui, sans-serif","font-size":"20","fill":"#6b5a3c","text-anchor":"middle"},"isDefault":false}],"masks":[],"clipPaths":[],"gradients":[],"cssProperties":[],"viewBox":{"originX":0,"originY":0,"width":1095,"height":210}}]]></script>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 274 254" width="274" height="254">
+
+  <path data-layer-name="paper" id="paper" d="M 0 0 l 274 0 l 0 254 l -274 0 z" fill="#fbf7ee" stroke="none" stroke-width="2"/>
+  <g data-layer-name="walls" id="walls">
+    <path data-layer-name="board" id="board" d="M 50 70 l 174 0 l 0 124 l -174 0 z M 62 82 l 150 0 l 0 100 l -150 0 z" fill="#ead2ac" stroke="#6b5a3c" stroke-width="1" fill-rule="evenodd"/>
+    <path data-layer-name="crease" id="crease" d="M 56 76 l 162 0 l 0 112 l -162 0 z" fill="none" stroke="#e03131" stroke-width="1.5" stroke-dasharray="5 3"/>
+  </g>
+  <g data-layer-name="measures" id="measures">
+    <path data-layer-name="sizes" id="sizes" d="M 56 52 v 8 M 56 56 h 162 M 218 52 v 8" fill="none" stroke="#6b5a3c" stroke-width="1"/>
+    <path data-layer-name="room" id="room" d="M 62 132 h 150 M 68 128 l -6 4 l 6 4 M 206 128 l 6 4 l -6 4" fill="none" stroke="#a8946c" stroke-width="1"/>
+  </g>
+  <text data-layer-name="notes" id="notes" x="137" y="49" font-family="system-ui, sans-serif" font-size="9" fill="#6b5a3c" text-anchor="middle">162 from crease to crease</text>
+  <text data-layer-name="notes" x="137" y="146" font-family="system-ui, sans-serif" font-size="9" fill="#6b5a3c" text-anchor="middle">150 inside</text>
+  <text data-layer-name="notes" x="137" y="214" font-family="system-ui, sans-serif" font-size="9" fill="#6b5a3c" text-anchor="middle">Board drawn 12 thick: a crease is 6 in from each face.</text>
+<script type="application/json" id="pathogen-metadata"><![CDATA[{"layers":[{"name":"paper","type":"path","styles":{"fill":"#fbf7ee","stroke":"none"},"isDefault":false},{"name":"walls","type":"group","styles":{},"isDefault":false,"children":[{"name":"board","type":"path","styles":{"fill":"#ead2ac","fill-rule":"evenodd","stroke":"#6b5a3c","stroke-width":"1"},"isDefault":false},{"name":"crease","type":"path","styles":{"fill":"none","stroke":"#e03131","stroke-width":"1.5","stroke-dasharray":"5 3"},"isDefault":false}]},{"name":"measures","type":"group","styles":{},"isDefault":false,"children":[{"name":"sizes","type":"path","styles":{"fill":"none","stroke":"#6b5a3c","stroke-width":"1"},"isDefault":false},{"name":"room","type":"path","styles":{"fill":"none","stroke":"#a8946c","stroke-width":"1"},"isDefault":false}]},{"name":"notes","type":"text","styles":{"font-family":"system-ui, sans-serif","font-size":"9","fill":"#6b5a3c","text-anchor":"middle"},"isDefault":false}],"masks":[],"clipPaths":[],"gradients":[],"cssProperties":[],"viewBox":{"originX":0,"originY":0,"width":274,"height":254}}]]></script>
+</svg>

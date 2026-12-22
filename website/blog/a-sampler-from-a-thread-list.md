@@ -38,9 +38,10 @@ few motifs written as text and a list of threads.*
 > 3. **A Sampler from a Thread List** (this post) — a cross-stitch chart with a key that counts itself
 > 4. [One Guest List, Every Place Card](/blog/one-guest-list-every-place-card) — a sheet of cards, each cut and lettered for one guest
 > 5. [A Box That Fits Its Plywood](/blog/a-box-that-fits-its-plywood) — five panels whose joints follow the sheet they are cut from
+> 6. [A Carton from Three Numbers](/blog/a-carton-from-three-numbers) — a shipping carton's blank, from the size of its inside and the board it is cut from
 >
-> Three more follow, one craft each: a carton, an origami crease pattern
-> and a route to hang on a wall.
+> Two more follow, one craft each: an origami crease pattern and a route
+> to hang on a wall.
 
 > **Prerequisites:** This post assumes you can write an `import`
 > ([Move a Function into a Module](/blog/move-a-function-into-a-module)),
