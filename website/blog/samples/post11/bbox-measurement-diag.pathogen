@@ -142,6 +142,6 @@ log("code 'let bb' y-range:", calc(code_bb_proj.boundingBox().y), "to", calc(cod
 // Check width label text length vs available dimension line width
 log("");
 log("=== WIDTH LABEL TEXT LENGTH vs DIMENSION LINE WIDTH ===");
-log("small dim line width:", bb_s.width, "small w-label width:", w_label_s.boundingBox().width, "fits:", calc(bb_s.width > w_label_s.boundingBox().width));
-log("med dim line width:", bb_m.width, "med w-label width:", w_label_m.boundingBox().width, "fits:", calc(bb_m.width > w_label_m.boundingBox().width));
-log("large dim line width:", bb_l.width, "large w-label width:", w_label_l.boundingBox().width, "fits:", calc(bb_l.width > w_label_l.boundingBox().width));
+log("small dim line width:", bb_s.width, "small w-label width:", w_label_s.boundingBox().width, "fits:", bb_s.width > w_label_s.boundingBox().width);
+log("med dim line width:", bb_m.width, "med w-label width:", w_label_m.boundingBox().width, "fits:", bb_m.width > w_label_m.boundingBox().width);
+log("large dim line width:", bb_l.width, "large w-label width:", w_label_l.boundingBox().width, "fits:", bb_l.width > w_label_l.boundingBox().width);

@@ -1,12 +1,21 @@
 import { createFontNameContext, fontNameWarnings, noteFontDirectives, styleWeight } from './font-name-check';
 import { needsFamilyQuotes } from '../font-family-names';
 import { statementForExpression } from '../parser/expression-statement';
-import { parseExpression as expressionParserFn } from '../parser/lezer-expression';
+import { BuildRuleError } from '../parser/ast-builder';
+import { parseExpression as expressionParserFn, parseNestedExpression } from '../parser/lezer-expression';
 const expressionParser = { parse: (input: string) => { const v = expressionParserFn(input); return { status: v !== null, value: v }; } };
+/**
+ * The same parse for a style value and a `${}` in one: a rule the builder
+ * refuses (a calc() that isn't arithmetic) is thrown as a BuildRuleError, where
+ * `expressionParser` would answer "not an expression" and the value would be
+ * kept as raw text.
+ */
+const styleExpressionParser = { parse: (input: string) => { const v = parseNestedExpression(input); return { status: v !== null, value: v }; } };
 import { asTypeTest, contextAwareFunctions, stdlib } from '../stdlib';
 import { STATEMENT_BUILTINS } from './constructor-registry';
 import { RESERVED_UNIT_NAMES, reservedNameBindingError, reservedNameReferenceError } from './reserved-names';
 import { BUILTIN_NAMES, builtinNameError, builtinNamespaceType } from '../builtin-names';
+import { calcNotANumberMessage, calcWhatOf } from '../calc-messages';
 import { isColumnTypeName } from '../data/column-types';
 import { isReadingOf, singularOf, suggestedDataName } from '../data/data-files';
 import {
@@ -1080,6 +1089,24 @@ function strayReturnError(err: unknown): unknown {
 }
 
 /**
+ * An error the program's own code raised with no position gets the line of the
+ * statement that was running, as one raised in another file always has
+ * (traceAcrossFiles). Without it the editors put the error at the top of the
+ * file: `let n = first << 5;` on line 15 was reported on line 1. The message is
+ * changed in place, so the error keeps its identity and whatever is attached
+ * to it. Only the evaluator's plain errors: one that names a place already, a
+ * trace from another file, a cancellation or any other class is left alone.
+ */
+function placedAtStatement(err: unknown): unknown {
+  if (!(err instanceof Error) || err.name !== 'Error' || err instanceof ModuleTraceError) return err;
+  if (lastStatementLine === undefined || PLACED.test(err.message)) return err;
+  err.message = formatError(err.message, lastStatementLine);
+  return err;
+}
+// "Line 3: …", "Parse error at line 3 …", "parts/gears.pathogen line 7: …", "data/sizes.csv: …".
+const PLACED = /^(?:Line \d+|Parse error\b|\S+ line \d+|\S+\.[A-Za-z0-9]+: )/;
+
+/**
  * A layer's effective SVG transform: its own, with every ancestor group's applied
  * outside it, outermost first — the same composition nested `<g transform>`
  * elements produce at render (src/render/build-layers.ts).
@@ -1265,6 +1292,7 @@ function traceAcrossFiles(
   // An error with no position of its own gets the line of the statement that
   // raised it (12-phase-1-plan.md amendments; only for other files).
   const traced = new ModuleTraceError(callee.label, line ?? lastStatementLine, line === undefined ? undefined : column, detail);
+  if (error instanceof CalcNotANumberError) traced.calcNotANumber = true;
   traced.addStep(step, site, callerScope);
   return traced;
 }
@@ -2390,7 +2418,31 @@ function defsPathData(commands: PathBlockCommand[]): string {
  * the use of another file's layer, transform or subscription.
  */
 function styleValueMustThrow(e: unknown): e is Error {
-  return isLexicalScopeMiss(e) || isImportedValueError(e);
+  return (
+    isLexicalScopeMiss(e) ||
+    isImportedValueError(e) ||
+    e instanceof CalcNotANumberError ||
+    e instanceof BuildRuleError ||
+    // The same calc() error from another file's code, traced on its way here.
+    (e instanceof ModuleTraceError && e.calcNotANumber === true)
+  );
+}
+
+/**
+ * calc() handed something that is not a number or an angle, found while
+ * running (docs/syntax.md "What calc() gives back"). A class of its own so a
+ * style value lets it through: `stroke-width: calc(size);` with `size` text is
+ * this error, not raw CSS to keep.
+ *
+ * Its `name` stays 'Error' on purpose: traceAcrossFiles traces only the
+ * evaluator's plain errors, by that name, and one raised in an imported
+ * file's fn has to come out naming the file and the call. The trace it
+ * becomes there carries `calcNotANumber`, which the style value reads.
+ */
+class CalcNotANumberError extends Error {
+  constructor(value: Value, at: unknown) {
+    super(formatError(calcNotANumberMessage(calcWhatOf(value)), getLine(at), getCol(at)));
+  }
 }
 
 /**
@@ -2416,7 +2468,8 @@ function styleValueError(
     }
     return error;
   }
-  const message = error.message.replace(/^Line \d+(?:, col \d+)?: /, '');
+  // A rule found by reading the value carries its words apart from its place.
+  const message = error instanceof BuildRuleError ? error.rule : error.message.replace(/^Line \d+(?:, col \d+)?: /, '');
   return new Error(formatError(`Style value for "${prop.name}": ${message}`, line, col));
 }
 
@@ -2456,7 +2509,7 @@ function evaluateStyleBlockLiteral(expr: StyleBlockLiteral, scope: Scope): Style
     // converted or resolved again (below).
     let colorText: string | null = null;
     try {
-      const parseResult = expressionParser.parse(prop.value);
+      const parseResult = styleExpressionParser.parse(prop.value);
       if (parseResult.status && parseResult.value) {
         // A color literal. A hex one (#ff0000) is stored as written: its
         // grammar holds only hex digits. A function one (`oklch(0.7 0.15
@@ -2596,7 +2649,7 @@ function evaluateStyleBlockLiteral(expr: StyleBlockLiteral, scope: Scope): Style
         // The text of each span that is a Color and nothing else (`${pink}`).
         const colorTexts: string[] = [];
         const spliced = spliceTemplateFragments(prop.value, (templateSource) => {
-          const parsed = expressionParser.parse(templateSource);
+          const parsed = styleExpressionParser.parse(templateSource);
           if (!parsed.status || !parsed.value) {
             throw new Error(`could not parse template fragment ${templateSource}`);
           }
@@ -3076,14 +3129,14 @@ function evaluateExpression(expr: Expression, scope: Scope): Value {
           throw new Error(
             formatError(
               'Operator << can apply a function or lambda only to a callback builtin call written without a trailing block (e.g. arr.map() << f, spine.variableOffset() << f) — the left side here is already a value',
-              getLine(expr),
+              getLineDeep(expr),
             ),
           );
         }
         throw new Error(
           formatError(
             'Operator << requires matching operand types (both objects, both style blocks, both path blocks, or text block << style block)',
-            getLine(expr),
+            getLineDeep(expr),
           ),
         );
       }
@@ -3185,8 +3238,14 @@ function evaluateExpression(expr: Expression, scope: Scope): Value {
     }
     // falls through
 
-    case 'CalcExpression':
-      return evaluateExpression(expr.expression, scope);
+    case 'CalcExpression': {
+      // calc() works out a number or an angle, wherever it is written
+      // (docs/syntax.md "What calc() gives back"). The builder refuses what
+      // can be told by reading; this is the rest, told by running.
+      const worked = evaluateExpression(expr.expression, scope);
+      if (typeof worked === 'number' || isAngleValue(worked)) return worked;
+      throw new CalcNotANumberError(worked, expr);
+    }
 
     case 'FunctionCall':
       return evaluateFunctionCall(expr, scope);
@@ -9720,8 +9779,14 @@ function invokeUserFunction(
 }
 
 function runUserFunctionBody(userFn: UserFunction, fnScope: Scope): Value {
+  // Once the body has run, the statement that is running is the caller's
+  // again: an error raised after the call, with no position of its own, is
+  // placed there and not on the body's last line (placedAtStatement). Not put
+  // back when the body throws: the error happened in there.
+  const callerLine = lastStatementLine;
   try {
     const result = evaluateStatements(userFn.body, fnScope);
+    lastStatementLine = callerLine;
     // Return as PathSegment if it looks like a path (contains path-like content)
     if (result) {
       return { type: 'PathSegment' as const, value: result };
@@ -9730,6 +9795,7 @@ function runUserFunctionBody(userFn: UserFunction, fnScope: Scope): Value {
   } catch (e) {
     // Catch ReturnSignal and return its value
     if (e instanceof ReturnSignal) {
+      lastStatementLine = callerLine;
       return e.value;
     }
     throw e;
@@ -9939,9 +10005,12 @@ function evaluatePathArg(arg: PathArg, scope: Scope, degreesSlot = false): PathA
       if (value === null) {
         throw new Error('Cannot use null as a path argument');
       }
-      const n = pathArgToNumber(value, degreesSlot);
+      // A number or an angle and nothing else. A boolean counts as 1 or 0 in
+      // arithmetic and as a bare path argument (`h flag`), but it can't be what
+      // calc() gives back (docs/syntax.md "What calc() gives back").
+      const n = typeof value === 'number' || isAngleValue(value) ? pathArgToNumber(value, degreesSlot) : undefined;
       if (n === undefined) {
-        throw new Error('calc() must evaluate to a number');
+        throw new CalcNotANumberError(value, arg);
       }
       return pathArgNumber(n, arg, scope);
     }
@@ -13039,7 +13108,7 @@ export function evaluate(
 
     return buildCompileResult(accum, evalState);
   } catch (caught) {
-    const err = strayReturnError(caught);
+    const err = placedAtStatement(strayReturnError(caught));
     // A program that fails after a Font call on a sliced family (e.g. it
     // indexes a selection that's empty until the slices arrive) still tells
     // the playground host which slices to fetch before it retries.
@@ -13163,7 +13232,7 @@ export function evaluateWithContext(
       ...(compileResult.fontCoverageRequests ? { fontCoverageRequests: compileResult.fontCoverageRequests } : {}),
     };
   } catch (caught) {
-    const err = strayReturnError(caught);
+    const err = placedAtStatement(strayReturnError(caught));
     // A program that fails after a Font call on a sliced family (e.g. it
     // indexes a selection that's empty until the slices arrive) still tells
     // the playground host which slices to fetch before it retries.

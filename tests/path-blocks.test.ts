@@ -2268,7 +2268,7 @@ M 0 0`);
         const result = compile(`
           let a = @{ h 50 };
           let b = @{ v 30 };
-          let c = calc(a << b);
+          let c = a << b;
           log(c.endPoint);
         `);
         expect(result.logs[0].parts[0].value).toBe('Point(50, 30)');
@@ -2278,7 +2278,7 @@ M 0 0`);
         const result = compile(`
           let a = @{ h 50 };
           let b = @{ v 30 };
-          let c = calc(a << b);
+          let c = a << b;
           log(a.length, b.length, c.length);
         `);
         const aLen = Number(result.logs[0].parts[0].value);
@@ -2291,7 +2291,7 @@ M 0 0`);
         const path = compilePath(`
           let a = @{ h 50 };
           let b = @{ v 30 };
-          let c = calc(a << b);
+          let c = a << b;
           M 10 10
           c.draw();
         `);
@@ -2304,7 +2304,7 @@ M 0 0`);
         const result = compile(`
           let a = @{ h 50 };
           let b = @{ v 30 };
-          let c = calc(a << b);
+          let c = a << b;
           log(c.startPoint);
         `);
         expect(result.logs[0].parts[0].value).toBe('Point(0, 0)');
@@ -2314,7 +2314,7 @@ M 0 0`);
         const result = compile(`
           let a = @{ h 50 };
           let b = @{ v 30 };
-          let c = calc(a << b << a);
+          let c = a << b << a;
           log(c.endPoint);
         `);
         expect(result.logs[0].parts[0].value).toBe('Point(100, 30)');
@@ -2323,7 +2323,7 @@ M 0 0`);
       it('self-concatenation p << p', () => {
         const result = compile(`
           let p = @{ h 50 };
-          let c = calc(p << p);
+          let c = p << p;
           log(c.endPoint);
         `);
         expect(result.logs[0].parts[0].value).toBe('Point(100, 0)');
@@ -2333,7 +2333,7 @@ M 0 0`);
         const result = compile(`
           let empty = @{ };
           let b = @{ h 50 };
-          let c = calc(empty << b);
+          let c = empty << b;
           log(c.endPoint);
         `);
         expect(result.logs[0].parts[0].value).toBe('Point(50, 0)');
@@ -2343,7 +2343,7 @@ M 0 0`);
         const result = compile(`
           let a = @{ h 50 };
           let empty = @{ };
-          let c = calc(a << empty);
+          let c = a << empty;
           log(c.endPoint);
         `);
         expect(result.logs[0].parts[0].value).toBe('Point(50, 0)');
@@ -2353,7 +2353,7 @@ M 0 0`);
         const result = compile(`
           let a = @{ c 0 -40 50 -40 50 0 };
           let b = @{ q 25 40 50 0 };
-          let c = calc(a << b);
+          let c = a << b;
           log(c.length);
         `);
         expect(Number(result.logs[0].parts[0].value)).toBeGreaterThan(0);
@@ -2363,7 +2363,7 @@ M 0 0`);
         const result = compile(`
           let a = @{ h 50 };
           let b = @{ v 30 };
-          let c = calc(a << b);
+          let c = a << b;
           let r = c.reverse();
           log(r.endPoint);
         `);
@@ -2374,7 +2374,7 @@ M 0 0`);
         const result = compile(`
           let base = #{ stroke: red; stroke-width: 2; };
           let extra = #{ fill: blue; };
-          let merged = calc(base << extra);
+          let merged = base << extra;
           log(merged.fill);
         `);
         expect(result.logs[0].parts[0].value).toBe('blue');
@@ -2385,7 +2385,7 @@ M 0 0`);
           compile(`
           let p = @{ h 50 };
           let s = #{ stroke: red; };
-          let x = calc(p << s);
+          let x = p << s;
         `),
         ).toThrow(/matching operand types/);
       });
@@ -3745,7 +3745,7 @@ describe('truthful startPoint = first inked point (B2)', () => {
       let sp = inner.startPoint;
       let g0 = inner.get(0);
       log(sp);
-      log(calc(abs(sp.x - g0.x) < 0.001 && abs(sp.y - g0.y) < 0.001));
+      log(abs(sp.x - g0.x) < 0.001 && abs(sp.y - g0.y) < 0.001);
     `);
     const vals = result.logs.map((e) => e.parts.map((p) => String(p.value)).join(''));
     expect(vals[0]).toBe('2');
@@ -3763,7 +3763,7 @@ describe('truthful startPoint = first inked point (B2)', () => {
         let placed = p.project(0, 0);
         let sp = placed.startPoint;
         let g0 = placed.get(0);
-        log(calc(abs(sp.x - g0.x) < 0.001 && abs(sp.y - g0.y) < 0.001));
+        log(abs(sp.x - g0.x) < 0.001 && abs(sp.y - g0.y) < 0.001);
       }
     `);
     const result = compile(`
@@ -3790,7 +3790,7 @@ describe('truthful startPoint survives the transform-method family (review-criti
       ${proj}let v = ${expr};
       let sp = v.startPoint;
       let g0 = v.get(0);
-      log(calc(abs(sp.x - g0.x) < 0.001 && abs(sp.y - g0.y) < 0.001));
+      log(abs(sp.x - g0.x) < 0.001 && abs(sp.y - g0.y) < 0.001);
     `;
   for (const [name, expr] of [
     ['mirror', 'proj.mirror(0)'],
@@ -3816,7 +3816,7 @@ describe('truthful startPoint survives the transform-method family (review-criti
       let seg = layer('main').segment('c1');
       log(seg.startPoint);
       let g0 = seg.get(0);
-      log(calc(abs(seg.startPoint.x - g0.x) < 0.001 && abs(seg.startPoint.y - g0.y) < 0.001));
+      log(abs(seg.startPoint.x - g0.x) < 0.001 && abs(seg.startPoint.y - g0.y) < 0.001);
     `);
     expect(result.warnings.map((w) => w.code)).toEqual(['ignored-move']);
     const vals = result.logs
@@ -3835,7 +3835,7 @@ describe('truthful startPoint survives the transform-method family (review-criti
       let placed = p.project(100, 100);
       let seg = placed.segment('ring');
       let g0 = seg.get(0);
-      log(calc(abs(seg.startPoint.x - g0.x) < 0.001 && abs(seg.startPoint.y - g0.y) < 0.001));
+      log(abs(seg.startPoint.x - g0.x) < 0.001 && abs(seg.startPoint.y - g0.y) < 0.001);
     `);
     expect(result.logs[0].parts.map((p) => String(p.value)).join('')).toBe('true');
   });

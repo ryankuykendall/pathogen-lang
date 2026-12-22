@@ -2,7 +2,7 @@
 // Parses expression strings by wrapping them as `let _ = <expr>;` programs
 // and extracting the value from the LetDeclaration AST node.
 
-import { adjustParsedLocations, buildAST, lineColumnAt } from './ast-builder';
+import { adjustParsedLocations, buildAST, BuildRuleError, lineColumnAt } from './ast-builder';
 import { parser } from './pathogen.generated';
 
 import type { Expression, SourceLocation } from './ast';
@@ -35,6 +35,20 @@ function wrapExpression(exprStr: string): string {
 }
 
 export function parseExpression(exprStr: string): Expression | null {
+  return parseWrapped(exprStr, false);
+}
+
+/**
+ * The same parse for the builder's own re-parses (a return's value, an if's
+ * condition, a calc() in a path argument): a BuildRuleError is passed up, for
+ * the builder to move to its place in the document, where `parseExpression`
+ * answers null. Every other failure is still null.
+ */
+export function parseNestedExpression(exprStr: string): Expression | null {
+  return parseWrapped(exprStr, true);
+}
+
+function parseWrapped(exprStr: string, passRuleErrors: boolean): Expression | null {
   if (!exprStr.trim()) return null;
   if (_parseDepth >= MAX_PARSE_DEPTH) return null; // Bound pathological recursion
 
@@ -80,7 +94,8 @@ export function parseExpression(exprStr: string): Expression | null {
     }
 
     return null;
-  } catch {
+  } catch (error) {
+    if (passRuleErrors && error instanceof BuildRuleError) throw error;
     return null;
   } finally {
     _parseDepth--;

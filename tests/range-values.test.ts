@@ -495,7 +495,7 @@ describe('range values: errors', () => {
 
   it('a range is not a number', () => {
     expect(() => compile('let bad = -(1..5);')).toThrow(/requires numeric operand/);
-    expect(() => compilePath('M calc((1..5)) 0')).toThrow(/must evaluate to a number/);
+    expect(() => compilePath('M calc((1..5)) 0')).toThrow(/calc\(\) works out a number or an angle, and this gives a list/);
   });
 });
 
@@ -518,7 +518,7 @@ describe('range values: path-argument guard', () => {
   it('the suggested fix actually works (calc() alone would not: a range is an array)', () => {
     expect(() => compile('M 0 0 L (1..3) 5;')).toThrow(/calc\(\(1\.\.3\)\.last\)/);
     expect(compilePath('M 0 0 L calc((1..3).last) 5')).toBe('M 0 0 L 3 5');
-    expect(() => compilePath('M 0 0 L calc((1..3)) 5')).toThrow(/must evaluate to a number/);
+    expect(() => compilePath('M 0 0 L calc((1..3)) 5')).toThrow(/calc\(\) works out a number or an angle, and this gives a list/);
   });
 
   it('mentions the missing semicolon, since that is the likeliest cause', () => {

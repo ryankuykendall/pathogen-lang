@@ -65,8 +65,8 @@ fn pair(at, length, thickness, tall) {
   // board above it.
   let fingers = edge(length, thickness).rotate(180deg);
   let mate = edge(length, -thickness);
-  let upper = calc(top << fingers << close);
-  let lower = calc(mate << foot);
+  let upper = top << fingers << close;
+  let lower = mate << foot;
   upper.drawTo(at.x, at.y);
   lower.drawTo(at.x, at.y + tall + apart);
 }

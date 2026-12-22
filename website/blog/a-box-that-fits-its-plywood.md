@@ -53,9 +53,10 @@ joints and a table of sheets.*
 > 3. [A Sampler from a Thread List](/blog/a-sampler-from-a-thread-list) — a cross-stitch chart with a key that counts itself
 > 4. [One Guest List, Every Place Card](/blog/one-guest-list-every-place-card) — a sheet of cards, each cut and lettered for one guest
 > 5. **A Box That Fits Its Plywood** (this post) — five panels whose joints follow the sheet they are cut from
+> 6. [A Carton from Three Numbers](/blog/a-carton-from-three-numbers) — a shipping carton's blank, from the size of its inside and the board it is cut from
 >
-> Three more follow, one craft each: a carton, an origami crease pattern
-> and a route to hang on a wall.
+> Two more follow, one craft each: an origami crease pattern and a route
+> to hang on a wall.
 
 > **Prerequisites:** This post uses a module
 > ([Move a Function into a Module](/blog/move-a-function-into-a-module))
@@ -307,9 +308,9 @@ export fn panel(size, thickness, sides) {
   let close = @{
     z
   };
-  let upper = calc(start << across << down.rotate(90deg));
-  let lower = calc(back.rotate(180deg) << up.rotate(270deg));
-  return calc(upper << lower << close);
+  let upper = start << across << down.rotate(90deg);
+  let lower = back.rotate(180deg) << up.rotate(270deg);
+  return upper << lower << close;
 }
 ```
 
@@ -320,8 +321,7 @@ thickness, the thickness with a minus sign, or 0 for a straight edge.
 `<<` between two path blocks
 [joins them end to end](/docs#path-blocks-concatenation): the second
 starts where the first stopped. The four edges make one outline, and
-`z` closes it. A chain of `<<` is an expression, so it goes in
-`calc(…)` too.
+`z` closes it.
 
 The kit's `edge` takes two more numbers than the first sample's did,
 and they are there for the corners. Look at the wall's two bottom
@@ -798,7 +798,9 @@ every joint this one has.
 One kind of joint, and one kind of box. No lid, no hinge and no
 dividers.
 
-Next in the series: a carton, folded from one piece of board.
+Next in the series:
+[A Carton from Three Numbers](/blog/a-carton-from-three-numbers), a
+shipping carton folded from one piece of board.
 
 [Modules](/docs#modules-modules) has every rule for a kit, and
 [Data Imports](/docs#data-import-data-imports) every rule for a table.

@@ -922,9 +922,9 @@ The `<<` operator joins two PathBlocks end-to-end. The right path's relative com
 ```
 let a = @{ h 50 };
 let b = @{ v 30 };
-let c = calc(a << b);               // endPoint (50, 30)
+let c = a << b;                     // endPoint (50, 30)
 M 10 10
-c.draw()                             // draws "h 50 v 30"
+c.draw()                            // draws "h 50 v 30"
 ```
 
 Chaining works naturally since `<<` is left-associative and the result is a PathBlock:
@@ -932,23 +932,25 @@ Chaining works naturally since `<<` is left-associative and the result is a Path
 ```
 let a = @{ h 50 };
 let b = @{ v 30 };
-let d = calc(a << b << a);          // endPoint (100, 30)
+let d = a << b << a;                // endPoint (100, 30)
 ```
 
 Self-concatenation repeats the path:
 
 ```
 let p = @{ h 50 };
-let doubled = calc(p << p);         // endPoint (100, 0)
+let doubled = p << p;               // endPoint (100, 0)
 ```
 
 Concatenated paths support all PathBlock methods — draw, project, sampling, and transforms:
 
 ```
-let combined = calc(a << b);
+let combined = a << b;
 let rev = combined.reverse();
 let mid = combined.get(0.5);
 ```
+
+Write `<<` on its own, not as an operator of `calc()`: `calc(a << b)` is a compile error ([calc() and the merge operator](#syntax-calc-and-the-merge-operator)). To use a number from a joined path in a path command, name the join and read from the name, `h calc(combined.length)`, or read it from the join in parentheses: `h calc((a << b).length)`.
 
 The `<<` operator also works for [style block merging](#syntax-style-blocks). The operand types must match — mixing PathBlocks and style blocks throws an error. `<<` has one more job on PathBlocks: applying a [worker function](#syntax-applying-workers) to a `variableOffset()`/`compoundVariableOffset()` call written without a trailing block.
 

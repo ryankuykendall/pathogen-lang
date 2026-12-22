@@ -88,8 +88,9 @@ describe('the four values', () => {
   });
 
   it('have no properties, and are not functions', () => {
+    // No position of its own, so it takes the line of the statement that was running.
     expect(errorOf('log(Integer.name);')).toBe(
-      "Property 'name' does not exist on Integer: a column type has no properties",
+      "Line 1: Property 'name' does not exist on Integer: a column type has no properties",
     );
     expect(errorOf('log(Integer());')).toBe('Line 1, col 5: Integer is not a function');
   });

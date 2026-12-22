@@ -570,6 +570,9 @@ function formatStatements(stmts: Statement[], depth: number, indent: string, sou
   const lines: string[] = [];
   const prefix = indent.repeat(depth);
   const keeper: Keeper = { next: null };
+  // Where in `lines` the last statement is, when it is a path command printed
+  // without a `;` and only comments and blank lines have come since.
+  let openCommand: number | null = null;
 
   for (let i = 0; i < stmts.length; i++) {
     const stmt = stmts[i];
@@ -592,6 +595,7 @@ function formatStatements(stmts: Statement[], depth: number, indent: string, sou
     if (kept) {
       lines.push(kept.text);
       i = kept.last;
+      openCommand = null;
       continue;
     }
 
@@ -610,7 +614,14 @@ function formatStatements(stmts: Statement[], depth: number, indent: string, sou
       continue;
     }
 
-    lines.push(formatStatement(stmt, depth, indent, prefix, source));
+    const text = formatStatement(stmt, depth, indent, prefix, source);
+    // A path command takes what follows as its arguments, across line ends and
+    // comments, so a statement that starts with `(` would be read as one more
+    // argument. The author's `;` after the command kept them apart, and a
+    // command is printed without one: put it back.
+    if (openCommand !== null && text.trimStart().startsWith('(')) lines[openCommand] += ';';
+    openCommand = stmt.type === 'PathCommand' && stmt.command && !text.endsWith(';') ? lines.length : null;
+    lines.push(text);
   }
 
   return lines.join('\n');
@@ -772,9 +783,9 @@ function formatStatement(stmt: Statement, depth: number, indent: string, prefix:
     case 'Comment':
       return `${prefix}${stmt.text}`;
     case 'IndexedAssignmentStatement':
-      return `${prefix}${formatExpression(stmt.object, depth, indent, source)}[${formatExpression(stmt.index, depth, indent, source)}] = ${formatExpression(stmt.value, depth, indent, source)};`;
+      return `${prefix}${formatReceiver(stmt.object, depth, indent, source)}[${formatExpression(stmt.index, depth, indent, source)}] = ${formatExpression(stmt.value, depth, indent, source)};`;
     case 'MemberAssignmentStatement':
-      return `${prefix}${formatExpression(stmt.object, depth, indent, source)}.${stmt.property} = ${formatExpression(stmt.value, depth, indent, source)};`;
+      return `${prefix}${formatReceiver(stmt.object, depth, indent, source)}.${stmt.property} = ${formatExpression(stmt.value, depth, indent, source)};`;
     case 'FontDirective': {
       const src = stmt.sourceKind === 'identifier' ? stmt.source : doubleQuoted(stmt.source);
       return `${prefix}@font ${src}${stmt.weight ? ` ${stmt.weight}` : ''};`;
@@ -947,7 +958,7 @@ function formatPathArg(arg: PathArg, depth: number, indent: string, source?: str
     case 'MemberExpression':
       return formatExpression(arg as any, depth, indent, source);
     case 'IndexExpression':
-      return `${formatExpression((arg as any).object, depth, indent, source)}[${formatExpression((arg as any).index, depth, indent, source)}]`;
+      return `${formatReceiver((arg as any).object, depth, indent, source)}[${formatExpression((arg as any).index, depth, indent, source)}]`;
     case 'MethodCallExpression':
       return formatExpression(arg as any, depth, indent, source);
     default:
@@ -977,7 +988,7 @@ function formatMethodChain(expr: MethodCallExpression, depth: number, indent: st
     base = mce.object;
   }
 
-  const baseStr = formatExpression(base, depth, indent, source);
+  const baseStr = formatReceiver(base, depth, indent, source);
   const contIndent = indent.repeat(depth) + '    ';
 
   let result = baseStr;
@@ -1091,8 +1102,25 @@ function countLogicalOps(expr: Expression): number {
   return 0;
 }
 
+/**
+ * The thing a `.name`, a `[index]` or a `.method()` is read from. The AST has
+ * no node for parentheses, and `.`, `[` and a call bind tighter than every
+ * operator, so an operator expression here was written in parentheses and
+ * needs them back: `(a << b).length` is not `a << b.length`, and
+ * `(first ? a : b).length` is not `first ? a : b.length`.
+ */
+function formatReceiver(object: Expression, depth: number, indent: string, source?: string): string {
+  const text = formatExpression(object, depth, indent, source);
+  const isOperator =
+    object.type === 'BinaryExpression' || object.type === 'TernaryExpression' || object.type === 'UnaryExpression';
+  return isOperator ? `(${text})` : text;
+}
+
 function formatTernary(expr: TernaryExpression, depth: number, indent: string, source?: string): string {
-  const cond = formatExpression(expr.condition, depth, indent, source);
+  // `? :` groups to the right, so a ternary used as the test was written in
+  // parentheses: `(a ? b : c) ? d : e` is not `a ? b : c ? d : e`.
+  const condText = formatExpression(expr.condition, depth, indent, source);
+  const cond = expr.condition.type === 'TernaryExpression' ? `(${condText})` : condText;
   const cons = formatExpression(expr.consequent, depth, indent, source);
   const alt = formatExpression(expr.alternate, depth, indent, source);
 
@@ -1382,7 +1410,7 @@ function formatExpression(expr: Expression, depth: number, indent: string, sourc
       if (chainDepth >= 3) {
         return formatMethodChain(expr, depth, indent, source);
       }
-      const obj = formatExpression(expr.object, depth, indent, source);
+      const obj = formatReceiver(expr.object, depth, indent, source);
       const args = expr.args.map((a) => formatExpression(a, depth, indent, source));
       let argStr: string;
       if (shouldWrapArgs(expr.args) && expr.args.length > 0) {
@@ -1401,9 +1429,9 @@ function formatExpression(expr: Expression, depth: number, indent: string, sourc
       return result;
     }
     case 'MemberExpression':
-      return `${formatExpression(expr.object, depth, indent, source)}.${expr.property}`;
+      return `${formatReceiver(expr.object, depth, indent, source)}.${expr.property}`;
     case 'IndexExpression':
-      return `${formatExpression(expr.object, depth, indent, source)}[${formatExpression(expr.index, depth, indent, source)}]`;
+      return `${formatReceiver(expr.object, depth, indent, source)}[${formatExpression(expr.index, depth, indent, source)}]`;
     case 'ArrayLiteral': {
       if (expr.elements.length === 0) return '[]';
       const inner = indent.repeat(depth + 1);

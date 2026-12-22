@@ -80,6 +80,8 @@ import {
   notTopLevelError,
 } from '../module-messages';
 
+import { CALC_WHAT_BY_NODE, calcNotANumberMessage, MERGE_IN_CALC_MESSAGE } from '../calc-messages';
+
 import { statementForExpression } from './expression-statement';
 import { pathArgCommentRanges } from './path-args-tokenizer';
 import { RANGE_IN_PATH_ARGS } from './range-value-errors';
@@ -97,13 +99,47 @@ export function setExpressionParser(parser: ExpressionParser): void {
   _expressionParser = parser;
 }
 
+/**
+ * A rule of the language broken where the grammar can't see it, found while
+ * building. It reads as every builder error does (`Parse error at line L,
+ * column C: …`), and unlike them it survives an expression parsed on its own:
+ * a return's value, an if's condition and a calc() in a path argument are each
+ * re-parsed as a small program, and any other error thrown there is dropped
+ * (the value becomes null, the condition true). This one is passed up and moved
+ * to its place in the document on the way (parseExpressionAt).
+ */
+export class BuildRuleError extends Error {
+  constructor(
+    readonly rule: string,
+    readonly at: SourceLocation | undefined,
+  ) {
+    super(at ? `Parse error at line ${at.line}, column ${at.column}: ${rule}` : `Parse error: ${rule}`);
+    this.name = 'BuildRuleError';
+  }
+}
+
 function parseExpressionString(exprStr: string): Expression | null {
   if (!_expressionParser) return null;
   try {
     const result = _expressionParser.parse(exprStr);
     if (result.status) return result.value;
-  } catch { /* ignore */ }
+  } catch (error) {
+    if (error instanceof BuildRuleError) throw error;
+  }
   return null;
+}
+
+/**
+ * parseExpressionString for a caller that doesn't move positions: a rule
+ * broken inside the expression is reported at `at`, where the expression is.
+ */
+function parseExpressionStringAt(exprStr: string, at: SourceLocation | undefined): Expression | null {
+  try {
+    return parseExpressionString(exprStr);
+  } catch (error) {
+    if (error instanceof BuildRuleError) throw new BuildRuleError(error.rule, at);
+    throw error;
+  }
 }
 
 /**
@@ -114,10 +150,20 @@ function parseExpressionString(exprStr: string): Expression | null {
  * and need to be adjusted to the original source position.
  */
 function parseExpressionAt(exprStr: string, sourceOffset: number, source: string): Expression | null {
-  const expr = parseExpressionString(exprStr);
-  if (!expr) return null;
   // Calculate the line/column offset from the source position
   const targetLoc = offsetToLoc(sourceOffset, source);
+  let expr: Expression | null;
+  try {
+    expr = parseExpressionString(exprStr);
+  } catch (error) {
+    if (!(error instanceof BuildRuleError) || !error.at) throw error;
+    // Its position is in the small program the expression was wrapped in:
+    // move it as a node's position is moved.
+    const moved = { loc: { ...error.at } };
+    adjustParsedLocations(moved, targetLoc.line - 1, targetLoc.column - 1, WRAP_OFFSET, sourceOffset);
+    throw new BuildRuleError(error.rule, moved.loc);
+  }
+  if (!expr) return null;
   adjustParsedLocations(expr, targetLoc.line - 1, targetLoc.column - 1, WRAP_OFFSET, sourceOffset);
   return expr;
 }
@@ -1667,6 +1713,7 @@ function parsePathArgs(argsText: string, baseOffset: number, source: string): Pa
             }
             // argLoc is where `calc` starts — a warning or error about the value
             // this argument produced points here (it used to have no position).
+            refuseMergeInCalc(innerExpr, argLoc);
             args.push({ type: 'CalcExpression', expression: innerExpr, loc: argLoc });
             pos += parenContent.length + 2;
             continue;
@@ -1807,8 +1854,15 @@ function parsePostfixChain(
 function parseFunctionArgs(argsStr: string, baseOffset: number, source: string): Expression[] {
   if (!argsStr.trim()) return [];
 
-  // Split on commas at depth 0 (a comma inside a quoted string is content)
-  const argStrings: string[] = [];
+  // Split on commas at depth 0 (a comma inside a quoted string is content).
+  // Each argument keeps where its first character is: counting trimmed
+  // lengths instead put every argument after the first a space or more to
+  // the left, and an error inside one named the wrong column.
+  const argStrings: { text: string; at: number }[] = [];
+  const pushArg = (from: number, to: number): void => {
+    const raw = argsStr.slice(from, to);
+    argStrings.push({ text: raw.trim(), at: from + (raw.length - raw.trimStart().length) });
+  };
   let depth = 0;
   let start = 0;
   for (let i = 0; i < argsStr.length; i++) {
@@ -1820,22 +1874,20 @@ function parseFunctionArgs(argsStr: string, baseOffset: number, source: string):
     if (argsStr[i] === '(' || argsStr[i] === '[') depth++;
     else if (argsStr[i] === ')' || argsStr[i] === ']') depth--;
     else if (argsStr[i] === ',' && depth === 0) {
-      argStrings.push(argsStr.slice(start, i).trim());
+      pushArg(start, i);
       start = i + 1;
     }
   }
-  argStrings.push(argsStr.slice(start).trim());
+  pushArg(start, argsStr.length);
 
   // Parse each argument as a path arg (which handles numbers, identifiers, member chains)
   const result: Expression[] = [];
-  let offset = 0;
-  for (const argStr of argStrings) {
-    if (!argStr) continue;
-    const parsed = parsePathArgs(argStr, baseOffset + offset, source);
+  for (const arg of argStrings) {
+    if (!arg.text) continue;
+    const parsed = parsePathArgs(arg.text, baseOffset + arg.at, source);
     if (parsed.length > 0) {
       result.push(parsed[0] as Expression);
     }
-    offset += argStr.length + 1; // +1 for comma
   }
   return result;
 }
@@ -2206,7 +2258,7 @@ function buildTextIfStatement(cursor: TreeCursor, source: string): IfStatement {
       }
       const condStr = source.slice(condStart, condEnd).trim();
       if (condStr) {
-        const parsed = parseExpressionString(condStr);
+        const parsed = parseExpressionStringAt(condStr, nodeLoc);
         if (parsed) condition = parsed;
       }
     } else if (cursor.name === '{') {
@@ -2834,7 +2886,7 @@ function parseTemplateString(inner: string, baseOffset: number, source: string):
       }
       const exprStr = inner.slice(pos + 2, end - 1);
       // Parse the interpolation expression using Parsimmon
-      const parsed = parseExpressionString(exprStr);
+      const parsed = parseExpressionStringAt(exprStr, offsetToLoc(baseOffset + pos + 2, source));
       parts.push(parsed || { type: 'Identifier', name: exprStr } as Identifier);
       pos = end;
       textStart = pos;
@@ -2878,6 +2930,7 @@ function buildCalcExpression(cursor: TreeCursor, source: string): CalcExpression
     }
   } while (cursor.nextSibling());
   cursor.parent();
+  refuseMergeInCalc(expression, nodeLoc);
   return { type: 'CalcExpression', expression, loc: nodeLoc };
 }
 
@@ -3297,6 +3350,118 @@ function buildParenExpression(cursor: TreeCursor, source: string): Expression {
   } while (cursor.nextSibling());
   cursor.parent();
   return expr;
+}
+
+// --- calc() takes no `<<` ---
+
+export { MERGE_IN_CALC_MESSAGE };
+
+/**
+ * Set while a lenient build runs (buildASTLenient, for the editors' analysis
+ * of code as it is typed). A rule the builder refuses is let through there, so
+ * one refused line doesn't cost a file its completions, hover and rename.
+ * parse() and the editor's diagnostics build strictly and report it.
+ */
+let lenientRules = false;
+
+/**
+ * buildAST for callers that read a program without compiling it: nothing a
+ * BuildRuleError reports stops the build.
+ */
+export function buildASTLenient(tree: Tree, source: string): Program {
+  const saved = lenientRules;
+  lenientRules = true;
+  try {
+    return buildAST(tree, source);
+  } finally {
+    lenientRules = saved;
+  }
+}
+
+/**
+ * The first `<<` whose result calc() itself would have to work with: its whole
+ * value, or an operand of its arithmetic, a comparison, a sign, one of a
+ * ternary's three parts or a switch arm's value. Parentheses change nothing
+ * here (the AST has no node for them, and `calc((a << b))` is no more a number
+ * than `calc(a << b)`). One `<<` does make a number, a worker applied to
+ * `reduce` (`sizes.reduce(0) << add`); it is refused with the rest, since the
+ * rule is that calc() never carries out a `<<`, and it goes in a `let`.
+ * What ends the search is anything that reads from the merge or encloses it:
+ * a member, an index, a call's arguments, a list, an object, a block. So
+ * `calc((a << b).length)` is fine, and so is `calc(lengthOf(a << b) * 2)`.
+ */
+function mergeOperatorOf(expr: Expression): Expression | null {
+  switch (expr.type) {
+    case 'BinaryExpression':
+      if (expr.operator === '<<') return expr;
+      return mergeOperatorOf(expr.left) ?? mergeOperatorOf(expr.right);
+    case 'UnaryExpression':
+      return mergeOperatorOf(expr.argument);
+    case 'TernaryExpression':
+      return mergeOperatorOf(expr.condition) ?? mergeOperatorOf(expr.consequent) ?? mergeOperatorOf(expr.alternate);
+    case 'SwitchExpression': {
+      // An arm's value is the switch's value, which is calc()'s.
+      for (const arm of expr.arms) {
+        const inArm = mergeOperatorOf(arm.value);
+        if (inArm) return inArm;
+      }
+      return mergeOperatorOf(expr.defaultValue);
+    }
+    default:
+      return null;
+  }
+}
+
+/** Where an expression starts: its own position, or its leftmost operand's. */
+function startOf(expr: Expression): SourceLocation | undefined {
+  const own = (expr as { loc?: SourceLocation }).loc;
+  if (own) return own;
+  return expr.type === 'BinaryExpression' ? startOf(expr.left) : undefined;
+}
+
+/**
+ * `calc()` is arithmetic: `<<` is never one of its operators, in a path
+ * command's argument or anywhere else. Reported as the program is read, so it
+ * lands on the line it is written on even inside a function nothing calls.
+ */
+function refuseMergeInCalc(inner: Expression, calcLoc: SourceLocation | undefined): void {
+  if (lenientRules) return;
+  const merge = mergeOperatorOf(inner);
+  if (merge) throw new BuildRuleError(MERGE_IN_CALC_MESSAGE, startOf(merge) ?? calcLoc);
+  const other = notANumberIn(inner);
+  if (other) throw new BuildRuleError(calcNotANumberMessage(other.what), startOf(other.at) ?? calcLoc);
+}
+
+const TRUE_OR_FALSE_OPERATORS: ReadonlySet<string> = new Set(['<', '>', '<=', '>=', '==', '!=', '&&', '||']);
+
+/**
+ * calc() works out a number or an angle. Most of that can only be told by
+ * running the program, and the evaluator checks it there. This is the part a
+ * reader can tell: a calc() whose value is a comparison, a `!`, text, a list,
+ * an object, a block, `true`, `false` or `null`, as its whole value or as one
+ * of the values a ternary or a switch chooses between. A ternary's test is
+ * not looked at: a test is meant to be true or false.
+ */
+function notANumberIn(expr: Expression): { what: string; at: Expression } | null {
+  switch (expr.type) {
+    case 'BinaryExpression':
+      return TRUE_OR_FALSE_OPERATORS.has(expr.operator) ? { what: 'true or false', at: expr } : null;
+    case 'UnaryExpression':
+      return expr.operator === '!' ? { what: 'true or false', at: expr } : null;
+    case 'TernaryExpression':
+      return notANumberIn(expr.consequent) ?? notANumberIn(expr.alternate);
+    case 'SwitchExpression': {
+      for (const arm of expr.arms) {
+        const inArm = notANumberIn(arm.value);
+        if (inArm) return inArm;
+      }
+      return notANumberIn(expr.defaultValue);
+    }
+    default: {
+      const what = CALC_WHAT_BY_NODE[expr.type];
+      return what ? { what, at: expr } : null;
+    }
+  }
 }
 
 // --- Block builder ---

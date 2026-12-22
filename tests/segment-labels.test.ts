@@ -576,7 +576,7 @@ describe('query pseudo-selectors (:atomic, :first, :last, :nth)', () => {
         lenSum = calc(lenSum + piece.length);
         log(piece.segmentAll('rim').length);
       }
-      log(calc(abs(lenSum - run.length) < 0.001));
+      log(abs(lenSum - run.length) < 0.001);
     `);
     const vals = result.logs.map((e) => e.parts.map((p) => String(p.value)).join(''));
     expect(vals[0]).toContain('1');
@@ -591,7 +591,7 @@ describe('query pseudo-selectors (:atomic, :first, :last, :nth)', () => {
       let last = comb.segment('tooth:last');
       let mid = comb.segment('tooth:nth(1)');
       let bare = comb.segment('tooth');
-      log(calc(abs(first.length - bare.length) < 0.001));
+      log(abs(first.length - bare.length) < 0.001);
       log(last.length);
       log(mid.length);
       log(comb.segmentAll('tooth:last').length);

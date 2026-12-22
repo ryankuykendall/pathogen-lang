@@ -55,9 +55,9 @@ let y_l = 240;
 
 log("");
 log("=== TEXT OVERFLOW CHECK ===");
-log("small: rect right edge =", calc(x0 + bb_s.width), " text right edge =", calc(x0 + bb_s_mono.width), " OVERFLOW:", calc(bb_s_mono.width > bb_s.width));
-log("med:   rect right edge =", calc(x0 + bb_m.width), " text right edge =", calc(x0 + bb_m_mono.width), " OVERFLOW:", calc(bb_m_mono.width > bb_m.width));
-log("large: rect right edge =", calc(x0 + bb_l.width), " text right edge =", calc(x0 + bb_l_mono.width), " OVERFLOW:", calc(bb_l_mono.width > bb_l.width));
+log("small: rect right edge =", calc(x0 + bb_s.width), " text right edge =", calc(x0 + bb_s_mono.width), " OVERFLOW:", bb_s_mono.width > bb_s.width);
+log("med:   rect right edge =", calc(x0 + bb_m.width), " text right edge =", calc(x0 + bb_m_mono.width), " OVERFLOW:", bb_m_mono.width > bb_m.width);
+log("large: rect right edge =", calc(x0 + bb_l.width), " text right edge =", calc(x0 + bb_l_mono.width), " OVERFLOW:", bb_l_mono.width > bb_l.width);
 
 // --- Check dimension label positions vs actual text ---
 

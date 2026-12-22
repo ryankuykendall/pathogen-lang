@@ -360,6 +360,8 @@ L calc(100 + r) 100
 
 Everywhere else an expression is expected — a `let` or `const` value, a `return`, the arguments of a function or method call — arithmetic is written directly (`let half = width / 2;`). `calc()` is accepted there too, but not required.
 
+`calc()` works out a number or an [angle](#syntax-angle-units); anything else is an error. See [What calc() gives back](#syntax-what-calc-gives-back) and [calc() and the merge operator](#syntax-calc-and-the-merge-operator).
+
 `calc()` computes on **values**. Percent suffixes are converted at the literal (`20%` → 0.2), so they always produce plain numbers. Angle suffixes (`deg`, `rad`, `pi`) are different: an angle-suffixed literal produces an **Angle value**, and `calc()` arithmetic keeps angle-ness where it makes sense — scaling an angle by a plain number is still an angle, a ratio of two angles is a plain number. **An angle is an angle wherever it flows**: it survives being stored in a variable, put in an array, or passed through a function. See [Angle Units](#syntax-angle-units).
 
 Separately, the compiler still reads the expression *as written* to reject nonsense at compile time, like `calc(0.25pi + 5)` — see the mismatch rules under [Angle Units](#syntax-angle-units).
@@ -383,10 +385,78 @@ Separately, the compiler still reads the expression *as written* to reject nonse
 | `\|\|` | Or: `true` when either side counts as true; skips the right side when the left counts as true. Gives `true` or `false`, not one of its sides |
 | `!` | Not (unary): `true` when the value after it counts as false |
 | `-` | Negation (unary) |
-| `<<` | Merge (objects, style blocks, path blocks, text blocks) — or [apply a worker function](#syntax-applying-workers) to a callback builtin: `arr.map() << f` |
+| `<<` | Merge (objects, style blocks, path blocks, text blocks) — or [apply a worker function](#syntax-applying-workers) to a callback builtin: `arr.map() << f`. Can't be an operator of `calc()`: see [below](#syntax-calc-and-the-merge-operator) |
 | `?:` | Conditional (ternary): `cond ? a : b` — see below |
 
+These are the operators of any expression, not only of `calc()`. Inside `calc()` the result must be a number or an angle, so a comparison or a logical operator can't be the result, though it can be a ternary's test. `<<` can't be an operator of `calc()` at all.
+
 Operator precedence follows standard mathematical conventions.
+
+### What calc() gives back
+
+`calc()` works out a number or an [angle](#syntax-angle-units), and nothing else. That holds wherever it is written: a path command's argument, a `let`, a `return`, an argument, a condition.
+
+```
+let wide = 120;
+let half = calc(wide / 2);
+let quarter = calc(2 * 45deg);
+let gap = calc(wide > 100 ? 8 : 4);
+```
+
+`half` is 60 and `quarter` is an angle. In `gap` the comparison is a [ternary](#syntax-conditional-ternary-expressions)'s test, which chooses between two numbers, so `calc()` still gives a number.
+
+A comparison, text, a list, an object or a block as the value of `calc()` is an error:
+
+```pathogen invalid
+let wide = 120;
+let fits = calc(wide > 100);
+```
+
+```text
+Parse error at line 2, column 17: calc() works out a number or an angle, and this gives true or false. If that is the value you want, leave out calc(); if you want a number, give calc() one
+```
+
+Here the fix is to leave out `calc()`: `let fits = wide > 100;`. The message names what `calc()` was handed, such as true or false, text, a list, an object, a path block or `null`.
+
+- **What the compiler can tell by reading, it reports before the program runs:** a comparison, `&&`, `||` or `!`, text in quotes, a list, an object, a block, `true`, `false`, `null`. The same goes for each value a ternary or a `switch` chooses between: `calc(wide > 100 ? 'wide' : 4)` is refused for its text. You get the error even in a function that nothing calls, and the editor underlines the spot. These errors start `Parse error at line …`.
+- **The rest it finds as the program runs:** a name that holds a list, a call that hands back text. `let sizes = [10, 20];` followed by `let half = calc(sizes);` stops with `Line 2, col 12: calc() works out a number or an angle, and this gives a list. …`. Leaving out `calc()` there would leave a list, so give `calc()` a number: `calc(sizes[0] / 2)`. These errors start `Line …`, and appear only if that `calc()` runs.
+- **A true or false on its own is not a number to `calc()`.** It counts as 1 or 0 in arithmetic ([Numeric Equivalence](#syntax-numeric-equivalence)), so `calc(isWide + 1)` is a number, but the result of `calc()` can't be true or false. With `let isWide = wide > 100;`, the path command `h calc(isWide)` is an error. Say which number you mean: `h calc(isWide ? 80 : 40)`.
+
+### calc() and the merge operator
+
+`<<` merges two things, joins two paths end to end or [applies a worker](#syntax-applying-workers). None of that is arithmetic, so `<<` can't be an operator of `calc()`. Write it on its own, give the result a name, and use the name:
+
+```
+let top = @{ h 50 };
+let side = @{ v 30 };
+let corner = top << side;
+M 10 10
+h calc(corner.length / 2)
+```
+
+With `<<` as an operator inside `calc()`, the program doesn't compile:
+
+```pathogen invalid
+let top = @{ h 50 };
+let side = @{ v 30 };
+let corner = calc(top << side);
+```
+
+```text
+Parse error at line 3, column 19: '<<' can't be an operator in calc(). Write it on its own first, as in `let joined = first << second;`, then use a number in calc(): the name itself if it is a number, or one read from it, as in calc(joined.length)
+```
+
+You get this error wherever the `calc()` is written — a `let`, a `return`, a condition, a path command's argument — even in a function that nothing calls, and the editor underlines the spot.
+
+The rule is about the operator, not about what it makes:
+
+- **Parentheses alone don't change it.** `calc((top << side))` is the same error.
+- **A `<<` that makes a number is refused too.** A [worker applied to `reduce`](#syntax-applying-workers) gives a number, and `calc(sizes.reduce(0) << add)` is still an error. Name the result first, `let whole = sizes.reduce(0) << add;`, and write `calc(whole / 2)`.
+
+Two forms do work, because in each `calc()` is handed a number and never carries out the `<<` itself:
+
+- **A number read from a join in parentheses,** in one line: `h calc((top << side).length)`.
+- **A join passed to a function of your own** that returns a number. With `fn lengthOf(shape) { return shape.length; }` in your program, `calc(lengthOf(top << side) * 2)` works.
 
 ### Conditional (Ternary) Expressions
 
@@ -560,6 +630,11 @@ fn haloProfile(go, pb) {
 let spine = @{ l 120 0 };
 let ribbon = spine.variableOffset() << haloProfile;
 ```
+
+A worker is applied on its own, never inside `calc()`, even when the
+result is a number: `calc([1, 2, 3].reduce(0) << sum)` is a compile
+error ([calc() and the merge operator](#syntax-calc-and-the-merge-operator)).
+Name the result, as `total` is above, and write `calc(total / 2)`.
 
 The right side of `<<` must be a *name* (a lambda variable or a named
 `fn`) — a lambda literal written directly after `<<` is a compile

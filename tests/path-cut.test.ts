@@ -1446,7 +1446,7 @@ describe('pseudo-selectors compose with the seam namespace', () => {
             log(w.segmentAll('cut:first').length);
             let vRun = w.segment('cut:first');
             let edge = w.segment('cut.kA');
-            log(calc(abs(vRun.length - edge.length * 2) < 0.01));
+            log(abs(vRun.length - edge.length * 2) < 0.01);
             // One knife's seam decomposed per command.
             log(w.segmentAll('cut.kA:atomic').length);
           }

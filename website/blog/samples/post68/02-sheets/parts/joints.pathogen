@@ -114,9 +114,9 @@ export fn panel(size, thickness, sides) {
   let close = @{
     z
   };
-  let upper = calc(start << across << down.rotate(90deg));
-  let lower = calc(back.rotate(180deg) << up.rotate(270deg));
-  return calc(upper << lower << close);
+  let upper = start << across << down.rotate(90deg);
+  let lower = back.rotate(180deg) << up.rotate(270deg);
+  return upper << lower << close;
 }
 
 // The five panels of a box with no lid, each at its true

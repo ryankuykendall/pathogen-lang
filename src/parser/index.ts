@@ -1,10 +1,10 @@
 import type { Comment, Program } from './ast';
 
 import { parser as lezerParser } from './pathogen.generated';
-import { buildAST, setExpressionParser } from './ast-builder';
+import { buildAST, buildASTLenient, setExpressionParser } from './ast-builder';
 
 // Wire the Lezer-based expression parser into the AST builder
-import { parseExpression as lezerParseExpression, findExpressionErrorOffset } from './lezer-expression';
+import { parseNestedExpression, findExpressionErrorOffset } from './lezer-expression';
 import { describeBareRange } from './range-value-errors';
 import { reservedBindingAt } from './reserved-bindings';
 import type { ReservedBinding } from './reserved-bindings';
@@ -13,7 +13,8 @@ import { describeExportPlacement, describeIncompleteImport, findModuleViolations
 
 setExpressionParser({
   parse: (input: string) => {
-    const result = lezerParseExpression(input);
+    // The builder's own re-parses: a rule broken inside one is passed up to it.
+    const result = parseNestedExpression(input);
     return { status: result !== null, value: result };
   },
   errorOffset: findExpressionErrorOffset,
@@ -155,7 +156,9 @@ export function describeCommandShadowing(
  */
 export function parseLezer(input: string): { tree: import('@lezer/common').Tree; ast: Program } {
   const tree = lezerParser.parse(input);
-  const ast = buildAST(tree, input);
+  // Lenient: a rule that parse() refuses (`<<` in calc()) is let through, so
+  // the editors still get a tree for the rest of the file.
+  const ast = buildASTLenient(tree, input);
   return { tree, ast };
 }
 

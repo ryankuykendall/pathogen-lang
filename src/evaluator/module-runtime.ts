@@ -47,6 +47,14 @@ export class ModuleTraceError extends Error {
    */
   lastCaller?: object;
 
+  /**
+   * The error was a calc() handed something that is not a number or an angle
+   * (docs/syntax.md "What calc() gives back"). A style value lets that through
+   * where it keeps most errors as raw text, and by the time it sees one from
+   * another file's code, this trace is the only thing left to tell it by.
+   */
+  calcNotANumber?: boolean;
+
   constructor(file: string, line: number | undefined, column: number | undefined, detail: string) {
     super(detail);
     this.name = 'ModuleTraceError';
