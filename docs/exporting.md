@@ -10,7 +10,9 @@ The dialog's live preview shows your artwork, the optional legend, and the brand
 
 In a workspace of several programs, Export takes the program the preview shows, and the dialog's title names it, such as **Export try-sizes**. To export another program, choose it with the chip beside the preview's zoom controls first ([The preview and the program list](#workspace-files-the-preview-and-the-program-list)). To download the workspace's code rather than a drawing, use **Download workspace** ([Downloading a workspace](#workspace-files-downloading-a-workspace)).
 
-The same dialog opens from a saved [snapshot](#snapshots-snapshots) (**Export…** on the workspace's snapshots page). It exports the image you captured without recompiling, so random values don't change. The legend lists the snapshot's code.
+**The file's name.** An exported file is named for the workspace and the program it draws, with `--` between them: the workspace's name as it appears in the page's address, in lowercase with hyphens, then the program's name. In a workspace named "Cartons", at `/workspace/cartons--…`, `main.pathogen` exports as `cartons--main.svg` and `large.pathogen` as `cartons--large.svg`. A program in a folder has the folder's name between the two: `tries/large.pathogen` exports as `cartons--tries--large.svg`. A workspace with one program is named the same way, such as `gear-train--main.svg`. PNG and PDF files are named as SVG files are. The legend's **Name** is the title on its card, and changing it doesn't change the file's name. If your browser asks where to save the file, you can change the name there.
+
+The same dialog opens from a saved [snapshot](#snapshots-snapshots) (**Export…** on the workspace's snapshots page). It exports the image you captured without recompiling, so random values don't change. The legend lists the snapshot's code, and the file is named after the snapshot.
 
 ## The legend (optional)
 

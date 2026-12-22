@@ -32,6 +32,7 @@ import {
   createBrandText,
 } from '../utils/export-chrome.js';
 import { stripToDrawing } from '../utils/export-drawing-only.js';
+import { exportFileName, slugInAddress } from '../utils/export-file-name.js';
 import { fetchChromeFontRules, injectFontRules } from '../utils/export-fonts.js';
 import { embedTextFonts, readTextFonts, showTextFontsOnPage, withRealFontNames } from '../utils/text-fonts.js';
 import type { ShownTextFonts, TextFontSource } from '../utils/text-fonts.js';
@@ -1172,7 +1173,7 @@ class ExportModal extends HTMLElement {
       if (format === 'pdf') computePdfLayout(this._layoutInput());
       if (format === 'png') this._pngDims();
 
-      const suggestedName = `${this._safeName()}.${format}`;
+      const suggestedName = this._suggestedName(format);
       // Acquire the save target FIRST, while the click's transient user
       // activation is still valid — the export pipeline (font fetches,
       // rasterization, svg2pdf) can easily outlive Chrome's ~5s activation
@@ -1220,9 +1221,25 @@ class ExportModal extends HTMLElement {
     return clone;
   }
 
-  _safeName(): string {
-    const workspaceName = this._formData.name || 'untitled';
-    return workspaceName.replace(/[^a-zA-Z0-9_-]/g, '-').replace(/-+/g, '-');
+  /**
+   * The name the file is offered under: the workspace, the folder of the
+   * program exported (the one that drew the preview) when it is in one, and
+   * the program's file name (utils/export-file-name.ts; docs/exporting.md
+   * "The file's name"). From the workspace's own name, never the legend's
+   * Name field: that is the legend's title, and editing it changes the card,
+   * not the file. A snapshot's dialog has no program, and its file is named
+   * after the snapshot.
+   */
+  _suggestedName(format: string): string {
+    const state = this._workspaceState;
+    const program = state?.renderedFiles?.program ?? null;
+    return exportFileName({
+      workspaceName: state?.workspaceName || '',
+      // A snapshot's page is at the workspace's address too: its file takes the snapshot's name alone.
+      slug: program === null ? null : slugInAddress(window.location.pathname),
+      program,
+      format,
+    });
   }
 
   /**

@@ -65,7 +65,7 @@ The preview shows the saved image. Nothing is recompiled, so even heavy artwork 
 The actions sit at the top right of the snapshots page:
 
 - **Start new workspace**: creates a workspace of the snapshot's files, folders and program list, and opens it in the editor on its main. If the snapshot drew a program other than the main, choose that program with the chip beside the preview's zoom controls to see it. It's named after the snapshot, such as `Scatter Rings — dense bottom-left`. A snapshot that kept its default name, such as `Scatter Rings #3`, gives a workspace of that name. The snapshot stays with the original workspace. Random values roll again (see [Before you start](#snapshots-before-you-start-random-values-re-roll)).
-- **Export…**: opens the [Export dialog](#exporting-exporting-your-work) on the saved image, with the same SVG, PNG and PDF formats. The legend's source listing is the file of the program that drew the image. The workspace grid isn't part of a snapshot, so it can't be added.
+- **Export…**: opens the [Export dialog](#exporting-exporting-your-work) on the saved image, with the same SVG, PNG and PDF formats. The legend's source listing is the file of the program that drew the image, and the exported file is named after the snapshot. The workspace grid isn't part of a snapshot, so it can't be added.
 - **⋯ → Rename**: changes the snapshot's name.
 - **⋯ → Delete snapshot**: removes it permanently.
 
