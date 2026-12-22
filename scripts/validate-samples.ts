@@ -27,6 +27,12 @@ interface ElementInfo {
   index: number;
   /** Text only: fraction of this text's area that lands on a geometry element's real stroke or fill, keyed by that element's index. */
   hits?: Record<number, number>;
+  /**
+   * Text only: the geometry elements this text sits wholly inside the fill of,
+   * with none of it on their stroke. That is a label on a filled shape (a name
+   * on a panel, a number on a card), not a collision.
+   */
+  backdrops?: Record<number, boolean>;
 };
 }
 
@@ -118,6 +124,8 @@ function runChecks(
   sourceLayerCount: number,
 
   marginPx: number = MARGIN_PX,
+  /** --labels: filled with each text the label rule passes that the area test would have flagged. */
+  labels: string[] | null = null,
 ): Warning[] {
   const warnings: Warning[] = [];
 
@@ -184,6 +192,22 @@ function runChecks(
     for (const geo of geometryElements) {
       if (geo.bbox.width === 0) continue;
       if (sameSnippet(text, geo)) continue;
+      // A label that lies wholly inside a shape's fill, clear of its stroke,
+      // is written on that shape. Text that straddles the shape's edge, or
+      // touches its stroke, is still measured below.
+      if (text.backdrops?.[geo.index]) {
+        // --labels: say what the area test alone would have made of this one,
+        // so the rule can be audited over samples written before it.
+        if (labels) {
+          const sampled = text.hits?.[geo.index];
+          const share = sampled !== undefined ? sampled : overlapArea(text.bbox, geo.bbox) / textArea;
+          if (share >= OVERLAP_THRESHOLD) {
+            const shape = geo.id ? `<${geo.tagName}>#${geo.id}` : `<${geo.tagName}>`;
+            labels.push(`"${truncate(text.textContent)}" lies wholly inside the fill of ${shape}`);
+          }
+        }
+        continue;
+      }
       // The measured fraction (text area on the element's real stroke or fill)
       // wins; the bounding-box overlap is the fallback when nothing was sampled.
       const measured = text.hits?.[geo.index];
@@ -285,7 +309,12 @@ program
   .argument('[dir]', 'Directory of compiled samples, or a parent of per-post directories', 'website/blog/samples')
   .option('--strict', 'Exit with code 1 if any warnings are found')
   .option('--margin <px>', 'Margin requirement in px', String(MARGIN_PX))
-  .action(async (dir: string, opts: { strict?: boolean; margin?: string }) => {
+  .option(
+    '--labels',
+    'Also list each text that passes as a label on a filled shape (wholly inside its fill, off its stroke) and that the area test alone would have flagged: an audit of that rule',
+  )
+  .option('--no-previews', 'Write no preview PNGs: check only, and change no file')
+  .action(async (dir: string, opts: { strict?: boolean; margin?: string; labels?: boolean; previews?: boolean }) => {
     const margin = parseInt(opts.margin || String(MARGIN_PX), 10);
     const sampleDir = resolve(dir);
 
@@ -345,6 +374,8 @@ program
           '--margin',
           String(margin),
           ...(opts.strict ? ['--strict'] : []),
+          ...(opts.labels ? ['--labels'] : []),
+          ...(opts.previews === false ? ['--no-previews'] : []),
         ],
         {
           stdio: 'inherit',
@@ -388,9 +419,11 @@ program
 
     // Create previews directory
     const previewDir = join(sampleDir, 'previews');
-    if (!existsSync(previewDir)) {
+    const writePreviews = opts.previews !== false;
+    if (writePreviews && !existsSync(previewDir)) {
       mkdirSync(previewDir, { recursive: true });
     }
+    let totalLabels = 0;
 
     console.log(`Validating ${svgFiles.length} samples in ${dir}`);
     console.log(`  Margin requirement: ${margin}px`);
@@ -445,7 +478,9 @@ program
       };
 
       // Set viewport to match SVG dimensions
-      await page.setViewport({ width: viewBox.width, height: viewBox.height, deviceScaleFactor: 2 });
+      // A ViewBox a program works out needn't be a whole number, and the
+      // browser takes only whole pixels for its window.
+      await page.setViewport({ width: Math.ceil(viewBox.width), height: Math.ceil(viewBox.height), deviceScaleFactor: 2 });
 
       // Load SVG as data URI
       const dataUri = `data:image/svg+xml;base64,${Buffer.from(svgContent).toString('base64')}`;
@@ -543,6 +578,7 @@ program
           if (results[i].tagName !== 'text') continue;
           const tr = rects[i];
           const hits: Record<number, number> = {};
+          const backdrops: Record<number, boolean> = {};
           for (let j = 0; j < results.length; j++) {
             if (results[j].tagName === 'text') continue;
             const gr = rects[j];
@@ -560,25 +596,36 @@ program
             const rows = Math.max(3, Math.min(12, Math.round(tr.height / 2)));
             let samples = 0;
             let hit = 0;
+            let onStroke = 0;
+            let inFill = 0;
             for (let r = 0; r < rows; r++) {
               for (let c = 0; c < cols; c++) {
                 const sx = tr.left + ((c + 0.5) / cols) * tr.width;
                 const sy = tr.top + ((r + 0.5) / rows) * tr.height;
                 const pt = new DOMPoint(sx, sy).matrixTransform(inv);
                 samples++;
-                if ((testStroke && el.isPointInStroke(pt)) || (testFill && el.isPointInFill(pt))) hit++;
+                const stroke = testStroke && el.isPointInStroke(pt);
+                const fill = testFill && el.isPointInFill(pt);
+                if (stroke) onStroke++;
+                if (fill) inFill++;
+                if (stroke || fill) hit++;
               }
             }
             hits[j] = samples > 0 ? hit / samples : 0;
+            // Every sampled point inside the fill and none on the stroke: the
+            // text is written on this shape.
+            backdrops[j] = samples > 0 && inFill === samples && onStroke === 0;
           }
           results[i].hits = hits;
+          results[i].backdrops = backdrops;
         }
 
         return results;
       });
 
       // Run validation checks
-      const warnings = runChecks(elements, viewBox, sourceHasGroupLayer, sourceLayerCount, margin);
+      const labels: string[] | null = opts.labels ? [] : null;
+      const warnings = runChecks(elements, viewBox, sourceHasGroupLayer, sourceLayerCount, margin, labels);
 
       // 6. Formatting check — required before review/publication
       if (needsFormatting) {
@@ -595,8 +642,10 @@ program
       }
 
       // Screenshot (use the img-based HTML for cleaner rendering)
-      await page.setContent(html, { waitUntil: 'domcontentloaded' });
-      await page.screenshot({ path: previewPath, fullPage: true });
+      if (writePreviews) {
+        await page.setContent(html, { waitUntil: 'domcontentloaded' });
+        await page.screenshot({ path: previewPath, fullPage: true });
+      }
 
       // Report
       const status = warnings.length === 0 ? '✓' : '⚠';
@@ -604,6 +653,10 @@ program
       for (const w of warnings) {
         console.log(`      [${w.type}] ${w.message}`);
       }
+      for (const label of labels ?? []) {
+        console.log(`      [label-on-shape, passed] ${label}`);
+      }
+      totalLabels += labels?.length ?? 0;
 
       results.push({ file: svgFile, warnings, previewPath });
       totalWarnings += warnings.length;
@@ -614,7 +667,8 @@ program
     // Summary
     console.log();
     console.log(`Summary: ${svgFiles.length} files, ${totalWarnings} warning(s)`);
-    console.log(`PNG previews: ${previewDir}/`);
+    if (opts.labels) console.log(`Labels passed that the area test would have flagged: ${totalLabels}`);
+    if (writePreviews) console.log(`PNG previews: ${previewDir}/`);
 
     if (totalWarnings > 0 && !opts.strict) {
       console.log();

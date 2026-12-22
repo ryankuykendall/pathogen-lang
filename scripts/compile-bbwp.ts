@@ -226,9 +226,15 @@ program
 
     // Auto-detect dimensions
     const detected = autoDetectDimensions(source);
-    const viewBox = opts.viewBox || detected.viewBox || '0 0 200 200';
-    const width = opts.width || detected.width || '200';
-    const height = opts.height || detected.height || '200';
+    // A program can work its ViewBox out (`define ViewBox(0, 0, page.width,
+    // page.height)`), which the text search above can't read. Then no size is
+    // passed to the compile, which uses the program's own, and the size is read
+    // back from the drawing for this script's report and page.
+    const worksOutViewBox =
+      !opts.viewBox && !opts.width && !opts.height && !detected.viewBox && /define\s+ViewBox\s*\(/.test(source);
+    let viewBox = opts.viewBox || detected.viewBox || '0 0 200 200';
+    let width = opts.width || detected.width || '200';
+    let height = opts.height || detected.height || '200';
     const scale = parseInt(opts.scale, 10);
 
     // Determine render mode: auto-detect unless forced
@@ -255,21 +261,20 @@ program
       console.log(`Compiling: ${file}`);
       console.log(`  Roadmap:  ${roadmap}`);
       console.log(`  Feature:  ${feature}`);
-      console.log(`  ViewBox:  ${viewBox}`);
-      console.log(`  Size:     ${width}x${height}${useGpu ? ` @ ${scale}x` : ''}`);
+      if (worksOutViewBox) {
+        console.log('  ViewBox:  worked out by the program (read from the drawing below)');
+      } else {
+        console.log(`  ViewBox:  ${viewBox}`);
+        console.log(`  Size:     ${width}x${height}${useGpu ? ` @ ${scale}x` : ''}`);
+      }
       console.log(`  Render:   ${useGpu ? 'GPU (headless Chrome)' : 'string-based (no Puppeteer)'}`);
     }
 
     // Step 1: Compile to SVG (skipped when --svg is provided)
     const tmpSvg = join(PROJECT_ROOT, '.compile-bbwp-tmp.svg');
     if (!opts.svg) {
-      const cliArgs = [
-        `--src=${file}`,
-        `--output-svg-file=${tmpSvg}`,
-        `--viewBox=${viewBox}`,
-        `--width=${width}`,
-        `--height=${height}`,
-      ];
+      const cliArgs = [`--src=${file}`, `--output-svg-file=${tmpSvg}`];
+      if (!worksOutViewBox) cliArgs.push(`--viewBox=${viewBox}`, `--width=${width}`, `--height=${height}`);
       cliArgs.push('--include-metadata');
       if (useGpu) {
         cliArgs.push('--render-gpu', `--scale=${scale}`);
@@ -297,6 +302,15 @@ program
     // Step 2: Read the SVG (compiled output, or the pre-built one) and wrap in HTML
     const svgPath = opts.svg ?? tmpSvg;
     const svgContent = readFileSync(svgPath, 'utf-8');
+    if (worksOutViewBox && !opts.svg) {
+      const root = /<svg\b[^>]*>/.exec(svgContent)?.[0] ?? '';
+      const attribute = (name: string): string | undefined => new RegExp(`\\s${name}="([^"]*)"`).exec(root)?.[1];
+      viewBox = attribute('viewBox') ?? viewBox;
+      width = attribute('width') ?? width;
+      height = attribute('height') ?? height;
+      console.log(`  ViewBox:  ${viewBox}`);
+      console.log(`  Size:     ${width}x${height}`);
+    }
     const timestamp = generateTimestamp();
     const bbwpHtml = wrapSvgInHtml(svgContent, {
       feature,

@@ -252,7 +252,7 @@
     "ok": true
   },
   {
-    "label": "[light] the series list has the series’ five titles in order, this post’s in bold and not a link, the other four as links that answer 200",
+    "label": "[light] the series list has the series’ 6 titles in order, this post’s in bold and not a link, the others as links that answer 200",
     "ok": true
   },
   {
@@ -288,7 +288,7 @@
     "ok": true
   },
   {
-    "label": "every link in the post’s body to a page of the site answers 200, and each link into the docs names a heading the docs page has (16 links)",
+    "label": "every link in the post’s body to a page of the site answers 200, and each link into the docs names a heading the docs page has (17 links)",
     "ok": true
   },
   {
@@ -368,7 +368,7 @@
     "ok": true
   },
   {
-    "label": "[dark] the series list has the series’ five titles in order, this post’s in bold and not a link, the other four as links that answer 200",
+    "label": "[dark] the series list has the series’ 6 titles in order, this post’s in bold and not a link, the others as links that answer 200",
     "ok": true
   },
   {
@@ -459,7 +459,7 @@
       "200  https://en.wikipedia.org/wiki/Box_joint",
       "200  https://florianfesti.github.io/boxes/html/usermanual.html",
       "200  https://laserflair.co.uk/plywood-pitfalls/",
-      "200  https://courses.ideate.cmu.edu/16-223/f2017/text/flatpack/boxes.html",
+      "no answer: UND_ERR_CONNECT_TIMEOUT  https://courses.ideate.cmu.edu/16-223/f2017/text/flatpack/boxes.html",
       "200  https://help.ponoko.com/en/articles/4442594-how-much-material-does-the-laser-burn-away",
       "200  https://docs.lightburnsoftware.com/latest/GetStarted/ColorsAndLayers/",
       "200  https://help.ponoko.com/en/articles/2688732-how-should-i-specify-laser-actions",

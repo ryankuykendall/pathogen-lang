@@ -662,9 +662,10 @@ for (const theme of ['light', 'dark']) {
     { h1: top.h1, tab: top.tab, part: top.part },
   );
   check(
-    `[${theme}] the series list has the series’ five titles in order, this post’s in bold and not a link, the other four as links that answer 200`,
+    // Every part written so far: five when this post was published, six with the carton.
+    `[${theme}] the series list has the series’ ${seriesPosts.length} titles in order, this post’s in bold and not a link, the others as links that answer 200`,
     top.heading === `Series: ${SERIES}` &&
-      seriesPosts.length === 5 &&
+      seriesPosts.length >= PART &&
       same(
         top.items,
         seriesPosts.map((one) => (one.part === PART ? { title: one.title, href: null, bold: true } : { title: one.title, href: `/blog/${one.slug}`, bold: false })),

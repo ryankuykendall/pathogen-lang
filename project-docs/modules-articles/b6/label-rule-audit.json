@@ -1,0 +1,1098 @@
+[
+  {
+    "post": "post1",
+    "name": "reactive-colors",
+    "clean": false,
+    "warnings": 6,
+    "labels": [
+      {
+        "text": "--primary",
+        "shape": "<path>#card"
+      },
+      {
+        "text": "--accent",
+        "shape": "<path>#glow"
+      },
+      {
+        "text": "primary",
+        "shape": "<path>#glow"
+      },
+      {
+        "text": "primary",
+        "shape": "<path>#chip1"
+      },
+      {
+        "text": "accent",
+        "shape": "<path>#glow"
+      },
+      {
+        "text": "accent",
+        "shape": "<path>#chip2"
+      }
+    ]
+  },
+  {
+    "post": "post10",
+    "name": "before-after",
+    "clean": false,
+    "warnings": 3,
+    "labels": [
+      {
+        "text": "let c = Color('#cc0000');",
+        "shape": "<path>#before-code-bg"
+      },
+      {
+        "text": "let light = c.lighten(0.2);",
+        "shape": "<path>#before-code-bg"
+      },
+      {
+        "text": "let faded = c.alpha(0.5);",
+        "shape": "<path>#before-code-bg"
+      },
+      {
+        "text": "let c = #cc0000;",
+        "shape": "<path>#after-code-bg"
+      },
+      {
+        "text": "let light = c.lighten(20%);",
+        "shape": "<path>#after-code-bg"
+      },
+      {
+        "text": "let faded = c.alpha(50%);",
+        "shape": "<path>#after-code-bg"
+      }
+    ]
+  },
+  {
+    "post": "post10",
+    "name": "reactive-palette",
+    "clean": false,
+    "warnings": 7,
+    "labels": [
+      {
+        "text": "let base = Color(CSSVar('--...",
+        "shape": "<path>#code-bg"
+      },
+      {
+        "text": "let",
+        "shape": "<path>#code-bg"
+      }
+    ]
+  },
+  {
+    "post": "post10",
+    "name": "reactive-tints",
+    "clean": false,
+    "warnings": 7,
+    "labels": [
+      {
+        "text": "let base = Color(CSSVar('--...",
+        "shape": "<path>#code-bg"
+      },
+      {
+        "text": "let tint = base.lighten(20%);",
+        "shape": "<path>#code-bg"
+      },
+      {
+        "text": "let",
+        "shape": "<path>#code-bg"
+      },
+      {
+        "text": "let",
+        "shape": "<path>#code-bg"
+      },
+      {
+        "text": "// 20% → 0.2",
+        "shape": "<path>#code-bg"
+      }
+    ]
+  },
+  {
+    "post": "post11",
+    "name": "bbox-measurement",
+    "clean": false,
+    "warnings": 5,
+    "labels": [
+      {
+        "text": "font-size: 10",
+        "shape": "<path>#bb1"
+      }
+    ]
+  },
+  {
+    "post": "post11",
+    "name": "collision-avoidance",
+    "clean": false,
+    "warnings": 13,
+    "labels": [
+      {
+        "text": "beta",
+        "shape": "<path>#l-collisions"
+      },
+      {
+        "text": "zeta",
+        "shape": "<path>#l-collisions"
+      },
+      {
+        "text": "theta",
+        "shape": "<path>#l-collisions"
+      },
+      {
+        "text": "alpha",
+        "shape": "<path>#r-ok"
+      },
+      {
+        "text": "beta",
+        "shape": "<path>#r-ok"
+      },
+      {
+        "text": "gamma",
+        "shape": "<path>#r-ok"
+      },
+      {
+        "text": "delta",
+        "shape": "<path>#r-ok"
+      },
+      {
+        "text": "epsilon",
+        "shape": "<path>#r-ok"
+      },
+      {
+        "text": "zeta",
+        "shape": "<path>#r-ok"
+      },
+      {
+        "text": "eta",
+        "shape": "<path>#r-ok"
+      },
+      {
+        "text": "theta",
+        "shape": "<path>#r-ok"
+      }
+    ]
+  },
+  {
+    "post": "post16",
+    "name": "radial-bar",
+    "clean": false,
+    "warnings": 2,
+    "labels": [
+      {
+        "text": "7.6%",
+        "shape": "<path>#bars-all"
+      }
+    ]
+  },
+  {
+    "post": "post16",
+    "name": "wedge-diag-16",
+    "clean": false,
+    "warnings": 28,
+    "labels": [
+      {
+        "text": "iCr:16 oCr:16",
+        "shape": "<path>#wedges"
+      },
+      {
+        "text": "iCr:16 oCr:16",
+        "shape": "<path>#wedges"
+      },
+      {
+        "text": "iCr:16 oCr:16",
+        "shape": "<path>#xor"
+      },
+      {
+        "text": "iCr:16 oCr:16",
+        "shape": "<path>#wedges"
+      }
+    ]
+  },
+  {
+    "post": "post16",
+    "name": "wedge-diag-4",
+    "clean": false,
+    "warnings": 22,
+    "labels": [
+      {
+        "text": "iCr:4 oCr:4",
+        "shape": "<path>#wedges"
+      },
+      {
+        "text": "iCr:4 oCr:4",
+        "shape": "<path>#wedges"
+      },
+      {
+        "text": "iCr:4 oCr:4",
+        "shape": "<path>#wedges"
+      },
+      {
+        "text": "iCr:4 oCr:4",
+        "shape": "<path>#wedges"
+      },
+      {
+        "text": "iCr:4 oCr:4",
+        "shape": "<path>#wedges"
+      }
+    ]
+  },
+  {
+    "post": "post2",
+    "name": "gauge-dashboard",
+    "clean": false,
+    "warnings": 1,
+    "labels": [
+      {
+        "text": "km/h",
+        "shape": "<path>#g1"
+      },
+      {
+        "text": "°C",
+        "shape": "<path>#g2"
+      },
+      {
+        "text": "Fuel",
+        "shape": "<path>#g3"
+      }
+    ]
+  },
+  {
+    "post": "post22",
+    "name": "architecture",
+    "clean": false,
+    "warnings": 1,
+    "labels": [
+      {
+        "text": "Language Services",
+        "shape": "<path>#center-box"
+      },
+      {
+        "text": "src/language-services/",
+        "shape": "<path>#center-box"
+      },
+      {
+        "text": "getCompletions()",
+        "shape": "<path>#center-box"
+      },
+      {
+        "text": "getDiagnostics()",
+        "shape": "<path>#center-box"
+      },
+      {
+        "text": "getHoverInfo()",
+        "shape": "<path>#center-box"
+      },
+      {
+        "text": "formatDocument()",
+        "shape": "<path>#center-box"
+      },
+      {
+        "text": "... 12 more",
+        "shape": "<path>#center-box"
+      },
+      {
+        "text": "VS Code",
+        "shape": "<path>#vscode-border"
+      },
+      {
+        "text": "Playground",
+        "shape": "<path>#playground-border"
+      },
+      {
+        "text": "CLI",
+        "shape": "<path>#cli-border"
+      },
+      {
+        "text": "(LSP)",
+        "shape": "<path>#vscode-border"
+      },
+      {
+        "text": "(browser)",
+        "shape": "<path>#playground-border"
+      },
+      {
+        "text": "(batch)",
+        "shape": "<path>#cli-border"
+      }
+    ]
+  },
+  {
+    "post": "post24",
+    "name": "harmonies-blueprint",
+    "clean": true,
+    "warnings": 0,
+    "labels": [
+      {
+        "text": "H-01",
+        "shape": "<path>#p-0-frame"
+      },
+      {
+        "text": "H-02",
+        "shape": "<path>#p-1-frame"
+      },
+      {
+        "text": "H-03",
+        "shape": "<path>#p-2-frame"
+      },
+      {
+        "text": "H-04",
+        "shape": "<path>#p-3-frame"
+      },
+      {
+        "text": "P-01",
+        "shape": "<path>#p-4-frame"
+      },
+      {
+        "text": "P-02",
+        "shape": "<path>#p-5-frame"
+      },
+      {
+        "text": "ANALOGOUS",
+        "shape": "<path>#p-0-frame"
+      },
+      {
+        "text": "TRIADIC",
+        "shape": "<path>#p-1-frame"
+      },
+      {
+        "text": "TETRADIC",
+        "shape": "<path>#p-2-frame"
+      },
+      {
+        "text": "SPLIT-COMP",
+        "shape": "<path>#p-3-frame"
+      },
+      {
+        "text": "LIGHTNESS",
+        "shape": "<path>#p-4-frame"
+      },
+      {
+        "text": "INTERPOLATE",
+        "shape": "<path>#p-5-frame"
+      },
+      {
+        "text": "3 colors  ·  Δh = ±30°",
+        "shape": "<path>#p-0-frame"
+      },
+      {
+        "text": "3 colors  ·  Δh = ±120°",
+        "shape": "<path>#p-1-frame"
+      },
+      {
+        "text": "4 colors  ·  Δh = 90° steps",
+        "shape": "<path>#p-2-frame"
+      },
+      {
+        "text": "3 colors  ·  BASE + ±30° fr...",
+        "shape": "<path>#p-3-frame"
+      },
+      {
+        "text": "5 stops  ·  L = 0.15, 0.35,...",
+        "shape": "<path>#p-4-frame"
+      },
+      {
+        "text": "5 stops  ·  BASE → #457b9d",
+        "shape": "<path>#p-5-frame"
+      },
+      {
+        "text": "−30°",
+        "shape": "<path>#p-0-frame"
+      },
+      {
+        "text": "BASE",
+        "shape": "<path>#p-0-frame"
+      },
+      {
+        "text": "+30°",
+        "shape": "<path>#p-0-frame"
+      },
+      {
+        "text": "BASE",
+        "shape": "<path>#p-1-frame"
+      },
+      {
+        "text": "+120°",
+        "shape": "<path>#p-1-frame"
+      },
+      {
+        "text": "−120°",
+        "shape": "<path>#p-1-frame"
+      },
+      {
+        "text": "BASE",
+        "shape": "<path>#p-2-frame"
+      },
+      {
+        "text": "+90°",
+        "shape": "<path>#p-2-frame"
+      },
+      {
+        "text": "+180°",
+        "shape": "<path>#p-2-frame"
+      },
+      {
+        "text": "+270°",
+        "shape": "<path>#p-2-frame"
+      },
+      {
+        "text": "BASE",
+        "shape": "<path>#p-3-frame"
+      },
+      {
+        "text": "+150°",
+        "shape": "<path>#p-3-frame"
+      },
+      {
+        "text": "+210°",
+        "shape": "<path>#p-3-frame"
+      },
+      {
+        "text": "0.15",
+        "shape": "<path>#p-4-frame"
+      },
+      {
+        "text": "0.35",
+        "shape": "<path>#p-4-frame"
+      },
+      {
+        "text": "0.55",
+        "shape": "<path>#p-4-frame"
+      },
+      {
+        "text": "0.75",
+        "shape": "<path>#p-4-frame"
+      },
+      {
+        "text": "0.95",
+        "shape": "<path>#p-4-frame"
+      },
+      {
+        "text": "0%",
+        "shape": "<path>#p-5-frame"
+      },
+      {
+        "text": "25%",
+        "shape": "<path>#p-5-frame"
+      },
+      {
+        "text": "50%",
+        "shape": "<path>#p-5-frame"
+      },
+      {
+        "text": "75%",
+        "shape": "<path>#p-5-frame"
+      },
+      {
+        "text": "100%",
+        "shape": "<path>#p-5-frame"
+      }
+    ]
+  },
+  {
+    "post": "post24",
+    "name": "harmonies-wheel",
+    "clean": true,
+    "warnings": 0,
+    "labels": [
+      {
+        "text": "OKLCH",
+        "shape": "<path>#hub"
+      },
+      {
+        "text": "HARMONY",
+        "shape": "<path>#hub"
+      }
+    ]
+  },
+  {
+    "post": "post24",
+    "name": "lightdark-conic",
+    "clean": false,
+    "warnings": 13,
+    "labels": [
+      {
+        "text": "BASE",
+        "shape": "<path>#chip-1"
+      },
+      {
+        "text": "LIGHTEN",
+        "shape": "<path>#chip-2"
+      },
+      {
+        "text": "DARKEN",
+        "shape": "<path>#chip-3"
+      },
+      {
+        "text": "DESAT.",
+        "shape": "<path>#chip-5"
+      },
+      {
+        "text": "HUE +90°",
+        "shape": "<path>#chip-6"
+      },
+      {
+        "text": "COMP.",
+        "shape": "<path>#chip-7"
+      }
+    ]
+  },
+  {
+    "post": "post24",
+    "name": "methods-radial",
+    "clean": true,
+    "warnings": 0,
+    "labels": [
+      {
+        "text": "OKLCH",
+        "shape": "<path>#hub"
+      },
+      {
+        "text": "MANIPULATION",
+        "shape": "<path>#hub"
+      }
+    ]
+  },
+  {
+    "post": "post24",
+    "name": "theme-combined",
+    "clean": false,
+    "warnings": 4,
+    "labels": [
+      {
+        "text": "--bg",
+        "shape": "<path>#legend-bg"
+      },
+      {
+        "text": "--primary",
+        "shape": "<path>#legend-bg"
+      },
+      {
+        "text": "--secondary",
+        "shape": "<path>#legend-bg"
+      },
+      {
+        "text": "--accent",
+        "shape": "<path>#legend-bg"
+      },
+      {
+        "text": "backdrop",
+        "shape": "<path>#legend-bg"
+      },
+      {
+        "text": "star",
+        "shape": "<path>#legend-bg"
+      },
+      {
+        "text": "orbit",
+        "shape": "<path>#legend-bg"
+      },
+      {
+        "text": "arcs / halo / ticks",
+        "shape": "<path>#legend-bg"
+      },
+      {
+        "text": "01 / PRIMARY",
+        "shape": "<path>#stage-backdrop"
+      },
+      {
+        "text": "01 / PRIMARY",
+        "shape": "<path>#actor-0"
+      },
+      {
+        "text": "--primary",
+        "shape": "<path>#stage-backdrop"
+      },
+      {
+        "text": "--primary",
+        "shape": "<path>#actor-0"
+      },
+      {
+        "text": "dominant · action · focus",
+        "shape": "<path>#stage-backdrop"
+      },
+      {
+        "text": "dominant · action · focus",
+        "shape": "<path>#actor-0"
+      },
+      {
+        "text": "02 / SECONDARY",
+        "shape": "<path>#stage-backdrop"
+      },
+      {
+        "text": "02 / SECONDARY",
+        "shape": "<path>#actor-1"
+      },
+      {
+        "text": "--secondary",
+        "shape": "<path>#stage-backdrop"
+      },
+      {
+        "text": "--secondary",
+        "shape": "<path>#actor-1"
+      },
+      {
+        "text": "supporting · balance",
+        "shape": "<path>#stage-backdrop"
+      },
+      {
+        "text": "supporting · balance",
+        "shape": "<path>#actor-1"
+      },
+      {
+        "text": "03 / ACCENT",
+        "shape": "<path>#stage-backdrop"
+      },
+      {
+        "text": "03 / ACCENT",
+        "shape": "<path>#spotlight-2"
+      },
+      {
+        "text": "03 / ACCENT",
+        "shape": "<path>#actor-2"
+      },
+      {
+        "text": "--accent",
+        "shape": "<path>#stage-backdrop"
+      },
+      {
+        "text": "--accent",
+        "shape": "<path>#actor-2"
+      },
+      {
+        "text": "highlight · punctuate",
+        "shape": "<path>#stage-backdrop"
+      },
+      {
+        "text": "highlight · punctuate",
+        "shape": "<path>#actor-2"
+      }
+    ]
+  },
+  {
+    "post": "post24",
+    "name": "variant-b-radial",
+    "clean": true,
+    "warnings": 0,
+    "labels": [
+      {
+        "text": "L  0.55",
+        "shape": "<path>#ring-ann-bg"
+      },
+      {
+        "text": "L  0.75",
+        "shape": "<path>#ring-ann-bg"
+      },
+      {
+        "text": "OKLCH",
+        "shape": "<path>#hub-fill"
+      },
+      {
+        "text": "HUE CONSERVATORY",
+        "shape": "<path>#hub-fill"
+      },
+      {
+        "text": "L 0.55  /  L 0.75",
+        "shape": "<path>#hub-fill"
+      }
+    ]
+  },
+  {
+    "post": "post24",
+    "name": "variant-b2-radial-wedges",
+    "clean": false,
+    "warnings": 4,
+    "labels": [
+      {
+        "text": "L  0.55",
+        "shape": "<path>#ring-ann-bg"
+      },
+      {
+        "text": "L  0.75",
+        "shape": "<path>#ring-ann-bg"
+      },
+      {
+        "text": "OKLCH",
+        "shape": "<path>#hub-cover"
+      },
+      {
+        "text": "HUE ROSETTE",
+        "shape": "<path>#hub-cover"
+      },
+      {
+        "text": "L 0.55  /  L 0.75",
+        "shape": "<path>#hub-cover"
+      }
+    ]
+  },
+  {
+    "post": "post24",
+    "name": "variant-b3-slim-wedges",
+    "clean": true,
+    "warnings": 0,
+    "labels": [
+      {
+        "text": "L  0.55",
+        "shape": "<path>#ring-ann-bg"
+      },
+      {
+        "text": "L  0.75",
+        "shape": "<path>#ring-ann-bg"
+      },
+      {
+        "text": "OKLCH",
+        "shape": "<path>#hub-cover"
+      },
+      {
+        "text": "HUE GARLAND",
+        "shape": "<path>#hub-cover"
+      },
+      {
+        "text": "L 0.55  /  L 0.75",
+        "shape": "<path>#hub-cover"
+      }
+    ]
+  },
+  {
+    "post": "post3",
+    "name": "freeform-scatter",
+    "clean": false,
+    "warnings": 2,
+    "labels": [
+      {
+        "text": "#e63946",
+        "shape": "<path>#field"
+      },
+      {
+        "text": "#f4a261",
+        "shape": "<path>#field"
+      },
+      {
+        "text": "#9b5de5",
+        "shape": "<path>#field"
+      },
+      {
+        "text": "#2a9d8f",
+        "shape": "<path>#field"
+      },
+      {
+        "text": "#f72585",
+        "shape": "<path>#field"
+      },
+      {
+        "text": "#4cc9f0",
+        "shape": "<path>#field"
+      }
+    ]
+  },
+  {
+    "post": "post3",
+    "name": "mesh-landscape",
+    "clean": false,
+    "warnings": 5,
+    "labels": [
+      {
+        "text": "MeshGradient — Sunset: getR...",
+        "shape": "<path>#water-layer"
+      }
+    ]
+  },
+  {
+    "post": "post4",
+    "name": "terrain-map",
+    "clean": false,
+    "warnings": 3,
+    "labels": [
+      {
+        "text": "0.00 ocean",
+        "shape": "<path>#legend-bg"
+      },
+      {
+        "text": "0.15 beach",
+        "shape": "<path>#legend-bg"
+      },
+      {
+        "text": "0.35 lowland",
+        "shape": "<path>#legend-bg"
+      },
+      {
+        "text": "0.55 forest",
+        "shape": "<path>#legend-bg"
+      },
+      {
+        "text": "0.75 ridge",
+        "shape": "<path>#legend-bg"
+      },
+      {
+        "text": "0.92 summit",
+        "shape": "<path>#legend-bg"
+      }
+    ]
+  },
+  {
+    "post": "post4",
+    "name": "topo-crystal-annotated",
+    "clean": false,
+    "warnings": 5,
+    "labels": [
+      {
+        "text": "Rendered",
+        "shape": "<path>#left-fill"
+      }
+    ]
+  },
+  {
+    "post": "post4",
+    "name": "topo-nested-rects-annotated",
+    "clean": false,
+    "warnings": 5,
+    "labels": [
+      {
+        "text": "Rendered",
+        "shape": "<path>#left-fill"
+      }
+    ]
+  },
+  {
+    "post": "post41",
+    "name": "06-medallion-kit",
+    "clean": true,
+    "warnings": 0,
+    "labels": [
+      {
+        "text": "3",
+        "shape": "<path>#wedges"
+      },
+      {
+        "text": "4",
+        "shape": "<path>#wedges"
+      },
+      {
+        "text": "5",
+        "shape": "<path>#wedges"
+      },
+      {
+        "text": "6",
+        "shape": "<path>#wedges"
+      },
+      {
+        "text": "1",
+        "shape": "<path>#wedges"
+      },
+      {
+        "text": "2",
+        "shape": "<path>#wedges"
+      }
+    ]
+  },
+  {
+    "post": "post5",
+    "name": "pipeline-flow",
+    "clean": false,
+    "warnings": 4,
+    "labels": [
+      {
+        "text": ".pathogen",
+        "shape": "<path>#box1"
+      },
+      {
+        "text": "Source",
+        "shape": "<path>#box1"
+      },
+      {
+        "text": "Compiler",
+        "shape": "<path>#box2"
+      },
+      {
+        "text": "GPU",
+        "shape": "<path>#box3"
+      },
+      {
+        "text": "Renderer",
+        "shape": "<path>#box3"
+      },
+      {
+        "text": "SVG +",
+        "shape": "<path>#box4"
+      },
+      {
+        "text": "base64",
+        "shape": "<path>#box4"
+      },
+      {
+        "text": "Blog",
+        "shape": "<path>#box5"
+      }
+    ]
+  },
+  {
+    "post": "post6",
+    "name": "drawto-convenience",
+    "clean": false,
+    "warnings": 7,
+    "labels": [
+      {
+        "text": "Manual: M + draw()",
+        "shape": "<path>#badge-manual"
+      },
+      {
+        "text": "Convenience: drawTo()",
+        "shape": "<path>#badge-drawto"
+      }
+    ]
+  },
+  {
+    "post": "post69/04-carton",
+    "name": "main",
+    "clean": true,
+    "warnings": 0,
+    "labels": [
+      {
+        "text": "outer flap",
+        "shape": "<path>#sheet"
+      },
+      {
+        "text": "length",
+        "shape": "<path>#sheet"
+      },
+      {
+        "text": "303.2 by 156.4",
+        "shape": "<path>#sheet"
+      },
+      {
+        "text": "outer flap",
+        "shape": "<path>#sheet"
+      },
+      {
+        "text": "inner flap",
+        "shape": "<path>#sheet"
+      },
+      {
+        "text": "width",
+        "shape": "<path>#sheet"
+      },
+      {
+        "text": "203.2 by 156.4",
+        "shape": "<path>#sheet"
+      },
+      {
+        "text": "inner flap",
+        "shape": "<path>#sheet"
+      },
+      {
+        "text": "outer flap",
+        "shape": "<path>#sheet"
+      },
+      {
+        "text": "length",
+        "shape": "<path>#sheet"
+      },
+      {
+        "text": "303.2 by 156.4",
+        "shape": "<path>#sheet"
+      },
+      {
+        "text": "outer flap",
+        "shape": "<path>#sheet"
+      },
+      {
+        "text": "inner flap",
+        "shape": "<path>#sheet"
+      },
+      {
+        "text": "width",
+        "shape": "<path>#sheet"
+      },
+      {
+        "text": "203.2 by 156.4",
+        "shape": "<path>#sheet"
+      },
+      {
+        "text": "inner flap",
+        "shape": "<path>#sheet"
+      }
+    ]
+  },
+  {
+    "post": "post69/04-carton",
+    "name": "section",
+    "clean": true,
+    "warnings": 0,
+    "labels": [
+      {
+        "text": "outer flap",
+        "shape": "<path>#wall"
+      },
+      {
+        "text": "inner flap",
+        "shape": "<path>#under"
+      }
+    ]
+  },
+  {
+    "post": "post69",
+    "name": "01-body",
+    "clean": true,
+    "warnings": 0,
+    "labels": [
+      {
+        "text": "length",
+        "shape": "<path>#board"
+      },
+      {
+        "text": "300 by 150",
+        "shape": "<path>#board"
+      },
+      {
+        "text": "width",
+        "shape": "<path>#board"
+      },
+      {
+        "text": "200 by 150",
+        "shape": "<path>#board"
+      },
+      {
+        "text": "length",
+        "shape": "<path>#board"
+      },
+      {
+        "text": "300 by 150",
+        "shape": "<path>#board"
+      },
+      {
+        "text": "width",
+        "shape": "<path>#board"
+      },
+      {
+        "text": "200 by 150",
+        "shape": "<path>#board"
+      }
+    ]
+  },
+  {
+    "post": "post9",
+    "name": "boolean-basics",
+    "clean": false,
+    "warnings": 4,
+    "labels": [
+      {
+        "text": "A",
+        "shape": "<path>#u-result"
+      },
+      {
+        "text": "B",
+        "shape": "<path>#u-result"
+      },
+      {
+        "text": "A",
+        "shape": "<path>#d-result"
+      },
+      {
+        "text": "A",
+        "shape": "<path>#x-result"
+      },
+      {
+        "text": "B",
+        "shape": "<path>#x-result"
+      }
+    ]
+  }
+]

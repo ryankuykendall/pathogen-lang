@@ -1,0 +1,333 @@
+{
+  "how these were worked out": "By check-carton.ts, from board.yaml and the insides asked for, and confirmed against the compiled drawings. Units are millimetres. No value keeps more than six decimal places.",
+  "table": {
+    "joint": 35,
+    "slot": 6,
+    "boards": [
+      {
+        "name": "E flute",
+        "caliper": 1.6,
+        "panel allowance": 1.6,
+        "height allowance": 3.2,
+        "has numbers of its own": false
+      },
+      {
+        "name": "B flute",
+        "caliper": 3.2,
+        "panel allowance": 3.2,
+        "height allowance": 6.4,
+        "has numbers of its own": false
+      },
+      {
+        "name": "C flute",
+        "caliper": 4,
+        "panel allowance": 4.8,
+        "height allowance": 9.5,
+        "has numbers of its own": true
+      }
+    ]
+  },
+  "main": {
+    "inside": {
+      "long": 300,
+      "wide": 200,
+      "high": 150
+    },
+    "board": {
+      "name": "B flute",
+      "caliper": 3.2,
+      "panel allowance": 3.2,
+      "height allowance": 6.4,
+      "has numbers of its own": false
+    },
+    "length panel, crease to crease": 303.2,
+    "width panel, crease to crease": 203.2,
+    "body height, crease to crease": 156.4,
+    "flap length, crease to cut edge": 101.6,
+    "glue flap width": 35,
+    "glue flap slant at each end": 11.666667,
+    "slot width": 6,
+    "girth, the four panels together": 1012.8,
+    "blank width": 1047.8,
+    "blank height": 359.6,
+    "page width": 1107.8,
+    "page height": 419.6,
+    "room inside, length (length panel less one caliper)": 300,
+    "room inside, width (width panel less one caliper)": 200,
+    "room inside, height (body less two calipers: an inner flap inside the crease at each end)": 150,
+    "room inside, height if only half a caliper is taken at each end (body less one caliper)": 153.2,
+    "gap the inner flaps leave open": 100,
+    "blank area, square millimetres": 365610.946667,
+    "blank area, square metres": "0.366",
+    "corners on the cut line": 32
+  },
+  "large": {
+    "inside": {
+      "long": 400,
+      "wide": 300,
+      "high": 250
+    },
+    "board": {
+      "name": "C flute",
+      "caliper": 4,
+      "panel allowance": 4.8,
+      "height allowance": 9.5,
+      "has numbers of its own": true
+    },
+    "length panel, crease to crease": 404.8,
+    "width panel, crease to crease": 304.8,
+    "body height, crease to crease": 259.5,
+    "flap length, crease to cut edge": 152.4,
+    "glue flap width": 35,
+    "glue flap slant at each end": 11.666667,
+    "slot width": 6,
+    "girth, the four panels together": 1419.2,
+    "blank width": 1454.2,
+    "blank height": 564.3,
+    "page width": 1514.2,
+    "page height": 624.3,
+    "room inside, length (length panel less one caliper)": 400.8,
+    "room inside, width (width panel less one caliper)": 300.8,
+    "room inside, height (body less two calipers: an inner flap inside the crease at each end)": 251.5,
+    "room inside, height if only half a caliper is taken at each end (body less one caliper)": 255.5,
+    "gap the inner flaps leave open": 100,
+    "blank area, square millimetres": 804042.326667,
+    "blank area, square metres": "0.804",
+    "corners on the cut line": 32
+  },
+  "section": {
+    "as published": {
+      "board": {
+        "name": "B flute",
+        "caliper": 3.2,
+        "panel allowance": 3.2,
+        "height allowance": 6.4,
+        "has numbers of its own": false
+      },
+      "drawn at this many times its size": 10,
+      "where the two creases cross, in the drawing": "120, 95",
+      "the board, drawn thick": 32,
+      "the wall's inner face, in the drawing (x)": 136,
+      "the inner flap's lower face, in the drawing (y)": 127,
+      "the corner of the room asked for, in the drawing": "136, 127",
+      "the room asked for starts this far from the wall's crease (half the panel allowance)": 1.6,
+      "the room asked for starts this far from the closed end's crease (half the height allowance)": 3.2,
+      "the dots lie this far inside the wall's inner face": 0,
+      "the dots lie this far inside the inner flap's lower face": 0,
+      "so the box is longer and wider than asked by (twice the first)": 0,
+      "and higher than asked by (twice the second)": 0,
+      "the dots lie exactly on both faces": true,
+      "page width": 400,
+      "page height": 321,
+      "lettering": [
+        "outer flap",
+        "inner flap",
+        "the room inside",
+        "side wall",
+        "Side wall: the room starts 1.6 from the crease.",
+        "Closed end: 3.2. The board is 3.2 thick."
+      ]
+    },
+    "with another row of the table named in its place": {
+      "E flute": {
+        "board": {
+          "name": "E flute",
+          "caliper": 1.6,
+          "panel allowance": 1.6,
+          "height allowance": 3.2,
+          "has numbers of its own": false
+        },
+        "drawn at this many times its size": 10,
+        "where the two creases cross, in the drawing": "120, 95",
+        "the board, drawn thick": 16,
+        "the wall's inner face, in the drawing (x)": 128,
+        "the inner flap's lower face, in the drawing (y)": 111,
+        "the corner of the room asked for, in the drawing": "128, 111",
+        "the room asked for starts this far from the wall's crease (half the panel allowance)": 0.8,
+        "the room asked for starts this far from the closed end's crease (half the height allowance)": 1.6,
+        "the dots lie this far inside the wall's inner face": 0,
+        "the dots lie this far inside the inner flap's lower face": 0,
+        "so the box is longer and wider than asked by (twice the first)": 0,
+        "and higher than asked by (twice the second)": 0,
+        "the dots lie exactly on both faces": true,
+        "page width": 400,
+        "page height": 321,
+        "lettering": [
+          "outer flap",
+          "inner flap",
+          "the room inside",
+          "side wall",
+          "Side wall: the room starts 0.8 from the crease.",
+          "Closed end: 1.6. The board is 1.6 thick."
+        ]
+      },
+      "C flute": {
+        "board": {
+          "name": "C flute",
+          "caliper": 4,
+          "panel allowance": 4.8,
+          "height allowance": 9.5,
+          "has numbers of its own": true
+        },
+        "drawn at this many times its size": 10,
+        "where the two creases cross, in the drawing": "120, 95",
+        "the board, drawn thick": 40,
+        "the wall's inner face, in the drawing (x)": 140,
+        "the inner flap's lower face, in the drawing (y)": 135,
+        "the corner of the room asked for, in the drawing": "144, 142.5",
+        "the room asked for starts this far from the wall's crease (half the panel allowance)": 2.4,
+        "the room asked for starts this far from the closed end's crease (half the height allowance)": 4.75,
+        "the dots lie this far inside the wall's inner face": 0.4,
+        "the dots lie this far inside the inner flap's lower face": 0.75,
+        "so the box is longer and wider than asked by (twice the first)": 0.8,
+        "and higher than asked by (twice the second)": 1.5,
+        "the dots lie exactly on both faces": false,
+        "page width": 400,
+        "page height": 321,
+        "lettering": [
+          "outer flap",
+          "inner flap",
+          "the room inside",
+          "side wall",
+          "Side wall: the room starts 2.4 from the crease.",
+          "Closed end: 4.75. The board is 4 thick."
+        ]
+      }
+    }
+  },
+  "the grid": {
+    "E flute, 300 by 200 by 150": {
+      "blank": "1041.4 by 354.8",
+      "room": "300 by 200 by 150",
+      "area": "0.358"
+    },
+    "E flute, 400 by 300 by 250": {
+      "blank": "1441.4 by 554.8",
+      "room": "400 by 300 by 250",
+      "area": "0.783"
+    },
+    "E flute, 200 by 200 by 100": {
+      "blank": "841.4 by 304.8",
+      "room": "200 by 200 by 100",
+      "area": "0.245"
+    },
+    "E flute, 600 by 200 by 80": {
+      "blank": "1641.4 by 284.8",
+      "room": "600 by 200 by 80",
+      "area": "0.456"
+    },
+    "E flute, 250 by 180 by 300": {
+      "blank": "901.4 by 484.8",
+      "room": "250 by 180 by 300",
+      "area": "0.427"
+    },
+    "E flute, 120 by 90 by 60": {
+      "blank": "461.4 by 154.8",
+      "room": "120 by 90 by 60",
+      "area": "0.066"
+    },
+    "B flute, 300 by 200 by 150": {
+      "blank": "1047.8 by 359.6",
+      "room": "300 by 200 by 150",
+      "area": "0.366"
+    },
+    "B flute, 400 by 300 by 250": {
+      "blank": "1447.8 by 559.6",
+      "room": "400 by 300 by 250",
+      "area": "0.794"
+    },
+    "B flute, 200 by 200 by 100": {
+      "blank": "847.8 by 309.6",
+      "room": "200 by 200 by 100",
+      "area": "0.251"
+    },
+    "B flute, 600 by 200 by 80": {
+      "blank": "1647.8 by 289.6",
+      "room": "600 by 200 by 80",
+      "area": "0.466"
+    },
+    "B flute, 250 by 180 by 300": {
+      "blank": "907.8 by 489.6",
+      "room": "250 by 180 by 300",
+      "area": "0.434"
+    },
+    "B flute, 120 by 90 by 60": {
+      "blank": "467.8 by 159.6",
+      "room": "120 by 90 by 60",
+      "area": "0.069"
+    },
+    "C flute, 300 by 200 by 150": {
+      "blank": "1054.2 by 364.3",
+      "room": "300.8 by 200.8 by 151.5",
+      "area": "0.373"
+    },
+    "C flute, 400 by 300 by 250": {
+      "blank": "1454.2 by 564.3",
+      "room": "400.8 by 300.8 by 251.5",
+      "area": "0.804"
+    },
+    "C flute, 200 by 200 by 100": {
+      "blank": "854.2 by 314.3",
+      "room": "200.8 by 200.8 by 101.5",
+      "area": "0.257"
+    },
+    "C flute, 600 by 200 by 80": {
+      "blank": "1654.2 by 294.3",
+      "room": "600.8 by 200.8 by 81.5",
+      "area": "0.476"
+    },
+    "C flute, 250 by 180 by 300": {
+      "blank": "914.2 by 494.3",
+      "room": "250.8 by 180.8 by 301.5",
+      "area": "0.442"
+    },
+    "C flute, 120 by 90 by 60": {
+      "blank": "474.2 by 164.3",
+      "room": "120.8 by 90.8 by 61.5",
+      "area": "0.072"
+    }
+  },
+  "one-file drawings": {
+    "01-body": {
+      "strip width": 1035,
+      "strip height": 150,
+      "page width": 1095,
+      "page height": 210,
+      "creases at": "65, 365, 565, 865"
+    },
+    "02-flaps": {
+      "flap length": 100,
+      "left open between the inner flaps": 100,
+      "page width": 720,
+      "page height": 296
+    },
+    "03-thickness": {
+      "room, long": 150,
+      "room, wide": 100,
+      "board drawn thick": 12,
+      "crease to crease, long": 162,
+      "crease to crease, wide": 112,
+      "a crease in from each face": 6,
+      "page width": 274,
+      "page height": 254
+    }
+  },
+  "numbers with floating-point residue in the published drawings (attributes and path data; none is in the lettering)": {
+    "main.svg": [
+      "469.79999999999995",
+      "976.1999999999999",
+      "874.5999999999999",
+      "877.5999999999999"
+    ],
+    "large.svg": [
+      "525.0999999999999",
+      "1331.8000000000002"
+    ],
+    "section.svg": []
+  },
+  "numbers with floating-point residue across the grid drawings": 87,
+  "messages": {
+    "a board the table doesn't have ('A flute')": "Error: tmp/b6/check/refused-A-flute/parts/carton.pathogen line 66, col 3: assertion failed: the table has no board named A flute: it has [E flute, B flute, C flute]\n  called from tmp/b6/check/refused-A-flute/main.pathogen line 14",
+    "an inside wider than it is long (long 200, wide 300, high 100)": "Error: tmp/b6/check/refused-wider-than-long/parts/carton.pathogen line 74, col 3: assertion failed: the length is the longer side of the opening: 200 is shorter than the width, 300\n  called from tmp/b6/check/refused-wider-than-long/main.pathogen line 15"
+  }
+}

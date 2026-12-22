@@ -1,0 +1,1205 @@
+[
+  {
+    "label": "the table the post shows is data/board.yaml, whole and to the letter",
+    "ok": true
+  },
+  {
+    "label": "the project file the post shows is pathogen.json, whole and to the letter, and it lists three programs, main.pathogen first, then large.pathogen, then section.pathogen",
+    "ok": true
+  },
+  {
+    "label": "the finished sample is the files the post names: data/board.yaml, parts/carton.pathogen, large.pathogen, main.pathogen, section.pathogen, pathogen.json",
+    "ok": true
+  },
+  {
+    "label": "each piece of the kit the post prints is in parts/carton.pathogen to the letter (4 listings)",
+    "ok": true
+  },
+  {
+    "label": "every other listing of code in the post is a run of whole lines of a file under samples/post69, to the letter (9 listings)",
+    "ok": true
+  },
+  {
+    "label": "a listing that is no run of a file’s lines is at least that file’s whole lines in the file’s order, with lines left out between them (none is reworded)",
+    "ok": true
+  },
+  {
+    "label": "the post prints one piece of section.pathogen, the line that places the dotted line’s corner, and it is a run of whole lines of that file, to the letter",
+    "ok": true
+  },
+  {
+    "label": "every program keeps its layers in variables: none looks a layer up by its name, and none uses define for one",
+    "ok": true
+  },
+  {
+    "label": "the colours are the ones the post names: the kit’s cut line #228be6 is blue and its crease line #e03131 red, the first sample’s the same two, and the board’s fill #ead2ac a brown with no line",
+    "ok": true
+  },
+  {
+    "label": "the drawing main.pathogen compiles to is a group notes holding sheet and names, then the path cut in #228be6 and the path crease in #e03131, on a page the size facts.json gives (1107.8 by 419.6)",
+    "ok": true
+  },
+  {
+    "label": "the drawing large.pathogen compiles to is a group notes holding sheet and names, then the path cut in #228be6 and the path crease in #e03131, on a page the size facts.json gives (1514.2 by 624.3)",
+    "ok": true
+  },
+  {
+    "label": "the drawing section.pathogen compiles to is the paper, a group boards holding wall and under, then the paths crease and asked and the text words, on a page the size facts.json gives (400 by 321)",
+    "ok": true
+  },
+  {
+    "label": "the section’s creases are dashes in a red (#e03131) and the room asked for is dots in a blue (#228be6), as its caption says: \"Red dashes are the creases. Blue dots mark the room that was asked for.\"",
+    "ok": true
+  },
+  {
+    "label": "the section’s lettering is the lettering facts.json holds for it: a name on each part, and two sentences with the board’s numbers",
+    "ok": true
+  },
+  {
+    "label": "each compiler message the post quotes is what the compiler says for the sample, changed as the post says, its \"called from\" line with it, and is the message facts.json holds (3 messages)",
+    "ok": true
+  },
+  {
+    "label": "a number typed with its unit or with a comma stops the program that reads that row with a message naming the row and the key, and a program that reads another row still draws",
+    "ok": true
+  },
+  {
+    "label": "the changes the post tells a reader to try compile: another board, numbers of its own for a row, a new board, a wider glue flap and wider slots (both programs), a third carton",
+    "ok": true
+  },
+  {
+    "label": "every case of quoted-messages.ts that should compile does, with no warning",
+    "ok": true
+  },
+  {
+    "label": "where \"Change it\" says of the B flute row that \"every program that uses that row follows: here that is …\", the programs it names are the sample’s programs that read that row, all of them",
+    "ok": true
+  },
+  {
+    "label": "\"Change it\" tells a reader to name another row in section.pathogen, which names B flute; facts.json has the section drawn for every other row of the table (E flute, C flute)",
+    "ok": true
+  },
+  {
+    "label": "facts.json, main: the long panels 303.2; the post says so (/the long panels are 303\\.2/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json, main: the short panels 203.2; the post says so (/the short ones 203\\.2/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json, main: the body 156.4 and each flap 101.6; the post says so (/the body 156\\.4 and each flap 101\\.6/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json, main: the blank 1047.8 by 359.6; the post says so (/1047\\.8 wide and 359\\.6 tall/)",
+    "ok": true
+  },
+  {
+    "label": "the sample main.pathogen is the box facts.json works out: 300 by 200 by 150 in B flute; the post says so (/For the box 300 by 200 by 150 in B flute/)",
+    "ok": true
+  },
+  {
+    "label": "the finished carton’s caption: 300 by 200 by 150 inside, in B flute, a panel 3.2 longer and the body 6.4 taller (facts.json’s allowances for the board); the post says so (/300 by 200 by 150 inside, in B flute\\. Each side panel is 3\\.2 longer than the room it gives, and the body 6\\.4 taller/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json, main: the inner flaps leave 100 open; the second sample (300 long, 200 wide) works the same out: 100, each flap 100; the post says so (/`open` is 100/)",
+    "ok": true
+  },
+  {
+    "label": "the first sample: a box 300 long, 200 wide and 150 high, four panels and a glue flap 35 wide; the post says so (/for a box 300 long, 200 wide and 150 high: four panels, with a glue flap/)",
+    "ok": true
+  },
+  {
+    "label": "the third sample: board drawn 12 thick, the room 150 long, the creases 162 apart (facts.json: 162); the post says so (/with the board drawn 12 thick so that it shows\\. The room inside is 150 long\\. The creases, in dashed red, are 162 apart/)",
+    "ok": true
+  },
+  {
+    "label": "the table: joint 35 (facts.json: 35); the post says so (/`table\\.joint` is 35/)",
+    "ok": true
+  },
+  {
+    "label": "the table: slot 6 (facts.json: 6); the post says so (/The slot's 6 is this post's own example/)",
+    "ok": true
+  },
+  {
+    "label": "the table is 28 lines, with three rows named E flute, B flute, C flute, then joint and slot; the post says so (/all 28 lines of it/)",
+    "ok": true
+  },
+  {
+    "label": "the table’s calipers are the ones the post gives from Wikipedia: B 3.2, C 4.0, E 1.6; the post says so (/B flute as 3\\.2 thick, C flute as 4\\.0 and E flute as 1\\.6/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json: E flute and B flute have no numbers of their own and get the rule, one caliper and two; the post says so (/E flute and B flute get what the rule gives/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json: C flute has numbers of its own, 4.8 and 9.5 on a board 4.0 thick, more than the rule’s 4 and 8; the post says so (/C flute gets more: 4\\.8 for a panel and 9\\.5 for the height, on a board 4\\.0 thick/)",
+    "ok": true
+  },
+  {
+    "label": "the sample large.pathogen is the box facts.json works out: 400 by 300 by 250 in C flute; its panels 404.8 and 304.8, its body 259.5, its page 1514.2 by 624.3; the post says so (/panels are 404\\.8 and 304\\.8, its body 259\\.5, and the page it sits on 1514\\.2 by 624\\.3/)",
+    "ok": true
+  },
+  {
+    "label": "large.pathogen against main.pathogen, comments aside: 4 lines differ (long: 300, | wide: 200, | high: 150, | let board = kit.boardNamed(table.boards, 'B flute');); the post says so (/`large\\.pathogen` is the same program with four things changed/)",
+    "ok": true
+  },
+  {
+    "label": "the larger blank’s panels are lettered 404.8 by 259.5 and 304.8 by 259.5 in the compiled drawing; the post says so (/its panels marked 404\\.8 by 259\\.5 and 304\\.8 by 259\\.5/)",
+    "ok": true
+  },
+  {
+    "label": "the lettering of the compiled blank: each panel has its side’s name and its size from crease to crease, each flap \"outer flap\" or \"inner flap\", and nothing else; the post says so (/Each side panel gets its name and its size from crease to crease \\(the last panel's runs from its crease to the cut edge\\), and each flap gets \"outer flap\" or \"inner flap\"/)",
+    "ok": true
+  },
+  {
+    "label": "another board: with E flute a panel is 1.6 shorter than with B flute and the body 3.2 (facts.json’s grid: the blank 1041.4 by 354.8 against 1047.8 by 359.6); the post says so (/Every panel shrinks by 1\\.6 and the body by 3\\.2/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json’s grid is three boards and six sizes of box (18 blanks); the post says so (/for three boards and six sizes of box/)",
+    "ok": true
+  },
+  {
+    "label": "a freight rule’s 1¼ inches is 31.75 mm, about 32; the post says so (/at least 1¼ inches of overlap/)",
+    "ok": true
+  },
+  {
+    "label": "the glue flap’s ends slant by a third of its width: the kit’s joint / 3, and facts.json’s 11.666667 for a joint of 35; the post says so (/cut at a slant, a third of its width/)",
+    "ok": true
+  },
+  {
+    "label": "cutLine’s last 5 lines, after its two loops: v calc(-blank.flap) | l calc(-blank.joint) calc(-slant) | v calc(slant * 2 - blank.body) | l blank.joint calc(-slant) | z; the post says so (/The last five lines climb the left side/)",
+    "ok": true
+  },
+  {
+    "label": "fn blank has 4 asserts: the first, and three more; the post says so (/The other three refuse a blank that couldn't be made or glued/)",
+    "ok": true
+  },
+  {
+    "label": "creaseLines’ loop draws 3 lines for each panel where the first sample’s loop draws 1 (read here as lines drawn, not lines of code); the post says so (/This is the first sample's loop, drawing two more creases for each panel/)",
+    "ok": true
+  },
+  {
+    "label": "`0..last` counts both ends: with four panels the compiled cut line has 7 level strokes along its top, four flap edges and three slots; the post says so (/`0\\.\\.last` counts from 0 to `last`, both included/)",
+    "ok": true
+  },
+  {
+    "label": "the figure the post names, 874.5999999999999, is one facts.json lists in main.svg, and two decimals make it 874.6; the post says so (/leave figures like 874\\.5999999999999 in a file, and that setting writes 874\\.6/)",
+    "ok": true
+  },
+  {
+    "label": "\"Still missing\": a long panel is 303.2 mm; the post says so (/a panel is 303\\.2 mm long/)",
+    "ok": true
+  },
+  {
+    "label": "the program list in the third screenshot’s words: 3 programs, main, large and section, the check on large; the post says so (/headed \"Programs 3\" and has three rows/)",
+    "ok": true
+  },
+  {
+    "label": "the file tree in the first screenshot’s words lists data, data/board.yaml, parts, parts/carton.pathogen, large.pathogen, main.pathogen, section.pathogen, pathogen.json; the post says so (/a data folder with board\\.yaml, a parts folder with carton\\.pathogen, then large\\.pathogen, main\\.pathogen, section\\.pathogen and last pathogen\\.json with a lock/)",
+    "ok": true
+  },
+  {
+    "label": "the sample has three programs, and the post counts them so wherever it counts: the prerequisites, the project’s files, the two screenshots’ captions, the front matter’s description; the post says so (/Its finished project has three programs(?: >)? in one workspace/)",
+    "ok": true
+  },
+  {
+    "label": "section.pathogen is the third of the project’s programs, after the two cartons; the post says so (/`section\\.pathogen` is the project's third program/)",
+    "ok": true
+  },
+  {
+    "label": "the section is drawn 10 times its size (the program’s zoom; facts.json: 10), and the post says so in its prose and in the embed’s caption; the post says so (/a section through a top corner of the closed box, ten times its size/)",
+    "ok": true
+  },
+  {
+    "label": "the section as published names B flute (facts.json: B flute), a row on the kit’s rule, and facts.json finds its dots exactly on the board’s faces; the post says so (/For B flute the dots lie on the board's faces/)",
+    "ok": true
+  },
+  {
+    "label": "the model’s reading: on the rule the room starts half a caliper from a wall’s crease and a whole caliper from an end’s (facts.json, B flute: 1.6 and 3.2 for a caliper of 3.2); the post says so (/the room starts half a caliper from a wall's crease and a whole caliper from an end's, which is where one caliper for a panel and two for the height come from/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json, the section with C flute named: the dots are 0.4 inside the wall’s face and 0.75 inside the flap’s, half of what C flute’s allowances (4.8 and 9.5) are over one caliper and two (4 and 8); the post says so (/Change `'B flute'` to `'C flute'` in this file and the dots move into the room, 0\\.4 from the wall and 0\\.75 from the flap/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json, the section with C flute named: the box is 0.8 longer and wider and 1.5 higher than asked; large.pathogen’s box, in C flute, folded up by arithmetic, is over by 0.8, 0.8, 1.5; the post says so (/its box comes out a little roomy: 0\\.8 longer and wider and 1\\.5 higher, as \"What to know first\" said/)",
+    "ok": true
+  },
+  {
+    "label": "the finished carton’s caption points at both other programs, and the section’s own caption says what it is not; the post says so (/Open the code to read the kit and the table, large\\.pathogen for the second carton, or section\\.pathogen for a corner of the box in section\\./)",
+    "ok": true
+  },
+  {
+    "label": "facts.json’s grid: folded up, a blank in a board on the kit’s rule gives the room that was asked for, and one in C flute a little more each way, as \"What to know first\" says",
+    "ok": true
+  },
+  {
+    "label": "each figure and colour the post gives from another page is in b6/sources.md as that page’s",
+    "ok": true
+  },
+  {
+    "label": "the post shows three screenshots (files, board, programs), each with alt text, and each has a dark version beside it of the same pixel size",
+    "ok": true
+  },
+  {
+    "label": "each screenshot’s light version is a light picture and its dark version a dark one (mean brightness, of 255)",
+    "ok": true
+  },
+  {
+    "label": "the site serves each of the six screenshot files as it is in website/blog/images, byte for byte (a failure here alone means the site was built before the screenshots were last taken)",
+    "ok": true
+  },
+  {
+    "label": "[light] the page is headed \"A Carton from Three Numbers\", with the \"Part 6 of A Kit and a Table\" subtitle",
+    "ok": true
+  },
+  {
+    "label": "[light] the series list has the series’ six titles in order, this post’s in bold and not a link, the other five as links that answer 200",
+    "ok": true
+  },
+  {
+    "label": "[light] five embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[light] the embeds are 01-body, 02-flaps, 03-thickness, 04-carton/main, 04-carton/section, in that order: each holds its sample’s program as it is in the samples folder",
+    "ok": true
+  },
+  {
+    "label": "[light] the finished carton’s embed opens on main.pathogen and the section’s on section.pathogen: each one’s code panel holds that file open",
+    "ok": true
+  },
+  {
+    "label": "[light] each embed shows the drawing compile:samples wrote for it: the same layers, each on the same element in the same colour, and the same paths and text",
+    "ok": true
+  },
+  {
+    "label": "[light] the finished carton’s embed draws the group notes with sheet and names in it, then cut in #228be6 and crease in #e03131",
+    "ok": true
+  },
+  {
+    "label": "[light] the section’s embed draws the paper, the group boards with wall and under in it, then crease in #e03131, asked in #228be6 and the text words",
+    "ok": true
+  },
+  {
+    "label": "[light] the first three embeds are one file each, with no file label",
+    "ok": true
+  },
+  {
+    "label": "[light] the last two embeds each list data/board.yaml, large.pathogen, main.pathogen, parts/carton.pathogen, pathogen.json, section.pathogen, each as it is in the samples folder, and the others one file each",
+    "ok": true
+  },
+  {
+    "label": "[light] the first three embeds open with their code showing and the last two with their code shut, as the post’s tags say",
+    "ok": true
+  },
+  {
+    "label": "[light] the finished carton’s embed, its code opened, names its program and counts its files: \"main.pathogen\" and \"6 files\"",
+    "ok": true
+  },
+  {
+    "label": "[light] in the finished carton’s embed, opening large.pathogen in the file list draws the larger blank: the preview is the drawing compile:samples wrote for large.pathogen",
+    "ok": true
+  },
+  {
+    "label": "[light] opening the kit there shows its code and leaves the larger blank in the preview",
+    "ok": true
+  },
+  {
+    "label": "[light] opening section.pathogen there draws the corner in section, as that embed’s caption says: the preview is the drawing compile:samples wrote for section.pathogen",
+    "ok": true
+  },
+  {
+    "label": "[light] opening the table there shows it and leaves the section in the preview",
+    "ok": true
+  },
+  {
+    "label": "[light] opening main.pathogen again draws the first blank, as it was",
+    "ok": true
+  },
+  {
+    "label": "[light] the section’s embed, its code opened, names its program and counts its files: \"section.pathogen\" and \"6 files\"",
+    "ok": true
+  },
+  {
+    "label": "[light] in the section’s embed, opening large.pathogen in the file list draws the larger blank",
+    "ok": true
+  },
+  {
+    "label": "[light] and opening section.pathogen again draws the section, as it was",
+    "ok": true
+  },
+  {
+    "label": "[light] three screenshots show in their light version, loaded, each with the alt text the post gives it",
+    "ok": true
+  },
+  {
+    "label": "[light] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "every link in the post’s body to a page of the site answers 200, and each link into the docs names a heading the docs page has (19 links, 11 of them into the docs)",
+    "ok": true
+  },
+  {
+    "label": "the links on the page are the links the post’s file has",
+    "ok": true
+  },
+  {
+    "label": "[light] the page loads with no console error and no request that fails (a favicon let off)",
+    "ok": true
+  },
+  {
+    "label": "[phone] the page is headed, the five embeds draw and the page doesn’t scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[phone] the page loads with no console error and no request that fails (a favicon let off)",
+    "ok": true
+  },
+  {
+    "label": "Open in Playground on the finished carton: the card lists the sample’s three programs, kit and table in their two folders, the kit as a module, the table as data, main.pathogen as the main and large.pathogen and section.pathogen as programs beside it",
+    "ok": true
+  },
+  {
+    "label": "its workspace opens with no error panel and no warning, on main.pathogen, and its preview draws the group notes (sheet, names) and the layers cut and crease, each line in its colour",
+    "ok": true
+  },
+  {
+    "label": "the workspace’s preview is the drawing compile:samples wrote for main.pathogen, path for path and word for word",
+    "ok": true
+  },
+  {
+    "label": "the workspace’s files are the sample’s three programs, kit and table, each to the letter, with a pathogen.json that lists main.pathogen, then large.pathogen, then section.pathogen, and nothing else",
+    "ok": true
+  },
+  {
+    "label": "the file tree lists what the post’s first screenshot is said to show, in that order: data, data/board.yaml, parts, parts/carton.pathogen, large.pathogen, main.pathogen, section.pathogen, pathogen.json, with a lock beside pathogen.json alone",
+    "ok": true
+  },
+  {
+    "label": "pathogen.json, opened from the tree, lists the programs in the order the post’s listing has them: main.pathogen, large.pathogen, section.pathogen",
+    "ok": true
+  },
+  {
+    "label": "with three programs the workspace shows a chip beside the preview’s zoom controls, as the post says, and it reads \"main\"",
+    "ok": true
+  },
+  {
+    "label": "the chip’s list is headed \"Programs 3\" and has a row for each program, its name with its file under it and a small drawing, the check on main",
+    "ok": true
+  },
+  {
+    "label": "the Export dialog opens on SVG; the formats it offers include SVG and PDF, and none is DXF, as \"Still missing\" says",
+    "ok": true
+  },
+  {
+    "label": "an ordinary export is an SVG file that parses and holds, besides the drawing, a background rectangle the size of the page and one line of text, \"Created in pathogen.studio\", neither of them in a layer: the two things the post says an ordinary export adds",
+    "ok": true
+  },
+  {
+    "label": "the ordinary export gives the drawing’s size as plain numbers with no unit: width=\"1107.8\" height=\"419.6\"",
+    "ok": true
+  },
+  {
+    "label": "the dialog has a checkbox named \"Drawing only\" under \"Advanced Export Settings\", as the post says",
+    "ok": true
+  },
+  {
+    "label": "with Drawing only on and no layer hidden, the file holds the group notes with sheet and names in it, then cut and crease, and nothing else",
+    "ok": true
+  },
+  {
+    "label": "the preview’s inspector opens with the button at the preview’s top right corner and lists notes, cut and crease, each with an eye, as the post says (sheet and names are listed under notes)",
+    "ok": true
+  },
+  {
+    "label": "closing the eye beside notes takes the board and the names out of the preview and leaves cut and crease",
+    "ok": true
+  },
+  {
+    "label": "with notes hidden and Drawing only on, the file holds the cut and crease layers and nothing else: no notes group, no board, no names, no background, no line of text",
+    "ok": true
+  },
+  {
+    "label": "in that file cut is one path in #228be6 and crease one path in #e03131, each with the path data compile:samples wrote, on a page 1107.8 by 419.6",
+    "ok": true
+  },
+  {
+    "label": "before Precision is set, that file has the figure the post names, 874.5999999999999",
+    "ok": true
+  },
+  {
+    "label": "\"Precision\" is in the same section, with \"2 decimals\" among its choices; with that chosen the file has no 874.5999999999999: it has 874.6, as the post says, and no number in its path data keeps more than two decimals",
+    "ok": true
+  },
+  {
+    "label": "with Precision at 2 decimals the file is still the cut and crease layers and nothing else, on the same page",
+    "ok": true
+  },
+  {
+    "label": "choosing large in the chip’s list redraws the preview: it is the drawing compile:samples wrote for large.pathogen, path for path and word for word, the chip reads \"large\", and the list’s check is on large",
+    "ok": true
+  },
+  {
+    "label": "the dialog opened again, for the second program, has Precision back at \"Match workspace\" and Drawing only still on, as the post says (\"Set it at each export: unlike Drawing only, it isn’t kept for the next one\")",
+    "ok": true
+  },
+  {
+    "label": "each program’s file is named for its program, <the workspace’s slug>--main.svg and --large.svg, as the post says of a workspace called Cartons",
+    "ok": true
+  },
+  {
+    "label": "Export takes the program shown: with large chosen the file’s page is 1514.2 by 624.3 and its cut and crease are the path data compile:samples wrote for large.pathogen",
+    "ok": true
+  },
+  {
+    "label": "choosing section in the chip’s list redraws the preview: it is the drawing compile:samples wrote for section.pathogen, path for path and word for word, with no error panel and no warning, the chip reads \"section\", and the list’s check is on section alone",
+    "ok": true
+  },
+  {
+    "label": "the workspace’s preview of the section draws the paper, the group boards with wall and under in it, then crease in #e03131, asked in #228be6 and the text words",
+    "ok": true
+  },
+  {
+    "label": "Export takes the program shown here too: with section chosen the file is named <the workspace’s slug>--section.svg, its page is 400 by 321, and its wall, under, crease and asked are the path data compile:samples wrote for section.pathogen",
+    "ok": true
+  },
+  {
+    "label": "the workspace this check made is deleted again",
+    "ok": true
+  },
+  {
+    "label": "Open in Playground on the section’s embed offers the same project as on the finished carton’s: the same card, row for row",
+    "ok": true
+  },
+  {
+    "label": "[dark] the page is headed \"A Carton from Three Numbers\", with the \"Part 6 of A Kit and a Table\" subtitle",
+    "ok": true
+  },
+  {
+    "label": "[dark] the series list has the series’ six titles in order, this post’s in bold and not a link, the other five as links that answer 200",
+    "ok": true
+  },
+  {
+    "label": "[dark] five embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[dark] the embeds are 01-body, 02-flaps, 03-thickness, 04-carton/main, 04-carton/section, in that order: each holds its sample’s program as it is in the samples folder",
+    "ok": true
+  },
+  {
+    "label": "[dark] the finished carton’s embed opens on main.pathogen and the section’s on section.pathogen: each one’s code panel holds that file open",
+    "ok": true
+  },
+  {
+    "label": "[dark] each embed shows the drawing compile:samples wrote for it: the same layers, each on the same element in the same colour, and the same paths and text",
+    "ok": true
+  },
+  {
+    "label": "[dark] the finished carton’s embed draws the group notes with sheet and names in it, then cut in #228be6 and crease in #e03131",
+    "ok": true
+  },
+  {
+    "label": "[dark] the section’s embed draws the paper, the group boards with wall and under in it, then crease in #e03131, asked in #228be6 and the text words",
+    "ok": true
+  },
+  {
+    "label": "[dark] the first three embeds are one file each, with no file label",
+    "ok": true
+  },
+  {
+    "label": "[dark] the last two embeds each list data/board.yaml, large.pathogen, main.pathogen, parts/carton.pathogen, pathogen.json, section.pathogen, each as it is in the samples folder, and the others one file each",
+    "ok": true
+  },
+  {
+    "label": "[dark] the first three embeds open with their code showing and the last two with their code shut, as the post’s tags say",
+    "ok": true
+  },
+  {
+    "label": "[dark] the finished carton’s embed, its code opened, names its program and counts its files: \"main.pathogen\" and \"6 files\"",
+    "ok": true
+  },
+  {
+    "label": "[dark] in the finished carton’s embed, opening large.pathogen in the file list draws the larger blank: the preview is the drawing compile:samples wrote for large.pathogen",
+    "ok": true
+  },
+  {
+    "label": "[dark] opening the kit there shows its code and leaves the larger blank in the preview",
+    "ok": true
+  },
+  {
+    "label": "[dark] opening section.pathogen there draws the corner in section, as that embed’s caption says: the preview is the drawing compile:samples wrote for section.pathogen",
+    "ok": true
+  },
+  {
+    "label": "[dark] opening the table there shows it and leaves the section in the preview",
+    "ok": true
+  },
+  {
+    "label": "[dark] opening main.pathogen again draws the first blank, as it was",
+    "ok": true
+  },
+  {
+    "label": "[dark] the section’s embed, its code opened, names its program and counts its files: \"section.pathogen\" and \"6 files\"",
+    "ok": true
+  },
+  {
+    "label": "[dark] in the section’s embed, opening large.pathogen in the file list draws the larger blank",
+    "ok": true
+  },
+  {
+    "label": "[dark] and opening section.pathogen again draws the section, as it was",
+    "ok": true
+  },
+  {
+    "label": "[dark] three screenshots show in their dark version, loaded, each with the alt text the post gives it",
+    "ok": true
+  },
+  {
+    "label": "[dark] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[dark] the page loads with no console error and no request that fails (a favicon let off)",
+    "ok": true
+  },
+  {
+    "label": "no page errors",
+    "ok": true
+  },
+  {
+    "label": "NOTE: where each listing of code is found",
+    "ok": true,
+    "detail": [
+      "let inside = { (15 lines): 01-body.pathogen",
+      "crease.apply { (8 lines): 01-body.pathogen",
+      "let flap = inside.wide / 2; (2 lines): 02-flaps.pathogen",
+      "let between = { (4 lines): 03-thickness.pathogen",
+      "import table from \"./data/board.yaml\"; (1 lines): 04-carton/large.pathogen, 04-carton/main.pathogen, 04-carton/section.pathogen",
+      "fn allowance(row, column, byRule) { (29 lines): 04-carton/parts/carton.pathogen",
+      "export fn blank(inside, board, table) { (26 lines): 04-carton/parts/carton.pathogen",
+      "export fn cutLine(at, blank) { (28 lines): 04-carton/parts/carton.pathogen",
+      "export fn creaseLines(at, blank) { (18 lines): 04-carton/parts/carton.pathogen",
+      "import * as kit from \"./parts/carton.pathogen\"; (19 lines): 04-carton/main.pathogen",
+      "// Notes for people, kept together in a group: the blank as (27 lines): 04-carton/main.pathogen",
+      "let inside = { (7 lines): 04-carton/large.pathogen",
+      "let room = Point(corner.x + board.panel / 2 * zoom, corner.y + board.height / 2 * zoom); (1 lines): 04-carton/section.pathogen"
+    ]
+  },
+  {
+    "label": "NOTE: cases of quoted-messages.ts this script matches to no sentence of \"Change it\"",
+    "ok": true,
+    "detail": [
+      {
+        "n": 9,
+        "what": "large.pathogen as it is: compiles",
+        "said": "(compiled with no error)"
+      },
+      {
+        "n": 13,
+        "what": "the same mistyped C flute row, read by a program that uses another row: main compiles",
+        "said": "(compiled with no error)"
+      },
+      {
+        "n": 14,
+        "what": "check another board by eye: C flute in section.pathogen: compiles",
+        "said": "(compiled with no error)"
+      },
+      {
+        "n": 15,
+        "what": "section.pathogen as it is: compiles",
+        "said": "(compiled with no error)"
+      }
+    ]
+  },
+  {
+    "label": "NOTE: numbers in the post’s prose that are in neither facts.json, a sample, quoted-messages.ts’ output nor the rows above",
+    "ok": true,
+    "detail": [
+      "0201: \"…eration, keeps] for box styles it is [number 0201]. It is one piece of board: f…\"",
+      "2.2: \"…ary slightly. A German maker [gives ranges]: 2.2 to 3.0 for the wave of B flut…\"",
+      "3.0: \"…ghtly. A German maker [gives ranges]: 2.2 to 3.0 for the wave of B flute alone…\""
+    ]
+  },
+  {
+    "label": "NOTE: the finished carton’s embed: its file label and file list, and whether its code toggle showed once its bar was opened",
+    "ok": true,
+    "detail": {
+      "label": "main.pathogen",
+      "count": "6 files",
+      "rows": [
+        "data/board.yaml",
+        "parts/carton.pathogen",
+        "large.pathogen",
+        "main.pathogen",
+        "section.pathogen",
+        "pathogen.json"
+      ],
+      "toggleShown": true,
+      "codeOpenAfter": true
+    }
+  },
+  {
+    "label": "NOTE: the post’s links to other sites, each with what it answered a request from this script",
+    "ok": true,
+    "detail": [
+      "200  https://en.wikipedia.org/wiki/Corrugated_box_design",
+      "200  https://www.fefco.org/technical-information/fefco-code",
+      "200  https://www.fibrebox.org/what-is-corrugated/",
+      "200  https://govisually.com/free-tools/dieline/rsc-box-dieline",
+      "200  https://www.whskinner.co.uk/guide-to-fefco-box-styles/",
+      "200  https://www.kitepackaging.co.uk/mcp/box-style-guide/",
+      "200  https://en.wikipedia.org/wiki/Corrugated_fiberboard",
+      "200  https://thimm.com/en/knowledge/corrugated-cardboard",
+      "200  https://ipack.com/blog/corrugated-manufacturers-joint",
+      "200  https://www.packsize.com/blog/7-variants-on-the-regular-slotted-container-box",
+      "200  https://automateprint.com/docs/estimating/board-and-allowances/",
+      "200  https://www.thimm.com/en/packaging/fefco/",
+      "200  https://pakfactory.com/blog/what-is-a-dieline/",
+      "200  https://packhelp.co.uk/packaging-dieline/",
+      "200  https://www.esko.com/en/products/artioscad",
+      "200  https://www.engview.com/en/packaging/packaging-design-library"
+    ]
+  },
+  {
+    "label": "NOTE: the counts",
+    "ok": true,
+    "detail": {
+      "listingsOfCode": 13,
+      "ofTheKit": 4,
+      "otherFences": {
+        "yaml": 1,
+        "json": 1,
+        "text": 3
+      },
+      "linksToTheSite": 19,
+      "ofThemPostsOfTheBlog": 8,
+      "ofThemDocsAnchors": 11,
+      "docsAnchors": [
+        "/docs#modules-modules",
+        "/docs#data-import-data-imports",
+        "/docs#syntax-functions",
+        "/docs#layers-layers",
+        "/docs#data-import-yaml",
+        "/docs#stdlib-type-tests",
+        "/docs#debug-assert",
+        "/docs#viewbox-viewbox",
+        "/docs#layers-grouplayer",
+        "/docs#exporting-drawing-only",
+        "/docs#workspace-files-the-preview-and-the-program-list"
+      ],
+      "linksToOtherSites": 16,
+      "otherSitesThatDidNotAnswer200": []
+    }
+  },
+  {
+    "label": "NOTE: what the New Workspace page lists for the finished carton",
+    "ok": true,
+    "detail": {
+      "name": "A carton's blank: 300 by 200 by 150 inside, B flute.",
+      "what": "5 files in 2 folders",
+      "rows": [
+        "data",
+        "  board.yaml data",
+        "parts",
+        "  carton.pathogen module",
+        "large.pathogen",
+        "main.pathogen main",
+        "section.pathogen"
+      ]
+    }
+  },
+  {
+    "label": "NOTE: the new workspace: its tree’s rows, the files the API holds for it, and its pathogen.json as the editor shows it",
+    "ok": true,
+    "detail": {
+      "tree": [
+        {
+          "path": "data",
+          "lock": false,
+          "badge": ""
+        },
+        {
+          "path": "data/board.yaml",
+          "lock": false,
+          "badge": ""
+        },
+        {
+          "path": "parts",
+          "lock": false,
+          "badge": ""
+        },
+        {
+          "path": "parts/carton.pathogen",
+          "lock": false,
+          "badge": ""
+        },
+        {
+          "path": "large.pathogen",
+          "lock": false,
+          "badge": ""
+        },
+        {
+          "path": "main.pathogen",
+          "lock": false,
+          "badge": ""
+        },
+        {
+          "path": "section.pathogen",
+          "lock": false,
+          "badge": ""
+        },
+        {
+          "path": "pathogen.json",
+          "lock": true,
+          "badge": ""
+        }
+      ],
+      "stored": [
+        "data/board.yaml",
+        "large.pathogen",
+        "main.pathogen",
+        "parts/carton.pathogen",
+        "section.pathogen"
+      ],
+      "entryPoints": [
+        "main.pathogen",
+        "large.pathogen",
+        "section.pathogen"
+      ],
+      "projectFileInTheEditor": "{\n  \"entryPoints\": [\n    \"main.pathogen\",\n    \"large.pathogen\",\n    \"section.pathogen\"\n  ]\n}\n",
+      "theSameTextAsThePostsListing": false
+    }
+  },
+  {
+    "label": "NOTE: the chip’s list with large chosen and main.pathogen in the editor (the third screenshot’s state): a row with a dot has its words here",
+    "ok": true,
+    "detail": {
+      "head": "Programs3",
+      "rows": [
+        {
+          "path": "main.pathogen",
+          "name": "main",
+          "under": "main.pathogen",
+          "check": false,
+          "picture": "drawn",
+          "dot": "The file you’re editing"
+        },
+        {
+          "path": "large.pathogen",
+          "name": "large",
+          "under": "large.pathogen",
+          "check": true,
+          "picture": "drawn"
+        },
+        {
+          "path": "section.pathogen",
+          "name": "section",
+          "under": "section.pathogen",
+          "check": false,
+          "picture": "drawn"
+        }
+      ]
+    }
+  },
+  {
+    "label": "NOTE: the Export dialog and its files",
+    "ok": true,
+    "detail": {
+      "openedBy": "the breadcrumb’s \"More actions\" menu, then Export",
+      "asItOpens": {
+        "title": "Export main",
+        "format": "SVGvector file",
+        "formats": [
+          "SVGvector file",
+          "PNGimage",
+          "PDFprint-ready"
+        ],
+        "legend": "false",
+        "advancedOpen": false,
+        "advancedSummary": "Advanced Export Settings",
+        "drawingOnly": false,
+        "drawingOnlyLabel": "Drawing only",
+        "drawingOnlyInAdvanced": true,
+        "precision": "Match workspace (off)",
+        "precisionLabel": "Precision",
+        "precisionOptions": [
+          "Match workspace (off)",
+          "0 decimals",
+          "1 decimal",
+          "2 decimals",
+          "3 decimals",
+          "4 decimals"
+        ],
+        "precisionInAdvanced": true,
+        "status": ""
+      },
+      "whenOpenedAgainWithNotesHidden": {
+        "title": "Export main",
+        "format": "SVGvector file",
+        "formats": [
+          "SVGvector file",
+          "PNGimage",
+          "PDFprint-ready"
+        ],
+        "legend": "false",
+        "advancedOpen": true,
+        "advancedSummary": "Advanced Export Settings",
+        "drawingOnly": true,
+        "drawingOnlyLabel": "Drawing only",
+        "drawingOnlyInAdvanced": true,
+        "precision": "Match workspace (off)",
+        "precisionLabel": "Precision",
+        "precisionOptions": [
+          "Match workspace (off)",
+          "0 decimals",
+          "1 decimal",
+          "2 decimals",
+          "3 decimals",
+          "4 decimals"
+        ],
+        "precisionInAdvanced": true,
+        "status": ""
+      },
+      "whenOpenedForLarge": {
+        "title": "Export large",
+        "format": "SVGvector file",
+        "formats": [
+          "SVGvector file",
+          "PNGimage",
+          "PDFprint-ready"
+        ],
+        "legend": "false",
+        "advancedOpen": true,
+        "advancedSummary": "Advanced Export Settings",
+        "drawingOnly": true,
+        "drawingOnlyLabel": "Drawing only",
+        "drawingOnlyInAdvanced": true,
+        "precision": "Match workspace (off)",
+        "precisionLabel": "Precision",
+        "precisionOptions": [
+          "Match workspace (off)",
+          "0 decimals",
+          "1 decimal",
+          "2 decimals",
+          "3 decimals",
+          "4 decimals"
+        ],
+        "precisionInAdvanced": true,
+        "status": ""
+      },
+      "layersShowingInThePreviewWithLargeChosen": {
+        "notes": false,
+        "sheet": false,
+        "names": false,
+        "cut": true,
+        "crease": true
+      },
+      "files": {
+        "ordinary": {
+          "name": "a-cartons-blank-300-by-200-by-150-inside-b-flute--main.svg",
+          "characters": 18754,
+          "svg": {
+            "xmlns": "http://www.w3.org/2000/svg",
+            "width": "1107.8",
+            "height": "419.6",
+            "viewBox": "0 0 1107.8 419.6"
+          },
+          "children": [
+            "defs",
+            "rect#preview-bg",
+            "g#preview-layers",
+            "path#preview-path",
+            "g#pathogen-watermark"
+          ],
+          "layers": [
+            "g notes",
+            "path sheet",
+            "text names",
+            "path cut",
+            "path crease"
+          ],
+          "rects": [
+            {
+              "id": "preview-bg",
+              "width": "1107.8",
+              "height": "419.6",
+              "fill": "#f5f5f5",
+              "x": "0",
+              "y": "0",
+              "inLayer": "false"
+            }
+          ],
+          "texts": [
+            {
+              "words": "Created in pathogen.studio",
+              "inLayer": false
+            }
+          ],
+          "others": [
+            "defs",
+            "style",
+            "rect#preview-bg",
+            "g#preview-layers",
+            "path#preview-path",
+            "g#pathogen-watermark",
+            "text",
+            "tspan",
+            "tspan"
+          ],
+          "status": "",
+          "keptAt": "tmp/b6/verify-export.svg"
+        },
+        "drawingOnlyEveryLayer": {
+          "name": "a-cartons-blank-300-by-200-by-150-inside-b-flute--main.svg",
+          "characters": 3912,
+          "svg": {
+            "xmlns": "http://www.w3.org/2000/svg",
+            "width": "1107.8",
+            "height": "419.6",
+            "viewBox": "0 0 1107.8 419.6"
+          },
+          "children": [
+            "g notes",
+            "path cut",
+            "path crease"
+          ],
+          "layers": [
+            "g notes",
+            "path sheet",
+            "text names",
+            "path cut",
+            "path crease"
+          ],
+          "rects": [],
+          "texts": [],
+          "others": [],
+          "status": "",
+          "keptAt": "tmp/b6/verify-export-drawing-only-every-layer.svg"
+        },
+        "drawingOnlyNotesHidden": {
+          "name": "a-cartons-blank-300-by-200-by-150-inside-b-flute--main.svg",
+          "characters": 920,
+          "svg": {
+            "xmlns": "http://www.w3.org/2000/svg",
+            "width": "1107.8",
+            "height": "419.6",
+            "viewBox": "0 0 1107.8 419.6"
+          },
+          "children": [
+            "path cut",
+            "path crease"
+          ],
+          "layers": [
+            "path cut",
+            "path crease"
+          ],
+          "rects": [],
+          "texts": [],
+          "others": [],
+          "status": "",
+          "keptAt": "tmp/b6/verify-export-drawing-only.svg"
+        },
+        "twoDecimals": {
+          "name": "a-cartons-blank-300-by-200-by-150-inside-b-flute--main.svg",
+          "characters": 828,
+          "svg": {
+            "xmlns": "http://www.w3.org/2000/svg",
+            "width": "1107.8",
+            "height": "419.6",
+            "viewBox": "0 0 1107.8 419.6"
+          },
+          "children": [
+            "path cut",
+            "path crease"
+          ],
+          "layers": [
+            "path cut",
+            "path crease"
+          ],
+          "rects": [],
+          "texts": [],
+          "others": [],
+          "status": "",
+          "keptAt": "tmp/b6/verify-export-drawing-only-2-decimals.svg"
+        },
+        "large": {
+          "name": "a-cartons-blank-300-by-200-by-150-inside-b-flute--large.svg",
+          "characters": 895,
+          "svg": {
+            "xmlns": "http://www.w3.org/2000/svg",
+            "width": "1514.2",
+            "height": "624.3",
+            "viewBox": "0 0 1514.2 624.3"
+          },
+          "children": [
+            "path cut",
+            "path crease"
+          ],
+          "layers": [
+            "path cut",
+            "path crease"
+          ],
+          "rects": [],
+          "texts": [],
+          "others": [],
+          "status": "",
+          "keptAt": "tmp/b6/verify-export-large.svg"
+        }
+      }
+    }
+  },
+  {
+    "label": "NOTE: with section chosen after the eye beside the cartons’ notes group was shut: which of the section’s layers show in the preview, and the inspector’s rows",
+    "ok": true,
+    "detail": {
+      "showing": {
+        "paper": true,
+        "boards": true,
+        "wall": true,
+        "under": true,
+        "crease": true,
+        "asked": true,
+        "words": true
+      },
+      "inspector": [
+        {
+          "name": "paper",
+          "inGroup": false,
+          "kind": "path",
+          "eye": "Hide layer"
+        },
+        {
+          "name": "boards",
+          "inGroup": false,
+          "kind": "grp",
+          "eye": "Hide layer"
+        },
+        {
+          "name": "wall",
+          "inGroup": true,
+          "kind": "path",
+          "eye": "Hide layer"
+        },
+        {
+          "name": "under",
+          "inGroup": true,
+          "kind": "path",
+          "eye": "Hide layer"
+        },
+        {
+          "name": "crease",
+          "inGroup": false,
+          "kind": "path",
+          "eye": "Hide layer"
+        },
+        {
+          "name": "asked",
+          "inGroup": false,
+          "kind": "path",
+          "eye": "Hide layer"
+        },
+        {
+          "name": "words",
+          "inGroup": false,
+          "kind": "text",
+          "eye": "Hide layer"
+        }
+      ]
+    }
+  },
+  {
+    "label": "NOTE: the Export dialog as it opens for the section, and the section’s file",
+    "ok": true,
+    "detail": {
+      "whenOpenedForSection": {
+        "title": "Export section",
+        "format": "SVGvector file",
+        "formats": [
+          "SVGvector file",
+          "PNGimage",
+          "PDFprint-ready"
+        ],
+        "legend": "false",
+        "advancedOpen": true,
+        "advancedSummary": "Advanced Export Settings",
+        "drawingOnly": true,
+        "drawingOnlyLabel": "Drawing only",
+        "drawingOnlyInAdvanced": true,
+        "precision": "Match workspace (off)",
+        "precisionLabel": "Precision",
+        "precisionOptions": [
+          "Match workspace (off)",
+          "0 decimals",
+          "1 decimal",
+          "2 decimals",
+          "3 decimals",
+          "4 decimals"
+        ],
+        "precisionInAdvanced": true,
+        "status": ""
+      },
+      "file": {
+        "name": "a-cartons-blank-300-by-200-by-150-inside-b-flute--section.svg",
+        "characters": 1719,
+        "svg": {
+          "xmlns": "http://www.w3.org/2000/svg",
+          "width": "400",
+          "height": "321",
+          "viewBox": "0 0 400 321"
+        },
+        "children": [
+          "path paper",
+          "g boards",
+          "path crease",
+          "path asked",
+          "text words",
+          "text words",
+          "text words",
+          "text words",
+          "text words",
+          "text words"
+        ],
+        "layers": [
+          "path paper",
+          "g boards",
+          "path wall",
+          "path under",
+          "path crease",
+          "path asked",
+          "text words"
+        ],
+        "rects": [],
+        "texts": [],
+        "others": [],
+        "status": "",
+        "keptAt": "tmp/b6/verify-export-section.svg"
+      }
+    }
+  },
+  {
+    "label": "NOTE: what the New Workspace page lists when it is opened from the section’s embed (the row badged main is the program the new workspace opens on)",
+    "ok": true,
+    "detail": {
+      "name": "A check you can look at: a section through a top corner",
+      "what": "5 files in 2 folders",
+      "rows": [
+        "data",
+        "  board.yaml data",
+        "parts",
+        "  carton.pathogen module",
+        "large.pathogen",
+        "main.pathogen main",
+        "section.pathogen"
+      ]
+    }
+  }
+]
