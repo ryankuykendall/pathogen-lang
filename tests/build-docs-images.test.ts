@@ -16,8 +16,11 @@ import {
   copyDocImages,
   darkNameOf,
   docImageRenderer,
+  isMp4,
   listDocImages,
   pngSize,
+  posterNameOf,
+  RECORDING_MAX_BYTES,
 } from '../scripts/lib/doc-images';
 
 /** The first 24 bytes of a PNG: its signature and the size in its IHDR chunk. */
@@ -27,6 +30,13 @@ function pngHeader(width: number, height: number): Uint8Array {
   const view = new DataView(bytes.buffer);
   view.setUint32(16, width);
   view.setUint32(20, height);
+  return bytes;
+}
+
+/** The start of an MP4 file: a box whose type is `ftyp`. */
+function mp4Header(size = 32): Uint8Array {
+  const bytes = new Uint8Array(size);
+  bytes.set([0, 0, 0, 0x20, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d]);
   return bytes;
 }
 
@@ -130,6 +140,74 @@ describe('an image on a line of its own', () => {
   });
 });
 
+// A recording is written like an image and is an MP4 with a still beside it
+// (website/blog/CLAUDE.md "Recordings").
+describe('a recording on a line of its own', () => {
+  it('becomes a figure with a player: the still and its size, controls, and nothing fetched or moving until played', () => {
+    writeFileSync(join(imagesDir, 'fold.mp4'), mp4Header());
+    addImage('fold.png', 960, 600);
+    const { html, used, problems } = render('![A sheet folding up](images/fold.mp4 "Folded by Origami Simulator")\n');
+    expect(problems).toEqual([]);
+    expect(html).toBe(
+      '<figure class="doc-figure">' +
+        '<video class="doc-image doc-video" controls muted loop playsinline preload="none" poster="/docs/images/fold.png" ' +
+        'width="960" height="600" aria-label="A sheet folding up">' +
+        '<source src="/docs/images/fold.mp4" type="video/mp4">' +
+        '<a href="/docs/images/fold.mp4">A sheet folding up</a>' +
+        '</video><figcaption>Folded by Origami Simulator</figcaption></figure>\n',
+    );
+    expect(html).not.toContain('autoplay');
+    expect(used).toEqual(new Set(['fold.mp4', 'fold.png']));
+  });
+
+  it('escapes the alt text in the label and in the link', () => {
+    writeFileSync(join(imagesDir, 'fold.mp4'), mp4Header());
+    addImage('fold.png', 10, 10);
+    const { html } = render('![A "sheet" <folding>](images/fold.mp4)\n');
+    expect(html).toContain('aria-label="A &quot;sheet&quot; &lt;folding&gt;"');
+    expect(html).toContain('>A &quot;sheet&quot; &lt;folding&gt;</a>');
+  });
+
+  it("is a problem without its still, when it isn't an MP4, when it is too large, or without alt text", () => {
+    const problemFor = (markdown: string) => {
+      const { problems, html } = render(markdown);
+      expect(problems).toHaveLength(1);
+      expect(html).toBe('');
+      return problems[0];
+    };
+    expect(problemFor('![x](images/gone.mp4)\n')).toBe("docs/page.md: ![x](images/gone.mp4): docs/images/gone.mp4 doesn't exist");
+
+    writeFileSync(join(imagesDir, 'fold.mp4'), mp4Header());
+    expect(problemFor('![x](images/fold.mp4)\n')).toBe(
+      'docs/page.md: ![x](images/fold.mp4): a recording needs a still beside it, docs/images/fold.png: the page shows it until the recording is played',
+    );
+    writeFileSync(join(imagesDir, 'fold.png'), 'not an image');
+    expect(problemFor('![x](images/fold.mp4)\n')).toBe("docs/page.md: ![x](images/fold.mp4): docs/images/fold.png isn't a PNG file");
+
+    writeFileSync(join(imagesDir, 'fake.mp4'), 'a text file with the wrong name');
+    addImage('fake.png', 10, 10);
+    expect(problemFor('![x](images/fake.mp4)\n')).toBe("docs/page.md: ![x](images/fake.mp4): docs/images/fake.mp4 isn't an MP4 file");
+
+    writeFileSync(join(imagesDir, 'long.mp4'), mp4Header(RECORDING_MAX_BYTES + 1));
+    addImage('long.png', 10, 10);
+    expect(problemFor('![x](images/long.mp4)\n')).toBe(
+      'docs/page.md: ![x](images/long.mp4): docs/images/long.mp4 is 6.0 MB; a recording is at most 6 MB. Make it shorter, smaller or more compressed',
+    );
+
+    addImage('fold.png', 10, 10);
+    expect(problemFor('![](images/fold.mp4)\n')).toBe(
+      'docs/page.md: ![](images/fold.mp4): an image needs alt text that says what it shows: ![What it shows](images/name.png)',
+    );
+  });
+
+  it('names its still and tells an MP4 by its first box', () => {
+    expect(posterNameOf('a/fold.mp4')).toBe('a/fold.png');
+    expect(isMp4(mp4Header())).toBe(true);
+    expect(isMp4(pngHeader(1, 1))).toBe(false);
+    expect(isMp4(new Uint8Array(4))).toBe(false);
+  });
+});
+
 describe('every other paragraph', () => {
   it('renders exactly as marked renders it without the image renderer', () => {
     const markdown = [
@@ -212,7 +290,7 @@ describe("an image the build can't show", () => {
 
   it('not a PNG', () => {
     expect(problemFor('![x](images/x.svg)\n')).toBe(
-      'docs/page.md: ![x](images/x.svg): only PNG images are supported (docs/CLAUDE.md "Images")',
+      'docs/page.md: ![x](images/x.svg): only PNG images and MP4 recordings are supported (docs/CLAUDE.md "Images")',
     );
   });
 
@@ -284,11 +362,12 @@ describe('copying the images', () => {
     );
   });
 
-  it('lists every PNG in docs/images/ and its folders, and none when it has no folder', () => {
+  it('lists every PNG and MP4 in docs/images/ and its folders, and none when it has no folder', () => {
     addImage('b.png', 1, 1);
     addImage('a/c.png', 1, 1);
+    writeFileSync(join(imagesDir, 'fold.mp4'), mp4Header());
     writeFileSync(join(imagesDir, 'notes.txt'), 'not an image');
-    expect(listDocImages(imagesDir)).toEqual(['a/c.png', 'b.png']);
+    expect(listDocImages(imagesDir)).toEqual(['a/c.png', 'b.png', 'fold.mp4']);
     expect(listDocImages(join(imagesDir, 'nothing-here'))).toEqual([]);
   });
 
@@ -334,7 +413,7 @@ describe("a post's image", () => {
     expect(problems).toEqual([
       'website/blog/files-in-a-workspace.md: ![inline](images/a.png): an image must be a paragraph of its own, with a blank line before and after it, not in a sentence, a list or a table',
       "website/blog/files-in-a-workspace.md: ![Missing](images/missing.png): website/blog/images/missing.png doesn't exist",
-      'website/blog/files-in-a-workspace.md: ![A photo](images/photo.jpg): only PNG images are supported (website/blog/CLAUDE.md "Screenshots")',
+      'website/blog/files-in-a-workspace.md: ![A photo](images/photo.jpg): only PNG images and MP4 recordings are supported (website/blog/CLAUDE.md "Screenshots")',
       "website/blog/files-in-a-workspace.md: ![Not one](images/photo.png): website/blog/images/photo.png isn't a PNG file",
       'website/blog/files-in-a-workspace.md: ![Elsewhere](../docs/images/x.png): an image must be a file in website/blog/images/, written as images/name.png',
     ]);

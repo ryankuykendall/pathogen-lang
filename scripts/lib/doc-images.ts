@@ -96,6 +96,26 @@ interface ResolvedImage {
   name: string;
   size: ImageSize;
   dark: { name: string; size: ImageSize } | null;
+  /** A recording (`images/name.mp4`): the still shown before it plays, `name.png` beside it. */
+  poster?: string;
+}
+
+/**
+ * A recording is written like an image, `![What it shows](images/fold.mp4 "Caption")`, and
+ * is an MP4 file with a still beside it, `fold.png`, of the same shape: the page shows the
+ * still, with its size, until the reader presses play, so nothing moves unasked and nothing
+ * is fetched that isn't watched. A recording has no dark version.
+ */
+export const RECORDING_MAX_BYTES = 6 * 1024 * 1024;
+
+/** The still's name: `fold.mp4` → `fold.png`. */
+export function posterNameOf(name: string): string {
+  return name.replace(/\.mp4$/, '.png');
+}
+
+/** True for an MP4 file: its first box is `ftyp`. */
+export function isMp4(bytes: Uint8Array): boolean {
+  return bytes.length >= 12 && String.fromCharCode(bytes[4], bytes[5], bytes[6], bytes[7]) === 'ftyp';
 }
 
 /**
@@ -116,7 +136,9 @@ export function resolveDocImage(
   const match = IMAGE_HREF.exec(token.href);
   if (!match) fail(`an image must be a file in ${images}, written as images/name.png`);
   const name = match![1];
-  if (!name.endsWith('.png')) fail(`only PNG images are supported (${place.guide})`);
+  if (!name.endsWith('.png') && !name.endsWith('.mp4')) {
+    fail(`only PNG images and MP4 recordings are supported (${place.guide})`);
+  }
   if (name.endsWith('.dark.png')) {
     fail(`name the light version, images/${name.replace(/\.dark\.png$/, '.png')}; its .dark.png is found beside it`);
   }
@@ -128,6 +150,24 @@ export function resolveDocImage(
     if (!size) fail(`${images}${file} isn't a PNG file`);
     return size!;
   };
+
+  if (name.endsWith('.mp4')) {
+    const path = join(imagesDir, name);
+    if (!existsSync(path)) fail(`${images}${name} doesn't exist`);
+    const bytes = readFileSync(path);
+    if (!isMp4(bytes)) fail(`${images}${name} isn't an MP4 file`);
+    if (bytes.length > RECORDING_MAX_BYTES) {
+      fail(
+        `${images}${name} is ${(bytes.length / 1024 / 1024).toFixed(1)} MB; a recording is at most ` +
+          `${RECORDING_MAX_BYTES / 1024 / 1024} MB. Make it shorter, smaller or more compressed`,
+      );
+    }
+    const poster = posterNameOf(name);
+    if (!existsSync(join(imagesDir, poster))) {
+      fail(`a recording needs a still beside it, ${images}${poster}: the page shows it until the recording is played`);
+    }
+    return { name, size: sizeOf(poster), dark: null, poster };
+  }
 
   const size = sizeOf(name);
   const darkName = darkNameOf(name);
@@ -145,10 +185,23 @@ export function figureHtml(
   const img = (name: string, size: ImageSize, theme: string) =>
     `<img class="doc-image${theme}" src="${place.url}${name}" alt="${escapeHtml(alt)}" ` +
     `width="${size.width}" height="${size.height}" loading="lazy" decoding="async">`;
+  const figcaption = caption ? `<figcaption>${escapeHtml(caption)}</figcaption>` : '';
+  if (image.poster) {
+    // Controls and no autoplay: the reader starts it, and can stop it. `preload="none"` with
+    // the still as poster: nothing of the recording is fetched until then. The alt text is
+    // the player's name for a screen reader; a browser that can't play it gets a link.
+    const video =
+      `<video class="doc-image doc-video" controls muted loop playsinline preload="none" ` +
+      `poster="${place.url}${image.poster}" width="${image.size.width}" height="${image.size.height}" ` +
+      `aria-label="${escapeHtml(alt)}">` +
+      `<source src="${place.url}${image.name}" type="video/mp4">` +
+      `<a href="${place.url}${image.name}">${escapeHtml(alt)}</a>` +
+      `</video>`;
+    return `<figure class="doc-figure">${video}${figcaption}</figure>\n`;
+  }
   const images = image.dark
     ? img(image.name, image.size, ' doc-image-light') + img(image.dark.name, image.dark.size, ' doc-image-dark')
     : img(image.name, image.size, '');
-  const figcaption = caption ? `<figcaption>${escapeHtml(caption)}</figcaption>` : '';
   return `<figure class="doc-figure">${images}${figcaption}</figure>\n`;
 }
 
@@ -187,6 +240,7 @@ export function docImageRenderer(
         const image = resolveDocImage(token, docFile, imagesDir, place);
         used.add(image.name);
         if (image.dark) used.add(image.dark.name);
+        if (image.poster) used.add(image.poster);
         return figureHtml(image, token.text, token.title || null, place);
       } catch (err) {
         if (!(err instanceof DocImageError)) throw err;
@@ -204,13 +258,13 @@ export function docImageRenderer(
   };
 }
 
-/** Every PNG in docs/images/ and its folders, by path inside it. None when the folder doesn't exist. */
+/** Every PNG and MP4 in docs/images/ and its folders, by path inside it. None when the folder doesn't exist. */
 export function listDocImages(imagesDir: string): string[] {
   const found: string[] = [];
   const walk = (folder: string, prefix: string): void => {
     for (const entry of readdirSync(folder, { withFileTypes: true })) {
       if (entry.isDirectory()) walk(join(folder, entry.name), `${prefix}${entry.name}/`);
-      else if (entry.isFile() && entry.name.endsWith('.png')) found.push(`${prefix}${entry.name}`);
+      else if (entry.isFile() && /\.(png|mp4)$/.test(entry.name)) found.push(`${prefix}${entry.name}`);
     }
   };
   if (existsSync(imagesDir)) walk(imagesDir, '');

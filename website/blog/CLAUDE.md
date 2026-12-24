@@ -208,6 +208,22 @@ The rules are the docs' ([`docs/CLAUDE.md`](../../docs/CLAUDE.md) "Images"), fro
 - **How it looks:** `playground/utils/doc-image-css.ts`, the string the docs use, in the static page and the SPA's post view.
 - **Take them with a script,** one `shoot-<slug>.ts` beside the post's notes in `project-docs/`, on the dev stack, so the set can be taken again. List each screenshot in the post's header comment (an HTML comment under the frontmatter) with what it shows: screenshots of the playground go stale when that part of the UI changes.
 - **Older posts** (`unified-export`, `vscode-developer-experience`) hold raw `<img src="/blog/name.png">` tags, with their PNGs in `website/blog-static/` and one theme. They work as they did. Don't write new ones that way.
+
+### Recordings
+
+A post can show a short recording of something that moves (a drawing folding up in another tool), written as an image is, with an `.mp4` for its file:
+
+```markdown
+![What the recording shows, start to finish](images/fold.mp4 "An optional caption")
+```
+
+- **The file** is an MP4 (H.264, no sound) in `website/blog/images/`, at most 6 MB, with **a still beside it**, `fold.png`, of the same width and height. The page shows the still, at its size, with a player's controls over it.
+- **Nothing moves until the reader presses play,** and nothing of the recording is fetched until then (`preload="none"`). It plays without sound, loops, and can be paused. Don't write a recording that has to be watched: say in the text what it shows, since some readers won't play it.
+- **Alt text is required** and is the player's name for a screen reader, so it says what happens in the recording. A browser that can't play it shows the alt text as a link to the file.
+- **One version.** A recording has no `.dark` file: it shows as it was taken in both themes. Take it on a light page with a border of its own, or of a tool that has one look.
+- **Take it with a script** beside the post's notes, as screenshots are, and list it in the post's header comment. `project-docs/modules-articles/b7/fold-in-simulator.ts` is the first: it takes pictures of the page while its steps run and puts them together with `ffmpeg` (`libx264`, `yuv420p`, `+faststart`) at the speed they happened. puppeteer's own `page.screencast` writes WebM, which needs an ffmpeg built with libvpx.
+- **A recording of somebody else's tool** names the tool and its author in the caption or the sentence before it, and links it.
+- The rules, the messages and the markup are in `scripts/lib/doc-images.ts` with the image rules (`tests/build-docs-images.test.ts`), so the docs can show a recording the same way from `docs/images/`.
 - **Checks:** `npm run check-links` checks that every image on a post loads as an image.
 
 ## Blogging Playbook
