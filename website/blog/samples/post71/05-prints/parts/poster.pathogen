@@ -1,0 +1,586 @@
+// A kit for prints of a walk: its line fitted to the page,
+// its length worked out from its places, its profile with
+// the high and low points labelled, and the lettering under
+// them. The page's size and the colours are an order's.
+module;
+
+// Metres in one degree of latitude: the Earth's mean
+// radius, 6,371 km, times two pi, over 360.
+const metresPerDegree = 111195;
+const metresPerMile = 1609.344;
+
+// The row of a table that has a name, or a message that
+// lists the names there are.
+fn rowNamed(rows, name, kind) {
+  let names = [];
+  let found = [];
+  for (row in rows) {
+    names.push(row.name);
+    if (row.name == name) {
+      found.push(row);
+    }
+  }
+  assert(found.length > 0, `no ${kind} is named ${name}: the table has ${names}`);
+  assert(found.length == 1, `${found.length} rows are named ${name}, and a name is for one ${kind}`);
+  return found[0];
+}
+
+// A value as a message shows it: nothing, words in quotes,
+// or the number it is.
+fn shown(value) {
+  if (isNull(value)) {
+    return 'nothing';
+  }
+  return isString(value) ? `the words "${value}"` : `${value}`;
+}
+
+// A colour the kit can use: a # and six digits, as words.
+fn isColour(value) {
+  return isString(value) && value.length == 7 && value[0] == '#';
+}
+
+// An order's row, with every value the kit works from
+// checked: one that is missing or mistyped stops here, with
+// a message that names it.
+export fn orderNamed(orders, name) {
+  let order = rowNamed(orders, name, 'order');
+  for (words in ['title', 'subtitle', 'date']) {
+    assert(isString(order[words]), `the order ${name} needs a ${words}, written as words: put a number alone, such as a year, in quotes. It has ${shown(order[words])}`);
+  }
+  assert(isNumber(order.miles) && order.miles > 0, `the order ${name} needs miles as a number with no quotes and no unit, such as 18. It has ${shown(order.miles)}`);
+  for (colour in ['background', 'ink', 'accent']) {
+    assert(isColour(order[colour]), `the order ${name} needs a colour for ${colour}: a # and six characters, in quotes, as "#f4f1ea". YAML reads a bare # as the start of a comment. It has ${shown(order[colour])}`);
+  }
+  return order;
+}
+
+// A paper's row: its width and height, in millimetres. The
+// kit's layout is for an upright page.
+export fn paperNamed(papers, name) {
+  let paper = rowNamed(papers, name, 'paper');
+  assert(isNumber(paper.width) && isNumber(paper.height), `the paper ${name} needs a width and a height, each a number of millimetres`);
+  assert(paper.height > paper.width, `the paper ${name} is ${paper.width} wide and ${paper.height} tall. The kit lays out an upright page, taller than it is wide`);
+  return paper;
+}
+
+// The places of a walk, from the feature of a GeoJSON file
+// that holds it. A walk recorded in several pieces is a
+// MultiLineString: the pieces are put end to end.
+export fn placesOf(walk) {
+  let kind = walk.geometry.type;
+  let places = [];
+  if (kind == 'LineString') {
+    places = walk.geometry.coordinates;
+  }
+  if (kind == 'MultiLineString') {
+    for (piece in walk.geometry.coordinates) {
+      for (lonLat in piece) {
+        places.push(lonLat);
+      }
+    }
+  }
+  assert(places.length > 1, `the walk's file holds a ${kind} with ${places.length} places. The kit draws a LineString or a MultiLineString with two places or more`);
+  return places;
+}
+
+// How far it is from one place to another, in metres. Over
+// a few hundred metres the ground is as good as flat, so
+// this is the long side of a right triangle: so far north,
+// so far east. A degree of longitude is narrower than a
+// degree of latitude, by the cosine of the latitude.
+export fn metresBetween(here, there) {
+  let north = (there[1] - here[1]) * metresPerDegree;
+  let east = (there[0] - here[0]) * metresPerDegree * cos(rad(here[1]));
+  return sqrt(north * north + east * east);
+}
+
+// How far each place is from the one before it.
+export fn steps(places) {
+  let lengths = [];
+  for ([lonLat, index] in places) {
+    if (index > 0) {
+      lengths.push(metresBetween(places[index - 1], lonLat));
+    }
+  }
+  return lengths;
+}
+
+// The length of the walk, in miles: its steps, added up.
+export fn miles(places) {
+  let total = 0;
+  for (step in steps(places)) {
+    total = total + step;
+  }
+  return total / metresPerMile;
+}
+
+// How far along the walk each place is, in miles.
+export fn milesAlong(places) {
+  let along = [0];
+  let total = 0;
+  for (step in steps(places)) {
+    total = total + step;
+    along.push(total / metresPerMile);
+  }
+  return along;
+}
+
+// Whether every place of a walk has a height: a third
+// number, in metres.
+export fn hasHeights(places) {
+  for (lonLat in places) {
+    if (lonLat.length < 3 || !isNumber(lonLat[2])) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// A height in feet, as a print writes it: 7,831.
+export fn feet(metres) {
+  let whole = round(metres / 0.3048);
+  if (whole < 1000) {
+    return `${whole}`;
+  }
+  let rest = whole % 1000;
+  let digits = `${rest}`;
+  if (rest < 100) {
+    digits = `0${rest}`;
+  }
+  if (rest < 10) {
+    digits = `00${rest}`;
+  }
+  return `${floor(whole / 1000)},${digits}`;
+}
+
+// The walk's high and low points, each as the number of its
+// place: where the walk stops climbing and goes down by
+// `least` metres or more, or the reverse. Its two ends are
+// always among them.
+export fn highsAndLows(places, least) {
+  let found = [0];
+  let rising = 0;
+  let high = 0;
+  let low = 0;
+  for ([lonLat, index] in places) {
+    let height = lonLat[2];
+    if (height > places[high][2]) {
+      high = index;
+    }
+    if (height < places[low][2]) {
+      low = index;
+    }
+    if (rising >= 0 && places[high][2] - height >= least) {
+      if (rising != 0) {
+        found.push(high);
+      }
+      rising = -1;
+      high = index;
+      low = index;
+    } else if (rising <= 0 && height - places[low][2] >= least) {
+      if (rising != 0) {
+        found.push(low);
+      }
+      rising = 1;
+      high = index;
+      low = index;
+    }
+  }
+  if (found.last != places.length - 1) {
+    found.push(places.length - 1);
+  }
+  return found;
+}
+
+// The named places of a walk's file: every feature that is
+// a Point and has a name.
+export fn namedPlaces(track) {
+  let named = [];
+  for (feature in track.features) {
+    if (feature.geometry.type == 'Point' && isObject(feature.properties) && isString(feature.properties.name)) {
+      named.push({
+        name: feature.properties.name,
+        at: feature.geometry.coordinates,
+      });
+    }
+  }
+  return named;
+}
+
+// The number of the place of a walk nearest to somewhere.
+fn nearestTo(places, somewhere) {
+  let nearest = 0;
+  for ([lonLat, index] in places) {
+    if (metresBetween(lonLat, somewhere) < metresBetween(places[nearest], somewhere)) {
+      nearest = index;
+    }
+  }
+  return nearest;
+}
+
+// What a profile labels: the walk's two ends, its high and
+// low points, and each named place where the walk passes
+// nearest to it. A high or low point within 400 metres of
+// that takes the name, if it has none. A named place whose
+// label would stand that near another, or that is more than
+// 1,000 metres off the walk, is left out. Each label is the
+// number of a place and a name, in walking order.
+export fn labelled(places, named) {
+  let labels = [];
+  let last = places.length - 1;
+  for (index in highsAndLows(places, 60)) {
+    let name = '';
+    if (index == 0) {
+      name = 'Start';
+    }
+    if (index == last) {
+      name = 'Finish';
+    }
+    labels.push({
+      index: index,
+      name: name,
+    });
+  }
+  for (place in named) {
+    let index = nearestTo(places, place.at);
+    let offTheWalk = metresBetween(places[index], place.at);
+    let nearest = labels[0];
+    for (label in labels) {
+      if (metresBetween(places[label.index], places[index]) < metresBetween(places[nearest.index], places[index])) {
+        nearest = label;
+      }
+    }
+    let apart = metresBetween(places[nearest.index], places[index]);
+    if (apart < 400 && nearest.name == '') {
+      nearest.name = place.name;
+    }
+    if (apart >= 400 && offTheWalk <= 1000) {
+      labels.push({
+        index: index,
+        name: place.name,
+      });
+    }
+  }
+  return labels.sort() {|one, other|
+    return one.index - other.index;
+  };
+}
+
+// How far apart two lengths may be before a print is
+// refused: one part in twenty.
+export const allowed = 0.05;
+
+// How far the walk's worked-out length is from the distance
+// the order prints, as a share of that distance.
+export fn apart(places, order) {
+  return abs(miles(places) - order.miles) / order.miles;
+}
+
+// No print unless the two agree. A file with a long stretch
+// missing comes out short.
+export fn mustAgree(places, order) {
+  let worked = toFixed(miles(places), 1);
+  assert(apart(places, order) <= allowed, `the order prints ${order.miles} miles, and the file's ${places.length} places add up to ${worked}: more than ${allowed * 100}% apart. Is the file the whole walk?`);
+}
+
+// Where each place of a walk sits on the page, as a list of
+// points: the whole walk, as large as fits in a frame, in
+// the middle of it. North is up.
+export fn fit(places, frame) {
+  let west = places[0][0];
+  let east = places[0][0];
+  let south = places[0][1];
+  let north = places[0][1];
+  for (lonLat in places) {
+    west = min(west, lonLat[0]);
+    east = max(east, lonLat[0]);
+    south = min(south, lonLat[1]);
+    north = max(north, lonLat[1]);
+  }
+  let narrow = cos(rad((south + north) / 2));
+  let across = (east - west) * narrow;
+  let down = north - south;
+  let perDegree = min(frame.width / across, frame.height / down);
+  let leftEdge = frame.x + (frame.width - across * perDegree) / 2;
+  let topEdge = frame.y + (frame.height - down * perDegree) / 2;
+  let points = [];
+  for (lonLat in places) {
+    let x = leftEdge + (lonLat[0] - west) * narrow * perDegree;
+    let y = topEdge + (north - lonLat[1]) * perDegree;
+    points.push(Point(x, y));
+  }
+  return points;
+}
+
+// The walk's line, through its points in order.
+export fn routeLine(points) {
+  let start = points[0];
+  M start.x start.y
+  for (point in points) {
+    L point.x point.y
+  }
+}
+
+// A place as a person reads it: 47.5278° N, 120.8208° W.
+export fn coordinates(lonLat) {
+  let northSouth = lonLat[1] < 0 ? 'S' : 'N';
+  let eastWest = lonLat[0] < 0 ? 'W' : 'E';
+  return `${toFixed(abs(lonLat[1]), 4)}° ${northSouth}, ${toFixed(abs(lonLat[0]), 4)}° ${eastWest}`;
+}
+
+// Where things go on an upright page, each as a share of
+// its size, so that one layout serves every paper. `unit`
+// is a hundredth of the page's width.
+export fn layout(page) {
+  let unit = page.width / 100;
+  let room = unit * 84;
+  let middle = page.width / 2;
+  return {
+    unit: unit,
+    room: room,
+    frame: {
+      x: unit * 8,
+      y: unit * 9,
+      width: room,
+      height: page.height * 0.34,
+    },
+    strip: {
+      x: unit * 9,
+      y: page.height * 0.565,
+      width: unit * 82,
+      height: page.height * 0.09,
+    },
+    labelsFoot: page.height * 0.555,
+    labelsRoom: page.height * 0.1,
+    title: Point(middle, page.height * 0.75),
+    subtitle: Point(middle, page.height * 0.793),
+    facts: Point(middle, page.height * 0.843),
+    fromTo: Point(middle, page.height * 0.871),
+    credit: Point(middle, page.height * 0.905),
+  };
+}
+
+// The look of a print, in an order's colours: a style for
+// each layer. Line widths and the small print's size follow
+// the page.
+export fn look(order, page) {
+  let unit = page.width / 100;
+  return {
+    sheet: #{
+      fill: ${order.background};
+      stroke: none;
+    },
+    route: #{
+      fill: none;
+      stroke: ${order.ink};
+      stroke-width: ${unit * 0.55};
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    },
+    marks: #{
+      fill: ${order.background};
+      stroke: ${order.accent};
+      stroke-width: ${unit * 0.55};
+    },
+    heights: #{
+      fill: ${order.accent};
+      fill-opacity: 0.55;
+      stroke: none;
+    },
+    leaders: #{
+      fill: none;
+      stroke: ${order.ink};
+      stroke-width: ${unit * 0.12};
+      stroke-dasharray: ${unit * 0.5};
+    },
+    ink: #{
+      fill: ${order.ink};
+      stroke: none;
+    },
+    small: #{
+      font-family: Georgia, serif;
+      font-size: ${unit * 1.5};
+      fill: ${order.ink};
+      text-anchor: middle;
+    },
+  };
+}
+
+// One line of lettering, as outlines, with its middle and
+// its baseline at a point. `face` is the font at a size of
+// 100, and the line is set at a font size of `set.size`,
+// so its capitals are a little shorter than that. A line
+// wider than `set.room` is made smaller until it fits.
+export fn lettering(words, face, at, set) {
+  let glyphs = PathBlock.fromGlyph(words, face);
+  let width = 0;
+  for (glyph in glyphs) {
+    width = width + glyph.advanceWidth;
+  }
+  let scale = min(set.size / 100, set.room / width);
+  let x = at.x - width * scale / 2;
+  for (glyph in glyphs) {
+    if (!glyph.isEmpty) {
+      glyph.scale(scale, scale).drawTo(x, at.y);
+    }
+    x = x + glyph.advanceWidth * scale;
+  }
+}
+
+// A line of lettering that reads upward from a point, the
+// way a label stands over a profile. Sizes are as in
+// `lettering`, and the point is the middle of its foot.
+export fn upright(words, face, at, set) {
+  let glyphs = PathBlock.fromGlyph(words, face);
+  let width = 0;
+  for (glyph in glyphs) {
+    width = width + glyph.advanceWidth;
+  }
+  let scale = min(set.size / 100, set.room / width);
+  let x = at.x + scale * 35;
+  let y = at.y;
+  for (glyph in glyphs) {
+    if (!glyph.isEmpty) {
+      glyph
+          .scale(scale, scale)
+          .rotate(-90deg)
+          .drawTo(x, y);
+    }
+    y = y - glyph.advanceWidth * scale;
+  }
+}
+
+// A walk's profile, worked out for a page: where each place
+// sits in the layout's strip (how far along, left to right,
+// and how high, from the strip's foot up), and what is
+// labelled. The lowest place sits a fifth of the way up the
+// strip. A walk whose file has no heights has no profile.
+export fn profileOf(track, places, page) {
+  let spots = layout(page);
+  let strip = spots.strip;
+  let points = [];
+  let labels = [];
+  if (hasHeights(places)) {
+    let along = milesAlong(places);
+    let lowest = places[0][2];
+    let highest = places[0][2];
+    for (lonLat in places) {
+      lowest = min(lowest, lonLat[2]);
+      highest = max(highest, lonLat[2]);
+    }
+    highest = max(highest, lowest + 1);
+    let base = lowest - (highest - lowest) / 4;
+    let foot = strip.y + strip.height;
+    for ([lonLat, index] in places) {
+      let x = strip.x + along[index] / along.last * strip.width;
+      let y = foot - (lonLat[2] - base) / (highest - base) * strip.height;
+      points.push(Point(x, y));
+    }
+    for (label in labelled(places, namedPlaces(track))) {
+      label.words = `${feet(places[label.index][2])} ft  ${label.name}`;
+      labels.push(label);
+    }
+  }
+  return {
+    strip: strip,
+    points: points,
+    labels: labels,
+    labelsFoot: spots.labelsFoot,
+    labelsRoom: spots.labelsRoom,
+    unit: spots.unit,
+  };
+}
+
+// The profile as one filled shape: along its points, then
+// down to the strip's foot and back.
+export fn profileShape(profile) {
+  if (profile.points.length > 0) {
+    let foot = profile.strip.y + profile.strip.height;
+    let start = profile.points.first;
+    let end = profile.points.last;
+    M start.x foot
+    for (point in profile.points) {
+      L point.x point.y
+    }
+    L end.x foot
+    Z
+  }
+}
+
+// A thin line from each labelled point of the profile up to
+// where its label starts.
+export fn leaders(profile) {
+  for (label in profile.labels) {
+    let point = profile.points[label.index];
+    M point.x point.y
+    L point.x profile.labelsFoot
+  }
+}
+
+// The profile's labels: a height in feet and a name, each
+// reading upward from over its point.
+export fn profileWords(profile, face) {
+  for (label in profile.labels) {
+    let point = profile.points[label.index];
+    let foot = Point(point.x, profile.labelsFoot - profile.unit * 0.8);
+    upright(label.words, face, foot, {
+      size: profile.unit * 1.9,
+      room: profile.labelsRoom,
+    });
+  }
+}
+
+// The lettering under the walk: the order's title and
+// subtitle, how far and when, and the two ends.
+export fn titleBlock(order, places, face, page) {
+  let spots = layout(page);
+  let unit = spots.unit;
+  lettering(order.title, face, spots.title, {
+    size: unit * 13,
+    room: spots.room,
+  });
+  lettering(order.subtitle, face, spots.subtitle, {
+    size: unit * 4,
+    room: spots.room,
+  });
+  lettering(`${order.miles} miles  ·  ${order.date}`, face, spots.facts, {
+    size: unit * 4,
+    room: spots.room,
+  });
+  lettering(`${coordinates(places.first)}  to  ${coordinates(places.last)}`, face, spots.fromTo, {
+    size: unit * 2.4,
+    room: spots.room,
+  });
+}
+
+// A ring where the walk starts, and a ring with a dot in it
+// where it ends.
+export fn endRings(points, page) {
+  let unit = page.width / 100;
+  circle(points.first.x, points.first.y, unit * 1.1);
+  circle(points.last.x, points.last.y, unit * 1.1);
+  circle(points.last.x, points.last.y, unit * 0.2);
+}
+
+// The credit a walk's file asks for, as a block of small
+// print already at its place on the page. A file that
+// names no credit gets none.
+export fn credit(walk, page) {
+  let spots = layout(page);
+  let source = walk.properties;
+  let words = '';
+  if (isObject(source) && isString(source.credit)) {
+    words = source.credit;
+    if (isString(source.terms)) {
+      words = `${words} · ${source.terms}`;
+    }
+    if (isString(source.heights)) {
+      words = `${words} · ${source.heights}`;
+    }
+  }
+  return &{
+    if (words != '') {
+      text(spots.credit.x, spots.credit.y)`${words}`;
+    }
+  };
+}

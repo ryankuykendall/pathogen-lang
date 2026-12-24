@@ -1,0 +1,52 @@
+// The unit of the waterbomb tessellation, and the way its
+// units are laid on a sheet. A unit is a square two steps
+// wide and two tall.
+module;
+
+import { crease } from "./creases.pathogen";
+
+// One unit, round its centre. Four valley folds run from
+// the centre to the corners; a mountain fold runs up and
+// down through it; and the four sides are mountain folds.
+// Each side is written as two pieces a step long, so that a
+// piece is the same line in this unit and in its neighbour.
+export fn unit(centre) {
+  let creases = [];
+  // A step of -1 goes left or up, and a step of 1 goes right
+  // or down.
+  for (stepX in [-1, 1]) {
+    for (stepY in [-1, 1]) {
+      let corner = Point(centre.x + stepX, centre.y + stepY);
+      creases.push(crease(centre, corner, 'valley'));
+    }
+  }
+  for (stepY in [-1, 1]) {
+    let middle = Point(centre.x, centre.y + stepY);
+    creases.push(crease(centre, middle, 'mountain'));
+    for (stepX in [-1, 1]) {
+      creases.push(crease(middle, Point(centre.x + stepX, middle.y), 'mountain'));
+    }
+  }
+  for (stepX in [-1, 1]) {
+    let middle = Point(centre.x + stepX, centre.y);
+    for (stepY in [-1, 1]) {
+      creases.push(crease(middle, Point(middle.x, centre.y + stepY), 'mountain'));
+    }
+  }
+  return creases;
+}
+
+// Units laid like bricks: so many to a row and so many
+// rows, with every other row moved half a unit along. Such
+// a row starts and ends with a unit that hangs half off the
+// sheet.
+export fn bricks(across, down) {
+  let units = [];
+  for (row in 0..down - 1) {
+    let moved = row % 2;
+    for (column in 0..across - 1 + moved) {
+      units.push(unit(Point(column * 2 + 1 - moved, row * 2 + 1)));
+    }
+  }
+  return units;
+}

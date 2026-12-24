@@ -1,0 +1,128 @@
+// One unit of the waterbomb tessellation, as a list of creases.
+// The page is taller than the drawing: an embed's zoom
+// controls sit over its foot on a small screen.
+define ViewBox(0, 0, 320, 356);
+
+let page = PathLayer('page') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+
+let valley = PathLayer('valley') #{
+  fill: none;
+  stroke: #0000ff;
+  stroke-width: 2;
+  stroke-dasharray: 9 5;
+  stroke-linecap: round;
+};
+let mountain = PathLayer('mountain') #{
+  fill: none;
+  stroke: #ff0000;
+  stroke-width: 2;
+  stroke-dasharray: 12 4 2 4 2 4;
+  stroke-linecap: round;
+};
+let words = TextLayer('words') #{
+  font-family: system-ui, sans-serif;
+  font-size: 13;
+  fill: #343a40;
+};
+let points = TextLayer('points') #{
+  font-family: ui-monospace, monospace;
+  font-size: 12;
+  fill: #868e96;
+  text-anchor: middle;
+};
+let labels = GroupLayer('labels') #{};
+labels.append(words, points);
+
+// One crease: a straight line between two points, and its
+// kind. Points are counted in steps of a grid.
+fn crease(start, end, kind) {
+  return {
+    start: start,
+    end: end,
+    kind: kind,
+  };
+}
+
+// A unit is two steps wide and two tall. Four valley folds
+// run from its centre to its corners, a mountain fold runs
+// up and down through the centre, and its sides are
+// mountain folds, each in two pieces a step long.
+fn unit(centre) {
+  let creases = [];
+  // A step of -1 goes left or up, and a step of 1 goes right
+  // or down.
+  for (stepX in [-1, 1]) {
+    for (stepY in [-1, 1]) {
+      let corner = Point(centre.x + stepX, centre.y + stepY);
+      creases.push(crease(centre, corner, 'valley'));
+    }
+  }
+  for (stepY in [-1, 1]) {
+    let middle = Point(centre.x, centre.y + stepY);
+    creases.push(crease(centre, middle, 'mountain'));
+    for (stepX in [-1, 1]) {
+      creases.push(crease(middle, Point(centre.x + stepX, middle.y), 'mountain'));
+    }
+  }
+  for (stepX in [-1, 1]) {
+    let middle = Point(centre.x + stepX, centre.y);
+    for (stepY in [-1, 1]) {
+      creases.push(crease(middle, Point(middle.x, centre.y + stepY), 'mountain'));
+    }
+  }
+  return creases;
+}
+
+// A step is 80 long here, and the grid's 0, 0 is at this
+// point of the drawing.
+let step = 80;
+let at = Point(80, 40);
+
+// The creases of one kind.
+fn ofKind(creases, kind) {
+  return creases.filter() {|fold|
+    return fold.kind == kind;
+  };
+}
+
+fn lines(creases, kind) {
+  for (fold in ofKind(creases, kind)) {
+    M calc(at.x + fold.start.x * step) calc(at.y + fold.start.y * step)
+    L calc(at.x + fold.end.x * step) calc(at.y + fold.end.y * step)
+  }
+}
+
+let creases = unit(Point(1, 1));
+
+page.apply {
+  rect(0, 0, 320, 356);
+}
+
+valley.apply {
+  lines(creases, 'valley');
+  M 80 250
+  h 44
+}
+
+mountain.apply {
+  lines(creases, 'mountain');
+  M 80 274
+  h 44
+}
+
+// The corners and the ends of the mountain fold, as the
+// program counts them.
+points.apply {
+  for (x in 0..2) {
+    text(at.x + x * step, at.y - 10)`${x}, 0`;
+    text(at.x + x * step, at.y + step * 2 + 20)`${x}, 2`;
+  }
+}
+
+words.apply {
+  text(136, 254)`valley fold: ${ofKind(creases, 'valley').length} creases`;
+  text(136, 278)`mountain fold: ${ofKind(creases, 'mountain').length} creases`;
+}

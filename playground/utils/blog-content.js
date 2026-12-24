@@ -3,6 +3,22 @@
 
 export const blogIndex = [
   {
+    "slug": "a-route-on-the-wall",
+    "title": "A Route on the Wall",
+    "date": "2026-12-27",
+    "description": "A print of a walk from a kit and a table: a module that fits a route's line to a page, works out its length from its places, draws its profile with labels at its high point and at the lakes it passes, each giving the walk's height there, and letters a title under it, and a YAML file with a row for each order. The route is a real one, the Enchantments through-hike, from OpenStreetMap, with heights from the US Geological Survey. The program won't draw a print when the file's places don't add up to the distance on the order, a second program shows where a file has a stretch missing, and the last step is a PDF at the paper's size.",
+    "series": "A Kit and a Table",
+    "seriesPart": 8
+  },
+  {
+    "slug": "a-crease-pattern-that-checks-itself",
+    "title": "A Crease Pattern That Checks Itself",
+    "date": "2026-12-26",
+    "description": "An origami crease pattern from a kit and a table: a module that builds a sheet out of one repeated unit, holds every point where creases meet to the two rules of flat folding, and stops with the point's name when one is broken. A YAML file of sheets says how many units and how wide the paper. A second program marks every point that passes or fails, and the exported file opens in Origami Simulator, which folds it on screen.",
+    "series": "A Kit and a Table",
+    "seriesPart": 7
+  },
+  {
     "slug": "a-carton-from-three-numbers",
     "title": "A Carton from Three Numbers",
     "date": "2026-12-25",
@@ -530,9 +546,9 @@ joints and a table of sheets.</em></p>
 <li><a href="/blog/one-guest-list-every-place-card">One Guest List, Every Place Card</a> — a sheet of cards, each cut and lettered for one guest</li>
 <li><strong>A Box That Fits Its Plywood</strong> (this post) — five panels whose joints follow the sheet they are cut from</li>
 <li><a href="/blog/a-carton-from-three-numbers">A Carton from Three Numbers</a> — a shipping carton&#39;s blank, from the size of its inside and the board it is cut from</li>
+<li><a href="/blog/a-crease-pattern-that-checks-itself">A Crease Pattern That Checks Itself</a> — a sheet of one folded unit, repeated, with every point held to the rules of flat folding</li>
+<li><a href="/blog/a-route-on-the-wall">A Route on the Wall</a> — a print of a walk, from its file and a row of an order table</li>
 </ol>
-<p>Two more follow, one craft each: an origami crease pattern and a route
-to hang on a wall.</p>
 </blockquote>
 <blockquote>
 <p><strong>Prerequisites:</strong> This post uses a module
@@ -1493,9 +1509,9 @@ a kit that knows one box style and a table of boards.</em></p>
 <li><a href="/blog/one-guest-list-every-place-card">One Guest List, Every Place Card</a> — a sheet of cards, each cut and lettered for one guest</li>
 <li><a href="/blog/a-box-that-fits-its-plywood">A Box That Fits Its Plywood</a> — five panels whose joints follow the sheet they are cut from</li>
 <li><strong>A Carton from Three Numbers</strong> (this post) — a shipping carton&#39;s blank, from the size of its inside and the board it is cut from</li>
+<li><a href="/blog/a-crease-pattern-that-checks-itself">A Crease Pattern That Checks Itself</a> — a sheet of one folded unit, repeated, with every point held to the rules of flat folding</li>
+<li><a href="/blog/a-route-on-the-wall">A Route on the Wall</a> — a print of a walk, from its file and a row of an order table</li>
 </ol>
-<p>Two more follow, one craft each: an origami crease pattern and a route
-to hang on a wall.</p>
 </blockquote>
 <blockquote>
 <p><strong>Prerequisites:</strong> This post uses a module
@@ -2581,6 +2597,1175 @@ it in.</p>
 side of the box, inside or outside, and a row&#39;s allowance goes on all
 four panels alike. That would take a change to the kit.</p>
 <p>Next in the series: an origami crease pattern, built from parts.</p>
+`,
+  'a-crease-pattern-that-checks-itself': `<!--
+  Screenshots (project-docs/modules-articles/b7/shoot-creases.ts takes them,
+  light and dark; take them again when the file tree, the program chip or
+  the error panel change, and when the fourth sample's drawings, its
+  sheets.yaml or the first lines of its programs change, since they are in
+  the pictures):
+  - images/a-crease-pattern-that-checks-itself-files.png: the fourth sample
+    as a workspace named "Waterbomb", main.pathogen open, the tree showing
+    every file, the crease pattern in the preview.
+  - …-check.png: the same workspace with parts/waterbomb.pathogen open and
+    \`let moved = 0;\` in bricks, check chosen in the program list, and the
+    preview showing rings on the rows where units meet.
+  The recording (b7/fold-in-simulator.ts takes it; take it again when
+  main.pathogen's drawing changes, or when origamisimulator.org does):
+  - images/a-crease-pattern-that-checks-itself-fold.mp4, with its still,
+    …-fold.png: Origami Simulator importing the SVG the command line writes
+    for main.pathogen, showing its Pattern tab, then folding the sheet with
+    its own Fold Percent slider.
+  Nothing in this post was folded from paper, and the post says so. What it
+  says about origami and about other tools comes from pages opened and read
+  on 2026-12-21, listed with what each says in
+  project-docs/modules-articles/b7/sources.md; the post paraphrases and
+  links them.
+  b7/check-creases.ts works every sheet out a second way (from the grid's
+  lines, where the kit lays units), checks both rules at every point with
+  whole-number arithmetic, and writes the numbers this post states to
+  b7/facts.json. Each message quoted below was produced from the post's
+  samples, changed as the post says: b7/quoted-messages.ts prints them
+  again. b7/verify-post.ts reads the page as a reader meets it, on the dev
+  stack: every listing against the samples, every number against
+  facts.json, the embeds, the screenshots, the recording, the links, and
+  Open in Playground through to the exported file, which it then opens in
+  Origami Simulator.
+--><p><em>Part 7 of A Kit and a Table — an origami crease pattern built from one
+repeated unit, with a check on every point where its creases meet.</em></p>
+<blockquote>
+<p><strong>Series: A Kit and a Table</strong></p>
+<ol>
+<li><a href="/blog/one-chord-box-twelve-keys">One Chord Box, Twelve Keys</a> — a worksheet of chord diagrams</li>
+<li><a href="/blog/a-weaving-draft-is-three-lists">A Weaving Draft Is Three Lists</a> — a twill sampler, and houndstooth from a yarn list</li>
+<li><a href="/blog/a-sampler-from-a-thread-list">A Sampler from a Thread List</a> — a cross-stitch chart with a key that counts itself</li>
+<li><a href="/blog/one-guest-list-every-place-card">One Guest List, Every Place Card</a> — a sheet of cards, each cut and lettered for one guest</li>
+<li><a href="/blog/a-box-that-fits-its-plywood">A Box That Fits Its Plywood</a> — five panels whose joints follow the sheet they are cut from</li>
+<li><a href="/blog/a-carton-from-three-numbers">A Carton from Three Numbers</a> — a shipping carton&#39;s blank, from the size of its inside and the board it is cut from</li>
+<li><strong>A Crease Pattern That Checks Itself</strong> (this post) — a sheet of one folded unit, repeated, with every point held to the rules of flat folding</li>
+<li><a href="/blog/a-route-on-the-wall">A Route on the Wall</a> — a print of a walk, from its file and a row of an order table</li>
+</ol>
+</blockquote>
+<blockquote>
+<p><strong>Prerequisites:</strong> This post uses two modules
+(<a href="/blog/move-a-function-into-a-module">Move a Function into a Module</a>)
+and a YAML file (<a href="/blog/the-table-says-where">The Table Says Where</a>),
+and assumes you have met both. Its finished project has two programs
+in one workspace, as
+<a href="/blog/one-workspace-several-files">One Workspace, Several Files</a>
+explains. A crease pattern read from a file is in
+<a href="/blog/files-other-tools-write">Files Other Tools Write</a>. The
+references are <a href="/docs#modules-modules">Modules</a> and
+<a href="/docs#data-import-data-imports">Data Imports</a>.</p>
+</blockquote>
+<p>Each post in this series takes one craft and builds the same two things:
+a <strong>kit</strong>, which is a module of
+<a href="/docs#syntax-functions">functions</a> written once, and a <strong>table</strong>, which
+is a data file a person who doesn&#39;t program can edit. This one is for
+someone who folds paper and designs what they fold. The piece it ends
+with is a <strong>crease pattern</strong>: the map of an origami model, every fold
+drawn on the flat sheet.</p>
+<h2>The chore</h2>
+<p>Some origami is taught as a sequence of folds. A <strong>tessellation</strong> is
+not: it is one small arrangement of folds, the <strong>unit</strong>, repeated
+across the sheet, and it is
+<a href="https://archive.bridgesmathart.org/2021/bridges2021-225.html">given as its crease pattern</a>.
+A sheet four units by four is well over a hundred creases, and each is
+one of two kinds. At a <strong>valley fold</strong> the paper is
+<a href="https://en.wikipedia.org/wiki/Yoshizawa%E2%80%93Randlett_system">folded in front of itself</a>.
+At a <strong>mountain fold</strong> it is folded behind itself.</p>
+<p>One crease of the wrong kind and the sheet can&#39;t fold flat.</p>
+<p>Tools exist for drawing these patterns.
+<a href="https://github.com/oripa/oripa">ORIPA</a> is a drawing program made for
+crease patterns, and works out the folded shape from one.
+<a href="http://www.papermosaics.co.uk/software.html">Tess</a> makes crease
+patterns for tessellations.
+<a href="https://github.com/rabbit-ear/rabbit-ear">Rabbit Ear</a> is a JavaScript
+library for modelling origami. And
+<a href="https://origamisimulator.org/">Origami Simulator</a> folds a pattern on
+screen, which this post comes back to.</p>
+<p>What this post adds is small and in one place: the unit is a function
+you can read and change, the sheet is a row of a table, and the two
+rules that every point of a flat-folding sheet obeys are checked each
+time the program runs, before anything is drawn.</p>
+<h2>The project&#39;s files</h2>
+<p>This is where the post ends up: one workspace, and in it two modules, a
+YAML file and two programs.</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/a-crease-pattern-that-checks-itself-files.png" alt="The playground with a workspace named &quot;Waterbomb&quot;. The file tree lists a data folder with sheets.yaml, a parts folder with creases.pathogen and waterbomb.pathogen, then check.pathogen, main.pathogen and last pathogen.json with a lock beside it. main.pathogen is open in the editor, and the preview shows a square sheet outlined in black, crossed by red lines of a dash and two dots in a grid and blue dashed diagonals that make a row of X shapes, each row of them moved half an X along from the row above" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/a-crease-pattern-that-checks-itself-files.dark.png" alt="The playground with a workspace named &quot;Waterbomb&quot;. The file tree lists a data folder with sheets.yaml, a parts folder with creases.pathogen and waterbomb.pathogen, then check.pathogen, main.pathogen and last pathogen.json with a lock beside it. main.pathogen is open in the editor, and the preview shows a square sheet outlined in black, crossed by red lines of a dash and two dots in a grid and blue dashed diagonals that make a row of X shapes, each row of them moved half an X along from the row above" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>The whole project: a kit for crease patterns, the unit, a table of sheets, the program that draws a sheet, and one that checks it by eye.</figcaption></figure>
+<ul>
+<li><strong><code>parts/creases.pathogen</code> is the kit:</strong> what a crease is, how units
+are put together on a sheet, the two rules, and the lines.</li>
+<li><strong><code>parts/waterbomb.pathogen</code> is the unit,</strong> and the way its copies
+are laid.</li>
+<li><strong><code>data/sheets.yaml</code> is the table:</strong> a row for each sheet, with how
+many units it holds and how wide the paper is.</li>
+<li><strong><code>main.pathogen</code> draws a sheet,</strong> and won&#39;t draw one that breaks a
+rule.</li>
+<li><strong><code>check.pathogen</code> is a check you can look at:</strong> the same sheet with
+a mark on every point.</li>
+<li><strong><code>pathogen.json</code> lists the workspace&#39;s programs.</strong> It has a lock
+because the workspace keeps it up to date.</li>
+</ul>
+<p>The sections below build these one at a time, starting with no kit at
+all.</p>
+<h2>What to know first</h2>
+<ul>
+<li><strong>Nothing here was folded from paper.</strong> The arithmetic is checked: for
+every sheet from one unit by one to eight by eight, the pattern the
+kit builds is the pattern worked out a second way, and every point
+passes both rules by whole-number arithmetic. The sheet was also
+folded on screen, further down. Neither is a sheet of paper in your
+hands.</li>
+<li><strong>The rules are necessary, and not enough.</strong> A pattern that breaks one
+can&#39;t fold flat. A pattern that passes both at every point may still
+not fold: &quot;Still missing&quot; comes back to this.</li>
+<li><strong>A length of 1 in a drawing is a millimetre,</strong> by agreement, as in
+the last two posts. Nothing in a drawing makes that so.</li>
+<li><strong>Mountain and valley depend on which side you look at.</strong> Turn the
+sheet over and every mountain is a valley. This post draws valleys as
+blue dashes and mountains as red lines of a dash and two dots. Dashes
+for a valley, and dashes with dots for a mountain, are the lines of
+<a href="https://en.wikipedia.org/wiki/Yoshizawa%E2%80%93Randlett_system">the Yoshizawa–Randlett system</a>,
+the system origami diagrams are drawn in; the colours are the ones
+Origami Simulator reads.</li>
+</ul>
+<h2>A crease is two points and a kind</h2>
+<p>The unit here is the <strong>waterbomb base</strong>: a square with
+<a href="https://en.wikipedia.org/wiki/Yoshizawa%E2%80%93Randlett_system">valley folds down both diagonals</a>
+and, in the form a tessellation uses, one mountain fold through the
+middle. Repeated, it makes the waterbomb tessellation, which
+<a href="https://archive.bridgesmathart.org/2021/bridges2021-225.html">one paper</a>
+calls ubiquitous and credits to R. D. Resch. The unit below is that
+paper&#39;s first figure, seen from the other side of the sheet.</p>
+<p><mini-workspace code-open caption="One unit. Four valley folds run from the centre to the corners. A mountain fold runs up and down through the centre, and the four sides are mountain folds too. The numbers are the grid's: the centre is at 1, 1.">
+  <code>// One unit of the waterbomb tessellation, as a list of creases.
+// The page is taller than the drawing: an embed's zoom
+// controls sit over its foot on a small screen.
+define ViewBox(0, 0, 320, 356);
+
+let page = PathLayer('page') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+
+let valley = PathLayer('valley') #{
+  fill: none;
+  stroke: #0000ff;
+  stroke-width: 2;
+  stroke-dasharray: 9 5;
+  stroke-linecap: round;
+};
+let mountain = PathLayer('mountain') #{
+  fill: none;
+  stroke: #ff0000;
+  stroke-width: 2;
+  stroke-dasharray: 12 4 2 4 2 4;
+  stroke-linecap: round;
+};
+let words = TextLayer('words') #{
+  font-family: system-ui, sans-serif;
+  font-size: 13;
+  fill: #343a40;
+};
+let points = TextLayer('points') #{
+  font-family: ui-monospace, monospace;
+  font-size: 12;
+  fill: #868e96;
+  text-anchor: middle;
+};
+let labels = GroupLayer('labels') #{};
+labels.append(words, points);
+
+// One crease: a straight line between two points, and its
+// kind. Points are counted in steps of a grid.
+fn crease(start, end, kind) {
+  return {
+    start: start,
+    end: end,
+    kind: kind,
+  };
+}
+
+// A unit is two steps wide and two tall. Four valley folds
+// run from its centre to its corners, a mountain fold runs
+// up and down through the centre, and its sides are
+// mountain folds, each in two pieces a step long.
+fn unit(centre) {
+  let creases = [];
+  // A step of -1 goes left or up, and a step of 1 goes right
+  // or down.
+  for (stepX in [-1, 1]) {
+    for (stepY in [-1, 1]) {
+      let corner = Point(centre.x + stepX, centre.y + stepY);
+      creases.push(crease(centre, corner, 'valley'));
+    }
+  }
+  for (stepY in [-1, 1]) {
+    let middle = Point(centre.x, centre.y + stepY);
+    creases.push(crease(centre, middle, 'mountain'));
+    for (stepX in [-1, 1]) {
+      creases.push(crease(middle, Point(centre.x + stepX, middle.y), 'mountain'));
+    }
+  }
+  for (stepX in [-1, 1]) {
+    let middle = Point(centre.x + stepX, centre.y);
+    for (stepY in [-1, 1]) {
+      creases.push(crease(middle, Point(middle.x, centre.y + stepY), 'mountain'));
+    }
+  }
+  return creases;
+}
+
+// A step is 80 long here, and the grid's 0, 0 is at this
+// point of the drawing.
+let step = 80;
+let at = Point(80, 40);
+
+// The creases of one kind.
+fn ofKind(creases, kind) {
+  return creases.filter() {|fold|
+    return fold.kind == kind;
+  };
+}
+
+fn lines(creases, kind) {
+  for (fold in ofKind(creases, kind)) {
+    M calc(at.x + fold.start.x * step) calc(at.y + fold.start.y * step)
+    L calc(at.x + fold.end.x * step) calc(at.y + fold.end.y * step)
+  }
+}
+
+let creases = unit(Point(1, 1));
+
+page.apply {
+  rect(0, 0, 320, 356);
+}
+
+valley.apply {
+  lines(creases, 'valley');
+  M 80 250
+  h 44
+}
+
+mountain.apply {
+  lines(creases, 'mountain');
+  M 80 274
+  h 44
+}
+
+// The corners and the ends of the mountain fold, as the
+// program counts them.
+points.apply {
+  for (x in 0..2) {
+    text(at.x + x * step, at.y - 10)\`\${x}, 0\`;
+    text(at.x + x * step, at.y + step * 2 + 20)\`\${x}, 2\`;
+  }
+}
+
+words.apply {
+  text(136, 254)\`valley fold: \${ofKind(creases, 'valley').length} creases\`;
+  text(136, 278)\`mountain fold: \${ofKind(creases, 'mountain').length} creases\`;
+}
+</code>
+  <img src="/blog/samples/post70/01-unit.svg" alt="One unit. Four valley folds run from the centre to the corners. A mountain fold runs up and down through the centre, and the four sides are mountain folds too. The numbers are the grid's: the centre is at 1, 1." loading="lazy">
+</mini-workspace></p>
+<p>A drawing program would hold this as lines. The program holds it as a
+list, and each item of the list is a crease: where it starts, where it
+ends, and its kind.</p>
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">crease</span>(<span class="id">start</span>, <span class="id">end</span>, <span class="id">kind</span>) {
+  <span class="kw">return</span> {
+    <span class="id">start</span>: <span class="id">start</span>,
+    <span class="id">end</span>: <span class="id">end</span>,
+    <span class="id">kind</span>: <span class="id">kind</span>,
+  };
+}
+</code></pre><p><code>fn</code> declares a function, and this one returns an
+<a href="/docs#objects-objects">object</a>: three values, each with a name. The
+two ends are <a href="/docs#syntax-points">points</a>, and they are counted in
+<strong>steps</strong> of a grid, not in millimetres. A unit is two steps wide and
+two tall, so its corners and its centre all have whole numbers. That matters later: two creases meet when their ends are the
+same point, and whole numbers are either the same or they aren&#39;t.</p>
+<p>The unit is a function of its centre:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">unit</span>(<span class="id">centre</span>) {
+  <span class="kw">let</span> <span class="id">creases</span> = [];
+  <span class="cm">// A step of -1 goes left or up, and a step of 1 goes right</span>
+  <span class="cm">// or down.</span>
+  <span class="kw">for</span> (<span class="id">stepX</span> <span class="kw">in</span> [-<span class="num">1</span>, <span class="num">1</span>]) {
+    <span class="kw">for</span> (<span class="id">stepY</span> <span class="kw">in</span> [-<span class="num">1</span>, <span class="num">1</span>]) {
+      <span class="kw">let</span> <span class="id">corner</span> = <span class="fn">Point</span>(<span class="id">centre</span>.<span class="id">x</span> + <span class="id">stepX</span>, <span class="id">centre</span>.<span class="id">y</span> + <span class="id">stepY</span>);
+      <span class="id">creases</span>.<span class="mt">push</span>(<span class="fn">crease</span>(<span class="id">centre</span>, <span class="id">corner</span>, <span class="str">'valley'</span>));
+    }
+  }
+  <span class="kw">for</span> (<span class="id">stepY</span> <span class="kw">in</span> [-<span class="num">1</span>, <span class="num">1</span>]) {
+    <span class="kw">let</span> <span class="id">middle</span> = <span class="fn">Point</span>(<span class="id">centre</span>.<span class="id">x</span>, <span class="id">centre</span>.<span class="id">y</span> + <span class="id">stepY</span>);
+    <span class="id">creases</span>.<span class="mt">push</span>(<span class="fn">crease</span>(<span class="id">centre</span>, <span class="id">middle</span>, <span class="str">'mountain'</span>));
+    <span class="kw">for</span> (<span class="id">stepX</span> <span class="kw">in</span> [-<span class="num">1</span>, <span class="num">1</span>]) {
+      <span class="id">creases</span>.<span class="mt">push</span>(<span class="fn">crease</span>(<span class="id">middle</span>, <span class="fn">Point</span>(<span class="id">centre</span>.<span class="id">x</span> + <span class="id">stepX</span>, <span class="id">middle</span>.<span class="id">y</span>), <span class="str">'mountain'</span>));
+    }
+  }
+  <span class="kw">for</span> (<span class="id">stepX</span> <span class="kw">in</span> [-<span class="num">1</span>, <span class="num">1</span>]) {
+    <span class="kw">let</span> <span class="id">middle</span> = <span class="fn">Point</span>(<span class="id">centre</span>.<span class="id">x</span> + <span class="id">stepX</span>, <span class="id">centre</span>.<span class="id">y</span>);
+    <span class="kw">for</span> (<span class="id">stepY</span> <span class="kw">in</span> [-<span class="num">1</span>, <span class="num">1</span>]) {
+      <span class="id">creases</span>.<span class="mt">push</span>(<span class="fn">crease</span>(<span class="id">middle</span>, <span class="fn">Point</span>(<span class="id">middle</span>.<span class="id">x</span>, <span class="id">centre</span>.<span class="id">y</span> + <span class="id">stepY</span>), <span class="str">'mountain'</span>));
+    }
+  }
+  <span class="kw">return</span> <span class="id">creases</span>;
+}
+</code></pre><p>The first pair of loops makes the four valley folds. The second makes
+the mountain fold through the centre, in two halves, and with each half
+the two pieces of the side it ends on. The third makes the left and
+right sides, each in two pieces. The program counts each piece as a
+crease, so that is fourteen, and the drawing says so: four valley and
+ten mountain.</p>
+<p>Each side is in two pieces a step long for a reason the next section
+needs. A piece is then the same crease, end for end, in this unit and
+in the unit beside it.</p>
+<p>Drawing the list is one loop. <code>M</code> moves the pen to a point and <code>L</code>
+draws a straight line to another, and
+<a href="/docs#syntax-expressions-with-calc"><code>calc()</code></a> works a number out where
+a path command takes one:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">lines</span>(<span class="id">creases</span>, <span class="id">kind</span>) {
+  <span class="kw">for</span> (<span class="id">fold</span> <span class="kw">in</span> <span class="fn">ofKind</span>(<span class="id">creases</span>, <span class="id">kind</span>)) {
+    M calc(at.x + fold.start.x * step) calc(at.y + fold.start.y * step)
+    L calc(at.x + fold.end.x * step) calc(at.y + fold.end.y * step)
+  }
+}
+</code></pre><p><code>ofKind</code>, a few lines above it in the sample, keeps the creases of one
+kind. <code>step</code> is how long a step of the grid is in the drawing, 80
+here, and <code>at</code> is where the grid&#39;s 0, 0 goes. The program calls <code>lines</code>
+once in
+each <a href="/docs#layers-layers">layer</a>, so the valley folds are one layer of
+the drawing and the mountain folds another.</p>
+<h2>Units laid like bricks</h2>
+<p>A sheet is rows of units, and every other row is moved half a unit
+along, as bricks are laid.</p>
+<p><mini-workspace code-open caption="Seven units on a sheet three units wide and two rows tall. The second row is moved half a unit along, so it starts and ends with a unit that hangs half off the paper: those creases are dotted grey, and are dropped. A side that lies along the paper's border becomes its edge, in black.">
+  <code>// Units laid like bricks, joined, and kept to a sheet of paper.
+// The page is taller than the drawing: an embed's zoom
+// controls sit over its foot on a small screen.
+define ViewBox(0, 0, 360, 306);
+
+let page = PathLayer('page') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+
+let off = PathLayer('off') #{
+  fill: none;
+  stroke: #ced4da;
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+};
+let valley = PathLayer('valley') #{
+  fill: none;
+  stroke: #0000ff;
+  stroke-width: 1.5;
+  stroke-dasharray: 7 4;
+  stroke-linecap: round;
+};
+let mountain = PathLayer('mountain') #{
+  fill: none;
+  stroke: #ff0000;
+  stroke-width: 1.5;
+  stroke-dasharray: 10 3 2 3 2 3;
+  stroke-linecap: round;
+};
+// The folds are one group, under the paper's edge.
+let folds = GroupLayer('folds') #{};
+folds.append(valley, mountain);
+let edge = PathLayer('edge') #{
+  fill: none;
+  stroke: #000000;
+  stroke-width: 2;
+  stroke-linecap: square;
+};
+let words = TextLayer('words') #{
+  font-family: system-ui, sans-serif;
+  font-size: 12;
+  fill: #343a40;
+};
+
+fn crease(start, end, kind) {
+  return {
+    start: start,
+    end: end,
+    kind: kind,
+  };
+}
+
+// The unit of the sample before, round its centre.
+fn unit(centre) {
+  let creases = [];
+  // A step of -1 goes left or up, and a step of 1 goes right
+  // or down.
+  for (stepX in [-1, 1]) {
+    for (stepY in [-1, 1]) {
+      let corner = Point(centre.x + stepX, centre.y + stepY);
+      creases.push(crease(centre, corner, 'valley'));
+    }
+  }
+  for (stepY in [-1, 1]) {
+    let middle = Point(centre.x, centre.y + stepY);
+    creases.push(crease(centre, middle, 'mountain'));
+    for (stepX in [-1, 1]) {
+      creases.push(crease(middle, Point(centre.x + stepX, middle.y), 'mountain'));
+    }
+  }
+  for (stepX in [-1, 1]) {
+    let middle = Point(centre.x + stepX, centre.y);
+    for (stepY in [-1, 1]) {
+      creases.push(crease(middle, Point(middle.x, centre.y + stepY), 'mountain'));
+    }
+  }
+  return creases;
+}
+
+// So many units to a row and so many rows, with every other
+// row moved half a unit along. Such a row starts and ends
+// with a unit that hangs half off the sheet.
+fn bricks(across, down) {
+  let units = [];
+  for (row in 0..down - 1) {
+    let moved = row % 2;
+    for (column in 0..across - 1 + moved) {
+      units.push(unit(Point(column * 2 + 1 - moved, row * 2 + 1)));
+    }
+  }
+  return units;
+}
+
+// A crease's name, the same whichever end is written first.
+fn nameOf(fold) {
+  let first = fold.start;
+  let second = fold.end;
+  if (second.x &lt; first.x || second.x == first.x &amp;&amp; second.y &lt; first.y) {
+    first = fold.end;
+    second = fold.start;
+  }
+  return \`\${first.x},\${first.y} \${second.x},\${second.y}\`;
+}
+
+// Every unit's creases in one list, one of each: two units
+// side by side both bring the line between them.
+fn join(units) {
+  let seen = {};
+  let kept = [];
+  for (unitCreases in units) {
+    for (fold in unitCreases) {
+      let name = nameOf(fold);
+      if (isNull(seen[name])) {
+        seen[name] = fold.kind;
+        kept.push(fold);
+      }
+    }
+  }
+  return kept;
+}
+
+fn onPaper(point, sheet) {
+  return point.x &gt;= 0 &amp;&amp; point.x &lt;= sheet.wide &amp;&amp; point.y &gt;= 0 &amp;&amp; point.y &lt;= sheet.high;
+}
+
+// What a sheet does to a crease. Along the sheet's border
+// it is the paper's edge, hanging off the sheet it is
+// 'off', and anywhere else it stays as it was.
+fn onSheet(creases, sheet) {
+  let kept = [];
+  for (fold in creases) {
+    let start = fold.start;
+    let end = fold.end;
+    if (onPaper(start, sheet) &amp;&amp; onPaper(end, sheet)) {
+      let upright = start.x == end.x &amp;&amp; (start.x == 0 || start.x == sheet.wide);
+      let level = start.y == end.y &amp;&amp; (start.y == 0 || start.y == sheet.high);
+      kept.push(upright || level ? crease(start, end, 'edge') : fold);
+    } else {
+      kept.push(crease(start, end, 'off'));
+    }
+  }
+  return kept;
+}
+
+// Three units to a row, two rows: six steps by four.
+let sheet = {
+  wide: 6,
+  high: 4,
+};
+let units = bricks(3, 2);
+let pattern = onSheet(join(units), sheet);
+
+let step = 40;
+let at = Point(60, 30);
+
+// The creases of one kind.
+fn ofKind(creases, kind) {
+  return creases.filter() {|fold|
+    return fold.kind == kind;
+  };
+}
+
+fn lines(creases, kind) {
+  for (fold in ofKind(creases, kind)) {
+    M calc(at.x + fold.start.x * step) calc(at.y + fold.start.y * step)
+    L calc(at.x + fold.end.x * step) calc(at.y + fold.end.y * step)
+  }
+}
+
+page.apply {
+  rect(0, 0, 360, 306);
+}
+
+off.apply {
+  lines(pattern, 'off');
+}
+
+valley.apply {
+  lines(pattern, 'valley');
+}
+
+mountain.apply {
+  lines(pattern, 'mountain');
+}
+
+edge.apply {
+  lines(pattern, 'edge');
+}
+
+// How many creases the units bring, and how many are left.
+let brought = units.length * 14;
+
+words.apply {
+  text(60, 220)\`\${units.length} units bring \${brought} creases. Joined, \${pattern.length} are left.\`;
+  text(60, 240)\`\${ofKind(pattern, 'off').length} hang off the sheet, and \${ofKind(pattern, 'edge').length} are its edge.\`;
+}
+</code>
+  <img src="/blog/samples/post70/02-bricks.svg" alt="Seven units on a sheet three units wide and two rows tall. The second row is moved half a unit along, so it starts and ends with a unit that hangs half off the paper: those creases are dotted grey, and are dropped. A side that lies along the paper's border becomes its edge, in black." loading="lazy">
+</mini-workspace></p>
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">bricks</span>(<span class="id">across</span>, <span class="id">down</span>) {
+  <span class="kw">let</span> <span class="id">units</span> = [];
+  <span class="kw">for</span> (<span class="id">row</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..</span><span class="id">down</span> - <span class="num">1</span>) {
+    <span class="kw">let</span> <span class="id">moved</span> = <span class="id">row</span> % <span class="num">2</span>;
+    <span class="kw">for</span> (<span class="id">column</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..</span><span class="id">across</span> - <span class="num">1</span> + <span class="id">moved</span>) {
+      <span class="id">units</span>.<span class="mt">push</span>(<span class="fn">unit</span>(<span class="fn">Point</span>(<span class="id">column</span> * <span class="num">2</span> + <span class="num">1</span> - <span class="id">moved</span>, <span class="id">row</span> * <span class="num">2</span> + <span class="num">1</span>)));
+    }
+  }
+  <span class="kw">return</span> <span class="id">units</span>;
+}
+</code></pre><p><code>row % 2</code> is the remainder when the row&#39;s number is divided by two: 0
+for the first row, 1 for the second, 0 again for the third. A moved row
+starts one step to the left and holds one more unit, so it covers the
+sheet with half a unit left over at each end.</p>
+<p>That gives a list of units, each a list of creases, and two things are
+wrong with it as a pattern.</p>
+<p><strong>Neighbours each bring the line between them.</strong> Two units side by side
+both have that side, so it is in the list twice. <code>join</code> puts every
+unit&#39;s creases in one list and keeps one of each:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">join</span>(<span class="id">units</span>) {
+  <span class="kw">let</span> <span class="id">seen</span> = {};
+  <span class="kw">let</span> <span class="id">kept</span> = [];
+  <span class="kw">for</span> (<span class="id">unitCreases</span> <span class="kw">in</span> <span class="id">units</span>) {
+    <span class="kw">for</span> (<span class="id">fold</span> <span class="kw">in</span> <span class="id">unitCreases</span>) {
+      <span class="kw">let</span> <span class="id">name</span> = <span class="fn">nameOf</span>(<span class="id">fold</span>);
+      <span class="kw">if</span> (<span class="fn">isNull</span>(<span class="id">seen</span>[<span class="id">name</span>])) {
+        <span class="id">seen</span>[<span class="id">name</span>] = <span class="id">fold</span>.<span class="id">kind</span>;
+        <span class="id">kept</span>.<span class="mt">push</span>(<span class="id">fold</span>);
+      }
+    }
+  }
+  <span class="kw">return</span> <span class="id">kept</span>;
+}
+</code></pre><p><code>nameOf</code> writes a crease&#39;s two ends as text, left end first, or upper
+end first when the line is upright, so the same crease has the same
+name whichever way round it was made. <code>seen</code>
+is an object used as a lookup: <code>seen[name]</code> is
+<a href="/docs#syntax-null"><code>null</code></a> until that name has been put there.</p>
+<p><strong>The sheet has an edge.</strong> <code>onSheet</code> goes through the joined list. A
+crease with an end off the paper is dropped. A crease that lies along
+the paper&#39;s border isn&#39;t a fold any more: it becomes the kind <code>&#39;edge&#39;</code>.
+Everything else stays as it was. In this sample the dropped ones are
+kept, as the kind <code>&#39;off&#39;</code>, so that the drawing can show them.</p>
+<p>The drawing&#39;s two lines of text are worked out from the lists: seven
+units bring 98 creases, 82 are left when they are joined, 12 of those
+hang off the sheet and 20 are its edge.</p>
+<h2>Two rules at every point</h2>
+<p>A crease pattern that folds flat, like a pressed shirt, obeys two rules
+at every point where creases meet inside the sheet.</p>
+<p><strong><a href="https://en.wikipedia.org/wiki/Maekawa%27s_theorem">Maekawa&#39;s theorem</a>:
+the mountain folds and the valley folds at the point differ in number
+by two.</strong> It is named for Jun Maekawa. One thing follows at once: the
+number of creases at a point is even.</p>
+<p><strong><a href="https://en.wikipedia.org/wiki/Kawasaki%27s_theorem">Kawasaki&#39;s theorem</a>:
+go round the point and add up every other angle between creases, and
+you get 180 degrees.</strong> The angles you skipped add up to the other 180.
+It is named for Toshikazu Kawasaki, and also called the Kawasaki–Justin
+theorem.</p>
+<p><mini-workspace code-open caption="The two kinds of point a waterbomb sheet has. At a unit's centre, two mountain folds and four valley folds meet. At a corner, where units meet, four mountain folds and two valley folds. Either way the two kinds are two apart, and the yellow angles add up to 180 degrees, as the blue ones do.">
+  <code>// The two rules of flat folding, at the two kinds of point a waterbomb sheet has.
+// The page is taller than the drawing: an embed's zoom
+// controls sit over its foot on a small screen.
+define ViewBox(0, 0, 440, 334);
+
+let page = PathLayer('page') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+
+let odd = PathLayer('odd') #{
+  fill: #ffe8a1;
+  stroke: none;
+};
+let even = PathLayer('even') #{
+  fill: #c5f6fa;
+  stroke: none;
+};
+// The shading is one group, under the creases.
+let shading = GroupLayer('shading') #{};
+shading.append(odd, even);
+let valley = PathLayer('valley') #{
+  fill: none;
+  stroke: #0000ff;
+  stroke-width: 2;
+  stroke-dasharray: 9 5;
+  stroke-linecap: round;
+};
+let mountain = PathLayer('mountain') #{
+  fill: none;
+  stroke: #ff0000;
+  stroke-width: 2;
+  stroke-dasharray: 12 4 2 4 2 4;
+  stroke-linecap: round;
+};
+let words = TextLayer('words') #{
+  font-family: system-ui, sans-serif;
+  font-size: 12;
+  fill: #343a40;
+  text-anchor: middle;
+};
+
+// A point, and the creases that leave it, in order round it:
+// each a direction in degrees and a kind. 0 points right
+// and 90 points down the page.
+// format-ignore
+let centre = {
+  name: 'the centre of a unit',
+  at: Point(115, 105),
+  creases: [
+    { toward: 45, kind: 'valley' },
+    { toward: 90, kind: 'mountain' },
+    { toward: 135, kind: 'valley' },
+    { toward: 225, kind: 'valley' },
+    { toward: 270, kind: 'mountain' },
+    { toward: 315, kind: 'valley' },
+  ],
+};
+
+// format-ignore
+let corner = {
+  name: 'a corner, where units meet',
+  at: Point(325, 105),
+  creases: [
+    { toward: 0, kind: 'mountain' },
+    { toward: 90, kind: 'mountain' },
+    { toward: 180, kind: 'mountain' },
+    { toward: 225, kind: 'valley' },
+    { toward: 270, kind: 'mountain' },
+    { toward: 315, kind: 'valley' },
+  ],
+};
+
+// A place so far from a point in a direction.
+fn out(at, toward, far) {
+  return Point(at.x + cos(rad(toward)) * far, at.y + sin(rad(toward)) * far);
+}
+
+// The angle from each crease to the next, all the way round.
+fn anglesOf(here) {
+  let angles = [];
+  for ([crease, index] in here.creases) {
+    let last = index + 1 == here.creases.length;
+    let next = last ? here.creases[0].toward + 360 : here.creases[index + 1].toward;
+    angles.push(next - crease.toward);
+  }
+  return angles;
+}
+
+// The creases of one kind, each drawn out from the point.
+fn creasesOf(here, kind) {
+  for (crease in here.creases) {
+    if (crease.kind == kind) {
+      let end = out(here.at, crease.toward, 80);
+      M here.at.x here.at.y
+      L end.x end.y
+    }
+  }
+}
+
+// Every other angle, as a wedge: \`first\` is 0 for the odd
+// ones and 1 for the even ones.
+fn wedges(here, first) {
+  let angles = anglesOf(here);
+  for ([crease, index] in here.creases) {
+    if (index % 2 == first) {
+      let start = out(here.at, crease.toward, 52);
+      let end = out(here.at, crease.toward + angles[index], 52);
+      M here.at.x here.at.y
+      L start.x start.y
+      A 52 52 0 0 1 end.x end.y
+      z
+    }
+  }
+}
+
+fn count(here, kind) {
+  return here.creases.filter() {|crease|
+    return crease.kind == kind;
+  }.length;
+}
+
+// What the rules make of a point, in words.
+fn verdict(here) {
+  let angles = anglesOf(here);
+  let mountains = count(here, 'mountain');
+  let valleys = count(here, 'valley');
+  return &amp;{
+    text(here.at.x, here.at.y + 112)\`\${here.name}\`;
+    text(here.at.x, here.at.y + 132)\`\${mountains} mountain, \${valleys} valley: \${abs(mountains - valleys)} apart\`;
+    text(here.at.x, here.at.y + 150)\`\${angles[0]} + \${angles[2]} + \${angles[4]} = \${angles[0] + angles[2] + angles[4]}\`;
+  };
+}
+
+let both = [
+  centre,
+  corner,
+];
+
+page.apply {
+  rect(0, 0, 440, 334);
+}
+
+for (here in both) {
+  odd.apply {
+    wedges(here, 0);
+  }
+  even.apply {
+    wedges(here, 1);
+  }
+  valley.apply {
+    creasesOf(here, 'valley');
+  }
+  mountain.apply {
+    creasesOf(here, 'mountain');
+  }
+  words.apply {
+    verdict(here).drawTo(0, 0);
+  }
+}
+</code>
+  <img src="/blog/samples/post70/03-rules.svg" alt="The two kinds of point a waterbomb sheet has. At a unit's centre, two mountain folds and four valley folds meet. At a corner, where units meet, four mountain folds and two valley folds. Either way the two kinds are two apart, and the yellow angles add up to 180 degrees, as the blue ones do." loading="lazy">
+</mini-workspace></p>
+<p>A waterbomb sheet has only these two kinds of point. At a unit&#39;s
+centre the angles go 45, 45, 90, 45, 45, 90, and every other one is
+45 + 90 + 45. At a corner three units meet. The one drawn here has two
+above it, side by side, and one below, whose mountain fold comes
+straight up to it; about half the corners of a sheet are this one
+upside down. The angles go 90, 90, 45, 45, 45, 45, and every other one is
+90 + 45 + 45.</p>
+<p>In this sample each point is written out by hand, as a table of the
+creases that leave it:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// format-ignore</span>
+<span class="kw">let</span> <span class="id">centre</span> = {
+  <span class="id">name</span>: <span class="str">'the centre of a unit'</span>,
+  <span class="id">at</span>: <span class="fn">Point</span>(<span class="num">115</span>, <span class="num">105</span>),
+  <span class="id">creases</span>: [
+    { <span class="id">toward</span>: <span class="num">45</span>, <span class="id">kind</span>: <span class="str">'valley'</span> },
+    { <span class="id">toward</span>: <span class="num">90</span>, <span class="id">kind</span>: <span class="str">'mountain'</span> },
+    { <span class="id">toward</span>: <span class="num">135</span>, <span class="id">kind</span>: <span class="str">'valley'</span> },
+    { <span class="id">toward</span>: <span class="num">225</span>, <span class="id">kind</span>: <span class="str">'valley'</span> },
+    { <span class="id">toward</span>: <span class="num">270</span>, <span class="id">kind</span>: <span class="str">'mountain'</span> },
+    { <span class="id">toward</span>: <span class="num">315</span>, <span class="id">kind</span>: <span class="str">'valley'</span> },
+  ],
+};
+</code></pre><p><code>// format-ignore</code> asks
+<a href="/docs#syntax-keeping-code-as-you-wrote-it-format-ignore">the formatter</a> to
+leave the statement under it as written, which keeps a row of the table
+on a line. The kit doesn&#39;t write points out. It finds them.</p>
+<h2>The kit</h2>
+<p>Put the functions above in a <a href="/docs#modules-modules">module</a>, a file
+that starts with <code>module;</code> and marks what other files may use with
+<code>export</code>, and you have most of the kit. <code>parts/creases.pathogen</code> has
+<code>crease</code>, <code>join</code>, <code>onSheet</code> and <code>lines</code>, with two changes: <code>join</code> stops
+the program if two units give the same crease different kinds, and
+<code>lines</code> is told where the sheet goes and how long a step is. It has
+the styles, and a few small functions the programs need. The main
+thing it adds is a function that finds every point where creases meet
+and holds it to the two rules.</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/creases.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">check</span>(<span class="id">creases</span>, <span class="id">sheet</span>) {
+  <span class="kw">let</span> <span class="id">points</span> = {};
+  <span class="kw">for</span> (<span class="id">fold</span> <span class="kw">in</span> <span class="id">creases</span>) {
+    <span class="fn">arrive</span>(<span class="id">points</span>, <span class="id">fold</span>.<span class="id">start</span>, <span class="id">fold</span>.<span class="id">end</span>, <span class="id">fold</span>.<span class="id">kind</span>);
+    <span class="fn">arrive</span>(<span class="id">points</span>, <span class="id">fold</span>.<span class="id">end</span>, <span class="id">fold</span>.<span class="id">start</span>, <span class="id">fold</span>.<span class="id">kind</span>);
+  }
+  <span class="kw">let</span> <span class="id">checked</span> = [];
+  <span class="kw">for</span> (<span class="id">here</span> <span class="kw">in</span> <span class="id">Object</span>.<span class="mt">values</span>(<span class="id">points</span>)) {
+    <span class="kw">if</span> (<span class="fn">insidePaper</span>(<span class="id">here</span>.<span class="id">at</span>, <span class="id">sheet</span>) &amp;&amp; !<span class="fn">runsThrough</span>(<span class="id">here</span>)) {
+      <span class="id">here</span>.<span class="id">alternate</span> = <span class="fn">round</span>(<span class="fn">alternateAngles</span>(<span class="id">here</span>.<span class="id">directions</span>));
+      <span class="id">here</span>.<span class="id">byCount</span> = <span class="fn">abs</span>(<span class="id">here</span>.<span class="id">mountains</span> - <span class="id">here</span>.<span class="id">valleys</span>) == <span class="num">2</span>;
+      <span class="id">here</span>.<span class="id">byAngle</span> = <span class="id">here</span>.<span class="id">directions</span>.<span class="id">length</span> % <span class="num">2</span> == <span class="num">0</span> &amp;&amp; <span class="id">here</span>.<span class="id">alternate</span> == <span class="num">180</span>;
+      <span class="id">here</span>.<span class="id">passes</span> = <span class="id">here</span>.<span class="id">byCount</span> &amp;&amp; <span class="id">here</span>.<span class="id">byAngle</span>;
+      <span class="id">checked</span>.<span class="mt">push</span>(<span class="id">here</span>);
+    }
+  }
+  <span class="kw">return</span> <span class="id">checked</span>;
+}
+</code></pre><p>The first loop goes through the creases and adds each one to what is
+known of the points at its two ends. <code>arrive</code> looks a point up by its
+name, as <code>join</code> looked up a crease, and keeps a count for each kind of
+fold:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">arrive</span>(<span class="id">points</span>, <span class="id">point</span>, <span class="id">other</span>, <span class="id">kind</span>) {
+  <span class="kw">let</span> <span class="id">here</span> = <span class="fn">meeting</span>(<span class="id">points</span>, <span class="id">point</span>);
+  <span class="kw">if</span> (<span class="id">kind</span> == <span class="str">'mountain'</span>) {
+    <span class="id">here</span>.<span class="id">mountains</span> = <span class="id">here</span>.<span class="id">mountains</span> + <span class="num">1</span>;
+  }
+  <span class="kw">if</span> (<span class="id">kind</span> == <span class="str">'valley'</span>) {
+    <span class="id">here</span>.<span class="id">valleys</span> = <span class="id">here</span>.<span class="id">valleys</span> + <span class="num">1</span>;
+  }
+  <span class="id">here</span>.<span class="id">directions</span>.<span class="mt">push</span>(<span class="fn">deg</span>(<span class="fn">atan2</span>(<span class="id">other</span>.<span class="id">y</span> - <span class="id">point</span>.<span class="id">y</span>, <span class="id">other</span>.<span class="id">x</span> - <span class="id">point</span>.<span class="id">x</span>)));
+}
+</code></pre><p><code>here</code> is what is known of one point, an object as a crease is:
+<code>here.at</code> is where it is, <code>here.mountains</code> and <code>here.valleys</code> start at
+0, and <code>here.directions</code> is a list of the directions its creases leave
+in. <code>here.mountains = here.mountains + 1;</code> works out the right side
+first, then
+<a href="/docs#objects-writing-properties">stores the result under the same name</a>,
+so the point&#39;s count of mountain folds goes up by one. The last line
+works out the direction from this point to the crease&#39;s other end, in
+degrees, and adds it to the list.</p>
+<p>The second loop of <code>check</code> goes through the points.
+<a href="/docs#objects-objectvaluesobj"><code>Object.values</code></a> gives the values of an
+object as a list. Two kinds of point are passed over. One on the
+paper&#39;s edge has no rules to obey. And one where only two pieces meet,
+both of one kind and in opposite directions, isn&#39;t a meeting at all: it
+is one crease in two pieces, running through. In the code, <code>&amp;&amp;</code> means
+and, and <code>!</code> means not.</p>
+<p>For each point that is left, the function writes down what it finds,
+with the same <code>here.name = value</code>, which adds a name the object doesn&#39;t
+have yet. <code>alternate</code> is the sum of every other angle, <code>byCount</code> and
+<code>byAngle</code> say whether each rule holds, and <code>passes</code> is true when both
+do. <code>byCount</code> is Maekawa&#39;s rule, from the two counts. Kawasaki&#39;s,
+<code>byAngle</code>, needs two things: an even number of creases at the point, or
+&quot;every other angle&quot; means nothing, and a sum of 180. This function adds
+up every other angle:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">alternateAngles</span>(<span class="id">directions</span>) {
+  <span class="kw">let</span> <span class="id">inOrder</span> = <span class="id">directions</span>.<span class="mt">sort</span>();
+  <span class="kw">let</span> <span class="id">sum</span> = <span class="num">0</span>;
+  <span class="kw">for</span> ([<span class="id">direction</span>, <span class="id">index</span>] <span class="kw">in</span> <span class="id">inOrder</span>) {
+    <span class="kw">if</span> (<span class="id">index</span> % <span class="num">2</span> == <span class="num">0</span>) {
+      <span class="kw">let</span> <span class="id">next</span> = <span class="id">index</span> + <span class="num">1</span> &lt; <span class="id">inOrder</span>.<span class="id">length</span> ? <span class="id">inOrder</span>[<span class="id">index</span> + <span class="num">1</span>] : <span class="id">inOrder</span>[<span class="num">0</span>] + <span class="num">360</span>;
+      <span class="id">sum</span> = <span class="id">sum</span> + <span class="id">next</span> - <span class="id">direction</span>;
+    }
+  }
+  <span class="kw">return</span> <span class="id">sum</span>;
+}
+</code></pre><p><a href="/docs#syntax-sort-sort-a-b"><code>sort()</code></a> puts the directions in order
+round the point. <code>for ([direction, index] in inOrder)</code> gives each one
+with its place in the list, and the loop takes the angle from each
+even-numbered direction to the one after it. The last direction&#39;s
+neighbour is the first, a whole turn on.</p>
+<p><code>check</code> returns a list and stops nothing. Stopping is one more
+function:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/creases.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">mustPass</span>(<span class="id">checked</span>) {
+  <span class="kw">for</span> (<span class="id">here</span> <span class="kw">in</span> <span class="id">checked</span>) {
+    <span class="kw">let</span> <span class="id">point</span> = \`the point \${<span class="id">here</span>.<span class="id">at</span>.<span class="id">x</span>}, \${<span class="id">here</span>.<span class="id">at</span>.<span class="id">y</span>} can't fold flat\`;
+    <span class="fn">assert</span>(<span class="id">here</span>.<span class="id">byCount</span>, \`\${<span class="id">point</span>}: \${<span class="id">here</span>.<span class="id">mountains</span>} mountain and \${<span class="id">here</span>.<span class="id">valleys</span>} valley folds meet there, and the two numbers have to be 2 apart\`);
+    <span class="fn">assert</span>(<span class="id">here</span>.<span class="id">byAngle</span>, \`\${<span class="id">point</span>}: every other angle round it adds up to \${<span class="id">here</span>.<span class="id">alternate</span>} degrees, and it has to be 180\`);
+  }
+}
+</code></pre><p><a href="/docs#debug-assert"><code>assert</code></a> stops the program with a message when
+its first value is false. The message is text in backticks, and each
+<code>\${ }</code> in it is replaced by a value. There is one <code>assert</code> for each
+rule, so the message says which one was broken.</p>
+<p>The unit has a module of its own, <code>parts/waterbomb.pathogen</code>, with
+<code>unit</code> and <code>bricks</code> as they are above. It imports the one function it
+needs from the kit:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">import</span> { <span class="id">crease</span> } <span class="kw">from</span> <span class="str">"./creases.pathogen"</span>;
+</code></pre><p>A second unit two steps square would be a second file like it, and the
+kit wouldn&#39;t change.</p>
+<h2>The table</h2>
+<p>The table is a <a href="/docs#data-import-yaml">YAML</a> file, a list of named
+values as plain text, with comments:</p>
+<pre><code class="hljs language-yaml"><span class="hljs-comment"># Sheets to fold, a row each.</span>
+<span class="hljs-comment">#</span>
+<span class="hljs-comment"># across: how many units side by side.</span>
+<span class="hljs-comment"># down:   how many rows of units.</span>
+<span class="hljs-comment"># width:  how wide the paper is, in millimetres. Its height</span>
+<span class="hljs-comment">#         follows: a unit is as tall as it is wide.</span>
+<span class="hljs-attr">sheets:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">sampler</span>
+    <span class="hljs-attr">across:</span> <span class="hljs-number">4</span>
+    <span class="hljs-attr">down:</span> <span class="hljs-number">4</span>
+    <span class="hljs-attr">width:</span> <span class="hljs-number">160</span>
+
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">band</span>
+    <span class="hljs-attr">across:</span> <span class="hljs-number">8</span>
+    <span class="hljs-attr">down:</span> <span class="hljs-number">4</span>
+    <span class="hljs-attr">width:</span> <span class="hljs-number">240</span>
+</code></pre><p>A row says how many units and how wide the paper. The kit&#39;s
+<code>sheetNamed</code> finds a row by its name and works the rest out: the sheet
+is twice as many steps wide as it has units across, a step is the
+paper&#39;s width divided by that, and the paper&#39;s height follows. For
+<code>sampler</code> that is 8 steps of 20, on paper 160 square.</p>
+<p>It also refuses a row it can&#39;t use. <code>across: 4.5</code> stops the program
+with <em>sampler: across is 4.5. Write a whole number above 0, digits
+alone and no quotes, as in across: 4</em>. A row with no <code>down</code> gets
+<em>sampler: the row has no down</em>, and a name the table doesn&#39;t have gets
+a message that lists the names it does have.</p>
+<h2>The sheet</h2>
+<p><mini-workspace code-open caption="The sampler: four units across and four rows, on paper 160 square. The files are in the panel's menu, and check.pathogen is the second program: open it there and the preview follows.">
+  <code>// A waterbomb sheet: the crease pattern for one row of the table.
+// Lengths are in millimetres.
+import * as kit from "./parts/creases.pathogen";
+import * as waterbomb from "./parts/waterbomb.pathogen";
+import table from "./data/sheets.yaml";
+
+let sheet = kit.sheetNamed(table.sheets, 'sampler');
+
+// The units, laid like bricks, as one list of creases on
+// the sheet.
+let units = waterbomb.bricks(sheet.across, sheet.down);
+let pattern = kit.onSheet(kit.join(units), sheet);
+
+// No drawing unless every point inside the sheet passes.
+kit.mustPass(kit.check(pattern, sheet));
+
+let border = 20;
+let at = Point(border, border);
+
+define ViewBox(0, 0, sheet.width + border * 2, sheet.height + border * 2);
+
+// The paper first, so the folds are drawn on it. Its black
+// outline is the paper's edge.
+let paper = PathLayer('paper') &lt;&lt; kit.paperStyle;
+let valley = PathLayer('valley') &lt;&lt; kit.valleyStyle;
+let mountain = PathLayer('mountain') &lt;&lt; kit.mountainStyle;
+
+paper.apply {
+  kit.outline(at, sheet);
+}
+
+valley.apply {
+  kit.lines(pattern, 'valley', at, sheet.step);
+}
+
+mountain.apply {
+  kit.lines(pattern, 'mountain', at, sheet.step);
+}
+</code>
+  <img src="/blog/samples/post70/04-waterbomb/main.svg" alt="The sampler: four units across and four rows, on paper 160 square. The files are in the panel's menu, and check.pathogen is the second program: open it there and the preview follows." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"check.pathogen","text":"// A check you can look at: the same sheet, with a mark on every point where creases meet.\\n// A green dot passes both rules of flat folding; an orange\\n// ring breaks one.\\nimport * as kit from \\"./parts/creases.pathogen\\";\\nimport * as waterbomb from \\"./parts/waterbomb.pathogen\\";\\nimport table from \\"./data/sheets.yaml\\";\\n\\nlet sheet = kit.sheetNamed(table.sheets, 'sampler');\\n\\nlet units = waterbomb.bricks(sheet.across, sheet.down);\\nlet pattern = kit.onSheet(kit.join(units), sheet);\\n\\n// Every point is checked and none stops the program: this\\n// drawing is for finding out which ones fail.\\nlet checked = kit.check(pattern, sheet);\\nlet failed = checked.filter() {|here|\\n  return !here.passes;\\n};\\n\\nlet border = 20;\\nlet at = Point(border, border);\\nlet foot = at.y + sheet.height;\\n\\ndefine ViewBox(0, 0, sheet.width + border * 2, foot + 72);\\n\\nlet page = PathLayer('page') #{\\n  fill: #f1f3f5;\\n  stroke: none;\\n};\\nlet paper = PathLayer('paper') \\u003c\\u003c kit.paperStyle;\\nlet creases = PathLayer('creases') #{\\n  fill: none;\\n  stroke: #adb5bd;\\n  stroke-width: 1;\\n  stroke-linecap: round;\\n};\\nlet passes = PathLayer('passes') #{\\n  fill: #2f9e44;\\n  stroke: none;\\n};\\nlet fails = PathLayer('fails') #{\\n  fill: none;\\n  stroke: #e8590c;\\n  stroke-width: 2;\\n};\\nlet marks = GroupLayer('marks') #{};\\nmarks.append(passes, fails);\\nlet words = TextLayer('words') #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 9;\\n  fill: #343a40;\\n};\\n\\npage.apply {\\n  rect(0, 0, sheet.width + border * 2, foot + 72);\\n}\\n\\npaper.apply {\\n  kit.outline(at, sheet);\\n}\\n\\ncreases.apply {\\n  kit.lines(pattern, 'valley', at, sheet.step);\\n  kit.lines(pattern, 'mountain', at, sheet.step);\\n}\\n\\npasses.apply {\\n  for (here in checked) {\\n    if (here.passes) {\\n      let spot = kit.place(here.at, at, sheet.step);\\n      circle(spot.x, spot.y, 2.5);\\n    }\\n  }\\n}\\n\\nfails.apply {\\n  for (here in failed) {\\n    let spot = kit.place(here.at, at, sheet.step);\\n    circle(spot.x, spot.y, 6);\\n  }\\n}\\n\\nwords.apply {\\n  text(at.x, foot + 18)\`\${checked.length} points inside the sheet.\`;\\n  text(at.x, foot + 30)\`\${failed.length} of them break a rule.\`;\\n  if (failed.length > 0) {\\n    let first = failed[0];\\n    text(at.x, foot + 46)\`At \${first.at.x}, \${first.at.y}: \${first.mountains} mountain and \${first.valleys} valley folds;\`;\\n    text(at.x, foot + 58)\`every other angle adds up to \${first.alternate}°.\`;\\n  }\\n}\\n","kind":"program"},{"path":"data/sheets.yaml","text":"# Sheets to fold, a row each.\\n#\\n# across: how many units side by side.\\n# down:   how many rows of units.\\n# width:  how wide the paper is, in millimetres. Its height\\n#         follows: a unit is as tall as it is wide.\\nsheets:\\n  - name: sampler\\n    across: 4\\n    down: 4\\n    width: 160\\n\\n  - name: band\\n    across: 8\\n    down: 4\\n    width: 240\\n","kind":"data"},{"path":"main.pathogen","text":"// A waterbomb sheet: the crease pattern for one row of the table.\\n// Lengths are in millimetres.\\nimport * as kit from \\"./parts/creases.pathogen\\";\\nimport * as waterbomb from \\"./parts/waterbomb.pathogen\\";\\nimport table from \\"./data/sheets.yaml\\";\\n\\nlet sheet = kit.sheetNamed(table.sheets, 'sampler');\\n\\n// The units, laid like bricks, as one list of creases on\\n// the sheet.\\nlet units = waterbomb.bricks(sheet.across, sheet.down);\\nlet pattern = kit.onSheet(kit.join(units), sheet);\\n\\n// No drawing unless every point inside the sheet passes.\\nkit.mustPass(kit.check(pattern, sheet));\\n\\nlet border = 20;\\nlet at = Point(border, border);\\n\\ndefine ViewBox(0, 0, sheet.width + border * 2, sheet.height + border * 2);\\n\\n// The paper first, so the folds are drawn on it. Its black\\n// outline is the paper's edge.\\nlet paper = PathLayer('paper') \\u003c\\u003c kit.paperStyle;\\nlet valley = PathLayer('valley') \\u003c\\u003c kit.valleyStyle;\\nlet mountain = PathLayer('mountain') \\u003c\\u003c kit.mountainStyle;\\n\\npaper.apply {\\n  kit.outline(at, sheet);\\n}\\n\\nvalley.apply {\\n  kit.lines(pattern, 'valley', at, sheet.step);\\n}\\n\\nmountain.apply {\\n  kit.lines(pattern, 'mountain', at, sheet.step);\\n}\\n","kind":"program"},{"path":"parts/creases.pathogen","text":"// A kit for crease patterns: the map of an origami model,\\n// every fold drawn on the flat sheet. A pattern is a list\\n// of creases. The kit puts units of creases together on a\\n// sheet, checks each point where creases meet against the\\n// two rules of flat folding, and draws the lines.\\nmodule;\\n\\n// The kit's look: a style for each kind of fold, and one\\n// for the paper. Pure red, pure blue and black are what\\n// Origami Simulator reads as a mountain fold, a valley fold\\n// and the paper's edge.\\nexport const mountainStyle = #{\\n  fill: none;\\n  stroke: #ff0000;\\n  stroke-width: 1.5;\\n  stroke-dasharray: 10 3 2 3 2 3;\\n  stroke-linecap: round;\\n};\\nexport const valleyStyle = #{\\n  fill: none;\\n  stroke: #0000ff;\\n  stroke-width: 1.5;\\n  stroke-dasharray: 7 4;\\n  stroke-linecap: round;\\n};\\nexport const paperStyle = #{\\n  fill: #fffdf7;\\n  stroke: #000000;\\n  stroke-width: 2;\\n};\\n\\n// One crease: a straight line between two points, and its\\n// kind, 'mountain', 'valley' or 'edge'. Points are counted\\n// in steps of the sheet's grid, not in drawing units, so\\n// two creases that meet have exactly the same end.\\nexport fn crease(start, end, kind) {\\n  return {\\n    start: start,\\n    end: end,\\n    kind: kind,\\n  };\\n}\\n\\n// A point's name, for looking it up.\\nfn named(point) {\\n  return \`\${point.x},\${point.y}\`;\\n}\\n\\n// A crease's name, the same whichever end is written first.\\nfn nameOf(fold) {\\n  let first = fold.start;\\n  let second = fold.end;\\n  if (second.x \\u003c first.x || second.x == first.x && second.y \\u003c first.y) {\\n    first = fold.end;\\n    second = fold.start;\\n  }\\n  return \`\${named(first)} \${named(second)}\`;\\n}\\n\\n// One number of a row, which has to be there and to be a\\n// number above 0: \`'4'\` in quotes, \`4mm\` or \`-4\` stops the\\n// program. With \`whole\`, it has to be a whole number too.\\nfn measure(row, column, whole) {\\n  let own = row[column];\\n  assert(!isNull(own), \`\${row.name}: the row has no \${column}\`);\\n  let kind = whole ? 'a whole number' : 'a number';\\n  let example = whole ? 4 : 160;\\n  let fits = whole ? isInteger(own) : isNumber(own);\\n  assert(fits && own > 0, \`\${row.name}: \${column} is \${own}. Write \${kind} above 0, digits alone and no quotes, as in \${column}: \${example}\`);\\n  return own;\\n}\\n\\n// One row of the table of sheets, by its name, with its\\n// size worked out. A unit is two steps wide and two tall.\\nexport fn sheetNamed(sheets, name) {\\n  let names = [];\\n  for (row in sheets) {\\n    if (row.name == name) {\\n      let across = measure(row, 'across', true);\\n      let down = measure(row, 'down', true);\\n      let width = measure(row, 'width', false);\\n      let step = width / (across * 2);\\n      return {\\n        name: row.name,\\n        across: across,\\n        down: down,\\n        wide: across * 2,\\n        high: down * 2,\\n        step: step,\\n        width: width,\\n        height: down * 2 * step,\\n      };\\n    }\\n    names.push(row.name);\\n  }\\n  assert(false, \`the table has no sheet named \${name}: it has \${names}\`);\\n}\\n\\n// Units side by side each bring the line between them.\\n// This puts every unit's creases in one list and keeps one\\n// of each. Two units that bring the same line have to agree\\n// on its kind.\\nexport fn join(units) {\\n  let seen = {};\\n  let kept = [];\\n  for (unitCreases in units) {\\n    for (fold in unitCreases) {\\n      let name = nameOf(fold);\\n      if (isNull(seen[name])) {\\n        seen[name] = fold.kind;\\n        kept.push(fold);\\n      } else {\\n        assert(seen[name] == fold.kind, \`two units disagree about the crease \${name}: one makes it a \${seen[name]} fold and the other a \${fold.kind} fold\`);\\n      }\\n    }\\n  }\\n  return kept;\\n}\\n\\nfn onPaper(point, sheet) {\\n  return point.x >= 0 && point.x \\u003c= sheet.wide && point.y >= 0 && point.y \\u003c= sheet.high;\\n}\\n\\nfn insidePaper(point, sheet) {\\n  return point.x > 0 && point.x \\u003c sheet.wide && point.y > 0 && point.y \\u003c sheet.high;\\n}\\n\\n// The creases that are on a sheet. One that runs along the\\n// sheet's border is the paper's edge and no longer a fold;\\n// one that hangs off the sheet is left out.\\nexport fn onSheet(creases, sheet) {\\n  let kept = [];\\n  for (fold in creases) {\\n    let start = fold.start;\\n    let end = fold.end;\\n    if (onPaper(start, sheet) && onPaper(end, sheet)) {\\n      let upright = start.x == end.x && (start.x == 0 || start.x == sheet.wide);\\n      let level = start.y == end.y && (start.y == 0 || start.y == sheet.high);\\n      kept.push(upright || level ? crease(start, end, 'edge') : fold);\\n    }\\n  }\\n  return kept;\\n}\\n\\n// What is known about one point where creases meet: where\\n// it is, how many folds of each kind leave it, and the\\n// direction each crease leaves in.\\nfn meeting(points, point) {\\n  let name = named(point);\\n  if (isNull(points[name])) {\\n    points[name] = {\\n      at: point,\\n      mountains: 0,\\n      valleys: 0,\\n      directions: [],\\n    };\\n  }\\n  return points[name];\\n}\\n\\n// One end of a crease, added to what is known of its point:\\n// one more fold of its kind, and the direction it leaves in.\\nfn arrive(points, point, other, kind) {\\n  let here = meeting(points, point);\\n  if (kind == 'mountain') {\\n    here.mountains = here.mountains + 1;\\n  }\\n  if (kind == 'valley') {\\n    here.valleys = here.valleys + 1;\\n  }\\n  here.directions.push(deg(atan2(other.y - point.y, other.x - point.x)));\\n}\\n\\n// The angles between each crease and the next round a\\n// point, added up taking every other one.\\nfn alternateAngles(directions) {\\n  let inOrder = directions.sort();\\n  let sum = 0;\\n  for ([direction, index] in inOrder) {\\n    if (index % 2 == 0) {\\n      let next = index + 1 \\u003c inOrder.length ? inOrder[index + 1] : inOrder[0] + 360;\\n      sum = sum + next - direction;\\n    }\\n  }\\n  return sum;\\n}\\n\\n// A point with only two pieces, of one kind and leaving in\\n// opposite directions, is one crease running through it,\\n// and nothing meets there.\\nfn runsThrough(here) {\\n  let alike = here.mountains == 2 || here.valleys == 2;\\n  if (here.directions.length != 2 || !alike) {\\n    return false;\\n  }\\n  return round(abs(here.directions[0] - here.directions[1])) == 180;\\n}\\n\\n// Every point inside the sheet where creases meet, held to\\n// the two rules a point of a flat-folding sheet obeys.\\n// Maekawa's: its mountain folds and valley folds differ in\\n// number by two. Kawasaki's: every other angle round it\\n// adds up to a half turn. A point on the paper's edge has\\n// no such rules and is left out. What is found is written\\n// on the point: \`alternate\`, \`byCount\`, \`byAngle\`, \`passes\`.\\nexport fn check(creases, sheet) {\\n  let points = {};\\n  for (fold in creases) {\\n    arrive(points, fold.start, fold.end, fold.kind);\\n    arrive(points, fold.end, fold.start, fold.kind);\\n  }\\n  let checked = [];\\n  for (here in Object.values(points)) {\\n    if (insidePaper(here.at, sheet) && !runsThrough(here)) {\\n      here.alternate = round(alternateAngles(here.directions));\\n      here.byCount = abs(here.mountains - here.valleys) == 2;\\n      here.byAngle = here.directions.length % 2 == 0 && here.alternate == 180;\\n      here.passes = here.byCount && here.byAngle;\\n      checked.push(here);\\n    }\\n  }\\n  return checked;\\n}\\n\\n// Stops the program at the first point that breaks a rule,\\n// with a message that says which point, which rule, and\\n// what was found there.\\nexport fn mustPass(checked) {\\n  for (here in checked) {\\n    let point = \`the point \${here.at.x}, \${here.at.y} can't fold flat\`;\\n    assert(here.byCount, \`\${point}: \${here.mountains} mountain and \${here.valleys} valley folds meet there, and the two numbers have to be 2 apart\`);\\n    assert(here.byAngle, \`\${point}: every other angle round it adds up to \${here.alternate} degrees, and it has to be 180\`);\\n  }\\n}\\n\\n// Where a point of the grid is in the drawing, with the\\n// sheet's top left corner at \`at\` and a step so long.\\nexport fn place(point, at, step) {\\n  return Point(at.x + point.x * step, at.y + point.y * step);\\n}\\n\\n// Draws the sheet of paper, as a rectangle. Its outline\\n// runs along every crease of the kind 'edge'.\\nexport fn outline(at, sheet) {\\n  rect(at.x, at.y, sheet.width, sheet.height);\\n}\\n\\n// Draws every crease of one kind.\\nexport fn lines(creases, kind, at, step) {\\n  for (fold in creases) {\\n    if (fold.kind == kind) {\\n      let start = place(fold.start, at, step);\\n      let end = place(fold.end, at, step);\\n      M start.x start.y\\n      L end.x end.y\\n    }\\n  }\\n}\\n","kind":"library"},{"path":"parts/waterbomb.pathogen","text":"// The unit of the waterbomb tessellation, and the way its\\n// units are laid on a sheet. A unit is a square two steps\\n// wide and two tall.\\nmodule;\\n\\nimport { crease } from \\"./creases.pathogen\\";\\n\\n// One unit, round its centre. Four valley folds run from\\n// the centre to the corners; a mountain fold runs up and\\n// down through it; and the four sides are mountain folds.\\n// Each side is written as two pieces a step long, so that a\\n// piece is the same line in this unit and in its neighbour.\\nexport fn unit(centre) {\\n  let creases = [];\\n  // A step of -1 goes left or up, and a step of 1 goes right\\n  // or down.\\n  for (stepX in [-1, 1]) {\\n    for (stepY in [-1, 1]) {\\n      let corner = Point(centre.x + stepX, centre.y + stepY);\\n      creases.push(crease(centre, corner, 'valley'));\\n    }\\n  }\\n  for (stepY in [-1, 1]) {\\n    let middle = Point(centre.x, centre.y + stepY);\\n    creases.push(crease(centre, middle, 'mountain'));\\n    for (stepX in [-1, 1]) {\\n      creases.push(crease(middle, Point(centre.x + stepX, middle.y), 'mountain'));\\n    }\\n  }\\n  for (stepX in [-1, 1]) {\\n    let middle = Point(centre.x + stepX, centre.y);\\n    for (stepY in [-1, 1]) {\\n      creases.push(crease(middle, Point(middle.x, centre.y + stepY), 'mountain'));\\n    }\\n  }\\n  return creases;\\n}\\n\\n// Units laid like bricks: so many to a row and so many\\n// rows, with every other row moved half a unit along. Such\\n// a row starts and ends with a unit that hangs half off the\\n// sheet.\\nexport fn bricks(across, down) {\\n  let units = [];\\n  for (row in 0..down - 1) {\\n    let moved = row % 2;\\n    for (column in 0..across - 1 + moved) {\\n      units.push(unit(Point(column * 2 + 1 - moved, row * 2 + 1)));\\n    }\\n  }\\n  return units;\\n}\\n","kind":"library"},{"path":"pathogen.json","text":"{\\n  \\"entryPoints\\": [\\"main.pathogen\\", \\"check.pathogen\\"]\\n}\\n","kind":"project"}],"fonts":[],"drawings":[{"program":"check.pathogen","url":"/blog/samples/post70/04-waterbomb/check.svg"},{"program":"main.pathogen","url":"/blog/samples/post70/04-waterbomb/main.svg"}]}</script>
+</mini-workspace></p>
+<p>With a kit, a unit and a table, the program is short. It imports the
+three, finds its row, builds the pattern and checks it:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">import</span> * <span class="kw">as</span> <span class="id">kit</span> <span class="kw">from</span> <span class="str">"./parts/creases.pathogen"</span>;
+<span class="kw">import</span> * <span class="kw">as</span> <span class="id">waterbomb</span> <span class="kw">from</span> <span class="str">"./parts/waterbomb.pathogen"</span>;
+<span class="kw">import</span> <span class="id">table</span> <span class="kw">from</span> <span class="str">"./data/sheets.yaml"</span>;
+
+<span class="kw">let</span> <span class="id">sheet</span> = <span class="id">kit</span>.<span class="mt">sheetNamed</span>(<span class="id">table</span>.<span class="id">sheets</span>, <span class="str">'sampler'</span>);
+
+<span class="cm">// The units, laid like bricks, as one list of creases on</span>
+<span class="cm">// the sheet.</span>
+<span class="kw">let</span> <span class="id">units</span> = <span class="id">waterbomb</span>.<span class="mt">bricks</span>(<span class="id">sheet</span>.<span class="id">across</span>, <span class="id">sheet</span>.<span class="id">down</span>);
+<span class="kw">let</span> <span class="id">pattern</span> = <span class="id">kit</span>.<span class="mt">onSheet</span>(<span class="id">kit</span>.<span class="mt">join</span>(<span class="id">units</span>), <span class="id">sheet</span>);
+
+<span class="cm">// No drawing unless every point inside the sheet passes.</span>
+<span class="id">kit</span>.<span class="mt">mustPass</span>(<span class="id">kit</span>.<span class="mt">check</span>(<span class="id">pattern</span>, <span class="id">sheet</span>));
+</code></pre><p><code>import * as kit</code> brings in everything the kit exports under one name,
+so <code>kit.check</code> is the kit&#39;s <code>check</code>, and <code>waterbomb.bricks</code> is the
+unit module&#39;s <code>bricks</code>. <code>table</code> is the whole YAML file, and
+<code>table.sheets</code> its list of rows.</p>
+<p>Then it draws: the paper first, then a layer for each kind of fold,
+each given its look by the kit.</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// The paper first, so the folds are drawn on it. Its black</span>
+<span class="cm">// outline is the paper's edge.</span>
+<span class="kw">let</span> <span class="id">paper</span> = <span class="tp">PathLayer</span>(<span class="str">'paper'</span>) &lt;&lt; <span class="id">kit</span>.<span class="id">paperStyle</span>;
+<span class="kw">let</span> <span class="id">valley</span> = <span class="tp">PathLayer</span>(<span class="str">'valley'</span>) &lt;&lt; <span class="id">kit</span>.<span class="id">valleyStyle</span>;
+<span class="kw">let</span> <span class="id">mountain</span> = <span class="tp">PathLayer</span>(<span class="str">'mountain'</span>) &lt;&lt; <span class="id">kit</span>.<span class="id">mountainStyle</span>;
+
+<span class="id">paper</span>.<span class="kw">apply</span> {
+  <span class="id">kit</span>.<span class="mt">outline</span>(<span class="id">at</span>, <span class="id">sheet</span>);
+}
+
+<span class="id">valley</span>.<span class="kw">apply</span> {
+  <span class="id">kit</span>.<span class="mt">lines</span>(<span class="id">pattern</span>, <span class="str">'valley'</span>, <span class="id">at</span>, <span class="id">sheet</span>.<span class="id">step</span>);
+}
+</code></pre><p><code>&lt;&lt;</code> gives a layer a <a href="/docs#syntax-style-blocks">style</a>, and the kit
+exports three. <code>at</code> is the sheet&#39;s top left corner, 20 in from the
+page&#39;s. <code>kit.outline</code> draws the sheet as one rectangle, which runs
+along every crease of the kind <code>&#39;edge&#39;</code>. To draw the other sheet,
+change <code>&#39;sampler&#39;</code> to <code>&#39;band&#39;</code>. To fold a sheet of your own, add a row.</p>
+<h3>When a rule is broken</h3>
+<p>The embeds on this page show a sample and can&#39;t be edited. Press
+<strong>Open in Playground</strong> on the one above and you have the whole project
+as a workspace of your own, and the rest of this post is things to try
+in it.</p>
+<p>Open <code>parts/waterbomb.pathogen</code> and, in <code>unit</code>, change the mountain
+fold through the centre to a valley fold: the first <code>&#39;mountain&#39;</code>
+becomes <code>&#39;valley&#39;</code>. The preview keeps the last drawing, faded, under
+the words &quot;Stale preview&quot;, and the error panel says:</p>
+<pre><code class="hljs language-text">parts/creases.pathogen
+Line 231: assertion failed: the point 1, 1 can&#x27;t fold flat: 0 mountain and 6 valley folds meet there, and the two numbers have to be 2 apart
+called from main.pathogen line 15
+</code></pre><p>The point 1, 1 is the first unit&#39;s centre, where six valley folds now
+meet. Six and none are six apart, so Maekawa&#39;s rule is broken. The
+angles haven&#39;t changed, and Kawasaki&#39;s still holds there.</p>
+<h2>A check you can look at</h2>
+<p>A message names the first point that fails. It doesn&#39;t show you the
+rest, and where a pattern fails says a lot about why.</p>
+<p><code>check.pathogen</code> builds the same sheet and calls <code>kit.check</code> without
+<code>kit.mustPass</code>, so nothing stops it. Then it draws every point that was
+checked: a green dot where both rules pass, an orange ring where one
+doesn&#39;t.</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">checked</span> = <span class="id">kit</span>.<span class="mt">check</span>(<span class="id">pattern</span>, <span class="id">sheet</span>);
+<span class="kw">let</span> <span class="id">failed</span> = <span class="id">checked</span>.<span class="mt">filter</span>() {|<span class="id">here</span>|
+  <span class="kw">return</span> !<span class="id">here</span>.<span class="id">passes</span>;
+};
+</code></pre><p><a href="/docs#syntax-filter-item-filter-item-index-arrayref"><code>filter</code></a> keeps the items of a list for which its
+block returns true. The block&#39;s value is named between the bars, <code>here</code>,
+and <code>!here.passes</code> is true for a point that doesn&#39;t pass.</p>
+<p>With the kit as it is, the sheet is 35 green dots. Put the unit right
+again and make a different mistake: in <code>bricks</code>, change
+<code>let moved = row % 2;</code> to <code>let moved = 0;</code>, so that the units are
+stacked in columns.</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/a-crease-pattern-that-checks-itself-check.png" alt="The same workspace with parts/waterbomb.pathogen open in a second tab of the editor, its line 46, &quot;let moved = 0;&quot;, highlighted in the bricks function, and check chosen on the chip beside the preview&#39;s zoom controls. The preview shows the sheet in grey with its units stacked in columns. A small green dot sits on each of the sixteen units&#39; centres. An orange ring sits on every point along the three lines between rows, seven to a line. Under the sheet: &quot;37 points inside the sheet. 21 of them break a rule. At 2, 2: 4 mountain and 4 valley folds; every other angle adds up to 180°.&quot; Three small red dots mark an error in the other program: one on the chip, one on main.pathogen in the file tree and one on creases.pathogen" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/a-crease-pattern-that-checks-itself-check.dark.png" alt="The same workspace with parts/waterbomb.pathogen open in a second tab of the editor, its line 46, &quot;let moved = 0;&quot;, highlighted in the bricks function, and check chosen on the chip beside the preview&#39;s zoom controls. The preview shows the sheet in grey with its units stacked in columns. A small green dot sits on each of the sixteen units&#39; centres. An orange ring sits on every point along the three lines between rows, seven to a line. Under the sheet: &quot;37 points inside the sheet. 21 of them break a rule. At 2, 2: 4 mountain and 4 valley folds; every other angle adds up to 180°.&quot; Three small red dots mark an error in the other program: one on the chip, one on main.pathogen in the file tree and one on creases.pathogen" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>Units stacked in columns. Every unit&#39;s centre passes. Every point where rows meet fails.</figcaption></figure>
+<p>Every unit is right: each centre has its dot. Every point between two
+rows has a ring. At 2, 2 four units&#39; corners meet, with four mountain
+folds and four valley folds, which are none apart. The picture says the
+units are fine and the way they are laid is not, which the first
+message alone would not have.</p>
+<p>The three red dots in the picture are the workspace reporting on the
+other program. <code>main.pathogen</code> refuses this sheet, as it should, and
+the dot on the chip says a program you aren&#39;t looking at has an error.
+The dots in the tree say where: on <code>main.pathogen</code>, and on the kit file
+whose <code>assert</code> stopped it.</p>
+<p>This is the second program of the workspace, and it costs nothing to
+keep. It imports the same kit and the same table as <code>main.pathogen</code>,
+and the chip beside the preview&#39;s zoom controls chooses which of the
+two is drawn.</p>
+<h2>Watch it fold</h2>
+<p>Passing both rules at every point means neither rule stands in the way
+of a flat fold. To see this sheet fold, without paper,
+<a href="https://origamisimulator.org/">Origami Simulator</a> will fold it. It
+runs in a browser, it is open source, and Amanda Ghassaei wrote it.
+<a href="https://github.com/amandaghassaei/OrigamiSimulator">Its page</a> says it
+simulates how any crease pattern will fold, by trying to fold every
+crease at once.</p>
+<p>It reads a crease pattern from an SVG file, and tells the kinds apart
+by the colour of its line: pure red is a mountain fold, pure blue is a
+valley fold, and black is the paper&#39;s edge. Those are the three colours
+in the kit&#39;s styles, and the reason they are so plain:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/creases.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">const</span> <span class="id">mountainStyle</span> = #{
+  <span class="pr">fill</span>: <span class="id">none</span>;
+  <span class="pr">stroke</span>: <span class="str">#ff0000</span>;
+  <span class="pr">stroke-width</span>: <span class="num">1.5</span>;
+  <span class="pr">stroke-dasharray</span>: <span class="num">10</span> <span class="num">3</span> <span class="num">2</span> <span class="num">3</span> <span class="num">2</span> <span class="num">3</span>;
+  <span class="pr">stroke-linecap</span>: <span class="id">round</span>;
+};
+</code></pre><p>The dashes and their round ends are for a person, and so is the pale
+fill in the paper&#39;s own style. The simulator tells the kinds apart by
+colour and ignores the dashes.</p>
+<p>So the hand-off is three steps:</p>
+<ol>
+<li>In your workspace, put <code>bricks</code> back as it was if you changed it,
+and choose <strong>main</strong> on the chip beside the preview&#39;s zoom controls:
+Export takes the program the preview shows. Open the <code>⋮</code> menu and
+choose <strong>Export</strong>, with <strong>SVG</strong> as the format. Open <strong>Advanced
+Export Settings</strong>, turn on
+<a href="/docs#exporting-drawing-only"><strong>Drawing only</strong></a>, so that the file
+holds the three layers and nothing else, and press <strong>Download</strong>. In
+a workspace named Waterbomb the file is <code>waterbomb--main.svg</code>.</li>
+<li>In Origami Simulator, choose <strong>File</strong>, then <strong>Import…</strong>, and pick the
+file. Press <strong>Import SVG</strong> in the dialog that follows.</li>
+<li>Drag the <strong>Fold Percent</strong> slider.</li>
+</ol>
+<figure class="doc-figure"><video class="doc-image doc-video" controls muted loop playsinline preload="none" poster="/blog/images/a-crease-pattern-that-checks-itself-fold.png" width="960" height="640" aria-label="A recording of Origami Simulator. Its SVG Import Settings dialog is open and Import SVG is pressed. The sheet appears in pink, part folded. The Pattern tab shows the sheet as the simulator read it: a black square, red lines in a grid and blue diagonals. Then the Simulation tab again, where the Fold Percent slider is dragged to Flat, and the sheet lies flat, and then slowly toward Folded: the sheet buckles into rows of small peaks, curls, and at 96 percent lies gathered almost flat, a narrow pleated strip"><source src="/blog/images/a-crease-pattern-that-checks-itself-fold.mp4" type="video/mp4"><a href="/blog/images/a-crease-pattern-that-checks-itself-fold.mp4">A recording of Origami Simulator. Its SVG Import Settings dialog is open and Import SVG is pressed. The sheet appears in pink, part folded. The Pattern tab shows the sheet as the simulator read it: a black square, red lines in a grid and blue diagonals. Then the Simulation tab again, where the Fold Percent slider is dragged to Flat, and the sheet lies flat, and then slowly toward Folded: the sheet buckles into rows of small peaks, curls, and at 96 percent lies gathered almost flat, a narrow pleated strip</a></video><figcaption>The sampler in Origami Simulator, by Amanda Ghassaei: imported, shown as the pattern it read, and folded with the simulator&#39;s own slider. It read all 64 valley folds. It counts fewer mountain folds than the program drew, 66 for 80, because it joins pieces that run straight on.</figcaption></figure>
+<p>On the way the sheet buckles into rows of peaks and curls. The paper
+cited above calls this pattern a <strong>corrugation</strong>. Near the end of the
+slider it lies gathered, a narrow strip of pleats.</p>
+<p>The simulator&#39;s page mentions no check of the two rules. It folds what
+it is given and shows what happens. So the two answer different
+questions: the kit says whether any point breaks a rule, and the
+simulator shows this one sheet folding, here as far as 96 percent.</p>
+<h2>Change it</h2>
+<ul>
+<li><p><strong>Another sheet.</strong> Add a row to <code>data/sheets.yaml</code> and name it in
+<code>main.pathogen</code>. <code>across: 8</code> and <code>down: 4</code> on paper 240 wide is the
+<code>band</code> row.</p>
+</li>
+<li><p><strong>The other side.</strong> In <code>unit</code>, swap <code>&#39;mountain&#39;</code> and <code>&#39;valley&#39;</code>
+everywhere. Every point still passes, and you have the same sheet
+seen from behind, which is how
+<a href="https://archive.bridgesmathart.org/2021/bridges2021-225.html">the paper cited above</a>
+draws it.</p>
+</li>
+<li><p><strong>A different look.</strong> The three styles are at the top of the kit. If
+the file is going to the simulator, keep the three colours.</p>
+</li>
+<li><p><strong>Break the other rule.</strong> Both mistakes above break Maekawa&#39;s rule
+and leave the angles alone. In <code>unit</code>, change the line that makes
+<code>corner</code> so that one of the four valley folds ends at the middle of
+a side:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">corner</span> = <span class="fn">Point</span>(<span class="id">centre</span>.<span class="id">x</span> + <span class="id">stepX</span>, <span class="id">stepX</span> == <span class="num">1</span> &amp;&amp; <span class="id">stepY</span> == -<span class="num">1</span> ? <span class="id">centre</span>.<span class="id">y</span> : <span class="id">centre</span>.<span class="id">y</span> + <span class="id">stepY</span>);
+</code></pre><p>The program stops at 1, 1, where two mountain folds and four valley
+folds still meet, and <em>every other angle round it adds up to 135
+degrees, and it has to be 180</em>.</p>
+</li>
+<li><p><strong>A second unit.</strong> Write it in a file of its own, as a function that
+returns a list of creases, two steps square, with each side in pieces
+a step long. The kit will join it, check it and draw it. Expect rings
+at first, or a message that two units disagree about a crease.</p>
+</li>
+</ul>
+<h2>Still missing</h2>
+<ul>
+<li><strong>Nothing here proves a sheet folds flat.</strong> The two rules are about
+one point at a time, and even one point can pass both and not fold
+flat: Maekawa&#39;s rule
+<a href="https://en.wikipedia.org/wiki/Maekawa%27s_theorem">doesn&#39;t settle that by itself</a>,
+and Kawasaki&#39;s says nothing of which crease is a mountain. A pattern
+can also pass both at every point and still
+have no way to fold flat as a whole, and
+<a href="https://en.wikipedia.org/wiki/Kawasaki%27s_theorem">deciding that for a whole pattern</a>
+is one of the problems computer scientists class as hard. The kit
+checks two things at each point, and the simulator shows one sheet
+folding. A sheet of paper is still the last check.</li>
+<li><strong>The pattern can&#39;t be written out as a FOLD file.</strong> A program draws,
+and a drawing is all it can write.
+<a href="https://edemaine.github.io/fold/doc/spec.html">FOLD</a> is a file
+format for origami models, and its keys are what this kit already
+has: the coordinates of each point, the two points of each crease,
+and a letter for each crease&#39;s kind.
+<a href="/blog/files-other-tools-write">Part 4 of the first series</a> read one.
+The SVG file gets the pattern into the simulator, and the simulator&#39;s
+File menu can save it as FOLD from there.</li>
+<li><strong>One unit.</strong> The kit is written for a unit two steps square, and has
+been tried with one. Units whose creases aren&#39;t at whole steps, or that
+don&#39;t lie on a square grid at all, would need <code>join</code> to compare
+points some other way, and <code>check</code> rounds its sum of angles to a
+whole degree, which is exact here and wouldn&#39;t be there.</li>
+<li><strong>Millimetres, again.</strong> The numbers are millimetres only by
+agreement, and
+a file exported with Drawing only gives its size in plain numbers. A
+plotter&#39;s or a cutter&#39;s software has to be told what they are.</li>
+</ul>
+<p><a href="/blog/a-route-on-the-wall">The last post in this series</a> leaves the
+workshop: a route, drawn to hang on a wall.</p>
 `,
   'a-linkage-that-dimensions-itself': `<p><em>Part 3 of 5 in Drawing Without Bookkeeping — a form on one side, its
 annotated twin on the other, and nothing copied between them.</em></p>
@@ -4299,6 +5484,1395 @@ and <a href="/docs#subscriptions-subscriptions">Subscriptions</a>. Every sample
 above opens in the playground with one click: change a link length at
 the top and watch the worksheet re-solve.</p>
 `,
+  'a-route-on-the-wall': `<!--
+  Screenshots (project-docs/modules-articles/b8/shoot-route.ts takes them,
+  light and dark; take them again when the file tree, the program chip or
+  the Export dialog change, and when the fifth sample's drawings, its
+  orders.yaml or the first lines of its programs change, since they are in
+  the pictures):
+  - images/a-route-on-the-wall-files.png: the fifth sample as a workspace
+    named "Enchantments", main.pathogen open, the tree showing every file,
+    the print in the preview.
+  - …-proof.png: the same workspace with proof.pathogen open, its import
+    changed to data/forest-service.geojson, proof chosen in the program
+    list, and the preview showing the long orange step across the gap.
+  - …-background.png: the inspector's Canvas section with Background set
+    to the first order's colour, and the colour picker shut.
+  - …-export.png: the Export dialog on main.pathogen with PDF chosen and
+    the page set to the artwork's size, 29.7 cm wide.
+  The route is OpenStreetMap's data (ODbL): the notice is in the data
+  file's properties, in a comment at the top of each program, in the
+  drawing of every print, and in this post. The heights are the US
+  Geological Survey's (public domain), credited in the same places.
+  project-docs/modules-articles/b8/build-data.ts is the record of where
+  both data files came from and what was done to them, and writes the
+  numbers this post states to b8/facts.json. Nothing in this post was
+  printed on paper, and the post says so. What it says about other tools,
+  the hike and the licences comes from pages opened and read on
+  2026-12-22, listed with what each says in b8/sources.md; the post
+  paraphrases and links them. Each message quoted below was produced from
+  the post's samples, changed as the post says: b8/quoted-messages.ts
+  prints them again. b8/check-route.ts works the lengths out a second way.
+  b8/verify-post.ts reads the page as a reader meets it, on the dev stack.
+--><p><em>Part 8 of A Kit and a Table — a print of a real walk, sized and worded
+by a row of a table, and held to the distance the order states.</em></p>
+<blockquote>
+<p><strong>Series: A Kit and a Table</strong></p>
+<ol>
+<li><a href="/blog/one-chord-box-twelve-keys">One Chord Box, Twelve Keys</a> — a worksheet of chord diagrams</li>
+<li><a href="/blog/a-weaving-draft-is-three-lists">A Weaving Draft Is Three Lists</a> — a twill sampler, and houndstooth from a yarn list</li>
+<li><a href="/blog/a-sampler-from-a-thread-list">A Sampler from a Thread List</a> — a cross-stitch chart with a key that counts itself</li>
+<li><a href="/blog/one-guest-list-every-place-card">One Guest List, Every Place Card</a> — a sheet of cards, each cut and lettered for one guest</li>
+<li><a href="/blog/a-box-that-fits-its-plywood">A Box That Fits Its Plywood</a> — five panels whose joints follow the sheet they are cut from</li>
+<li><a href="/blog/a-carton-from-three-numbers">A Carton from Three Numbers</a> — a shipping carton&#39;s blank, from the size of its inside and the board it is cut from</li>
+<li><a href="/blog/a-crease-pattern-that-checks-itself">A Crease Pattern That Checks Itself</a> — a sheet of one folded unit, repeated, with every point held to the rules of flat folding</li>
+<li><strong>A Route on the Wall</strong> (this post) — a print of a walk, from its file and a row of an order table</li>
+</ol>
+</blockquote>
+<blockquote>
+<p><strong>Prerequisites:</strong> This post uses a module
+(<a href="/blog/move-a-function-into-a-module">Move a Function into a Module</a>),
+a YAML file (<a href="/blog/the-table-says-where">The Table Says Where</a>), a
+GeoJSON file (<a href="/blog/files-other-tools-write">Files Other Tools Write</a>)
+and a font file (<a href="/blog/bring-your-own-font-file">Bring Your Own Font File</a>),
+and assumes you have met them. Its finished project has two programs
+in one workspace, as
+<a href="/blog/one-workspace-several-files">One Workspace, Several Files</a>
+explains. The references are <a href="/docs#modules-modules">Modules</a> and
+<a href="/docs#data-import-data-imports">Data Imports</a>.</p>
+</blockquote>
+<p>Each post in this series takes one craft and builds the same two things:
+a <strong>kit</strong>, which is a module of
+<a href="/docs#syntax-functions">functions</a> written once, and a <strong>table</strong>, which
+is a data file a person who doesn&#39;t program can edit. This last one is
+for someone who makes prints of journeys: a walk, a race, a ride, drawn
+as one line with a few words under it. The piece it ends with is a print
+of a real hike, ready to send to a print shop.</p>
+<h2>The chore</h2>
+<p>A print like this is the same job every time. Someone sends the record
+of where they went, and what the print should say. The line has to fit
+the paper. The words have to fit under it. The distance on the print
+has to be the distance they covered. Then the next order comes, with
+another paper size and other colours, and it is done again.</p>
+<p>Tools that do this exist.
+<a href="https://github.com/flopp/GpxTrackPoster">GpxTrackPoster</a> is one that
+is open to read: it takes a folder of GPS tracks and writes a poster as
+an SVG file, in one of several layouts.</p>
+<p>What this post adds is small and in one place. The look of the print is
+a module you can read and change. An order is a row of a table. And
+before anything is drawn, the program adds up the length of the line it
+was given and compares it with the distance the order prints, because a
+file with a stretch missing still draws a handsome line.</p>
+<h2>The project&#39;s files</h2>
+<p>This is where the post ends up: one workspace, and in it a module, a
+table, two files of the same walk, a font and two programs.</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/a-route-on-the-wall-files.png" alt="The playground with a workspace named &quot;Enchantments&quot;. The file tree lists a data folder with enchantments.geojson, forest-service.geojson and orders.yaml, a fonts folder with BebasNeue-Regular.ttf, a parts folder with poster.pathogen, then main.pathogen, proof.pathogen and last pathogen.json with a lock beside it. main.pathogen is open in the editor, and the preview shows the print: pale paper, and on it a dark green line that runs down from the upper left, across, and up to the upper right, with an orange ring where it starts and an orange ring with a dot in it where it ends. Under the line is the walk&#39;s profile, a pale orange shape that rises to one peak a third of the way along and falls away to the right, with seven small labels standing upright over it, each on a thin dashed line: &quot;3,399 FT START&quot;, &quot;5,577 FT COLCHUCK LAKE&quot;, &quot;7,831 FT AASGARD PASS&quot;, &quot;6,893 FT LAKE VIVIANE&quot;, &quot;5,440 FT SNOW LAKES&quot;, &quot;4,944 FT NADA LAKE&quot; and &quot;1,371 FT FINISH&quot;. Under the profile, in capital letters: &quot;THE ENCHANTMENTS&quot;, &quot;CENTRAL CASCADES, WASHINGTON&quot;, &quot;18 MILES · 14 AUGUST 2026&quot;, and the two ends as coordinates. At the foot, in small type: &quot;Map data from OpenStreetMap · openstreetmap.org/copyright · Heights: U.S. Geological Survey&quot;" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/a-route-on-the-wall-files.dark.png" alt="The playground with a workspace named &quot;Enchantments&quot;. The file tree lists a data folder with enchantments.geojson, forest-service.geojson and orders.yaml, a fonts folder with BebasNeue-Regular.ttf, a parts folder with poster.pathogen, then main.pathogen, proof.pathogen and last pathogen.json with a lock beside it. main.pathogen is open in the editor, and the preview shows the print: pale paper, and on it a dark green line that runs down from the upper left, across, and up to the upper right, with an orange ring where it starts and an orange ring with a dot in it where it ends. Under the line is the walk&#39;s profile, a pale orange shape that rises to one peak a third of the way along and falls away to the right, with seven small labels standing upright over it, each on a thin dashed line: &quot;3,399 FT START&quot;, &quot;5,577 FT COLCHUCK LAKE&quot;, &quot;7,831 FT AASGARD PASS&quot;, &quot;6,893 FT LAKE VIVIANE&quot;, &quot;5,440 FT SNOW LAKES&quot;, &quot;4,944 FT NADA LAKE&quot; and &quot;1,371 FT FINISH&quot;. Under the profile, in capital letters: &quot;THE ENCHANTMENTS&quot;, &quot;CENTRAL CASCADES, WASHINGTON&quot;, &quot;18 MILES · 14 AUGUST 2026&quot;, and the two ends as coordinates. At the foot, in small type: &quot;Map data from OpenStreetMap · openstreetmap.org/copyright · Heights: U.S. Geological Survey&quot;" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>The whole project: a kit for prints, a table of orders, two files of one walk, a font, the program that draws a print, and one that checks a file by eye. Map data from OpenStreetMap, openstreetmap.org/copyright. Heights: U.S. Geological Survey.</figcaption></figure>
+<ul>
+<li><strong><code>parts/poster.pathogen</code> is the kit:</strong> how a walk is fitted to a
+page, how its length is worked out, and how a print looks.</li>
+<li><strong><code>data/orders.yaml</code> is the table:</strong> a row for each order, and the
+papers an order can name.</li>
+<li><strong><code>data/enchantments.geojson</code> is the walk,</strong> from OpenStreetMap, with
+the height of the ground at each of its places.</li>
+<li><strong><code>data/forest-service.geojson</code> is three trails from another
+source,</strong> put end to end for this post. None of the three covers the
+stretch over the pass, so as a file of this walk it has a gap, and it
+is there to be caught.</li>
+<li><strong><code>fonts/BebasNeue-Regular.ttf</code> is the font</strong> the lettering is drawn
+in.</li>
+<li><strong><code>main.pathogen</code> draws an order&#39;s print,</strong> and won&#39;t draw one whose
+distance and file disagree.</li>
+<li><strong><code>proof.pathogen</code> is a check you can look at:</strong> the file&#39;s places,
+one dot each, with a mark where two are far apart.</li>
+<li><strong><code>pathogen.json</code> lists the workspace&#39;s programs.</strong> It has a lock
+because the workspace keeps it up to date.</li>
+</ul>
+<p>The sections below build these one at a time, starting with no kit at
+all.</p>
+<h2>What to know first</h2>
+<ul>
+<li><strong>Nothing here was printed on paper.</strong> The arithmetic is checked: the
+walk&#39;s length is worked out a second way, with the full formula for a
+sphere, and the two agree. The PDF&#39;s page was measured. Neither is a
+sheet from a print shop in your hands.</li>
+<li><strong>The walk is real, and its file is OpenStreetMap&#39;s.</strong> It is the
+Enchantments through-hike in Washington State, which the Washington
+Trails Association
+<a href="https://www.wta.org/go-hiking/hikes/enchantment-lakes">gives as 18.0 miles one way</a>.
+The order&#39;s name, date and words are made up.</li>
+<li><strong>OpenStreetMap&#39;s data comes with two conditions.</strong>
+<a href="https://www.openstreetmap.org/copyright">Its data is open, under the Open Database License</a>.
+A print made from it
+<a href="https://osmfoundation.org/wiki/Licence/Attribution_Guidelines">carries a credit</a>,
+such as &quot;Map data from OpenStreetMap&quot;, with the address
+<code>openstreetmap.org/copyright</code> printed out. A copy of the data, changed
+or not, stays under the same licence and says so. The kit letters the
+credit, and the file names its licence in its own <code>properties</code>. The
+print itself is yours to sell: the licence&#39;s
+<a href="https://osmfoundation.org/wiki/Licence/Licence_and_Legal_FAQ">own FAQ</a>
+says a finished work made from the data can carry whatever terms you
+like, and that the same-licence rule is for the data. A track from
+your own watch isn&#39;t OpenStreetMap&#39;s data, and the kit prints no
+credit for a file that names none.</li>
+<li><strong>The heights are the US Geological Survey&#39;s.</strong> Its
+<a href="https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer">3D Elevation Program</a>
+answers how high the ground is at a place, and
+<a href="https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits">what the Survey produces is in the public domain</a>,
+with a credit asked for. They are heights of the ground under the
+line on the map, not readings from anyone&#39;s watch.</li>
+<li><strong>A length of 1 in a drawing is a millimetre,</strong> by agreement, as in
+the last three posts. This time the last step makes it so: the PDF
+export is told the print&#39;s width.</li>
+</ul>
+<h2>A walk is a list of places</h2>
+<p><a href="/blog/files-other-tools-write">Part 4 of the first series</a> drew a
+coastline from a GeoJSON file, where the coast was a <code>Polygon</code>: a ring
+that closes on itself. A walk is a <code>LineString</code>: one list of places, in
+the order they were walked. With its 638 places cut to three, and its
+five named places cut to one, the file looks like this:</p>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;FeatureCollection&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;features&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Feature&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;properties&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;The Enchantments&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;from&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Stuart Lake trailhead&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;to&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Snow Lakes trailhead&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;credit&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Map data from OpenStreetMap&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;terms&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;openstreetmap.org/copyright&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;licence&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Open Database License (ODbL) 1.0: opendatacommons.org/licenses/odbl/1-0&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;changes&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;30 ways joined into one line and cut from 2414 points to 638. Taken 2026-12-23.&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;heights&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Heights: U.S. Geological Survey&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;heightsAre&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;metres, each place&#x27;s third number, from the 3D Elevation Program of the U.S. Geological Survey (public domain)&quot;</span>
+      <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;geometry&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;LineString&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;coordinates&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+          <span class="hljs-punctuation">[</span><span class="hljs-number">-120.82077</span><span class="hljs-punctuation">,</span> <span class="hljs-number">47.52779</span><span class="hljs-punctuation">,</span> <span class="hljs-number">1036</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-punctuation">[</span><span class="hljs-number">-120.82099</span><span class="hljs-punctuation">,</span> <span class="hljs-number">47.52774</span><span class="hljs-punctuation">,</span> <span class="hljs-number">1037</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-punctuation">[</span><span class="hljs-number">-120.82094</span><span class="hljs-punctuation">,</span> <span class="hljs-number">47.52741</span><span class="hljs-punctuation">,</span> <span class="hljs-number">1041</span><span class="hljs-punctuation">]</span>
+        <span class="hljs-punctuation">]</span>
+      <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Feature&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;properties&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Aasgard Pass&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;kind&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;pass&quot;</span>
+      <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;geometry&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Point&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;coordinates&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-number">-120.82245</span><span class="hljs-punctuation">,</span> <span class="hljs-number">47.48078</span><span class="hljs-punctuation">]</span>
+      <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span>
+</code></pre><p>Each place is longitude first, then latitude, then a third number that
+this section leaves alone: the height of the ground there, in metres.
+The features after the first are named places beside the walk, each a
+<code>Point</code>. Both come back further down. The <code>properties</code>
+are whatever the file&#39;s maker put there. Here they say where the data
+came from and what was done to it: in OpenStreetMap this walk is 30
+separate pieces of path, named Stuart Lake Trail, Colchuck Lake Trail,
+Aasgard Pass Trail and Snow Lakes Trail. A script joined them end to
+end, and dropped every place that lay within about 5 metres of the
+line drawn without it. That left 638 of 2,414.</p>
+<p>The places are <code>track.features[0].geometry.coordinates</code>, and drawing
+them is one loop:</p>
+<p><mini-workspace code-open caption="The Enchantments through-hike: 638 places from data/enchantments.geojson, joined in order. The walk starts at the upper left and ends at the upper right. Map data from OpenStreetMap, openstreetmap.org/copyright.">
+  <code>// A walk as one line: the Enchantments through-hike.
+//
+// Map data from OpenStreetMap, openstreetmap.org/copyright,
+// available under the Open Database License (ODbL).
+import track from "./data/enchantments.geojson";
+
+define ViewBox(0, 0, 360, 270);
+
+let paper = PathLayer('paper') #{
+  fill: #f4f1ea;
+  stroke: none;
+};
+let route = PathLayer('route') #{
+  fill: none;
+  stroke: #1f3a34;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+};
+
+// The walk: a list of places, each a longitude and a
+// latitude, in the order they were walked.
+let places = track.features[0].geometry.coordinates;
+
+// The smallest box of longitude and latitude that holds
+// every place.
+let west = places[0][0];
+let east = places[0][0];
+let south = places[0][1];
+let north = places[0][1];
+for (lonLat in places) {
+  west = min(west, lonLat[0]);
+  east = max(east, lonLat[0]);
+  south = min(south, lonLat[1]);
+  north = max(north, lonLat[1]);
+}
+
+// The part of the page the walk may fill.
+let frame = {
+  x: 30,
+  y: 30,
+  width: 300,
+  height: 210,
+};
+
+// A degree of longitude is narrower than a degree of
+// latitude, by the cosine of the latitude. So the box is
+// measured in degrees of latitude both ways, and the scale
+// is how many units of the drawing one of them takes for
+// the whole walk to fit inside the frame.
+let narrow = cos(rad((south + north) / 2));
+let across = (east - west) * narrow;
+let down = north - south;
+let perDegree = min(frame.width / across, frame.height / down);
+
+// The walk sits in the middle of the frame.
+let leftEdge = frame.x + (frame.width - across * perDegree) / 2;
+let topEdge = frame.y + (frame.height - down * perDegree) / 2;
+
+// Where a place sits on the page. North is up, and y grows
+// downward.
+fn place(lonLat) {
+  let x = leftEdge + (lonLat[0] - west) * narrow * perDegree;
+  let y = topEdge + (north - lonLat[1]) * perDegree;
+  return Point(x, y);
+}
+
+paper.apply {
+  rect(0, 0, 360, 270);
+}
+
+route.apply {
+  let start = place(places[0]);
+  M start.x start.y
+  for (lonLat in places) {
+    let spot = place(lonLat);
+    L spot.x spot.y
+  }
+}
+</code>
+  <img src="/blog/samples/post71/01-line/main.svg" alt="The Enchantments through-hike: 638 places from data/enchantments.geojson, joined in order. The walk starts at the upper left and ends at the upper right. Map data from OpenStreetMap, openstreetmap.org/copyright." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/enchantments.geojson","text":"{\\n  \\"type\\": \\"FeatureCollection\\",\\n  \\"features\\": [\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"The Enchantments\\",\\n        \\"from\\": \\"Stuart Lake trailhead\\",\\n        \\"to\\": \\"Snow Lakes trailhead\\",\\n        \\"credit\\": \\"Map data from OpenStreetMap\\",\\n        \\"terms\\": \\"openstreetmap.org/copyright\\",\\n        \\"licence\\": \\"Open Database License (ODbL) 1.0: opendatacommons.org/licenses/odbl/1-0\\",\\n        \\"changes\\": \\"30 ways joined into one line and cut from 2414 points to 638. Taken 2026-12-23.\\",\\n        \\"heights\\": \\"Heights: U.S. Geological Survey\\",\\n        \\"heightsAre\\": \\"metres, each place's third number, from the 3D Elevation Program of the U.S. Geological Survey (public domain)\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"LineString\\",\\n        \\"coordinates\\": [\\n          [-120.82077, 47.52779, 1036],\\n          [-120.82099, 47.52774, 1037],\\n          [-120.82094, 47.52741, 1041],\\n          [-120.82156, 47.52658, 1052],\\n          [-120.82167, 47.526, 1057],\\n          [-120.82194, 47.52537, 1060],\\n          [-120.82251, 47.52458, 1062],\\n          [-120.82261, 47.52417, 1064],\\n          [-120.82243, 47.52368, 1072],\\n          [-120.82325, 47.5228, 1084],\\n          [-120.82307, 47.52213, 1095],\\n          [-120.82338, 47.52111, 1112],\\n          [-120.82322, 47.52052, 1120],\\n          [-120.82367, 47.51967, 1114],\\n          [-120.82444, 47.51912, 1115],\\n          [-120.82522, 47.51876, 1127],\\n          [-120.82514, 47.51845, 1126],\\n          [-120.82524, 47.51784, 1131],\\n          [-120.82568, 47.517, 1133],\\n          [-120.8262, 47.5164, 1134],\\n          [-120.82633, 47.51578, 1144],\\n          [-120.82654, 47.51535, 1149],\\n          [-120.82701, 47.51504, 1152],\\n          [-120.82747, 47.5143, 1162],\\n          [-120.82781, 47.51351, 1164],\\n          [-120.82787, 47.51264, 1162],\\n          [-120.82809, 47.51252, 1162],\\n          [-120.82816, 47.51223, 1163],\\n          [-120.82876, 47.51185, 1170],\\n          [-120.82893, 47.51157, 1174],\\n          [-120.82896, 47.51141, 1177],\\n          [-120.82863, 47.51083, 1187],\\n          [-120.82867, 47.51068, 1188],\\n          [-120.82946, 47.50987, 1193],\\n          [-120.82941, 47.50975, 1196],\\n          [-120.8303, 47.50923, 1203],\\n          [-120.8308, 47.50927, 1210],\\n          [-120.83103, 47.50915, 1212],\\n          [-120.83168, 47.50903, 1222],\\n          [-120.83226, 47.50917, 1228],\\n          [-120.83242, 47.50907, 1230],\\n          [-120.83251, 47.50863, 1242],\\n          [-120.8329, 47.50858, 1249],\\n          [-120.83317, 47.50817, 1255],\\n          [-120.8343, 47.50772, 1272],\\n          [-120.83489, 47.50765, 1285],\\n          [-120.83519, 47.50751, 1289],\\n          [-120.83548, 47.50769, 1295],\\n          [-120.83571, 47.50769, 1298],\\n          [-120.83607, 47.50782, 1301],\\n          [-120.83644, 47.50769, 1310],\\n          [-120.8367, 47.50783, 1318],\\n          [-120.83696, 47.50786, 1327],\\n          [-120.83752, 47.50768, 1343],\\n          [-120.83774, 47.50768, 1347],\\n          [-120.83796, 47.50752, 1348],\\n          [-120.83853, 47.50731, 1356],\\n          [-120.83901, 47.50669, 1361],\\n          [-120.83892, 47.50628, 1366],\\n          [-120.8399, 47.50541, 1378],\\n          [-120.84035, 47.50513, 1378],\\n          [-120.84028, 47.50492, 1375],\\n          [-120.84036, 47.50446, 1375],\\n          [-120.84025, 47.50412, 1372],\\n          [-120.8401, 47.50408, 1371],\\n          [-120.84011, 47.50401, 1374],\\n          [-120.84055, 47.5038, 1373],\\n          [-120.84087, 47.50351, 1373],\\n          [-120.84092, 47.50331, 1373],\\n          [-120.8412, 47.50298, 1377],\\n          [-120.84182, 47.50272, 1374],\\n          [-120.84194, 47.50258, 1375],\\n          [-120.84195, 47.50245, 1378],\\n          [-120.84184, 47.50234, 1380],\\n          [-120.84126, 47.50228, 1389],\\n          [-120.84142, 47.50193, 1397],\\n          [-120.84179, 47.50162, 1401],\\n          [-120.84264, 47.50157, 1406],\\n          [-120.84246, 47.50142, 1413],\\n          [-120.84256, 47.50123, 1419],\\n          [-120.84329, 47.50073, 1431],\\n          [-120.84399, 47.50048, 1439],\\n          [-120.84396, 47.50002, 1451],\\n          [-120.84346, 47.50006, 1458],\\n          [-120.84326, 47.50017, 1458],\\n          [-120.84278, 47.50025, 1465],\\n          [-120.84261, 47.50019, 1470],\\n          [-120.84258, 47.50008, 1475],\\n          [-120.8423, 47.50006, 1480],\\n          [-120.84216, 47.49993, 1484],\\n          [-120.84253, 47.4996, 1495],\\n          [-120.84225, 47.4995, 1498],\\n          [-120.84114, 47.49954, 1501],\\n          [-120.84052, 47.4999, 1510],\\n          [-120.84026, 47.49993, 1511],\\n          [-120.8397, 47.49982, 1514],\\n          [-120.83939, 47.49961, 1512],\\n          [-120.83938, 47.49933, 1517],\\n          [-120.83917, 47.49912, 1527],\\n          [-120.83914, 47.49891, 1528],\\n          [-120.83898, 47.49894, 1536],\\n          [-120.83887, 47.4986, 1546],\\n          [-120.83867, 47.49847, 1553],\\n          [-120.83809, 47.49887, 1576],\\n          [-120.83789, 47.49892, 1578],\\n          [-120.83742, 47.4994, 1565],\\n          [-120.83662, 47.49992, 1561],\\n          [-120.83627, 47.5001, 1565],\\n          [-120.83593, 47.50006, 1569],\\n          [-120.83586, 47.49996, 1576],\\n          [-120.83737, 47.49861, 1605],\\n          [-120.83753, 47.4981, 1604],\\n          [-120.83696, 47.49739, 1619],\\n          [-120.83666, 47.49716, 1625],\\n          [-120.8365, 47.49717, 1630],\\n          [-120.83634, 47.49729, 1637],\\n          [-120.83615, 47.49719, 1641],\\n          [-120.83621, 47.49749, 1644],\\n          [-120.83594, 47.49754, 1652],\\n          [-120.83589, 47.4977, 1656],\\n          [-120.83574, 47.49759, 1658],\\n          [-120.83564, 47.49765, 1661],\\n          [-120.83548, 47.49756, 1665],\\n          [-120.8349, 47.49783, 1684],\\n          [-120.83453, 47.49784, 1692],\\n          [-120.83446, 47.49774, 1694],\\n          [-120.83444, 47.4976, 1697],\\n          [-120.83461, 47.4974, 1703],\\n          [-120.83443, 47.49724, 1707],\\n          [-120.83443, 47.49711, 1709],\\n          [-120.83463, 47.49699, 1710],\\n          [-120.83486, 47.49613, 1708],\\n          [-120.8353, 47.49578, 1715],\\n          [-120.83547, 47.49548, 1714],\\n          [-120.83591, 47.49526, 1704],\\n          [-120.83608, 47.49506, 1699],\\n          [-120.83679, 47.49485, 1694],\\n          [-120.83686, 47.4946, 1691],\\n          [-120.83719, 47.49422, 1700],\\n          [-120.83712, 47.49397, 1702],\\n          [-120.83662, 47.4934, 1700],\\n          [-120.8369, 47.49264, 1696],\\n          [-120.83642, 47.49225, 1700],\\n          [-120.83686, 47.49195, 1704],\\n          [-120.83707, 47.49159, 1707],\\n          [-120.83701, 47.49138, 1703],\\n          [-120.83721, 47.49125, 1701],\\n          [-120.83731, 47.49099, 1699],\\n          [-120.8376, 47.49073, 1702],\\n          [-120.83764, 47.49035, 1708],\\n          [-120.83792, 47.48982, 1720],\\n          [-120.838, 47.48912, 1700],\\n          [-120.83769, 47.48885, 1700],\\n          [-120.83767, 47.48871, 1702],\\n          [-120.83742, 47.48871, 1700],\\n          [-120.83716, 47.48861, 1702],\\n          [-120.83698, 47.48839, 1706],\\n          [-120.83632, 47.48834, 1701],\\n          [-120.83568, 47.48813, 1700],\\n          [-120.83524, 47.48776, 1703],\\n          [-120.8347, 47.48773, 1700],\\n          [-120.83452, 47.48787, 1696],\\n          [-120.83426, 47.48788, 1696],\\n          [-120.83406, 47.4877, 1701],\\n          [-120.83324, 47.48753, 1707],\\n          [-120.83302, 47.48738, 1711],\\n          [-120.8329, 47.48737, 1713],\\n          [-120.83277, 47.48748, 1713],\\n          [-120.83202, 47.48751, 1726],\\n          [-120.8313, 47.48726, 1753],\\n          [-120.83088, 47.4873, 1764],\\n          [-120.8306, 47.48715, 1776],\\n          [-120.83014, 47.48718, 1787],\\n          [-120.83006, 47.48708, 1794],\\n          [-120.82971, 47.48706, 1801],\\n          [-120.82966, 47.48691, 1808],\\n          [-120.82915, 47.48668, 1830],\\n          [-120.82894, 47.48645, 1846],\\n          [-120.82868, 47.48645, 1852],\\n          [-120.82842, 47.48626, 1866],\\n          [-120.82823, 47.48628, 1871],\\n          [-120.82783, 47.48616, 1888],\\n          [-120.82758, 47.48622, 1895],\\n          [-120.82745, 47.4861, 1903],\\n          [-120.82662, 47.48626, 1938],\\n          [-120.82637, 47.48616, 1950],\\n          [-120.82627, 47.48629, 1955],\\n          [-120.82609, 47.48634, 1962],\\n          [-120.82582, 47.48628, 1974],\\n          [-120.82563, 47.48612, 1983],\\n          [-120.82549, 47.48579, 2005],\\n          [-120.82512, 47.48557, 2032],\\n          [-120.8247, 47.48553, 2055],\\n          [-120.8246, 47.48534, 2067],\\n          [-120.82438, 47.48526, 2080],\\n          [-120.82431, 47.48513, 2089],\\n          [-120.82384, 47.48497, 2117],\\n          [-120.82361, 47.48479, 2133],\\n          [-120.8235, 47.48469, 2141],\\n          [-120.82356, 47.48432, 2156],\\n          [-120.82319, 47.48399, 2184],\\n          [-120.82289, 47.48387, 2202],\\n          [-120.82293, 47.48378, 2200],\\n          [-120.82279, 47.48367, 2206],\\n          [-120.82283, 47.48336, 2214],\\n          [-120.82322, 47.48312, 2218],\\n          [-120.82333, 47.48284, 2240],\\n          [-120.82321, 47.48258, 2260],\\n          [-120.82298, 47.48264, 2266],\\n          [-120.82305, 47.48246, 2276],\\n          [-120.82285, 47.4823, 2291],\\n          [-120.82283, 47.48178, 2322],\\n          [-120.82292, 47.48167, 2331],\\n          [-120.82279, 47.48083, 2372],\\n          [-120.82251, 47.48082, 2376],\\n          [-120.82244, 47.48066, 2383],\\n          [-120.82187, 47.48039, 2385],\\n          [-120.82121, 47.48029, 2387],\\n          [-120.82069, 47.48038, 2386],\\n          [-120.82026, 47.48025, 2382],\\n          [-120.82011, 47.47971, 2384],\\n          [-120.82002, 47.47968, 2385],\\n          [-120.81985, 47.47971, 2384],\\n          [-120.81942, 47.48018, 2379],\\n          [-120.81865, 47.48022, 2373],\\n          [-120.81826, 47.48015, 2372],\\n          [-120.81796, 47.47996, 2366],\\n          [-120.81769, 47.48002, 2363],\\n          [-120.81729, 47.47998, 2361],\\n          [-120.81564, 47.47969, 2361],\\n          [-120.81549, 47.47946, 2359],\\n          [-120.8151, 47.47928, 2361],\\n          [-120.81475, 47.47894, 2356],\\n          [-120.81487, 47.47846, 2346],\\n          [-120.8148, 47.47833, 2345],\\n          [-120.81485, 47.47747, 2327],\\n          [-120.81484, 47.4774, 2327],\\n          [-120.81462, 47.4773, 2323],\\n          [-120.81441, 47.47737, 2319],\\n          [-120.81399, 47.47723, 2308],\\n          [-120.81325, 47.47718, 2309],\\n          [-120.81293, 47.47724, 2309],\\n          [-120.81236, 47.47723, 2306],\\n          [-120.81042, 47.47768, 2303],\\n          [-120.80998, 47.47772, 2301],\\n          [-120.80982, 47.47769, 2301],\\n          [-120.80975, 47.47757, 2300],\\n          [-120.80968, 47.47698, 2299],\\n          [-120.80943, 47.47695, 2296],\\n          [-120.80896, 47.47718, 2296],\\n          [-120.80835, 47.47717, 2300],\\n          [-120.80758, 47.4776, 2296],\\n          [-120.80726, 47.47764, 2298],\\n          [-120.80712, 47.47777, 2295],\\n          [-120.80616, 47.47799, 2293],\\n          [-120.80557, 47.47803, 2290],\\n          [-120.80477, 47.47791, 2288],\\n          [-120.8046, 47.47798, 2287],\\n          [-120.8045, 47.47789, 2287],\\n          [-120.80434, 47.47798, 2283],\\n          [-120.80422, 47.47787, 2282],\\n          [-120.80386, 47.47815, 2277],\\n          [-120.80359, 47.47819, 2276],\\n          [-120.80332, 47.47843, 2276],\\n          [-120.80273, 47.47941, 2259],\\n          [-120.80179, 47.47992, 2252],\\n          [-120.8017, 47.48021, 2242],\\n          [-120.80117, 47.4806, 2216],\\n          [-120.80076, 47.48078, 2202],\\n          [-120.80019, 47.48075, 2198],\\n          [-120.79981, 47.48084, 2196],\\n          [-120.79989, 47.48131, 2198],\\n          [-120.79978, 47.48172, 2199],\\n          [-120.7989, 47.48279, 2197],\\n          [-120.79749, 47.48295, 2180],\\n          [-120.79712, 47.48286, 2174],\\n          [-120.79618, 47.48318, 2168],\\n          [-120.79573, 47.48318, 2165],\\n          [-120.79531, 47.48335, 2165],\\n          [-120.79511, 47.48331, 2164],\\n          [-120.79505, 47.48271, 2166],\\n          [-120.79485, 47.48251, 2169],\\n          [-120.7955, 47.48171, 2169],\\n          [-120.79547, 47.48076, 2169],\\n          [-120.79588, 47.47989, 2174],\\n          [-120.79605, 47.47969, 2171],\\n          [-120.79586, 47.4793, 2168],\\n          [-120.79543, 47.47914, 2166],\\n          [-120.79518, 47.47918, 2164],\\n          [-120.79429, 47.47914, 2163],\\n          [-120.79391, 47.47903, 2162],\\n          [-120.79369, 47.47924, 2161],\\n          [-120.79313, 47.47949, 2154],\\n          [-120.79296, 47.4797, 2145],\\n          [-120.79268, 47.47969, 2140],\\n          [-120.79242, 47.47956, 2136],\\n          [-120.79223, 47.47962, 2135],\\n          [-120.79213, 47.48007, 2128],\\n          [-120.79148, 47.48043, 2127],\\n          [-120.79131, 47.48044, 2126],\\n          [-120.79051, 47.48012, 2125],\\n          [-120.78974, 47.47966, 2116],\\n          [-120.7893, 47.47974, 2113],\\n          [-120.78887, 47.47967, 2111],\\n          [-120.78859, 47.4797, 2107],\\n          [-120.78829, 47.47953, 2105],\\n          [-120.78804, 47.47964, 2101],\\n          [-120.7878, 47.47954, 2102],\\n          [-120.78767, 47.47967, 2104],\\n          [-120.78691, 47.47963, 2104],\\n          [-120.78625, 47.47991, 2103],\\n          [-120.78608, 47.47979, 2106],\\n          [-120.78534, 47.48033, 2108],\\n          [-120.78472, 47.48043, 2100],\\n          [-120.7846, 47.48059, 2100],\\n          [-120.78446, 47.48059, 2100],\\n          [-120.78437, 47.48074, 2100],\\n          [-120.78412, 47.48084, 2101],\\n          [-120.7836, 47.48079, 2102],\\n          [-120.78338, 47.48069, 2105],\\n          [-120.78332, 47.48052, 2105],\\n          [-120.78234, 47.48091, 2103],\\n          [-120.78183, 47.48067, 2088],\\n          [-120.78189, 47.48096, 2082],\\n          [-120.78147, 47.48154, 2079],\\n          [-120.78106, 47.48165, 2074],\\n          [-120.78126, 47.4819, 2074],\\n          [-120.78079, 47.48204, 2074],\\n          [-120.78017, 47.48246, 2077],\\n          [-120.77982, 47.48251, 2068],\\n          [-120.77925, 47.48237, 2051],\\n          [-120.77852, 47.4824, 2037],\\n          [-120.778, 47.4825, 2031],\\n          [-120.77779, 47.48238, 2022],\\n          [-120.77786, 47.48227, 2017],\\n          [-120.77764, 47.48216, 2006],\\n          [-120.7778, 47.48206, 2002],\\n          [-120.77778, 47.48197, 1998],\\n          [-120.77859, 47.48145, 1982],\\n          [-120.77865, 47.48133, 1977],\\n          [-120.77909, 47.48115, 1965],\\n          [-120.77884, 47.48099, 1959],\\n          [-120.77854, 47.48104, 1955],\\n          [-120.77836, 47.48096, 1950],\\n          [-120.77836, 47.48086, 1945],\\n          [-120.77814, 47.48085, 1940],\\n          [-120.77772, 47.48108, 1934],\\n          [-120.77751, 47.48106, 1932],\\n          [-120.77706, 47.48079, 1925],\\n          [-120.77701, 47.48057, 1915],\\n          [-120.7769, 47.48054, 1911],\\n          [-120.7763, 47.48063, 1894],\\n          [-120.77597, 47.48083, 1889],\\n          [-120.77574, 47.48081, 1887],\\n          [-120.77543, 47.48058, 1878],\\n          [-120.77534, 47.48038, 1868],\\n          [-120.77524, 47.48042, 1867],\\n          [-120.77483, 47.48022, 1851],\\n          [-120.77454, 47.4802, 1846],\\n          [-120.77431, 47.48002, 1843],\\n          [-120.77409, 47.48007, 1841],\\n          [-120.77341, 47.47999, 1842],\\n          [-120.77315, 47.4802, 1837],\\n          [-120.77288, 47.48002, 1823],\\n          [-120.77248, 47.47993, 1813],\\n          [-120.77282, 47.47966, 1800],\\n          [-120.77309, 47.47927, 1787],\\n          [-120.7727, 47.47928, 1783],\\n          [-120.77201, 47.47904, 1767],\\n          [-120.77174, 47.47876, 1754],\\n          [-120.77124, 47.47853, 1748],\\n          [-120.77107, 47.47821, 1739],\\n          [-120.77069, 47.4783, 1727],\\n          [-120.77011, 47.47789, 1705],\\n          [-120.76981, 47.47803, 1702],\\n          [-120.76952, 47.47805, 1697],\\n          [-120.76892, 47.4779, 1685],\\n          [-120.76847, 47.47823, 1677],\\n          [-120.76807, 47.47835, 1676],\\n          [-120.76765, 47.47825, 1676],\\n          [-120.76718, 47.47848, 1673],\\n          [-120.76613, 47.47931, 1672],\\n          [-120.76577, 47.47923, 1672],\\n          [-120.76522, 47.47944, 1669],\\n          [-120.7644, 47.47958, 1662],\\n          [-120.76427, 47.47942, 1660],\\n          [-120.76365, 47.47949, 1659],\\n          [-120.76291, 47.47934, 1658],\\n          [-120.76242, 47.47934, 1658],\\n          [-120.7615, 47.47966, 1658],\\n          [-120.76098, 47.47963, 1661],\\n          [-120.76042, 47.47945, 1662],\\n          [-120.76022, 47.47921, 1660],\\n          [-120.76019, 47.4789, 1660],\\n          [-120.76001, 47.47869, 1659],\\n          [-120.76032, 47.47845, 1660],\\n          [-120.76029, 47.4783, 1657],\\n          [-120.75953, 47.47782, 1657],\\n          [-120.75913, 47.47732, 1657],\\n          [-120.75724, 47.47731, 1659],\\n          [-120.75668, 47.47779, 1657],\\n          [-120.75634, 47.47791, 1657],\\n          [-120.756, 47.47822, 1657],\\n          [-120.7557, 47.47833, 1658],\\n          [-120.75527, 47.47862, 1660],\\n          [-120.75511, 47.47894, 1657],\\n          [-120.75469, 47.47917, 1658],\\n          [-120.75458, 47.47937, 1658],\\n          [-120.75423, 47.47959, 1660],\\n          [-120.75371, 47.48037, 1661],\\n          [-120.7531, 47.48089, 1665],\\n          [-120.75321, 47.48139, 1661],\\n          [-120.75284, 47.48234, 1658],\\n          [-120.75257, 47.48253, 1660],\\n          [-120.75207, 47.48322, 1659],\\n          [-120.75203, 47.48345, 1658],\\n          [-120.75137, 47.48393, 1660],\\n          [-120.75087, 47.48415, 1660],\\n          [-120.75041, 47.48423, 1659],\\n          [-120.74966, 47.48419, 1658],\\n          [-120.74914, 47.48434, 1656],\\n          [-120.74906, 47.48459, 1657],\\n          [-120.74946, 47.48487, 1657],\\n          [-120.74954, 47.48512, 1658],\\n          [-120.7493, 47.48532, 1657],\\n          [-120.74928, 47.4857, 1656],\\n          [-120.74878, 47.48621, 1661],\\n          [-120.74872, 47.48669, 1662],\\n          [-120.7476, 47.48777, 1678],\\n          [-120.74639, 47.48854, 1674],\\n          [-120.74662, 47.48866, 1669],\\n          [-120.74638, 47.48882, 1663],\\n          [-120.74639, 47.48918, 1662],\\n          [-120.74606, 47.4895, 1651],\\n          [-120.746, 47.4899, 1645],\\n          [-120.74573, 47.49037, 1631],\\n          [-120.74568, 47.49067, 1626],\\n          [-120.74517, 47.49124, 1615],\\n          [-120.7451, 47.49109, 1608],\\n          [-120.74527, 47.4908, 1606],\\n          [-120.74524, 47.49066, 1603],\\n          [-120.74487, 47.49, 1587],\\n          [-120.74462, 47.49064, 1571],\\n          [-120.74357, 47.49145, 1543],\\n          [-120.74305, 47.49233, 1526],\\n          [-120.74305, 47.49275, 1519],\\n          [-120.74266, 47.49315, 1512],\\n          [-120.7421, 47.4941, 1508],\\n          [-120.74157, 47.49444, 1506],\\n          [-120.74098, 47.49565, 1507],\\n          [-120.74054, 47.49595, 1507],\\n          [-120.74035, 47.49662, 1507],\\n          [-120.73988, 47.49687, 1506],\\n          [-120.73901, 47.4969, 1509],\\n          [-120.73857, 47.49683, 1508],\\n          [-120.73769, 47.49691, 1509],\\n          [-120.73533, 47.49786, 1505],\\n          [-120.73504, 47.49787, 1505],\\n          [-120.73453, 47.49769, 1507],\\n          [-120.73418, 47.49767, 1506],\\n          [-120.73341, 47.49786, 1506],\\n          [-120.7329, 47.49812, 1506],\\n          [-120.73219, 47.49827, 1504],\\n          [-120.7318, 47.49823, 1501],\\n          [-120.73126, 47.49877, 1499],\\n          [-120.73075, 47.49902, 1497],\\n          [-120.73055, 47.49923, 1496],\\n          [-120.73005, 47.49936, 1489],\\n          [-120.72963, 47.4997, 1479],\\n          [-120.72963, 47.49994, 1475],\\n          [-120.7298, 47.50005, 1469],\\n          [-120.7298, 47.50017, 1466],\\n          [-120.72889, 47.50166, 1426],\\n          [-120.72856, 47.50174, 1421],\\n          [-120.72831, 47.50199, 1415],\\n          [-120.72833, 47.50168, 1408],\\n          [-120.72787, 47.50211, 1395],\\n          [-120.72764, 47.5025, 1390],\\n          [-120.7271, 47.50269, 1384],\\n          [-120.72574, 47.5035, 1367],\\n          [-120.72565, 47.50366, 1365],\\n          [-120.72484, 47.50399, 1356],\\n          [-120.72477, 47.50409, 1354],\\n          [-120.72488, 47.50447, 1350],\\n          [-120.7247, 47.50437, 1346],\\n          [-120.72451, 47.50489, 1337],\\n          [-120.72413, 47.50517, 1330],\\n          [-120.72404, 47.5051, 1326],\\n          [-120.72345, 47.50566, 1317],\\n          [-120.72324, 47.50567, 1313],\\n          [-120.72235, 47.50654, 1303],\\n          [-120.72211, 47.5067, 1300],\\n          [-120.72168, 47.50681, 1297],\\n          [-120.72154, 47.50721, 1292],\\n          [-120.72098, 47.50773, 1282],\\n          [-120.72128, 47.50775, 1275],\\n          [-120.721, 47.50799, 1271],\\n          [-120.72093, 47.50819, 1270],\\n          [-120.72103, 47.50841, 1264],\\n          [-120.72086, 47.50887, 1253],\\n          [-120.72055, 47.50916, 1246],\\n          [-120.7198, 47.50956, 1244],\\n          [-120.71976, 47.50979, 1243],\\n          [-120.71914, 47.51013, 1228],\\n          [-120.7187, 47.5109, 1209],\\n          [-120.71809, 47.51145, 1201],\\n          [-120.7183, 47.51144, 1196],\\n          [-120.71859, 47.51126, 1193],\\n          [-120.71843, 47.51149, 1189],\\n          [-120.71816, 47.51166, 1184],\\n          [-120.71804, 47.51228, 1172],\\n          [-120.71832, 47.51201, 1165],\\n          [-120.71832, 47.51226, 1158],\\n          [-120.71853, 47.51218, 1151],\\n          [-120.7185, 47.51246, 1148],\\n          [-120.71875, 47.51235, 1139],\\n          [-120.71847, 47.51282, 1129],\\n          [-120.71861, 47.51285, 1123],\\n          [-120.71843, 47.51305, 1114],\\n          [-120.71886, 47.513, 1108],\\n          [-120.7185, 47.5133, 1101],\\n          [-120.71856, 47.51364, 1093],\\n          [-120.7184, 47.51454, 1076],\\n          [-120.71901, 47.51396, 1063],\\n          [-120.71943, 47.51376, 1059],\\n          [-120.71959, 47.51378, 1055],\\n          [-120.71926, 47.51421, 1048],\\n          [-120.71941, 47.51439, 1045],\\n          [-120.71946, 47.51521, 1033],\\n          [-120.71912, 47.51585, 1022],\\n          [-120.71922, 47.5159, 1018],\\n          [-120.71946, 47.51573, 1016],\\n          [-120.71969, 47.51573, 1012],\\n          [-120.71955, 47.51596, 1007],\\n          [-120.71987, 47.51588, 1003],\\n          [-120.71993, 47.51606, 999],\\n          [-120.71983, 47.51654, 991],\\n          [-120.71928, 47.51703, 984],\\n          [-120.71922, 47.51739, 979],\\n          [-120.71866, 47.51827, 970],\\n          [-120.71802, 47.51868, 966],\\n          [-120.71801, 47.51915, 960],\\n          [-120.71781, 47.52, 952],\\n          [-120.71721, 47.52034, 942],\\n          [-120.71724, 47.5206, 934],\\n          [-120.71758, 47.52038, 929],\\n          [-120.71749, 47.52078, 921],\\n          [-120.71784, 47.52068, 916],\\n          [-120.7175, 47.52127, 911],\\n          [-120.71776, 47.52178, 902],\\n          [-120.71798, 47.52159, 897],\\n          [-120.71812, 47.52165, 894],\\n          [-120.71818, 47.52183, 891],\\n          [-120.71799, 47.52209, 885],\\n          [-120.71797, 47.52251, 881],\\n          [-120.71752, 47.52306, 876],\\n          [-120.71737, 47.52356, 868],\\n          [-120.71676, 47.52413, 857],\\n          [-120.71706, 47.52463, 854],\\n          [-120.71713, 47.52494, 850],\\n          [-120.71702, 47.52545, 848],\\n          [-120.716, 47.52651, 835],\\n          [-120.71524, 47.52684, 835],\\n          [-120.71507, 47.5274, 832],\\n          [-120.71477, 47.52768, 831],\\n          [-120.71462, 47.52804, 834],\\n          [-120.71395, 47.5286, 833],\\n          [-120.7137, 47.52916, 832],\\n          [-120.71318, 47.52945, 833],\\n          [-120.7126, 47.52993, 833],\\n          [-120.71224, 47.53002, 831],\\n          [-120.71158, 47.53096, 816],\\n          [-120.71091, 47.53141, 812],\\n          [-120.71074, 47.53163, 808],\\n          [-120.70994, 47.53212, 798],\\n          [-120.70947, 47.53285, 788],\\n          [-120.70922, 47.53345, 782],\\n          [-120.70881, 47.53385, 774],\\n          [-120.70835, 47.53455, 768],\\n          [-120.70807, 47.53525, 755],\\n          [-120.70804, 47.53593, 740],\\n          [-120.7085, 47.53549, 728],\\n          [-120.70861, 47.53578, 722],\\n          [-120.70849, 47.53614, 716],\\n          [-120.70867, 47.53611, 713],\\n          [-120.70889, 47.53591, 708],\\n          [-120.70892, 47.53597, 707],\\n          [-120.70865, 47.53653, 700],\\n          [-120.70855, 47.53732, 687],\\n          [-120.70829, 47.53813, 671],\\n          [-120.70798, 47.53843, 666],\\n          [-120.70786, 47.5387, 662],\\n          [-120.70739, 47.53891, 658],\\n          [-120.70688, 47.53935, 651],\\n          [-120.70742, 47.53927, 645],\\n          [-120.7078, 47.5394, 639],\\n          [-120.70818, 47.53931, 635],\\n          [-120.70832, 47.53916, 632],\\n          [-120.70832, 47.53958, 623],\\n          [-120.70827, 47.53965, 622],\\n          [-120.70813, 47.53966, 620],\\n          [-120.70827, 47.53978, 616],\\n          [-120.7085, 47.53966, 612],\\n          [-120.70868, 47.53942, 608],\\n          [-120.70862, 47.54024, 596],\\n          [-120.70839, 47.54024, 593],\\n          [-120.70874, 47.54043, 588],\\n          [-120.70888, 47.54034, 584],\\n          [-120.70899, 47.54007, 582],\\n          [-120.70906, 47.54014, 579],\\n          [-120.70889, 47.54099, 564],\\n          [-120.70859, 47.54094, 560],\\n          [-120.70882, 47.54112, 557],\\n          [-120.70902, 47.54111, 556],\\n          [-120.71017, 47.54025, 539],\\n          [-120.71012, 47.54068, 529],\\n          [-120.70976, 47.541, 524],\\n          [-120.7102, 47.54099, 517],\\n          [-120.70986, 47.54122, 509],\\n          [-120.71016, 47.5412, 503],\\n          [-120.70997, 47.54134, 499],\\n          [-120.71028, 47.54134, 493],\\n          [-120.71008, 47.54147, 487],\\n          [-120.71039, 47.54145, 484],\\n          [-120.70965, 47.54189, 473],\\n          [-120.71042, 47.54184, 459],\\n          [-120.71104, 47.5415, 453],\\n          [-120.71073, 47.54198, 443],\\n          [-120.71079, 47.54201, 440],\\n          [-120.71135, 47.54161, 436],\\n          [-120.71152, 47.54165, 433],\\n          [-120.71122, 47.54213, 424],\\n          [-120.71018, 47.54293, 408],\\n          [-120.70907, 47.54338, 400],\\n          [-120.70884, 47.5437, 401],\\n          [-120.70938, 47.54398, 412],\\n          [-120.70966, 47.54403, 416],\\n          [-120.7097, 47.54416, 418]\\n        ]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Colchuck Lake\\",\\n        \\"kind\\": \\"water\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-120.83379, 47.49315]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Aasgard Pass\\",\\n        \\"kind\\": \\"pass\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-120.82245, 47.48078]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Lake Viviane\\",\\n        \\"kind\\": \\"water\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-120.78378, 47.48249]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Snow Lakes\\",\\n        \\"kind\\": \\"water\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-120.74993, 47.48306]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Nada Lake\\",\\n        \\"kind\\": \\"water\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-120.73801, 47.49449]\\n      }\\n    }\\n  ]\\n}\\n","kind":"data"},{"path":"main.pathogen","text":"// A walk as one line: the Enchantments through-hike.\\n//\\n// Map data from OpenStreetMap, openstreetmap.org/copyright,\\n// available under the Open Database License (ODbL).\\nimport track from \\"./data/enchantments.geojson\\";\\n\\ndefine ViewBox(0, 0, 360, 270);\\n\\nlet paper = PathLayer('paper') #{\\n  fill: #f4f1ea;\\n  stroke: none;\\n};\\nlet route = PathLayer('route') #{\\n  fill: none;\\n  stroke: #1f3a34;\\n  stroke-width: 2;\\n  stroke-linejoin: round;\\n  stroke-linecap: round;\\n};\\n\\n// The walk: a list of places, each a longitude and a\\n// latitude, in the order they were walked.\\nlet places = track.features[0].geometry.coordinates;\\n\\n// The smallest box of longitude and latitude that holds\\n// every place.\\nlet west = places[0][0];\\nlet east = places[0][0];\\nlet south = places[0][1];\\nlet north = places[0][1];\\nfor (lonLat in places) {\\n  west = min(west, lonLat[0]);\\n  east = max(east, lonLat[0]);\\n  south = min(south, lonLat[1]);\\n  north = max(north, lonLat[1]);\\n}\\n\\n// The part of the page the walk may fill.\\nlet frame = {\\n  x: 30,\\n  y: 30,\\n  width: 300,\\n  height: 210,\\n};\\n\\n// A degree of longitude is narrower than a degree of\\n// latitude, by the cosine of the latitude. So the box is\\n// measured in degrees of latitude both ways, and the scale\\n// is how many units of the drawing one of them takes for\\n// the whole walk to fit inside the frame.\\nlet narrow = cos(rad((south + north) / 2));\\nlet across = (east - west) * narrow;\\nlet down = north - south;\\nlet perDegree = min(frame.width / across, frame.height / down);\\n\\n// The walk sits in the middle of the frame.\\nlet leftEdge = frame.x + (frame.width - across * perDegree) / 2;\\nlet topEdge = frame.y + (frame.height - down * perDegree) / 2;\\n\\n// Where a place sits on the page. North is up, and y grows\\n// downward.\\nfn place(lonLat) {\\n  let x = leftEdge + (lonLat[0] - west) * narrow * perDegree;\\n  let y = topEdge + (north - lonLat[1]) * perDegree;\\n  return Point(x, y);\\n}\\n\\npaper.apply {\\n  rect(0, 0, 360, 270);\\n}\\n\\nroute.apply {\\n  let start = place(places[0]);\\n  M start.x start.y\\n  for (lonLat in places) {\\n    let spot = place(lonLat);\\n    L spot.x spot.y\\n  }\\n}\\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post71/01-line/main.svg"}]}</script>
+</mini-workspace></p>
+<p>Part 4 chose its map&#39;s corner and its scale by hand. A kit can&#39;t: the
+next order is a walk somewhere else. So the program finds the smallest
+box of longitude and latitude that holds every place:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">west</span> = <span class="id">places</span>[<span class="num">0</span>][<span class="num">0</span>];
+<span class="kw">let</span> <span class="id">east</span> = <span class="id">places</span>[<span class="num">0</span>][<span class="num">0</span>];
+<span class="kw">let</span> <span class="id">south</span> = <span class="id">places</span>[<span class="num">0</span>][<span class="num">1</span>];
+<span class="kw">let</span> <span class="id">north</span> = <span class="id">places</span>[<span class="num">0</span>][<span class="num">1</span>];
+<span class="kw">for</span> (<span class="id">lonLat</span> <span class="kw">in</span> <span class="id">places</span>) {
+  <span class="id">west</span> = <span class="fn">min</span>(<span class="id">west</span>, <span class="id">lonLat</span>[<span class="num">0</span>]);
+  <span class="id">east</span> = <span class="fn">max</span>(<span class="id">east</span>, <span class="id">lonLat</span>[<span class="num">0</span>]);
+  <span class="id">south</span> = <span class="fn">min</span>(<span class="id">south</span>, <span class="id">lonLat</span>[<span class="num">1</span>]);
+  <span class="id">north</span> = <span class="fn">max</span>(<span class="id">north</span>, <span class="id">lonLat</span>[<span class="num">1</span>]);
+}
+</code></pre><p>Then it fits that box to a <code>frame</code>, the part of the page the walk may
+fill:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">narrow</span> = <span class="fn">cos</span>(<span class="fn">rad</span>((<span class="id">south</span> + <span class="id">north</span>) / <span class="num">2</span>));
+<span class="kw">let</span> <span class="id">across</span> = (<span class="id">east</span> - <span class="id">west</span>) * <span class="id">narrow</span>;
+<span class="kw">let</span> <span class="id">down</span> = <span class="id">north</span> - <span class="id">south</span>;
+<span class="kw">let</span> <span class="id">perDegree</span> = <span class="fn">min</span>(<span class="id">frame</span>.<span class="id">width</span> / <span class="id">across</span>, <span class="id">frame</span>.<span class="id">height</span> / <span class="id">down</span>);
+</code></pre><ul>
+<li><strong><code>narrow</code></strong> is the rule from part 4: a degree of longitude is
+narrower than a degree of latitude, by the cosine of the latitude.
+<code>cos</code> takes its angle in radians, and
+<a href="/docs#stdlib-angle-conversion"><code>rad</code></a> turns degrees into them. At
+47.5 degrees north, <code>narrow</code> is 0.68.</li>
+<li><strong><code>across</code> and <code>down</code></strong> are the box&#39;s size, both in degrees of
+latitude, so that they can be compared.</li>
+<li><strong><code>perDegree</code></strong> is the scale: how many units of the drawing one
+degree of latitude takes. <code>min</code> takes the smaller of the two scales
+that would fill the frame one way or the other, so the walk fits
+both ways.</li>
+</ul>
+<p>In this frame the walk&#39;s height is what fills it, so the program
+centres it from left to right. In a narrower frame its width would,
+and the same lines would centre it up and down.</p>
+<h2>How long is it</h2>
+<p>The print will say how far the walk was, and the file can say so too:
+add up the distance from each place to the next.</p>
+<p><mini-workspace code-open caption="The same walk with its length, worked out from its places, and a ring at each end. Map data from OpenStreetMap, openstreetmap.org/copyright.">
+  <code>// How long the walk is, worked out from its places, and
+// where it starts and ends.
+//
+// Map data from OpenStreetMap, openstreetmap.org/copyright,
+// available under the Open Database License (ODbL).
+import track from "./data/enchantments.geojson";
+
+define ViewBox(0, 0, 360, 355);
+
+let paper = PathLayer('paper') #{
+  fill: #f4f1ea;
+  stroke: none;
+};
+let route = PathLayer('route') #{
+  fill: none;
+  stroke: #1f3a34;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+};
+let marks = PathLayer('marks') #{
+  fill: #f4f1ea;
+  stroke: #c2410c;
+  stroke-width: 2;
+};
+let drawing = GroupLayer('drawing') #{};
+drawing.append(route, marks);
+let words = TextLayer('words') #{
+  font-family: system-ui, sans-serif;
+  font-size: 10;
+  fill: #1f3a34;
+};
+
+let places = track.features[0].geometry.coordinates;
+
+// Metres in one degree of latitude: the Earth's mean
+// radius, 6,371 km, times two pi, over 360.
+let metresPerDegree = 111195;
+
+// How far it is from one place to another, in metres: so
+// far north, so far east, and the long side of the right
+// triangle those two make. A degree of longitude is
+// narrower than a degree of latitude, by the cosine of the
+// latitude.
+fn metresBetween(here, there) {
+  let north = (there[1] - here[1]) * metresPerDegree;
+  let east = (there[0] - here[0]) * metresPerDegree * cos(rad(here[1]));
+  return sqrt(north * north + east * east);
+}
+
+// The walk's length: every step from a place to the next,
+// added up.
+let metres = 0;
+for ([lonLat, index] in places) {
+  if (index &gt; 0) {
+    metres = metres + metresBetween(places[index - 1], lonLat);
+  }
+}
+let miles = metres / 1609.344;
+
+// A place as a person reads it: 47.5278° N, 120.8208° W.
+fn coordinates(lonLat) {
+  let northSouth = lonLat[1] &lt; 0 ? 'S' : 'N';
+  let eastWest = lonLat[0] &lt; 0 ? 'W' : 'E';
+  return \`\${toFixed(abs(lonLat[1]), 4)}° \${northSouth}, \${toFixed(abs(lonLat[0]), 4)}° \${eastWest}\`;
+}
+
+// The page, as in the sample before: the smallest box that
+// holds every place, fitted to a frame.
+let west = places[0][0];
+let east = places[0][0];
+let south = places[0][1];
+let north = places[0][1];
+for (lonLat in places) {
+  west = min(west, lonLat[0]);
+  east = max(east, lonLat[0]);
+  south = min(south, lonLat[1]);
+  north = max(north, lonLat[1]);
+}
+let frame = {
+  x: 30,
+  y: 30,
+  width: 300,
+  height: 190,
+};
+let narrow = cos(rad((south + north) / 2));
+let across = (east - west) * narrow;
+let down = north - south;
+let perDegree = min(frame.width / across, frame.height / down);
+let leftEdge = frame.x + (frame.width - across * perDegree) / 2;
+let topEdge = frame.y + (frame.height - down * perDegree) / 2;
+
+fn place(lonLat) {
+  let x = leftEdge + (lonLat[0] - west) * narrow * perDegree;
+  let y = topEdge + (north - lonLat[1]) * perDegree;
+  return Point(x, y);
+}
+
+paper.apply {
+  rect(0, 0, 360, 355);
+}
+
+route.apply {
+  let start = place(places[0]);
+  M start.x start.y
+  for (lonLat in places) {
+    let spot = place(lonLat);
+    L spot.x spot.y
+  }
+}
+
+// A ring at each end of the walk.
+marks.apply {
+  let start = place(places.first);
+  let finish = place(places.last);
+  circle(start.x, start.y, 4);
+  circle(finish.x, finish.y, 4);
+}
+
+words.apply {
+  text(30, 252)\`\${places.length} places, \${toFixed(miles, 1)} miles\`;
+  text(30, 268)\`from \${coordinates(places.first)}\`;
+  text(30, 284)\`to \${coordinates(places.last)}\`;
+}
+</code>
+  <img src="/blog/samples/post71/02-length/main.svg" alt="The same walk with its length, worked out from its places, and a ring at each end. Map data from OpenStreetMap, openstreetmap.org/copyright." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/enchantments.geojson","text":"{\\n  \\"type\\": \\"FeatureCollection\\",\\n  \\"features\\": [\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"The Enchantments\\",\\n        \\"from\\": \\"Stuart Lake trailhead\\",\\n        \\"to\\": \\"Snow Lakes trailhead\\",\\n        \\"credit\\": \\"Map data from OpenStreetMap\\",\\n        \\"terms\\": \\"openstreetmap.org/copyright\\",\\n        \\"licence\\": \\"Open Database License (ODbL) 1.0: opendatacommons.org/licenses/odbl/1-0\\",\\n        \\"changes\\": \\"30 ways joined into one line and cut from 2414 points to 638. Taken 2026-12-23.\\",\\n        \\"heights\\": \\"Heights: U.S. Geological Survey\\",\\n        \\"heightsAre\\": \\"metres, each place's third number, from the 3D Elevation Program of the U.S. Geological Survey (public domain)\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"LineString\\",\\n        \\"coordinates\\": [\\n          [-120.82077, 47.52779, 1036],\\n          [-120.82099, 47.52774, 1037],\\n          [-120.82094, 47.52741, 1041],\\n          [-120.82156, 47.52658, 1052],\\n          [-120.82167, 47.526, 1057],\\n          [-120.82194, 47.52537, 1060],\\n          [-120.82251, 47.52458, 1062],\\n          [-120.82261, 47.52417, 1064],\\n          [-120.82243, 47.52368, 1072],\\n          [-120.82325, 47.5228, 1084],\\n          [-120.82307, 47.52213, 1095],\\n          [-120.82338, 47.52111, 1112],\\n          [-120.82322, 47.52052, 1120],\\n          [-120.82367, 47.51967, 1114],\\n          [-120.82444, 47.51912, 1115],\\n          [-120.82522, 47.51876, 1127],\\n          [-120.82514, 47.51845, 1126],\\n          [-120.82524, 47.51784, 1131],\\n          [-120.82568, 47.517, 1133],\\n          [-120.8262, 47.5164, 1134],\\n          [-120.82633, 47.51578, 1144],\\n          [-120.82654, 47.51535, 1149],\\n          [-120.82701, 47.51504, 1152],\\n          [-120.82747, 47.5143, 1162],\\n          [-120.82781, 47.51351, 1164],\\n          [-120.82787, 47.51264, 1162],\\n          [-120.82809, 47.51252, 1162],\\n          [-120.82816, 47.51223, 1163],\\n          [-120.82876, 47.51185, 1170],\\n          [-120.82893, 47.51157, 1174],\\n          [-120.82896, 47.51141, 1177],\\n          [-120.82863, 47.51083, 1187],\\n          [-120.82867, 47.51068, 1188],\\n          [-120.82946, 47.50987, 1193],\\n          [-120.82941, 47.50975, 1196],\\n          [-120.8303, 47.50923, 1203],\\n          [-120.8308, 47.50927, 1210],\\n          [-120.83103, 47.50915, 1212],\\n          [-120.83168, 47.50903, 1222],\\n          [-120.83226, 47.50917, 1228],\\n          [-120.83242, 47.50907, 1230],\\n          [-120.83251, 47.50863, 1242],\\n          [-120.8329, 47.50858, 1249],\\n          [-120.83317, 47.50817, 1255],\\n          [-120.8343, 47.50772, 1272],\\n          [-120.83489, 47.50765, 1285],\\n          [-120.83519, 47.50751, 1289],\\n          [-120.83548, 47.50769, 1295],\\n          [-120.83571, 47.50769, 1298],\\n          [-120.83607, 47.50782, 1301],\\n          [-120.83644, 47.50769, 1310],\\n          [-120.8367, 47.50783, 1318],\\n          [-120.83696, 47.50786, 1327],\\n          [-120.83752, 47.50768, 1343],\\n          [-120.83774, 47.50768, 1347],\\n          [-120.83796, 47.50752, 1348],\\n          [-120.83853, 47.50731, 1356],\\n          [-120.83901, 47.50669, 1361],\\n          [-120.83892, 47.50628, 1366],\\n          [-120.8399, 47.50541, 1378],\\n          [-120.84035, 47.50513, 1378],\\n          [-120.84028, 47.50492, 1375],\\n          [-120.84036, 47.50446, 1375],\\n          [-120.84025, 47.50412, 1372],\\n          [-120.8401, 47.50408, 1371],\\n          [-120.84011, 47.50401, 1374],\\n          [-120.84055, 47.5038, 1373],\\n          [-120.84087, 47.50351, 1373],\\n          [-120.84092, 47.50331, 1373],\\n          [-120.8412, 47.50298, 1377],\\n          [-120.84182, 47.50272, 1374],\\n          [-120.84194, 47.50258, 1375],\\n          [-120.84195, 47.50245, 1378],\\n          [-120.84184, 47.50234, 1380],\\n          [-120.84126, 47.50228, 1389],\\n          [-120.84142, 47.50193, 1397],\\n          [-120.84179, 47.50162, 1401],\\n          [-120.84264, 47.50157, 1406],\\n          [-120.84246, 47.50142, 1413],\\n          [-120.84256, 47.50123, 1419],\\n          [-120.84329, 47.50073, 1431],\\n          [-120.84399, 47.50048, 1439],\\n          [-120.84396, 47.50002, 1451],\\n          [-120.84346, 47.50006, 1458],\\n          [-120.84326, 47.50017, 1458],\\n          [-120.84278, 47.50025, 1465],\\n          [-120.84261, 47.50019, 1470],\\n          [-120.84258, 47.50008, 1475],\\n          [-120.8423, 47.50006, 1480],\\n          [-120.84216, 47.49993, 1484],\\n          [-120.84253, 47.4996, 1495],\\n          [-120.84225, 47.4995, 1498],\\n          [-120.84114, 47.49954, 1501],\\n          [-120.84052, 47.4999, 1510],\\n          [-120.84026, 47.49993, 1511],\\n          [-120.8397, 47.49982, 1514],\\n          [-120.83939, 47.49961, 1512],\\n          [-120.83938, 47.49933, 1517],\\n          [-120.83917, 47.49912, 1527],\\n          [-120.83914, 47.49891, 1528],\\n          [-120.83898, 47.49894, 1536],\\n          [-120.83887, 47.4986, 1546],\\n          [-120.83867, 47.49847, 1553],\\n          [-120.83809, 47.49887, 1576],\\n          [-120.83789, 47.49892, 1578],\\n          [-120.83742, 47.4994, 1565],\\n          [-120.83662, 47.49992, 1561],\\n          [-120.83627, 47.5001, 1565],\\n          [-120.83593, 47.50006, 1569],\\n          [-120.83586, 47.49996, 1576],\\n          [-120.83737, 47.49861, 1605],\\n          [-120.83753, 47.4981, 1604],\\n          [-120.83696, 47.49739, 1619],\\n          [-120.83666, 47.49716, 1625],\\n          [-120.8365, 47.49717, 1630],\\n          [-120.83634, 47.49729, 1637],\\n          [-120.83615, 47.49719, 1641],\\n          [-120.83621, 47.49749, 1644],\\n          [-120.83594, 47.49754, 1652],\\n          [-120.83589, 47.4977, 1656],\\n          [-120.83574, 47.49759, 1658],\\n          [-120.83564, 47.49765, 1661],\\n          [-120.83548, 47.49756, 1665],\\n          [-120.8349, 47.49783, 1684],\\n          [-120.83453, 47.49784, 1692],\\n          [-120.83446, 47.49774, 1694],\\n          [-120.83444, 47.4976, 1697],\\n          [-120.83461, 47.4974, 1703],\\n          [-120.83443, 47.49724, 1707],\\n          [-120.83443, 47.49711, 1709],\\n          [-120.83463, 47.49699, 1710],\\n          [-120.83486, 47.49613, 1708],\\n          [-120.8353, 47.49578, 1715],\\n          [-120.83547, 47.49548, 1714],\\n          [-120.83591, 47.49526, 1704],\\n          [-120.83608, 47.49506, 1699],\\n          [-120.83679, 47.49485, 1694],\\n          [-120.83686, 47.4946, 1691],\\n          [-120.83719, 47.49422, 1700],\\n          [-120.83712, 47.49397, 1702],\\n          [-120.83662, 47.4934, 1700],\\n          [-120.8369, 47.49264, 1696],\\n          [-120.83642, 47.49225, 1700],\\n          [-120.83686, 47.49195, 1704],\\n          [-120.83707, 47.49159, 1707],\\n          [-120.83701, 47.49138, 1703],\\n          [-120.83721, 47.49125, 1701],\\n          [-120.83731, 47.49099, 1699],\\n          [-120.8376, 47.49073, 1702],\\n          [-120.83764, 47.49035, 1708],\\n          [-120.83792, 47.48982, 1720],\\n          [-120.838, 47.48912, 1700],\\n          [-120.83769, 47.48885, 1700],\\n          [-120.83767, 47.48871, 1702],\\n          [-120.83742, 47.48871, 1700],\\n          [-120.83716, 47.48861, 1702],\\n          [-120.83698, 47.48839, 1706],\\n          [-120.83632, 47.48834, 1701],\\n          [-120.83568, 47.48813, 1700],\\n          [-120.83524, 47.48776, 1703],\\n          [-120.8347, 47.48773, 1700],\\n          [-120.83452, 47.48787, 1696],\\n          [-120.83426, 47.48788, 1696],\\n          [-120.83406, 47.4877, 1701],\\n          [-120.83324, 47.48753, 1707],\\n          [-120.83302, 47.48738, 1711],\\n          [-120.8329, 47.48737, 1713],\\n          [-120.83277, 47.48748, 1713],\\n          [-120.83202, 47.48751, 1726],\\n          [-120.8313, 47.48726, 1753],\\n          [-120.83088, 47.4873, 1764],\\n          [-120.8306, 47.48715, 1776],\\n          [-120.83014, 47.48718, 1787],\\n          [-120.83006, 47.48708, 1794],\\n          [-120.82971, 47.48706, 1801],\\n          [-120.82966, 47.48691, 1808],\\n          [-120.82915, 47.48668, 1830],\\n          [-120.82894, 47.48645, 1846],\\n          [-120.82868, 47.48645, 1852],\\n          [-120.82842, 47.48626, 1866],\\n          [-120.82823, 47.48628, 1871],\\n          [-120.82783, 47.48616, 1888],\\n          [-120.82758, 47.48622, 1895],\\n          [-120.82745, 47.4861, 1903],\\n          [-120.82662, 47.48626, 1938],\\n          [-120.82637, 47.48616, 1950],\\n          [-120.82627, 47.48629, 1955],\\n          [-120.82609, 47.48634, 1962],\\n          [-120.82582, 47.48628, 1974],\\n          [-120.82563, 47.48612, 1983],\\n          [-120.82549, 47.48579, 2005],\\n          [-120.82512, 47.48557, 2032],\\n          [-120.8247, 47.48553, 2055],\\n          [-120.8246, 47.48534, 2067],\\n          [-120.82438, 47.48526, 2080],\\n          [-120.82431, 47.48513, 2089],\\n          [-120.82384, 47.48497, 2117],\\n          [-120.82361, 47.48479, 2133],\\n          [-120.8235, 47.48469, 2141],\\n          [-120.82356, 47.48432, 2156],\\n          [-120.82319, 47.48399, 2184],\\n          [-120.82289, 47.48387, 2202],\\n          [-120.82293, 47.48378, 2200],\\n          [-120.82279, 47.48367, 2206],\\n          [-120.82283, 47.48336, 2214],\\n          [-120.82322, 47.48312, 2218],\\n          [-120.82333, 47.48284, 2240],\\n          [-120.82321, 47.48258, 2260],\\n          [-120.82298, 47.48264, 2266],\\n          [-120.82305, 47.48246, 2276],\\n          [-120.82285, 47.4823, 2291],\\n          [-120.82283, 47.48178, 2322],\\n          [-120.82292, 47.48167, 2331],\\n          [-120.82279, 47.48083, 2372],\\n          [-120.82251, 47.48082, 2376],\\n          [-120.82244, 47.48066, 2383],\\n          [-120.82187, 47.48039, 2385],\\n          [-120.82121, 47.48029, 2387],\\n          [-120.82069, 47.48038, 2386],\\n          [-120.82026, 47.48025, 2382],\\n          [-120.82011, 47.47971, 2384],\\n          [-120.82002, 47.47968, 2385],\\n          [-120.81985, 47.47971, 2384],\\n          [-120.81942, 47.48018, 2379],\\n          [-120.81865, 47.48022, 2373],\\n          [-120.81826, 47.48015, 2372],\\n          [-120.81796, 47.47996, 2366],\\n          [-120.81769, 47.48002, 2363],\\n          [-120.81729, 47.47998, 2361],\\n          [-120.81564, 47.47969, 2361],\\n          [-120.81549, 47.47946, 2359],\\n          [-120.8151, 47.47928, 2361],\\n          [-120.81475, 47.47894, 2356],\\n          [-120.81487, 47.47846, 2346],\\n          [-120.8148, 47.47833, 2345],\\n          [-120.81485, 47.47747, 2327],\\n          [-120.81484, 47.4774, 2327],\\n          [-120.81462, 47.4773, 2323],\\n          [-120.81441, 47.47737, 2319],\\n          [-120.81399, 47.47723, 2308],\\n          [-120.81325, 47.47718, 2309],\\n          [-120.81293, 47.47724, 2309],\\n          [-120.81236, 47.47723, 2306],\\n          [-120.81042, 47.47768, 2303],\\n          [-120.80998, 47.47772, 2301],\\n          [-120.80982, 47.47769, 2301],\\n          [-120.80975, 47.47757, 2300],\\n          [-120.80968, 47.47698, 2299],\\n          [-120.80943, 47.47695, 2296],\\n          [-120.80896, 47.47718, 2296],\\n          [-120.80835, 47.47717, 2300],\\n          [-120.80758, 47.4776, 2296],\\n          [-120.80726, 47.47764, 2298],\\n          [-120.80712, 47.47777, 2295],\\n          [-120.80616, 47.47799, 2293],\\n          [-120.80557, 47.47803, 2290],\\n          [-120.80477, 47.47791, 2288],\\n          [-120.8046, 47.47798, 2287],\\n          [-120.8045, 47.47789, 2287],\\n          [-120.80434, 47.47798, 2283],\\n          [-120.80422, 47.47787, 2282],\\n          [-120.80386, 47.47815, 2277],\\n          [-120.80359, 47.47819, 2276],\\n          [-120.80332, 47.47843, 2276],\\n          [-120.80273, 47.47941, 2259],\\n          [-120.80179, 47.47992, 2252],\\n          [-120.8017, 47.48021, 2242],\\n          [-120.80117, 47.4806, 2216],\\n          [-120.80076, 47.48078, 2202],\\n          [-120.80019, 47.48075, 2198],\\n          [-120.79981, 47.48084, 2196],\\n          [-120.79989, 47.48131, 2198],\\n          [-120.79978, 47.48172, 2199],\\n          [-120.7989, 47.48279, 2197],\\n          [-120.79749, 47.48295, 2180],\\n          [-120.79712, 47.48286, 2174],\\n          [-120.79618, 47.48318, 2168],\\n          [-120.79573, 47.48318, 2165],\\n          [-120.79531, 47.48335, 2165],\\n          [-120.79511, 47.48331, 2164],\\n          [-120.79505, 47.48271, 2166],\\n          [-120.79485, 47.48251, 2169],\\n          [-120.7955, 47.48171, 2169],\\n          [-120.79547, 47.48076, 2169],\\n          [-120.79588, 47.47989, 2174],\\n          [-120.79605, 47.47969, 2171],\\n          [-120.79586, 47.4793, 2168],\\n          [-120.79543, 47.47914, 2166],\\n          [-120.79518, 47.47918, 2164],\\n          [-120.79429, 47.47914, 2163],\\n          [-120.79391, 47.47903, 2162],\\n          [-120.79369, 47.47924, 2161],\\n          [-120.79313, 47.47949, 2154],\\n          [-120.79296, 47.4797, 2145],\\n          [-120.79268, 47.47969, 2140],\\n          [-120.79242, 47.47956, 2136],\\n          [-120.79223, 47.47962, 2135],\\n          [-120.79213, 47.48007, 2128],\\n          [-120.79148, 47.48043, 2127],\\n          [-120.79131, 47.48044, 2126],\\n          [-120.79051, 47.48012, 2125],\\n          [-120.78974, 47.47966, 2116],\\n          [-120.7893, 47.47974, 2113],\\n          [-120.78887, 47.47967, 2111],\\n          [-120.78859, 47.4797, 2107],\\n          [-120.78829, 47.47953, 2105],\\n          [-120.78804, 47.47964, 2101],\\n          [-120.7878, 47.47954, 2102],\\n          [-120.78767, 47.47967, 2104],\\n          [-120.78691, 47.47963, 2104],\\n          [-120.78625, 47.47991, 2103],\\n          [-120.78608, 47.47979, 2106],\\n          [-120.78534, 47.48033, 2108],\\n          [-120.78472, 47.48043, 2100],\\n          [-120.7846, 47.48059, 2100],\\n          [-120.78446, 47.48059, 2100],\\n          [-120.78437, 47.48074, 2100],\\n          [-120.78412, 47.48084, 2101],\\n          [-120.7836, 47.48079, 2102],\\n          [-120.78338, 47.48069, 2105],\\n          [-120.78332, 47.48052, 2105],\\n          [-120.78234, 47.48091, 2103],\\n          [-120.78183, 47.48067, 2088],\\n          [-120.78189, 47.48096, 2082],\\n          [-120.78147, 47.48154, 2079],\\n          [-120.78106, 47.48165, 2074],\\n          [-120.78126, 47.4819, 2074],\\n          [-120.78079, 47.48204, 2074],\\n          [-120.78017, 47.48246, 2077],\\n          [-120.77982, 47.48251, 2068],\\n          [-120.77925, 47.48237, 2051],\\n          [-120.77852, 47.4824, 2037],\\n          [-120.778, 47.4825, 2031],\\n          [-120.77779, 47.48238, 2022],\\n          [-120.77786, 47.48227, 2017],\\n          [-120.77764, 47.48216, 2006],\\n          [-120.7778, 47.48206, 2002],\\n          [-120.77778, 47.48197, 1998],\\n          [-120.77859, 47.48145, 1982],\\n          [-120.77865, 47.48133, 1977],\\n          [-120.77909, 47.48115, 1965],\\n          [-120.77884, 47.48099, 1959],\\n          [-120.77854, 47.48104, 1955],\\n          [-120.77836, 47.48096, 1950],\\n          [-120.77836, 47.48086, 1945],\\n          [-120.77814, 47.48085, 1940],\\n          [-120.77772, 47.48108, 1934],\\n          [-120.77751, 47.48106, 1932],\\n          [-120.77706, 47.48079, 1925],\\n          [-120.77701, 47.48057, 1915],\\n          [-120.7769, 47.48054, 1911],\\n          [-120.7763, 47.48063, 1894],\\n          [-120.77597, 47.48083, 1889],\\n          [-120.77574, 47.48081, 1887],\\n          [-120.77543, 47.48058, 1878],\\n          [-120.77534, 47.48038, 1868],\\n          [-120.77524, 47.48042, 1867],\\n          [-120.77483, 47.48022, 1851],\\n          [-120.77454, 47.4802, 1846],\\n          [-120.77431, 47.48002, 1843],\\n          [-120.77409, 47.48007, 1841],\\n          [-120.77341, 47.47999, 1842],\\n          [-120.77315, 47.4802, 1837],\\n          [-120.77288, 47.48002, 1823],\\n          [-120.77248, 47.47993, 1813],\\n          [-120.77282, 47.47966, 1800],\\n          [-120.77309, 47.47927, 1787],\\n          [-120.7727, 47.47928, 1783],\\n          [-120.77201, 47.47904, 1767],\\n          [-120.77174, 47.47876, 1754],\\n          [-120.77124, 47.47853, 1748],\\n          [-120.77107, 47.47821, 1739],\\n          [-120.77069, 47.4783, 1727],\\n          [-120.77011, 47.47789, 1705],\\n          [-120.76981, 47.47803, 1702],\\n          [-120.76952, 47.47805, 1697],\\n          [-120.76892, 47.4779, 1685],\\n          [-120.76847, 47.47823, 1677],\\n          [-120.76807, 47.47835, 1676],\\n          [-120.76765, 47.47825, 1676],\\n          [-120.76718, 47.47848, 1673],\\n          [-120.76613, 47.47931, 1672],\\n          [-120.76577, 47.47923, 1672],\\n          [-120.76522, 47.47944, 1669],\\n          [-120.7644, 47.47958, 1662],\\n          [-120.76427, 47.47942, 1660],\\n          [-120.76365, 47.47949, 1659],\\n          [-120.76291, 47.47934, 1658],\\n          [-120.76242, 47.47934, 1658],\\n          [-120.7615, 47.47966, 1658],\\n          [-120.76098, 47.47963, 1661],\\n          [-120.76042, 47.47945, 1662],\\n          [-120.76022, 47.47921, 1660],\\n          [-120.76019, 47.4789, 1660],\\n          [-120.76001, 47.47869, 1659],\\n          [-120.76032, 47.47845, 1660],\\n          [-120.76029, 47.4783, 1657],\\n          [-120.75953, 47.47782, 1657],\\n          [-120.75913, 47.47732, 1657],\\n          [-120.75724, 47.47731, 1659],\\n          [-120.75668, 47.47779, 1657],\\n          [-120.75634, 47.47791, 1657],\\n          [-120.756, 47.47822, 1657],\\n          [-120.7557, 47.47833, 1658],\\n          [-120.75527, 47.47862, 1660],\\n          [-120.75511, 47.47894, 1657],\\n          [-120.75469, 47.47917, 1658],\\n          [-120.75458, 47.47937, 1658],\\n          [-120.75423, 47.47959, 1660],\\n          [-120.75371, 47.48037, 1661],\\n          [-120.7531, 47.48089, 1665],\\n          [-120.75321, 47.48139, 1661],\\n          [-120.75284, 47.48234, 1658],\\n          [-120.75257, 47.48253, 1660],\\n          [-120.75207, 47.48322, 1659],\\n          [-120.75203, 47.48345, 1658],\\n          [-120.75137, 47.48393, 1660],\\n          [-120.75087, 47.48415, 1660],\\n          [-120.75041, 47.48423, 1659],\\n          [-120.74966, 47.48419, 1658],\\n          [-120.74914, 47.48434, 1656],\\n          [-120.74906, 47.48459, 1657],\\n          [-120.74946, 47.48487, 1657],\\n          [-120.74954, 47.48512, 1658],\\n          [-120.7493, 47.48532, 1657],\\n          [-120.74928, 47.4857, 1656],\\n          [-120.74878, 47.48621, 1661],\\n          [-120.74872, 47.48669, 1662],\\n          [-120.7476, 47.48777, 1678],\\n          [-120.74639, 47.48854, 1674],\\n          [-120.74662, 47.48866, 1669],\\n          [-120.74638, 47.48882, 1663],\\n          [-120.74639, 47.48918, 1662],\\n          [-120.74606, 47.4895, 1651],\\n          [-120.746, 47.4899, 1645],\\n          [-120.74573, 47.49037, 1631],\\n          [-120.74568, 47.49067, 1626],\\n          [-120.74517, 47.49124, 1615],\\n          [-120.7451, 47.49109, 1608],\\n          [-120.74527, 47.4908, 1606],\\n          [-120.74524, 47.49066, 1603],\\n          [-120.74487, 47.49, 1587],\\n          [-120.74462, 47.49064, 1571],\\n          [-120.74357, 47.49145, 1543],\\n          [-120.74305, 47.49233, 1526],\\n          [-120.74305, 47.49275, 1519],\\n          [-120.74266, 47.49315, 1512],\\n          [-120.7421, 47.4941, 1508],\\n          [-120.74157, 47.49444, 1506],\\n          [-120.74098, 47.49565, 1507],\\n          [-120.74054, 47.49595, 1507],\\n          [-120.74035, 47.49662, 1507],\\n          [-120.73988, 47.49687, 1506],\\n          [-120.73901, 47.4969, 1509],\\n          [-120.73857, 47.49683, 1508],\\n          [-120.73769, 47.49691, 1509],\\n          [-120.73533, 47.49786, 1505],\\n          [-120.73504, 47.49787, 1505],\\n          [-120.73453, 47.49769, 1507],\\n          [-120.73418, 47.49767, 1506],\\n          [-120.73341, 47.49786, 1506],\\n          [-120.7329, 47.49812, 1506],\\n          [-120.73219, 47.49827, 1504],\\n          [-120.7318, 47.49823, 1501],\\n          [-120.73126, 47.49877, 1499],\\n          [-120.73075, 47.49902, 1497],\\n          [-120.73055, 47.49923, 1496],\\n          [-120.73005, 47.49936, 1489],\\n          [-120.72963, 47.4997, 1479],\\n          [-120.72963, 47.49994, 1475],\\n          [-120.7298, 47.50005, 1469],\\n          [-120.7298, 47.50017, 1466],\\n          [-120.72889, 47.50166, 1426],\\n          [-120.72856, 47.50174, 1421],\\n          [-120.72831, 47.50199, 1415],\\n          [-120.72833, 47.50168, 1408],\\n          [-120.72787, 47.50211, 1395],\\n          [-120.72764, 47.5025, 1390],\\n          [-120.7271, 47.50269, 1384],\\n          [-120.72574, 47.5035, 1367],\\n          [-120.72565, 47.50366, 1365],\\n          [-120.72484, 47.50399, 1356],\\n          [-120.72477, 47.50409, 1354],\\n          [-120.72488, 47.50447, 1350],\\n          [-120.7247, 47.50437, 1346],\\n          [-120.72451, 47.50489, 1337],\\n          [-120.72413, 47.50517, 1330],\\n          [-120.72404, 47.5051, 1326],\\n          [-120.72345, 47.50566, 1317],\\n          [-120.72324, 47.50567, 1313],\\n          [-120.72235, 47.50654, 1303],\\n          [-120.72211, 47.5067, 1300],\\n          [-120.72168, 47.50681, 1297],\\n          [-120.72154, 47.50721, 1292],\\n          [-120.72098, 47.50773, 1282],\\n          [-120.72128, 47.50775, 1275],\\n          [-120.721, 47.50799, 1271],\\n          [-120.72093, 47.50819, 1270],\\n          [-120.72103, 47.50841, 1264],\\n          [-120.72086, 47.50887, 1253],\\n          [-120.72055, 47.50916, 1246],\\n          [-120.7198, 47.50956, 1244],\\n          [-120.71976, 47.50979, 1243],\\n          [-120.71914, 47.51013, 1228],\\n          [-120.7187, 47.5109, 1209],\\n          [-120.71809, 47.51145, 1201],\\n          [-120.7183, 47.51144, 1196],\\n          [-120.71859, 47.51126, 1193],\\n          [-120.71843, 47.51149, 1189],\\n          [-120.71816, 47.51166, 1184],\\n          [-120.71804, 47.51228, 1172],\\n          [-120.71832, 47.51201, 1165],\\n          [-120.71832, 47.51226, 1158],\\n          [-120.71853, 47.51218, 1151],\\n          [-120.7185, 47.51246, 1148],\\n          [-120.71875, 47.51235, 1139],\\n          [-120.71847, 47.51282, 1129],\\n          [-120.71861, 47.51285, 1123],\\n          [-120.71843, 47.51305, 1114],\\n          [-120.71886, 47.513, 1108],\\n          [-120.7185, 47.5133, 1101],\\n          [-120.71856, 47.51364, 1093],\\n          [-120.7184, 47.51454, 1076],\\n          [-120.71901, 47.51396, 1063],\\n          [-120.71943, 47.51376, 1059],\\n          [-120.71959, 47.51378, 1055],\\n          [-120.71926, 47.51421, 1048],\\n          [-120.71941, 47.51439, 1045],\\n          [-120.71946, 47.51521, 1033],\\n          [-120.71912, 47.51585, 1022],\\n          [-120.71922, 47.5159, 1018],\\n          [-120.71946, 47.51573, 1016],\\n          [-120.71969, 47.51573, 1012],\\n          [-120.71955, 47.51596, 1007],\\n          [-120.71987, 47.51588, 1003],\\n          [-120.71993, 47.51606, 999],\\n          [-120.71983, 47.51654, 991],\\n          [-120.71928, 47.51703, 984],\\n          [-120.71922, 47.51739, 979],\\n          [-120.71866, 47.51827, 970],\\n          [-120.71802, 47.51868, 966],\\n          [-120.71801, 47.51915, 960],\\n          [-120.71781, 47.52, 952],\\n          [-120.71721, 47.52034, 942],\\n          [-120.71724, 47.5206, 934],\\n          [-120.71758, 47.52038, 929],\\n          [-120.71749, 47.52078, 921],\\n          [-120.71784, 47.52068, 916],\\n          [-120.7175, 47.52127, 911],\\n          [-120.71776, 47.52178, 902],\\n          [-120.71798, 47.52159, 897],\\n          [-120.71812, 47.52165, 894],\\n          [-120.71818, 47.52183, 891],\\n          [-120.71799, 47.52209, 885],\\n          [-120.71797, 47.52251, 881],\\n          [-120.71752, 47.52306, 876],\\n          [-120.71737, 47.52356, 868],\\n          [-120.71676, 47.52413, 857],\\n          [-120.71706, 47.52463, 854],\\n          [-120.71713, 47.52494, 850],\\n          [-120.71702, 47.52545, 848],\\n          [-120.716, 47.52651, 835],\\n          [-120.71524, 47.52684, 835],\\n          [-120.71507, 47.5274, 832],\\n          [-120.71477, 47.52768, 831],\\n          [-120.71462, 47.52804, 834],\\n          [-120.71395, 47.5286, 833],\\n          [-120.7137, 47.52916, 832],\\n          [-120.71318, 47.52945, 833],\\n          [-120.7126, 47.52993, 833],\\n          [-120.71224, 47.53002, 831],\\n          [-120.71158, 47.53096, 816],\\n          [-120.71091, 47.53141, 812],\\n          [-120.71074, 47.53163, 808],\\n          [-120.70994, 47.53212, 798],\\n          [-120.70947, 47.53285, 788],\\n          [-120.70922, 47.53345, 782],\\n          [-120.70881, 47.53385, 774],\\n          [-120.70835, 47.53455, 768],\\n          [-120.70807, 47.53525, 755],\\n          [-120.70804, 47.53593, 740],\\n          [-120.7085, 47.53549, 728],\\n          [-120.70861, 47.53578, 722],\\n          [-120.70849, 47.53614, 716],\\n          [-120.70867, 47.53611, 713],\\n          [-120.70889, 47.53591, 708],\\n          [-120.70892, 47.53597, 707],\\n          [-120.70865, 47.53653, 700],\\n          [-120.70855, 47.53732, 687],\\n          [-120.70829, 47.53813, 671],\\n          [-120.70798, 47.53843, 666],\\n          [-120.70786, 47.5387, 662],\\n          [-120.70739, 47.53891, 658],\\n          [-120.70688, 47.53935, 651],\\n          [-120.70742, 47.53927, 645],\\n          [-120.7078, 47.5394, 639],\\n          [-120.70818, 47.53931, 635],\\n          [-120.70832, 47.53916, 632],\\n          [-120.70832, 47.53958, 623],\\n          [-120.70827, 47.53965, 622],\\n          [-120.70813, 47.53966, 620],\\n          [-120.70827, 47.53978, 616],\\n          [-120.7085, 47.53966, 612],\\n          [-120.70868, 47.53942, 608],\\n          [-120.70862, 47.54024, 596],\\n          [-120.70839, 47.54024, 593],\\n          [-120.70874, 47.54043, 588],\\n          [-120.70888, 47.54034, 584],\\n          [-120.70899, 47.54007, 582],\\n          [-120.70906, 47.54014, 579],\\n          [-120.70889, 47.54099, 564],\\n          [-120.70859, 47.54094, 560],\\n          [-120.70882, 47.54112, 557],\\n          [-120.70902, 47.54111, 556],\\n          [-120.71017, 47.54025, 539],\\n          [-120.71012, 47.54068, 529],\\n          [-120.70976, 47.541, 524],\\n          [-120.7102, 47.54099, 517],\\n          [-120.70986, 47.54122, 509],\\n          [-120.71016, 47.5412, 503],\\n          [-120.70997, 47.54134, 499],\\n          [-120.71028, 47.54134, 493],\\n          [-120.71008, 47.54147, 487],\\n          [-120.71039, 47.54145, 484],\\n          [-120.70965, 47.54189, 473],\\n          [-120.71042, 47.54184, 459],\\n          [-120.71104, 47.5415, 453],\\n          [-120.71073, 47.54198, 443],\\n          [-120.71079, 47.54201, 440],\\n          [-120.71135, 47.54161, 436],\\n          [-120.71152, 47.54165, 433],\\n          [-120.71122, 47.54213, 424],\\n          [-120.71018, 47.54293, 408],\\n          [-120.70907, 47.54338, 400],\\n          [-120.70884, 47.5437, 401],\\n          [-120.70938, 47.54398, 412],\\n          [-120.70966, 47.54403, 416],\\n          [-120.7097, 47.54416, 418]\\n        ]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Colchuck Lake\\",\\n        \\"kind\\": \\"water\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-120.83379, 47.49315]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Aasgard Pass\\",\\n        \\"kind\\": \\"pass\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-120.82245, 47.48078]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Lake Viviane\\",\\n        \\"kind\\": \\"water\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-120.78378, 47.48249]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Snow Lakes\\",\\n        \\"kind\\": \\"water\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-120.74993, 47.48306]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Nada Lake\\",\\n        \\"kind\\": \\"water\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-120.73801, 47.49449]\\n      }\\n    }\\n  ]\\n}\\n","kind":"data"},{"path":"main.pathogen","text":"// How long the walk is, worked out from its places, and\\n// where it starts and ends.\\n//\\n// Map data from OpenStreetMap, openstreetmap.org/copyright,\\n// available under the Open Database License (ODbL).\\nimport track from \\"./data/enchantments.geojson\\";\\n\\ndefine ViewBox(0, 0, 360, 355);\\n\\nlet paper = PathLayer('paper') #{\\n  fill: #f4f1ea;\\n  stroke: none;\\n};\\nlet route = PathLayer('route') #{\\n  fill: none;\\n  stroke: #1f3a34;\\n  stroke-width: 2;\\n  stroke-linejoin: round;\\n  stroke-linecap: round;\\n};\\nlet marks = PathLayer('marks') #{\\n  fill: #f4f1ea;\\n  stroke: #c2410c;\\n  stroke-width: 2;\\n};\\nlet drawing = GroupLayer('drawing') #{};\\ndrawing.append(route, marks);\\nlet words = TextLayer('words') #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 10;\\n  fill: #1f3a34;\\n};\\n\\nlet places = track.features[0].geometry.coordinates;\\n\\n// Metres in one degree of latitude: the Earth's mean\\n// radius, 6,371 km, times two pi, over 360.\\nlet metresPerDegree = 111195;\\n\\n// How far it is from one place to another, in metres: so\\n// far north, so far east, and the long side of the right\\n// triangle those two make. A degree of longitude is\\n// narrower than a degree of latitude, by the cosine of the\\n// latitude.\\nfn metresBetween(here, there) {\\n  let north = (there[1] - here[1]) * metresPerDegree;\\n  let east = (there[0] - here[0]) * metresPerDegree * cos(rad(here[1]));\\n  return sqrt(north * north + east * east);\\n}\\n\\n// The walk's length: every step from a place to the next,\\n// added up.\\nlet metres = 0;\\nfor ([lonLat, index] in places) {\\n  if (index > 0) {\\n    metres = metres + metresBetween(places[index - 1], lonLat);\\n  }\\n}\\nlet miles = metres / 1609.344;\\n\\n// A place as a person reads it: 47.5278° N, 120.8208° W.\\nfn coordinates(lonLat) {\\n  let northSouth = lonLat[1] \\u003c 0 ? 'S' : 'N';\\n  let eastWest = lonLat[0] \\u003c 0 ? 'W' : 'E';\\n  return \`\${toFixed(abs(lonLat[1]), 4)}° \${northSouth}, \${toFixed(abs(lonLat[0]), 4)}° \${eastWest}\`;\\n}\\n\\n// The page, as in the sample before: the smallest box that\\n// holds every place, fitted to a frame.\\nlet west = places[0][0];\\nlet east = places[0][0];\\nlet south = places[0][1];\\nlet north = places[0][1];\\nfor (lonLat in places) {\\n  west = min(west, lonLat[0]);\\n  east = max(east, lonLat[0]);\\n  south = min(south, lonLat[1]);\\n  north = max(north, lonLat[1]);\\n}\\nlet frame = {\\n  x: 30,\\n  y: 30,\\n  width: 300,\\n  height: 190,\\n};\\nlet narrow = cos(rad((south + north) / 2));\\nlet across = (east - west) * narrow;\\nlet down = north - south;\\nlet perDegree = min(frame.width / across, frame.height / down);\\nlet leftEdge = frame.x + (frame.width - across * perDegree) / 2;\\nlet topEdge = frame.y + (frame.height - down * perDegree) / 2;\\n\\nfn place(lonLat) {\\n  let x = leftEdge + (lonLat[0] - west) * narrow * perDegree;\\n  let y = topEdge + (north - lonLat[1]) * perDegree;\\n  return Point(x, y);\\n}\\n\\npaper.apply {\\n  rect(0, 0, 360, 355);\\n}\\n\\nroute.apply {\\n  let start = place(places[0]);\\n  M start.x start.y\\n  for (lonLat in places) {\\n    let spot = place(lonLat);\\n    L spot.x spot.y\\n  }\\n}\\n\\n// A ring at each end of the walk.\\nmarks.apply {\\n  let start = place(places.first);\\n  let finish = place(places.last);\\n  circle(start.x, start.y, 4);\\n  circle(finish.x, finish.y, 4);\\n}\\n\\nwords.apply {\\n  text(30, 252)\`\${places.length} places, \${toFixed(miles, 1)} miles\`;\\n  text(30, 268)\`from \${coordinates(places.first)}\`;\\n  text(30, 284)\`to \${coordinates(places.last)}\`;\\n}\\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post71/02-length/main.svg"}]}</script>
+</mini-workspace></p>
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">metresBetween</span>(<span class="id">here</span>, <span class="id">there</span>) {
+  <span class="kw">let</span> <span class="id">north</span> = (<span class="id">there</span>[<span class="num">1</span>] - <span class="id">here</span>[<span class="num">1</span>]) * <span class="id">metresPerDegree</span>;
+  <span class="kw">let</span> <span class="id">east</span> = (<span class="id">there</span>[<span class="num">0</span>] - <span class="id">here</span>[<span class="num">0</span>]) * <span class="id">metresPerDegree</span> * <span class="fn">cos</span>(<span class="fn">rad</span>(<span class="id">here</span>[<span class="num">1</span>]));
+  <span class="kw">return</span> <span class="fn">sqrt</span>(<span class="id">north</span> * <span class="id">north</span> + <span class="id">east</span> * <span class="id">east</span>);
+}
+</code></pre><p>A degree of latitude is the same distance everywhere: the Earth&#39;s
+<a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html">mean radius, 6,371 km</a>,
+times two pi, over 360, which is 111,195 metres. The program keeps
+that number as <code>metresPerDegree</code>. A degree of longitude
+is that times the cosine of the latitude again, this time the place&#39;s
+own. Two places a few hundred metres apart are
+so far north of each other and so far east, and the distance between
+them is the long side of that right triangle.</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">metres</span> = <span class="num">0</span>;
+<span class="kw">for</span> ([<span class="id">lonLat</span>, <span class="id">index</span>] <span class="kw">in</span> <span class="id">places</span>) {
+  <span class="kw">if</span> (<span class="id">index</span> &gt; <span class="num">0</span>) {
+    <span class="id">metres</span> = <span class="id">metres</span> + <span class="fn">metresBetween</span>(<span class="id">places</span>[<span class="id">index</span> - <span class="num">1</span>], <span class="id">lonLat</span>);
+  }
+}
+<span class="kw">let</span> <span class="id">miles</span> = <span class="id">metres</span> / <span class="num">1609.344</span>;
+</code></pre><p><code>for ([lonLat, index] in places)</code> gives the loop each place and its
+number, so <code>places[index - 1]</code> is the place before.</p>
+<p>The answer is 17.6 miles, and three numbers are worth setting side by
+side:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Miles</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The hike, as the Washington Trails Association gives it</td>
+<td>18.0</td>
+</tr>
+<tr>
+<td>OpenStreetMap&#39;s line, all 2,414 places</td>
+<td>17.94</td>
+</tr>
+<tr>
+<td>The file in this post, 638 places</td>
+<td>17.57</td>
+</tr>
+</tbody></table>
+<p>Cutting places cuts corners, and the file is 2 percent shorter than
+the line it was cut from. Keep that number in mind: the check further
+down has to allow for it.</p>
+<p>The words under the drawing are a
+<a href="/docs#layers-textlayer">text layer</a>, and
+<a href="/docs#stdlib-formatting"><code>toFixed</code></a> writes a number with a set count
+of decimals: <code>toFixed(miles, 1)</code> is <code>&#39;17.6&#39;</code>. The same function makes
+a place readable:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">coordinates</span>(<span class="id">lonLat</span>) {
+  <span class="kw">let</span> <span class="id">northSouth</span> = <span class="id">lonLat</span>[<span class="num">1</span>] &lt; <span class="num">0</span> ? <span class="str">'S'</span> : <span class="str">'N'</span>;
+  <span class="kw">let</span> <span class="id">eastWest</span> = <span class="id">lonLat</span>[<span class="num">0</span>] &lt; <span class="num">0</span> ? <span class="str">'W'</span> : <span class="str">'E'</span>;
+  <span class="kw">return</span> \`\${<span class="fn">toFixed</span>(<span class="fn">abs</span>(<span class="id">lonLat</span>[<span class="num">1</span>]), <span class="num">4</span>)}° \${<span class="id">northSouth</span>}, \${<span class="fn">toFixed</span>(<span class="fn">abs</span>(<span class="id">lonLat</span>[<span class="num">0</span>]), <span class="num">4</span>)}° \${<span class="id">eastWest</span>}\`;
+}
+</code></pre><p>A latitude below zero is south and a longitude below zero is west, so
+<code>[-120.82077, 47.52779]</code> reads <em>47.5278° N, 120.8208° W</em>. Four decimals
+of a degree is about eleven metres, which is plenty for a print.</p>
+<h2>How high it goes</h2>
+<p>The line on the map says where the walk went, and nothing of the climb.
+This walk starts at 3,399 feet, tops out at 7,831 and ends at 1,371,
+and the file knows it: each place&#39;s third number is the height of the
+ground there, in metres.</p>
+<p><mini-workspace code-open caption="The walk's profile: how far along, from left to right, and how high. The ring is its highest place. Map data from OpenStreetMap, openstreetmap.org/copyright. Heights: U.S. Geological Survey.">
+  <code>// How high the walk goes: its profile, drawn from the
+// height at each place.
+//
+// Map data from OpenStreetMap, openstreetmap.org/copyright,
+// available under the Open Database License (ODbL).
+// Heights: U.S. Geological Survey.
+import track from "./data/enchantments.geojson";
+
+define ViewBox(0, 0, 360, 280);
+
+let paper = PathLayer('paper') #{
+  fill: #f4f1ea;
+  stroke: none;
+};
+let heights = PathLayer('heights') #{
+  fill: #c2410c;
+  stroke: none;
+};
+let marks = PathLayer('marks') #{
+  fill: #f4f1ea;
+  stroke: #1f3a34;
+  stroke-width: 2;
+};
+let drawing = GroupLayer('drawing') #{};
+drawing.append(heights, marks);
+let words = TextLayer('words') #{
+  font-family: system-ui, sans-serif;
+  font-size: 10;
+  fill: #1f3a34;
+};
+
+// A place is now three numbers: longitude, latitude, and
+// its height above the sea, in metres.
+let places = track.features[0].geometry.coordinates;
+
+let metresPerDegree = 111195;
+
+fn metresBetween(here, there) {
+  let north = (there[1] - here[1]) * metresPerDegree;
+  let east = (there[0] - here[0]) * metresPerDegree * cos(rad(here[1]));
+  return sqrt(north * north + east * east);
+}
+
+// How far along the walk each place is, in miles: the
+// steps added up, and the sum so far kept for each place.
+let along = [0];
+let total = 0;
+for ([lonLat, index] in places) {
+  if (index &gt; 0) {
+    total = total + metresBetween(places[index - 1], lonLat) / 1609.344;
+    along.push(total);
+  }
+}
+
+// The lowest and the highest place, each by its number.
+let lowest = 0;
+let highest = 0;
+for ([lonLat, index] in places) {
+  if (lonLat[2] &lt; places[lowest][2]) {
+    lowest = index;
+  }
+  if (lonLat[2] &gt; places[highest][2]) {
+    highest = index;
+  }
+}
+let low = places[lowest][2];
+let high = places[highest][2];
+
+// The strip the profile is drawn in. Its foot is a little
+// under the lowest place, so the lowest place sits a fifth
+// of the way up.
+let strip = {
+  x: 30,
+  y: 40,
+  width: 300,
+  height: 110,
+};
+let foot = strip.y + strip.height;
+let base = low - (high - low) / 4;
+
+// Where a place sits in the strip: how far along, from left
+// to right, and how high, from the foot up.
+fn spot(index) {
+  let x = strip.x + along[index] / total * strip.width;
+  let y = foot - (places[index][2] - base) / (high - base) * strip.height;
+  return Point(x, y);
+}
+
+// A height in feet, as a print writes it: 7,831.
+fn feet(metres) {
+  let whole = round(metres / 0.3048);
+  if (whole &lt; 1000) {
+    return \`\${whole}\`;
+  }
+  let rest = whole % 1000;
+  let digits = \`\${rest}\`;
+  if (rest &lt; 100) {
+    digits = \`0\${rest}\`;
+  }
+  if (rest &lt; 10) {
+    digits = \`00\${rest}\`;
+  }
+  return \`\${floor(whole / 1000)},\${digits}\`;
+}
+
+paper.apply {
+  rect(0, 0, 360, 280);
+}
+
+// The profile as one filled shape: along the places, then
+// down to the foot and back.
+heights.apply {
+  M strip.x foot
+  for ([lonLat, index] in places) {
+    let here = spot(index);
+    L here.x here.y
+  }
+  L calc(strip.x + strip.width) foot
+  Z
+}
+
+// A ring on the highest place.
+marks.apply {
+  let top = spot(highest);
+  circle(top.x, top.y, 4);
+}
+
+words.apply {
+  text(30, 180)\`Start: \${feet(places.first[2])} ft\`;
+  text(30, 196)\`Highest: \${feet(high)} ft, \${toFixed(along[highest], 1)} miles along\`;
+  text(30, 212)\`Lowest: \${feet(low)} ft, \${toFixed(along[lowest], 1)} miles along\`;
+  text(30, 228)\`Finish: \${feet(places.last[2])} ft, \${toFixed(total, 1)} miles along\`;
+}
+</code>
+  <img src="/blog/samples/post71/03-heights/main.svg" alt="The walk's profile: how far along, from left to right, and how high. The ring is its highest place. Map data from OpenStreetMap, openstreetmap.org/copyright. Heights: U.S. Geological Survey." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/enchantments.geojson","text":"{\\n  \\"type\\": \\"FeatureCollection\\",\\n  \\"features\\": [\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"The Enchantments\\",\\n        \\"from\\": \\"Stuart Lake trailhead\\",\\n        \\"to\\": \\"Snow Lakes trailhead\\",\\n        \\"credit\\": \\"Map data from OpenStreetMap\\",\\n        \\"terms\\": \\"openstreetmap.org/copyright\\",\\n        \\"licence\\": \\"Open Database License (ODbL) 1.0: opendatacommons.org/licenses/odbl/1-0\\",\\n        \\"changes\\": \\"30 ways joined into one line and cut from 2414 points to 638. Taken 2026-12-23.\\",\\n        \\"heights\\": \\"Heights: U.S. Geological Survey\\",\\n        \\"heightsAre\\": \\"metres, each place's third number, from the 3D Elevation Program of the U.S. Geological Survey (public domain)\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"LineString\\",\\n        \\"coordinates\\": [\\n          [-120.82077, 47.52779, 1036],\\n          [-120.82099, 47.52774, 1037],\\n          [-120.82094, 47.52741, 1041],\\n          [-120.82156, 47.52658, 1052],\\n          [-120.82167, 47.526, 1057],\\n          [-120.82194, 47.52537, 1060],\\n          [-120.82251, 47.52458, 1062],\\n          [-120.82261, 47.52417, 1064],\\n          [-120.82243, 47.52368, 1072],\\n          [-120.82325, 47.5228, 1084],\\n          [-120.82307, 47.52213, 1095],\\n          [-120.82338, 47.52111, 1112],\\n          [-120.82322, 47.52052, 1120],\\n          [-120.82367, 47.51967, 1114],\\n          [-120.82444, 47.51912, 1115],\\n          [-120.82522, 47.51876, 1127],\\n          [-120.82514, 47.51845, 1126],\\n          [-120.82524, 47.51784, 1131],\\n          [-120.82568, 47.517, 1133],\\n          [-120.8262, 47.5164, 1134],\\n          [-120.82633, 47.51578, 1144],\\n          [-120.82654, 47.51535, 1149],\\n          [-120.82701, 47.51504, 1152],\\n          [-120.82747, 47.5143, 1162],\\n          [-120.82781, 47.51351, 1164],\\n          [-120.82787, 47.51264, 1162],\\n          [-120.82809, 47.51252, 1162],\\n          [-120.82816, 47.51223, 1163],\\n          [-120.82876, 47.51185, 1170],\\n          [-120.82893, 47.51157, 1174],\\n          [-120.82896, 47.51141, 1177],\\n          [-120.82863, 47.51083, 1187],\\n          [-120.82867, 47.51068, 1188],\\n          [-120.82946, 47.50987, 1193],\\n          [-120.82941, 47.50975, 1196],\\n          [-120.8303, 47.50923, 1203],\\n          [-120.8308, 47.50927, 1210],\\n          [-120.83103, 47.50915, 1212],\\n          [-120.83168, 47.50903, 1222],\\n          [-120.83226, 47.50917, 1228],\\n          [-120.83242, 47.50907, 1230],\\n          [-120.83251, 47.50863, 1242],\\n          [-120.8329, 47.50858, 1249],\\n          [-120.83317, 47.50817, 1255],\\n          [-120.8343, 47.50772, 1272],\\n          [-120.83489, 47.50765, 1285],\\n          [-120.83519, 47.50751, 1289],\\n          [-120.83548, 47.50769, 1295],\\n          [-120.83571, 47.50769, 1298],\\n          [-120.83607, 47.50782, 1301],\\n          [-120.83644, 47.50769, 1310],\\n          [-120.8367, 47.50783, 1318],\\n          [-120.83696, 47.50786, 1327],\\n          [-120.83752, 47.50768, 1343],\\n          [-120.83774, 47.50768, 1347],\\n          [-120.83796, 47.50752, 1348],\\n          [-120.83853, 47.50731, 1356],\\n          [-120.83901, 47.50669, 1361],\\n          [-120.83892, 47.50628, 1366],\\n          [-120.8399, 47.50541, 1378],\\n          [-120.84035, 47.50513, 1378],\\n          [-120.84028, 47.50492, 1375],\\n          [-120.84036, 47.50446, 1375],\\n          [-120.84025, 47.50412, 1372],\\n          [-120.8401, 47.50408, 1371],\\n          [-120.84011, 47.50401, 1374],\\n          [-120.84055, 47.5038, 1373],\\n          [-120.84087, 47.50351, 1373],\\n          [-120.84092, 47.50331, 1373],\\n          [-120.8412, 47.50298, 1377],\\n          [-120.84182, 47.50272, 1374],\\n          [-120.84194, 47.50258, 1375],\\n          [-120.84195, 47.50245, 1378],\\n          [-120.84184, 47.50234, 1380],\\n          [-120.84126, 47.50228, 1389],\\n          [-120.84142, 47.50193, 1397],\\n          [-120.84179, 47.50162, 1401],\\n          [-120.84264, 47.50157, 1406],\\n          [-120.84246, 47.50142, 1413],\\n          [-120.84256, 47.50123, 1419],\\n          [-120.84329, 47.50073, 1431],\\n          [-120.84399, 47.50048, 1439],\\n          [-120.84396, 47.50002, 1451],\\n          [-120.84346, 47.50006, 1458],\\n          [-120.84326, 47.50017, 1458],\\n          [-120.84278, 47.50025, 1465],\\n          [-120.84261, 47.50019, 1470],\\n          [-120.84258, 47.50008, 1475],\\n          [-120.8423, 47.50006, 1480],\\n          [-120.84216, 47.49993, 1484],\\n          [-120.84253, 47.4996, 1495],\\n          [-120.84225, 47.4995, 1498],\\n          [-120.84114, 47.49954, 1501],\\n          [-120.84052, 47.4999, 1510],\\n          [-120.84026, 47.49993, 1511],\\n          [-120.8397, 47.49982, 1514],\\n          [-120.83939, 47.49961, 1512],\\n          [-120.83938, 47.49933, 1517],\\n          [-120.83917, 47.49912, 1527],\\n          [-120.83914, 47.49891, 1528],\\n          [-120.83898, 47.49894, 1536],\\n          [-120.83887, 47.4986, 1546],\\n          [-120.83867, 47.49847, 1553],\\n          [-120.83809, 47.49887, 1576],\\n          [-120.83789, 47.49892, 1578],\\n          [-120.83742, 47.4994, 1565],\\n          [-120.83662, 47.49992, 1561],\\n          [-120.83627, 47.5001, 1565],\\n          [-120.83593, 47.50006, 1569],\\n          [-120.83586, 47.49996, 1576],\\n          [-120.83737, 47.49861, 1605],\\n          [-120.83753, 47.4981, 1604],\\n          [-120.83696, 47.49739, 1619],\\n          [-120.83666, 47.49716, 1625],\\n          [-120.8365, 47.49717, 1630],\\n          [-120.83634, 47.49729, 1637],\\n          [-120.83615, 47.49719, 1641],\\n          [-120.83621, 47.49749, 1644],\\n          [-120.83594, 47.49754, 1652],\\n          [-120.83589, 47.4977, 1656],\\n          [-120.83574, 47.49759, 1658],\\n          [-120.83564, 47.49765, 1661],\\n          [-120.83548, 47.49756, 1665],\\n          [-120.8349, 47.49783, 1684],\\n          [-120.83453, 47.49784, 1692],\\n          [-120.83446, 47.49774, 1694],\\n          [-120.83444, 47.4976, 1697],\\n          [-120.83461, 47.4974, 1703],\\n          [-120.83443, 47.49724, 1707],\\n          [-120.83443, 47.49711, 1709],\\n          [-120.83463, 47.49699, 1710],\\n          [-120.83486, 47.49613, 1708],\\n          [-120.8353, 47.49578, 1715],\\n          [-120.83547, 47.49548, 1714],\\n          [-120.83591, 47.49526, 1704],\\n          [-120.83608, 47.49506, 1699],\\n          [-120.83679, 47.49485, 1694],\\n          [-120.83686, 47.4946, 1691],\\n          [-120.83719, 47.49422, 1700],\\n          [-120.83712, 47.49397, 1702],\\n          [-120.83662, 47.4934, 1700],\\n          [-120.8369, 47.49264, 1696],\\n          [-120.83642, 47.49225, 1700],\\n          [-120.83686, 47.49195, 1704],\\n          [-120.83707, 47.49159, 1707],\\n          [-120.83701, 47.49138, 1703],\\n          [-120.83721, 47.49125, 1701],\\n          [-120.83731, 47.49099, 1699],\\n          [-120.8376, 47.49073, 1702],\\n          [-120.83764, 47.49035, 1708],\\n          [-120.83792, 47.48982, 1720],\\n          [-120.838, 47.48912, 1700],\\n          [-120.83769, 47.48885, 1700],\\n          [-120.83767, 47.48871, 1702],\\n          [-120.83742, 47.48871, 1700],\\n          [-120.83716, 47.48861, 1702],\\n          [-120.83698, 47.48839, 1706],\\n          [-120.83632, 47.48834, 1701],\\n          [-120.83568, 47.48813, 1700],\\n          [-120.83524, 47.48776, 1703],\\n          [-120.8347, 47.48773, 1700],\\n          [-120.83452, 47.48787, 1696],\\n          [-120.83426, 47.48788, 1696],\\n          [-120.83406, 47.4877, 1701],\\n          [-120.83324, 47.48753, 1707],\\n          [-120.83302, 47.48738, 1711],\\n          [-120.8329, 47.48737, 1713],\\n          [-120.83277, 47.48748, 1713],\\n          [-120.83202, 47.48751, 1726],\\n          [-120.8313, 47.48726, 1753],\\n          [-120.83088, 47.4873, 1764],\\n          [-120.8306, 47.48715, 1776],\\n          [-120.83014, 47.48718, 1787],\\n          [-120.83006, 47.48708, 1794],\\n          [-120.82971, 47.48706, 1801],\\n          [-120.82966, 47.48691, 1808],\\n          [-120.82915, 47.48668, 1830],\\n          [-120.82894, 47.48645, 1846],\\n          [-120.82868, 47.48645, 1852],\\n          [-120.82842, 47.48626, 1866],\\n          [-120.82823, 47.48628, 1871],\\n          [-120.82783, 47.48616, 1888],\\n          [-120.82758, 47.48622, 1895],\\n          [-120.82745, 47.4861, 1903],\\n          [-120.82662, 47.48626, 1938],\\n          [-120.82637, 47.48616, 1950],\\n          [-120.82627, 47.48629, 1955],\\n          [-120.82609, 47.48634, 1962],\\n          [-120.82582, 47.48628, 1974],\\n          [-120.82563, 47.48612, 1983],\\n          [-120.82549, 47.48579, 2005],\\n          [-120.82512, 47.48557, 2032],\\n          [-120.8247, 47.48553, 2055],\\n          [-120.8246, 47.48534, 2067],\\n          [-120.82438, 47.48526, 2080],\\n          [-120.82431, 47.48513, 2089],\\n          [-120.82384, 47.48497, 2117],\\n          [-120.82361, 47.48479, 2133],\\n          [-120.8235, 47.48469, 2141],\\n          [-120.82356, 47.48432, 2156],\\n          [-120.82319, 47.48399, 2184],\\n          [-120.82289, 47.48387, 2202],\\n          [-120.82293, 47.48378, 2200],\\n          [-120.82279, 47.48367, 2206],\\n          [-120.82283, 47.48336, 2214],\\n          [-120.82322, 47.48312, 2218],\\n          [-120.82333, 47.48284, 2240],\\n          [-120.82321, 47.48258, 2260],\\n          [-120.82298, 47.48264, 2266],\\n          [-120.82305, 47.48246, 2276],\\n          [-120.82285, 47.4823, 2291],\\n          [-120.82283, 47.48178, 2322],\\n          [-120.82292, 47.48167, 2331],\\n          [-120.82279, 47.48083, 2372],\\n          [-120.82251, 47.48082, 2376],\\n          [-120.82244, 47.48066, 2383],\\n          [-120.82187, 47.48039, 2385],\\n          [-120.82121, 47.48029, 2387],\\n          [-120.82069, 47.48038, 2386],\\n          [-120.82026, 47.48025, 2382],\\n          [-120.82011, 47.47971, 2384],\\n          [-120.82002, 47.47968, 2385],\\n          [-120.81985, 47.47971, 2384],\\n          [-120.81942, 47.48018, 2379],\\n          [-120.81865, 47.48022, 2373],\\n          [-120.81826, 47.48015, 2372],\\n          [-120.81796, 47.47996, 2366],\\n          [-120.81769, 47.48002, 2363],\\n          [-120.81729, 47.47998, 2361],\\n          [-120.81564, 47.47969, 2361],\\n          [-120.81549, 47.47946, 2359],\\n          [-120.8151, 47.47928, 2361],\\n          [-120.81475, 47.47894, 2356],\\n          [-120.81487, 47.47846, 2346],\\n          [-120.8148, 47.47833, 2345],\\n          [-120.81485, 47.47747, 2327],\\n          [-120.81484, 47.4774, 2327],\\n          [-120.81462, 47.4773, 2323],\\n          [-120.81441, 47.47737, 2319],\\n          [-120.81399, 47.47723, 2308],\\n          [-120.81325, 47.47718, 2309],\\n          [-120.81293, 47.47724, 2309],\\n          [-120.81236, 47.47723, 2306],\\n          [-120.81042, 47.47768, 2303],\\n          [-120.80998, 47.47772, 2301],\\n          [-120.80982, 47.47769, 2301],\\n          [-120.80975, 47.47757, 2300],\\n          [-120.80968, 47.47698, 2299],\\n          [-120.80943, 47.47695, 2296],\\n          [-120.80896, 47.47718, 2296],\\n          [-120.80835, 47.47717, 2300],\\n          [-120.80758, 47.4776, 2296],\\n          [-120.80726, 47.47764, 2298],\\n          [-120.80712, 47.47777, 2295],\\n          [-120.80616, 47.47799, 2293],\\n          [-120.80557, 47.47803, 2290],\\n          [-120.80477, 47.47791, 2288],\\n          [-120.8046, 47.47798, 2287],\\n          [-120.8045, 47.47789, 2287],\\n          [-120.80434, 47.47798, 2283],\\n          [-120.80422, 47.47787, 2282],\\n          [-120.80386, 47.47815, 2277],\\n          [-120.80359, 47.47819, 2276],\\n          [-120.80332, 47.47843, 2276],\\n          [-120.80273, 47.47941, 2259],\\n          [-120.80179, 47.47992, 2252],\\n          [-120.8017, 47.48021, 2242],\\n          [-120.80117, 47.4806, 2216],\\n          [-120.80076, 47.48078, 2202],\\n          [-120.80019, 47.48075, 2198],\\n          [-120.79981, 47.48084, 2196],\\n          [-120.79989, 47.48131, 2198],\\n          [-120.79978, 47.48172, 2199],\\n          [-120.7989, 47.48279, 2197],\\n          [-120.79749, 47.48295, 2180],\\n          [-120.79712, 47.48286, 2174],\\n          [-120.79618, 47.48318, 2168],\\n          [-120.79573, 47.48318, 2165],\\n          [-120.79531, 47.48335, 2165],\\n          [-120.79511, 47.48331, 2164],\\n          [-120.79505, 47.48271, 2166],\\n          [-120.79485, 47.48251, 2169],\\n          [-120.7955, 47.48171, 2169],\\n          [-120.79547, 47.48076, 2169],\\n          [-120.79588, 47.47989, 2174],\\n          [-120.79605, 47.47969, 2171],\\n          [-120.79586, 47.4793, 2168],\\n          [-120.79543, 47.47914, 2166],\\n          [-120.79518, 47.47918, 2164],\\n          [-120.79429, 47.47914, 2163],\\n          [-120.79391, 47.47903, 2162],\\n          [-120.79369, 47.47924, 2161],\\n          [-120.79313, 47.47949, 2154],\\n          [-120.79296, 47.4797, 2145],\\n          [-120.79268, 47.47969, 2140],\\n          [-120.79242, 47.47956, 2136],\\n          [-120.79223, 47.47962, 2135],\\n          [-120.79213, 47.48007, 2128],\\n          [-120.79148, 47.48043, 2127],\\n          [-120.79131, 47.48044, 2126],\\n          [-120.79051, 47.48012, 2125],\\n          [-120.78974, 47.47966, 2116],\\n          [-120.7893, 47.47974, 2113],\\n          [-120.78887, 47.47967, 2111],\\n          [-120.78859, 47.4797, 2107],\\n          [-120.78829, 47.47953, 2105],\\n          [-120.78804, 47.47964, 2101],\\n          [-120.7878, 47.47954, 2102],\\n          [-120.78767, 47.47967, 2104],\\n          [-120.78691, 47.47963, 2104],\\n          [-120.78625, 47.47991, 2103],\\n          [-120.78608, 47.47979, 2106],\\n          [-120.78534, 47.48033, 2108],\\n          [-120.78472, 47.48043, 2100],\\n          [-120.7846, 47.48059, 2100],\\n          [-120.78446, 47.48059, 2100],\\n          [-120.78437, 47.48074, 2100],\\n          [-120.78412, 47.48084, 2101],\\n          [-120.7836, 47.48079, 2102],\\n          [-120.78338, 47.48069, 2105],\\n          [-120.78332, 47.48052, 2105],\\n          [-120.78234, 47.48091, 2103],\\n          [-120.78183, 47.48067, 2088],\\n          [-120.78189, 47.48096, 2082],\\n          [-120.78147, 47.48154, 2079],\\n          [-120.78106, 47.48165, 2074],\\n          [-120.78126, 47.4819, 2074],\\n          [-120.78079, 47.48204, 2074],\\n          [-120.78017, 47.48246, 2077],\\n          [-120.77982, 47.48251, 2068],\\n          [-120.77925, 47.48237, 2051],\\n          [-120.77852, 47.4824, 2037],\\n          [-120.778, 47.4825, 2031],\\n          [-120.77779, 47.48238, 2022],\\n          [-120.77786, 47.48227, 2017],\\n          [-120.77764, 47.48216, 2006],\\n          [-120.7778, 47.48206, 2002],\\n          [-120.77778, 47.48197, 1998],\\n          [-120.77859, 47.48145, 1982],\\n          [-120.77865, 47.48133, 1977],\\n          [-120.77909, 47.48115, 1965],\\n          [-120.77884, 47.48099, 1959],\\n          [-120.77854, 47.48104, 1955],\\n          [-120.77836, 47.48096, 1950],\\n          [-120.77836, 47.48086, 1945],\\n          [-120.77814, 47.48085, 1940],\\n          [-120.77772, 47.48108, 1934],\\n          [-120.77751, 47.48106, 1932],\\n          [-120.77706, 47.48079, 1925],\\n          [-120.77701, 47.48057, 1915],\\n          [-120.7769, 47.48054, 1911],\\n          [-120.7763, 47.48063, 1894],\\n          [-120.77597, 47.48083, 1889],\\n          [-120.77574, 47.48081, 1887],\\n          [-120.77543, 47.48058, 1878],\\n          [-120.77534, 47.48038, 1868],\\n          [-120.77524, 47.48042, 1867],\\n          [-120.77483, 47.48022, 1851],\\n          [-120.77454, 47.4802, 1846],\\n          [-120.77431, 47.48002, 1843],\\n          [-120.77409, 47.48007, 1841],\\n          [-120.77341, 47.47999, 1842],\\n          [-120.77315, 47.4802, 1837],\\n          [-120.77288, 47.48002, 1823],\\n          [-120.77248, 47.47993, 1813],\\n          [-120.77282, 47.47966, 1800],\\n          [-120.77309, 47.47927, 1787],\\n          [-120.7727, 47.47928, 1783],\\n          [-120.77201, 47.47904, 1767],\\n          [-120.77174, 47.47876, 1754],\\n          [-120.77124, 47.47853, 1748],\\n          [-120.77107, 47.47821, 1739],\\n          [-120.77069, 47.4783, 1727],\\n          [-120.77011, 47.47789, 1705],\\n          [-120.76981, 47.47803, 1702],\\n          [-120.76952, 47.47805, 1697],\\n          [-120.76892, 47.4779, 1685],\\n          [-120.76847, 47.47823, 1677],\\n          [-120.76807, 47.47835, 1676],\\n          [-120.76765, 47.47825, 1676],\\n          [-120.76718, 47.47848, 1673],\\n          [-120.76613, 47.47931, 1672],\\n          [-120.76577, 47.47923, 1672],\\n          [-120.76522, 47.47944, 1669],\\n          [-120.7644, 47.47958, 1662],\\n          [-120.76427, 47.47942, 1660],\\n          [-120.76365, 47.47949, 1659],\\n          [-120.76291, 47.47934, 1658],\\n          [-120.76242, 47.47934, 1658],\\n          [-120.7615, 47.47966, 1658],\\n          [-120.76098, 47.47963, 1661],\\n          [-120.76042, 47.47945, 1662],\\n          [-120.76022, 47.47921, 1660],\\n          [-120.76019, 47.4789, 1660],\\n          [-120.76001, 47.47869, 1659],\\n          [-120.76032, 47.47845, 1660],\\n          [-120.76029, 47.4783, 1657],\\n          [-120.75953, 47.47782, 1657],\\n          [-120.75913, 47.47732, 1657],\\n          [-120.75724, 47.47731, 1659],\\n          [-120.75668, 47.47779, 1657],\\n          [-120.75634, 47.47791, 1657],\\n          [-120.756, 47.47822, 1657],\\n          [-120.7557, 47.47833, 1658],\\n          [-120.75527, 47.47862, 1660],\\n          [-120.75511, 47.47894, 1657],\\n          [-120.75469, 47.47917, 1658],\\n          [-120.75458, 47.47937, 1658],\\n          [-120.75423, 47.47959, 1660],\\n          [-120.75371, 47.48037, 1661],\\n          [-120.7531, 47.48089, 1665],\\n          [-120.75321, 47.48139, 1661],\\n          [-120.75284, 47.48234, 1658],\\n          [-120.75257, 47.48253, 1660],\\n          [-120.75207, 47.48322, 1659],\\n          [-120.75203, 47.48345, 1658],\\n          [-120.75137, 47.48393, 1660],\\n          [-120.75087, 47.48415, 1660],\\n          [-120.75041, 47.48423, 1659],\\n          [-120.74966, 47.48419, 1658],\\n          [-120.74914, 47.48434, 1656],\\n          [-120.74906, 47.48459, 1657],\\n          [-120.74946, 47.48487, 1657],\\n          [-120.74954, 47.48512, 1658],\\n          [-120.7493, 47.48532, 1657],\\n          [-120.74928, 47.4857, 1656],\\n          [-120.74878, 47.48621, 1661],\\n          [-120.74872, 47.48669, 1662],\\n          [-120.7476, 47.48777, 1678],\\n          [-120.74639, 47.48854, 1674],\\n          [-120.74662, 47.48866, 1669],\\n          [-120.74638, 47.48882, 1663],\\n          [-120.74639, 47.48918, 1662],\\n          [-120.74606, 47.4895, 1651],\\n          [-120.746, 47.4899, 1645],\\n          [-120.74573, 47.49037, 1631],\\n          [-120.74568, 47.49067, 1626],\\n          [-120.74517, 47.49124, 1615],\\n          [-120.7451, 47.49109, 1608],\\n          [-120.74527, 47.4908, 1606],\\n          [-120.74524, 47.49066, 1603],\\n          [-120.74487, 47.49, 1587],\\n          [-120.74462, 47.49064, 1571],\\n          [-120.74357, 47.49145, 1543],\\n          [-120.74305, 47.49233, 1526],\\n          [-120.74305, 47.49275, 1519],\\n          [-120.74266, 47.49315, 1512],\\n          [-120.7421, 47.4941, 1508],\\n          [-120.74157, 47.49444, 1506],\\n          [-120.74098, 47.49565, 1507],\\n          [-120.74054, 47.49595, 1507],\\n          [-120.74035, 47.49662, 1507],\\n          [-120.73988, 47.49687, 1506],\\n          [-120.73901, 47.4969, 1509],\\n          [-120.73857, 47.49683, 1508],\\n          [-120.73769, 47.49691, 1509],\\n          [-120.73533, 47.49786, 1505],\\n          [-120.73504, 47.49787, 1505],\\n          [-120.73453, 47.49769, 1507],\\n          [-120.73418, 47.49767, 1506],\\n          [-120.73341, 47.49786, 1506],\\n          [-120.7329, 47.49812, 1506],\\n          [-120.73219, 47.49827, 1504],\\n          [-120.7318, 47.49823, 1501],\\n          [-120.73126, 47.49877, 1499],\\n          [-120.73075, 47.49902, 1497],\\n          [-120.73055, 47.49923, 1496],\\n          [-120.73005, 47.49936, 1489],\\n          [-120.72963, 47.4997, 1479],\\n          [-120.72963, 47.49994, 1475],\\n          [-120.7298, 47.50005, 1469],\\n          [-120.7298, 47.50017, 1466],\\n          [-120.72889, 47.50166, 1426],\\n          [-120.72856, 47.50174, 1421],\\n          [-120.72831, 47.50199, 1415],\\n          [-120.72833, 47.50168, 1408],\\n          [-120.72787, 47.50211, 1395],\\n          [-120.72764, 47.5025, 1390],\\n          [-120.7271, 47.50269, 1384],\\n          [-120.72574, 47.5035, 1367],\\n          [-120.72565, 47.50366, 1365],\\n          [-120.72484, 47.50399, 1356],\\n          [-120.72477, 47.50409, 1354],\\n          [-120.72488, 47.50447, 1350],\\n          [-120.7247, 47.50437, 1346],\\n          [-120.72451, 47.50489, 1337],\\n          [-120.72413, 47.50517, 1330],\\n          [-120.72404, 47.5051, 1326],\\n          [-120.72345, 47.50566, 1317],\\n          [-120.72324, 47.50567, 1313],\\n          [-120.72235, 47.50654, 1303],\\n          [-120.72211, 47.5067, 1300],\\n          [-120.72168, 47.50681, 1297],\\n          [-120.72154, 47.50721, 1292],\\n          [-120.72098, 47.50773, 1282],\\n          [-120.72128, 47.50775, 1275],\\n          [-120.721, 47.50799, 1271],\\n          [-120.72093, 47.50819, 1270],\\n          [-120.72103, 47.50841, 1264],\\n          [-120.72086, 47.50887, 1253],\\n          [-120.72055, 47.50916, 1246],\\n          [-120.7198, 47.50956, 1244],\\n          [-120.71976, 47.50979, 1243],\\n          [-120.71914, 47.51013, 1228],\\n          [-120.7187, 47.5109, 1209],\\n          [-120.71809, 47.51145, 1201],\\n          [-120.7183, 47.51144, 1196],\\n          [-120.71859, 47.51126, 1193],\\n          [-120.71843, 47.51149, 1189],\\n          [-120.71816, 47.51166, 1184],\\n          [-120.71804, 47.51228, 1172],\\n          [-120.71832, 47.51201, 1165],\\n          [-120.71832, 47.51226, 1158],\\n          [-120.71853, 47.51218, 1151],\\n          [-120.7185, 47.51246, 1148],\\n          [-120.71875, 47.51235, 1139],\\n          [-120.71847, 47.51282, 1129],\\n          [-120.71861, 47.51285, 1123],\\n          [-120.71843, 47.51305, 1114],\\n          [-120.71886, 47.513, 1108],\\n          [-120.7185, 47.5133, 1101],\\n          [-120.71856, 47.51364, 1093],\\n          [-120.7184, 47.51454, 1076],\\n          [-120.71901, 47.51396, 1063],\\n          [-120.71943, 47.51376, 1059],\\n          [-120.71959, 47.51378, 1055],\\n          [-120.71926, 47.51421, 1048],\\n          [-120.71941, 47.51439, 1045],\\n          [-120.71946, 47.51521, 1033],\\n          [-120.71912, 47.51585, 1022],\\n          [-120.71922, 47.5159, 1018],\\n          [-120.71946, 47.51573, 1016],\\n          [-120.71969, 47.51573, 1012],\\n          [-120.71955, 47.51596, 1007],\\n          [-120.71987, 47.51588, 1003],\\n          [-120.71993, 47.51606, 999],\\n          [-120.71983, 47.51654, 991],\\n          [-120.71928, 47.51703, 984],\\n          [-120.71922, 47.51739, 979],\\n          [-120.71866, 47.51827, 970],\\n          [-120.71802, 47.51868, 966],\\n          [-120.71801, 47.51915, 960],\\n          [-120.71781, 47.52, 952],\\n          [-120.71721, 47.52034, 942],\\n          [-120.71724, 47.5206, 934],\\n          [-120.71758, 47.52038, 929],\\n          [-120.71749, 47.52078, 921],\\n          [-120.71784, 47.52068, 916],\\n          [-120.7175, 47.52127, 911],\\n          [-120.71776, 47.52178, 902],\\n          [-120.71798, 47.52159, 897],\\n          [-120.71812, 47.52165, 894],\\n          [-120.71818, 47.52183, 891],\\n          [-120.71799, 47.52209, 885],\\n          [-120.71797, 47.52251, 881],\\n          [-120.71752, 47.52306, 876],\\n          [-120.71737, 47.52356, 868],\\n          [-120.71676, 47.52413, 857],\\n          [-120.71706, 47.52463, 854],\\n          [-120.71713, 47.52494, 850],\\n          [-120.71702, 47.52545, 848],\\n          [-120.716, 47.52651, 835],\\n          [-120.71524, 47.52684, 835],\\n          [-120.71507, 47.5274, 832],\\n          [-120.71477, 47.52768, 831],\\n          [-120.71462, 47.52804, 834],\\n          [-120.71395, 47.5286, 833],\\n          [-120.7137, 47.52916, 832],\\n          [-120.71318, 47.52945, 833],\\n          [-120.7126, 47.52993, 833],\\n          [-120.71224, 47.53002, 831],\\n          [-120.71158, 47.53096, 816],\\n          [-120.71091, 47.53141, 812],\\n          [-120.71074, 47.53163, 808],\\n          [-120.70994, 47.53212, 798],\\n          [-120.70947, 47.53285, 788],\\n          [-120.70922, 47.53345, 782],\\n          [-120.70881, 47.53385, 774],\\n          [-120.70835, 47.53455, 768],\\n          [-120.70807, 47.53525, 755],\\n          [-120.70804, 47.53593, 740],\\n          [-120.7085, 47.53549, 728],\\n          [-120.70861, 47.53578, 722],\\n          [-120.70849, 47.53614, 716],\\n          [-120.70867, 47.53611, 713],\\n          [-120.70889, 47.53591, 708],\\n          [-120.70892, 47.53597, 707],\\n          [-120.70865, 47.53653, 700],\\n          [-120.70855, 47.53732, 687],\\n          [-120.70829, 47.53813, 671],\\n          [-120.70798, 47.53843, 666],\\n          [-120.70786, 47.5387, 662],\\n          [-120.70739, 47.53891, 658],\\n          [-120.70688, 47.53935, 651],\\n          [-120.70742, 47.53927, 645],\\n          [-120.7078, 47.5394, 639],\\n          [-120.70818, 47.53931, 635],\\n          [-120.70832, 47.53916, 632],\\n          [-120.70832, 47.53958, 623],\\n          [-120.70827, 47.53965, 622],\\n          [-120.70813, 47.53966, 620],\\n          [-120.70827, 47.53978, 616],\\n          [-120.7085, 47.53966, 612],\\n          [-120.70868, 47.53942, 608],\\n          [-120.70862, 47.54024, 596],\\n          [-120.70839, 47.54024, 593],\\n          [-120.70874, 47.54043, 588],\\n          [-120.70888, 47.54034, 584],\\n          [-120.70899, 47.54007, 582],\\n          [-120.70906, 47.54014, 579],\\n          [-120.70889, 47.54099, 564],\\n          [-120.70859, 47.54094, 560],\\n          [-120.70882, 47.54112, 557],\\n          [-120.70902, 47.54111, 556],\\n          [-120.71017, 47.54025, 539],\\n          [-120.71012, 47.54068, 529],\\n          [-120.70976, 47.541, 524],\\n          [-120.7102, 47.54099, 517],\\n          [-120.70986, 47.54122, 509],\\n          [-120.71016, 47.5412, 503],\\n          [-120.70997, 47.54134, 499],\\n          [-120.71028, 47.54134, 493],\\n          [-120.71008, 47.54147, 487],\\n          [-120.71039, 47.54145, 484],\\n          [-120.70965, 47.54189, 473],\\n          [-120.71042, 47.54184, 459],\\n          [-120.71104, 47.5415, 453],\\n          [-120.71073, 47.54198, 443],\\n          [-120.71079, 47.54201, 440],\\n          [-120.71135, 47.54161, 436],\\n          [-120.71152, 47.54165, 433],\\n          [-120.71122, 47.54213, 424],\\n          [-120.71018, 47.54293, 408],\\n          [-120.70907, 47.54338, 400],\\n          [-120.70884, 47.5437, 401],\\n          [-120.70938, 47.54398, 412],\\n          [-120.70966, 47.54403, 416],\\n          [-120.7097, 47.54416, 418]\\n        ]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Colchuck Lake\\",\\n        \\"kind\\": \\"water\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-120.83379, 47.49315]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Aasgard Pass\\",\\n        \\"kind\\": \\"pass\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-120.82245, 47.48078]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Lake Viviane\\",\\n        \\"kind\\": \\"water\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-120.78378, 47.48249]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Snow Lakes\\",\\n        \\"kind\\": \\"water\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-120.74993, 47.48306]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Nada Lake\\",\\n        \\"kind\\": \\"water\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-120.73801, 47.49449]\\n      }\\n    }\\n  ]\\n}\\n","kind":"data"},{"path":"main.pathogen","text":"// How high the walk goes: its profile, drawn from the\\n// height at each place.\\n//\\n// Map data from OpenStreetMap, openstreetmap.org/copyright,\\n// available under the Open Database License (ODbL).\\n// Heights: U.S. Geological Survey.\\nimport track from \\"./data/enchantments.geojson\\";\\n\\ndefine ViewBox(0, 0, 360, 280);\\n\\nlet paper = PathLayer('paper') #{\\n  fill: #f4f1ea;\\n  stroke: none;\\n};\\nlet heights = PathLayer('heights') #{\\n  fill: #c2410c;\\n  stroke: none;\\n};\\nlet marks = PathLayer('marks') #{\\n  fill: #f4f1ea;\\n  stroke: #1f3a34;\\n  stroke-width: 2;\\n};\\nlet drawing = GroupLayer('drawing') #{};\\ndrawing.append(heights, marks);\\nlet words = TextLayer('words') #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 10;\\n  fill: #1f3a34;\\n};\\n\\n// A place is now three numbers: longitude, latitude, and\\n// its height above the sea, in metres.\\nlet places = track.features[0].geometry.coordinates;\\n\\nlet metresPerDegree = 111195;\\n\\nfn metresBetween(here, there) {\\n  let north = (there[1] - here[1]) * metresPerDegree;\\n  let east = (there[0] - here[0]) * metresPerDegree * cos(rad(here[1]));\\n  return sqrt(north * north + east * east);\\n}\\n\\n// How far along the walk each place is, in miles: the\\n// steps added up, and the sum so far kept for each place.\\nlet along = [0];\\nlet total = 0;\\nfor ([lonLat, index] in places) {\\n  if (index > 0) {\\n    total = total + metresBetween(places[index - 1], lonLat) / 1609.344;\\n    along.push(total);\\n  }\\n}\\n\\n// The lowest and the highest place, each by its number.\\nlet lowest = 0;\\nlet highest = 0;\\nfor ([lonLat, index] in places) {\\n  if (lonLat[2] \\u003c places[lowest][2]) {\\n    lowest = index;\\n  }\\n  if (lonLat[2] > places[highest][2]) {\\n    highest = index;\\n  }\\n}\\nlet low = places[lowest][2];\\nlet high = places[highest][2];\\n\\n// The strip the profile is drawn in. Its foot is a little\\n// under the lowest place, so the lowest place sits a fifth\\n// of the way up.\\nlet strip = {\\n  x: 30,\\n  y: 40,\\n  width: 300,\\n  height: 110,\\n};\\nlet foot = strip.y + strip.height;\\nlet base = low - (high - low) / 4;\\n\\n// Where a place sits in the strip: how far along, from left\\n// to right, and how high, from the foot up.\\nfn spot(index) {\\n  let x = strip.x + along[index] / total * strip.width;\\n  let y = foot - (places[index][2] - base) / (high - base) * strip.height;\\n  return Point(x, y);\\n}\\n\\n// A height in feet, as a print writes it: 7,831.\\nfn feet(metres) {\\n  let whole = round(metres / 0.3048);\\n  if (whole \\u003c 1000) {\\n    return \`\${whole}\`;\\n  }\\n  let rest = whole % 1000;\\n  let digits = \`\${rest}\`;\\n  if (rest \\u003c 100) {\\n    digits = \`0\${rest}\`;\\n  }\\n  if (rest \\u003c 10) {\\n    digits = \`00\${rest}\`;\\n  }\\n  return \`\${floor(whole / 1000)},\${digits}\`;\\n}\\n\\npaper.apply {\\n  rect(0, 0, 360, 280);\\n}\\n\\n// The profile as one filled shape: along the places, then\\n// down to the foot and back.\\nheights.apply {\\n  M strip.x foot\\n  for ([lonLat, index] in places) {\\n    let here = spot(index);\\n    L here.x here.y\\n  }\\n  L calc(strip.x + strip.width) foot\\n  Z\\n}\\n\\n// A ring on the highest place.\\nmarks.apply {\\n  let top = spot(highest);\\n  circle(top.x, top.y, 4);\\n}\\n\\nwords.apply {\\n  text(30, 180)\`Start: \${feet(places.first[2])} ft\`;\\n  text(30, 196)\`Highest: \${feet(high)} ft, \${toFixed(along[highest], 1)} miles along\`;\\n  text(30, 212)\`Lowest: \${feet(low)} ft, \${toFixed(along[lowest], 1)} miles along\`;\\n  text(30, 228)\`Finish: \${feet(places.last[2])} ft, \${toFixed(total, 1)} miles along\`;\\n}\\n","kind":"program"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post71/03-heights/main.svg"}]}</script>
+</mini-workspace></p>
+<p>A <strong>profile</strong> is the walk drawn a second way: how far along it you
+are, from left to right, against how high you are. The first of those
+is the sum from the section before, kept as it grows:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">along</span> = [<span class="num">0</span>];
+<span class="kw">let</span> <span class="id">total</span> = <span class="num">0</span>;
+<span class="kw">for</span> ([<span class="id">lonLat</span>, <span class="id">index</span>] <span class="kw">in</span> <span class="id">places</span>) {
+  <span class="kw">if</span> (<span class="id">index</span> &gt; <span class="num">0</span>) {
+    <span class="id">total</span> = <span class="id">total</span> + <span class="fn">metresBetween</span>(<span class="id">places</span>[<span class="id">index</span> - <span class="num">1</span>], <span class="id">lonLat</span>) / <span class="num">1609.344</span>;
+    <span class="id">along</span>.<span class="mt">push</span>(<span class="id">total</span>);
+  }
+}
+</code></pre><p><code>along</code> ends up with a number for each place: how many miles of the
+walk are behind it. The second is already in the file, as
+<code>lonLat[2]</code>. One loop finds the lowest place and the highest, each by
+its number in the list:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">lowest</span> = <span class="num">0</span>;
+<span class="kw">let</span> <span class="id">highest</span> = <span class="num">0</span>;
+<span class="kw">for</span> ([<span class="id">lonLat</span>, <span class="id">index</span>] <span class="kw">in</span> <span class="id">places</span>) {
+  <span class="kw">if</span> (<span class="id">lonLat</span>[<span class="num">2</span>] &lt; <span class="id">places</span>[<span class="id">lowest</span>][<span class="num">2</span>]) {
+    <span class="id">lowest</span> = <span class="id">index</span>;
+  }
+  <span class="kw">if</span> (<span class="id">lonLat</span>[<span class="num">2</span>] &gt; <span class="id">places</span>[<span class="id">highest</span>][<span class="num">2</span>]) {
+    <span class="id">highest</span> = <span class="id">index</span>;
+  }
+}
+<span class="kw">let</span> <span class="id">low</span> = <span class="id">places</span>[<span class="id">lowest</span>][<span class="num">2</span>];
+<span class="kw">let</span> <span class="id">high</span> = <span class="id">places</span>[<span class="id">highest</span>][<span class="num">2</span>];
+</code></pre><p>With those, a place&#39;s spot in the strip is two shares: how far along
+out of the whole length, and how high out of the whole range.</p>
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">spot</span>(<span class="id">index</span>) {
+  <span class="kw">let</span> <span class="id">x</span> = <span class="id">strip</span>.<span class="id">x</span> + <span class="id">along</span>[<span class="id">index</span>] / <span class="id">total</span> * <span class="id">strip</span>.<span class="id">width</span>;
+  <span class="kw">let</span> <span class="id">y</span> = <span class="id">foot</span> - (<span class="id">places</span>[<span class="id">index</span>][<span class="num">2</span>] - <span class="id">base</span>) / (<span class="id">high</span> - <span class="id">base</span>) * <span class="id">strip</span>.<span class="id">height</span>;
+  <span class="kw">return</span> <span class="fn">Point</span>(<span class="id">x</span>, <span class="id">y</span>);
+}
+</code></pre><p><code>base</code> is a little under the lowest place, so that the lowest place
+sits a fifth of the way up the strip and the shape has some body under
+it. The shape itself is the line through every spot, then down to the
+strip&#39;s foot and back.</p>
+<p>The heights are metres, and this print is in miles and feet. A foot is
+0.3048 of a metre, and the sample&#39;s <code>feet</code> divides by that, rounds, and
+puts a comma after the thousands, since <code>toFixed</code> doesn&#39;t.</p>
+<p>The Washington Trails Association
+<a href="https://www.wta.org/go-hiking/hikes/enchantment-lakes">gives the hike&#39;s highest point as 7,800 feet</a>.
+The file&#39;s highest place is at 7,831.</p>
+<h2>The kit</h2>
+<h3>The walk&#39;s sums</h3>
+<p>Put that work in a <a href="/docs#modules-modules">module</a>, a file that starts
+with <code>module;</code> and marks what other files may use with <code>export</code>, and
+you have half the kit:</p>
+<ul>
+<li><strong><code>metresBetween</code>, <code>coordinates</code> and <code>feet</code>,</strong> as they are above.</li>
+<li><strong><code>steps</code>,</strong> a new function, which returns the list of distances from
+each place to the next, and <strong><code>miles</code>,</strong> now a function too, which
+adds that list up. <strong><code>milesAlong</code></strong> is the list <code>along</code> from the
+section before.</li>
+<li><strong><code>placesOf</code>,</strong> which takes the walk&#39;s feature and returns its
+places. A walk recorded in several pieces is a <code>MultiLineString</code>, a
+list of lines, and <code>placesOf</code> puts the pieces end to end.</li>
+<li><strong><code>fit</code>,</strong> which is the box and the scale above as one function. It
+takes the places and a frame, and returns the walk as a list of
+<a href="/docs#syntax-points">points</a> on the page.</li>
+</ul>
+<p><code>routeLine</code> draws the line through those points:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/poster.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">routeLine</span>(<span class="id">points</span>) {
+  <span class="kw">let</span> <span class="id">start</span> = <span class="id">points</span>[<span class="num">0</span>];
+  M start.x start.y
+  <span class="kw">for</span> (<span class="id">point</span> <span class="kw">in</span> <span class="id">points</span>) {
+    L point.x point.y
+  }
+}
+</code></pre><h3>The look</h3>
+<p>The other half is the look, and a look has to serve every order. So
+nothing in it is a fixed size or a fixed colour.</p>
+<p><strong>Sizes are shares of the page.</strong> <code>layout</code> takes a page and says where
+things go, each as a fraction of its width or height. <code>unit</code> is a
+hundredth of the page&#39;s width, and line widths and letter heights are
+so many units. The same layout is right on A4 and on a poster more
+than four times its area.</p>
+<p><strong>Colours are the order&#39;s.</strong> <code>look</code> returns a
+<a href="/docs#syntax-style-blocks">style</a> for each layer, with the order&#39;s
+colours written in:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/poster.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">look</span>(<span class="id">order</span>, <span class="id">page</span>) {
+  <span class="kw">let</span> <span class="id">unit</span> = <span class="id">page</span>.<span class="id">width</span> / <span class="num">100</span>;
+  <span class="kw">return</span> {
+    <span class="id">sheet</span>: #{
+      <span class="pr">fill</span>: <span class="str">\${order.background}</span>;
+      <span class="pr">stroke</span>: <span class="id">none</span>;
+    },
+    <span class="id">route</span>: #{
+      <span class="pr">fill</span>: <span class="id">none</span>;
+      <span class="pr">stroke</span>: <span class="str">\${order.ink}</span>;
+      <span class="pr">stroke-width</span>: <span class="str">\${unit * 0.55}</span>;
+      <span class="pr">stroke-linejoin</span>: <span class="id">round</span>;
+      <span class="pr">stroke-linecap</span>: <span class="id">round</span>;
+    },
+  };
+}
+</code></pre><p><code>\${order.ink}</code> puts a value into a style, as it does into text. The
+listing shows two of the seven styles; the kit&#39;s <code>look</code> has the rest.</p>
+<h3>Lettering</h3>
+<p><strong>Lettering is outlines.</strong> An SVG file
+<a href="/docs#exporting-svg-export">names a font and doesn&#39;t carry it</a>, so
+text looks different wherever the font is missing. The title is drawn
+as shapes, which look the same everywhere:
+<a href="/docs#path-blocks-pathblockfromglyphtext-styles"><code>PathBlock.fromGlyph</code></a>
+turns a line of text into the outline of each letter, in a
+<a href="/docs#workspace-files-font-files">font file the workspace holds</a>.
+<a href="/blog/one-guest-list-every-place-card">Part 4 of this series</a> wrote a
+function that draws such a line with its middle at a point, and makes
+it smaller if it is wider than the room it has. This kit&#39;s <code>lettering</code>
+is that function with one thing added, a size:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/poster.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">lettering</span>(<span class="id">words</span>, <span class="id">face</span>, <span class="id">at</span>, <span class="id">set</span>) {
+  <span class="kw">let</span> <span class="id">glyphs</span> = <span class="id">PathBlock</span>.<span class="mt">fromGlyph</span>(<span class="id">words</span>, <span class="id">face</span>);
+  <span class="kw">let</span> <span class="id">width</span> = <span class="num">0</span>;
+  <span class="kw">for</span> (<span class="id">glyph</span> <span class="kw">in</span> <span class="id">glyphs</span>) {
+    <span class="id">width</span> = <span class="id">width</span> + <span class="id">glyph</span>.<span class="id">advanceWidth</span>;
+  }
+  <span class="kw">let</span> <span class="id">scale</span> = <span class="fn">min</span>(<span class="id">set</span>.<span class="id">size</span> / <span class="num">100</span>, <span class="id">set</span>.<span class="id">room</span> / <span class="id">width</span>);
+  <span class="kw">let</span> <span class="id">x</span> = <span class="id">at</span>.<span class="id">x</span> - <span class="id">width</span> * <span class="id">scale</span> / <span class="num">2</span>;
+  <span class="kw">for</span> (<span class="id">glyph</span> <span class="kw">in</span> <span class="id">glyphs</span>) {
+    <span class="kw">if</span> (!<span class="id">glyph</span>.<span class="id">isEmpty</span>) {
+      <span class="id">glyph</span>.<span class="mt">scale</span>(<span class="id">scale</span>, <span class="id">scale</span>).<span class="mt">drawTo</span>(<span class="id">x</span>, <span class="id">at</span>.<span class="id">y</span>);
+    }
+    <span class="id">x</span> = <span class="id">x</span> + <span class="id">glyph</span>.<span class="id">advanceWidth</span> * <span class="id">scale</span>;
+  }
+}
+</code></pre><p><code>face</code> is the font at a size of 100, so a scale of <code>set.size / 100</code>
+sets the line at a font size of <code>set.size</code>. In this font the capital
+letters come out shorter than that number. <code>min</code> takes that scale or
+the one that makes the line exactly fill <code>set.room</code>, whichever is
+smaller. A customer&#39;s title can be any length, and it will fit.</p>
+<p><code>titleBlock</code> calls <code>lettering</code> four times: the title, a subtitle, how
+far and when, and the two ends as coordinates. <code>endRings</code> marks the
+ends on the line itself: a ring where the walk starts, and a ring with
+a dot in it where it ends.</p>
+<h3>The profile&#39;s labels</h3>
+<p>The print has the profile of the section before under its map, and a
+label there has to earn its room. The kit labels two kinds of place.</p>
+<p><strong>The walk&#39;s high and low points.</strong> <code>highsAndLows</code> goes along the walk
+and keeps the highest place it has passed. Once the walk is 60 metres
+below that place, the place was a high point, and the walk is on its
+way down. Then it keeps the lowest place and waits for a rise of 60
+metres, in the same way. Here the top is at 2,387 metres, and when the
+walk is down to 2,327 the kit knows. The two ends are always in the
+list, and a dip or a bump of less than 60 metres beside either end
+isn&#39;t. For this walk the list is three places: the start, one high
+point and the finish. The Enchantments is one long climb and one
+longer way down. The function is in the kit to read.</p>
+<p><strong>The named places in the file.</strong> <code>labelled</code> adds every feature after
+the first that is a <code>Point</code> with a name, each at the place of the walk
+nearest to it. A high or low point within 400 metres of that place
+takes the name, which is how the high point comes to be called Aasgard
+Pass. A named place whose label would stand that near another label
+is left out, and so is one more than a kilometre from the walk. The line that does it, <code>label.name = place.name;</code>,
+<a href="/docs#objects-writing-properties">writes a value into an object</a> the
+loop already holds. The list of named places is the seller&#39;s to edit:
+five are in this file, and a file with none gets three labels and no
+names but Start and Finish.</p>
+<p><strong>A label&#39;s height is the walk&#39;s.</strong> It is the height of the walk at
+the labelled place, not of the thing the place is named for. The high
+point is about a hundred metres from the pass, and the walk&#39;s place
+nearest the pass itself is 11 metres lower. A lake&#39;s label gives
+the height of the path where it passes nearest, which is above the
+water.</p>
+<p>A label stands upright over its point, so that labels can stand close
+together. <code>upright</code> is <code>lettering</code> turned a quarter turn: each letter
+gets <code>.rotate(-90deg)</code> before it is drawn, and the line advances up the
+page and not across it.</p>
+<h3>The program</h3>
+<p><mini-workspace code-open caption="A print on A4, from the kit and one order written in the program. Under the map is the walk's profile, with seven labels: its two ends, its high point, and four lakes it passes, each with the walk's height there. The lettering is Bebas Neue, drawn as outlines. The small line at the foot is the credit the two sources ask for: map data from OpenStreetMap, openstreetmap.org/copyright, and heights from the U.S. Geological Survey.">
+  <code>// A print of a walk, with its look in a kit.
+// One unit is a millimetre.
+//
+// Map data from OpenStreetMap, openstreetmap.org/copyright,
+// available under the Open Database License (ODbL).
+// Heights: U.S. Geological Survey.
+import * as kit from "./parts/poster.pathogen";
+import track from "./data/enchantments.geojson";
+
+// The font is Bebas Neue, Copyright (c) 2010 by Dharma
+// Type, under the SIL Open Font License, Version 1.1.
+@font "./fonts/BebasNeue-Regular.ttf";
+
+// The kit asks for the face at a size of 100.
+let face = #{
+  font-family: BebasNeue-Regular;
+  font-size: 100;
+};
+
+// One order, written here for now: its words, the distance
+// it prints, and its colours.
+let order = {
+  title: 'The Enchantments',
+  subtitle: 'Central Cascades, Washington',
+  date: '14 August 2026',
+  miles: 18,
+  background: '#f4f1ea',
+  ink: '#1f3a34',
+  accent: '#c2410c',
+};
+
+// The paper: A4, upright.
+let page = {
+  width: 210,
+  height: 297,
+};
+
+// The walk: the file's first feature, and its places.
+let walk = track.features[0];
+let places = kit.placesOf(walk);
+
+define ViewBox(0, 0, page.width, page.height);
+
+// A layer for each part of the print, in the order's
+// colours: the sheet, the drawing of the walk, its profile,
+// and the words.
+let look = kit.look(order, page);
+let sheet = PathLayer('sheet') &lt;&lt; look.sheet;
+let route = PathLayer('route') &lt;&lt; look.route;
+let marks = PathLayer('marks') &lt;&lt; look.marks;
+let drawing = GroupLayer('drawing') #{};
+drawing.append(route, marks);
+let heights = PathLayer('heights') &lt;&lt; look.heights;
+let leaders = PathLayer('leaders') &lt;&lt; look.leaders;
+let climb = GroupLayer('climb') #{};
+climb.append(heights, leaders);
+let ink = PathLayer('ink') &lt;&lt; look.ink;
+let small = TextLayer('small') &lt;&lt; look.small;
+let words = GroupLayer('words') #{};
+words.append(ink, small);
+
+let points = kit.fit(places, kit.layout(page).frame);
+let profile = kit.profileOf(track, places, page);
+
+sheet.apply {
+  rect(0, 0, page.width, page.height);
+}
+
+route.apply {
+  kit.routeLine(points);
+}
+
+marks.apply {
+  kit.endRings(points, page);
+}
+
+heights.apply {
+  kit.profileShape(profile);
+}
+
+leaders.apply {
+  kit.leaders(profile);
+}
+
+ink.apply {
+  kit.titleBlock(order, places, face, page);
+  kit.profileWords(profile, face);
+}
+
+small.apply {
+  kit.credit(walk, page).drawTo(0, 0);
+}
+</code>
+  <img src="/blog/samples/post71/04-poster/main.svg" alt="A print on A4, from the kit and one order written in the program. Under the map is the walk's profile, with seven labels: its two ends, its high point, and four lakes it passes, each with the walk's height there. The lettering is Bebas Neue, drawn as outlines. The small line at the foot is the credit the two sources ask for: map data from OpenStreetMap, openstreetmap.org/copyright, and heights from the U.S. Geological Survey." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/enchantments.geojson","text":"{\\n  \\"type\\": \\"FeatureCollection\\",\\n  \\"features\\": [\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"The Enchantments\\",\\n        \\"from\\": \\"Stuart Lake trailhead\\",\\n        \\"to\\": \\"Snow Lakes trailhead\\",\\n        \\"credit\\": \\"Map data from OpenStreetMap\\",\\n        \\"terms\\": \\"openstreetmap.org/copyright\\",\\n        \\"licence\\": \\"Open Database License (ODbL) 1.0: opendatacommons.org/licenses/odbl/1-0\\",\\n        \\"changes\\": \\"30 ways joined into one line and cut from 2414 points to 638. Taken 2026-12-23.\\",\\n        \\"heights\\": \\"Heights: U.S. Geological Survey\\",\\n        \\"heightsAre\\": \\"metres, each place's third number, from the 3D Elevation Program of the U.S. Geological Survey (public domain)\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"LineString\\",\\n        \\"coordinates\\": [\\n          [-120.82077, 47.52779, 1036],\\n          [-120.82099, 47.52774, 1037],\\n          [-120.82094, 47.52741, 1041],\\n          [-120.82156, 47.52658, 1052],\\n          [-120.82167, 47.526, 1057],\\n          [-120.82194, 47.52537, 1060],\\n          [-120.82251, 47.52458, 1062],\\n          [-120.82261, 47.52417, 1064],\\n          [-120.82243, 47.52368, 1072],\\n          [-120.82325, 47.5228, 1084],\\n          [-120.82307, 47.52213, 1095],\\n          [-120.82338, 47.52111, 1112],\\n          [-120.82322, 47.52052, 1120],\\n          [-120.82367, 47.51967, 1114],\\n          [-120.82444, 47.51912, 1115],\\n          [-120.82522, 47.51876, 1127],\\n          [-120.82514, 47.51845, 1126],\\n          [-120.82524, 47.51784, 1131],\\n          [-120.82568, 47.517, 1133],\\n          [-120.8262, 47.5164, 1134],\\n          [-120.82633, 47.51578, 1144],\\n          [-120.82654, 47.51535, 1149],\\n          [-120.82701, 47.51504, 1152],\\n          [-120.82747, 47.5143, 1162],\\n          [-120.82781, 47.51351, 1164],\\n          [-120.82787, 47.51264, 1162],\\n          [-120.82809, 47.51252, 1162],\\n          [-120.82816, 47.51223, 1163],\\n          [-120.82876, 47.51185, 1170],\\n          [-120.82893, 47.51157, 1174],\\n          [-120.82896, 47.51141, 1177],\\n          [-120.82863, 47.51083, 1187],\\n          [-120.82867, 47.51068, 1188],\\n          [-120.82946, 47.50987, 1193],\\n          [-120.82941, 47.50975, 1196],\\n          [-120.8303, 47.50923, 1203],\\n          [-120.8308, 47.50927, 1210],\\n          [-120.83103, 47.50915, 1212],\\n          [-120.83168, 47.50903, 1222],\\n          [-120.83226, 47.50917, 1228],\\n          [-120.83242, 47.50907, 1230],\\n          [-120.83251, 47.50863, 1242],\\n          [-120.8329, 47.50858, 1249],\\n          [-120.83317, 47.50817, 1255],\\n          [-120.8343, 47.50772, 1272],\\n          [-120.83489, 47.50765, 1285],\\n          [-120.83519, 47.50751, 1289],\\n          [-120.83548, 47.50769, 1295],\\n          [-120.83571, 47.50769, 1298],\\n          [-120.83607, 47.50782, 1301],\\n          [-120.83644, 47.50769, 1310],\\n          [-120.8367, 47.50783, 1318],\\n          [-120.83696, 47.50786, 1327],\\n          [-120.83752, 47.50768, 1343],\\n          [-120.83774, 47.50768, 1347],\\n          [-120.83796, 47.50752, 1348],\\n          [-120.83853, 47.50731, 1356],\\n          [-120.83901, 47.50669, 1361],\\n          [-120.83892, 47.50628, 1366],\\n          [-120.8399, 47.50541, 1378],\\n          [-120.84035, 47.50513, 1378],\\n          [-120.84028, 47.50492, 1375],\\n          [-120.84036, 47.50446, 1375],\\n          [-120.84025, 47.50412, 1372],\\n          [-120.8401, 47.50408, 1371],\\n          [-120.84011, 47.50401, 1374],\\n          [-120.84055, 47.5038, 1373],\\n          [-120.84087, 47.50351, 1373],\\n          [-120.84092, 47.50331, 1373],\\n          [-120.8412, 47.50298, 1377],\\n          [-120.84182, 47.50272, 1374],\\n          [-120.84194, 47.50258, 1375],\\n          [-120.84195, 47.50245, 1378],\\n          [-120.84184, 47.50234, 1380],\\n          [-120.84126, 47.50228, 1389],\\n          [-120.84142, 47.50193, 1397],\\n          [-120.84179, 47.50162, 1401],\\n          [-120.84264, 47.50157, 1406],\\n          [-120.84246, 47.50142, 1413],\\n          [-120.84256, 47.50123, 1419],\\n          [-120.84329, 47.50073, 1431],\\n          [-120.84399, 47.50048, 1439],\\n          [-120.84396, 47.50002, 1451],\\n          [-120.84346, 47.50006, 1458],\\n          [-120.84326, 47.50017, 1458],\\n          [-120.84278, 47.50025, 1465],\\n          [-120.84261, 47.50019, 1470],\\n          [-120.84258, 47.50008, 1475],\\n          [-120.8423, 47.50006, 1480],\\n          [-120.84216, 47.49993, 1484],\\n          [-120.84253, 47.4996, 1495],\\n          [-120.84225, 47.4995, 1498],\\n          [-120.84114, 47.49954, 1501],\\n          [-120.84052, 47.4999, 1510],\\n          [-120.84026, 47.49993, 1511],\\n          [-120.8397, 47.49982, 1514],\\n          [-120.83939, 47.49961, 1512],\\n          [-120.83938, 47.49933, 1517],\\n          [-120.83917, 47.49912, 1527],\\n          [-120.83914, 47.49891, 1528],\\n          [-120.83898, 47.49894, 1536],\\n          [-120.83887, 47.4986, 1546],\\n          [-120.83867, 47.49847, 1553],\\n          [-120.83809, 47.49887, 1576],\\n          [-120.83789, 47.49892, 1578],\\n          [-120.83742, 47.4994, 1565],\\n          [-120.83662, 47.49992, 1561],\\n          [-120.83627, 47.5001, 1565],\\n          [-120.83593, 47.50006, 1569],\\n          [-120.83586, 47.49996, 1576],\\n          [-120.83737, 47.49861, 1605],\\n          [-120.83753, 47.4981, 1604],\\n          [-120.83696, 47.49739, 1619],\\n          [-120.83666, 47.49716, 1625],\\n          [-120.8365, 47.49717, 1630],\\n          [-120.83634, 47.49729, 1637],\\n          [-120.83615, 47.49719, 1641],\\n          [-120.83621, 47.49749, 1644],\\n          [-120.83594, 47.49754, 1652],\\n          [-120.83589, 47.4977, 1656],\\n          [-120.83574, 47.49759, 1658],\\n          [-120.83564, 47.49765, 1661],\\n          [-120.83548, 47.49756, 1665],\\n          [-120.8349, 47.49783, 1684],\\n          [-120.83453, 47.49784, 1692],\\n          [-120.83446, 47.49774, 1694],\\n          [-120.83444, 47.4976, 1697],\\n          [-120.83461, 47.4974, 1703],\\n          [-120.83443, 47.49724, 1707],\\n          [-120.83443, 47.49711, 1709],\\n          [-120.83463, 47.49699, 1710],\\n          [-120.83486, 47.49613, 1708],\\n          [-120.8353, 47.49578, 1715],\\n          [-120.83547, 47.49548, 1714],\\n          [-120.83591, 47.49526, 1704],\\n          [-120.83608, 47.49506, 1699],\\n          [-120.83679, 47.49485, 1694],\\n          [-120.83686, 47.4946, 1691],\\n          [-120.83719, 47.49422, 1700],\\n          [-120.83712, 47.49397, 1702],\\n          [-120.83662, 47.4934, 1700],\\n          [-120.8369, 47.49264, 1696],\\n          [-120.83642, 47.49225, 1700],\\n          [-120.83686, 47.49195, 1704],\\n          [-120.83707, 47.49159, 1707],\\n          [-120.83701, 47.49138, 1703],\\n          [-120.83721, 47.49125, 1701],\\n          [-120.83731, 47.49099, 1699],\\n          [-120.8376, 47.49073, 1702],\\n          [-120.83764, 47.49035, 1708],\\n          [-120.83792, 47.48982, 1720],\\n          [-120.838, 47.48912, 1700],\\n          [-120.83769, 47.48885, 1700],\\n          [-120.83767, 47.48871, 1702],\\n          [-120.83742, 47.48871, 1700],\\n          [-120.83716, 47.48861, 1702],\\n          [-120.83698, 47.48839, 1706],\\n          [-120.83632, 47.48834, 1701],\\n          [-120.83568, 47.48813, 1700],\\n          [-120.83524, 47.48776, 1703],\\n          [-120.8347, 47.48773, 1700],\\n          [-120.83452, 47.48787, 1696],\\n          [-120.83426, 47.48788, 1696],\\n          [-120.83406, 47.4877, 1701],\\n          [-120.83324, 47.48753, 1707],\\n          [-120.83302, 47.48738, 1711],\\n          [-120.8329, 47.48737, 1713],\\n          [-120.83277, 47.48748, 1713],\\n          [-120.83202, 47.48751, 1726],\\n          [-120.8313, 47.48726, 1753],\\n          [-120.83088, 47.4873, 1764],\\n          [-120.8306, 47.48715, 1776],\\n          [-120.83014, 47.48718, 1787],\\n          [-120.83006, 47.48708, 1794],\\n          [-120.82971, 47.48706, 1801],\\n          [-120.82966, 47.48691, 1808],\\n          [-120.82915, 47.48668, 1830],\\n          [-120.82894, 47.48645, 1846],\\n          [-120.82868, 47.48645, 1852],\\n          [-120.82842, 47.48626, 1866],\\n          [-120.82823, 47.48628, 1871],\\n          [-120.82783, 47.48616, 1888],\\n          [-120.82758, 47.48622, 1895],\\n          [-120.82745, 47.4861, 1903],\\n          [-120.82662, 47.48626, 1938],\\n          [-120.82637, 47.48616, 1950],\\n          [-120.82627, 47.48629, 1955],\\n          [-120.82609, 47.48634, 1962],\\n          [-120.82582, 47.48628, 1974],\\n          [-120.82563, 47.48612, 1983],\\n          [-120.82549, 47.48579, 2005],\\n          [-120.82512, 47.48557, 2032],\\n          [-120.8247, 47.48553, 2055],\\n          [-120.8246, 47.48534, 2067],\\n          [-120.82438, 47.48526, 2080],\\n          [-120.82431, 47.48513, 2089],\\n          [-120.82384, 47.48497, 2117],\\n          [-120.82361, 47.48479, 2133],\\n          [-120.8235, 47.48469, 2141],\\n          [-120.82356, 47.48432, 2156],\\n          [-120.82319, 47.48399, 2184],\\n          [-120.82289, 47.48387, 2202],\\n          [-120.82293, 47.48378, 2200],\\n          [-120.82279, 47.48367, 2206],\\n          [-120.82283, 47.48336, 2214],\\n          [-120.82322, 47.48312, 2218],\\n          [-120.82333, 47.48284, 2240],\\n          [-120.82321, 47.48258, 2260],\\n          [-120.82298, 47.48264, 2266],\\n          [-120.82305, 47.48246, 2276],\\n          [-120.82285, 47.4823, 2291],\\n          [-120.82283, 47.48178, 2322],\\n          [-120.82292, 47.48167, 2331],\\n          [-120.82279, 47.48083, 2372],\\n          [-120.82251, 47.48082, 2376],\\n          [-120.82244, 47.48066, 2383],\\n          [-120.82187, 47.48039, 2385],\\n          [-120.82121, 47.48029, 2387],\\n          [-120.82069, 47.48038, 2386],\\n          [-120.82026, 47.48025, 2382],\\n          [-120.82011, 47.47971, 2384],\\n          [-120.82002, 47.47968, 2385],\\n          [-120.81985, 47.47971, 2384],\\n          [-120.81942, 47.48018, 2379],\\n          [-120.81865, 47.48022, 2373],\\n          [-120.81826, 47.48015, 2372],\\n          [-120.81796, 47.47996, 2366],\\n          [-120.81769, 47.48002, 2363],\\n          [-120.81729, 47.47998, 2361],\\n          [-120.81564, 47.47969, 2361],\\n          [-120.81549, 47.47946, 2359],\\n          [-120.8151, 47.47928, 2361],\\n          [-120.81475, 47.47894, 2356],\\n          [-120.81487, 47.47846, 2346],\\n          [-120.8148, 47.47833, 2345],\\n          [-120.81485, 47.47747, 2327],\\n          [-120.81484, 47.4774, 2327],\\n          [-120.81462, 47.4773, 2323],\\n          [-120.81441, 47.47737, 2319],\\n          [-120.81399, 47.47723, 2308],\\n          [-120.81325, 47.47718, 2309],\\n          [-120.81293, 47.47724, 2309],\\n          [-120.81236, 47.47723, 2306],\\n          [-120.81042, 47.47768, 2303],\\n          [-120.80998, 47.47772, 2301],\\n          [-120.80982, 47.47769, 2301],\\n          [-120.80975, 47.47757, 2300],\\n          [-120.80968, 47.47698, 2299],\\n          [-120.80943, 47.47695, 2296],\\n          [-120.80896, 47.47718, 2296],\\n          [-120.80835, 47.47717, 2300],\\n          [-120.80758, 47.4776, 2296],\\n          [-120.80726, 47.47764, 2298],\\n          [-120.80712, 47.47777, 2295],\\n          [-120.80616, 47.47799, 2293],\\n          [-120.80557, 47.47803, 2290],\\n          [-120.80477, 47.47791, 2288],\\n          [-120.8046, 47.47798, 2287],\\n          [-120.8045, 47.47789, 2287],\\n          [-120.80434, 47.47798, 2283],\\n          [-120.80422, 47.47787, 2282],\\n          [-120.80386, 47.47815, 2277],\\n          [-120.80359, 47.47819, 2276],\\n          [-120.80332, 47.47843, 2276],\\n          [-120.80273, 47.47941, 2259],\\n          [-120.80179, 47.47992, 2252],\\n          [-120.8017, 47.48021, 2242],\\n          [-120.80117, 47.4806, 2216],\\n          [-120.80076, 47.48078, 2202],\\n          [-120.80019, 47.48075, 2198],\\n          [-120.79981, 47.48084, 2196],\\n          [-120.79989, 47.48131, 2198],\\n          [-120.79978, 47.48172, 2199],\\n          [-120.7989, 47.48279, 2197],\\n          [-120.79749, 47.48295, 2180],\\n          [-120.79712, 47.48286, 2174],\\n          [-120.79618, 47.48318, 2168],\\n          [-120.79573, 47.48318, 2165],\\n          [-120.79531, 47.48335, 2165],\\n          [-120.79511, 47.48331, 2164],\\n          [-120.79505, 47.48271, 2166],\\n          [-120.79485, 47.48251, 2169],\\n          [-120.7955, 47.48171, 2169],\\n          [-120.79547, 47.48076, 2169],\\n          [-120.79588, 47.47989, 2174],\\n          [-120.79605, 47.47969, 2171],\\n          [-120.79586, 47.4793, 2168],\\n          [-120.79543, 47.47914, 2166],\\n          [-120.79518, 47.47918, 2164],\\n          [-120.79429, 47.47914, 2163],\\n          [-120.79391, 47.47903, 2162],\\n          [-120.79369, 47.47924, 2161],\\n          [-120.79313, 47.47949, 2154],\\n          [-120.79296, 47.4797, 2145],\\n          [-120.79268, 47.47969, 2140],\\n          [-120.79242, 47.47956, 2136],\\n          [-120.79223, 47.47962, 2135],\\n          [-120.79213, 47.48007, 2128],\\n          [-120.79148, 47.48043, 2127],\\n          [-120.79131, 47.48044, 2126],\\n          [-120.79051, 47.48012, 2125],\\n          [-120.78974, 47.47966, 2116],\\n          [-120.7893, 47.47974, 2113],\\n          [-120.78887, 47.47967, 2111],\\n          [-120.78859, 47.4797, 2107],\\n          [-120.78829, 47.47953, 2105],\\n          [-120.78804, 47.47964, 2101],\\n          [-120.7878, 47.47954, 2102],\\n          [-120.78767, 47.47967, 2104],\\n          [-120.78691, 47.47963, 2104],\\n          [-120.78625, 47.47991, 2103],\\n          [-120.78608, 47.47979, 2106],\\n          [-120.78534, 47.48033, 2108],\\n          [-120.78472, 47.48043, 2100],\\n          [-120.7846, 47.48059, 2100],\\n          [-120.78446, 47.48059, 2100],\\n          [-120.78437, 47.48074, 2100],\\n          [-120.78412, 47.48084, 2101],\\n          [-120.7836, 47.48079, 2102],\\n          [-120.78338, 47.48069, 2105],\\n          [-120.78332, 47.48052, 2105],\\n          [-120.78234, 47.48091, 2103],\\n          [-120.78183, 47.48067, 2088],\\n          [-120.78189, 47.48096, 2082],\\n          [-120.78147, 47.48154, 2079],\\n          [-120.78106, 47.48165, 2074],\\n          [-120.78126, 47.4819, 2074],\\n          [-120.78079, 47.48204, 2074],\\n          [-120.78017, 47.48246, 2077],\\n          [-120.77982, 47.48251, 2068],\\n          [-120.77925, 47.48237, 2051],\\n          [-120.77852, 47.4824, 2037],\\n          [-120.778, 47.4825, 2031],\\n          [-120.77779, 47.48238, 2022],\\n          [-120.77786, 47.48227, 2017],\\n          [-120.77764, 47.48216, 2006],\\n          [-120.7778, 47.48206, 2002],\\n          [-120.77778, 47.48197, 1998],\\n          [-120.77859, 47.48145, 1982],\\n          [-120.77865, 47.48133, 1977],\\n          [-120.77909, 47.48115, 1965],\\n          [-120.77884, 47.48099, 1959],\\n          [-120.77854, 47.48104, 1955],\\n          [-120.77836, 47.48096, 1950],\\n          [-120.77836, 47.48086, 1945],\\n          [-120.77814, 47.48085, 1940],\\n          [-120.77772, 47.48108, 1934],\\n          [-120.77751, 47.48106, 1932],\\n          [-120.77706, 47.48079, 1925],\\n          [-120.77701, 47.48057, 1915],\\n          [-120.7769, 47.48054, 1911],\\n          [-120.7763, 47.48063, 1894],\\n          [-120.77597, 47.48083, 1889],\\n          [-120.77574, 47.48081, 1887],\\n          [-120.77543, 47.48058, 1878],\\n          [-120.77534, 47.48038, 1868],\\n          [-120.77524, 47.48042, 1867],\\n          [-120.77483, 47.48022, 1851],\\n          [-120.77454, 47.4802, 1846],\\n          [-120.77431, 47.48002, 1843],\\n          [-120.77409, 47.48007, 1841],\\n          [-120.77341, 47.47999, 1842],\\n          [-120.77315, 47.4802, 1837],\\n          [-120.77288, 47.48002, 1823],\\n          [-120.77248, 47.47993, 1813],\\n          [-120.77282, 47.47966, 1800],\\n          [-120.77309, 47.47927, 1787],\\n          [-120.7727, 47.47928, 1783],\\n          [-120.77201, 47.47904, 1767],\\n          [-120.77174, 47.47876, 1754],\\n          [-120.77124, 47.47853, 1748],\\n          [-120.77107, 47.47821, 1739],\\n          [-120.77069, 47.4783, 1727],\\n          [-120.77011, 47.47789, 1705],\\n          [-120.76981, 47.47803, 1702],\\n          [-120.76952, 47.47805, 1697],\\n          [-120.76892, 47.4779, 1685],\\n          [-120.76847, 47.47823, 1677],\\n          [-120.76807, 47.47835, 1676],\\n          [-120.76765, 47.47825, 1676],\\n          [-120.76718, 47.47848, 1673],\\n          [-120.76613, 47.47931, 1672],\\n          [-120.76577, 47.47923, 1672],\\n          [-120.76522, 47.47944, 1669],\\n          [-120.7644, 47.47958, 1662],\\n          [-120.76427, 47.47942, 1660],\\n          [-120.76365, 47.47949, 1659],\\n          [-120.76291, 47.47934, 1658],\\n          [-120.76242, 47.47934, 1658],\\n          [-120.7615, 47.47966, 1658],\\n          [-120.76098, 47.47963, 1661],\\n          [-120.76042, 47.47945, 1662],\\n          [-120.76022, 47.47921, 1660],\\n          [-120.76019, 47.4789, 1660],\\n          [-120.76001, 47.47869, 1659],\\n          [-120.76032, 47.47845, 1660],\\n          [-120.76029, 47.4783, 1657],\\n          [-120.75953, 47.47782, 1657],\\n          [-120.75913, 47.47732, 1657],\\n          [-120.75724, 47.47731, 1659],\\n          [-120.75668, 47.47779, 1657],\\n          [-120.75634, 47.47791, 1657],\\n          [-120.756, 47.47822, 1657],\\n          [-120.7557, 47.47833, 1658],\\n          [-120.75527, 47.47862, 1660],\\n          [-120.75511, 47.47894, 1657],\\n          [-120.75469, 47.47917, 1658],\\n          [-120.75458, 47.47937, 1658],\\n          [-120.75423, 47.47959, 1660],\\n          [-120.75371, 47.48037, 1661],\\n          [-120.7531, 47.48089, 1665],\\n          [-120.75321, 47.48139, 1661],\\n          [-120.75284, 47.48234, 1658],\\n          [-120.75257, 47.48253, 1660],\\n          [-120.75207, 47.48322, 1659],\\n          [-120.75203, 47.48345, 1658],\\n          [-120.75137, 47.48393, 1660],\\n          [-120.75087, 47.48415, 1660],\\n          [-120.75041, 47.48423, 1659],\\n          [-120.74966, 47.48419, 1658],\\n          [-120.74914, 47.48434, 1656],\\n          [-120.74906, 47.48459, 1657],\\n          [-120.74946, 47.48487, 1657],\\n          [-120.74954, 47.48512, 1658],\\n          [-120.7493, 47.48532, 1657],\\n          [-120.74928, 47.4857, 1656],\\n          [-120.74878, 47.48621, 1661],\\n          [-120.74872, 47.48669, 1662],\\n          [-120.7476, 47.48777, 1678],\\n          [-120.74639, 47.48854, 1674],\\n          [-120.74662, 47.48866, 1669],\\n          [-120.74638, 47.48882, 1663],\\n          [-120.74639, 47.48918, 1662],\\n          [-120.74606, 47.4895, 1651],\\n          [-120.746, 47.4899, 1645],\\n          [-120.74573, 47.49037, 1631],\\n          [-120.74568, 47.49067, 1626],\\n          [-120.74517, 47.49124, 1615],\\n          [-120.7451, 47.49109, 1608],\\n          [-120.74527, 47.4908, 1606],\\n          [-120.74524, 47.49066, 1603],\\n          [-120.74487, 47.49, 1587],\\n          [-120.74462, 47.49064, 1571],\\n          [-120.74357, 47.49145, 1543],\\n          [-120.74305, 47.49233, 1526],\\n          [-120.74305, 47.49275, 1519],\\n          [-120.74266, 47.49315, 1512],\\n          [-120.7421, 47.4941, 1508],\\n          [-120.74157, 47.49444, 1506],\\n          [-120.74098, 47.49565, 1507],\\n          [-120.74054, 47.49595, 1507],\\n          [-120.74035, 47.49662, 1507],\\n          [-120.73988, 47.49687, 1506],\\n          [-120.73901, 47.4969, 1509],\\n          [-120.73857, 47.49683, 1508],\\n          [-120.73769, 47.49691, 1509],\\n          [-120.73533, 47.49786, 1505],\\n          [-120.73504, 47.49787, 1505],\\n          [-120.73453, 47.49769, 1507],\\n          [-120.73418, 47.49767, 1506],\\n          [-120.73341, 47.49786, 1506],\\n          [-120.7329, 47.49812, 1506],\\n          [-120.73219, 47.49827, 1504],\\n          [-120.7318, 47.49823, 1501],\\n          [-120.73126, 47.49877, 1499],\\n          [-120.73075, 47.49902, 1497],\\n          [-120.73055, 47.49923, 1496],\\n          [-120.73005, 47.49936, 1489],\\n          [-120.72963, 47.4997, 1479],\\n          [-120.72963, 47.49994, 1475],\\n          [-120.7298, 47.50005, 1469],\\n          [-120.7298, 47.50017, 1466],\\n          [-120.72889, 47.50166, 1426],\\n          [-120.72856, 47.50174, 1421],\\n          [-120.72831, 47.50199, 1415],\\n          [-120.72833, 47.50168, 1408],\\n          [-120.72787, 47.50211, 1395],\\n          [-120.72764, 47.5025, 1390],\\n          [-120.7271, 47.50269, 1384],\\n          [-120.72574, 47.5035, 1367],\\n          [-120.72565, 47.50366, 1365],\\n          [-120.72484, 47.50399, 1356],\\n          [-120.72477, 47.50409, 1354],\\n          [-120.72488, 47.50447, 1350],\\n          [-120.7247, 47.50437, 1346],\\n          [-120.72451, 47.50489, 1337],\\n          [-120.72413, 47.50517, 1330],\\n          [-120.72404, 47.5051, 1326],\\n          [-120.72345, 47.50566, 1317],\\n          [-120.72324, 47.50567, 1313],\\n          [-120.72235, 47.50654, 1303],\\n          [-120.72211, 47.5067, 1300],\\n          [-120.72168, 47.50681, 1297],\\n          [-120.72154, 47.50721, 1292],\\n          [-120.72098, 47.50773, 1282],\\n          [-120.72128, 47.50775, 1275],\\n          [-120.721, 47.50799, 1271],\\n          [-120.72093, 47.50819, 1270],\\n          [-120.72103, 47.50841, 1264],\\n          [-120.72086, 47.50887, 1253],\\n          [-120.72055, 47.50916, 1246],\\n          [-120.7198, 47.50956, 1244],\\n          [-120.71976, 47.50979, 1243],\\n          [-120.71914, 47.51013, 1228],\\n          [-120.7187, 47.5109, 1209],\\n          [-120.71809, 47.51145, 1201],\\n          [-120.7183, 47.51144, 1196],\\n          [-120.71859, 47.51126, 1193],\\n          [-120.71843, 47.51149, 1189],\\n          [-120.71816, 47.51166, 1184],\\n          [-120.71804, 47.51228, 1172],\\n          [-120.71832, 47.51201, 1165],\\n          [-120.71832, 47.51226, 1158],\\n          [-120.71853, 47.51218, 1151],\\n          [-120.7185, 47.51246, 1148],\\n          [-120.71875, 47.51235, 1139],\\n          [-120.71847, 47.51282, 1129],\\n          [-120.71861, 47.51285, 1123],\\n          [-120.71843, 47.51305, 1114],\\n          [-120.71886, 47.513, 1108],\\n          [-120.7185, 47.5133, 1101],\\n          [-120.71856, 47.51364, 1093],\\n          [-120.7184, 47.51454, 1076],\\n          [-120.71901, 47.51396, 1063],\\n          [-120.71943, 47.51376, 1059],\\n          [-120.71959, 47.51378, 1055],\\n          [-120.71926, 47.51421, 1048],\\n          [-120.71941, 47.51439, 1045],\\n          [-120.71946, 47.51521, 1033],\\n          [-120.71912, 47.51585, 1022],\\n          [-120.71922, 47.5159, 1018],\\n          [-120.71946, 47.51573, 1016],\\n          [-120.71969, 47.51573, 1012],\\n          [-120.71955, 47.51596, 1007],\\n          [-120.71987, 47.51588, 1003],\\n          [-120.71993, 47.51606, 999],\\n          [-120.71983, 47.51654, 991],\\n          [-120.71928, 47.51703, 984],\\n          [-120.71922, 47.51739, 979],\\n          [-120.71866, 47.51827, 970],\\n          [-120.71802, 47.51868, 966],\\n          [-120.71801, 47.51915, 960],\\n          [-120.71781, 47.52, 952],\\n          [-120.71721, 47.52034, 942],\\n          [-120.71724, 47.5206, 934],\\n          [-120.71758, 47.52038, 929],\\n          [-120.71749, 47.52078, 921],\\n          [-120.71784, 47.52068, 916],\\n          [-120.7175, 47.52127, 911],\\n          [-120.71776, 47.52178, 902],\\n          [-120.71798, 47.52159, 897],\\n          [-120.71812, 47.52165, 894],\\n          [-120.71818, 47.52183, 891],\\n          [-120.71799, 47.52209, 885],\\n          [-120.71797, 47.52251, 881],\\n          [-120.71752, 47.52306, 876],\\n          [-120.71737, 47.52356, 868],\\n          [-120.71676, 47.52413, 857],\\n          [-120.71706, 47.52463, 854],\\n          [-120.71713, 47.52494, 850],\\n          [-120.71702, 47.52545, 848],\\n          [-120.716, 47.52651, 835],\\n          [-120.71524, 47.52684, 835],\\n          [-120.71507, 47.5274, 832],\\n          [-120.71477, 47.52768, 831],\\n          [-120.71462, 47.52804, 834],\\n          [-120.71395, 47.5286, 833],\\n          [-120.7137, 47.52916, 832],\\n          [-120.71318, 47.52945, 833],\\n          [-120.7126, 47.52993, 833],\\n          [-120.71224, 47.53002, 831],\\n          [-120.71158, 47.53096, 816],\\n          [-120.71091, 47.53141, 812],\\n          [-120.71074, 47.53163, 808],\\n          [-120.70994, 47.53212, 798],\\n          [-120.70947, 47.53285, 788],\\n          [-120.70922, 47.53345, 782],\\n          [-120.70881, 47.53385, 774],\\n          [-120.70835, 47.53455, 768],\\n          [-120.70807, 47.53525, 755],\\n          [-120.70804, 47.53593, 740],\\n          [-120.7085, 47.53549, 728],\\n          [-120.70861, 47.53578, 722],\\n          [-120.70849, 47.53614, 716],\\n          [-120.70867, 47.53611, 713],\\n          [-120.70889, 47.53591, 708],\\n          [-120.70892, 47.53597, 707],\\n          [-120.70865, 47.53653, 700],\\n          [-120.70855, 47.53732, 687],\\n          [-120.70829, 47.53813, 671],\\n          [-120.70798, 47.53843, 666],\\n          [-120.70786, 47.5387, 662],\\n          [-120.70739, 47.53891, 658],\\n          [-120.70688, 47.53935, 651],\\n          [-120.70742, 47.53927, 645],\\n          [-120.7078, 47.5394, 639],\\n          [-120.70818, 47.53931, 635],\\n          [-120.70832, 47.53916, 632],\\n          [-120.70832, 47.53958, 623],\\n          [-120.70827, 47.53965, 622],\\n          [-120.70813, 47.53966, 620],\\n          [-120.70827, 47.53978, 616],\\n          [-120.7085, 47.53966, 612],\\n          [-120.70868, 47.53942, 608],\\n          [-120.70862, 47.54024, 596],\\n          [-120.70839, 47.54024, 593],\\n          [-120.70874, 47.54043, 588],\\n          [-120.70888, 47.54034, 584],\\n          [-120.70899, 47.54007, 582],\\n          [-120.70906, 47.54014, 579],\\n          [-120.70889, 47.54099, 564],\\n          [-120.70859, 47.54094, 560],\\n          [-120.70882, 47.54112, 557],\\n          [-120.70902, 47.54111, 556],\\n          [-120.71017, 47.54025, 539],\\n          [-120.71012, 47.54068, 529],\\n          [-120.70976, 47.541, 524],\\n          [-120.7102, 47.54099, 517],\\n          [-120.70986, 47.54122, 509],\\n          [-120.71016, 47.5412, 503],\\n          [-120.70997, 47.54134, 499],\\n          [-120.71028, 47.54134, 493],\\n          [-120.71008, 47.54147, 487],\\n          [-120.71039, 47.54145, 484],\\n          [-120.70965, 47.54189, 473],\\n          [-120.71042, 47.54184, 459],\\n          [-120.71104, 47.5415, 453],\\n          [-120.71073, 47.54198, 443],\\n          [-120.71079, 47.54201, 440],\\n          [-120.71135, 47.54161, 436],\\n          [-120.71152, 47.54165, 433],\\n          [-120.71122, 47.54213, 424],\\n          [-120.71018, 47.54293, 408],\\n          [-120.70907, 47.54338, 400],\\n          [-120.70884, 47.5437, 401],\\n          [-120.70938, 47.54398, 412],\\n          [-120.70966, 47.54403, 416],\\n          [-120.7097, 47.54416, 418]\\n        ]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Colchuck Lake\\",\\n        \\"kind\\": \\"water\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-120.83379, 47.49315]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Aasgard Pass\\",\\n        \\"kind\\": \\"pass\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-120.82245, 47.48078]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Lake Viviane\\",\\n        \\"kind\\": \\"water\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-120.78378, 47.48249]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Snow Lakes\\",\\n        \\"kind\\": \\"water\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-120.74993, 47.48306]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Nada Lake\\",\\n        \\"kind\\": \\"water\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-120.73801, 47.49449]\\n      }\\n    }\\n  ]\\n}\\n","kind":"data"},{"path":"main.pathogen","text":"// A print of a walk, with its look in a kit.\\n// One unit is a millimetre.\\n//\\n// Map data from OpenStreetMap, openstreetmap.org/copyright,\\n// available under the Open Database License (ODbL).\\n// Heights: U.S. Geological Survey.\\nimport * as kit from \\"./parts/poster.pathogen\\";\\nimport track from \\"./data/enchantments.geojson\\";\\n\\n// The font is Bebas Neue, Copyright (c) 2010 by Dharma\\n// Type, under the SIL Open Font License, Version 1.1.\\n@font \\"./fonts/BebasNeue-Regular.ttf\\";\\n\\n// The kit asks for the face at a size of 100.\\nlet face = #{\\n  font-family: BebasNeue-Regular;\\n  font-size: 100;\\n};\\n\\n// One order, written here for now: its words, the distance\\n// it prints, and its colours.\\nlet order = {\\n  title: 'The Enchantments',\\n  subtitle: 'Central Cascades, Washington',\\n  date: '14 August 2026',\\n  miles: 18,\\n  background: '#f4f1ea',\\n  ink: '#1f3a34',\\n  accent: '#c2410c',\\n};\\n\\n// The paper: A4, upright.\\nlet page = {\\n  width: 210,\\n  height: 297,\\n};\\n\\n// The walk: the file's first feature, and its places.\\nlet walk = track.features[0];\\nlet places = kit.placesOf(walk);\\n\\ndefine ViewBox(0, 0, page.width, page.height);\\n\\n// A layer for each part of the print, in the order's\\n// colours: the sheet, the drawing of the walk, its profile,\\n// and the words.\\nlet look = kit.look(order, page);\\nlet sheet = PathLayer('sheet') \\u003c\\u003c look.sheet;\\nlet route = PathLayer('route') \\u003c\\u003c look.route;\\nlet marks = PathLayer('marks') \\u003c\\u003c look.marks;\\nlet drawing = GroupLayer('drawing') #{};\\ndrawing.append(route, marks);\\nlet heights = PathLayer('heights') \\u003c\\u003c look.heights;\\nlet leaders = PathLayer('leaders') \\u003c\\u003c look.leaders;\\nlet climb = GroupLayer('climb') #{};\\nclimb.append(heights, leaders);\\nlet ink = PathLayer('ink') \\u003c\\u003c look.ink;\\nlet small = TextLayer('small') \\u003c\\u003c look.small;\\nlet words = GroupLayer('words') #{};\\nwords.append(ink, small);\\n\\nlet points = kit.fit(places, kit.layout(page).frame);\\nlet profile = kit.profileOf(track, places, page);\\n\\nsheet.apply {\\n  rect(0, 0, page.width, page.height);\\n}\\n\\nroute.apply {\\n  kit.routeLine(points);\\n}\\n\\nmarks.apply {\\n  kit.endRings(points, page);\\n}\\n\\nheights.apply {\\n  kit.profileShape(profile);\\n}\\n\\nleaders.apply {\\n  kit.leaders(profile);\\n}\\n\\nink.apply {\\n  kit.titleBlock(order, places, face, page);\\n  kit.profileWords(profile, face);\\n}\\n\\nsmall.apply {\\n  kit.credit(walk, page).drawTo(0, 0);\\n}\\n","kind":"program"},{"path":"parts/poster.pathogen","text":"// A kit for prints of a walk: its line fitted to the page,\\n// its length worked out from its places, its profile with\\n// the high and low points labelled, and the lettering under\\n// them. The page's size and the colours are an order's.\\nmodule;\\n\\n// Metres in one degree of latitude: the Earth's mean\\n// radius, 6,371 km, times two pi, over 360.\\nconst metresPerDegree = 111195;\\nconst metresPerMile = 1609.344;\\n\\n// The row of a table that has a name, or a message that\\n// lists the names there are.\\nfn rowNamed(rows, name, kind) {\\n  let names = [];\\n  let found = [];\\n  for (row in rows) {\\n    names.push(row.name);\\n    if (row.name == name) {\\n      found.push(row);\\n    }\\n  }\\n  assert(found.length > 0, \`no \${kind} is named \${name}: the table has \${names}\`);\\n  assert(found.length == 1, \`\${found.length} rows are named \${name}, and a name is for one \${kind}\`);\\n  return found[0];\\n}\\n\\n// A value as a message shows it: nothing, words in quotes,\\n// or the number it is.\\nfn shown(value) {\\n  if (isNull(value)) {\\n    return 'nothing';\\n  }\\n  return isString(value) ? \`the words \\"\${value}\\"\` : \`\${value}\`;\\n}\\n\\n// A colour the kit can use: a # and six digits, as words.\\nfn isColour(value) {\\n  return isString(value) && value.length == 7 && value[0] == '#';\\n}\\n\\n// An order's row, with every value the kit works from\\n// checked: one that is missing or mistyped stops here, with\\n// a message that names it.\\nexport fn orderNamed(orders, name) {\\n  let order = rowNamed(orders, name, 'order');\\n  for (words in ['title', 'subtitle', 'date']) {\\n    assert(isString(order[words]), \`the order \${name} needs a \${words}, written as words: put a number alone, such as a year, in quotes. It has \${shown(order[words])}\`);\\n  }\\n  assert(isNumber(order.miles) && order.miles > 0, \`the order \${name} needs miles as a number with no quotes and no unit, such as 18. It has \${shown(order.miles)}\`);\\n  for (colour in ['background', 'ink', 'accent']) {\\n    assert(isColour(order[colour]), \`the order \${name} needs a colour for \${colour}: a # and six characters, in quotes, as \\"#f4f1ea\\". YAML reads a bare # as the start of a comment. It has \${shown(order[colour])}\`);\\n  }\\n  return order;\\n}\\n\\n// A paper's row: its width and height, in millimetres. The\\n// kit's layout is for an upright page.\\nexport fn paperNamed(papers, name) {\\n  let paper = rowNamed(papers, name, 'paper');\\n  assert(isNumber(paper.width) && isNumber(paper.height), \`the paper \${name} needs a width and a height, each a number of millimetres\`);\\n  assert(paper.height > paper.width, \`the paper \${name} is \${paper.width} wide and \${paper.height} tall. The kit lays out an upright page, taller than it is wide\`);\\n  return paper;\\n}\\n\\n// The places of a walk, from the feature of a GeoJSON file\\n// that holds it. A walk recorded in several pieces is a\\n// MultiLineString: the pieces are put end to end.\\nexport fn placesOf(walk) {\\n  let kind = walk.geometry.type;\\n  let places = [];\\n  if (kind == 'LineString') {\\n    places = walk.geometry.coordinates;\\n  }\\n  if (kind == 'MultiLineString') {\\n    for (piece in walk.geometry.coordinates) {\\n      for (lonLat in piece) {\\n        places.push(lonLat);\\n      }\\n    }\\n  }\\n  assert(places.length > 1, \`the walk's file holds a \${kind} with \${places.length} places. The kit draws a LineString or a MultiLineString with two places or more\`);\\n  return places;\\n}\\n\\n// How far it is from one place to another, in metres. Over\\n// a few hundred metres the ground is as good as flat, so\\n// this is the long side of a right triangle: so far north,\\n// so far east. A degree of longitude is narrower than a\\n// degree of latitude, by the cosine of the latitude.\\nexport fn metresBetween(here, there) {\\n  let north = (there[1] - here[1]) * metresPerDegree;\\n  let east = (there[0] - here[0]) * metresPerDegree * cos(rad(here[1]));\\n  return sqrt(north * north + east * east);\\n}\\n\\n// How far each place is from the one before it.\\nexport fn steps(places) {\\n  let lengths = [];\\n  for ([lonLat, index] in places) {\\n    if (index > 0) {\\n      lengths.push(metresBetween(places[index - 1], lonLat));\\n    }\\n  }\\n  return lengths;\\n}\\n\\n// The length of the walk, in miles: its steps, added up.\\nexport fn miles(places) {\\n  let total = 0;\\n  for (step in steps(places)) {\\n    total = total + step;\\n  }\\n  return total / metresPerMile;\\n}\\n\\n// How far along the walk each place is, in miles.\\nexport fn milesAlong(places) {\\n  let along = [0];\\n  let total = 0;\\n  for (step in steps(places)) {\\n    total = total + step;\\n    along.push(total / metresPerMile);\\n  }\\n  return along;\\n}\\n\\n// Whether every place of a walk has a height: a third\\n// number, in metres.\\nexport fn hasHeights(places) {\\n  for (lonLat in places) {\\n    if (lonLat.length \\u003c 3 || !isNumber(lonLat[2])) {\\n      return false;\\n    }\\n  }\\n  return true;\\n}\\n\\n// A height in feet, as a print writes it: 7,831.\\nexport fn feet(metres) {\\n  let whole = round(metres / 0.3048);\\n  if (whole \\u003c 1000) {\\n    return \`\${whole}\`;\\n  }\\n  let rest = whole % 1000;\\n  let digits = \`\${rest}\`;\\n  if (rest \\u003c 100) {\\n    digits = \`0\${rest}\`;\\n  }\\n  if (rest \\u003c 10) {\\n    digits = \`00\${rest}\`;\\n  }\\n  return \`\${floor(whole / 1000)},\${digits}\`;\\n}\\n\\n// The walk's high and low points, each as the number of its\\n// place: where the walk stops climbing and goes down by\\n// \`least\` metres or more, or the reverse. Its two ends are\\n// always among them.\\nexport fn highsAndLows(places, least) {\\n  let found = [0];\\n  let rising = 0;\\n  let high = 0;\\n  let low = 0;\\n  for ([lonLat, index] in places) {\\n    let height = lonLat[2];\\n    if (height > places[high][2]) {\\n      high = index;\\n    }\\n    if (height \\u003c places[low][2]) {\\n      low = index;\\n    }\\n    if (rising >= 0 && places[high][2] - height >= least) {\\n      if (rising != 0) {\\n        found.push(high);\\n      }\\n      rising = -1;\\n      high = index;\\n      low = index;\\n    } else if (rising \\u003c= 0 && height - places[low][2] >= least) {\\n      if (rising != 0) {\\n        found.push(low);\\n      }\\n      rising = 1;\\n      high = index;\\n      low = index;\\n    }\\n  }\\n  if (found.last != places.length - 1) {\\n    found.push(places.length - 1);\\n  }\\n  return found;\\n}\\n\\n// The named places of a walk's file: every feature that is\\n// a Point and has a name.\\nexport fn namedPlaces(track) {\\n  let named = [];\\n  for (feature in track.features) {\\n    if (feature.geometry.type == 'Point' && isObject(feature.properties) && isString(feature.properties.name)) {\\n      named.push({\\n        name: feature.properties.name,\\n        at: feature.geometry.coordinates,\\n      });\\n    }\\n  }\\n  return named;\\n}\\n\\n// The number of the place of a walk nearest to somewhere.\\nfn nearestTo(places, somewhere) {\\n  let nearest = 0;\\n  for ([lonLat, index] in places) {\\n    if (metresBetween(lonLat, somewhere) \\u003c metresBetween(places[nearest], somewhere)) {\\n      nearest = index;\\n    }\\n  }\\n  return nearest;\\n}\\n\\n// What a profile labels: the walk's two ends, its high and\\n// low points, and each named place where the walk passes\\n// nearest to it. A high or low point within 400 metres of\\n// that takes the name, if it has none. A named place whose\\n// label would stand that near another, or that is more than\\n// 1,000 metres off the walk, is left out. Each label is the\\n// number of a place and a name, in walking order.\\nexport fn labelled(places, named) {\\n  let labels = [];\\n  let last = places.length - 1;\\n  for (index in highsAndLows(places, 60)) {\\n    let name = '';\\n    if (index == 0) {\\n      name = 'Start';\\n    }\\n    if (index == last) {\\n      name = 'Finish';\\n    }\\n    labels.push({\\n      index: index,\\n      name: name,\\n    });\\n  }\\n  for (place in named) {\\n    let index = nearestTo(places, place.at);\\n    let offTheWalk = metresBetween(places[index], place.at);\\n    let nearest = labels[0];\\n    for (label in labels) {\\n      if (metresBetween(places[label.index], places[index]) \\u003c metresBetween(places[nearest.index], places[index])) {\\n        nearest = label;\\n      }\\n    }\\n    let apart = metresBetween(places[nearest.index], places[index]);\\n    if (apart \\u003c 400 && nearest.name == '') {\\n      nearest.name = place.name;\\n    }\\n    if (apart >= 400 && offTheWalk \\u003c= 1000) {\\n      labels.push({\\n        index: index,\\n        name: place.name,\\n      });\\n    }\\n  }\\n  return labels.sort() {|one, other|\\n    return one.index - other.index;\\n  };\\n}\\n\\n// How far apart two lengths may be before a print is\\n// refused: one part in twenty.\\nexport const allowed = 0.05;\\n\\n// How far the walk's worked-out length is from the distance\\n// the order prints, as a share of that distance.\\nexport fn apart(places, order) {\\n  return abs(miles(places) - order.miles) / order.miles;\\n}\\n\\n// No print unless the two agree. A file with a long stretch\\n// missing comes out short.\\nexport fn mustAgree(places, order) {\\n  let worked = toFixed(miles(places), 1);\\n  assert(apart(places, order) \\u003c= allowed, \`the order prints \${order.miles} miles, and the file's \${places.length} places add up to \${worked}: more than \${allowed * 100}% apart. Is the file the whole walk?\`);\\n}\\n\\n// Where each place of a walk sits on the page, as a list of\\n// points: the whole walk, as large as fits in a frame, in\\n// the middle of it. North is up.\\nexport fn fit(places, frame) {\\n  let west = places[0][0];\\n  let east = places[0][0];\\n  let south = places[0][1];\\n  let north = places[0][1];\\n  for (lonLat in places) {\\n    west = min(west, lonLat[0]);\\n    east = max(east, lonLat[0]);\\n    south = min(south, lonLat[1]);\\n    north = max(north, lonLat[1]);\\n  }\\n  let narrow = cos(rad((south + north) / 2));\\n  let across = (east - west) * narrow;\\n  let down = north - south;\\n  let perDegree = min(frame.width / across, frame.height / down);\\n  let leftEdge = frame.x + (frame.width - across * perDegree) / 2;\\n  let topEdge = frame.y + (frame.height - down * perDegree) / 2;\\n  let points = [];\\n  for (lonLat in places) {\\n    let x = leftEdge + (lonLat[0] - west) * narrow * perDegree;\\n    let y = topEdge + (north - lonLat[1]) * perDegree;\\n    points.push(Point(x, y));\\n  }\\n  return points;\\n}\\n\\n// The walk's line, through its points in order.\\nexport fn routeLine(points) {\\n  let start = points[0];\\n  M start.x start.y\\n  for (point in points) {\\n    L point.x point.y\\n  }\\n}\\n\\n// A place as a person reads it: 47.5278° N, 120.8208° W.\\nexport fn coordinates(lonLat) {\\n  let northSouth = lonLat[1] \\u003c 0 ? 'S' : 'N';\\n  let eastWest = lonLat[0] \\u003c 0 ? 'W' : 'E';\\n  return \`\${toFixed(abs(lonLat[1]), 4)}° \${northSouth}, \${toFixed(abs(lonLat[0]), 4)}° \${eastWest}\`;\\n}\\n\\n// Where things go on an upright page, each as a share of\\n// its size, so that one layout serves every paper. \`unit\`\\n// is a hundredth of the page's width.\\nexport fn layout(page) {\\n  let unit = page.width / 100;\\n  let room = unit * 84;\\n  let middle = page.width / 2;\\n  return {\\n    unit: unit,\\n    room: room,\\n    frame: {\\n      x: unit * 8,\\n      y: unit * 9,\\n      width: room,\\n      height: page.height * 0.34,\\n    },\\n    strip: {\\n      x: unit * 9,\\n      y: page.height * 0.565,\\n      width: unit * 82,\\n      height: page.height * 0.09,\\n    },\\n    labelsFoot: page.height * 0.555,\\n    labelsRoom: page.height * 0.1,\\n    title: Point(middle, page.height * 0.75),\\n    subtitle: Point(middle, page.height * 0.793),\\n    facts: Point(middle, page.height * 0.843),\\n    fromTo: Point(middle, page.height * 0.871),\\n    credit: Point(middle, page.height * 0.905),\\n  };\\n}\\n\\n// The look of a print, in an order's colours: a style for\\n// each layer. Line widths and the small print's size follow\\n// the page.\\nexport fn look(order, page) {\\n  let unit = page.width / 100;\\n  return {\\n    sheet: #{\\n      fill: \${order.background};\\n      stroke: none;\\n    },\\n    route: #{\\n      fill: none;\\n      stroke: \${order.ink};\\n      stroke-width: \${unit * 0.55};\\n      stroke-linejoin: round;\\n      stroke-linecap: round;\\n    },\\n    marks: #{\\n      fill: \${order.background};\\n      stroke: \${order.accent};\\n      stroke-width: \${unit * 0.55};\\n    },\\n    heights: #{\\n      fill: \${order.accent};\\n      fill-opacity: 0.55;\\n      stroke: none;\\n    },\\n    leaders: #{\\n      fill: none;\\n      stroke: \${order.ink};\\n      stroke-width: \${unit * 0.12};\\n      stroke-dasharray: \${unit * 0.5};\\n    },\\n    ink: #{\\n      fill: \${order.ink};\\n      stroke: none;\\n    },\\n    small: #{\\n      font-family: Georgia, serif;\\n      font-size: \${unit * 1.5};\\n      fill: \${order.ink};\\n      text-anchor: middle;\\n    },\\n  };\\n}\\n\\n// One line of lettering, as outlines, with its middle and\\n// its baseline at a point. \`face\` is the font at a size of\\n// 100, and the line is set at a font size of \`set.size\`,\\n// so its capitals are a little shorter than that. A line\\n// wider than \`set.room\` is made smaller until it fits.\\nexport fn lettering(words, face, at, set) {\\n  let glyphs = PathBlock.fromGlyph(words, face);\\n  let width = 0;\\n  for (glyph in glyphs) {\\n    width = width + glyph.advanceWidth;\\n  }\\n  let scale = min(set.size / 100, set.room / width);\\n  let x = at.x - width * scale / 2;\\n  for (glyph in glyphs) {\\n    if (!glyph.isEmpty) {\\n      glyph.scale(scale, scale).drawTo(x, at.y);\\n    }\\n    x = x + glyph.advanceWidth * scale;\\n  }\\n}\\n\\n// A line of lettering that reads upward from a point, the\\n// way a label stands over a profile. Sizes are as in\\n// \`lettering\`, and the point is the middle of its foot.\\nexport fn upright(words, face, at, set) {\\n  let glyphs = PathBlock.fromGlyph(words, face);\\n  let width = 0;\\n  for (glyph in glyphs) {\\n    width = width + glyph.advanceWidth;\\n  }\\n  let scale = min(set.size / 100, set.room / width);\\n  let x = at.x + scale * 35;\\n  let y = at.y;\\n  for (glyph in glyphs) {\\n    if (!glyph.isEmpty) {\\n      glyph\\n          .scale(scale, scale)\\n          .rotate(-90deg)\\n          .drawTo(x, y);\\n    }\\n    y = y - glyph.advanceWidth * scale;\\n  }\\n}\\n\\n// A walk's profile, worked out for a page: where each place\\n// sits in the layout's strip (how far along, left to right,\\n// and how high, from the strip's foot up), and what is\\n// labelled. The lowest place sits a fifth of the way up the\\n// strip. A walk whose file has no heights has no profile.\\nexport fn profileOf(track, places, page) {\\n  let spots = layout(page);\\n  let strip = spots.strip;\\n  let points = [];\\n  let labels = [];\\n  if (hasHeights(places)) {\\n    let along = milesAlong(places);\\n    let lowest = places[0][2];\\n    let highest = places[0][2];\\n    for (lonLat in places) {\\n      lowest = min(lowest, lonLat[2]);\\n      highest = max(highest, lonLat[2]);\\n    }\\n    highest = max(highest, lowest + 1);\\n    let base = lowest - (highest - lowest) / 4;\\n    let foot = strip.y + strip.height;\\n    for ([lonLat, index] in places) {\\n      let x = strip.x + along[index] / along.last * strip.width;\\n      let y = foot - (lonLat[2] - base) / (highest - base) * strip.height;\\n      points.push(Point(x, y));\\n    }\\n    for (label in labelled(places, namedPlaces(track))) {\\n      label.words = \`\${feet(places[label.index][2])} ft  \${label.name}\`;\\n      labels.push(label);\\n    }\\n  }\\n  return {\\n    strip: strip,\\n    points: points,\\n    labels: labels,\\n    labelsFoot: spots.labelsFoot,\\n    labelsRoom: spots.labelsRoom,\\n    unit: spots.unit,\\n  };\\n}\\n\\n// The profile as one filled shape: along its points, then\\n// down to the strip's foot and back.\\nexport fn profileShape(profile) {\\n  if (profile.points.length > 0) {\\n    let foot = profile.strip.y + profile.strip.height;\\n    let start = profile.points.first;\\n    let end = profile.points.last;\\n    M start.x foot\\n    for (point in profile.points) {\\n      L point.x point.y\\n    }\\n    L end.x foot\\n    Z\\n  }\\n}\\n\\n// A thin line from each labelled point of the profile up to\\n// where its label starts.\\nexport fn leaders(profile) {\\n  for (label in profile.labels) {\\n    let point = profile.points[label.index];\\n    M point.x point.y\\n    L point.x profile.labelsFoot\\n  }\\n}\\n\\n// The profile's labels: a height in feet and a name, each\\n// reading upward from over its point.\\nexport fn profileWords(profile, face) {\\n  for (label in profile.labels) {\\n    let point = profile.points[label.index];\\n    let foot = Point(point.x, profile.labelsFoot - profile.unit * 0.8);\\n    upright(label.words, face, foot, {\\n      size: profile.unit * 1.9,\\n      room: profile.labelsRoom,\\n    });\\n  }\\n}\\n\\n// The lettering under the walk: the order's title and\\n// subtitle, how far and when, and the two ends.\\nexport fn titleBlock(order, places, face, page) {\\n  let spots = layout(page);\\n  let unit = spots.unit;\\n  lettering(order.title, face, spots.title, {\\n    size: unit * 13,\\n    room: spots.room,\\n  });\\n  lettering(order.subtitle, face, spots.subtitle, {\\n    size: unit * 4,\\n    room: spots.room,\\n  });\\n  lettering(\`\${order.miles} miles  ·  \${order.date}\`, face, spots.facts, {\\n    size: unit * 4,\\n    room: spots.room,\\n  });\\n  lettering(\`\${coordinates(places.first)}  to  \${coordinates(places.last)}\`, face, spots.fromTo, {\\n    size: unit * 2.4,\\n    room: spots.room,\\n  });\\n}\\n\\n// A ring where the walk starts, and a ring with a dot in it\\n// where it ends.\\nexport fn endRings(points, page) {\\n  let unit = page.width / 100;\\n  circle(points.first.x, points.first.y, unit * 1.1);\\n  circle(points.last.x, points.last.y, unit * 1.1);\\n  circle(points.last.x, points.last.y, unit * 0.2);\\n}\\n\\n// The credit a walk's file asks for, as a block of small\\n// print already at its place on the page. A file that\\n// names no credit gets none.\\nexport fn credit(walk, page) {\\n  let spots = layout(page);\\n  let source = walk.properties;\\n  let words = '';\\n  if (isObject(source) && isString(source.credit)) {\\n    words = source.credit;\\n    if (isString(source.terms)) {\\n      words = \`\${words} · \${source.terms}\`;\\n    }\\n    if (isString(source.heights)) {\\n      words = \`\${words} · \${source.heights}\`;\\n    }\\n  }\\n  return &{\\n    if (words != '') {\\n      text(spots.credit.x, spots.credit.y)\`\${words}\`;\\n    }\\n  };\\n}\\n","kind":"library"}],"fonts":[{"path":"fonts/BebasNeue-Regular.ttf","url":"/blog/samples/post71/04-poster/fonts/BebasNeue-Regular.ttf","size":57676}],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post71/04-poster/main.svg"}]}</script>
+</mini-workspace></p>
+<p>The program is now mostly names. It loads the font, writes an order as
+an <a href="/docs#objects-objects">object</a>, and gives each layer its style:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">look</span> = <span class="id">kit</span>.<span class="mt">look</span>(<span class="id">order</span>, <span class="id">page</span>);
+<span class="kw">let</span> <span class="id">sheet</span> = <span class="tp">PathLayer</span>(<span class="str">'sheet'</span>) &lt;&lt; <span class="id">look</span>.<span class="id">sheet</span>;
+<span class="kw">let</span> <span class="id">route</span> = <span class="tp">PathLayer</span>(<span class="str">'route'</span>) &lt;&lt; <span class="id">look</span>.<span class="id">route</span>;
+<span class="kw">let</span> <span class="id">marks</span> = <span class="tp">PathLayer</span>(<span class="str">'marks'</span>) &lt;&lt; <span class="id">look</span>.<span class="id">marks</span>;
+<span class="kw">let</span> <span class="id">drawing</span> = <span class="tp">GroupLayer</span>(<span class="str">'drawing'</span>) #{};
+<span class="id">drawing</span>.<span class="mt">append</span>(<span class="id">route</span>, <span class="id">marks</span>);
+</code></pre><p><code>&lt;&lt;</code> gives a layer a style, and a
+<a href="/docs#layers-grouplayer">group</a> keeps the two layers of the walk
+together in the layer list. <code>kit.profileOf</code> works the profile out once
+for the page: where every place sits in its strip, and what is
+labelled. Then each layer draws what the kit gives it:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">points</span> = <span class="id">kit</span>.<span class="mt">fit</span>(<span class="id">places</span>, <span class="id">kit</span>.<span class="mt">layout</span>(<span class="id">page</span>).<span class="id">frame</span>);
+<span class="kw">let</span> <span class="id">profile</span> = <span class="id">kit</span>.<span class="mt">profileOf</span>(<span class="id">track</span>, <span class="id">places</span>, <span class="id">page</span>);
+</code></pre><p>The route, the rings and the profile&#39;s shape each take one call. The
+last three layers are the dashed lines up to the labels, the lettering,
+and the credit:</p>
+<pre><code class="hljs language-pathogen"><span class="id">leaders</span>.<span class="kw">apply</span> {
+  <span class="id">kit</span>.<span class="mt">leaders</span>(<span class="id">profile</span>);
+}
+
+<span class="id">ink</span>.<span class="kw">apply</span> {
+  <span class="id">kit</span>.<span class="mt">titleBlock</span>(<span class="id">order</span>, <span class="id">places</span>, <span class="id">face</span>, <span class="id">page</span>);
+  <span class="id">kit</span>.<span class="mt">profileWords</span>(<span class="id">profile</span>, <span class="id">face</span>);
+}
+
+<span class="id">small</span>.<span class="kw">apply</span> {
+  <span class="id">kit</span>.<span class="mt">credit</span>(<span class="id">walk</span>, <span class="id">page</span>).<span class="mt">drawTo</span>(<span class="num">0</span>, <span class="num">0</span>);
+}
+</code></pre><p>The credit is the one line that isn&#39;t outlines. Bebas Neue has capital
+letters only, and the address in the credit has to be read as it is
+written, so it is a text layer in a serif face. <code>kit.credit</code> doesn&#39;t
+draw: it returns the line as a block of text already at its place on
+the page, as <code>names</code> did in
+<a href="/blog/a-carton-from-three-numbers">part 6</a>, and <code>drawTo(0, 0)</code> puts
+the block down where it is. It reads the words from the file&#39;s own
+<code>properties</code>, so a file from another source brings its own credit, and
+a file with none gets no line.</p>
+<h2>The table</h2>
+<p>The order moves out of the program and into a
+<a href="/docs#data-import-yaml">YAML</a> file, a list of named values as plain
+text, with comments. This is the file with one of its three orders:</p>
+<pre><code class="hljs language-yaml"><span class="hljs-comment"># The orders, a row for each print, and the papers they</span>
+<span class="hljs-comment"># are printed on.</span>
+
+<span class="hljs-comment"># Papers, by the name an order gives. Sizes are in</span>
+<span class="hljs-comment"># millimetres, and a paper is upright: taller than wide.</span>
+<span class="hljs-attr">papers:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">A4</span>
+    <span class="hljs-attr">width:</span> <span class="hljs-number">210</span>
+    <span class="hljs-attr">height:</span> <span class="hljs-number">297</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">A3</span>
+    <span class="hljs-attr">width:</span> <span class="hljs-number">297</span>
+    <span class="hljs-attr">height:</span> <span class="hljs-number">420</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-number">18</span> <span class="hljs-string">x</span> <span class="hljs-number">24</span> <span class="hljs-string">in</span>
+    <span class="hljs-attr">width:</span> <span class="hljs-number">457.2</span>
+    <span class="hljs-attr">height:</span> <span class="hljs-number">609.6</span>
+
+<span class="hljs-comment"># An order&#x27;s words are printed as they are written here.</span>
+<span class="hljs-comment"># \`miles\` is the distance the customer walked, and the</span>
+<span class="hljs-comment"># print says so. \`paper\` is a name from the list above.</span>
+<span class="hljs-comment"># \`background\` is the sheet&#x27;s colour, \`ink\` the line&#x27;s and</span>
+<span class="hljs-comment"># the lettering&#x27;s, and \`accent\` the rings&#x27; and the</span>
+<span class="hljs-comment"># profile&#x27;s. A colour is in quotes, because YAML reads a</span>
+<span class="hljs-comment"># bare # as the start of a comment.</span>
+<span class="hljs-attr">orders:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">first</span> <span class="hljs-string">light</span>
+    <span class="hljs-attr">title:</span> <span class="hljs-string">The</span> <span class="hljs-string">Enchantments</span>
+    <span class="hljs-attr">subtitle:</span> <span class="hljs-string">Central</span> <span class="hljs-string">Cascades,</span> <span class="hljs-string">Washington</span>
+    <span class="hljs-attr">date:</span> <span class="hljs-number">14</span> <span class="hljs-string">August</span> <span class="hljs-number">2026</span>
+    <span class="hljs-attr">miles:</span> <span class="hljs-number">18</span>
+    <span class="hljs-attr">paper:</span> <span class="hljs-string">A3</span>
+    <span class="hljs-attr">background:</span> <span class="hljs-string">&quot;#f4f1ea&quot;</span>
+    <span class="hljs-attr">ink:</span> <span class="hljs-string">&quot;#1f3a34&quot;</span>
+    <span class="hljs-attr">accent:</span> <span class="hljs-string">&quot;#c2410c&quot;</span>
+</code></pre><p>An order&#39;s <code>paper</code> is a name, and the row of <code>papers</code> with that name
+gives the size:
+<a href="https://en.wikipedia.org/wiki/ISO_216">A3 is 297 by 420 mm</a>, and 18
+by 24 inches is 457.2 by 609.6. Its three colours are the print&#39;s
+<code>background</code>, the <code>ink</code> of the line and the lettering, and the
+<code>accent</code> of the two rings and the profile.</p>
+<p>The kit&#39;s <code>orderNamed</code> finds a row by its name and checks every value
+the kit works from, with <a href="/docs#debug-assert"><code>assert</code></a> and the
+<a href="/docs#stdlib-type-tests">type tests</a>. An order with no <code>date</code> stops
+the program with <em>the order first light needs a date, written as
+words: put a number alone, such as a year, in quotes. It has nothing</em>.
+<code>miles: &quot;18&quot;</code> stops it with <em>the order first light needs miles as a
+number with no quotes and no unit, such as 18. It has the words &quot;18&quot;</em>.
+A colour typed without its quotes is the mistake YAML makes easy:
+<code>background: #f4f1ea</code> is an empty value followed by a comment. Without
+a check, the print would come out black. With it, the message is <em>the
+order first light needs a colour for background: a # and six
+characters, in quotes, as &quot;#f4f1ea&quot;. YAML reads a bare # as the start
+of a comment. It has nothing</em>. A name the table doesn&#39;t have gets a message that lists the
+names it does have, two rows with one name are refused, and so is a
+paper wider than it is tall: the kit&#39;s layout is for an upright page.</p>
+<h2>The print</h2>
+<p><mini-workspace code-open caption="The order named first light, on A3. The files are in the panel's menu, and proof.pathogen is the second program: open it there and the preview follows. Map data from OpenStreetMap, openstreetmap.org/copyright. Heights: U.S. Geological Survey.">
+  <code>// A print of a walk: one order's row of the table.
+// One unit is a millimetre.
+//
+// Map data from OpenStreetMap, openstreetmap.org/copyright,
+// available under the Open Database License (ODbL).
+// Heights: U.S. Geological Survey.
+import * as kit from "./parts/poster.pathogen";
+import table from "./data/orders.yaml";
+import track from "./data/enchantments.geojson";
+
+// The font is Bebas Neue, Copyright (c) 2010 by Dharma
+// Type, under the SIL Open Font License, Version 1.1.
+@font "./fonts/BebasNeue-Regular.ttf";
+
+// The kit asks for the face at a size of 100.
+let face = #{
+  font-family: BebasNeue-Regular;
+  font-size: 100;
+};
+
+// The order, and the paper it names.
+let order = kit.orderNamed(table.orders, 'first light');
+let page = kit.paperNamed(table.papers, order.paper);
+
+// The walk: the file's first feature, and its places.
+let walk = track.features[0];
+let places = kit.placesOf(walk);
+
+// No print unless the places add up to the order's miles.
+kit.mustAgree(places, order);
+
+define ViewBox(0, 0, page.width, page.height);
+
+// A layer for each part of the print, in the order's
+// colours: the sheet, the drawing of the walk, its profile,
+// and the words.
+let look = kit.look(order, page);
+let sheet = PathLayer('sheet') &lt;&lt; look.sheet;
+let route = PathLayer('route') &lt;&lt; look.route;
+let marks = PathLayer('marks') &lt;&lt; look.marks;
+let drawing = GroupLayer('drawing') #{};
+drawing.append(route, marks);
+let heights = PathLayer('heights') &lt;&lt; look.heights;
+let leaders = PathLayer('leaders') &lt;&lt; look.leaders;
+let climb = GroupLayer('climb') #{};
+climb.append(heights, leaders);
+let ink = PathLayer('ink') &lt;&lt; look.ink;
+let small = TextLayer('small') &lt;&lt; look.small;
+let words = GroupLayer('words') #{};
+words.append(ink, small);
+
+let points = kit.fit(places, kit.layout(page).frame);
+let profile = kit.profileOf(track, places, page);
+
+sheet.apply {
+  rect(0, 0, page.width, page.height);
+}
+
+route.apply {
+  kit.routeLine(points);
+}
+
+marks.apply {
+  kit.endRings(points, page);
+}
+
+heights.apply {
+  kit.profileShape(profile);
+}
+
+leaders.apply {
+  kit.leaders(profile);
+}
+
+ink.apply {
+  kit.titleBlock(order, places, face, page);
+  kit.profileWords(profile, face);
+}
+
+small.apply {
+  kit.credit(walk, page).drawTo(0, 0);
+}
+</code>
+  <img src="/blog/samples/post71/05-prints/main.svg" alt="The order named first light, on A3. The files are in the panel's menu, and proof.pathogen is the second program: open it there and the preview follows. Map data from OpenStreetMap, openstreetmap.org/copyright. Heights: U.S. Geological Survey." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/enchantments.geojson","text":"{\\n  \\"type\\": \\"FeatureCollection\\",\\n  \\"features\\": [\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"The Enchantments\\",\\n        \\"from\\": \\"Stuart Lake trailhead\\",\\n        \\"to\\": \\"Snow Lakes trailhead\\",\\n        \\"credit\\": \\"Map data from OpenStreetMap\\",\\n        \\"terms\\": \\"openstreetmap.org/copyright\\",\\n        \\"licence\\": \\"Open Database License (ODbL) 1.0: opendatacommons.org/licenses/odbl/1-0\\",\\n        \\"changes\\": \\"30 ways joined into one line and cut from 2414 points to 638. Taken 2026-12-23.\\",\\n        \\"heights\\": \\"Heights: U.S. Geological Survey\\",\\n        \\"heightsAre\\": \\"metres, each place's third number, from the 3D Elevation Program of the U.S. Geological Survey (public domain)\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"LineString\\",\\n        \\"coordinates\\": [\\n          [-120.82077, 47.52779, 1036],\\n          [-120.82099, 47.52774, 1037],\\n          [-120.82094, 47.52741, 1041],\\n          [-120.82156, 47.52658, 1052],\\n          [-120.82167, 47.526, 1057],\\n          [-120.82194, 47.52537, 1060],\\n          [-120.82251, 47.52458, 1062],\\n          [-120.82261, 47.52417, 1064],\\n          [-120.82243, 47.52368, 1072],\\n          [-120.82325, 47.5228, 1084],\\n          [-120.82307, 47.52213, 1095],\\n          [-120.82338, 47.52111, 1112],\\n          [-120.82322, 47.52052, 1120],\\n          [-120.82367, 47.51967, 1114],\\n          [-120.82444, 47.51912, 1115],\\n          [-120.82522, 47.51876, 1127],\\n          [-120.82514, 47.51845, 1126],\\n          [-120.82524, 47.51784, 1131],\\n          [-120.82568, 47.517, 1133],\\n          [-120.8262, 47.5164, 1134],\\n          [-120.82633, 47.51578, 1144],\\n          [-120.82654, 47.51535, 1149],\\n          [-120.82701, 47.51504, 1152],\\n          [-120.82747, 47.5143, 1162],\\n          [-120.82781, 47.51351, 1164],\\n          [-120.82787, 47.51264, 1162],\\n          [-120.82809, 47.51252, 1162],\\n          [-120.82816, 47.51223, 1163],\\n          [-120.82876, 47.51185, 1170],\\n          [-120.82893, 47.51157, 1174],\\n          [-120.82896, 47.51141, 1177],\\n          [-120.82863, 47.51083, 1187],\\n          [-120.82867, 47.51068, 1188],\\n          [-120.82946, 47.50987, 1193],\\n          [-120.82941, 47.50975, 1196],\\n          [-120.8303, 47.50923, 1203],\\n          [-120.8308, 47.50927, 1210],\\n          [-120.83103, 47.50915, 1212],\\n          [-120.83168, 47.50903, 1222],\\n          [-120.83226, 47.50917, 1228],\\n          [-120.83242, 47.50907, 1230],\\n          [-120.83251, 47.50863, 1242],\\n          [-120.8329, 47.50858, 1249],\\n          [-120.83317, 47.50817, 1255],\\n          [-120.8343, 47.50772, 1272],\\n          [-120.83489, 47.50765, 1285],\\n          [-120.83519, 47.50751, 1289],\\n          [-120.83548, 47.50769, 1295],\\n          [-120.83571, 47.50769, 1298],\\n          [-120.83607, 47.50782, 1301],\\n          [-120.83644, 47.50769, 1310],\\n          [-120.8367, 47.50783, 1318],\\n          [-120.83696, 47.50786, 1327],\\n          [-120.83752, 47.50768, 1343],\\n          [-120.83774, 47.50768, 1347],\\n          [-120.83796, 47.50752, 1348],\\n          [-120.83853, 47.50731, 1356],\\n          [-120.83901, 47.50669, 1361],\\n          [-120.83892, 47.50628, 1366],\\n          [-120.8399, 47.50541, 1378],\\n          [-120.84035, 47.50513, 1378],\\n          [-120.84028, 47.50492, 1375],\\n          [-120.84036, 47.50446, 1375],\\n          [-120.84025, 47.50412, 1372],\\n          [-120.8401, 47.50408, 1371],\\n          [-120.84011, 47.50401, 1374],\\n          [-120.84055, 47.5038, 1373],\\n          [-120.84087, 47.50351, 1373],\\n          [-120.84092, 47.50331, 1373],\\n          [-120.8412, 47.50298, 1377],\\n          [-120.84182, 47.50272, 1374],\\n          [-120.84194, 47.50258, 1375],\\n          [-120.84195, 47.50245, 1378],\\n          [-120.84184, 47.50234, 1380],\\n          [-120.84126, 47.50228, 1389],\\n          [-120.84142, 47.50193, 1397],\\n          [-120.84179, 47.50162, 1401],\\n          [-120.84264, 47.50157, 1406],\\n          [-120.84246, 47.50142, 1413],\\n          [-120.84256, 47.50123, 1419],\\n          [-120.84329, 47.50073, 1431],\\n          [-120.84399, 47.50048, 1439],\\n          [-120.84396, 47.50002, 1451],\\n          [-120.84346, 47.50006, 1458],\\n          [-120.84326, 47.50017, 1458],\\n          [-120.84278, 47.50025, 1465],\\n          [-120.84261, 47.50019, 1470],\\n          [-120.84258, 47.50008, 1475],\\n          [-120.8423, 47.50006, 1480],\\n          [-120.84216, 47.49993, 1484],\\n          [-120.84253, 47.4996, 1495],\\n          [-120.84225, 47.4995, 1498],\\n          [-120.84114, 47.49954, 1501],\\n          [-120.84052, 47.4999, 1510],\\n          [-120.84026, 47.49993, 1511],\\n          [-120.8397, 47.49982, 1514],\\n          [-120.83939, 47.49961, 1512],\\n          [-120.83938, 47.49933, 1517],\\n          [-120.83917, 47.49912, 1527],\\n          [-120.83914, 47.49891, 1528],\\n          [-120.83898, 47.49894, 1536],\\n          [-120.83887, 47.4986, 1546],\\n          [-120.83867, 47.49847, 1553],\\n          [-120.83809, 47.49887, 1576],\\n          [-120.83789, 47.49892, 1578],\\n          [-120.83742, 47.4994, 1565],\\n          [-120.83662, 47.49992, 1561],\\n          [-120.83627, 47.5001, 1565],\\n          [-120.83593, 47.50006, 1569],\\n          [-120.83586, 47.49996, 1576],\\n          [-120.83737, 47.49861, 1605],\\n          [-120.83753, 47.4981, 1604],\\n          [-120.83696, 47.49739, 1619],\\n          [-120.83666, 47.49716, 1625],\\n          [-120.8365, 47.49717, 1630],\\n          [-120.83634, 47.49729, 1637],\\n          [-120.83615, 47.49719, 1641],\\n          [-120.83621, 47.49749, 1644],\\n          [-120.83594, 47.49754, 1652],\\n          [-120.83589, 47.4977, 1656],\\n          [-120.83574, 47.49759, 1658],\\n          [-120.83564, 47.49765, 1661],\\n          [-120.83548, 47.49756, 1665],\\n          [-120.8349, 47.49783, 1684],\\n          [-120.83453, 47.49784, 1692],\\n          [-120.83446, 47.49774, 1694],\\n          [-120.83444, 47.4976, 1697],\\n          [-120.83461, 47.4974, 1703],\\n          [-120.83443, 47.49724, 1707],\\n          [-120.83443, 47.49711, 1709],\\n          [-120.83463, 47.49699, 1710],\\n          [-120.83486, 47.49613, 1708],\\n          [-120.8353, 47.49578, 1715],\\n          [-120.83547, 47.49548, 1714],\\n          [-120.83591, 47.49526, 1704],\\n          [-120.83608, 47.49506, 1699],\\n          [-120.83679, 47.49485, 1694],\\n          [-120.83686, 47.4946, 1691],\\n          [-120.83719, 47.49422, 1700],\\n          [-120.83712, 47.49397, 1702],\\n          [-120.83662, 47.4934, 1700],\\n          [-120.8369, 47.49264, 1696],\\n          [-120.83642, 47.49225, 1700],\\n          [-120.83686, 47.49195, 1704],\\n          [-120.83707, 47.49159, 1707],\\n          [-120.83701, 47.49138, 1703],\\n          [-120.83721, 47.49125, 1701],\\n          [-120.83731, 47.49099, 1699],\\n          [-120.8376, 47.49073, 1702],\\n          [-120.83764, 47.49035, 1708],\\n          [-120.83792, 47.48982, 1720],\\n          [-120.838, 47.48912, 1700],\\n          [-120.83769, 47.48885, 1700],\\n          [-120.83767, 47.48871, 1702],\\n          [-120.83742, 47.48871, 1700],\\n          [-120.83716, 47.48861, 1702],\\n          [-120.83698, 47.48839, 1706],\\n          [-120.83632, 47.48834, 1701],\\n          [-120.83568, 47.48813, 1700],\\n          [-120.83524, 47.48776, 1703],\\n          [-120.8347, 47.48773, 1700],\\n          [-120.83452, 47.48787, 1696],\\n          [-120.83426, 47.48788, 1696],\\n          [-120.83406, 47.4877, 1701],\\n          [-120.83324, 47.48753, 1707],\\n          [-120.83302, 47.48738, 1711],\\n          [-120.8329, 47.48737, 1713],\\n          [-120.83277, 47.48748, 1713],\\n          [-120.83202, 47.48751, 1726],\\n          [-120.8313, 47.48726, 1753],\\n          [-120.83088, 47.4873, 1764],\\n          [-120.8306, 47.48715, 1776],\\n          [-120.83014, 47.48718, 1787],\\n          [-120.83006, 47.48708, 1794],\\n          [-120.82971, 47.48706, 1801],\\n          [-120.82966, 47.48691, 1808],\\n          [-120.82915, 47.48668, 1830],\\n          [-120.82894, 47.48645, 1846],\\n          [-120.82868, 47.48645, 1852],\\n          [-120.82842, 47.48626, 1866],\\n          [-120.82823, 47.48628, 1871],\\n          [-120.82783, 47.48616, 1888],\\n          [-120.82758, 47.48622, 1895],\\n          [-120.82745, 47.4861, 1903],\\n          [-120.82662, 47.48626, 1938],\\n          [-120.82637, 47.48616, 1950],\\n          [-120.82627, 47.48629, 1955],\\n          [-120.82609, 47.48634, 1962],\\n          [-120.82582, 47.48628, 1974],\\n          [-120.82563, 47.48612, 1983],\\n          [-120.82549, 47.48579, 2005],\\n          [-120.82512, 47.48557, 2032],\\n          [-120.8247, 47.48553, 2055],\\n          [-120.8246, 47.48534, 2067],\\n          [-120.82438, 47.48526, 2080],\\n          [-120.82431, 47.48513, 2089],\\n          [-120.82384, 47.48497, 2117],\\n          [-120.82361, 47.48479, 2133],\\n          [-120.8235, 47.48469, 2141],\\n          [-120.82356, 47.48432, 2156],\\n          [-120.82319, 47.48399, 2184],\\n          [-120.82289, 47.48387, 2202],\\n          [-120.82293, 47.48378, 2200],\\n          [-120.82279, 47.48367, 2206],\\n          [-120.82283, 47.48336, 2214],\\n          [-120.82322, 47.48312, 2218],\\n          [-120.82333, 47.48284, 2240],\\n          [-120.82321, 47.48258, 2260],\\n          [-120.82298, 47.48264, 2266],\\n          [-120.82305, 47.48246, 2276],\\n          [-120.82285, 47.4823, 2291],\\n          [-120.82283, 47.48178, 2322],\\n          [-120.82292, 47.48167, 2331],\\n          [-120.82279, 47.48083, 2372],\\n          [-120.82251, 47.48082, 2376],\\n          [-120.82244, 47.48066, 2383],\\n          [-120.82187, 47.48039, 2385],\\n          [-120.82121, 47.48029, 2387],\\n          [-120.82069, 47.48038, 2386],\\n          [-120.82026, 47.48025, 2382],\\n          [-120.82011, 47.47971, 2384],\\n          [-120.82002, 47.47968, 2385],\\n          [-120.81985, 47.47971, 2384],\\n          [-120.81942, 47.48018, 2379],\\n          [-120.81865, 47.48022, 2373],\\n          [-120.81826, 47.48015, 2372],\\n          [-120.81796, 47.47996, 2366],\\n          [-120.81769, 47.48002, 2363],\\n          [-120.81729, 47.47998, 2361],\\n          [-120.81564, 47.47969, 2361],\\n          [-120.81549, 47.47946, 2359],\\n          [-120.8151, 47.47928, 2361],\\n          [-120.81475, 47.47894, 2356],\\n          [-120.81487, 47.47846, 2346],\\n          [-120.8148, 47.47833, 2345],\\n          [-120.81485, 47.47747, 2327],\\n          [-120.81484, 47.4774, 2327],\\n          [-120.81462, 47.4773, 2323],\\n          [-120.81441, 47.47737, 2319],\\n          [-120.81399, 47.47723, 2308],\\n          [-120.81325, 47.47718, 2309],\\n          [-120.81293, 47.47724, 2309],\\n          [-120.81236, 47.47723, 2306],\\n          [-120.81042, 47.47768, 2303],\\n          [-120.80998, 47.47772, 2301],\\n          [-120.80982, 47.47769, 2301],\\n          [-120.80975, 47.47757, 2300],\\n          [-120.80968, 47.47698, 2299],\\n          [-120.80943, 47.47695, 2296],\\n          [-120.80896, 47.47718, 2296],\\n          [-120.80835, 47.47717, 2300],\\n          [-120.80758, 47.4776, 2296],\\n          [-120.80726, 47.47764, 2298],\\n          [-120.80712, 47.47777, 2295],\\n          [-120.80616, 47.47799, 2293],\\n          [-120.80557, 47.47803, 2290],\\n          [-120.80477, 47.47791, 2288],\\n          [-120.8046, 47.47798, 2287],\\n          [-120.8045, 47.47789, 2287],\\n          [-120.80434, 47.47798, 2283],\\n          [-120.80422, 47.47787, 2282],\\n          [-120.80386, 47.47815, 2277],\\n          [-120.80359, 47.47819, 2276],\\n          [-120.80332, 47.47843, 2276],\\n          [-120.80273, 47.47941, 2259],\\n          [-120.80179, 47.47992, 2252],\\n          [-120.8017, 47.48021, 2242],\\n          [-120.80117, 47.4806, 2216],\\n          [-120.80076, 47.48078, 2202],\\n          [-120.80019, 47.48075, 2198],\\n          [-120.79981, 47.48084, 2196],\\n          [-120.79989, 47.48131, 2198],\\n          [-120.79978, 47.48172, 2199],\\n          [-120.7989, 47.48279, 2197],\\n          [-120.79749, 47.48295, 2180],\\n          [-120.79712, 47.48286, 2174],\\n          [-120.79618, 47.48318, 2168],\\n          [-120.79573, 47.48318, 2165],\\n          [-120.79531, 47.48335, 2165],\\n          [-120.79511, 47.48331, 2164],\\n          [-120.79505, 47.48271, 2166],\\n          [-120.79485, 47.48251, 2169],\\n          [-120.7955, 47.48171, 2169],\\n          [-120.79547, 47.48076, 2169],\\n          [-120.79588, 47.47989, 2174],\\n          [-120.79605, 47.47969, 2171],\\n          [-120.79586, 47.4793, 2168],\\n          [-120.79543, 47.47914, 2166],\\n          [-120.79518, 47.47918, 2164],\\n          [-120.79429, 47.47914, 2163],\\n          [-120.79391, 47.47903, 2162],\\n          [-120.79369, 47.47924, 2161],\\n          [-120.79313, 47.47949, 2154],\\n          [-120.79296, 47.4797, 2145],\\n          [-120.79268, 47.47969, 2140],\\n          [-120.79242, 47.47956, 2136],\\n          [-120.79223, 47.47962, 2135],\\n          [-120.79213, 47.48007, 2128],\\n          [-120.79148, 47.48043, 2127],\\n          [-120.79131, 47.48044, 2126],\\n          [-120.79051, 47.48012, 2125],\\n          [-120.78974, 47.47966, 2116],\\n          [-120.7893, 47.47974, 2113],\\n          [-120.78887, 47.47967, 2111],\\n          [-120.78859, 47.4797, 2107],\\n          [-120.78829, 47.47953, 2105],\\n          [-120.78804, 47.47964, 2101],\\n          [-120.7878, 47.47954, 2102],\\n          [-120.78767, 47.47967, 2104],\\n          [-120.78691, 47.47963, 2104],\\n          [-120.78625, 47.47991, 2103],\\n          [-120.78608, 47.47979, 2106],\\n          [-120.78534, 47.48033, 2108],\\n          [-120.78472, 47.48043, 2100],\\n          [-120.7846, 47.48059, 2100],\\n          [-120.78446, 47.48059, 2100],\\n          [-120.78437, 47.48074, 2100],\\n          [-120.78412, 47.48084, 2101],\\n          [-120.7836, 47.48079, 2102],\\n          [-120.78338, 47.48069, 2105],\\n          [-120.78332, 47.48052, 2105],\\n          [-120.78234, 47.48091, 2103],\\n          [-120.78183, 47.48067, 2088],\\n          [-120.78189, 47.48096, 2082],\\n          [-120.78147, 47.48154, 2079],\\n          [-120.78106, 47.48165, 2074],\\n          [-120.78126, 47.4819, 2074],\\n          [-120.78079, 47.48204, 2074],\\n          [-120.78017, 47.48246, 2077],\\n          [-120.77982, 47.48251, 2068],\\n          [-120.77925, 47.48237, 2051],\\n          [-120.77852, 47.4824, 2037],\\n          [-120.778, 47.4825, 2031],\\n          [-120.77779, 47.48238, 2022],\\n          [-120.77786, 47.48227, 2017],\\n          [-120.77764, 47.48216, 2006],\\n          [-120.7778, 47.48206, 2002],\\n          [-120.77778, 47.48197, 1998],\\n          [-120.77859, 47.48145, 1982],\\n          [-120.77865, 47.48133, 1977],\\n          [-120.77909, 47.48115, 1965],\\n          [-120.77884, 47.48099, 1959],\\n          [-120.77854, 47.48104, 1955],\\n          [-120.77836, 47.48096, 1950],\\n          [-120.77836, 47.48086, 1945],\\n          [-120.77814, 47.48085, 1940],\\n          [-120.77772, 47.48108, 1934],\\n          [-120.77751, 47.48106, 1932],\\n          [-120.77706, 47.48079, 1925],\\n          [-120.77701, 47.48057, 1915],\\n          [-120.7769, 47.48054, 1911],\\n          [-120.7763, 47.48063, 1894],\\n          [-120.77597, 47.48083, 1889],\\n          [-120.77574, 47.48081, 1887],\\n          [-120.77543, 47.48058, 1878],\\n          [-120.77534, 47.48038, 1868],\\n          [-120.77524, 47.48042, 1867],\\n          [-120.77483, 47.48022, 1851],\\n          [-120.77454, 47.4802, 1846],\\n          [-120.77431, 47.48002, 1843],\\n          [-120.77409, 47.48007, 1841],\\n          [-120.77341, 47.47999, 1842],\\n          [-120.77315, 47.4802, 1837],\\n          [-120.77288, 47.48002, 1823],\\n          [-120.77248, 47.47993, 1813],\\n          [-120.77282, 47.47966, 1800],\\n          [-120.77309, 47.47927, 1787],\\n          [-120.7727, 47.47928, 1783],\\n          [-120.77201, 47.47904, 1767],\\n          [-120.77174, 47.47876, 1754],\\n          [-120.77124, 47.47853, 1748],\\n          [-120.77107, 47.47821, 1739],\\n          [-120.77069, 47.4783, 1727],\\n          [-120.77011, 47.47789, 1705],\\n          [-120.76981, 47.47803, 1702],\\n          [-120.76952, 47.47805, 1697],\\n          [-120.76892, 47.4779, 1685],\\n          [-120.76847, 47.47823, 1677],\\n          [-120.76807, 47.47835, 1676],\\n          [-120.76765, 47.47825, 1676],\\n          [-120.76718, 47.47848, 1673],\\n          [-120.76613, 47.47931, 1672],\\n          [-120.76577, 47.47923, 1672],\\n          [-120.76522, 47.47944, 1669],\\n          [-120.7644, 47.47958, 1662],\\n          [-120.76427, 47.47942, 1660],\\n          [-120.76365, 47.47949, 1659],\\n          [-120.76291, 47.47934, 1658],\\n          [-120.76242, 47.47934, 1658],\\n          [-120.7615, 47.47966, 1658],\\n          [-120.76098, 47.47963, 1661],\\n          [-120.76042, 47.47945, 1662],\\n          [-120.76022, 47.47921, 1660],\\n          [-120.76019, 47.4789, 1660],\\n          [-120.76001, 47.47869, 1659],\\n          [-120.76032, 47.47845, 1660],\\n          [-120.76029, 47.4783, 1657],\\n          [-120.75953, 47.47782, 1657],\\n          [-120.75913, 47.47732, 1657],\\n          [-120.75724, 47.47731, 1659],\\n          [-120.75668, 47.47779, 1657],\\n          [-120.75634, 47.47791, 1657],\\n          [-120.756, 47.47822, 1657],\\n          [-120.7557, 47.47833, 1658],\\n          [-120.75527, 47.47862, 1660],\\n          [-120.75511, 47.47894, 1657],\\n          [-120.75469, 47.47917, 1658],\\n          [-120.75458, 47.47937, 1658],\\n          [-120.75423, 47.47959, 1660],\\n          [-120.75371, 47.48037, 1661],\\n          [-120.7531, 47.48089, 1665],\\n          [-120.75321, 47.48139, 1661],\\n          [-120.75284, 47.48234, 1658],\\n          [-120.75257, 47.48253, 1660],\\n          [-120.75207, 47.48322, 1659],\\n          [-120.75203, 47.48345, 1658],\\n          [-120.75137, 47.48393, 1660],\\n          [-120.75087, 47.48415, 1660],\\n          [-120.75041, 47.48423, 1659],\\n          [-120.74966, 47.48419, 1658],\\n          [-120.74914, 47.48434, 1656],\\n          [-120.74906, 47.48459, 1657],\\n          [-120.74946, 47.48487, 1657],\\n          [-120.74954, 47.48512, 1658],\\n          [-120.7493, 47.48532, 1657],\\n          [-120.74928, 47.4857, 1656],\\n          [-120.74878, 47.48621, 1661],\\n          [-120.74872, 47.48669, 1662],\\n          [-120.7476, 47.48777, 1678],\\n          [-120.74639, 47.48854, 1674],\\n          [-120.74662, 47.48866, 1669],\\n          [-120.74638, 47.48882, 1663],\\n          [-120.74639, 47.48918, 1662],\\n          [-120.74606, 47.4895, 1651],\\n          [-120.746, 47.4899, 1645],\\n          [-120.74573, 47.49037, 1631],\\n          [-120.74568, 47.49067, 1626],\\n          [-120.74517, 47.49124, 1615],\\n          [-120.7451, 47.49109, 1608],\\n          [-120.74527, 47.4908, 1606],\\n          [-120.74524, 47.49066, 1603],\\n          [-120.74487, 47.49, 1587],\\n          [-120.74462, 47.49064, 1571],\\n          [-120.74357, 47.49145, 1543],\\n          [-120.74305, 47.49233, 1526],\\n          [-120.74305, 47.49275, 1519],\\n          [-120.74266, 47.49315, 1512],\\n          [-120.7421, 47.4941, 1508],\\n          [-120.74157, 47.49444, 1506],\\n          [-120.74098, 47.49565, 1507],\\n          [-120.74054, 47.49595, 1507],\\n          [-120.74035, 47.49662, 1507],\\n          [-120.73988, 47.49687, 1506],\\n          [-120.73901, 47.4969, 1509],\\n          [-120.73857, 47.49683, 1508],\\n          [-120.73769, 47.49691, 1509],\\n          [-120.73533, 47.49786, 1505],\\n          [-120.73504, 47.49787, 1505],\\n          [-120.73453, 47.49769, 1507],\\n          [-120.73418, 47.49767, 1506],\\n          [-120.73341, 47.49786, 1506],\\n          [-120.7329, 47.49812, 1506],\\n          [-120.73219, 47.49827, 1504],\\n          [-120.7318, 47.49823, 1501],\\n          [-120.73126, 47.49877, 1499],\\n          [-120.73075, 47.49902, 1497],\\n          [-120.73055, 47.49923, 1496],\\n          [-120.73005, 47.49936, 1489],\\n          [-120.72963, 47.4997, 1479],\\n          [-120.72963, 47.49994, 1475],\\n          [-120.7298, 47.50005, 1469],\\n          [-120.7298, 47.50017, 1466],\\n          [-120.72889, 47.50166, 1426],\\n          [-120.72856, 47.50174, 1421],\\n          [-120.72831, 47.50199, 1415],\\n          [-120.72833, 47.50168, 1408],\\n          [-120.72787, 47.50211, 1395],\\n          [-120.72764, 47.5025, 1390],\\n          [-120.7271, 47.50269, 1384],\\n          [-120.72574, 47.5035, 1367],\\n          [-120.72565, 47.50366, 1365],\\n          [-120.72484, 47.50399, 1356],\\n          [-120.72477, 47.50409, 1354],\\n          [-120.72488, 47.50447, 1350],\\n          [-120.7247, 47.50437, 1346],\\n          [-120.72451, 47.50489, 1337],\\n          [-120.72413, 47.50517, 1330],\\n          [-120.72404, 47.5051, 1326],\\n          [-120.72345, 47.50566, 1317],\\n          [-120.72324, 47.50567, 1313],\\n          [-120.72235, 47.50654, 1303],\\n          [-120.72211, 47.5067, 1300],\\n          [-120.72168, 47.50681, 1297],\\n          [-120.72154, 47.50721, 1292],\\n          [-120.72098, 47.50773, 1282],\\n          [-120.72128, 47.50775, 1275],\\n          [-120.721, 47.50799, 1271],\\n          [-120.72093, 47.50819, 1270],\\n          [-120.72103, 47.50841, 1264],\\n          [-120.72086, 47.50887, 1253],\\n          [-120.72055, 47.50916, 1246],\\n          [-120.7198, 47.50956, 1244],\\n          [-120.71976, 47.50979, 1243],\\n          [-120.71914, 47.51013, 1228],\\n          [-120.7187, 47.5109, 1209],\\n          [-120.71809, 47.51145, 1201],\\n          [-120.7183, 47.51144, 1196],\\n          [-120.71859, 47.51126, 1193],\\n          [-120.71843, 47.51149, 1189],\\n          [-120.71816, 47.51166, 1184],\\n          [-120.71804, 47.51228, 1172],\\n          [-120.71832, 47.51201, 1165],\\n          [-120.71832, 47.51226, 1158],\\n          [-120.71853, 47.51218, 1151],\\n          [-120.7185, 47.51246, 1148],\\n          [-120.71875, 47.51235, 1139],\\n          [-120.71847, 47.51282, 1129],\\n          [-120.71861, 47.51285, 1123],\\n          [-120.71843, 47.51305, 1114],\\n          [-120.71886, 47.513, 1108],\\n          [-120.7185, 47.5133, 1101],\\n          [-120.71856, 47.51364, 1093],\\n          [-120.7184, 47.51454, 1076],\\n          [-120.71901, 47.51396, 1063],\\n          [-120.71943, 47.51376, 1059],\\n          [-120.71959, 47.51378, 1055],\\n          [-120.71926, 47.51421, 1048],\\n          [-120.71941, 47.51439, 1045],\\n          [-120.71946, 47.51521, 1033],\\n          [-120.71912, 47.51585, 1022],\\n          [-120.71922, 47.5159, 1018],\\n          [-120.71946, 47.51573, 1016],\\n          [-120.71969, 47.51573, 1012],\\n          [-120.71955, 47.51596, 1007],\\n          [-120.71987, 47.51588, 1003],\\n          [-120.71993, 47.51606, 999],\\n          [-120.71983, 47.51654, 991],\\n          [-120.71928, 47.51703, 984],\\n          [-120.71922, 47.51739, 979],\\n          [-120.71866, 47.51827, 970],\\n          [-120.71802, 47.51868, 966],\\n          [-120.71801, 47.51915, 960],\\n          [-120.71781, 47.52, 952],\\n          [-120.71721, 47.52034, 942],\\n          [-120.71724, 47.5206, 934],\\n          [-120.71758, 47.52038, 929],\\n          [-120.71749, 47.52078, 921],\\n          [-120.71784, 47.52068, 916],\\n          [-120.7175, 47.52127, 911],\\n          [-120.71776, 47.52178, 902],\\n          [-120.71798, 47.52159, 897],\\n          [-120.71812, 47.52165, 894],\\n          [-120.71818, 47.52183, 891],\\n          [-120.71799, 47.52209, 885],\\n          [-120.71797, 47.52251, 881],\\n          [-120.71752, 47.52306, 876],\\n          [-120.71737, 47.52356, 868],\\n          [-120.71676, 47.52413, 857],\\n          [-120.71706, 47.52463, 854],\\n          [-120.71713, 47.52494, 850],\\n          [-120.71702, 47.52545, 848],\\n          [-120.716, 47.52651, 835],\\n          [-120.71524, 47.52684, 835],\\n          [-120.71507, 47.5274, 832],\\n          [-120.71477, 47.52768, 831],\\n          [-120.71462, 47.52804, 834],\\n          [-120.71395, 47.5286, 833],\\n          [-120.7137, 47.52916, 832],\\n          [-120.71318, 47.52945, 833],\\n          [-120.7126, 47.52993, 833],\\n          [-120.71224, 47.53002, 831],\\n          [-120.71158, 47.53096, 816],\\n          [-120.71091, 47.53141, 812],\\n          [-120.71074, 47.53163, 808],\\n          [-120.70994, 47.53212, 798],\\n          [-120.70947, 47.53285, 788],\\n          [-120.70922, 47.53345, 782],\\n          [-120.70881, 47.53385, 774],\\n          [-120.70835, 47.53455, 768],\\n          [-120.70807, 47.53525, 755],\\n          [-120.70804, 47.53593, 740],\\n          [-120.7085, 47.53549, 728],\\n          [-120.70861, 47.53578, 722],\\n          [-120.70849, 47.53614, 716],\\n          [-120.70867, 47.53611, 713],\\n          [-120.70889, 47.53591, 708],\\n          [-120.70892, 47.53597, 707],\\n          [-120.70865, 47.53653, 700],\\n          [-120.70855, 47.53732, 687],\\n          [-120.70829, 47.53813, 671],\\n          [-120.70798, 47.53843, 666],\\n          [-120.70786, 47.5387, 662],\\n          [-120.70739, 47.53891, 658],\\n          [-120.70688, 47.53935, 651],\\n          [-120.70742, 47.53927, 645],\\n          [-120.7078, 47.5394, 639],\\n          [-120.70818, 47.53931, 635],\\n          [-120.70832, 47.53916, 632],\\n          [-120.70832, 47.53958, 623],\\n          [-120.70827, 47.53965, 622],\\n          [-120.70813, 47.53966, 620],\\n          [-120.70827, 47.53978, 616],\\n          [-120.7085, 47.53966, 612],\\n          [-120.70868, 47.53942, 608],\\n          [-120.70862, 47.54024, 596],\\n          [-120.70839, 47.54024, 593],\\n          [-120.70874, 47.54043, 588],\\n          [-120.70888, 47.54034, 584],\\n          [-120.70899, 47.54007, 582],\\n          [-120.70906, 47.54014, 579],\\n          [-120.70889, 47.54099, 564],\\n          [-120.70859, 47.54094, 560],\\n          [-120.70882, 47.54112, 557],\\n          [-120.70902, 47.54111, 556],\\n          [-120.71017, 47.54025, 539],\\n          [-120.71012, 47.54068, 529],\\n          [-120.70976, 47.541, 524],\\n          [-120.7102, 47.54099, 517],\\n          [-120.70986, 47.54122, 509],\\n          [-120.71016, 47.5412, 503],\\n          [-120.70997, 47.54134, 499],\\n          [-120.71028, 47.54134, 493],\\n          [-120.71008, 47.54147, 487],\\n          [-120.71039, 47.54145, 484],\\n          [-120.70965, 47.54189, 473],\\n          [-120.71042, 47.54184, 459],\\n          [-120.71104, 47.5415, 453],\\n          [-120.71073, 47.54198, 443],\\n          [-120.71079, 47.54201, 440],\\n          [-120.71135, 47.54161, 436],\\n          [-120.71152, 47.54165, 433],\\n          [-120.71122, 47.54213, 424],\\n          [-120.71018, 47.54293, 408],\\n          [-120.70907, 47.54338, 400],\\n          [-120.70884, 47.5437, 401],\\n          [-120.70938, 47.54398, 412],\\n          [-120.70966, 47.54403, 416],\\n          [-120.7097, 47.54416, 418]\\n        ]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Colchuck Lake\\",\\n        \\"kind\\": \\"water\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-120.83379, 47.49315]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Aasgard Pass\\",\\n        \\"kind\\": \\"pass\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-120.82245, 47.48078]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Lake Viviane\\",\\n        \\"kind\\": \\"water\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-120.78378, 47.48249]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Snow Lakes\\",\\n        \\"kind\\": \\"water\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-120.74993, 47.48306]\\n      }\\n    },\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"Nada Lake\\",\\n        \\"kind\\": \\"water\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"Point\\",\\n        \\"coordinates\\": [-120.73801, 47.49449]\\n      }\\n    }\\n  ]\\n}\\n","kind":"data"},{"path":"data/forest-service.geojson","text":"{\\n  \\"type\\": \\"FeatureCollection\\",\\n  \\"features\\": [\\n    {\\n      \\"type\\": \\"Feature\\",\\n      \\"properties\\": {\\n        \\"name\\": \\"The Enchantments\\",\\n        \\"from\\": \\"Stuart Lake trailhead\\",\\n        \\"to\\": \\"Snow Lakes Trail, mile 1\\",\\n        \\"credit\\": \\"Trail data: USDA Forest Service\\",\\n        \\"terms\\": \\"catalog.data.gov/dataset/national-forest-system-trails-feature-layer\\",\\n        \\"licence\\": \\"Public domain (CC0 1.0)\\",\\n        \\"changes\\": \\"Three trails put end to end in walking order (Stuart Lake Trail #1599, trailhead to the fork; Colchuck Lake Trail #1599.1; Snow Lakes Trail #1553, from its mile 1, turned round) and cut to 497 points.\\"\\n      },\\n      \\"geometry\\": {\\n        \\"type\\": \\"LineString\\",\\n        \\"coordinates\\": [\\n          [-120.82066, 47.52791],\\n          [-120.8209, 47.52777],\\n          [-120.82098, 47.52761],\\n          [-120.82086, 47.52748],\\n          [-120.82088, 47.5271],\\n          [-120.82159, 47.52644],\\n          [-120.822, 47.52514],\\n          [-120.82246, 47.52475],\\n          [-120.82262, 47.52388],\\n          [-120.82242, 47.52364],\\n          [-120.82344, 47.52254],\\n          [-120.82307, 47.52204],\\n          [-120.82313, 47.52185],\\n          [-120.82336, 47.52162],\\n          [-120.82334, 47.52124],\\n          [-120.82348, 47.52089],\\n          [-120.82334, 47.52057],\\n          [-120.8232, 47.52056],\\n          [-120.82336, 47.52035],\\n          [-120.82358, 47.51952],\\n          [-120.82456, 47.51889],\\n          [-120.82534, 47.51874],\\n          [-120.82521, 47.5181],\\n          [-120.82528, 47.51776],\\n          [-120.82559, 47.51731],\\n          [-120.82559, 47.51701],\\n          [-120.82574, 47.51672],\\n          [-120.82589, 47.51667],\\n          [-120.82634, 47.51619],\\n          [-120.82658, 47.51538],\\n          [-120.82727, 47.5149],\\n          [-120.82726, 47.51461],\\n          [-120.82758, 47.51422],\\n          [-120.82759, 47.51402],\\n          [-120.82788, 47.51359],\\n          [-120.82794, 47.51294],\\n          [-120.82786, 47.5126],\\n          [-120.82816, 47.51226],\\n          [-120.82816, 47.51197],\\n          [-120.8288, 47.51171],\\n          [-120.82893, 47.51117],\\n          [-120.82871, 47.51073],\\n          [-120.82958, 47.5095],\\n          [-120.83048, 47.50913],\\n          [-120.83083, 47.50916],\\n          [-120.83087, 47.50922],\\n          [-120.83114, 47.50903],\\n          [-120.83241, 47.50919],\\n          [-120.83261, 47.50888],\\n          [-120.83245, 47.50873],\\n          [-120.8327, 47.50857],\\n          [-120.83275, 47.50868],\\n          [-120.83297, 47.5086],\\n          [-120.83317, 47.50814],\\n          [-120.83445, 47.50771],\\n          [-120.83478, 47.50763],\\n          [-120.83494, 47.50768],\\n          [-120.83515, 47.5075],\\n          [-120.8356, 47.50775],\\n          [-120.83607, 47.50782],\\n          [-120.83658, 47.50774],\\n          [-120.83693, 47.50788],\\n          [-120.83726, 47.50788],\\n          [-120.8376, 47.50768],\\n          [-120.83784, 47.50769],\\n          [-120.83823, 47.50735],\\n          [-120.83889, 47.5072],\\n          [-120.83914, 47.5067],\\n          [-120.83894, 47.5063],\\n          [-120.8391, 47.50605],\\n          [-120.84042, 47.50514],\\n          [-120.84042, 47.50434],\\n          [-120.84018, 47.504],\\n          [-120.84094, 47.50356],\\n          [-120.841, 47.50323],\\n          [-120.84118, 47.50294],\\n          [-120.84171, 47.50279],\\n          [-120.84204, 47.50247],\\n          [-120.84187, 47.50227],\\n          [-120.84171, 47.50222],\\n          [-120.8413, 47.50226],\\n          [-120.84122, 47.50208],\\n          [-120.84134, 47.50185],\\n          [-120.84205, 47.50144],\\n          [-120.84226, 47.50152],\\n          [-120.84261, 47.50151],\\n          [-120.84248, 47.50131],\\n          [-120.84251, 47.50119],\\n          [-120.84405, 47.50043],\\n          [-120.84401, 47.49998],\\n          [-120.84366, 47.49997],\\n          [-120.84263, 47.50022],\\n          [-120.84257, 47.50008],\\n          [-120.84213, 47.5],\\n          [-120.84213, 47.49992],\\n          [-120.84253, 47.49958],\\n          [-120.84246, 47.49947],\\n          [-120.84221, 47.49942],\\n          [-120.84116, 47.49945],\\n          [-120.84039, 47.4998],\\n          [-120.83998, 47.49979],\\n          [-120.83956, 47.49967],\\n          [-120.83943, 47.49961],\\n          [-120.83932, 47.49919],\\n          [-120.83913, 47.49897],\\n          [-120.83904, 47.49894],\\n          [-120.83903, 47.49899],\\n          [-120.83889, 47.49865],\\n          [-120.83861, 47.49842],\\n          [-120.83846, 47.49855],\\n          [-120.83829, 47.49854],\\n          [-120.83776, 47.49906],\\n          [-120.83687, 47.49964],\\n          [-120.83658, 47.49994],\\n          [-120.83621, 47.50008],\\n          [-120.83593, 47.50006],\\n          [-120.83586, 47.50003],\\n          [-120.83595, 47.4999],\\n          [-120.83655, 47.49947],\\n          [-120.83705, 47.49887],\\n          [-120.83727, 47.49875],\\n          [-120.83747, 47.49851],\\n          [-120.83758, 47.49811],\\n          [-120.83703, 47.49743],\\n          [-120.83666, 47.49715],\\n          [-120.83639, 47.49719],\\n          [-120.8363, 47.49728],\\n          [-120.83614, 47.49719],\\n          [-120.83616, 47.49753],\\n          [-120.83602, 47.4975],\\n          [-120.83578, 47.49768],\\n          [-120.8357, 47.49759],\\n          [-120.83557, 47.49764],\\n          [-120.83534, 47.49755],\\n          [-120.83491, 47.4978],\\n          [-120.83461, 47.49782],\\n          [-120.83452, 47.49758],\\n          [-120.83464, 47.49742],\\n          [-120.83444, 47.49706],\\n          [-120.79513, 47.48334],\\n          [-120.79501, 47.483],\\n          [-120.79505, 47.48275],\\n          [-120.79485, 47.4825],\\n          [-120.79559, 47.48171],\\n          [-120.79545, 47.48091],\\n          [-120.79576, 47.48042],\\n          [-120.79583, 47.48],\\n          [-120.79608, 47.47971],\\n          [-120.79595, 47.47932],\\n          [-120.79549, 47.47917],\\n          [-120.7944, 47.47913],\\n          [-120.79401, 47.479],\\n          [-120.79319, 47.47946],\\n          [-120.79297, 47.47969],\\n          [-120.79281, 47.47974],\\n          [-120.79258, 47.47959],\\n          [-120.79235, 47.47961],\\n          [-120.79216, 47.47975],\\n          [-120.79206, 47.48007],\\n          [-120.79148, 47.48042],\\n          [-120.79083, 47.48025],\\n          [-120.78971, 47.47962],\\n          [-120.78936, 47.47971],\\n          [-120.7886, 47.47963],\\n          [-120.78833, 47.47948],\\n          [-120.78813, 47.47961],\\n          [-120.78781, 47.47953],\\n          [-120.78769, 47.47967],\\n          [-120.78706, 47.47958],\\n          [-120.78628, 47.47989],\\n          [-120.78607, 47.47979],\\n          [-120.78539, 47.48026],\\n          [-120.78493, 47.48042],\\n          [-120.78471, 47.48041],\\n          [-120.78464, 47.48055],\\n          [-120.78422, 47.48077],\\n          [-120.78366, 47.48076],\\n          [-120.78323, 47.48047],\\n          [-120.7823, 47.48089],\\n          [-120.7819, 47.48066],\\n          [-120.78188, 47.48092],\\n          [-120.7816, 47.48136],\\n          [-120.78138, 47.48156],\\n          [-120.78105, 47.48169],\\n          [-120.78124, 47.48185],\\n          [-120.7812, 47.4819],\\n          [-120.78077, 47.48202],\\n          [-120.77992, 47.48249],\\n          [-120.77969, 47.48246],\\n          [-120.77969, 47.48239],\\n          [-120.77949, 47.4823],\\n          [-120.77889, 47.48241],\\n          [-120.77821, 47.48242],\\n          [-120.77801, 47.48252],\\n          [-120.77791, 47.48228],\\n          [-120.77765, 47.48219],\\n          [-120.77786, 47.4821],\\n          [-120.77786, 47.48195],\\n          [-120.77845, 47.48163],\\n          [-120.77865, 47.48136],\\n          [-120.77891, 47.48131],\\n          [-120.77885, 47.48122],\\n          [-120.77913, 47.4812],\\n          [-120.77896, 47.481],\\n          [-120.7786, 47.48106],\\n          [-120.7784, 47.48087],\\n          [-120.77819, 47.48087],\\n          [-120.77777, 47.48111],\\n          [-120.77734, 47.48098],\\n          [-120.77717, 47.48086],\\n          [-120.77716, 47.48065],\\n          [-120.77692, 47.48054],\\n          [-120.77623, 47.48066],\\n          [-120.77613, 47.48083],\\n          [-120.77594, 47.48088],\\n          [-120.77552, 47.48067],\\n          [-120.77549, 47.48046],\\n          [-120.77518, 47.48041],\\n          [-120.77516, 47.48031],\\n          [-120.77491, 47.48024],\\n          [-120.7749, 47.48018],\\n          [-120.77351, 47.47995],\\n          [-120.77318, 47.48022],\\n          [-120.77292, 47.4801],\\n          [-120.77296, 47.48004],\\n          [-120.77247, 47.47989],\\n          [-120.77272, 47.47982],\\n          [-120.77313, 47.47929],\\n          [-120.77283, 47.47934],\\n          [-120.77237, 47.4791],\\n          [-120.77205, 47.47906],\\n          [-120.77159, 47.47863],\\n          [-120.77122, 47.47847],\\n          [-120.77124, 47.47833],\\n          [-120.77114, 47.47834],\\n          [-120.77118, 47.47826],\\n          [-120.77108, 47.4782],\\n          [-120.77105, 47.47826],\\n          [-120.77094, 47.47824],\\n          [-120.77101, 47.4783],\\n          [-120.77073, 47.4783],\\n          [-120.77072, 47.47837],\\n          [-120.77018, 47.47797],\\n          [-120.77012, 47.47772],\\n          [-120.76968, 47.47791],\\n          [-120.76887, 47.47777],\\n          [-120.76847, 47.4781],\\n          [-120.76799, 47.47825],\\n          [-120.76758, 47.47824],\\n          [-120.7661, 47.47929],\\n          [-120.76582, 47.47924],\\n          [-120.76503, 47.47949],\\n          [-120.7643, 47.47962],\\n          [-120.76424, 47.47941],\\n          [-120.7635, 47.47945],\\n          [-120.76275, 47.47927],\\n          [-120.76138, 47.47965],\\n          [-120.76087, 47.4796],\\n          [-120.76079, 47.47951],\\n          [-120.76036, 47.4794],\\n          [-120.76022, 47.47923],\\n          [-120.76025, 47.47891],\\n          [-120.76003, 47.47868],\\n          [-120.76035, 47.47856],\\n          [-120.76042, 47.4784],\\n          [-120.76029, 47.47808],\\n          [-120.76004, 47.47807],\\n          [-120.75942, 47.47779],\\n          [-120.75943, 47.47759],\\n          [-120.75912, 47.47729],\\n          [-120.75719, 47.47731],\\n          [-120.75705, 47.47754],\\n          [-120.75608, 47.47808],\\n          [-120.75594, 47.47831],\\n          [-120.75563, 47.4784],\\n          [-120.75517, 47.47868],\\n          [-120.75486, 47.47911],\\n          [-120.75437, 47.47935],\\n          [-120.75354, 47.48046],\\n          [-120.75302, 47.4809],\\n          [-120.75322, 47.48144],\\n          [-120.75309, 47.48163],\\n          [-120.75317, 47.48197],\\n          [-120.75255, 47.48236],\\n          [-120.75253, 47.48289],\\n          [-120.75215, 47.48303],\\n          [-120.75188, 47.48334],\\n          [-120.75157, 47.48398],\\n          [-120.751, 47.48431],\\n          [-120.75061, 47.48441],\\n          [-120.74914, 47.48438],\\n          [-120.74912, 47.4846],\\n          [-120.74955, 47.48503],\\n          [-120.74954, 47.48515],\\n          [-120.7493, 47.48542],\\n          [-120.74931, 47.48586],\\n          [-120.74881, 47.48629],\\n          [-120.74857, 47.48698],\\n          [-120.74804, 47.48758],\\n          [-120.74637, 47.48866],\\n          [-120.74642, 47.48872],\\n          [-120.74625, 47.48903],\\n          [-120.7463, 47.48933],\\n          [-120.7461, 47.48954],\\n          [-120.74591, 47.49017],\\n          [-120.74568, 47.49048],\\n          [-120.74555, 47.49092],\\n          [-120.74537, 47.49111],\\n          [-120.74511, 47.49128],\\n          [-120.74525, 47.49067],\\n          [-120.74496, 47.49007],\\n          [-120.74486, 47.49006],\\n          [-120.74462, 47.49062],\\n          [-120.74425, 47.49085],\\n          [-120.7437, 47.49139],\\n          [-120.7432, 47.49206],\\n          [-120.74286, 47.49305],\\n          [-120.74262, 47.49328],\\n          [-120.74203, 47.49425],\\n          [-120.74151, 47.49463],\\n          [-120.74136, 47.49513],\\n          [-120.74115, 47.49524],\\n          [-120.74101, 47.4956],\\n          [-120.74027, 47.49626],\\n          [-120.74031, 47.4966],\\n          [-120.74018, 47.49677],\\n          [-120.73909, 47.49692],\\n          [-120.73865, 47.49682],\\n          [-120.73756, 47.49684],\\n          [-120.73696, 47.49705],\\n          [-120.73626, 47.49744],\\n          [-120.73583, 47.49749],\\n          [-120.73523, 47.49777],\\n          [-120.73506, 47.49779],\\n          [-120.73436, 47.49752],\\n          [-120.73365, 47.49773],\\n          [-120.73346, 47.49767],\\n          [-120.73237, 47.49806],\\n          [-120.7318, 47.49807],\\n          [-120.73117, 47.49877],\\n          [-120.73041, 47.49923],\\n          [-120.73028, 47.4992],\\n          [-120.72996, 47.49933],\\n          [-120.72982, 47.49949],\\n          [-120.72968, 47.49945],\\n          [-120.72954, 47.49988],\\n          [-120.72978, 47.49996],\\n          [-120.72976, 47.50012],\\n          [-120.7295, 47.50044],\\n          [-120.72945, 47.50068],\\n          [-120.72921, 47.50083],\\n          [-120.72932, 47.50101],\\n          [-120.72893, 47.50159],\\n          [-120.72853, 47.50173],\\n          [-120.72828, 47.50192],\\n          [-120.72831, 47.50161],\\n          [-120.72755, 47.50253],\\n          [-120.72692, 47.50271],\\n          [-120.72678, 47.50289],\\n          [-120.72568, 47.50354],\\n          [-120.72563, 47.50369],\\n          [-120.72517, 47.50375],\\n          [-120.72494, 47.50394],\\n          [-120.72487, 47.50391],\\n          [-120.72473, 47.50402],\\n          [-120.72488, 47.50446],\\n          [-120.72468, 47.50438],\\n          [-120.72475, 47.50449],\\n          [-120.72453, 47.50487],\\n          [-120.72385, 47.5052],\\n          [-120.72347, 47.50564],\\n          [-120.7233, 47.50565],\\n          [-120.72297, 47.5059],\\n          [-120.72247, 47.50646],\\n          [-120.72203, 47.50675],\\n          [-120.72166, 47.50682],\\n          [-120.72149, 47.50728],\\n          [-120.72108, 47.50758],\\n          [-120.72124, 47.50771],\\n          [-120.72113, 47.50786],\\n          [-120.72095, 47.50769],\\n          [-120.72102, 47.50793],\\n          [-120.7209, 47.50811],\\n          [-120.72099, 47.50838],\\n          [-120.72084, 47.50885],\\n          [-120.72046, 47.50918],\\n          [-120.71982, 47.50953],\\n          [-120.71973, 47.50978],\\n          [-120.71892, 47.51026],\\n          [-120.71873, 47.51079],\\n          [-120.71811, 47.51145],\\n          [-120.71855, 47.51127],\\n          [-120.71821, 47.51164],\\n          [-120.71804, 47.51215],\\n          [-120.71807, 47.51228],\\n          [-120.71815, 47.51227],\\n          [-120.71839, 47.51204],\\n          [-120.71833, 47.51226],\\n          [-120.71841, 47.51235],\\n          [-120.71852, 47.51218],\\n          [-120.71854, 47.51249],\\n          [-120.71861, 47.51252],\\n          [-120.71877, 47.5124],\\n          [-120.71873, 47.51258],\\n          [-120.7184, 47.51287],\\n          [-120.71866, 47.51284],\\n          [-120.71866, 47.5129],\\n          [-120.71838, 47.51305],\\n          [-120.71883, 47.51304],\\n          [-120.71853, 47.51322],\\n          [-120.71842, 47.51343],\\n          [-120.71858, 47.51382],\\n          [-120.71842, 47.51452],\\n          [-120.71851, 47.51455],\\n          [-120.71905, 47.51393],\\n          [-120.71924, 47.51382],\\n          [-120.71937, 47.51385],\\n          [-120.71957, 47.51377],\\n          [-120.71962, 47.51381],\\n          [-120.71926, 47.51409],\\n          [-120.71942, 47.51444],\\n          [-120.71951, 47.51509],\\n          [-120.71912, 47.51589],\\n          [-120.71972, 47.51571],\\n          [-120.71978, 47.51574],\\n          [-120.71963, 47.51587],\\n          [-120.71964, 47.51601],\\n          [-120.72003, 47.51588],\\n          [-120.71988, 47.51619],\\n          [-120.71997, 47.5163],\\n          [-120.7199, 47.51646],\\n          [-120.71926, 47.51704],\\n          [-120.71926, 47.51745],\\n          [-120.71903, 47.51783],\\n          [-120.71877, 47.51808],\\n          [-120.7187, 47.51828],\\n          [-120.71815, 47.51861],\\n          [-120.71802, 47.51876],\\n          [-120.71809, 47.51895],\\n          [-120.71779, 47.52002],\\n          [-120.71739, 47.52019],\\n          [-120.71714, 47.5206],\\n          [-120.7175, 47.52038],\\n          [-120.71743, 47.52074],\\n          [-120.71782, 47.52061],\\n          [-120.71784, 47.52075],\\n          [-120.71756, 47.52103],\\n          [-120.71756, 47.52138],\\n          [-120.71787, 47.52175],\\n          [-120.71837, 47.52167],\\n          [-120.71852, 47.52185],\\n          [-120.71826, 47.52207],\\n          [-120.71824, 47.52251],\\n          [-120.71791, 47.52284],\\n          [-120.71745, 47.52382],\\n          [-120.71703, 47.52418],\\n          [-120.7174, 47.52472],\\n          [-120.71743, 47.52501],\\n          [-120.71732, 47.52525],\\n          [-120.71657, 47.52604],\\n          [-120.71592, 47.52657],\\n          [-120.71527, 47.52691],\\n          [-120.71471, 47.52787],\\n          [-120.71419, 47.52833],\\n          [-120.71356, 47.5293],\\n          [-120.71331, 47.5294],\\n          [-120.7128, 47.52988],\\n          [-120.7122, 47.53007],\\n          [-120.71197, 47.53053],\\n          [-120.71156, 47.53101],\\n          [-120.71127, 47.53116],\\n          [-120.71109, 47.53147],\\n          [-120.7103, 47.5318],\\n          [-120.71002, 47.53204],\\n          [-120.70953, 47.53274],\\n          [-120.70923, 47.53346],\\n          [-120.70879, 47.5339],\\n          [-120.70861, 47.53428],\\n          [-120.70838, 47.53449],\\n          [-120.70807, 47.53523],\\n          [-120.70805, 47.53595],\\n          [-120.70849, 47.53548],\\n          [-120.70854, 47.53591],\\n          [-120.70877, 47.53628],\\n          [-120.70864, 47.5365],\\n          [-120.70828, 47.53819],\\n          [-120.70813, 47.53844],\\n          [-120.70737, 47.53891],\\n          [-120.70687, 47.53936],\\n          [-120.70729, 47.53927],\\n          [-120.70784, 47.53939],\\n          [-120.70821, 47.53933],\\n          [-120.70836, 47.53916],\\n          [-120.70834, 47.53952],\\n          [-120.70816, 47.53968],\\n          [-120.70835, 47.53979],\\n          [-120.70841, 47.53974]\\n        ]\\n      }\\n    }\\n  ]\\n}\\n","kind":"data"},{"path":"data/orders.yaml","text":"# The orders, a row for each print, and the papers they\\n# are printed on.\\n\\n# Papers, by the name an order gives. Sizes are in\\n# millimetres, and a paper is upright: taller than wide.\\npapers:\\n  - name: A4\\n    width: 210\\n    height: 297\\n  - name: A3\\n    width: 297\\n    height: 420\\n  - name: 18 x 24 in\\n    width: 457.2\\n    height: 609.6\\n\\n# An order's words are printed as they are written here.\\n# \`miles\` is the distance the customer walked, and the\\n# print says so. \`paper\` is a name from the list above.\\n# \`background\` is the sheet's colour, \`ink\` the line's and\\n# the lettering's, and \`accent\` the rings' and the\\n# profile's. A colour is in quotes, because YAML reads a\\n# bare # as the start of a comment.\\norders:\\n  - name: first light\\n    title: The Enchantments\\n    subtitle: Central Cascades, Washington\\n    date: 14 August 2026\\n    miles: 18\\n    paper: A3\\n    background: \\"#f4f1ea\\"\\n    ink: \\"#1f3a34\\"\\n    accent: \\"#c2410c\\"\\n\\n  - name: after dark\\n    title: The Enchantments\\n    subtitle: Stuart Lake to Snow Lakes\\n    date: 14 August 2026\\n    miles: 18\\n    paper: 18 x 24 in\\n    background: \\"#14213d\\"\\n    ink: \\"#f1f5f9\\"\\n    accent: \\"#fbbf24\\"\\n\\n  - name: for the desk\\n    title: Aasgard Pass and down again\\n    subtitle: The Enchantments, one long day\\n    date: 2 September 2026\\n    miles: 18\\n    paper: A4\\n    background: \\"#ffffff\\"\\n    ink: \\"#111827\\"\\n    accent: \\"#2563eb\\"\\n","kind":"data"},{"path":"main.pathogen","text":"// A print of a walk: one order's row of the table.\\n// One unit is a millimetre.\\n//\\n// Map data from OpenStreetMap, openstreetmap.org/copyright,\\n// available under the Open Database License (ODbL).\\n// Heights: U.S. Geological Survey.\\nimport * as kit from \\"./parts/poster.pathogen\\";\\nimport table from \\"./data/orders.yaml\\";\\nimport track from \\"./data/enchantments.geojson\\";\\n\\n// The font is Bebas Neue, Copyright (c) 2010 by Dharma\\n// Type, under the SIL Open Font License, Version 1.1.\\n@font \\"./fonts/BebasNeue-Regular.ttf\\";\\n\\n// The kit asks for the face at a size of 100.\\nlet face = #{\\n  font-family: BebasNeue-Regular;\\n  font-size: 100;\\n};\\n\\n// The order, and the paper it names.\\nlet order = kit.orderNamed(table.orders, 'first light');\\nlet page = kit.paperNamed(table.papers, order.paper);\\n\\n// The walk: the file's first feature, and its places.\\nlet walk = track.features[0];\\nlet places = kit.placesOf(walk);\\n\\n// No print unless the places add up to the order's miles.\\nkit.mustAgree(places, order);\\n\\ndefine ViewBox(0, 0, page.width, page.height);\\n\\n// A layer for each part of the print, in the order's\\n// colours: the sheet, the drawing of the walk, its profile,\\n// and the words.\\nlet look = kit.look(order, page);\\nlet sheet = PathLayer('sheet') \\u003c\\u003c look.sheet;\\nlet route = PathLayer('route') \\u003c\\u003c look.route;\\nlet marks = PathLayer('marks') \\u003c\\u003c look.marks;\\nlet drawing = GroupLayer('drawing') #{};\\ndrawing.append(route, marks);\\nlet heights = PathLayer('heights') \\u003c\\u003c look.heights;\\nlet leaders = PathLayer('leaders') \\u003c\\u003c look.leaders;\\nlet climb = GroupLayer('climb') #{};\\nclimb.append(heights, leaders);\\nlet ink = PathLayer('ink') \\u003c\\u003c look.ink;\\nlet small = TextLayer('small') \\u003c\\u003c look.small;\\nlet words = GroupLayer('words') #{};\\nwords.append(ink, small);\\n\\nlet points = kit.fit(places, kit.layout(page).frame);\\nlet profile = kit.profileOf(track, places, page);\\n\\nsheet.apply {\\n  rect(0, 0, page.width, page.height);\\n}\\n\\nroute.apply {\\n  kit.routeLine(points);\\n}\\n\\nmarks.apply {\\n  kit.endRings(points, page);\\n}\\n\\nheights.apply {\\n  kit.profileShape(profile);\\n}\\n\\nleaders.apply {\\n  kit.leaders(profile);\\n}\\n\\nink.apply {\\n  kit.titleBlock(order, places, face, page);\\n  kit.profileWords(profile, face);\\n}\\n\\nsmall.apply {\\n  kit.credit(walk, page).drawTo(0, 0);\\n}\\n","kind":"program"},{"path":"parts/poster.pathogen","text":"// A kit for prints of a walk: its line fitted to the page,\\n// its length worked out from its places, its profile with\\n// the high and low points labelled, and the lettering under\\n// them. The page's size and the colours are an order's.\\nmodule;\\n\\n// Metres in one degree of latitude: the Earth's mean\\n// radius, 6,371 km, times two pi, over 360.\\nconst metresPerDegree = 111195;\\nconst metresPerMile = 1609.344;\\n\\n// The row of a table that has a name, or a message that\\n// lists the names there are.\\nfn rowNamed(rows, name, kind) {\\n  let names = [];\\n  let found = [];\\n  for (row in rows) {\\n    names.push(row.name);\\n    if (row.name == name) {\\n      found.push(row);\\n    }\\n  }\\n  assert(found.length > 0, \`no \${kind} is named \${name}: the table has \${names}\`);\\n  assert(found.length == 1, \`\${found.length} rows are named \${name}, and a name is for one \${kind}\`);\\n  return found[0];\\n}\\n\\n// A value as a message shows it: nothing, words in quotes,\\n// or the number it is.\\nfn shown(value) {\\n  if (isNull(value)) {\\n    return 'nothing';\\n  }\\n  return isString(value) ? \`the words \\"\${value}\\"\` : \`\${value}\`;\\n}\\n\\n// A colour the kit can use: a # and six digits, as words.\\nfn isColour(value) {\\n  return isString(value) && value.length == 7 && value[0] == '#';\\n}\\n\\n// An order's row, with every value the kit works from\\n// checked: one that is missing or mistyped stops here, with\\n// a message that names it.\\nexport fn orderNamed(orders, name) {\\n  let order = rowNamed(orders, name, 'order');\\n  for (words in ['title', 'subtitle', 'date']) {\\n    assert(isString(order[words]), \`the order \${name} needs a \${words}, written as words: put a number alone, such as a year, in quotes. It has \${shown(order[words])}\`);\\n  }\\n  assert(isNumber(order.miles) && order.miles > 0, \`the order \${name} needs miles as a number with no quotes and no unit, such as 18. It has \${shown(order.miles)}\`);\\n  for (colour in ['background', 'ink', 'accent']) {\\n    assert(isColour(order[colour]), \`the order \${name} needs a colour for \${colour}: a # and six characters, in quotes, as \\"#f4f1ea\\". YAML reads a bare # as the start of a comment. It has \${shown(order[colour])}\`);\\n  }\\n  return order;\\n}\\n\\n// A paper's row: its width and height, in millimetres. The\\n// kit's layout is for an upright page.\\nexport fn paperNamed(papers, name) {\\n  let paper = rowNamed(papers, name, 'paper');\\n  assert(isNumber(paper.width) && isNumber(paper.height), \`the paper \${name} needs a width and a height, each a number of millimetres\`);\\n  assert(paper.height > paper.width, \`the paper \${name} is \${paper.width} wide and \${paper.height} tall. The kit lays out an upright page, taller than it is wide\`);\\n  return paper;\\n}\\n\\n// The places of a walk, from the feature of a GeoJSON file\\n// that holds it. A walk recorded in several pieces is a\\n// MultiLineString: the pieces are put end to end.\\nexport fn placesOf(walk) {\\n  let kind = walk.geometry.type;\\n  let places = [];\\n  if (kind == 'LineString') {\\n    places = walk.geometry.coordinates;\\n  }\\n  if (kind == 'MultiLineString') {\\n    for (piece in walk.geometry.coordinates) {\\n      for (lonLat in piece) {\\n        places.push(lonLat);\\n      }\\n    }\\n  }\\n  assert(places.length > 1, \`the walk's file holds a \${kind} with \${places.length} places. The kit draws a LineString or a MultiLineString with two places or more\`);\\n  return places;\\n}\\n\\n// How far it is from one place to another, in metres. Over\\n// a few hundred metres the ground is as good as flat, so\\n// this is the long side of a right triangle: so far north,\\n// so far east. A degree of longitude is narrower than a\\n// degree of latitude, by the cosine of the latitude.\\nexport fn metresBetween(here, there) {\\n  let north = (there[1] - here[1]) * metresPerDegree;\\n  let east = (there[0] - here[0]) * metresPerDegree * cos(rad(here[1]));\\n  return sqrt(north * north + east * east);\\n}\\n\\n// How far each place is from the one before it.\\nexport fn steps(places) {\\n  let lengths = [];\\n  for ([lonLat, index] in places) {\\n    if (index > 0) {\\n      lengths.push(metresBetween(places[index - 1], lonLat));\\n    }\\n  }\\n  return lengths;\\n}\\n\\n// The length of the walk, in miles: its steps, added up.\\nexport fn miles(places) {\\n  let total = 0;\\n  for (step in steps(places)) {\\n    total = total + step;\\n  }\\n  return total / metresPerMile;\\n}\\n\\n// How far along the walk each place is, in miles.\\nexport fn milesAlong(places) {\\n  let along = [0];\\n  let total = 0;\\n  for (step in steps(places)) {\\n    total = total + step;\\n    along.push(total / metresPerMile);\\n  }\\n  return along;\\n}\\n\\n// Whether every place of a walk has a height: a third\\n// number, in metres.\\nexport fn hasHeights(places) {\\n  for (lonLat in places) {\\n    if (lonLat.length \\u003c 3 || !isNumber(lonLat[2])) {\\n      return false;\\n    }\\n  }\\n  return true;\\n}\\n\\n// A height in feet, as a print writes it: 7,831.\\nexport fn feet(metres) {\\n  let whole = round(metres / 0.3048);\\n  if (whole \\u003c 1000) {\\n    return \`\${whole}\`;\\n  }\\n  let rest = whole % 1000;\\n  let digits = \`\${rest}\`;\\n  if (rest \\u003c 100) {\\n    digits = \`0\${rest}\`;\\n  }\\n  if (rest \\u003c 10) {\\n    digits = \`00\${rest}\`;\\n  }\\n  return \`\${floor(whole / 1000)},\${digits}\`;\\n}\\n\\n// The walk's high and low points, each as the number of its\\n// place: where the walk stops climbing and goes down by\\n// \`least\` metres or more, or the reverse. Its two ends are\\n// always among them.\\nexport fn highsAndLows(places, least) {\\n  let found = [0];\\n  let rising = 0;\\n  let high = 0;\\n  let low = 0;\\n  for ([lonLat, index] in places) {\\n    let height = lonLat[2];\\n    if (height > places[high][2]) {\\n      high = index;\\n    }\\n    if (height \\u003c places[low][2]) {\\n      low = index;\\n    }\\n    if (rising >= 0 && places[high][2] - height >= least) {\\n      if (rising != 0) {\\n        found.push(high);\\n      }\\n      rising = -1;\\n      high = index;\\n      low = index;\\n    } else if (rising \\u003c= 0 && height - places[low][2] >= least) {\\n      if (rising != 0) {\\n        found.push(low);\\n      }\\n      rising = 1;\\n      high = index;\\n      low = index;\\n    }\\n  }\\n  if (found.last != places.length - 1) {\\n    found.push(places.length - 1);\\n  }\\n  return found;\\n}\\n\\n// The named places of a walk's file: every feature that is\\n// a Point and has a name.\\nexport fn namedPlaces(track) {\\n  let named = [];\\n  for (feature in track.features) {\\n    if (feature.geometry.type == 'Point' && isObject(feature.properties) && isString(feature.properties.name)) {\\n      named.push({\\n        name: feature.properties.name,\\n        at: feature.geometry.coordinates,\\n      });\\n    }\\n  }\\n  return named;\\n}\\n\\n// The number of the place of a walk nearest to somewhere.\\nfn nearestTo(places, somewhere) {\\n  let nearest = 0;\\n  for ([lonLat, index] in places) {\\n    if (metresBetween(lonLat, somewhere) \\u003c metresBetween(places[nearest], somewhere)) {\\n      nearest = index;\\n    }\\n  }\\n  return nearest;\\n}\\n\\n// What a profile labels: the walk's two ends, its high and\\n// low points, and each named place where the walk passes\\n// nearest to it. A high or low point within 400 metres of\\n// that takes the name, if it has none. A named place whose\\n// label would stand that near another, or that is more than\\n// 1,000 metres off the walk, is left out. Each label is the\\n// number of a place and a name, in walking order.\\nexport fn labelled(places, named) {\\n  let labels = [];\\n  let last = places.length - 1;\\n  for (index in highsAndLows(places, 60)) {\\n    let name = '';\\n    if (index == 0) {\\n      name = 'Start';\\n    }\\n    if (index == last) {\\n      name = 'Finish';\\n    }\\n    labels.push({\\n      index: index,\\n      name: name,\\n    });\\n  }\\n  for (place in named) {\\n    let index = nearestTo(places, place.at);\\n    let offTheWalk = metresBetween(places[index], place.at);\\n    let nearest = labels[0];\\n    for (label in labels) {\\n      if (metresBetween(places[label.index], places[index]) \\u003c metresBetween(places[nearest.index], places[index])) {\\n        nearest = label;\\n      }\\n    }\\n    let apart = metresBetween(places[nearest.index], places[index]);\\n    if (apart \\u003c 400 && nearest.name == '') {\\n      nearest.name = place.name;\\n    }\\n    if (apart >= 400 && offTheWalk \\u003c= 1000) {\\n      labels.push({\\n        index: index,\\n        name: place.name,\\n      });\\n    }\\n  }\\n  return labels.sort() {|one, other|\\n    return one.index - other.index;\\n  };\\n}\\n\\n// How far apart two lengths may be before a print is\\n// refused: one part in twenty.\\nexport const allowed = 0.05;\\n\\n// How far the walk's worked-out length is from the distance\\n// the order prints, as a share of that distance.\\nexport fn apart(places, order) {\\n  return abs(miles(places) - order.miles) / order.miles;\\n}\\n\\n// No print unless the two agree. A file with a long stretch\\n// missing comes out short.\\nexport fn mustAgree(places, order) {\\n  let worked = toFixed(miles(places), 1);\\n  assert(apart(places, order) \\u003c= allowed, \`the order prints \${order.miles} miles, and the file's \${places.length} places add up to \${worked}: more than \${allowed * 100}% apart. Is the file the whole walk?\`);\\n}\\n\\n// Where each place of a walk sits on the page, as a list of\\n// points: the whole walk, as large as fits in a frame, in\\n// the middle of it. North is up.\\nexport fn fit(places, frame) {\\n  let west = places[0][0];\\n  let east = places[0][0];\\n  let south = places[0][1];\\n  let north = places[0][1];\\n  for (lonLat in places) {\\n    west = min(west, lonLat[0]);\\n    east = max(east, lonLat[0]);\\n    south = min(south, lonLat[1]);\\n    north = max(north, lonLat[1]);\\n  }\\n  let narrow = cos(rad((south + north) / 2));\\n  let across = (east - west) * narrow;\\n  let down = north - south;\\n  let perDegree = min(frame.width / across, frame.height / down);\\n  let leftEdge = frame.x + (frame.width - across * perDegree) / 2;\\n  let topEdge = frame.y + (frame.height - down * perDegree) / 2;\\n  let points = [];\\n  for (lonLat in places) {\\n    let x = leftEdge + (lonLat[0] - west) * narrow * perDegree;\\n    let y = topEdge + (north - lonLat[1]) * perDegree;\\n    points.push(Point(x, y));\\n  }\\n  return points;\\n}\\n\\n// The walk's line, through its points in order.\\nexport fn routeLine(points) {\\n  let start = points[0];\\n  M start.x start.y\\n  for (point in points) {\\n    L point.x point.y\\n  }\\n}\\n\\n// A place as a person reads it: 47.5278° N, 120.8208° W.\\nexport fn coordinates(lonLat) {\\n  let northSouth = lonLat[1] \\u003c 0 ? 'S' : 'N';\\n  let eastWest = lonLat[0] \\u003c 0 ? 'W' : 'E';\\n  return \`\${toFixed(abs(lonLat[1]), 4)}° \${northSouth}, \${toFixed(abs(lonLat[0]), 4)}° \${eastWest}\`;\\n}\\n\\n// Where things go on an upright page, each as a share of\\n// its size, so that one layout serves every paper. \`unit\`\\n// is a hundredth of the page's width.\\nexport fn layout(page) {\\n  let unit = page.width / 100;\\n  let room = unit * 84;\\n  let middle = page.width / 2;\\n  return {\\n    unit: unit,\\n    room: room,\\n    frame: {\\n      x: unit * 8,\\n      y: unit * 9,\\n      width: room,\\n      height: page.height * 0.34,\\n    },\\n    strip: {\\n      x: unit * 9,\\n      y: page.height * 0.565,\\n      width: unit * 82,\\n      height: page.height * 0.09,\\n    },\\n    labelsFoot: page.height * 0.555,\\n    labelsRoom: page.height * 0.1,\\n    title: Point(middle, page.height * 0.75),\\n    subtitle: Point(middle, page.height * 0.793),\\n    facts: Point(middle, page.height * 0.843),\\n    fromTo: Point(middle, page.height * 0.871),\\n    credit: Point(middle, page.height * 0.905),\\n  };\\n}\\n\\n// The look of a print, in an order's colours: a style for\\n// each layer. Line widths and the small print's size follow\\n// the page.\\nexport fn look(order, page) {\\n  let unit = page.width / 100;\\n  return {\\n    sheet: #{\\n      fill: \${order.background};\\n      stroke: none;\\n    },\\n    route: #{\\n      fill: none;\\n      stroke: \${order.ink};\\n      stroke-width: \${unit * 0.55};\\n      stroke-linejoin: round;\\n      stroke-linecap: round;\\n    },\\n    marks: #{\\n      fill: \${order.background};\\n      stroke: \${order.accent};\\n      stroke-width: \${unit * 0.55};\\n    },\\n    heights: #{\\n      fill: \${order.accent};\\n      fill-opacity: 0.55;\\n      stroke: none;\\n    },\\n    leaders: #{\\n      fill: none;\\n      stroke: \${order.ink};\\n      stroke-width: \${unit * 0.12};\\n      stroke-dasharray: \${unit * 0.5};\\n    },\\n    ink: #{\\n      fill: \${order.ink};\\n      stroke: none;\\n    },\\n    small: #{\\n      font-family: Georgia, serif;\\n      font-size: \${unit * 1.5};\\n      fill: \${order.ink};\\n      text-anchor: middle;\\n    },\\n  };\\n}\\n\\n// One line of lettering, as outlines, with its middle and\\n// its baseline at a point. \`face\` is the font at a size of\\n// 100, and the line is set at a font size of \`set.size\`,\\n// so its capitals are a little shorter than that. A line\\n// wider than \`set.room\` is made smaller until it fits.\\nexport fn lettering(words, face, at, set) {\\n  let glyphs = PathBlock.fromGlyph(words, face);\\n  let width = 0;\\n  for (glyph in glyphs) {\\n    width = width + glyph.advanceWidth;\\n  }\\n  let scale = min(set.size / 100, set.room / width);\\n  let x = at.x - width * scale / 2;\\n  for (glyph in glyphs) {\\n    if (!glyph.isEmpty) {\\n      glyph.scale(scale, scale).drawTo(x, at.y);\\n    }\\n    x = x + glyph.advanceWidth * scale;\\n  }\\n}\\n\\n// A line of lettering that reads upward from a point, the\\n// way a label stands over a profile. Sizes are as in\\n// \`lettering\`, and the point is the middle of its foot.\\nexport fn upright(words, face, at, set) {\\n  let glyphs = PathBlock.fromGlyph(words, face);\\n  let width = 0;\\n  for (glyph in glyphs) {\\n    width = width + glyph.advanceWidth;\\n  }\\n  let scale = min(set.size / 100, set.room / width);\\n  let x = at.x + scale * 35;\\n  let y = at.y;\\n  for (glyph in glyphs) {\\n    if (!glyph.isEmpty) {\\n      glyph\\n          .scale(scale, scale)\\n          .rotate(-90deg)\\n          .drawTo(x, y);\\n    }\\n    y = y - glyph.advanceWidth * scale;\\n  }\\n}\\n\\n// A walk's profile, worked out for a page: where each place\\n// sits in the layout's strip (how far along, left to right,\\n// and how high, from the strip's foot up), and what is\\n// labelled. The lowest place sits a fifth of the way up the\\n// strip. A walk whose file has no heights has no profile.\\nexport fn profileOf(track, places, page) {\\n  let spots = layout(page);\\n  let strip = spots.strip;\\n  let points = [];\\n  let labels = [];\\n  if (hasHeights(places)) {\\n    let along = milesAlong(places);\\n    let lowest = places[0][2];\\n    let highest = places[0][2];\\n    for (lonLat in places) {\\n      lowest = min(lowest, lonLat[2]);\\n      highest = max(highest, lonLat[2]);\\n    }\\n    highest = max(highest, lowest + 1);\\n    let base = lowest - (highest - lowest) / 4;\\n    let foot = strip.y + strip.height;\\n    for ([lonLat, index] in places) {\\n      let x = strip.x + along[index] / along.last * strip.width;\\n      let y = foot - (lonLat[2] - base) / (highest - base) * strip.height;\\n      points.push(Point(x, y));\\n    }\\n    for (label in labelled(places, namedPlaces(track))) {\\n      label.words = \`\${feet(places[label.index][2])} ft  \${label.name}\`;\\n      labels.push(label);\\n    }\\n  }\\n  return {\\n    strip: strip,\\n    points: points,\\n    labels: labels,\\n    labelsFoot: spots.labelsFoot,\\n    labelsRoom: spots.labelsRoom,\\n    unit: spots.unit,\\n  };\\n}\\n\\n// The profile as one filled shape: along its points, then\\n// down to the strip's foot and back.\\nexport fn profileShape(profile) {\\n  if (profile.points.length > 0) {\\n    let foot = profile.strip.y + profile.strip.height;\\n    let start = profile.points.first;\\n    let end = profile.points.last;\\n    M start.x foot\\n    for (point in profile.points) {\\n      L point.x point.y\\n    }\\n    L end.x foot\\n    Z\\n  }\\n}\\n\\n// A thin line from each labelled point of the profile up to\\n// where its label starts.\\nexport fn leaders(profile) {\\n  for (label in profile.labels) {\\n    let point = profile.points[label.index];\\n    M point.x point.y\\n    L point.x profile.labelsFoot\\n  }\\n}\\n\\n// The profile's labels: a height in feet and a name, each\\n// reading upward from over its point.\\nexport fn profileWords(profile, face) {\\n  for (label in profile.labels) {\\n    let point = profile.points[label.index];\\n    let foot = Point(point.x, profile.labelsFoot - profile.unit * 0.8);\\n    upright(label.words, face, foot, {\\n      size: profile.unit * 1.9,\\n      room: profile.labelsRoom,\\n    });\\n  }\\n}\\n\\n// The lettering under the walk: the order's title and\\n// subtitle, how far and when, and the two ends.\\nexport fn titleBlock(order, places, face, page) {\\n  let spots = layout(page);\\n  let unit = spots.unit;\\n  lettering(order.title, face, spots.title, {\\n    size: unit * 13,\\n    room: spots.room,\\n  });\\n  lettering(order.subtitle, face, spots.subtitle, {\\n    size: unit * 4,\\n    room: spots.room,\\n  });\\n  lettering(\`\${order.miles} miles  ·  \${order.date}\`, face, spots.facts, {\\n    size: unit * 4,\\n    room: spots.room,\\n  });\\n  lettering(\`\${coordinates(places.first)}  to  \${coordinates(places.last)}\`, face, spots.fromTo, {\\n    size: unit * 2.4,\\n    room: spots.room,\\n  });\\n}\\n\\n// A ring where the walk starts, and a ring with a dot in it\\n// where it ends.\\nexport fn endRings(points, page) {\\n  let unit = page.width / 100;\\n  circle(points.first.x, points.first.y, unit * 1.1);\\n  circle(points.last.x, points.last.y, unit * 1.1);\\n  circle(points.last.x, points.last.y, unit * 0.2);\\n}\\n\\n// The credit a walk's file asks for, as a block of small\\n// print already at its place on the page. A file that\\n// names no credit gets none.\\nexport fn credit(walk, page) {\\n  let spots = layout(page);\\n  let source = walk.properties;\\n  let words = '';\\n  if (isObject(source) && isString(source.credit)) {\\n    words = source.credit;\\n    if (isString(source.terms)) {\\n      words = \`\${words} · \${source.terms}\`;\\n    }\\n    if (isString(source.heights)) {\\n      words = \`\${words} · \${source.heights}\`;\\n    }\\n  }\\n  return &{\\n    if (words != '') {\\n      text(spots.credit.x, spots.credit.y)\`\${words}\`;\\n    }\\n  };\\n}\\n","kind":"library"},{"path":"pathogen.json","text":"{\\n  \\"entryPoints\\": [\\"main.pathogen\\", \\"proof.pathogen\\"]\\n}\\n","kind":"project"},{"path":"proof.pathogen","text":"// A check you can look at: the walk's file, place by place.\\n// A dot is a place. An orange line is a step longer than\\n// \`far\`: a stretch the file may have left out.\\n//\\n// Map data from OpenStreetMap, openstreetmap.org/copyright,\\n// available under the Open Database License (ODbL).\\nimport * as kit from \\"./parts/poster.pathogen\\";\\nimport table from \\"./data/orders.yaml\\";\\nimport track from \\"./data/enchantments.geojson\\";\\n\\nlet order = kit.orderNamed(table.orders, 'first light');\\nlet places = kit.placesOf(track.features[0]);\\n\\n// Nothing here stops the program on a walk's length: this\\n// drawing is for finding out why main.pathogen would. The\\n// two shares are written as percentages.\\nlet worked = kit.miles(places);\\nlet percentApart = kit.apart(places, order) * 100;\\nlet percentAllowed = kit.allowed * 100;\\n\\n// The steps longer than \`far\` metres, by where each starts.\\nlet far = 500;\\nlet lengths = kit.steps(places);\\nlet longest = 0;\\nlet jumps = [];\\nfor ([length, index] in lengths) {\\n  longest = max(longest, length);\\n  if (length > far) {\\n    jumps.push(index);\\n  }\\n}\\n\\ndefine ViewBox(0, 0, 360, 330);\\n\\nlet frame = {\\n  x: 24,\\n  y: 24,\\n  width: 312,\\n  height: 210,\\n};\\nlet points = kit.fit(places, frame);\\n\\nlet page = PathLayer('page') #{\\n  fill: #f1f3f5;\\n  stroke: none;\\n};\\nlet trail = PathLayer('trail') #{\\n  fill: none;\\n  stroke: #adb5bd;\\n  stroke-width: 1;\\n  stroke-linejoin: round;\\n};\\nlet dots = PathLayer('dots') #{\\n  fill: #343a40;\\n  stroke: none;\\n};\\nlet gaps = PathLayer('gaps') #{\\n  fill: none;\\n  stroke: #e8590c;\\n  stroke-width: 2;\\n  stroke-linecap: round;\\n};\\nlet drawing = GroupLayer('drawing') #{};\\ndrawing.append(trail, dots, gaps);\\nlet words = TextLayer('words') #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 9;\\n  fill: #343a40;\\n};\\n\\npage.apply {\\n  rect(0, 0, 360, 330);\\n}\\n\\ntrail.apply {\\n  kit.routeLine(points);\\n}\\n\\ndots.apply {\\n  for (point in points) {\\n    circle(point.x, point.y, 0.9);\\n  }\\n}\\n\\ngaps.apply {\\n  for (index in jumps) {\\n    let before = points[index];\\n    let after = points[index + 1];\\n    M before.x before.y\\n    L after.x after.y\\n    circle(before.x, before.y, 4);\\n    circle(after.x, after.y, 4);\\n  }\\n}\\n\\nwords.apply {\\n  text(frame.x, 262)\`\${places.length} places add up to \${toFixed(worked, 1)} miles.\`;\\n  text(frame.x, 276)\`The order prints \${order.miles} miles: \${toFixed(percentApart, 1)}% apart, and \${percentAllowed}% is allowed.\`;\\n  text(frame.x, 290)\`The longest step is \${toFixed(longest, 0)} m.\`;\\n  text(frame.x, 304)\`Steps longer than \${far} m: \${jumps.length}.\`;\\n}\\n","kind":"program"}],"fonts":[{"path":"fonts/BebasNeue-Regular.ttf","url":"/blog/samples/post71/05-prints/fonts/BebasNeue-Regular.ttf","size":57676}],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post71/05-prints/main.svg"},{"program":"proof.pathogen","url":"/blog/samples/post71/05-prints/proof.svg"}]}</script>
+</mini-workspace></p>
+<p>With a kit and a table, the program finds its order, its paper and its
+walk:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">import</span> * <span class="kw">as</span> <span class="id">kit</span> <span class="kw">from</span> <span class="str">"./parts/poster.pathogen"</span>;
+<span class="kw">import</span> <span class="id">table</span> <span class="kw">from</span> <span class="str">"./data/orders.yaml"</span>;
+<span class="kw">import</span> <span class="id">track</span> <span class="kw">from</span> <span class="str">"./data/enchantments.geojson"</span>;
+</code></pre><p>It loads the font as before. Then:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// The order, and the paper it names.</span>
+<span class="kw">let</span> <span class="id">order</span> = <span class="id">kit</span>.<span class="mt">orderNamed</span>(<span class="id">table</span>.<span class="id">orders</span>, <span class="str">'first light'</span>);
+<span class="kw">let</span> <span class="id">page</span> = <span class="id">kit</span>.<span class="mt">paperNamed</span>(<span class="id">table</span>.<span class="id">papers</span>, <span class="id">order</span>.<span class="id">paper</span>);
+
+<span class="cm">// The walk: the file's first feature, and its places.</span>
+<span class="kw">let</span> <span class="id">walk</span> = <span class="id">track</span>.<span class="id">features</span>[<span class="num">0</span>];
+<span class="kw">let</span> <span class="id">places</span> = <span class="id">kit</span>.<span class="mt">placesOf</span>(<span class="id">walk</span>);
+
+<span class="cm">// No print unless the places add up to the order's miles.</span>
+<span class="id">kit</span>.<span class="mt">mustAgree</span>(<span class="id">places</span>, <span class="id">order</span>);
+
+<span class="kw">define</span> <span class="kw">ViewBox</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="id">page</span>.<span class="id">width</span>, <span class="id">page</span>.<span class="id">height</span>);
+</code></pre><p><code>import * as kit</code> brings in everything the kit exports under one name.
+<code>table</code> is the whole YAML file, <code>table.orders</code> its list of orders. The
+<a href="/docs#viewbox-viewbox"><code>ViewBox</code></a> is the paper, so the drawing is 297
+wide and 420 tall, and the rest of the program is the one from the
+section before.</p>
+<p>To draw another order, change <code>&#39;first light&#39;</code> to <code>&#39;after dark&#39;</code>: the
+same walk in white on dark blue, on 18 by 24 inches. To take an order
+of your own, add a row.</p>
+<h3>When the file and the order disagree</h3>
+<p><code>kit.mustAgree</code> is the line that makes this more than a drawing:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/poster.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="cm">// How far apart two lengths may be before a print is</span>
+<span class="cm">// refused: one part in twenty.</span>
+<span class="kw">export</span> <span class="kw">const</span> <span class="id">allowed</span> = <span class="num">0.05</span>;
+
+<span class="cm">// How far the walk's worked-out length is from the distance</span>
+<span class="cm">// the order prints, as a share of that distance.</span>
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">apart</span>(<span class="id">places</span>, <span class="id">order</span>) {
+  <span class="kw">return</span> <span class="fn">abs</span>(<span class="fn">miles</span>(<span class="id">places</span>) - <span class="id">order</span>.<span class="id">miles</span>) / <span class="id">order</span>.<span class="id">miles</span>;
+}
+
+<span class="cm">// No print unless the two agree. A file with a long stretch</span>
+<span class="cm">// missing comes out short.</span>
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">mustAgree</span>(<span class="id">places</span>, <span class="id">order</span>) {
+  <span class="kw">let</span> <span class="id">worked</span> = <span class="fn">toFixed</span>(<span class="fn">miles</span>(<span class="id">places</span>), <span class="num">1</span>);
+  <span class="fn">assert</span>(<span class="fn">apart</span>(<span class="id">places</span>, <span class="id">order</span>) &lt;= <span class="id">allowed</span>, \`the order prints \${<span class="id">order</span>.<span class="id">miles</span>} miles, and the file's \${<span class="id">places</span>.<span class="id">length</span>} places add up to \${<span class="id">worked</span>}: more than \${<span class="id">allowed</span> * <span class="num">100</span>}% apart. Is the file the whole walk?\`);
+}
+</code></pre><p>The order says 18 miles. The file&#39;s places add up to 17.57, which is
+2.4 percent less, and the kit allows 5. That allowance is a choice, and
+it covers three things that are not mistakes: the corners that were cut
+when the file was made smaller, a customer who rounds, and the slope.
+The kit measures along the map, and a walk that climbs is longer on
+the ground than on the map: this one by 1.6 percent.</p>
+<p>The embeds on this page show a sample and can&#39;t be edited. Press
+<strong>Open in Playground</strong> on the one above and you have the whole project
+as a workspace of your own, and the rest of this post is things to try
+in it.</p>
+<p>Open <code>main.pathogen</code> and change the walk&#39;s file to the other one in the
+<code>data</code> folder:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">import</span> <span class="id">track</span> <span class="kw">from</span> <span class="str">"./data/forest-service.geojson"</span>;
+</code></pre><p>The preview keeps the last drawing, faded, under the words &quot;Stale
+preview&quot;, and the error panel says:</p>
+<pre><code class="hljs language-text">parts/poster.pathogen
+Line 283: assertion failed: the order prints 18 miles, and the file&#x27;s 497 places add up to 15.3: more than 5% apart. Is the file the whole walk?
+called from main.pathogen line 30
+</code></pre><h2>A check you can look at</h2>
+<p>The message says the file is short. It doesn&#39;t say where.</p>
+<p>That second file is how this post began. The United States Forest
+Service publishes
+<a href="https://catalog.data.gov/dataset/national-forest-system-trails-feature-layer">its trails as open data</a>,
+in the public domain, and the Enchantments are in a national forest.
+Its data is a list of trails, not of hikes. It has the Stuart Lake
+Trail, the Colchuck Lake Trail and the Snow Lakes Trail, each a line
+of its own. Drawn together, they look like the walk.
+<code>data/forest-service.geojson</code> is those three, put end to end in
+walking order, which is this post&#39;s doing and not the Forest
+Service&#39;s.</p>
+<p><code>proof.pathogen</code> reads a walk&#39;s file and draws what is in it: a dot for
+every place, and an orange line for every step longer than 500 metres.
+It asks the kit for the steps and keeps the long ones:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">far</span> = <span class="num">500</span>;
+<span class="kw">let</span> <span class="id">lengths</span> = <span class="id">kit</span>.<span class="mt">steps</span>(<span class="id">places</span>);
+<span class="kw">let</span> <span class="id">longest</span> = <span class="num">0</span>;
+<span class="kw">let</span> <span class="id">jumps</span> = [];
+<span class="kw">for</span> ([<span class="id">length</span>, <span class="id">index</span>] <span class="kw">in</span> <span class="id">lengths</span>) {
+  <span class="id">longest</span> = <span class="fn">max</span>(<span class="id">longest</span>, <span class="id">length</span>);
+  <span class="kw">if</span> (<span class="id">length</span> &gt; <span class="id">far</span>) {
+    <span class="id">jumps</span>.<span class="mt">push</span>(<span class="id">index</span>);
+  }
+}
+</code></pre><p>It calls <code>kit.miles</code> and <code>kit.apart</code> and never <code>kit.mustAgree</code>, so
+nothing stops it. With OpenStreetMap&#39;s file, the longest step is 206
+metres and no line is orange. Put <code>main.pathogen</code> back as it was. Open
+<code>proof.pathogen</code>, choose <strong>proof</strong> on the chip beside the preview&#39;s
+zoom controls, so that the preview shows its drawing, and change its
+import to the Forest Service&#39;s file:</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/a-route-on-the-wall-proof.png" alt="The same workspace with proof.pathogen open in a second tab of the editor, its line 9 highlighted: import track from &quot;./data/forest-service.geojson&quot;;. proof is chosen on the chip beside the preview&#39;s zoom controls. The preview shows a grey page with the walk as a string of small dark dots. On the left, where the dots stop and start again, one straight orange line crosses the gap, with an orange ring at each end. Under the drawing: &quot;497 places add up to 15.3 miles. The order prints 18 miles: 14.9% apart, and 5% is allowed. The longest step is 3324 m. Steps longer than 500 m: 1.&quot;" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/a-route-on-the-wall-proof.dark.png" alt="The same workspace with proof.pathogen open in a second tab of the editor, its line 9 highlighted: import track from &quot;./data/forest-service.geojson&quot;;. proof is chosen on the chip beside the preview&#39;s zoom controls. The preview shows a grey page with the walk as a string of small dark dots. On the left, where the dots stop and start again, one straight orange line crosses the gap, with an orange ring at each end. Under the drawing: &quot;497 places add up to 15.3 miles. The order prints 18 miles: 14.9% apart, and 5% is allowed. The longest step is 3324 m. Steps longer than 500 m: 1.&quot;" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>The Forest Service&#39;s three trails, end to end. Every place is a dot, and the orange line is the one step with nothing in it. Trail data: USDA Forest Service.</figcaption></figure>
+<p>Between the end of the Colchuck Lake Trail and the top of the Snow
+Lakes Trail the file has nothing: one step of 3,324 metres, straight
+across the lake and the ridge. In
+<a href="https://www.wta.org/go-hiking/hikes/enchantment-lakes">the hike&#39;s description</a>
+that stretch is the way round Colchuck Lake, the climb over Aasgard
+Pass and the Upper Enchantments, and OpenStreetMap has it as 3.7 miles
+of path. The Forest Service&#39;s line also stops about a mile short of the
+Snow Lakes trailhead.</p>
+<p>The file&#39;s 15.3 miles counts that straight step, which is about 2.1
+miles long. The three trails by themselves, before any place was cut,
+come to 13.5.</p>
+<p>So the print in this post is drawn from OpenStreetMap, with its credit
+line, and the check that caught the difference stayed in the kit.</p>
+<p>This is the second program of the workspace, and it costs nothing to
+keep. It imports the same kit and the same table as <code>main.pathogen</code>,
+and the
+<a href="/docs#workspace-files-the-preview-and-the-program-list">chip beside the preview&#39;s zoom controls</a>
+chooses which of the two is drawn.</p>
+<h2>Print it</h2>
+<p>The drawing is an SVG, and its width of 297 is a plain number. The step
+that makes it 297 millimetres is the export.
+<a href="/docs#exporting-pdf-export-print-ready">The PDF export</a> is made for a
+print shop: it is told the print&#39;s real size, and it turns all text
+into outlines, the credit line too.</p>
+<h3>First, the colour round the edge</h3>
+<p>A print whose colour goes to the edge of the sheet is printed a little
+too large and trimmed. The strip that is trimmed off is the <strong>bleed</strong>,
+and the export fills it with the workspace&#39;s <strong>Background</strong> colour, not
+with the paper the program draws. A new workspace&#39;s Background is a pale
+grey, and a program can&#39;t set it. So set it to the order&#39;s <code>background</code>
+before you export, for each order:</p>
+<ol>
+<li><strong>Open the inspector.</strong> It is the button with a stack of layers on
+it, at the preview&#39;s top right corner.</li>
+<li><strong>Click the round swatch</strong> in the <strong>Background</strong> row of the
+inspector&#39;s <strong>Canvas</strong> section. A colour picker opens.</li>
+<li><strong>Type the order&#39;s colour</strong> in the picker&#39;s text field, in place of
+what is there: <code>#f4f1ea</code>. The row now reads <code>#f4f1ea</code>. Press Escape
+to shut the picker.</li>
+</ol>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/a-route-on-the-wall-background.png" alt="The top right corner of the workspace, with the inspector open beside the preview. Under the heading &quot;Inspector&quot; is the Canvas section, with three rows. Background: a round cream swatch and &quot;#f4f1ea&quot;. Grid: a ticked box, a grey swatch and a list reading &quot;20px&quot;. Precision: a list reading &quot;Off&quot;. Under them is the heading &quot;Layers&quot;, with the number 10" width="771" height="362" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/a-route-on-the-wall-background.dark.png" alt="The top right corner of the workspace, with the inspector open beside the preview. Under the heading &quot;Inspector&quot; is the Canvas section, with three rows. Background: a round cream swatch and &quot;#f4f1ea&quot;. Grid: a ticked box, a grey swatch and a list reading &quot;20px&quot;. Precision: a list reading &quot;Off&quot;. Under them is the heading &quot;Layers&quot;, with the number 10" width="771" height="362" loading="lazy" decoding="async"><figcaption>The workspace&#39;s Background, set to the first order&#39;s colour, after the picker is shut.</figcaption></figure>
+<h3>Then the file</h3>
+<p>With <code>main</code> chosen on the chip:</p>
+<ol>
+<li><strong>Open the Export dialog.</strong> Press the three dots at the right end of
+the workspace&#39;s top bar. <strong>Export</strong> is the first row of the menu.</li>
+<li><strong>Choose PDF</strong> under <strong>Format</strong>. The button at the foot now reads
+<strong>Download PDF</strong>.</li>
+<li><strong>Leave Page size at &quot;Match artwork — exact print size&quot;.</strong> The page
+will be the drawing, at the size you give next
+(<a href="/docs#exporting-page-sizing">Page sizing</a>).</li>
+<li><strong>Set Units to centimeters.</strong></li>
+<li><strong>Type the paper&#39;s width into Artwork size:</strong> 29.7 in the field
+marked <strong>w</strong>. The height follows, 42, because the two are locked to
+the drawing&#39;s shape.</li>
+<li><strong>Set Margins to 0.</strong> The print has its own border inside the page,
+and a margin here would add paper round it.</li>
+<li><strong>Read the grey line under Margins.</strong> It should say <em>Artwork 297 ×
+420 units prints at 29.7 × 42 cm — page 29.7 × 42 cm with margins.
+With the bleed and crop marks, the file’s page is 31.57 × 43.87 cm.</em>
+The first sentence is the one to check: 297 units at 29.7 cm means a
+unit is a millimetre on paper. The second gives a larger page because
+the file also has room for the bleed and the crop marks, which are
+the next step.</li>
+<li><strong>Leave &quot;Bleed + crop marks&quot; ticked,</strong> unless the shop says
+otherwise. It adds 3 mm of the Background colour round the print,
+and marks at the corners that show where to trim, which is
+<a href="/docs#exporting-margins-bleed-and-crop-marks">what a shop asks for</a>
+when colour goes to the edge of the sheet. The note under the box
+names the colour the bleed will be: it should be the order&#39;s,
+<code>#f4f1ea</code>. If it is another colour, close the dialog, set the
+Background as above, and open Export again. Unticked, the page is
+the print and nothing more.</li>
+<li><strong>Press Download PDF.</strong> The file is named for the workspace and the
+program: in a workspace named Enchantments, it is
+<code>enchantments--main.pdf</code>. A line above the buttons says so when the
+file is written.</li>
+</ol>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/a-route-on-the-wall-export.png" alt="The Export dialog, titled &quot;Export main&quot;. On its left are three format buttons, SVG, PNG and PDF, with PDF chosen, and a switch, Include legend, turned off. Under them: Page size, set to &quot;Match artwork — exact print size&quot;; Units, set to centimeters; Artwork size, with 29.7 cm in the field marked w, 42 cm in the field marked h, and a chain link beside them; Margins, 0 cm; and a grey line that reads &quot;Artwork 297 × 420 units prints at 29.7 × 42 cm — page 29.7 × 42 cm with margins. With the bleed and crop marks, the file’s page is 31.57 × 43.87 cm.&quot; Then a ticked box, &quot;Bleed + crop marks (0.125″ / 3 mm)&quot;, with a note under it that reads &quot;The bleed, the strip a print shop trims off, is filled with the workspace’s Background, #f4f1ea&quot;, beside a cream swatch, and goes on to say where to change it. Then a choice of Vector or Raster with Vector chosen, and a list marked Detail that reads &quot;Full — every segment&quot;. The settings go on below the picture&#39;s edge. At the foot are two buttons, Cancel and Download PDF. On the right is the print as the file will have it: the walk&#39;s line, its profile with the seven labels, the lettering and the credit, and a very small line of type in its bottom right corner" width="1920" height="1290" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/a-route-on-the-wall-export.dark.png" alt="The Export dialog, titled &quot;Export main&quot;. On its left are three format buttons, SVG, PNG and PDF, with PDF chosen, and a switch, Include legend, turned off. Under them: Page size, set to &quot;Match artwork — exact print size&quot;; Units, set to centimeters; Artwork size, with 29.7 cm in the field marked w, 42 cm in the field marked h, and a chain link beside them; Margins, 0 cm; and a grey line that reads &quot;Artwork 297 × 420 units prints at 29.7 × 42 cm — page 29.7 × 42 cm with margins. With the bleed and crop marks, the file’s page is 31.57 × 43.87 cm.&quot; Then a ticked box, &quot;Bleed + crop marks (0.125″ / 3 mm)&quot;, with a note under it that reads &quot;The bleed, the strip a print shop trims off, is filled with the workspace’s Background, #f4f1ea&quot;, beside a cream swatch, and goes on to say where to change it. Then a choice of Vector or Raster with Vector chosen, and a list marked Detail that reads &quot;Full — every segment&quot;. The settings go on below the picture&#39;s edge. At the foot are two buttons, Cancel and Download PDF. On the right is the print as the file will have it: the walk&#39;s line, its profile with the seven labels, the lettering and the credit, and a very small line of type in its bottom right corner" width="1920" height="1290" loading="lazy" decoding="async"><figcaption>The Export dialog, set to print the first order at A3. Map data from OpenStreetMap, openstreetmap.org/copyright. Heights: U.S. Geological Survey.</figcaption></figure>
+<p>Both files were measured. Unticked, the PDF&#39;s page is 297 by 420 mm
+exactly. Ticked, it is 315.7 by 438.7 mm, the page the grey line&#39;s
+second sentence gives: the print, and about 9 mm on every side for the
+bleed and the marks.</p>
+<p>Two more things before the file goes anywhere:</p>
+<ul>
+<li><strong>The file carries a small <em>Created in pathogen.studio</em> line</strong> in its
+bottom right corner, which the dialog&#39;s preview shows
+(<a href="/docs#exporting-branding">Branding</a>).</li>
+<li><strong>Another paper is another width.</strong> For the order on 18 by 24 inches,
+set Units to inches and type 18.</li>
+</ul>
+<p>The same dialog writes the drawing as an SVG, for a file to keep
+working on or to put on a web page. There the title is outlines, as
+drawn, and the credit line asks for a serif font by name.</p>
+<h2>Change it</h2>
+<ul>
+<li><strong>Another order.</strong> Add a row to <code>data/orders.yaml</code> and name it in
+<code>main.pathogen</code>. <code>for the desk</code> is a third: A4, black on white, with
+a title long enough that the kit makes it smaller to fit. Each
+program names its own order and imports its own file, so make the
+same change in <code>proof.pathogen</code> when you want it to check what
+<code>main.pathogen</code> draws.</li>
+<li><strong>Another paper.</strong> Add a row to <code>papers</code> with its width and height
+in millimetres, taller than it is wide, and name it in an order&#39;s
+<code>paper</code>.</li>
+<li><strong>Other labels.</strong> The named places are the <code>Point</code> features at the
+end of <code>data/enchantments.geojson</code>. Take one out and its label goes.
+Add one, with a name and a longitude and latitude, and it is labelled
+where the walk passes nearest to it. The kit keeps two labels 400
+metres apart on the ground, which on a long walk can still be too
+near on the page: here, labels less than a third of a mile apart
+along the walk would overlap.</li>
+<li><strong>Kilometres and metres.</strong> The kit divides metres by 1,609.344 for
+miles and by 0.3048 for feet. Add functions that don&#39;t, and decide
+what an order&#39;s row should say.</li>
+<li><strong>A different look.</strong> Every position in <code>layout</code> is a share of the
+page, and every width in <code>look</code> is so many units. Move the title, or
+give the walk more of the page.</li>
+<li><strong>A walk of your own.</strong> GPS devices and apps pass tracks around as
+<a href="https://www.topografix.com/gpx.asp">GPX</a>, which is XML, and a
+program can&#39;t import that. Convert it to GeoJSON first:
+<a href="https://github.com/placemark/togeojson">togeojson</a> is a converter
+whose page links a web tool for one file at a time. Then open the
+file in the editor and see what its first feature holds, as part 4 of
+the first series advised. Import it in <code>proof.pathogen</code> first, and in
+<code>main.pathogen</code> once the proof looks whole, so that a gap in the
+recording shows before it prints. If its places have no heights, the
+print has no profile, and the band under the map stays empty.</li>
+</ul>
+<h2>Still missing</h2>
+<ul>
+<li><strong>There is no map behind the line.</strong> A program reads the files in its
+workspace and nothing else, so it can&#39;t fetch streets, contours or
+place names. What is in a file can be drawn: a lake&#39;s outline or a
+park&#39;s boundary from a second GeoJSON file would go under the walk as
+<a href="/blog/files-other-tools-write">part 4&#39;s coast</a> did.</li>
+<li><strong>One program draws one print.</strong> Three orders are three changes of a
+name, or three short programs in the workspace. Nothing runs down
+the table and writes a file for each row.</li>
+<li><strong>The check is of one number.</strong> <code>main.pathogen</code> compares two lengths.
+A file with a short stretch missing, or an order whose distance is
+wrong by about as much as the file is, passes it. <code>proof.pathogen</code>
+shows a gap of any size above the one you set, and somebody has to
+look.</li>
+<li><strong>The map is flat.</strong> <code>fit</code> and <code>metresBetween</code> both treat a small
+piece of the Earth as a plane. That is right for a day&#39;s walk and
+wrong for a flight, and a walk across the line of longitude 180 comes
+out wrong. The kit has no other way to flatten the Earth onto a page.</li>
+<li><strong>Upright pages only.</strong> The layout puts the walk above the lettering,
+and on a page wider than it is tall the lines of lettering run into
+each other. The kit refuses such a paper.</li>
+<li><strong>A label says less than it seems to.</strong> Its height is what the
+Survey&#39;s model says of the ground at a place on the line, kept to the
+metre, so a figure in feet can be a foot or two out before any other
+error. It is the path&#39;s height, not the lake&#39;s. And its name comes
+from the nearest named place in the file: nothing checks that the
+walk really passes it.</li>
+<li><strong>Lettering can shrink, can&#39;t wrap, and needs the font&#39;s letters.</strong> A
+very long title becomes a very small one. Bebas Neue has capital
+Latin letters, digits and common marks, and a title in another script
+comes out as empty boxes, with a warning in the console and no error.</li>
+<li><strong>A PDF with nothing of the tool on it.</strong> Every PDF carries the small
+<em>Created in pathogen.studio</em> line. Only an SVG exported with
+<a href="/docs#exporting-drawing-only">Drawing only</a> goes without it, and an
+SVG carries no paper size.</li>
+</ul>
+<h2>Eight crafts, one shape</h2>
+<p>That is the eighth craft, and the end of this series: a chord box, a
+weaving draft, a sampler, a place card, a plywood box, a carton, a
+crease pattern and a walk.</p>
+<p>Each time the shape was the same. What the craft knows went into
+functions, written once, in a module. What changes from one job to the
+next went into a table that someone can edit without opening the
+module. And more than once the program held the two to each other
+before it drew anything: a guest list to the cards a sheet can hold, a
+crease pattern to the rules of folding, a walk&#39;s file to the distance
+on its order.</p>
+<p>If your craft isn&#39;t one of the eight, it has the same two halves. Find
+the part you do again for every job, and the part that is different
+each time. <a href="/blog/one-chord-box-twelve-keys">Part 1</a> builds both from
+nothing, a step at a time.</p>
+`,
   'a-sampler-from-a-thread-list': `<!--
   Screenshots (project-docs/modules-articles/b3/shoot-a-sampler.ts takes both,
   light and dark; take them again when the file tree or the editor's CSV view
@@ -4330,9 +6904,9 @@ few motifs written as text and a list of threads.</em></p>
 <li><a href="/blog/one-guest-list-every-place-card">One Guest List, Every Place Card</a> — a sheet of cards, each cut and lettered for one guest</li>
 <li><a href="/blog/a-box-that-fits-its-plywood">A Box That Fits Its Plywood</a> — five panels whose joints follow the sheet they are cut from</li>
 <li><a href="/blog/a-carton-from-three-numbers">A Carton from Three Numbers</a> — a shipping carton&#39;s blank, from the size of its inside and the board it is cut from</li>
+<li><a href="/blog/a-crease-pattern-that-checks-itself">A Crease Pattern That Checks Itself</a> — a sheet of one folded unit, repeated, with every point held to the rules of flat folding</li>
+<li><a href="/blog/a-route-on-the-wall">A Route on the Wall</a> — a print of a walk, from its file and a row of an order table</li>
 </ol>
-<p>Two more follow, one craft each: an origami crease pattern and a route
-to hang on a wall.</p>
 </blockquote>
 <blockquote>
 <p><strong>Prerequisites:</strong> This post assumes you can write an <code>import</code>
@@ -5177,9 +7751,9 @@ draft of three lists and a list of yarns.</em></p>
 <li><a href="/blog/one-guest-list-every-place-card">One Guest List, Every Place Card</a> — a sheet of cards, each cut and lettered for one guest</li>
 <li><a href="/blog/a-box-that-fits-its-plywood">A Box That Fits Its Plywood</a> — five panels whose joints follow the sheet they are cut from</li>
 <li><a href="/blog/a-carton-from-three-numbers">A Carton from Three Numbers</a> — a shipping carton&#39;s blank, from the size of its inside and the board it is cut from</li>
+<li><a href="/blog/a-crease-pattern-that-checks-itself">A Crease Pattern That Checks Itself</a> — a sheet of one folded unit, repeated, with every point held to the rules of flat folding</li>
+<li><a href="/blog/a-route-on-the-wall">A Route on the Wall</a> — a print of a walk, from its file and a row of an order table</li>
 </ol>
-<p>Two more follow, one craft each: an origami crease pattern and a route
-to hang on a wall.</p>
 </blockquote>
 <blockquote>
 <p><strong>Prerequisites:</strong> This post assumes you can write an <code>import</code>
@@ -5460,7 +8034,7 @@ digits.apply {
 }
 </code>
   <img src="/blog/samples/post65/02-draft/main.svg" alt="One draft. Read the threading from the right: the first warp thread is the column nearest the tie-up, on shaft 1, the bottom row." loading="lazy">
-  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/twill.yaml","text":"# A 2/2 twill on four shafts, written for a loom whose shafts\\n# rise.\\nname: A 2/2 twill, treadled four ways\\nshafts: 4\\n\\n# The shaft each warp thread goes through, in the order the\\n# loom is threaded. This is one repeat.\\nthreading: [1, 2, 3, 4]\\n\\n# One list for each treadle: the shafts it lifts.\\ntieUp:\\n  - [1, 2]\\n  - [2, 3]\\n  - [3, 4]\\n  - [1, 4]\\n\\n# Four ways to treadle it. Each treadling is the treadle\\n# pressed for each pick, the weft's pass across: one repeat.\\ntreadlings:\\n  - name: Straight\\n    treadling: [1, 2, 3, 4]\\n  - name: Reversed\\n    treadling: [4, 3, 2, 1]\\n  - name: Point\\n    treadling: [1, 2, 3, 4, 3, 2]\\n  - name: Broken\\n    treadling: [1, 2, 4, 3]\\n","kind":"data"},{"path":"main.pathogen","text":"// One weaving draft, laid out the way weavers draw it: the\\n// threading across the top, the tie-up beside it, the\\n// treadling down the side, and the cloth the three make.\\nimport * as kit from \\"./parts/draft.pathogen\\";\\nimport twill from \\"./data/twill.yaml\\";\\n\\ndefine ViewBox(0, 0, 210, 210);\\n\\n// The page's layers, each with a look from the kit. The\\n// cloth's layers are made further down, one for each colour.\\nlet paper = PathLayer('paper') #{\\n  fill: #fffdf7;\\n  stroke: none;\\n};\\nlet cloth = GroupLayer('cloth') #{};\\nlet lines = PathLayer('lines') \\u003c\\u003c kit.lineStyle;\\nlet ink = PathLayer('ink') \\u003c\\u003c kit.inkStyle;\\nlet rings = PathLayer('rings') \\u003c\\u003c kit.ringStyle;\\nlet small = TextLayer('small') \\u003c\\u003c kit.smallStyle;\\nlet digits = TextLayer('digits') \\u003c\\u003c kit.numberStyle;\\n\\n// The first way of treadling in the file, as a draft.\\nlet draft = kit.draftOf(twill, twill.treadlings[0]);\\nkit.check(draft);\\n\\n// How much cloth to show: 16 warp threads, which weavers\\n// call ends, and 16 passes of the weft, or picks.\\nlet size = {\\n  ends: 16,\\n  picks: 16,\\n};\\n\\n// The draft's top left corner on the page.\\nlet at = Point(41, 46);\\n\\n// Two yarns, written as a yarn list's rows: every warp\\n// thread dark, every weft thread light. The next line keeps\\n// each row on a line of its own when the file is formatted.\\n// format-ignore\\nlet yarns = [\\n  { part: 'warp', count: 1, colour: '#27364f', name: 'indigo' },\\n  { part: 'weft', count: 1, colour: '#d9c8a0', name: 'flax' },\\n];\\n\\n// The colour of every one of those threads: a list for the\\n// warp and a list for the weft.\\nlet colours = kit.colours(yarns, size);\\n\\npaper.apply {\\n  rect(0, 0, 210, 210);\\n}\\n\\n// One layer for each colour of yarn.\\nfor (yarn in kit.palette(yarns)) {\\n  let yarnLayer = PathLayer(\`yarn-\${yarn.name}\`) #{\\n    fill: \${yarn.colour};\\n    stroke: none;\\n  };\\n  cloth.append(yarnLayer);\\n  yarnLayer.apply {\\n    kit.cloth(at, draft, colours, yarn.colour);\\n  }\\n}\\n\\nlines.apply {\\n  kit.grids(at, draft, size);\\n}\\n\\nink.apply {\\n  kit.marks(at, draft, size);\\n}\\n\\nrings.apply {\\n  kit.rings(at, draft, size);\\n}\\n\\n// The lettering is the kit's too. It hands each piece back\\n// as a text block, and drawTo places it: the four parts'\\n// names here, and the shafts' and treadles' numbers below.\\nsmall.apply {\\n  kit.partNames(draft, size).drawTo(at.x, at.y);\\n}\\n\\ndigits.apply {\\n  kit.numbers(draft, size).drawTo(at.x, at.y);\\n}\\n","kind":"program"},{"path":"parts/draft.pathogen","text":"// A kit for weaving drafts: the diagram that says how a loom\\n// is threaded and worked, and shows the cloth that comes out.\\nmodule;\\n\\n// One thread's square on the page, and the space between a\\n// draft's four parts.\\nexport const cell = 6;\\nexport const space = 8;\\n\\n// The kit's look. A program gives these to its layers.\\nexport const lineStyle = #{\\n  fill: none;\\n  stroke: #b3ad9d;\\n  stroke-width: 0.5;\\n};\\nexport const inkStyle = #{\\n  fill: #2b2a33;\\n  stroke: none;\\n};\\nexport const ringStyle = #{\\n  fill: none;\\n  stroke: #2b2a33;\\n  stroke-width: 1;\\n};\\nexport const nameStyle = #{\\n  font-family: Georgia, serif;\\n  font-size: 13;\\n  font-weight: 700;\\n  fill: #2b2a33;\\n  text-anchor: middle;\\n};\\nexport const titleStyle = nameStyle \\u003c\\u003c #{\\n  font-size: 17;\\n};\\nexport const smallStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 8;\\n  fill: #6b6878;\\n  text-anchor: middle;\\n};\\nexport const numberStyle = smallStyle \\u003c\\u003c #{\\n  font-size: 5;\\n};\\n\\n// A draft: a draft file's threading and tie-up with one of\\n// its ways of treadling. Three lists, and the number of\\n// shafts.\\nexport fn draftOf(file, way) {\\n  return {\\n    name: way.name,\\n    shafts: file.shafts,\\n    threading: file.threading,\\n    tieUp: file.tieUp,\\n    treadling: way.treadling,\\n  };\\n}\\n\\nfn isShaft(draft, shaft) {\\n  return isInteger(shaft) && shaft >= 1 && shaft \\u003c= draft.shafts;\\n}\\n\\n// Stops with a message when the three lists disagree: a\\n// thread on a shaft the loom doesn't have, or a pick on a\\n// treadle that isn't tied up.\\nexport fn check(draft) {\\n  let treadles = draft.tieUp.length;\\n  for (shaft in draft.threading) {\\n    assert(isShaft(draft, shaft), \`the threading names shaft \${shaft}, and the loom has shafts 1 to \${draft.shafts}\`);\\n  }\\n  for ([tied, index] in draft.tieUp) {\\n    for (shaft in tied) {\\n      assert(isShaft(draft, shaft), \`treadle \${index + 1} lifts shaft \${shaft}, and the loom has shafts 1 to \${draft.shafts}\`);\\n    }\\n  }\\n  for (treadle in draft.treadling) {\\n    assert(isInteger(treadle) && treadle >= 1 && treadle \\u003c= treadles, \`\${draft.name} presses treadle \${treadle}, and the tie-up has treadles 1 to \${treadles}\`);\\n  }\\n}\\n\\n// The rule that makes the cloth. A warp thread shows where\\n// its shaft is lifted; everywhere else the weft crosses over\\n// it. Both lists repeat for as long as the cloth goes on.\\nexport fn warpShows(draft, end, pick) {\\n  let shaft = draft.threading[end % draft.threading.length];\\n  let treadle = draft.treadling[pick % draft.treadling.length];\\n  for (lifted in draft.tieUp[treadle - 1]) {\\n    if (lifted == shaft) {\\n      return true;\\n    }\\n  }\\n  return false;\\n}\\n\\n// Where a draft's parts sit, from its top left corner. A\\n// draft is read from its top right: the first warp thread\\n// is the column nearest the tie-up, and shaft 1 is the row\\n// nearest the cloth.\\nfn across(ends, end) {\\n  return (ends - 1 - end) * cell;\\n}\\nfn clothTop(draft) {\\n  return draft.shafts * cell + space;\\n}\\nfn sideLeft(size) {\\n  return size.ends * cell + space;\\n}\\nexport fn draftWidth(draft, size) {\\n  return sideLeft(size) + draft.tieUp.length * cell;\\n}\\nexport fn draftHeight(draft, size) {\\n  return clothTop(draft) + size.picks * cell;\\n}\\n\\n// The functions below draw a part of a draft into the layer\\n// the program has open. \`at\` is the draft's top left corner.\\n\\n// A grid of squares, as lines.\\nfn grid(left, top, columns, rows) {\\n  for (column in 0..columns) {\\n    M calc(left + column * cell) top\\n    v calc(rows * cell)\\n  }\\n  for (row in 0..rows) {\\n    M left calc(top + row * cell)\\n    h calc(columns * cell)\\n  }\\n}\\n\\n// The lines of the threading, the tie-up and the treadling,\\n// and a frame for the cloth.\\nexport fn grids(at, draft, size) {\\n  let treadles = draft.tieUp.length;\\n  let side = at.x + sideLeft(size);\\n  let below = at.y + clothTop(draft);\\n  grid(at.x, at.y, size.ends, draft.shafts);\\n  grid(side, at.y, treadles, draft.shafts);\\n  grid(side, below, treadles, size.picks);\\n  rect(at.x, below, size.ends * cell, size.picks * cell);\\n}\\n\\n// The black squares: the shaft each warp thread is on, and\\n// the treadle pressed for each pick.\\nexport fn marks(at, draft, size) {\\n  for (end in 0..\\u003csize.ends) {\\n    let shaft = draft.threading[end % draft.threading.length];\\n    let left = at.x + across(size.ends, end);\\n    let top = at.y + (draft.shafts - shaft) * cell;\\n    rect(left, top, cell, cell);\\n  }\\n  let side = at.x + sideLeft(size);\\n  let below = at.y + clothTop(draft);\\n  for (pick in 0..\\u003csize.picks) {\\n    let treadle = draft.treadling[pick % draft.treadling.length];\\n    rect(side + (treadle - 1) * cell, below + pick * cell, cell, cell);\\n  }\\n}\\n\\n// The tie-up: a ring where a treadle lifts a shaft. Rings\\n// say the loom's shafts rise; a draft for a loom whose\\n// shafts sink is written with crosses.\\nexport fn rings(at, draft, size) {\\n  let side = at.x + sideLeft(size);\\n  for ([tied, index] in draft.tieUp) {\\n    for (shaft in tied) {\\n      let middle = side + (index + 0.5) * cell;\\n      let level = at.y + (draft.shafts - shaft + 0.5) * cell;\\n      circle(middle, level, 1.8);\\n    }\\n  }\\n}\\n\\n// The colour of each thread of one part of the cloth, \\"warp\\"\\n// or \\"weft\\". A yarn list gives runs: so many threads of one\\n// colour, then the next row's. The order repeats.\\nfn colourOrder(yarns, part, threads) {\\n  let order = [];\\n  for (yarn in yarns) {\\n    if (yarn.part == part) {\\n      assert(isInteger(yarn.count) && yarn.count > 0, \`the yarn list needs a whole number of threads for \${yarn.name}\`);\\n      for (thread in 0..\\u003cyarn.count) {\\n        order.push(yarn.colour);\\n      }\\n    }\\n  }\\n  assert(order.length > 0, \`the yarn list has no \${part} rows\`);\\n  let colours = [];\\n  for (thread in 0..\\u003cthreads) {\\n    colours.push(order[thread % order.length]);\\n  }\\n  return colours;\\n}\\n\\n// The colour of every warp thread and of every weft thread.\\nexport fn colours(yarns, size) {\\n  return {\\n    warp: colourOrder(yarns, 'warp', size.ends),\\n    weft: colourOrder(yarns, 'weft', size.picks),\\n  };\\n}\\n\\n// Each colour in a yarn list, once, with its name.\\nexport fn palette(yarns) {\\n  let seen = {};\\n  let found = [];\\n  for (yarn in yarns) {\\n    if (!seen.has(yarn.colour)) {\\n      seen[yarn.colour] = true;\\n      found.push({\\n        name: yarn.name,\\n        colour: yarn.colour,\\n      });\\n    }\\n  }\\n  return found;\\n}\\n\\n// The cloth: its threads of one colour. A warp thread is\\n// drawn upright and a weft thread lying across, each a\\n// little narrower than its square, so the weave shows.\\nexport fn cloth(at, draft, colours, colour) {\\n  let ends = colours.warp.length;\\n  let below = at.y + clothTop(draft);\\n  for ([weft, pick] in colours.weft) {\\n    let top = below + pick * cell;\\n    for ([warp, end] in colours.warp) {\\n      let left = at.x + across(ends, end);\\n      if (warpShows(draft, end, pick)) {\\n        if (warp == colour) {\\n          rect(left + 0.25, top, cell - 0.5, cell);\\n        }\\n      } else if (weft == colour) {\\n        rect(left, top + 0.25, cell, cell - 0.5);\\n      }\\n    }\\n  }\\n}\\n\\n// The numbers beside a draft: the shafts, up the left of the\\n// threading, and the treadles, over the tie-up. Lettering\\n// comes back as a text block, measured from the draft's\\n// corner: the program places it in a text layer.\\nexport fn numbers(draft, size) {\\n  return &{\\n    for (shaft in 1..draft.shafts) {\\n      text(-5, (draft.shafts - shaft) * cell + 4.8)\`\${shaft}\`;\\n    }\\n    for (treadle in 1..draft.tieUp.length) {\\n      text(sideLeft(size) + (treadle - 0.5) * cell, -3)\`\${treadle}\`;\\n    }\\n  };\\n}\\n\\n// The names of a draft's four parts, over and under it. A\\n// text block too, measured from the draft's corner.\\nexport fn partNames(draft, size) {\\n  let middle = size.ends * cell / 2;\\n  let side = sideLeft(size) + draft.tieUp.length * cell / 2;\\n  let under = draftHeight(draft, size) + 12;\\n  return &{\\n    text(middle, -11)\`threading\`;\\n    text(side, -11)\`tie-up\`;\\n    text(middle, under)\`drawdown\`;\\n    text(side, under)\`treadling\`;\\n  };\\n}\\n\\n// Every way of treadling in a draft file, each as a draft\\n// with a place on the page: \`page.across\` to a row, each row\\n// centred, starting at \`page.top\`.\\nexport fn sampler(file, size, page) {\\n  let drafts = [];\\n  let ways = file.treadlings.length;\\n  for ([way, index] in file.treadlings) {\\n    let draft = draftOf(file, way);\\n    check(draft);\\n    let wide = draftWidth(draft, size);\\n    let step = wide + 44;\\n    let rowStep = draftHeight(draft, size) + 50;\\n    let column = index % page.across;\\n    let row = floor(index / page.across);\\n    let inRow = min(page.across, ways - row * page.across);\\n    let left = (page.width - inRow * step + 44) / 2;\\n    let at = Point(left + column * step, page.top + row * rowStep);\\n    drafts.push({\\n      ...draft,\\n      at: at,\\n      nameAt: Point(at.x + wide / 2, at.y - 14),\\n    });\\n  }\\n  return drafts;\\n}\\n","kind":"library"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post65/02-draft/main.svg"}]}</script>
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/twill.yaml","text":"# A 2/2 twill on four shafts, written for a loom whose shafts\\n# rise.\\nname: A 2/2 twill, treadled four ways\\nshafts: 4\\n\\n# The shaft each warp thread goes through, in the order the\\n# loom is threaded. This is one repeat.\\nthreading: [1, 2, 3, 4]\\n\\n# One list for each treadle: the shafts it lifts.\\ntieUp:\\n  - [1, 2]\\n  - [2, 3]\\n  - [3, 4]\\n  - [1, 4]\\n\\n# Four ways to treadle it. Each treadling is the treadle\\n# pressed for each pick, the weft's pass across: one repeat.\\ntreadlings:\\n  - name: Straight\\n    treadling: [1, 2, 3, 4]\\n  - name: Reversed\\n    treadling: [4, 3, 2, 1]\\n  - name: Point\\n    treadling: [1, 2, 3, 4, 3, 2]\\n  - name: Broken\\n    treadling: [1, 2, 4, 3]\\n","kind":"data"},{"path":"main.pathogen","text":"// One weaving draft, laid out the way weavers draw it: the\\n// threading across the top, the tie-up beside it, the\\n// treadling down the side, and the cloth the three make.\\nimport * as kit from \\"./parts/draft.pathogen\\";\\nimport twill from \\"./data/twill.yaml\\";\\n\\ndefine ViewBox(0, 0, 210, 210);\\n\\n// The page's layers, each with a look from the kit. The\\n// cloth's layers are made further down, one for each colour.\\nlet paper = PathLayer('paper') #{\\n  fill: #fffdf7;\\n  stroke: none;\\n};\\nlet cloth = GroupLayer('cloth') #{};\\nlet lines = PathLayer('lines') \\u003c\\u003c kit.lineStyle;\\nlet ink = PathLayer('ink') \\u003c\\u003c kit.inkStyle;\\nlet rings = PathLayer('rings') \\u003c\\u003c kit.ringStyle;\\nlet small = TextLayer('small') \\u003c\\u003c kit.smallStyle;\\nlet digits = TextLayer('digits') \\u003c\\u003c kit.numberStyle;\\n\\n// The first way of treadling in the file, as a draft.\\nlet draft = kit.draftOf(twill, twill.treadlings[0]);\\nkit.check(draft);\\n\\n// How much cloth to show: 16 warp threads, which weavers\\n// call ends, and 16 passes of the weft, or picks.\\nlet size = {\\n  ends: 16,\\n  picks: 16,\\n};\\n\\n// The draft's top left corner on the page.\\nlet at = Point(41, 46);\\n\\n// Two yarns, written as a yarn list's rows: every warp\\n// thread dark, every weft thread light. The next line keeps\\n// each row on a line of its own when the file is formatted.\\n// format-ignore\\nlet yarns = [\\n  { part: 'warp', count: 1, colour: '#27364f', name: 'indigo' },\\n  { part: 'weft', count: 1, colour: '#d9c8a0', name: 'flax' },\\n];\\n\\n// The colour of every one of those threads: a list for the\\n// warp and a list for the weft.\\nlet colours = kit.colours(yarns, size);\\n\\npaper.apply {\\n  rect(0, 0, 210, 210);\\n}\\n\\n// One layer for each colour of yarn.\\nfor (yarn in kit.palette(yarns)) {\\n  let yarnLayer = PathLayer(\`yarn-\${yarn.name}\`) #{\\n    fill: \${yarn.colour};\\n    stroke: none;\\n  };\\n  cloth.append(yarnLayer);\\n  yarnLayer.apply {\\n    kit.cloth(at, draft, colours, yarn.colour);\\n  }\\n}\\n\\nlines.apply {\\n  kit.grids(at, draft, size);\\n}\\n\\nink.apply {\\n  kit.marks(at, draft, size);\\n}\\n\\nrings.apply {\\n  kit.rings(at, draft, size);\\n}\\n\\n// The lettering is the kit's too. It hands each piece back\\n// as a text block, and drawTo places it: the four parts'\\n// names here, and the shafts' and treadles' numbers below.\\nsmall.apply {\\n  kit.partNames(draft, size).drawTo(at.x, at.y);\\n}\\n\\ndigits.apply {\\n  kit.numbers(draft, size).drawTo(at.x, at.y);\\n}\\n","kind":"program"},{"path":"parts/draft.pathogen","text":"// A kit for weaving drafts: the diagram that says how a loom\\n// is threaded and worked, and shows the cloth that comes out.\\nmodule;\\n\\n// One thread's square on the page, and the space between a\\n// draft's four parts.\\nexport const cell = 6;\\nexport const space = 8;\\n\\n// The kit's look. A program gives these to its layers.\\nexport const lineStyle = #{\\n  fill: none;\\n  stroke: #b3ad9d;\\n  stroke-width: 0.5;\\n};\\nexport const inkStyle = #{\\n  fill: #2b2a33;\\n  stroke: none;\\n};\\nexport const ringStyle = #{\\n  fill: none;\\n  stroke: #2b2a33;\\n  stroke-width: 1;\\n};\\nexport const nameStyle = #{\\n  font-family: Georgia, serif;\\n  font-size: 13;\\n  font-weight: 700;\\n  fill: #2b2a33;\\n  text-anchor: middle;\\n};\\nexport const titleStyle = nameStyle \\u003c\\u003c #{\\n  font-size: 17;\\n};\\nexport const smallStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 8;\\n  fill: #6b6878;\\n  text-anchor: middle;\\n};\\nexport const numberStyle = smallStyle \\u003c\\u003c #{\\n  font-size: 5;\\n};\\n\\n// A draft: a draft file's threading and tie-up with one of\\n// its ways of treadling. Three lists, and the number of\\n// shafts.\\nexport fn draftOf(file, way) {\\n  return {\\n    name: way.name,\\n    shafts: file.shafts,\\n    threading: file.threading,\\n    tieUp: file.tieUp,\\n    treadling: way.treadling,\\n  };\\n}\\n\\nfn isShaft(draft, shaft) {\\n  return isInteger(shaft) && shaft >= 1 && shaft \\u003c= draft.shafts;\\n}\\n\\n// Stops with a message when the three lists disagree: a\\n// thread on a shaft the loom doesn't have, or a pick on a\\n// treadle that isn't tied up.\\nexport fn check(draft) {\\n  let treadles = draft.tieUp.length;\\n  for (shaft in draft.threading) {\\n    assert(isShaft(draft, shaft), \`the threading names shaft \${shaft}, and the loom has shafts 1 to \${draft.shafts}\`);\\n  }\\n  for ([tied, index] in draft.tieUp) {\\n    for (shaft in tied) {\\n      assert(isShaft(draft, shaft), \`treadle \${index + 1} lifts shaft \${shaft}, and the loom has shafts 1 to \${draft.shafts}\`);\\n    }\\n  }\\n  for (treadle in draft.treadling) {\\n    assert(isInteger(treadle) && treadle >= 1 && treadle \\u003c= treadles, \`\${draft.name} presses treadle \${treadle}, and the tie-up has treadles 1 to \${treadles}\`);\\n  }\\n}\\n\\n// The rule that makes the cloth. A warp thread shows where\\n// its shaft is lifted; everywhere else the weft crosses over\\n// it. Both lists repeat for as long as the cloth goes on.\\nexport fn warpShows(draft, end, pick) {\\n  let shaft = draft.threading[end % draft.threading.length];\\n  let treadle = draft.treadling[pick % draft.treadling.length];\\n  for (lifted in draft.tieUp[treadle - 1]) {\\n    if (lifted == shaft) {\\n      return true;\\n    }\\n  }\\n  return false;\\n}\\n\\n// Where a draft's parts sit, from its top left corner. A\\n// draft is read from its top right: the first warp thread\\n// is the column nearest the tie-up, and shaft 1 is the row\\n// nearest the cloth.\\nfn across(ends, end) {\\n  return (ends - 1 - end) * cell;\\n}\\nfn clothTop(draft) {\\n  return draft.shafts * cell + space;\\n}\\nfn sideLeft(size) {\\n  return size.ends * cell + space;\\n}\\nexport fn draftWidth(draft, size) {\\n  return sideLeft(size) + draft.tieUp.length * cell;\\n}\\nexport fn draftHeight(draft, size) {\\n  return clothTop(draft) + size.picks * cell;\\n}\\n\\n// The functions below draw a part of a draft into the layer\\n// the program has open. \`at\` is the draft's top left corner.\\n\\n// A grid of squares, as lines.\\nfn grid(left, top, columns, rows) {\\n  for (column in 0..columns) {\\n    M calc(left + column * cell) top\\n    v calc(rows * cell)\\n  }\\n  for (row in 0..rows) {\\n    M left calc(top + row * cell)\\n    h calc(columns * cell)\\n  }\\n}\\n\\n// The lines of the threading, the tie-up and the treadling,\\n// and a frame for the cloth.\\nexport fn grids(at, draft, size) {\\n  let treadles = draft.tieUp.length;\\n  let side = at.x + sideLeft(size);\\n  let below = at.y + clothTop(draft);\\n  grid(at.x, at.y, size.ends, draft.shafts);\\n  grid(side, at.y, treadles, draft.shafts);\\n  grid(side, below, treadles, size.picks);\\n  rect(at.x, below, size.ends * cell, size.picks * cell);\\n}\\n\\n// The black squares: the shaft each warp thread is on, and\\n// the treadle pressed for each pick.\\nexport fn marks(at, draft, size) {\\n  for (end in 0..\\u003csize.ends) {\\n    let shaft = draft.threading[end % draft.threading.length];\\n    let left = at.x + across(size.ends, end);\\n    let top = at.y + (draft.shafts - shaft) * cell;\\n    rect(left, top, cell, cell);\\n  }\\n  let side = at.x + sideLeft(size);\\n  let below = at.y + clothTop(draft);\\n  for (pick in 0..\\u003csize.picks) {\\n    let treadle = draft.treadling[pick % draft.treadling.length];\\n    rect(side + (treadle - 1) * cell, below + pick * cell, cell, cell);\\n  }\\n}\\n\\n// The tie-up: a ring where a treadle lifts a shaft. Rings\\n// say the loom's shafts rise; a draft for a loom whose\\n// shafts sink is written with crosses.\\nexport fn rings(at, draft, size) {\\n  let side = at.x + sideLeft(size);\\n  for ([tied, index] in draft.tieUp) {\\n    for (shaft in tied) {\\n      let middle = side + (index + 0.5) * cell;\\n      let level = at.y + (draft.shafts - shaft + 0.5) * cell;\\n      circle(middle, level, 1.8);\\n    }\\n  }\\n}\\n\\n// The colour of each thread of one part of the cloth, \\"warp\\"\\n// or \\"weft\\". A yarn list gives runs: so many threads of one\\n// colour, then the next row's. The order repeats.\\nfn colourOrder(yarns, part, threads) {\\n  let order = [];\\n  for (yarn in yarns) {\\n    if (yarn.part == part) {\\n      assert(isInteger(yarn.count) && yarn.count > 0, \`the yarn list needs a whole number of threads for \${yarn.name}\`);\\n      for (thread in 0..\\u003cyarn.count) {\\n        order.push(yarn.colour);\\n      }\\n    }\\n  }\\n  assert(order.length > 0, \`the yarn list has no \${part} rows\`);\\n  let colours = [];\\n  for (thread in 0..\\u003cthreads) {\\n    colours.push(order[thread % order.length]);\\n  }\\n  return colours;\\n}\\n\\n// The colour of every warp thread and of every weft thread.\\nexport fn colours(yarns, size) {\\n  return {\\n    warp: colourOrder(yarns, 'warp', size.ends),\\n    weft: colourOrder(yarns, 'weft', size.picks),\\n  };\\n}\\n\\n// Each colour in a yarn list, once, with its name.\\nexport fn palette(yarns) {\\n  let seen = {};\\n  let found = [];\\n  for (yarn in yarns) {\\n    if (!seen.has(yarn.colour)) {\\n      seen[yarn.colour] = true;\\n      found.push({\\n        name: yarn.name,\\n        colour: yarn.colour,\\n      });\\n    }\\n  }\\n  return found;\\n}\\n\\n// The cloth: its threads of one colour. A warp thread is\\n// drawn upright and a weft thread lying across, each a\\n// little narrower than its square, so the weave shows.\\nexport fn cloth(at, draft, colours, colour) {\\n  let ends = colours.warp.length;\\n  let below = at.y + clothTop(draft);\\n  for ([weft, pick] in colours.weft) {\\n    let top = below + pick * cell;\\n    for ([warp, end] in colours.warp) {\\n      let left = at.x + across(ends, end);\\n      if (warpShows(draft, end, pick)) {\\n        if (warp == colour) {\\n          rect(left + 0.25, top, cell - 0.5, cell);\\n        }\\n      } else if (weft == colour) {\\n        rect(left, top + 0.25, cell, cell - 0.5);\\n      }\\n    }\\n  }\\n}\\n\\n// The numbers beside a draft: the shafts, up the left of the\\n// threading, and the treadles, over the tie-up. Lettering\\n// comes back as a text block, measured from the draft's\\n// corner: the program places it in a text layer.\\nexport fn numbers(draft, size) {\\n  return &{\\n    for (shaft in 1..draft.shafts) {\\n      text(-5, (draft.shafts - shaft) * cell + 4.8)\`\${shaft}\`;\\n    }\\n    for (treadle in 1..draft.tieUp.length) {\\n      text(sideLeft(size) + (treadle - 0.5) * cell, -3)\`\${treadle}\`;\\n    }\\n  };\\n}\\n\\n// The names of a draft's four parts, over and under it. A\\n// text block too, measured from the draft's corner.\\nexport fn partNames(draft, size) {\\n  let middle = size.ends * cell / 2;\\n  let side = sideLeft(size) + draft.tieUp.length * cell / 2;\\n  let under = draftHeight(draft, size) + 12;\\n  return &{\\n    text(middle, -11)\`threading\`;\\n    text(side, -11)\`tie-up\`;\\n    text(middle, under)\`drawdown\`;\\n    text(side, under)\`treadling\`;\\n  };\\n}\\n\\n// Every way of treadling in a draft file, each as a draft\\n// with a place on the page: \`page.across\` to a row, each row\\n// centred, starting at \`page.top\`.\\nexport fn sampler(file, size, page) {\\n  let drafts = [];\\n  let ways = file.treadlings.length;\\n  for ([way, index] in file.treadlings) {\\n    let draft = draftOf(file, way);\\n    check(draft);\\n    let wide = draftWidth(draft, size);\\n    let step = wide + 44;\\n    let rowStep = draftHeight(draft, size) + 50;\\n    let column = index % page.across;\\n    let row = floor(index / page.across);\\n    let inRow = min(page.across, ways - row * page.across);\\n    let left = (page.width - inRow * step + 44) / 2;\\n    let at = Point(left + column * step, page.top + row * rowStep);\\n    draft.at = at;\\n    draft.nameAt = Point(at.x + wide / 2, at.y - 14);\\n    drafts.push(draft);\\n  }\\n  return drafts;\\n}\\n","kind":"library"}],"fonts":[],"drawings":[{"program":"main.pathogen","url":"/blog/samples/post65/02-draft/main.svg"}]}</script>
 </mini-workspace></p>
 <p>A draft has four parts, and the drawing names them:</p>
 <ul>
@@ -5788,7 +8362,7 @@ names.apply {
 }
 </code>
   <img src="/blog/samples/post65/03-sampler/main.svg" alt="One threading, four ways of treadling it: only the column down the right of each draft differs. Open houndstooth.pathogen in the file list for the same sheet in other yarns." loading="lazy">
-  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/houndstooth.csv","text":"part,count,colour,name\\nwarp,4,#27364f,indigo\\nwarp,4,#d9c8a0,flax\\nweft,4,#27364f,indigo\\nweft,4,#d9c8a0,flax\\n","kind":"data"},{"path":"data/twill.yaml","text":"# A 2/2 twill on four shafts, written for a loom whose shafts\\n# rise.\\nname: A 2/2 twill, treadled four ways\\nshafts: 4\\n\\n# The shaft each warp thread goes through, in the order the\\n# loom is threaded. This is one repeat.\\nthreading: [1, 2, 3, 4]\\n\\n# One list for each treadle: the shafts it lifts.\\ntieUp:\\n  - [1, 2]\\n  - [2, 3]\\n  - [3, 4]\\n  - [1, 4]\\n\\n# Four ways to treadle it. Each treadling is the treadle\\n# pressed for each pick, the weft's pass across: one repeat.\\ntreadlings:\\n  - name: Straight\\n    treadling: [1, 2, 3, 4]\\n  - name: Reversed\\n    treadling: [4, 3, 2, 1]\\n  - name: Point\\n    treadling: [1, 2, 3, 4, 3, 2]\\n  - name: Broken\\n    treadling: [1, 2, 4, 3]\\n","kind":"data"},{"path":"data/yarns.csv","text":"part,count,colour,name\\nwarp,1,#27364f,indigo\\nweft,1,#d9c8a0,flax\\n","kind":"data"},{"path":"houndstooth.pathogen","text":"// A twill sampler: one threading and four ways of treadling\\n// it, each drawn as a draft with its cloth in colour.\\nimport * as kit from \\"./parts/draft.pathogen\\";\\nimport twill from \\"./data/twill.yaml\\";\\nimport yarns from \\"./data/houndstooth.csv\\" with {\\n  columns: [\\n    { key: \\"part\\", type: String },\\n    { key: \\"count\\", type: Integer },\\n    { key: \\"colour\\", type: String },\\n    { key: \\"name\\", type: String }\\n  ]\\n};\\n\\ndefine ViewBox(0, 0, 460, 520);\\n\\n// The page's layers, each with a look from the kit. The\\n// cloth's layers are made further down, one for each colour.\\nlet paper = PathLayer('paper') #{\\n  fill: #fffdf7;\\n  stroke: none;\\n};\\nlet cloth = GroupLayer('cloth') #{};\\nlet lines = PathLayer('lines') \\u003c\\u003c kit.lineStyle;\\nlet ink = PathLayer('ink') \\u003c\\u003c kit.inkStyle;\\nlet rings = PathLayer('rings') \\u003c\\u003c kit.ringStyle;\\nlet title = TextLayer('title') \\u003c\\u003c kit.titleStyle;\\nlet names = TextLayer('names') \\u003c\\u003c kit.nameStyle;\\nlet small = TextLayer('small') \\u003c\\u003c kit.smallStyle;\\n\\n// How much cloth each draft shows: 24 warp threads, which\\n// weavers call ends, and 24 passes of the weft, or picks.\\nlet size = {\\n  ends: 24,\\n  picks: 24,\\n};\\n\\n// The colour of every one of those threads, from the yarn\\n// list: a list for the warp and a list for the weft.\\nlet colours = kit.colours(yarns, size);\\n\\n// The page's size, the same as the ViewBox; where the first\\n// row of drafts starts; and how many drafts go across.\\nlet page = {\\n  width: 460,\\n  height: 520,\\n  top: 98,\\n  across: 2,\\n};\\nlet middle = page.width / 2;\\nlet drafts = kit.sampler(twill, size, page);\\n\\npaper.apply {\\n  rect(0, 0, page.width, page.height);\\n}\\n\\n// One layer for each colour of yarn, holding that colour's\\n// threads in every draft.\\nfor (yarn in kit.palette(yarns)) {\\n  let yarnLayer = PathLayer(\`yarn-\${yarn.name}\`) #{\\n    fill: \${yarn.colour};\\n    stroke: none;\\n  };\\n  cloth.append(yarnLayer);\\n  yarnLayer.apply {\\n    for (draft in drafts) {\\n      kit.cloth(draft.at, draft, colours, yarn.colour);\\n    }\\n  }\\n}\\n\\nlines.apply {\\n  for (draft in drafts) {\\n    kit.grids(draft.at, draft, size);\\n  }\\n}\\n\\nink.apply {\\n  for (draft in drafts) {\\n    kit.marks(draft.at, draft, size);\\n  }\\n}\\n\\nrings.apply {\\n  for (draft in drafts) {\\n    kit.rings(draft.at, draft, size);\\n  }\\n}\\n\\n// The page's heading, from the draft file.\\ntitle.apply {\\n  text(middle, 40)\`\${twill.name}\`;\\n}\\n\\nsmall.apply {\\n  text(middle, 58)\`One threading, \${twill.threading.length} ends to a repeat, on \${twill.shafts} shafts\`;\\n}\\n\\n// Each draft's name over it.\\nnames.apply {\\n  for (draft in drafts) {\\n    text(draft.nameAt.x, draft.nameAt.y)\`\${draft.name}\`;\\n  }\\n}\\n","kind":"program"},{"path":"main.pathogen","text":"// A twill sampler: one threading and four ways of treadling\\n// it, each drawn as a draft with its cloth in colour.\\nimport * as kit from \\"./parts/draft.pathogen\\";\\nimport twill from \\"./data/twill.yaml\\";\\nimport yarns from \\"./data/yarns.csv\\" with {\\n  columns: [\\n    { key: \\"part\\", type: String },\\n    { key: \\"count\\", type: Integer },\\n    { key: \\"colour\\", type: String },\\n    { key: \\"name\\", type: String }\\n  ]\\n};\\n\\ndefine ViewBox(0, 0, 460, 520);\\n\\n// The page's layers, each with a look from the kit. The\\n// cloth's layers are made further down, one for each colour.\\nlet paper = PathLayer('paper') #{\\n  fill: #fffdf7;\\n  stroke: none;\\n};\\nlet cloth = GroupLayer('cloth') #{};\\nlet lines = PathLayer('lines') \\u003c\\u003c kit.lineStyle;\\nlet ink = PathLayer('ink') \\u003c\\u003c kit.inkStyle;\\nlet rings = PathLayer('rings') \\u003c\\u003c kit.ringStyle;\\nlet title = TextLayer('title') \\u003c\\u003c kit.titleStyle;\\nlet names = TextLayer('names') \\u003c\\u003c kit.nameStyle;\\nlet small = TextLayer('small') \\u003c\\u003c kit.smallStyle;\\n\\n// How much cloth each draft shows: 24 warp threads, which\\n// weavers call ends, and 24 passes of the weft, or picks.\\nlet size = {\\n  ends: 24,\\n  picks: 24,\\n};\\n\\n// The colour of every one of those threads, from the yarn\\n// list: a list for the warp and a list for the weft.\\nlet colours = kit.colours(yarns, size);\\n\\n// The page's size, the same as the ViewBox; where the first\\n// row of drafts starts; and how many drafts go across.\\nlet page = {\\n  width: 460,\\n  height: 520,\\n  top: 98,\\n  across: 2,\\n};\\nlet middle = page.width / 2;\\nlet drafts = kit.sampler(twill, size, page);\\n\\npaper.apply {\\n  rect(0, 0, page.width, page.height);\\n}\\n\\n// One layer for each colour of yarn, holding that colour's\\n// threads in every draft.\\nfor (yarn in kit.palette(yarns)) {\\n  let yarnLayer = PathLayer(\`yarn-\${yarn.name}\`) #{\\n    fill: \${yarn.colour};\\n    stroke: none;\\n  };\\n  cloth.append(yarnLayer);\\n  yarnLayer.apply {\\n    for (draft in drafts) {\\n      kit.cloth(draft.at, draft, colours, yarn.colour);\\n    }\\n  }\\n}\\n\\nlines.apply {\\n  for (draft in drafts) {\\n    kit.grids(draft.at, draft, size);\\n  }\\n}\\n\\nink.apply {\\n  for (draft in drafts) {\\n    kit.marks(draft.at, draft, size);\\n  }\\n}\\n\\nrings.apply {\\n  for (draft in drafts) {\\n    kit.rings(draft.at, draft, size);\\n  }\\n}\\n\\n// The page's heading, from the draft file.\\ntitle.apply {\\n  text(middle, 40)\`\${twill.name}\`;\\n}\\n\\nsmall.apply {\\n  text(middle, 58)\`One threading, \${twill.threading.length} ends to a repeat, on \${twill.shafts} shafts\`;\\n}\\n\\n// Each draft's name over it.\\nnames.apply {\\n  for (draft in drafts) {\\n    text(draft.nameAt.x, draft.nameAt.y)\`\${draft.name}\`;\\n  }\\n}\\n","kind":"program"},{"path":"parts/draft.pathogen","text":"// A kit for weaving drafts: the diagram that says how a loom\\n// is threaded and worked, and shows the cloth that comes out.\\nmodule;\\n\\n// One thread's square on the page, and the space between a\\n// draft's four parts.\\nexport const cell = 6;\\nexport const space = 8;\\n\\n// The kit's look. A program gives these to its layers.\\nexport const lineStyle = #{\\n  fill: none;\\n  stroke: #b3ad9d;\\n  stroke-width: 0.5;\\n};\\nexport const inkStyle = #{\\n  fill: #2b2a33;\\n  stroke: none;\\n};\\nexport const ringStyle = #{\\n  fill: none;\\n  stroke: #2b2a33;\\n  stroke-width: 1;\\n};\\nexport const nameStyle = #{\\n  font-family: Georgia, serif;\\n  font-size: 13;\\n  font-weight: 700;\\n  fill: #2b2a33;\\n  text-anchor: middle;\\n};\\nexport const titleStyle = nameStyle \\u003c\\u003c #{\\n  font-size: 17;\\n};\\nexport const smallStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 8;\\n  fill: #6b6878;\\n  text-anchor: middle;\\n};\\nexport const numberStyle = smallStyle \\u003c\\u003c #{\\n  font-size: 5;\\n};\\n\\n// A draft: a draft file's threading and tie-up with one of\\n// its ways of treadling. Three lists, and the number of\\n// shafts.\\nexport fn draftOf(file, way) {\\n  return {\\n    name: way.name,\\n    shafts: file.shafts,\\n    threading: file.threading,\\n    tieUp: file.tieUp,\\n    treadling: way.treadling,\\n  };\\n}\\n\\nfn isShaft(draft, shaft) {\\n  return isInteger(shaft) && shaft >= 1 && shaft \\u003c= draft.shafts;\\n}\\n\\n// Stops with a message when the three lists disagree: a\\n// thread on a shaft the loom doesn't have, or a pick on a\\n// treadle that isn't tied up.\\nexport fn check(draft) {\\n  let treadles = draft.tieUp.length;\\n  for (shaft in draft.threading) {\\n    assert(isShaft(draft, shaft), \`the threading names shaft \${shaft}, and the loom has shafts 1 to \${draft.shafts}\`);\\n  }\\n  for ([tied, index] in draft.tieUp) {\\n    for (shaft in tied) {\\n      assert(isShaft(draft, shaft), \`treadle \${index + 1} lifts shaft \${shaft}, and the loom has shafts 1 to \${draft.shafts}\`);\\n    }\\n  }\\n  for (treadle in draft.treadling) {\\n    assert(isInteger(treadle) && treadle >= 1 && treadle \\u003c= treadles, \`\${draft.name} presses treadle \${treadle}, and the tie-up has treadles 1 to \${treadles}\`);\\n  }\\n}\\n\\n// The rule that makes the cloth. A warp thread shows where\\n// its shaft is lifted; everywhere else the weft crosses over\\n// it. Both lists repeat for as long as the cloth goes on.\\nexport fn warpShows(draft, end, pick) {\\n  let shaft = draft.threading[end % draft.threading.length];\\n  let treadle = draft.treadling[pick % draft.treadling.length];\\n  for (lifted in draft.tieUp[treadle - 1]) {\\n    if (lifted == shaft) {\\n      return true;\\n    }\\n  }\\n  return false;\\n}\\n\\n// Where a draft's parts sit, from its top left corner. A\\n// draft is read from its top right: the first warp thread\\n// is the column nearest the tie-up, and shaft 1 is the row\\n// nearest the cloth.\\nfn across(ends, end) {\\n  return (ends - 1 - end) * cell;\\n}\\nfn clothTop(draft) {\\n  return draft.shafts * cell + space;\\n}\\nfn sideLeft(size) {\\n  return size.ends * cell + space;\\n}\\nexport fn draftWidth(draft, size) {\\n  return sideLeft(size) + draft.tieUp.length * cell;\\n}\\nexport fn draftHeight(draft, size) {\\n  return clothTop(draft) + size.picks * cell;\\n}\\n\\n// The functions below draw a part of a draft into the layer\\n// the program has open. \`at\` is the draft's top left corner.\\n\\n// A grid of squares, as lines.\\nfn grid(left, top, columns, rows) {\\n  for (column in 0..columns) {\\n    M calc(left + column * cell) top\\n    v calc(rows * cell)\\n  }\\n  for (row in 0..rows) {\\n    M left calc(top + row * cell)\\n    h calc(columns * cell)\\n  }\\n}\\n\\n// The lines of the threading, the tie-up and the treadling,\\n// and a frame for the cloth.\\nexport fn grids(at, draft, size) {\\n  let treadles = draft.tieUp.length;\\n  let side = at.x + sideLeft(size);\\n  let below = at.y + clothTop(draft);\\n  grid(at.x, at.y, size.ends, draft.shafts);\\n  grid(side, at.y, treadles, draft.shafts);\\n  grid(side, below, treadles, size.picks);\\n  rect(at.x, below, size.ends * cell, size.picks * cell);\\n}\\n\\n// The black squares: the shaft each warp thread is on, and\\n// the treadle pressed for each pick.\\nexport fn marks(at, draft, size) {\\n  for (end in 0..\\u003csize.ends) {\\n    let shaft = draft.threading[end % draft.threading.length];\\n    let left = at.x + across(size.ends, end);\\n    let top = at.y + (draft.shafts - shaft) * cell;\\n    rect(left, top, cell, cell);\\n  }\\n  let side = at.x + sideLeft(size);\\n  let below = at.y + clothTop(draft);\\n  for (pick in 0..\\u003csize.picks) {\\n    let treadle = draft.treadling[pick % draft.treadling.length];\\n    rect(side + (treadle - 1) * cell, below + pick * cell, cell, cell);\\n  }\\n}\\n\\n// The tie-up: a ring where a treadle lifts a shaft. Rings\\n// say the loom's shafts rise; a draft for a loom whose\\n// shafts sink is written with crosses.\\nexport fn rings(at, draft, size) {\\n  let side = at.x + sideLeft(size);\\n  for ([tied, index] in draft.tieUp) {\\n    for (shaft in tied) {\\n      let middle = side + (index + 0.5) * cell;\\n      let level = at.y + (draft.shafts - shaft + 0.5) * cell;\\n      circle(middle, level, 1.8);\\n    }\\n  }\\n}\\n\\n// The colour of each thread of one part of the cloth, \\"warp\\"\\n// or \\"weft\\". A yarn list gives runs: so many threads of one\\n// colour, then the next row's. The order repeats.\\nfn colourOrder(yarns, part, threads) {\\n  let order = [];\\n  for (yarn in yarns) {\\n    if (yarn.part == part) {\\n      assert(isInteger(yarn.count) && yarn.count > 0, \`the yarn list needs a whole number of threads for \${yarn.name}\`);\\n      for (thread in 0..\\u003cyarn.count) {\\n        order.push(yarn.colour);\\n      }\\n    }\\n  }\\n  assert(order.length > 0, \`the yarn list has no \${part} rows\`);\\n  let colours = [];\\n  for (thread in 0..\\u003cthreads) {\\n    colours.push(order[thread % order.length]);\\n  }\\n  return colours;\\n}\\n\\n// The colour of every warp thread and of every weft thread.\\nexport fn colours(yarns, size) {\\n  return {\\n    warp: colourOrder(yarns, 'warp', size.ends),\\n    weft: colourOrder(yarns, 'weft', size.picks),\\n  };\\n}\\n\\n// Each colour in a yarn list, once, with its name.\\nexport fn palette(yarns) {\\n  let seen = {};\\n  let found = [];\\n  for (yarn in yarns) {\\n    if (!seen.has(yarn.colour)) {\\n      seen[yarn.colour] = true;\\n      found.push({\\n        name: yarn.name,\\n        colour: yarn.colour,\\n      });\\n    }\\n  }\\n  return found;\\n}\\n\\n// The cloth: its threads of one colour. A warp thread is\\n// drawn upright and a weft thread lying across, each a\\n// little narrower than its square, so the weave shows.\\nexport fn cloth(at, draft, colours, colour) {\\n  let ends = colours.warp.length;\\n  let below = at.y + clothTop(draft);\\n  for ([weft, pick] in colours.weft) {\\n    let top = below + pick * cell;\\n    for ([warp, end] in colours.warp) {\\n      let left = at.x + across(ends, end);\\n      if (warpShows(draft, end, pick)) {\\n        if (warp == colour) {\\n          rect(left + 0.25, top, cell - 0.5, cell);\\n        }\\n      } else if (weft == colour) {\\n        rect(left, top + 0.25, cell, cell - 0.5);\\n      }\\n    }\\n  }\\n}\\n\\n// The numbers beside a draft: the shafts, up the left of the\\n// threading, and the treadles, over the tie-up. Lettering\\n// comes back as a text block, measured from the draft's\\n// corner: the program places it in a text layer.\\nexport fn numbers(draft, size) {\\n  return &{\\n    for (shaft in 1..draft.shafts) {\\n      text(-5, (draft.shafts - shaft) * cell + 4.8)\`\${shaft}\`;\\n    }\\n    for (treadle in 1..draft.tieUp.length) {\\n      text(sideLeft(size) + (treadle - 0.5) * cell, -3)\`\${treadle}\`;\\n    }\\n  };\\n}\\n\\n// The names of a draft's four parts, over and under it. A\\n// text block too, measured from the draft's corner.\\nexport fn partNames(draft, size) {\\n  let middle = size.ends * cell / 2;\\n  let side = sideLeft(size) + draft.tieUp.length * cell / 2;\\n  let under = draftHeight(draft, size) + 12;\\n  return &{\\n    text(middle, -11)\`threading\`;\\n    text(side, -11)\`tie-up\`;\\n    text(middle, under)\`drawdown\`;\\n    text(side, under)\`treadling\`;\\n  };\\n}\\n\\n// Every way of treadling in a draft file, each as a draft\\n// with a place on the page: \`page.across\` to a row, each row\\n// centred, starting at \`page.top\`.\\nexport fn sampler(file, size, page) {\\n  let drafts = [];\\n  let ways = file.treadlings.length;\\n  for ([way, index] in file.treadlings) {\\n    let draft = draftOf(file, way);\\n    check(draft);\\n    let wide = draftWidth(draft, size);\\n    let step = wide + 44;\\n    let rowStep = draftHeight(draft, size) + 50;\\n    let column = index % page.across;\\n    let row = floor(index / page.across);\\n    let inRow = min(page.across, ways - row * page.across);\\n    let left = (page.width - inRow * step + 44) / 2;\\n    let at = Point(left + column * step, page.top + row * rowStep);\\n    drafts.push({\\n      ...draft,\\n      at: at,\\n      nameAt: Point(at.x + wide / 2, at.y - 14),\\n    });\\n  }\\n  return drafts;\\n}\\n","kind":"library"},{"path":"pathogen.json","text":"{\\n  \\"entryPoints\\": [\\"main.pathogen\\", \\"houndstooth.pathogen\\"]\\n}\\n","kind":"project"}],"fonts":[],"drawings":[{"program":"houndstooth.pathogen","url":"/blog/samples/post65/03-sampler/houndstooth.svg"},{"program":"main.pathogen","url":"/blog/samples/post65/03-sampler/main.svg"}]}</script>
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"data/houndstooth.csv","text":"part,count,colour,name\\nwarp,4,#27364f,indigo\\nwarp,4,#d9c8a0,flax\\nweft,4,#27364f,indigo\\nweft,4,#d9c8a0,flax\\n","kind":"data"},{"path":"data/twill.yaml","text":"# A 2/2 twill on four shafts, written for a loom whose shafts\\n# rise.\\nname: A 2/2 twill, treadled four ways\\nshafts: 4\\n\\n# The shaft each warp thread goes through, in the order the\\n# loom is threaded. This is one repeat.\\nthreading: [1, 2, 3, 4]\\n\\n# One list for each treadle: the shafts it lifts.\\ntieUp:\\n  - [1, 2]\\n  - [2, 3]\\n  - [3, 4]\\n  - [1, 4]\\n\\n# Four ways to treadle it. Each treadling is the treadle\\n# pressed for each pick, the weft's pass across: one repeat.\\ntreadlings:\\n  - name: Straight\\n    treadling: [1, 2, 3, 4]\\n  - name: Reversed\\n    treadling: [4, 3, 2, 1]\\n  - name: Point\\n    treadling: [1, 2, 3, 4, 3, 2]\\n  - name: Broken\\n    treadling: [1, 2, 4, 3]\\n","kind":"data"},{"path":"data/yarns.csv","text":"part,count,colour,name\\nwarp,1,#27364f,indigo\\nweft,1,#d9c8a0,flax\\n","kind":"data"},{"path":"houndstooth.pathogen","text":"// A twill sampler: one threading and four ways of treadling\\n// it, each drawn as a draft with its cloth in colour.\\nimport * as kit from \\"./parts/draft.pathogen\\";\\nimport twill from \\"./data/twill.yaml\\";\\nimport yarns from \\"./data/houndstooth.csv\\" with {\\n  columns: [\\n    { key: \\"part\\", type: String },\\n    { key: \\"count\\", type: Integer },\\n    { key: \\"colour\\", type: String },\\n    { key: \\"name\\", type: String }\\n  ]\\n};\\n\\ndefine ViewBox(0, 0, 460, 520);\\n\\n// The page's layers, each with a look from the kit. The\\n// cloth's layers are made further down, one for each colour.\\nlet paper = PathLayer('paper') #{\\n  fill: #fffdf7;\\n  stroke: none;\\n};\\nlet cloth = GroupLayer('cloth') #{};\\nlet lines = PathLayer('lines') \\u003c\\u003c kit.lineStyle;\\nlet ink = PathLayer('ink') \\u003c\\u003c kit.inkStyle;\\nlet rings = PathLayer('rings') \\u003c\\u003c kit.ringStyle;\\nlet title = TextLayer('title') \\u003c\\u003c kit.titleStyle;\\nlet names = TextLayer('names') \\u003c\\u003c kit.nameStyle;\\nlet small = TextLayer('small') \\u003c\\u003c kit.smallStyle;\\n\\n// How much cloth each draft shows: 24 warp threads, which\\n// weavers call ends, and 24 passes of the weft, or picks.\\nlet size = {\\n  ends: 24,\\n  picks: 24,\\n};\\n\\n// The colour of every one of those threads, from the yarn\\n// list: a list for the warp and a list for the weft.\\nlet colours = kit.colours(yarns, size);\\n\\n// The page's size, the same as the ViewBox; where the first\\n// row of drafts starts; and how many drafts go across.\\nlet page = {\\n  width: 460,\\n  height: 520,\\n  top: 98,\\n  across: 2,\\n};\\nlet middle = page.width / 2;\\nlet drafts = kit.sampler(twill, size, page);\\n\\npaper.apply {\\n  rect(0, 0, page.width, page.height);\\n}\\n\\n// One layer for each colour of yarn, holding that colour's\\n// threads in every draft.\\nfor (yarn in kit.palette(yarns)) {\\n  let yarnLayer = PathLayer(\`yarn-\${yarn.name}\`) #{\\n    fill: \${yarn.colour};\\n    stroke: none;\\n  };\\n  cloth.append(yarnLayer);\\n  yarnLayer.apply {\\n    for (draft in drafts) {\\n      kit.cloth(draft.at, draft, colours, yarn.colour);\\n    }\\n  }\\n}\\n\\nlines.apply {\\n  for (draft in drafts) {\\n    kit.grids(draft.at, draft, size);\\n  }\\n}\\n\\nink.apply {\\n  for (draft in drafts) {\\n    kit.marks(draft.at, draft, size);\\n  }\\n}\\n\\nrings.apply {\\n  for (draft in drafts) {\\n    kit.rings(draft.at, draft, size);\\n  }\\n}\\n\\n// The page's heading, from the draft file.\\ntitle.apply {\\n  text(middle, 40)\`\${twill.name}\`;\\n}\\n\\nsmall.apply {\\n  text(middle, 58)\`One threading, \${twill.threading.length} ends to a repeat, on \${twill.shafts} shafts\`;\\n}\\n\\n// Each draft's name over it.\\nnames.apply {\\n  for (draft in drafts) {\\n    text(draft.nameAt.x, draft.nameAt.y)\`\${draft.name}\`;\\n  }\\n}\\n","kind":"program"},{"path":"main.pathogen","text":"// A twill sampler: one threading and four ways of treadling\\n// it, each drawn as a draft with its cloth in colour.\\nimport * as kit from \\"./parts/draft.pathogen\\";\\nimport twill from \\"./data/twill.yaml\\";\\nimport yarns from \\"./data/yarns.csv\\" with {\\n  columns: [\\n    { key: \\"part\\", type: String },\\n    { key: \\"count\\", type: Integer },\\n    { key: \\"colour\\", type: String },\\n    { key: \\"name\\", type: String }\\n  ]\\n};\\n\\ndefine ViewBox(0, 0, 460, 520);\\n\\n// The page's layers, each with a look from the kit. The\\n// cloth's layers are made further down, one for each colour.\\nlet paper = PathLayer('paper') #{\\n  fill: #fffdf7;\\n  stroke: none;\\n};\\nlet cloth = GroupLayer('cloth') #{};\\nlet lines = PathLayer('lines') \\u003c\\u003c kit.lineStyle;\\nlet ink = PathLayer('ink') \\u003c\\u003c kit.inkStyle;\\nlet rings = PathLayer('rings') \\u003c\\u003c kit.ringStyle;\\nlet title = TextLayer('title') \\u003c\\u003c kit.titleStyle;\\nlet names = TextLayer('names') \\u003c\\u003c kit.nameStyle;\\nlet small = TextLayer('small') \\u003c\\u003c kit.smallStyle;\\n\\n// How much cloth each draft shows: 24 warp threads, which\\n// weavers call ends, and 24 passes of the weft, or picks.\\nlet size = {\\n  ends: 24,\\n  picks: 24,\\n};\\n\\n// The colour of every one of those threads, from the yarn\\n// list: a list for the warp and a list for the weft.\\nlet colours = kit.colours(yarns, size);\\n\\n// The page's size, the same as the ViewBox; where the first\\n// row of drafts starts; and how many drafts go across.\\nlet page = {\\n  width: 460,\\n  height: 520,\\n  top: 98,\\n  across: 2,\\n};\\nlet middle = page.width / 2;\\nlet drafts = kit.sampler(twill, size, page);\\n\\npaper.apply {\\n  rect(0, 0, page.width, page.height);\\n}\\n\\n// One layer for each colour of yarn, holding that colour's\\n// threads in every draft.\\nfor (yarn in kit.palette(yarns)) {\\n  let yarnLayer = PathLayer(\`yarn-\${yarn.name}\`) #{\\n    fill: \${yarn.colour};\\n    stroke: none;\\n  };\\n  cloth.append(yarnLayer);\\n  yarnLayer.apply {\\n    for (draft in drafts) {\\n      kit.cloth(draft.at, draft, colours, yarn.colour);\\n    }\\n  }\\n}\\n\\nlines.apply {\\n  for (draft in drafts) {\\n    kit.grids(draft.at, draft, size);\\n  }\\n}\\n\\nink.apply {\\n  for (draft in drafts) {\\n    kit.marks(draft.at, draft, size);\\n  }\\n}\\n\\nrings.apply {\\n  for (draft in drafts) {\\n    kit.rings(draft.at, draft, size);\\n  }\\n}\\n\\n// The page's heading, from the draft file.\\ntitle.apply {\\n  text(middle, 40)\`\${twill.name}\`;\\n}\\n\\nsmall.apply {\\n  text(middle, 58)\`One threading, \${twill.threading.length} ends to a repeat, on \${twill.shafts} shafts\`;\\n}\\n\\n// Each draft's name over it.\\nnames.apply {\\n  for (draft in drafts) {\\n    text(draft.nameAt.x, draft.nameAt.y)\`\${draft.name}\`;\\n  }\\n}\\n","kind":"program"},{"path":"parts/draft.pathogen","text":"// A kit for weaving drafts: the diagram that says how a loom\\n// is threaded and worked, and shows the cloth that comes out.\\nmodule;\\n\\n// One thread's square on the page, and the space between a\\n// draft's four parts.\\nexport const cell = 6;\\nexport const space = 8;\\n\\n// The kit's look. A program gives these to its layers.\\nexport const lineStyle = #{\\n  fill: none;\\n  stroke: #b3ad9d;\\n  stroke-width: 0.5;\\n};\\nexport const inkStyle = #{\\n  fill: #2b2a33;\\n  stroke: none;\\n};\\nexport const ringStyle = #{\\n  fill: none;\\n  stroke: #2b2a33;\\n  stroke-width: 1;\\n};\\nexport const nameStyle = #{\\n  font-family: Georgia, serif;\\n  font-size: 13;\\n  font-weight: 700;\\n  fill: #2b2a33;\\n  text-anchor: middle;\\n};\\nexport const titleStyle = nameStyle \\u003c\\u003c #{\\n  font-size: 17;\\n};\\nexport const smallStyle = #{\\n  font-family: system-ui, sans-serif;\\n  font-size: 8;\\n  fill: #6b6878;\\n  text-anchor: middle;\\n};\\nexport const numberStyle = smallStyle \\u003c\\u003c #{\\n  font-size: 5;\\n};\\n\\n// A draft: a draft file's threading and tie-up with one of\\n// its ways of treadling. Three lists, and the number of\\n// shafts.\\nexport fn draftOf(file, way) {\\n  return {\\n    name: way.name,\\n    shafts: file.shafts,\\n    threading: file.threading,\\n    tieUp: file.tieUp,\\n    treadling: way.treadling,\\n  };\\n}\\n\\nfn isShaft(draft, shaft) {\\n  return isInteger(shaft) && shaft >= 1 && shaft \\u003c= draft.shafts;\\n}\\n\\n// Stops with a message when the three lists disagree: a\\n// thread on a shaft the loom doesn't have, or a pick on a\\n// treadle that isn't tied up.\\nexport fn check(draft) {\\n  let treadles = draft.tieUp.length;\\n  for (shaft in draft.threading) {\\n    assert(isShaft(draft, shaft), \`the threading names shaft \${shaft}, and the loom has shafts 1 to \${draft.shafts}\`);\\n  }\\n  for ([tied, index] in draft.tieUp) {\\n    for (shaft in tied) {\\n      assert(isShaft(draft, shaft), \`treadle \${index + 1} lifts shaft \${shaft}, and the loom has shafts 1 to \${draft.shafts}\`);\\n    }\\n  }\\n  for (treadle in draft.treadling) {\\n    assert(isInteger(treadle) && treadle >= 1 && treadle \\u003c= treadles, \`\${draft.name} presses treadle \${treadle}, and the tie-up has treadles 1 to \${treadles}\`);\\n  }\\n}\\n\\n// The rule that makes the cloth. A warp thread shows where\\n// its shaft is lifted; everywhere else the weft crosses over\\n// it. Both lists repeat for as long as the cloth goes on.\\nexport fn warpShows(draft, end, pick) {\\n  let shaft = draft.threading[end % draft.threading.length];\\n  let treadle = draft.treadling[pick % draft.treadling.length];\\n  for (lifted in draft.tieUp[treadle - 1]) {\\n    if (lifted == shaft) {\\n      return true;\\n    }\\n  }\\n  return false;\\n}\\n\\n// Where a draft's parts sit, from its top left corner. A\\n// draft is read from its top right: the first warp thread\\n// is the column nearest the tie-up, and shaft 1 is the row\\n// nearest the cloth.\\nfn across(ends, end) {\\n  return (ends - 1 - end) * cell;\\n}\\nfn clothTop(draft) {\\n  return draft.shafts * cell + space;\\n}\\nfn sideLeft(size) {\\n  return size.ends * cell + space;\\n}\\nexport fn draftWidth(draft, size) {\\n  return sideLeft(size) + draft.tieUp.length * cell;\\n}\\nexport fn draftHeight(draft, size) {\\n  return clothTop(draft) + size.picks * cell;\\n}\\n\\n// The functions below draw a part of a draft into the layer\\n// the program has open. \`at\` is the draft's top left corner.\\n\\n// A grid of squares, as lines.\\nfn grid(left, top, columns, rows) {\\n  for (column in 0..columns) {\\n    M calc(left + column * cell) top\\n    v calc(rows * cell)\\n  }\\n  for (row in 0..rows) {\\n    M left calc(top + row * cell)\\n    h calc(columns * cell)\\n  }\\n}\\n\\n// The lines of the threading, the tie-up and the treadling,\\n// and a frame for the cloth.\\nexport fn grids(at, draft, size) {\\n  let treadles = draft.tieUp.length;\\n  let side = at.x + sideLeft(size);\\n  let below = at.y + clothTop(draft);\\n  grid(at.x, at.y, size.ends, draft.shafts);\\n  grid(side, at.y, treadles, draft.shafts);\\n  grid(side, below, treadles, size.picks);\\n  rect(at.x, below, size.ends * cell, size.picks * cell);\\n}\\n\\n// The black squares: the shaft each warp thread is on, and\\n// the treadle pressed for each pick.\\nexport fn marks(at, draft, size) {\\n  for (end in 0..\\u003csize.ends) {\\n    let shaft = draft.threading[end % draft.threading.length];\\n    let left = at.x + across(size.ends, end);\\n    let top = at.y + (draft.shafts - shaft) * cell;\\n    rect(left, top, cell, cell);\\n  }\\n  let side = at.x + sideLeft(size);\\n  let below = at.y + clothTop(draft);\\n  for (pick in 0..\\u003csize.picks) {\\n    let treadle = draft.treadling[pick % draft.treadling.length];\\n    rect(side + (treadle - 1) * cell, below + pick * cell, cell, cell);\\n  }\\n}\\n\\n// The tie-up: a ring where a treadle lifts a shaft. Rings\\n// say the loom's shafts rise; a draft for a loom whose\\n// shafts sink is written with crosses.\\nexport fn rings(at, draft, size) {\\n  let side = at.x + sideLeft(size);\\n  for ([tied, index] in draft.tieUp) {\\n    for (shaft in tied) {\\n      let middle = side + (index + 0.5) * cell;\\n      let level = at.y + (draft.shafts - shaft + 0.5) * cell;\\n      circle(middle, level, 1.8);\\n    }\\n  }\\n}\\n\\n// The colour of each thread of one part of the cloth, \\"warp\\"\\n// or \\"weft\\". A yarn list gives runs: so many threads of one\\n// colour, then the next row's. The order repeats.\\nfn colourOrder(yarns, part, threads) {\\n  let order = [];\\n  for (yarn in yarns) {\\n    if (yarn.part == part) {\\n      assert(isInteger(yarn.count) && yarn.count > 0, \`the yarn list needs a whole number of threads for \${yarn.name}\`);\\n      for (thread in 0..\\u003cyarn.count) {\\n        order.push(yarn.colour);\\n      }\\n    }\\n  }\\n  assert(order.length > 0, \`the yarn list has no \${part} rows\`);\\n  let colours = [];\\n  for (thread in 0..\\u003cthreads) {\\n    colours.push(order[thread % order.length]);\\n  }\\n  return colours;\\n}\\n\\n// The colour of every warp thread and of every weft thread.\\nexport fn colours(yarns, size) {\\n  return {\\n    warp: colourOrder(yarns, 'warp', size.ends),\\n    weft: colourOrder(yarns, 'weft', size.picks),\\n  };\\n}\\n\\n// Each colour in a yarn list, once, with its name.\\nexport fn palette(yarns) {\\n  let seen = {};\\n  let found = [];\\n  for (yarn in yarns) {\\n    if (!seen.has(yarn.colour)) {\\n      seen[yarn.colour] = true;\\n      found.push({\\n        name: yarn.name,\\n        colour: yarn.colour,\\n      });\\n    }\\n  }\\n  return found;\\n}\\n\\n// The cloth: its threads of one colour. A warp thread is\\n// drawn upright and a weft thread lying across, each a\\n// little narrower than its square, so the weave shows.\\nexport fn cloth(at, draft, colours, colour) {\\n  let ends = colours.warp.length;\\n  let below = at.y + clothTop(draft);\\n  for ([weft, pick] in colours.weft) {\\n    let top = below + pick * cell;\\n    for ([warp, end] in colours.warp) {\\n      let left = at.x + across(ends, end);\\n      if (warpShows(draft, end, pick)) {\\n        if (warp == colour) {\\n          rect(left + 0.25, top, cell - 0.5, cell);\\n        }\\n      } else if (weft == colour) {\\n        rect(left, top + 0.25, cell, cell - 0.5);\\n      }\\n    }\\n  }\\n}\\n\\n// The numbers beside a draft: the shafts, up the left of the\\n// threading, and the treadles, over the tie-up. Lettering\\n// comes back as a text block, measured from the draft's\\n// corner: the program places it in a text layer.\\nexport fn numbers(draft, size) {\\n  return &{\\n    for (shaft in 1..draft.shafts) {\\n      text(-5, (draft.shafts - shaft) * cell + 4.8)\`\${shaft}\`;\\n    }\\n    for (treadle in 1..draft.tieUp.length) {\\n      text(sideLeft(size) + (treadle - 0.5) * cell, -3)\`\${treadle}\`;\\n    }\\n  };\\n}\\n\\n// The names of a draft's four parts, over and under it. A\\n// text block too, measured from the draft's corner.\\nexport fn partNames(draft, size) {\\n  let middle = size.ends * cell / 2;\\n  let side = sideLeft(size) + draft.tieUp.length * cell / 2;\\n  let under = draftHeight(draft, size) + 12;\\n  return &{\\n    text(middle, -11)\`threading\`;\\n    text(side, -11)\`tie-up\`;\\n    text(middle, under)\`drawdown\`;\\n    text(side, under)\`treadling\`;\\n  };\\n}\\n\\n// Every way of treadling in a draft file, each as a draft\\n// with a place on the page: \`page.across\` to a row, each row\\n// centred, starting at \`page.top\`.\\nexport fn sampler(file, size, page) {\\n  let drafts = [];\\n  let ways = file.treadlings.length;\\n  for ([way, index] in file.treadlings) {\\n    let draft = draftOf(file, way);\\n    check(draft);\\n    let wide = draftWidth(draft, size);\\n    let step = wide + 44;\\n    let rowStep = draftHeight(draft, size) + 50;\\n    let column = index % page.across;\\n    let row = floor(index / page.across);\\n    let inRow = min(page.across, ways - row * page.across);\\n    let left = (page.width - inRow * step + 44) / 2;\\n    let at = Point(left + column * step, page.top + row * rowStep);\\n    draft.at = at;\\n    draft.nameAt = Point(at.x + wide / 2, at.y - 14);\\n    drafts.push(draft);\\n  }\\n  return drafts;\\n}\\n","kind":"library"},{"path":"pathogen.json","text":"{\\n  \\"entryPoints\\": [\\"main.pathogen\\", \\"houndstooth.pathogen\\"]\\n}\\n","kind":"project"}],"fonts":[],"drawings":[{"program":"houndstooth.pathogen","url":"/blog/samples/post65/03-sampler/houndstooth.svg"},{"program":"main.pathogen","url":"/blog/samples/post65/03-sampler/main.svg"}]}</script>
 </mini-workspace></p>
 <h3>The sheet</h3>
 <p><code>kit.sampler</code> makes a draft for each treadling in the file, checks it,
@@ -25422,9 +27996,9 @@ module, two tables and one line.</em></p>
 <li><a href="/blog/one-guest-list-every-place-card">One Guest List, Every Place Card</a> — a sheet of cards, each cut and lettered for one guest</li>
 <li><a href="/blog/a-box-that-fits-its-plywood">A Box That Fits Its Plywood</a> — five panels whose joints follow the sheet they are cut from</li>
 <li><a href="/blog/a-carton-from-three-numbers">A Carton from Three Numbers</a> — a shipping carton&#39;s blank, from the size of its inside and the board it is cut from</li>
+<li><a href="/blog/a-crease-pattern-that-checks-itself">A Crease Pattern That Checks Itself</a> — a sheet of one folded unit, repeated, with every point held to the rules of flat folding</li>
+<li><a href="/blog/a-route-on-the-wall">A Route on the Wall</a> — a print of a walk, from its file and a row of an order table</li>
 </ol>
-<p>Two more follow, one craft each: an origami crease pattern and a route
-to hang on a wall.</p>
 </blockquote>
 <blockquote>
 <p><strong>Prerequisites:</strong> This post assumes you can write an <code>import</code>
@@ -26083,9 +28657,9 @@ guest list, a font file and a drawing.</em></p>
 <li><strong>One Guest List, Every Place Card</strong> (this post) — a sheet of cards, each cut and lettered for one guest</li>
 <li><a href="/blog/a-box-that-fits-its-plywood">A Box That Fits Its Plywood</a> — five panels whose joints follow the sheet they are cut from</li>
 <li><a href="/blog/a-carton-from-three-numbers">A Carton from Three Numbers</a> — a shipping carton&#39;s blank, from the size of its inside and the board it is cut from</li>
+<li><a href="/blog/a-crease-pattern-that-checks-itself">A Crease Pattern That Checks Itself</a> — a sheet of one folded unit, repeated, with every point held to the rules of flat folding</li>
+<li><a href="/blog/a-route-on-the-wall">A Route on the Wall</a> — a print of a walk, from its file and a row of an order table</li>
 </ol>
-<p>Two more follow, one craft each: an origami crease pattern and a route
-to hang on a wall.</p>
 </blockquote>
 <blockquote>
 <p><strong>Prerequisites:</strong> This post uses four kinds of file the first series

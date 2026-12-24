@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Crease Pattern That Checks Itself — Pathogen Studio</title>
+  <meta name="description" content="An origami crease pattern from a kit and a table: a module that builds a sheet out of one repeated unit, holds every point where creases meet to the two rules of flat folding, and stops with the point's name when one is broken. A YAML file of sheets says how many units and how wide the paper. A second program marks every point that passes or fails, and the exported file opens in Origami Simulator, which folds it on screen.">
+  <link rel="canonical" href="https://pathogen.studio/blog/a-crease-pattern-that-checks-itself">
+  <meta property="og:title" content="A Crease Pattern That Checks Itself — Pathogen Studio">
+  <meta property="og:description" content="An origami crease pattern from a kit and a table: a module that builds a sheet out of one repeated unit, holds every point where creases meet to the two rules of flat folding, and stops with the point's name when one is broken. A YAML file of sheets says how many units and how wide the paper. A second program marks every point that passes or fails, and the exported file opens in Origami Simulator, which folds it on screen.">
+  <meta property="og:url" content="https://pathogen.studio/blog/a-crease-pattern-that-checks-itself">
+  <meta property="og:type" content="article">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baumans&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display:ital@0;1&family=Inconsolata:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/theme.css">
+  <script>
+    // Flash prevention — apply saved theme before paint
+    (function(){var t=localStorage.getItem('pathogen-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-active-theme',t)}else{document.documentElement.setAttribute('data-active-theme',window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}})();
+  </script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"A Crease Pattern That Checks Itself","description":"An origami crease pattern from a kit and a table: a module that builds a sheet out of one repeated unit, holds every point where creases meet to the two rules of flat folding, and stops with the point's name when one is broken. A YAML file of sheets says how many units and how wide the paper. A second program marks every point that passes or fails, and the exported file opens in Origami Simulator, which folds it on screen.","datePublished":"2026-12-26","url":"https://pathogen.studio/blog/a-crease-pattern-that-checks-itself","author":{"@type":"Organization","name":"Pedestal Design","url":"https://pathogen.studio"}}</script>
+  <style>
+    /* Reset */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* body styles (font-family, background, color, atmospheric grain) are
+     * defined globally in /styles/theme.css. */
+
+    /* Site header is shared via /styles/site-header.css */
+    .site-header { position: sticky; top: 0; z-index: 50; }
+
+    /* Breadcrumb */
+    .breadcrumb-bar {
+      border-bottom: 1px solid var(--border-color, #e2e8f0);
+      padding: 0.625rem 1rem;
+      min-height: 32px;
+    }
+    .breadcrumb {
+      display: flex; align-items: center;
+      font-size: 0.8125rem; color: var(--text-secondary, #666);
+      max-width: 800px; margin: 0 auto;
+    }
+    .breadcrumb-link {
+      color: var(--text-secondary, #666); text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .breadcrumb-link:hover { color: var(--accent-color, #10b981); text-decoration: underline; }
+    .breadcrumb-current { color: var(--text-primary, #1a1a2e); font-weight: 500; }
+    .breadcrumb .separator { margin: 0 0.5rem; color: var(--text-tertiary, #94a3b8); }
+
+    /* Blog content area */
+    .blog-main { max-width: 800px; margin: 0 auto; padding: 2rem 1rem; }
+
+    /* Content styling — mirrors docs content area */
+    .blog-content h2 { margin: 1.5rem 0 1rem; font-size: 1.25rem; font-weight: 600; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-color, #e2e8f0); }
+    .blog-content h3 { margin: 1.5rem 0 0.75rem; font-size: 1rem; font-weight: 600; }
+    .blog-content h4 { margin: 1rem 0 0.5rem; font-size: 0.9375rem; font-weight: 600; }
+    .blog-content p { margin: 0 0 1rem; line-height: 1.6; }
+    code { font-family: 'Inconsolata', monospace; font-size: 0.875em; background: var(--bg-tertiary, #f0f1f2); padding: 0.125rem 0.375rem; border-radius: 3px; }
+    pre { border-radius: 8px; overflow-x: auto; font-family: monospace; font-size: 0.875rem; line-height: 1.5; margin: 0 0 1rem; }
+    pre code { background: none; padding: 1rem; display: block; font-size: inherit; font-family: inherit; }
+    .blog-content ul, .blog-content ol { margin: 0 0 1rem; padding-left: 1.5rem; }
+    .blog-content li { margin-bottom: 0.5rem; line-height: 1.5; }
+    table { width: 100%; border-collapse: collapse; margin: 0 0 1rem; font-size: 0.875rem; }
+    th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border-color, #e2e8f0); }
+    th { font-weight: 600; background: var(--bg-secondary, #fff); }
+    td code { white-space: nowrap; }
+    hr { border: none; border-top: 1px solid var(--border-color, #e2e8f0); margin: 2rem 0; }
+    .blog-content a { color: var(--accent-color, #10b981); }
+    .blog-content img { max-width: 100%; height: auto; border-radius: 8px; }
+    /* A post's screenshots: the docs' figure, with a dark version (playground/utils/doc-image-css.ts). */
+    
+  .doc-figure {
+    margin: 1rem 0 1.25rem;
+  }
+  .doc-image {
+    display: block;
+    /* The border counts inside max-width. The docs panel's shadow root doesn't
+       get the page's border-box reset, so without this it's 2px too wide. */
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+  }
+  .doc-image-light {
+    display: var(--doc-image-light, block);
+  }
+  .doc-image-dark {
+    display: var(--doc-image-dark, none);
+  }
+  .doc-figure figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-secondary, #666);
+  }
+
+    .blog-content blockquote { border-left: 3px solid var(--accent-color, #10b981); padding-left: 1rem; margin: 0 0 1rem; color: var(--text-secondary, #64748b); }
+    reactive-svg { display: block; margin: 1.5rem 0; }
+
+    /* Blog index cards */
+    .blog-cards { display: flex; flex-direction: column; gap: 1.5rem; }
+    .blog-card {
+      display: block; padding: 1.5rem; border-radius: 12px;
+      border: 1px solid var(--border-color, #e2e8f0);
+      background: var(--bg-secondary, #fff);
+      text-decoration: none; color: inherit;
+      transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .blog-card:hover {
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.04);
+      border-color: var(--accent-color, #10b981);
+    }
+    .blog-card h2, .blog-card h3 { margin: 0 0 0.5rem; font-size: 1.125rem; font-weight: 600; border: none; padding: 0; }
+    .blog-card time, .blog-card-part { font-size: 0.8125rem; color: var(--text-tertiary, #94a3b8); }
+    .blog-card p { margin: 0.5rem 0 0; font-size: 0.9375rem; color: var(--text-secondary, #64748b); line-height: 1.5; }
+
+    /* Series grouping on the index */
+    .blog-series {
+      display: flex; flex-direction: column; gap: 1rem;
+      padding: 1.5rem; border-radius: 12px;
+      border: 1px solid var(--border-color, #e2e8f0);
+      background: var(--bg-primary, #f8fafc);
+    }
+    .blog-series-header h2 { margin: 0 0 0.5rem; font-size: 1.25rem; font-weight: 600; border: none; padding: 0; }
+    .blog-series-eyebrow {
+      margin: 0 0 0.375rem; font-size: 0.75rem; font-weight: 600;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      color: var(--accent-color, #10b981);
+    }
+    .blog-series-description { margin: 0; font-size: 0.9375rem; color: var(--text-secondary, #64748b); line-height: 1.5; }
+    .blog-series-spotlight { border-color: var(--accent-color, #10b981); background: var(--bg-secondary, #fff); }
+    .blog-series-pill {
+      display: inline-block; margin-bottom: 0.5rem; padding: 0.1875rem 0.625rem;
+      border-radius: 999px; font-size: 0.6875rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--bg-secondary, #fff); background: var(--accent-color, #10b981);
+    }
+    .blog-series-earlier-label { margin: 0 0 0.375rem; font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary, #64748b); }
+    .blog-series-earlier ol { margin: 0; padding-left: 1.375rem; display: flex; flex-direction: column; gap: 0.375rem; }
+    .blog-series-earlier li { font-size: 0.9375rem; line-height: 1.4; }
+    .blog-series-earlier a { color: inherit; text-decoration: none; }
+    .blog-series-earlier a:hover { color: var(--accent-color, #10b981); text-decoration: underline; }
+    .blog-series-earlier time { font-size: 0.8125rem; color: var(--text-tertiary, #94a3b8); margin-left: 0.375rem; }
+
+    /* Post header */
+    .post-header { margin-bottom: 2rem; }
+    .post-header h1 { font-size: 1.75rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .post-meta { font-size: 0.875rem; color: var(--text-secondary, #64748b); }
+    .back-link { display: inline-block; margin-bottom: 1.5rem; font-size: 0.875rem; color: var(--accent-color, #10b981); text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+
+    /* Syntax highlighting */
+    pre code.hljs {
+  display: block;
+  overflow-x: auto;
+  padding: 1em
+}
+code.hljs {
+  padding: 3px 5px
+}
+/*!
+  Theme: GitHub Dark
+  Description: Dark theme as seen on github.com
+  Author: github.com
+  Maintainer: @Hirse
+  Updated: 2021-05-15
+
+  Outdated base version: https://github.com/primer/github-syntax-dark
+  Current colors taken from GitHub's CSS
+*/
+.hljs {
+  color: #c9d1d9;
+  background: #0d1117
+}
+.hljs-doctag,
+.hljs-keyword,
+.hljs-meta .hljs-keyword,
+.hljs-template-tag,
+.hljs-template-variable,
+.hljs-type,
+.hljs-variable.language_ {
+  /* prettylights-syntax-keyword */
+  color: #ff7b72
+}
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.class_.inherited__,
+.hljs-title.function_ {
+  /* prettylights-syntax-entity */
+  color: #d2a8ff
+}
+.hljs-attr,
+.hljs-attribute,
+.hljs-literal,
+.hljs-meta,
+.hljs-number,
+.hljs-operator,
+.hljs-variable,
+.hljs-selector-attr,
+.hljs-selector-class,
+.hljs-selector-id {
+  /* prettylights-syntax-constant */
+  color: #79c0ff
+}
+.hljs-regexp,
+.hljs-string,
+.hljs-meta .hljs-string {
+  /* prettylights-syntax-string */
+  color: #a5d6ff
+}
+.hljs-built_in,
+.hljs-symbol {
+  /* prettylights-syntax-variable */
+  color: #ffa657
+}
+.hljs-comment,
+.hljs-code,
+.hljs-formula {
+  /* prettylights-syntax-comment */
+  color: #8b949e
+}
+.hljs-name,
+.hljs-quote,
+.hljs-selector-tag,
+.hljs-selector-pseudo {
+  /* prettylights-syntax-entity-tag */
+  color: #7ee787
+}
+.hljs-subst {
+  /* prettylights-syntax-storage-modifier-import */
+  color: #c9d1d9
+}
+.hljs-section {
+  /* prettylights-syntax-markup-heading */
+  color: #1f6feb;
+  font-weight: bold
+}
+.hljs-bullet {
+  /* prettylights-syntax-markup-list */
+  color: #f2cc60
+}
+.hljs-emphasis {
+  /* prettylights-syntax-markup-italic */
+  color: #c9d1d9;
+  font-style: italic
+}
+.hljs-strong {
+  /* prettylights-syntax-markup-bold */
+  color: #c9d1d9;
+  font-weight: bold
+}
+.hljs-addition {
+  /* prettylights-syntax-markup-inserted */
+  color: #aff5b4;
+  background-color: #033a16
+}
+.hljs-deletion {
+  /* prettylights-syntax-markup-deleted */
+  color: #ffdcd7;
+  background-color: #67060c
+}
+.hljs-char.escape_,
+.hljs-link,
+.hljs-params,
+.hljs-property,
+.hljs-punctuation,
+.hljs-tag {
+  /* purposely ignored */
+  
+}
+    
+/* pathogen fence tokens (highlightPathogen classes) */
+.hljs .kw { color: #ff7b72; }
+.hljs .pr { color: #7ee787; }
+.hljs .fn { color: #d2a8ff; }
+.hljs .mt { color: #f0a8ff; }
+.hljs .tp { color: #ffa657; }
+.hljs .num { color: #79c0ff; }
+.hljs .str { color: #a5d6ff; }
+.hljs .cm { color: #8b949e; font-style: italic; }
+.hljs .op { color: #ff7b72; }
+
+
+    @media (max-width: 768px) {
+      .blog-main { padding: 1.5rem 0.75rem; }
+      .blog-content pre { font-size: 0.8125rem; }
+      .blog-content table { display: block; overflow-x: auto; }
+    }
+  </style>
+  <link rel="stylesheet" href="/styles/site-header.css">
+</head>
+<body>
+  <header class="site-header">
+  <div class="site-header-inner">
+    <a class="logo" href="/">
+      <span class="logo-main">Pathogen <em>Studio</em></span>
+      <span class="logo-sub">built on Pathogen v0.8.0</span>
+    </a>
+    <nav class="tabs-wrap" aria-label="Primary">
+          <a class="nav-link" href="/workspaces">Workspaces</a>
+          <a class="nav-link" href="/docs">Docs</a>
+          <a class="nav-link" href="/explore">Explore</a>
+          <a class="nav-link" href="/featured">Featured</a>
+          <a class="nav-link active" href="/blog">Blog</a>
+          <a class="nav-link" href="/preferences">Preferences</a>
+    </nav>
+    <div class="actions">
+      <theme-toggle></theme-toggle>
+      <account-menu></account-menu>
+    </div>
+  </div>
+</header>
+  <div class="breadcrumb-bar"><nav class="breadcrumb" aria-label="Breadcrumb"><a class="breadcrumb-link" href="/">Home</a><span class="separator">/</span><a class="breadcrumb-link" href="/blog">Blog</a><span class="separator">/</span><span class="breadcrumb-current">A Crease Pattern That Checks Itself</span></nav></div>
+  <main class="blog-main">
+    <article>
+      <header class="post-header">
+        <h1>A Crease Pattern That Checks Itself</h1>
+        <p class="post-meta"><time datetime="2026-12-26">December 26, 2026</time></p>
+      </header>
+      <div class="blog-content">
+        <!--
+  Screenshots (project-docs/modules-articles/b7/shoot-creases.ts takes them,
+  light and dark; take them again when the file tree, the program chip or
+  the error panel change, and when the fourth sample's drawings, its
+  sheets.yaml or the first lines of its programs change, since they are in
+  the pictures):
+  - images/a-crease-pattern-that-checks-itself-files.png: the fourth sample
+    as a workspace named "Waterbomb", main.pathogen open, the tree showing
+    every file, the crease pattern in the preview.
+  - …-check.png: the same workspace with parts/waterbomb.pathogen open and
+    `let moved = 0;` in bricks, check chosen in the program list, and the
+    preview showing rings on the rows where units meet.
+  The recording (b7/fold-in-simulator.ts takes it; take it again when
+  main.pathogen's drawing changes, or when origamisimulator.org does):
+  - images/a-crease-pattern-that-checks-itself-fold.mp4, with its still,
+    …-fold.png: Origami Simulator importing the SVG the command line writes
+    for main.pathogen, showing its Pattern tab, then folding the sheet with
+    its own Fold Percent slider.
+  Nothing in this post was folded from paper, and the post says so. What it
+  says about origami and about other tools comes from pages opened and read
+  on 2026-12-21, listed with what each says in
+  project-docs/modules-articles/b7/sources.md; the post paraphrases and
+  links them.
+  b7/check-creases.ts works every sheet out a second way (from the grid's
+  lines, where the kit lays units), checks both rules at every point with
+  whole-number arithmetic, and writes the numbers this post states to
+  b7/facts.json. Each message quoted below was produced from the post's
+  samples, changed as the post says: b7/quoted-messages.ts prints them
+  again. b7/verify-post.ts reads the page as a reader meets it, on the dev
+  stack: every listing against the samples, every number against
+  facts.json, the embeds, the screenshots, the recording, the links, and
+  Open in Playground through to the exported file, which it then opens in
+  Origami Simulator.
+--><p><em>Part 7 of A Kit and a Table — an origami crease pattern built from one
+repeated unit, with a check on every point where its creases meet.</em></p>
+<blockquote>
+<p><strong>Series: A Kit and a Table</strong></p>
+<ol>
+<li><a href="/blog/one-chord-box-twelve-keys">One Chord Box, Twelve Keys</a> — a worksheet of chord diagrams</li>
+<li><a href="/blog/a-weaving-draft-is-three-lists">A Weaving Draft Is Three Lists</a> — a twill sampler, and houndstooth from a yarn list</li>
+<li><a href="/blog/a-sampler-from-a-thread-list">A Sampler from a Thread List</a> — a cross-stitch chart with a key that counts itself</li>
+<li><a href="/blog/one-guest-list-every-place-card">One Guest List, Every Place Card</a> — a sheet of cards, each cut and lettered for one guest</li>
+<li><a href="/blog/a-box-that-fits-its-plywood">A Box That Fits Its Plywood</a> — five panels whose joints follow the sheet they are cut from</li>
+<li><a href="/blog/a-carton-from-three-numbers">A Carton from Three Numbers</a> — a shipping carton&#39;s blank, from the size of its inside and the board it is cut from</li>
+<li><strong>A Crease Pattern That Checks Itself</strong> (this post) — a sheet of one folded unit, repeated, with every point held to the rules of flat folding</li>
+<li><a href="/blog/a-route-on-the-wall">A Route on the Wall</a> — a print of a walk, from its file and a row of an order table</li>
+</ol>
+</blockquote>
+<blockquote>
+<p><strong>Prerequisites:</strong> This post uses two modules
+(<a href="/blog/move-a-function-into-a-module">Move a Function into a Module</a>)
+and a YAML file (<a href="/blog/the-table-says-where">The Table Says Where</a>),
+and assumes you have met both. Its finished project has two programs
+in one workspace, as
+<a href="/blog/one-workspace-several-files">One Workspace, Several Files</a>
+explains. A crease pattern read from a file is in
+<a href="/blog/files-other-tools-write">Files Other Tools Write</a>. The
+references are <a href="/docs#modules-modules">Modules</a> and
+<a href="/docs#data-import-data-imports">Data Imports</a>.</p>
+</blockquote>
+<p>Each post in this series takes one craft and builds the same two things:
+a <strong>kit</strong>, which is a module of
+<a href="/docs#syntax-functions">functions</a> written once, and a <strong>table</strong>, which
+is a data file a person who doesn&#39;t program can edit. This one is for
+someone who folds paper and designs what they fold. The piece it ends
+with is a <strong>crease pattern</strong>: the map of an origami model, every fold
+drawn on the flat sheet.</p>
+<h2>The chore</h2>
+<p>Some origami is taught as a sequence of folds. A <strong>tessellation</strong> is
+not: it is one small arrangement of folds, the <strong>unit</strong>, repeated
+across the sheet, and it is
+<a href="https://archive.bridgesmathart.org/2021/bridges2021-225.html">given as its crease pattern</a>.
+A sheet four units by four is well over a hundred creases, and each is
+one of two kinds. At a <strong>valley fold</strong> the paper is
+<a href="https://en.wikipedia.org/wiki/Yoshizawa%E2%80%93Randlett_system">folded in front of itself</a>.
+At a <strong>mountain fold</strong> it is folded behind itself.</p>
+<p>One crease of the wrong kind and the sheet can&#39;t fold flat.</p>
+<p>Tools exist for drawing these patterns.
+<a href="https://github.com/oripa/oripa">ORIPA</a> is a drawing program made for
+crease patterns, and works out the folded shape from one.
+<a href="http://www.papermosaics.co.uk/software.html">Tess</a> makes crease
+patterns for tessellations.
+<a href="https://github.com/rabbit-ear/rabbit-ear">Rabbit Ear</a> is a JavaScript
+library for modelling origami. And
+<a href="https://origamisimulator.org/">Origami Simulator</a> folds a pattern on
+screen, which this post comes back to.</p>
+<p>What this post adds is small and in one place: the unit is a function
+you can read and change, the sheet is a row of a table, and the two
+rules that every point of a flat-folding sheet obeys are checked each
+time the program runs, before anything is drawn.</p>
+<h2>The project&#39;s files</h2>
+<p>This is where the post ends up: one workspace, and in it two modules, a
+YAML file and two programs.</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/a-crease-pattern-that-checks-itself-files.png" alt="The playground with a workspace named &quot;Waterbomb&quot;. The file tree lists a data folder with sheets.yaml, a parts folder with creases.pathogen and waterbomb.pathogen, then check.pathogen, main.pathogen and last pathogen.json with a lock beside it. main.pathogen is open in the editor, and the preview shows a square sheet outlined in black, crossed by red lines of a dash and two dots in a grid and blue dashed diagonals that make a row of X shapes, each row of them moved half an X along from the row above" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/a-crease-pattern-that-checks-itself-files.dark.png" alt="The playground with a workspace named &quot;Waterbomb&quot;. The file tree lists a data folder with sheets.yaml, a parts folder with creases.pathogen and waterbomb.pathogen, then check.pathogen, main.pathogen and last pathogen.json with a lock beside it. main.pathogen is open in the editor, and the preview shows a square sheet outlined in black, crossed by red lines of a dash and two dots in a grid and blue dashed diagonals that make a row of X shapes, each row of them moved half an X along from the row above" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>The whole project: a kit for crease patterns, the unit, a table of sheets, the program that draws a sheet, and one that checks it by eye.</figcaption></figure>
+<ul>
+<li><strong><code>parts/creases.pathogen</code> is the kit:</strong> what a crease is, how units
+are put together on a sheet, the two rules, and the lines.</li>
+<li><strong><code>parts/waterbomb.pathogen</code> is the unit,</strong> and the way its copies
+are laid.</li>
+<li><strong><code>data/sheets.yaml</code> is the table:</strong> a row for each sheet, with how
+many units it holds and how wide the paper is.</li>
+<li><strong><code>main.pathogen</code> draws a sheet,</strong> and won&#39;t draw one that breaks a
+rule.</li>
+<li><strong><code>check.pathogen</code> is a check you can look at:</strong> the same sheet with
+a mark on every point.</li>
+<li><strong><code>pathogen.json</code> lists the workspace&#39;s programs.</strong> It has a lock
+because the workspace keeps it up to date.</li>
+</ul>
+<p>The sections below build these one at a time, starting with no kit at
+all.</p>
+<h2>What to know first</h2>
+<ul>
+<li><strong>Nothing here was folded from paper.</strong> The arithmetic is checked: for
+every sheet from one unit by one to eight by eight, the pattern the
+kit builds is the pattern worked out a second way, and every point
+passes both rules by whole-number arithmetic. The sheet was also
+folded on screen, further down. Neither is a sheet of paper in your
+hands.</li>
+<li><strong>The rules are necessary, and not enough.</strong> A pattern that breaks one
+can&#39;t fold flat. A pattern that passes both at every point may still
+not fold: &quot;Still missing&quot; comes back to this.</li>
+<li><strong>A length of 1 in a drawing is a millimetre,</strong> by agreement, as in
+the last two posts. Nothing in a drawing makes that so.</li>
+<li><strong>Mountain and valley depend on which side you look at.</strong> Turn the
+sheet over and every mountain is a valley. This post draws valleys as
+blue dashes and mountains as red lines of a dash and two dots. Dashes
+for a valley, and dashes with dots for a mountain, are the lines of
+<a href="https://en.wikipedia.org/wiki/Yoshizawa%E2%80%93Randlett_system">the Yoshizawa–Randlett system</a>,
+the system origami diagrams are drawn in; the colours are the ones
+Origami Simulator reads.</li>
+</ul>
+<h2>A crease is two points and a kind</h2>
+<p>The unit here is the <strong>waterbomb base</strong>: a square with
+<a href="https://en.wikipedia.org/wiki/Yoshizawa%E2%80%93Randlett_system">valley folds down both diagonals</a>
+and, in the form a tessellation uses, one mountain fold through the
+middle. Repeated, it makes the waterbomb tessellation, which
+<a href="https://archive.bridgesmathart.org/2021/bridges2021-225.html">one paper</a>
+calls ubiquitous and credits to R. D. Resch. The unit below is that
+paper&#39;s first figure, seen from the other side of the sheet.</p>
+<p><mini-workspace code-open caption="One unit. Four valley folds run from the centre to the corners. A mountain fold runs up and down through the centre, and the four sides are mountain folds too. The numbers are the grid's: the centre is at 1, 1.">
+  <code>// One unit of the waterbomb tessellation, as a list of creases.
+// The page is taller than the drawing: an embed's zoom
+// controls sit over its foot on a small screen.
+define ViewBox(0, 0, 320, 356);
+
+let page = PathLayer('page') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+
+let valley = PathLayer('valley') #{
+  fill: none;
+  stroke: #0000ff;
+  stroke-width: 2;
+  stroke-dasharray: 9 5;
+  stroke-linecap: round;
+};
+let mountain = PathLayer('mountain') #{
+  fill: none;
+  stroke: #ff0000;
+  stroke-width: 2;
+  stroke-dasharray: 12 4 2 4 2 4;
+  stroke-linecap: round;
+};
+let words = TextLayer('words') #{
+  font-family: system-ui, sans-serif;
+  font-size: 13;
+  fill: #343a40;
+};
+let points = TextLayer('points') #{
+  font-family: ui-monospace, monospace;
+  font-size: 12;
+  fill: #868e96;
+  text-anchor: middle;
+};
+let labels = GroupLayer('labels') #{};
+labels.append(words, points);
+
+// One crease: a straight line between two points, and its
+// kind. Points are counted in steps of a grid.
+fn crease(start, end, kind) {
+  return {
+    start: start,
+    end: end,
+    kind: kind,
+  };
+}
+
+// A unit is two steps wide and two tall. Four valley folds
+// run from its centre to its corners, a mountain fold runs
+// up and down through the centre, and its sides are
+// mountain folds, each in two pieces a step long.
+fn unit(centre) {
+  let creases = [];
+  // A step of -1 goes left or up, and a step of 1 goes right
+  // or down.
+  for (stepX in [-1, 1]) {
+    for (stepY in [-1, 1]) {
+      let corner = Point(centre.x + stepX, centre.y + stepY);
+      creases.push(crease(centre, corner, 'valley'));
+    }
+  }
+  for (stepY in [-1, 1]) {
+    let middle = Point(centre.x, centre.y + stepY);
+    creases.push(crease(centre, middle, 'mountain'));
+    for (stepX in [-1, 1]) {
+      creases.push(crease(middle, Point(centre.x + stepX, middle.y), 'mountain'));
+    }
+  }
+  for (stepX in [-1, 1]) {
+    let middle = Point(centre.x + stepX, centre.y);
+    for (stepY in [-1, 1]) {
+      creases.push(crease(middle, Point(middle.x, centre.y + stepY), 'mountain'));
+    }
+  }
+  return creases;
+}
+
+// A step is 80 long here, and the grid's 0, 0 is at this
+// point of the drawing.
+let step = 80;
+let at = Point(80, 40);
+
+// The creases of one kind.
+fn ofKind(creases, kind) {
+  return creases.filter() {|fold|
+    return fold.kind == kind;
+  };
+}
+
+fn lines(creases, kind) {
+  for (fold in ofKind(creases, kind)) {
+    M calc(at.x + fold.start.x * step) calc(at.y + fold.start.y * step)
+    L calc(at.x + fold.end.x * step) calc(at.y + fold.end.y * step)
+  }
+}
+
+let creases = unit(Point(1, 1));
+
+page.apply {
+  rect(0, 0, 320, 356);
+}
+
+valley.apply {
+  lines(creases, 'valley');
+  M 80 250
+  h 44
+}
+
+mountain.apply {
+  lines(creases, 'mountain');
+  M 80 274
+  h 44
+}
+
+// The corners and the ends of the mountain fold, as the
+// program counts them.
+points.apply {
+  for (x in 0..2) {
+    text(at.x + x * step, at.y - 10)`${x}, 0`;
+    text(at.x + x * step, at.y + step * 2 + 20)`${x}, 2`;
+  }
+}
+
+words.apply {
+  text(136, 254)`valley fold: ${ofKind(creases, 'valley').length} creases`;
+  text(136, 278)`mountain fold: ${ofKind(creases, 'mountain').length} creases`;
+}
+</code>
+  <img src="/blog/samples/post70/01-unit.svg" alt="One unit. Four valley folds run from the centre to the corners. A mountain fold runs up and down through the centre, and the four sides are mountain folds too. The numbers are the grid's: the centre is at 1, 1." loading="lazy">
+</mini-workspace></p>
+<p>A drawing program would hold this as lines. The program holds it as a
+list, and each item of the list is a crease: where it starts, where it
+ends, and its kind.</p>
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">crease</span>(<span class="id">start</span>, <span class="id">end</span>, <span class="id">kind</span>) {
+  <span class="kw">return</span> {
+    <span class="id">start</span>: <span class="id">start</span>,
+    <span class="id">end</span>: <span class="id">end</span>,
+    <span class="id">kind</span>: <span class="id">kind</span>,
+  };
+}
+</code></pre><p><code>fn</code> declares a function, and this one returns an
+<a href="/docs#objects-objects">object</a>: three values, each with a name. The
+two ends are <a href="/docs#syntax-points">points</a>, and they are counted in
+<strong>steps</strong> of a grid, not in millimetres. A unit is two steps wide and
+two tall, so its corners and its centre all have whole numbers. That matters later: two creases meet when their ends are the
+same point, and whole numbers are either the same or they aren&#39;t.</p>
+<p>The unit is a function of its centre:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">unit</span>(<span class="id">centre</span>) {
+  <span class="kw">let</span> <span class="id">creases</span> = [];
+  <span class="cm">// A step of -1 goes left or up, and a step of 1 goes right</span>
+  <span class="cm">// or down.</span>
+  <span class="kw">for</span> (<span class="id">stepX</span> <span class="kw">in</span> [-<span class="num">1</span>, <span class="num">1</span>]) {
+    <span class="kw">for</span> (<span class="id">stepY</span> <span class="kw">in</span> [-<span class="num">1</span>, <span class="num">1</span>]) {
+      <span class="kw">let</span> <span class="id">corner</span> = <span class="fn">Point</span>(<span class="id">centre</span>.<span class="id">x</span> + <span class="id">stepX</span>, <span class="id">centre</span>.<span class="id">y</span> + <span class="id">stepY</span>);
+      <span class="id">creases</span>.<span class="mt">push</span>(<span class="fn">crease</span>(<span class="id">centre</span>, <span class="id">corner</span>, <span class="str">'valley'</span>));
+    }
+  }
+  <span class="kw">for</span> (<span class="id">stepY</span> <span class="kw">in</span> [-<span class="num">1</span>, <span class="num">1</span>]) {
+    <span class="kw">let</span> <span class="id">middle</span> = <span class="fn">Point</span>(<span class="id">centre</span>.<span class="id">x</span>, <span class="id">centre</span>.<span class="id">y</span> + <span class="id">stepY</span>);
+    <span class="id">creases</span>.<span class="mt">push</span>(<span class="fn">crease</span>(<span class="id">centre</span>, <span class="id">middle</span>, <span class="str">'mountain'</span>));
+    <span class="kw">for</span> (<span class="id">stepX</span> <span class="kw">in</span> [-<span class="num">1</span>, <span class="num">1</span>]) {
+      <span class="id">creases</span>.<span class="mt">push</span>(<span class="fn">crease</span>(<span class="id">middle</span>, <span class="fn">Point</span>(<span class="id">centre</span>.<span class="id">x</span> + <span class="id">stepX</span>, <span class="id">middle</span>.<span class="id">y</span>), <span class="str">'mountain'</span>));
+    }
+  }
+  <span class="kw">for</span> (<span class="id">stepX</span> <span class="kw">in</span> [-<span class="num">1</span>, <span class="num">1</span>]) {
+    <span class="kw">let</span> <span class="id">middle</span> = <span class="fn">Point</span>(<span class="id">centre</span>.<span class="id">x</span> + <span class="id">stepX</span>, <span class="id">centre</span>.<span class="id">y</span>);
+    <span class="kw">for</span> (<span class="id">stepY</span> <span class="kw">in</span> [-<span class="num">1</span>, <span class="num">1</span>]) {
+      <span class="id">creases</span>.<span class="mt">push</span>(<span class="fn">crease</span>(<span class="id">middle</span>, <span class="fn">Point</span>(<span class="id">middle</span>.<span class="id">x</span>, <span class="id">centre</span>.<span class="id">y</span> + <span class="id">stepY</span>), <span class="str">'mountain'</span>));
+    }
+  }
+  <span class="kw">return</span> <span class="id">creases</span>;
+}
+</code></pre><p>The first pair of loops makes the four valley folds. The second makes
+the mountain fold through the centre, in two halves, and with each half
+the two pieces of the side it ends on. The third makes the left and
+right sides, each in two pieces. The program counts each piece as a
+crease, so that is fourteen, and the drawing says so: four valley and
+ten mountain.</p>
+<p>Each side is in two pieces a step long for a reason the next section
+needs. A piece is then the same crease, end for end, in this unit and
+in the unit beside it.</p>
+<p>Drawing the list is one loop. <code>M</code> moves the pen to a point and <code>L</code>
+draws a straight line to another, and
+<a href="/docs#syntax-expressions-with-calc"><code>calc()</code></a> works a number out where
+a path command takes one:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">lines</span>(<span class="id">creases</span>, <span class="id">kind</span>) {
+  <span class="kw">for</span> (<span class="id">fold</span> <span class="kw">in</span> <span class="fn">ofKind</span>(<span class="id">creases</span>, <span class="id">kind</span>)) {
+    M calc(at.x + fold.start.x * step) calc(at.y + fold.start.y * step)
+    L calc(at.x + fold.end.x * step) calc(at.y + fold.end.y * step)
+  }
+}
+</code></pre><p><code>ofKind</code>, a few lines above it in the sample, keeps the creases of one
+kind. <code>step</code> is how long a step of the grid is in the drawing, 80
+here, and <code>at</code> is where the grid&#39;s 0, 0 goes. The program calls <code>lines</code>
+once in
+each <a href="/docs#layers-layers">layer</a>, so the valley folds are one layer of
+the drawing and the mountain folds another.</p>
+<h2>Units laid like bricks</h2>
+<p>A sheet is rows of units, and every other row is moved half a unit
+along, as bricks are laid.</p>
+<p><mini-workspace code-open caption="Seven units on a sheet three units wide and two rows tall. The second row is moved half a unit along, so it starts and ends with a unit that hangs half off the paper: those creases are dotted grey, and are dropped. A side that lies along the paper's border becomes its edge, in black.">
+  <code>// Units laid like bricks, joined, and kept to a sheet of paper.
+// The page is taller than the drawing: an embed's zoom
+// controls sit over its foot on a small screen.
+define ViewBox(0, 0, 360, 306);
+
+let page = PathLayer('page') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+
+let off = PathLayer('off') #{
+  fill: none;
+  stroke: #ced4da;
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+};
+let valley = PathLayer('valley') #{
+  fill: none;
+  stroke: #0000ff;
+  stroke-width: 1.5;
+  stroke-dasharray: 7 4;
+  stroke-linecap: round;
+};
+let mountain = PathLayer('mountain') #{
+  fill: none;
+  stroke: #ff0000;
+  stroke-width: 1.5;
+  stroke-dasharray: 10 3 2 3 2 3;
+  stroke-linecap: round;
+};
+// The folds are one group, under the paper's edge.
+let folds = GroupLayer('folds') #{};
+folds.append(valley, mountain);
+let edge = PathLayer('edge') #{
+  fill: none;
+  stroke: #000000;
+  stroke-width: 2;
+  stroke-linecap: square;
+};
+let words = TextLayer('words') #{
+  font-family: system-ui, sans-serif;
+  font-size: 12;
+  fill: #343a40;
+};
+
+fn crease(start, end, kind) {
+  return {
+    start: start,
+    end: end,
+    kind: kind,
+  };
+}
+
+// The unit of the sample before, round its centre.
+fn unit(centre) {
+  let creases = [];
+  // A step of -1 goes left or up, and a step of 1 goes right
+  // or down.
+  for (stepX in [-1, 1]) {
+    for (stepY in [-1, 1]) {
+      let corner = Point(centre.x + stepX, centre.y + stepY);
+      creases.push(crease(centre, corner, 'valley'));
+    }
+  }
+  for (stepY in [-1, 1]) {
+    let middle = Point(centre.x, centre.y + stepY);
+    creases.push(crease(centre, middle, 'mountain'));
+    for (stepX in [-1, 1]) {
+      creases.push(crease(middle, Point(centre.x + stepX, middle.y), 'mountain'));
+    }
+  }
+  for (stepX in [-1, 1]) {
+    let middle = Point(centre.x + stepX, centre.y);
+    for (stepY in [-1, 1]) {
+      creases.push(crease(middle, Point(middle.x, centre.y + stepY), 'mountain'));
+    }
+  }
+  return creases;
+}
+
+// So many units to a row and so many rows, with every other
+// row moved half a unit along. Such a row starts and ends
+// with a unit that hangs half off the sheet.
+fn bricks(across, down) {
+  let units = [];
+  for (row in 0..down - 1) {
+    let moved = row % 2;
+    for (column in 0..across - 1 + moved) {
+      units.push(unit(Point(column * 2 + 1 - moved, row * 2 + 1)));
+    }
+  }
+  return units;
+}
+
+// A crease's name, the same whichever end is written first.
+fn nameOf(fold) {
+  let first = fold.start;
+  let second = fold.end;
+  if (second.x &lt; first.x || second.x == first.x &amp;&amp; second.y &lt; first.y) {
+    first = fold.end;
+    second = fold.start;
+  }
+  return `${first.x},${first.y} ${second.x},${second.y}`;
+}
+
+// Every unit's creases in one list, one of each: two units
+// side by side both bring the line between them.
+fn join(units) {
+  let seen = {};
+  let kept = [];
+  for (unitCreases in units) {
+    for (fold in unitCreases) {
+      let name = nameOf(fold);
+      if (isNull(seen[name])) {
+        seen[name] = fold.kind;
+        kept.push(fold);
+      }
+    }
+  }
+  return kept;
+}
+
+fn onPaper(point, sheet) {
+  return point.x &gt;= 0 &amp;&amp; point.x &lt;= sheet.wide &amp;&amp; point.y &gt;= 0 &amp;&amp; point.y &lt;= sheet.high;
+}
+
+// What a sheet does to a crease. Along the sheet's border
+// it is the paper's edge, hanging off the sheet it is
+// 'off', and anywhere else it stays as it was.
+fn onSheet(creases, sheet) {
+  let kept = [];
+  for (fold in creases) {
+    let start = fold.start;
+    let end = fold.end;
+    if (onPaper(start, sheet) &amp;&amp; onPaper(end, sheet)) {
+      let upright = start.x == end.x &amp;&amp; (start.x == 0 || start.x == sheet.wide);
+      let level = start.y == end.y &amp;&amp; (start.y == 0 || start.y == sheet.high);
+      kept.push(upright || level ? crease(start, end, 'edge') : fold);
+    } else {
+      kept.push(crease(start, end, 'off'));
+    }
+  }
+  return kept;
+}
+
+// Three units to a row, two rows: six steps by four.
+let sheet = {
+  wide: 6,
+  high: 4,
+};
+let units = bricks(3, 2);
+let pattern = onSheet(join(units), sheet);
+
+let step = 40;
+let at = Point(60, 30);
+
+// The creases of one kind.
+fn ofKind(creases, kind) {
+  return creases.filter() {|fold|
+    return fold.kind == kind;
+  };
+}
+
+fn lines(creases, kind) {
+  for (fold in ofKind(creases, kind)) {
+    M calc(at.x + fold.start.x * step) calc(at.y + fold.start.y * step)
+    L calc(at.x + fold.end.x * step) calc(at.y + fold.end.y * step)
+  }
+}
+
+page.apply {
+  rect(0, 0, 360, 306);
+}
+
+off.apply {
+  lines(pattern, 'off');
+}
+
+valley.apply {
+  lines(pattern, 'valley');
+}
+
+mountain.apply {
+  lines(pattern, 'mountain');
+}
+
+edge.apply {
+  lines(pattern, 'edge');
+}
+
+// How many creases the units bring, and how many are left.
+let brought = units.length * 14;
+
+words.apply {
+  text(60, 220)`${units.length} units bring ${brought} creases. Joined, ${pattern.length} are left.`;
+  text(60, 240)`${ofKind(pattern, 'off').length} hang off the sheet, and ${ofKind(pattern, 'edge').length} are its edge.`;
+}
+</code>
+  <img src="/blog/samples/post70/02-bricks.svg" alt="Seven units on a sheet three units wide and two rows tall. The second row is moved half a unit along, so it starts and ends with a unit that hangs half off the paper: those creases are dotted grey, and are dropped. A side that lies along the paper's border becomes its edge, in black." loading="lazy">
+</mini-workspace></p>
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">bricks</span>(<span class="id">across</span>, <span class="id">down</span>) {
+  <span class="kw">let</span> <span class="id">units</span> = [];
+  <span class="kw">for</span> (<span class="id">row</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..</span><span class="id">down</span> - <span class="num">1</span>) {
+    <span class="kw">let</span> <span class="id">moved</span> = <span class="id">row</span> % <span class="num">2</span>;
+    <span class="kw">for</span> (<span class="id">column</span> <span class="kw">in</span> <span class="num">0</span><span class="op">..</span><span class="id">across</span> - <span class="num">1</span> + <span class="id">moved</span>) {
+      <span class="id">units</span>.<span class="mt">push</span>(<span class="fn">unit</span>(<span class="fn">Point</span>(<span class="id">column</span> * <span class="num">2</span> + <span class="num">1</span> - <span class="id">moved</span>, <span class="id">row</span> * <span class="num">2</span> + <span class="num">1</span>)));
+    }
+  }
+  <span class="kw">return</span> <span class="id">units</span>;
+}
+</code></pre><p><code>row % 2</code> is the remainder when the row&#39;s number is divided by two: 0
+for the first row, 1 for the second, 0 again for the third. A moved row
+starts one step to the left and holds one more unit, so it covers the
+sheet with half a unit left over at each end.</p>
+<p>That gives a list of units, each a list of creases, and two things are
+wrong with it as a pattern.</p>
+<p><strong>Neighbours each bring the line between them.</strong> Two units side by side
+both have that side, so it is in the list twice. <code>join</code> puts every
+unit&#39;s creases in one list and keeps one of each:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">join</span>(<span class="id">units</span>) {
+  <span class="kw">let</span> <span class="id">seen</span> = {};
+  <span class="kw">let</span> <span class="id">kept</span> = [];
+  <span class="kw">for</span> (<span class="id">unitCreases</span> <span class="kw">in</span> <span class="id">units</span>) {
+    <span class="kw">for</span> (<span class="id">fold</span> <span class="kw">in</span> <span class="id">unitCreases</span>) {
+      <span class="kw">let</span> <span class="id">name</span> = <span class="fn">nameOf</span>(<span class="id">fold</span>);
+      <span class="kw">if</span> (<span class="fn">isNull</span>(<span class="id">seen</span>[<span class="id">name</span>])) {
+        <span class="id">seen</span>[<span class="id">name</span>] = <span class="id">fold</span>.<span class="id">kind</span>;
+        <span class="id">kept</span>.<span class="mt">push</span>(<span class="id">fold</span>);
+      }
+    }
+  }
+  <span class="kw">return</span> <span class="id">kept</span>;
+}
+</code></pre><p><code>nameOf</code> writes a crease&#39;s two ends as text, left end first, or upper
+end first when the line is upright, so the same crease has the same
+name whichever way round it was made. <code>seen</code>
+is an object used as a lookup: <code>seen[name]</code> is
+<a href="/docs#syntax-null"><code>null</code></a> until that name has been put there.</p>
+<p><strong>The sheet has an edge.</strong> <code>onSheet</code> goes through the joined list. A
+crease with an end off the paper is dropped. A crease that lies along
+the paper&#39;s border isn&#39;t a fold any more: it becomes the kind <code>&#39;edge&#39;</code>.
+Everything else stays as it was. In this sample the dropped ones are
+kept, as the kind <code>&#39;off&#39;</code>, so that the drawing can show them.</p>
+<p>The drawing&#39;s two lines of text are worked out from the lists: seven
+units bring 98 creases, 82 are left when they are joined, 12 of those
+hang off the sheet and 20 are its edge.</p>
+<h2>Two rules at every point</h2>
+<p>A crease pattern that folds flat, like a pressed shirt, obeys two rules
+at every point where creases meet inside the sheet.</p>
+<p><strong><a href="https://en.wikipedia.org/wiki/Maekawa%27s_theorem">Maekawa&#39;s theorem</a>:
+the mountain folds and the valley folds at the point differ in number
+by two.</strong> It is named for Jun Maekawa. One thing follows at once: the
+number of creases at a point is even.</p>
+<p><strong><a href="https://en.wikipedia.org/wiki/Kawasaki%27s_theorem">Kawasaki&#39;s theorem</a>:
+go round the point and add up every other angle between creases, and
+you get 180 degrees.</strong> The angles you skipped add up to the other 180.
+It is named for Toshikazu Kawasaki, and also called the Kawasaki–Justin
+theorem.</p>
+<p><mini-workspace code-open caption="The two kinds of point a waterbomb sheet has. At a unit's centre, two mountain folds and four valley folds meet. At a corner, where units meet, four mountain folds and two valley folds. Either way the two kinds are two apart, and the yellow angles add up to 180 degrees, as the blue ones do.">
+  <code>// The two rules of flat folding, at the two kinds of point a waterbomb sheet has.
+// The page is taller than the drawing: an embed's zoom
+// controls sit over its foot on a small screen.
+define ViewBox(0, 0, 440, 334);
+
+let page = PathLayer('page') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+
+let odd = PathLayer('odd') #{
+  fill: #ffe8a1;
+  stroke: none;
+};
+let even = PathLayer('even') #{
+  fill: #c5f6fa;
+  stroke: none;
+};
+// The shading is one group, under the creases.
+let shading = GroupLayer('shading') #{};
+shading.append(odd, even);
+let valley = PathLayer('valley') #{
+  fill: none;
+  stroke: #0000ff;
+  stroke-width: 2;
+  stroke-dasharray: 9 5;
+  stroke-linecap: round;
+};
+let mountain = PathLayer('mountain') #{
+  fill: none;
+  stroke: #ff0000;
+  stroke-width: 2;
+  stroke-dasharray: 12 4 2 4 2 4;
+  stroke-linecap: round;
+};
+let words = TextLayer('words') #{
+  font-family: system-ui, sans-serif;
+  font-size: 12;
+  fill: #343a40;
+  text-anchor: middle;
+};
+
+// A point, and the creases that leave it, in order round it:
+// each a direction in degrees and a kind. 0 points right
+// and 90 points down the page.
+// format-ignore
+let centre = {
+  name: 'the centre of a unit',
+  at: Point(115, 105),
+  creases: [
+    { toward: 45, kind: 'valley' },
+    { toward: 90, kind: 'mountain' },
+    { toward: 135, kind: 'valley' },
+    { toward: 225, kind: 'valley' },
+    { toward: 270, kind: 'mountain' },
+    { toward: 315, kind: 'valley' },
+  ],
+};
+
+// format-ignore
+let corner = {
+  name: 'a corner, where units meet',
+  at: Point(325, 105),
+  creases: [
+    { toward: 0, kind: 'mountain' },
+    { toward: 90, kind: 'mountain' },
+    { toward: 180, kind: 'mountain' },
+    { toward: 225, kind: 'valley' },
+    { toward: 270, kind: 'mountain' },
+    { toward: 315, kind: 'valley' },
+  ],
+};
+
+// A place so far from a point in a direction.
+fn out(at, toward, far) {
+  return Point(at.x + cos(rad(toward)) * far, at.y + sin(rad(toward)) * far);
+}
+
+// The angle from each crease to the next, all the way round.
+fn anglesOf(here) {
+  let angles = [];
+  for ([crease, index] in here.creases) {
+    let last = index + 1 == here.creases.length;
+    let next = last ? here.creases[0].toward + 360 : here.creases[index + 1].toward;
+    angles.push(next - crease.toward);
+  }
+  return angles;
+}
+
+// The creases of one kind, each drawn out from the point.
+fn creasesOf(here, kind) {
+  for (crease in here.creases) {
+    if (crease.kind == kind) {
+      let end = out(here.at, crease.toward, 80);
+      M here.at.x here.at.y
+      L end.x end.y
+    }
+  }
+}
+
+// Every other angle, as a wedge: `first` is 0 for the odd
+// ones and 1 for the even ones.
+fn wedges(here, first) {
+  let angles = anglesOf(here);
+  for ([crease, index] in here.creases) {
+    if (index % 2 == first) {
+      let start = out(here.at, crease.toward, 52);
+      let end = out(here.at, crease.toward + angles[index], 52);
+      M here.at.x here.at.y
+      L start.x start.y
+      A 52 52 0 0 1 end.x end.y
+      z
+    }
+  }
+}
+
+fn count(here, kind) {
+  return here.creases.filter() {|crease|
+    return crease.kind == kind;
+  }.length;
+}
+
+// What the rules make of a point, in words.
+fn verdict(here) {
+  let angles = anglesOf(here);
+  let mountains = count(here, 'mountain');
+  let valleys = count(here, 'valley');
+  return &amp;{
+    text(here.at.x, here.at.y + 112)`${here.name}`;
+    text(here.at.x, here.at.y + 132)`${mountains} mountain, ${valleys} valley: ${abs(mountains - valleys)} apart`;
+    text(here.at.x, here.at.y + 150)`${angles[0]} + ${angles[2]} + ${angles[4]} = ${angles[0] + angles[2] + angles[4]}`;
+  };
+}
+
+let both = [
+  centre,
+  corner,
+];
+
+page.apply {
+  rect(0, 0, 440, 334);
+}
+
+for (here in both) {
+  odd.apply {
+    wedges(here, 0);
+  }
+  even.apply {
+    wedges(here, 1);
+  }
+  valley.apply {
+    creasesOf(here, 'valley');
+  }
+  mountain.apply {
+    creasesOf(here, 'mountain');
+  }
+  words.apply {
+    verdict(here).drawTo(0, 0);
+  }
+}
+</code>
+  <img src="/blog/samples/post70/03-rules.svg" alt="The two kinds of point a waterbomb sheet has. At a unit's centre, two mountain folds and four valley folds meet. At a corner, where units meet, four mountain folds and two valley folds. Either way the two kinds are two apart, and the yellow angles add up to 180 degrees, as the blue ones do." loading="lazy">
+</mini-workspace></p>
+<p>A waterbomb sheet has only these two kinds of point. At a unit&#39;s
+centre the angles go 45, 45, 90, 45, 45, 90, and every other one is
+45 + 90 + 45. At a corner three units meet. The one drawn here has two
+above it, side by side, and one below, whose mountain fold comes
+straight up to it; about half the corners of a sheet are this one
+upside down. The angles go 90, 90, 45, 45, 45, 45, and every other one is
+90 + 45 + 45.</p>
+<p>In this sample each point is written out by hand, as a table of the
+creases that leave it:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// format-ignore</span>
+<span class="kw">let</span> <span class="id">centre</span> = {
+  <span class="id">name</span>: <span class="str">'the centre of a unit'</span>,
+  <span class="id">at</span>: <span class="fn">Point</span>(<span class="num">115</span>, <span class="num">105</span>),
+  <span class="id">creases</span>: [
+    { <span class="id">toward</span>: <span class="num">45</span>, <span class="id">kind</span>: <span class="str">'valley'</span> },
+    { <span class="id">toward</span>: <span class="num">90</span>, <span class="id">kind</span>: <span class="str">'mountain'</span> },
+    { <span class="id">toward</span>: <span class="num">135</span>, <span class="id">kind</span>: <span class="str">'valley'</span> },
+    { <span class="id">toward</span>: <span class="num">225</span>, <span class="id">kind</span>: <span class="str">'valley'</span> },
+    { <span class="id">toward</span>: <span class="num">270</span>, <span class="id">kind</span>: <span class="str">'mountain'</span> },
+    { <span class="id">toward</span>: <span class="num">315</span>, <span class="id">kind</span>: <span class="str">'valley'</span> },
+  ],
+};
+</code></pre><p><code>// format-ignore</code> asks
+<a href="/docs#syntax-keeping-code-as-you-wrote-it-format-ignore">the formatter</a> to
+leave the statement under it as written, which keeps a row of the table
+on a line. The kit doesn&#39;t write points out. It finds them.</p>
+<h2>The kit</h2>
+<p>Put the functions above in a <a href="/docs#modules-modules">module</a>, a file
+that starts with <code>module;</code> and marks what other files may use with
+<code>export</code>, and you have most of the kit. <code>parts/creases.pathogen</code> has
+<code>crease</code>, <code>join</code>, <code>onSheet</code> and <code>lines</code>, with two changes: <code>join</code> stops
+the program if two units give the same crease different kinds, and
+<code>lines</code> is told where the sheet goes and how long a step is. It has
+the styles, and a few small functions the programs need. The main
+thing it adds is a function that finds every point where creases meet
+and holds it to the two rules.</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/creases.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">check</span>(<span class="id">creases</span>, <span class="id">sheet</span>) {
+  <span class="kw">let</span> <span class="id">points</span> = {};
+  <span class="kw">for</span> (<span class="id">fold</span> <span class="kw">in</span> <span class="id">creases</span>) {
+    <span class="fn">arrive</span>(<span class="id">points</span>, <span class="id">fold</span>.<span class="id">start</span>, <span class="id">fold</span>.<span class="id">end</span>, <span class="id">fold</span>.<span class="id">kind</span>);
+    <span class="fn">arrive</span>(<span class="id">points</span>, <span class="id">fold</span>.<span class="id">end</span>, <span class="id">fold</span>.<span class="id">start</span>, <span class="id">fold</span>.<span class="id">kind</span>);
+  }
+  <span class="kw">let</span> <span class="id">checked</span> = [];
+  <span class="kw">for</span> (<span class="id">here</span> <span class="kw">in</span> <span class="id">Object</span>.<span class="mt">values</span>(<span class="id">points</span>)) {
+    <span class="kw">if</span> (<span class="fn">insidePaper</span>(<span class="id">here</span>.<span class="id">at</span>, <span class="id">sheet</span>) &amp;&amp; !<span class="fn">runsThrough</span>(<span class="id">here</span>)) {
+      <span class="id">here</span>.<span class="id">alternate</span> = <span class="fn">round</span>(<span class="fn">alternateAngles</span>(<span class="id">here</span>.<span class="id">directions</span>));
+      <span class="id">here</span>.<span class="id">byCount</span> = <span class="fn">abs</span>(<span class="id">here</span>.<span class="id">mountains</span> - <span class="id">here</span>.<span class="id">valleys</span>) == <span class="num">2</span>;
+      <span class="id">here</span>.<span class="id">byAngle</span> = <span class="id">here</span>.<span class="id">directions</span>.<span class="id">length</span> % <span class="num">2</span> == <span class="num">0</span> &amp;&amp; <span class="id">here</span>.<span class="id">alternate</span> == <span class="num">180</span>;
+      <span class="id">here</span>.<span class="id">passes</span> = <span class="id">here</span>.<span class="id">byCount</span> &amp;&amp; <span class="id">here</span>.<span class="id">byAngle</span>;
+      <span class="id">checked</span>.<span class="mt">push</span>(<span class="id">here</span>);
+    }
+  }
+  <span class="kw">return</span> <span class="id">checked</span>;
+}
+</code></pre><p>The first loop goes through the creases and adds each one to what is
+known of the points at its two ends. <code>arrive</code> looks a point up by its
+name, as <code>join</code> looked up a crease, and keeps a count for each kind of
+fold:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">arrive</span>(<span class="id">points</span>, <span class="id">point</span>, <span class="id">other</span>, <span class="id">kind</span>) {
+  <span class="kw">let</span> <span class="id">here</span> = <span class="fn">meeting</span>(<span class="id">points</span>, <span class="id">point</span>);
+  <span class="kw">if</span> (<span class="id">kind</span> == <span class="str">'mountain'</span>) {
+    <span class="id">here</span>.<span class="id">mountains</span> = <span class="id">here</span>.<span class="id">mountains</span> + <span class="num">1</span>;
+  }
+  <span class="kw">if</span> (<span class="id">kind</span> == <span class="str">'valley'</span>) {
+    <span class="id">here</span>.<span class="id">valleys</span> = <span class="id">here</span>.<span class="id">valleys</span> + <span class="num">1</span>;
+  }
+  <span class="id">here</span>.<span class="id">directions</span>.<span class="mt">push</span>(<span class="fn">deg</span>(<span class="fn">atan2</span>(<span class="id">other</span>.<span class="id">y</span> - <span class="id">point</span>.<span class="id">y</span>, <span class="id">other</span>.<span class="id">x</span> - <span class="id">point</span>.<span class="id">x</span>)));
+}
+</code></pre><p><code>here</code> is what is known of one point, an object as a crease is:
+<code>here.at</code> is where it is, <code>here.mountains</code> and <code>here.valleys</code> start at
+0, and <code>here.directions</code> is a list of the directions its creases leave
+in. <code>here.mountains = here.mountains + 1;</code> works out the right side
+first, then
+<a href="/docs#objects-writing-properties">stores the result under the same name</a>,
+so the point&#39;s count of mountain folds goes up by one. The last line
+works out the direction from this point to the crease&#39;s other end, in
+degrees, and adds it to the list.</p>
+<p>The second loop of <code>check</code> goes through the points.
+<a href="/docs#objects-objectvaluesobj"><code>Object.values</code></a> gives the values of an
+object as a list. Two kinds of point are passed over. One on the
+paper&#39;s edge has no rules to obey. And one where only two pieces meet,
+both of one kind and in opposite directions, isn&#39;t a meeting at all: it
+is one crease in two pieces, running through. In the code, <code>&amp;&amp;</code> means
+and, and <code>!</code> means not.</p>
+<p>For each point that is left, the function writes down what it finds,
+with the same <code>here.name = value</code>, which adds a name the object doesn&#39;t
+have yet. <code>alternate</code> is the sum of every other angle, <code>byCount</code> and
+<code>byAngle</code> say whether each rule holds, and <code>passes</code> is true when both
+do. <code>byCount</code> is Maekawa&#39;s rule, from the two counts. Kawasaki&#39;s,
+<code>byAngle</code>, needs two things: an even number of creases at the point, or
+&quot;every other angle&quot; means nothing, and a sum of 180. This function adds
+up every other angle:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">fn</span> <span class="fn">alternateAngles</span>(<span class="id">directions</span>) {
+  <span class="kw">let</span> <span class="id">inOrder</span> = <span class="id">directions</span>.<span class="mt">sort</span>();
+  <span class="kw">let</span> <span class="id">sum</span> = <span class="num">0</span>;
+  <span class="kw">for</span> ([<span class="id">direction</span>, <span class="id">index</span>] <span class="kw">in</span> <span class="id">inOrder</span>) {
+    <span class="kw">if</span> (<span class="id">index</span> % <span class="num">2</span> == <span class="num">0</span>) {
+      <span class="kw">let</span> <span class="id">next</span> = <span class="id">index</span> + <span class="num">1</span> &lt; <span class="id">inOrder</span>.<span class="id">length</span> ? <span class="id">inOrder</span>[<span class="id">index</span> + <span class="num">1</span>] : <span class="id">inOrder</span>[<span class="num">0</span>] + <span class="num">360</span>;
+      <span class="id">sum</span> = <span class="id">sum</span> + <span class="id">next</span> - <span class="id">direction</span>;
+    }
+  }
+  <span class="kw">return</span> <span class="id">sum</span>;
+}
+</code></pre><p><a href="/docs#syntax-sort-sort-a-b"><code>sort()</code></a> puts the directions in order
+round the point. <code>for ([direction, index] in inOrder)</code> gives each one
+with its place in the list, and the loop takes the angle from each
+even-numbered direction to the one after it. The last direction&#39;s
+neighbour is the first, a whole turn on.</p>
+<p><code>check</code> returns a list and stops nothing. Stopping is one more
+function:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/creases.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">fn</span> <span class="fn">mustPass</span>(<span class="id">checked</span>) {
+  <span class="kw">for</span> (<span class="id">here</span> <span class="kw">in</span> <span class="id">checked</span>) {
+    <span class="kw">let</span> <span class="id">point</span> = `the point ${<span class="id">here</span>.<span class="id">at</span>.<span class="id">x</span>}, ${<span class="id">here</span>.<span class="id">at</span>.<span class="id">y</span>} can't fold flat`;
+    <span class="fn">assert</span>(<span class="id">here</span>.<span class="id">byCount</span>, `${<span class="id">point</span>}: ${<span class="id">here</span>.<span class="id">mountains</span>} mountain and ${<span class="id">here</span>.<span class="id">valleys</span>} valley folds meet there, and the two numbers have to be 2 apart`);
+    <span class="fn">assert</span>(<span class="id">here</span>.<span class="id">byAngle</span>, `${<span class="id">point</span>}: every other angle round it adds up to ${<span class="id">here</span>.<span class="id">alternate</span>} degrees, and it has to be 180`);
+  }
+}
+</code></pre><p><a href="/docs#debug-assert"><code>assert</code></a> stops the program with a message when
+its first value is false. The message is text in backticks, and each
+<code>${ }</code> in it is replaced by a value. There is one <code>assert</code> for each
+rule, so the message says which one was broken.</p>
+<p>The unit has a module of its own, <code>parts/waterbomb.pathogen</code>, with
+<code>unit</code> and <code>bricks</code> as they are above. It imports the one function it
+needs from the kit:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">import</span> { <span class="id">crease</span> } <span class="kw">from</span> <span class="str">"./creases.pathogen"</span>;
+</code></pre><p>A second unit two steps square would be a second file like it, and the
+kit wouldn&#39;t change.</p>
+<h2>The table</h2>
+<p>The table is a <a href="/docs#data-import-yaml">YAML</a> file, a list of named
+values as plain text, with comments:</p>
+<pre><code class="hljs language-yaml"><span class="hljs-comment"># Sheets to fold, a row each.</span>
+<span class="hljs-comment">#</span>
+<span class="hljs-comment"># across: how many units side by side.</span>
+<span class="hljs-comment"># down:   how many rows of units.</span>
+<span class="hljs-comment"># width:  how wide the paper is, in millimetres. Its height</span>
+<span class="hljs-comment">#         follows: a unit is as tall as it is wide.</span>
+<span class="hljs-attr">sheets:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">sampler</span>
+    <span class="hljs-attr">across:</span> <span class="hljs-number">4</span>
+    <span class="hljs-attr">down:</span> <span class="hljs-number">4</span>
+    <span class="hljs-attr">width:</span> <span class="hljs-number">160</span>
+
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">band</span>
+    <span class="hljs-attr">across:</span> <span class="hljs-number">8</span>
+    <span class="hljs-attr">down:</span> <span class="hljs-number">4</span>
+    <span class="hljs-attr">width:</span> <span class="hljs-number">240</span>
+</code></pre><p>A row says how many units and how wide the paper. The kit&#39;s
+<code>sheetNamed</code> finds a row by its name and works the rest out: the sheet
+is twice as many steps wide as it has units across, a step is the
+paper&#39;s width divided by that, and the paper&#39;s height follows. For
+<code>sampler</code> that is 8 steps of 20, on paper 160 square.</p>
+<p>It also refuses a row it can&#39;t use. <code>across: 4.5</code> stops the program
+with <em>sampler: across is 4.5. Write a whole number above 0, digits
+alone and no quotes, as in across: 4</em>. A row with no <code>down</code> gets
+<em>sampler: the row has no down</em>, and a name the table doesn&#39;t have gets
+a message that lists the names it does have.</p>
+<h2>The sheet</h2>
+<p><mini-workspace code-open caption="The sampler: four units across and four rows, on paper 160 square. The files are in the panel's menu, and check.pathogen is the second program: open it there and the preview follows.">
+  <code>// A waterbomb sheet: the crease pattern for one row of the table.
+// Lengths are in millimetres.
+import * as kit from "./parts/creases.pathogen";
+import * as waterbomb from "./parts/waterbomb.pathogen";
+import table from "./data/sheets.yaml";
+
+let sheet = kit.sheetNamed(table.sheets, 'sampler');
+
+// The units, laid like bricks, as one list of creases on
+// the sheet.
+let units = waterbomb.bricks(sheet.across, sheet.down);
+let pattern = kit.onSheet(kit.join(units), sheet);
+
+// No drawing unless every point inside the sheet passes.
+kit.mustPass(kit.check(pattern, sheet));
+
+let border = 20;
+let at = Point(border, border);
+
+define ViewBox(0, 0, sheet.width + border * 2, sheet.height + border * 2);
+
+// The paper first, so the folds are drawn on it. Its black
+// outline is the paper's edge.
+let paper = PathLayer('paper') &lt;&lt; kit.paperStyle;
+let valley = PathLayer('valley') &lt;&lt; kit.valleyStyle;
+let mountain = PathLayer('mountain') &lt;&lt; kit.mountainStyle;
+
+paper.apply {
+  kit.outline(at, sheet);
+}
+
+valley.apply {
+  kit.lines(pattern, 'valley', at, sheet.step);
+}
+
+mountain.apply {
+  kit.lines(pattern, 'mountain', at, sheet.step);
+}
+</code>
+  <img src="/blog/samples/post70/04-waterbomb/main.svg" alt="The sampler: four units across and four rows, on paper 160 square. The files are in the panel's menu, and check.pathogen is the second program: open it there and the preview follows." loading="lazy">
+  <script type="application/json" data-sample-files>{"program":"main.pathogen","main":"main.pathogen","files":[{"path":"check.pathogen","text":"// A check you can look at: the same sheet, with a mark on every point where creases meet.\n// A green dot passes both rules of flat folding; an orange\n// ring breaks one.\nimport * as kit from \"./parts/creases.pathogen\";\nimport * as waterbomb from \"./parts/waterbomb.pathogen\";\nimport table from \"./data/sheets.yaml\";\n\nlet sheet = kit.sheetNamed(table.sheets, 'sampler');\n\nlet units = waterbomb.bricks(sheet.across, sheet.down);\nlet pattern = kit.onSheet(kit.join(units), sheet);\n\n// Every point is checked and none stops the program: this\n// drawing is for finding out which ones fail.\nlet checked = kit.check(pattern, sheet);\nlet failed = checked.filter() {|here|\n  return !here.passes;\n};\n\nlet border = 20;\nlet at = Point(border, border);\nlet foot = at.y + sheet.height;\n\ndefine ViewBox(0, 0, sheet.width + border * 2, foot + 72);\n\nlet page = PathLayer('page') #{\n  fill: #f1f3f5;\n  stroke: none;\n};\nlet paper = PathLayer('paper') \u003c\u003c kit.paperStyle;\nlet creases = PathLayer('creases') #{\n  fill: none;\n  stroke: #adb5bd;\n  stroke-width: 1;\n  stroke-linecap: round;\n};\nlet passes = PathLayer('passes') #{\n  fill: #2f9e44;\n  stroke: none;\n};\nlet fails = PathLayer('fails') #{\n  fill: none;\n  stroke: #e8590c;\n  stroke-width: 2;\n};\nlet marks = GroupLayer('marks') #{};\nmarks.append(passes, fails);\nlet words = TextLayer('words') #{\n  font-family: system-ui, sans-serif;\n  font-size: 9;\n  fill: #343a40;\n};\n\npage.apply {\n  rect(0, 0, sheet.width + border * 2, foot + 72);\n}\n\npaper.apply {\n  kit.outline(at, sheet);\n}\n\ncreases.apply {\n  kit.lines(pattern, 'valley', at, sheet.step);\n  kit.lines(pattern, 'mountain', at, sheet.step);\n}\n\npasses.apply {\n  for (here in checked) {\n    if (here.passes) {\n      let spot = kit.place(here.at, at, sheet.step);\n      circle(spot.x, spot.y, 2.5);\n    }\n  }\n}\n\nfails.apply {\n  for (here in failed) {\n    let spot = kit.place(here.at, at, sheet.step);\n    circle(spot.x, spot.y, 6);\n  }\n}\n\nwords.apply {\n  text(at.x, foot + 18)`${checked.length} points inside the sheet.`;\n  text(at.x, foot + 30)`${failed.length} of them break a rule.`;\n  if (failed.length > 0) {\n    let first = failed[0];\n    text(at.x, foot + 46)`At ${first.at.x}, ${first.at.y}: ${first.mountains} mountain and ${first.valleys} valley folds;`;\n    text(at.x, foot + 58)`every other angle adds up to ${first.alternate}°.`;\n  }\n}\n","kind":"program"},{"path":"data/sheets.yaml","text":"# Sheets to fold, a row each.\n#\n# across: how many units side by side.\n# down:   how many rows of units.\n# width:  how wide the paper is, in millimetres. Its height\n#         follows: a unit is as tall as it is wide.\nsheets:\n  - name: sampler\n    across: 4\n    down: 4\n    width: 160\n\n  - name: band\n    across: 8\n    down: 4\n    width: 240\n","kind":"data"},{"path":"main.pathogen","text":"// A waterbomb sheet: the crease pattern for one row of the table.\n// Lengths are in millimetres.\nimport * as kit from \"./parts/creases.pathogen\";\nimport * as waterbomb from \"./parts/waterbomb.pathogen\";\nimport table from \"./data/sheets.yaml\";\n\nlet sheet = kit.sheetNamed(table.sheets, 'sampler');\n\n// The units, laid like bricks, as one list of creases on\n// the sheet.\nlet units = waterbomb.bricks(sheet.across, sheet.down);\nlet pattern = kit.onSheet(kit.join(units), sheet);\n\n// No drawing unless every point inside the sheet passes.\nkit.mustPass(kit.check(pattern, sheet));\n\nlet border = 20;\nlet at = Point(border, border);\n\ndefine ViewBox(0, 0, sheet.width + border * 2, sheet.height + border * 2);\n\n// The paper first, so the folds are drawn on it. Its black\n// outline is the paper's edge.\nlet paper = PathLayer('paper') \u003c\u003c kit.paperStyle;\nlet valley = PathLayer('valley') \u003c\u003c kit.valleyStyle;\nlet mountain = PathLayer('mountain') \u003c\u003c kit.mountainStyle;\n\npaper.apply {\n  kit.outline(at, sheet);\n}\n\nvalley.apply {\n  kit.lines(pattern, 'valley', at, sheet.step);\n}\n\nmountain.apply {\n  kit.lines(pattern, 'mountain', at, sheet.step);\n}\n","kind":"program"},{"path":"parts/creases.pathogen","text":"// A kit for crease patterns: the map of an origami model,\n// every fold drawn on the flat sheet. A pattern is a list\n// of creases. The kit puts units of creases together on a\n// sheet, checks each point where creases meet against the\n// two rules of flat folding, and draws the lines.\nmodule;\n\n// The kit's look: a style for each kind of fold, and one\n// for the paper. Pure red, pure blue and black are what\n// Origami Simulator reads as a mountain fold, a valley fold\n// and the paper's edge.\nexport const mountainStyle = #{\n  fill: none;\n  stroke: #ff0000;\n  stroke-width: 1.5;\n  stroke-dasharray: 10 3 2 3 2 3;\n  stroke-linecap: round;\n};\nexport const valleyStyle = #{\n  fill: none;\n  stroke: #0000ff;\n  stroke-width: 1.5;\n  stroke-dasharray: 7 4;\n  stroke-linecap: round;\n};\nexport const paperStyle = #{\n  fill: #fffdf7;\n  stroke: #000000;\n  stroke-width: 2;\n};\n\n// One crease: a straight line between two points, and its\n// kind, 'mountain', 'valley' or 'edge'. Points are counted\n// in steps of the sheet's grid, not in drawing units, so\n// two creases that meet have exactly the same end.\nexport fn crease(start, end, kind) {\n  return {\n    start: start,\n    end: end,\n    kind: kind,\n  };\n}\n\n// A point's name, for looking it up.\nfn named(point) {\n  return `${point.x},${point.y}`;\n}\n\n// A crease's name, the same whichever end is written first.\nfn nameOf(fold) {\n  let first = fold.start;\n  let second = fold.end;\n  if (second.x \u003c first.x || second.x == first.x && second.y \u003c first.y) {\n    first = fold.end;\n    second = fold.start;\n  }\n  return `${named(first)} ${named(second)}`;\n}\n\n// One number of a row, which has to be there and to be a\n// number above 0: `'4'` in quotes, `4mm` or `-4` stops the\n// program. With `whole`, it has to be a whole number too.\nfn measure(row, column, whole) {\n  let own = row[column];\n  assert(!isNull(own), `${row.name}: the row has no ${column}`);\n  let kind = whole ? 'a whole number' : 'a number';\n  let example = whole ? 4 : 160;\n  let fits = whole ? isInteger(own) : isNumber(own);\n  assert(fits && own > 0, `${row.name}: ${column} is ${own}. Write ${kind} above 0, digits alone and no quotes, as in ${column}: ${example}`);\n  return own;\n}\n\n// One row of the table of sheets, by its name, with its\n// size worked out. A unit is two steps wide and two tall.\nexport fn sheetNamed(sheets, name) {\n  let names = [];\n  for (row in sheets) {\n    if (row.name == name) {\n      let across = measure(row, 'across', true);\n      let down = measure(row, 'down', true);\n      let width = measure(row, 'width', false);\n      let step = width / (across * 2);\n      return {\n        name: row.name,\n        across: across,\n        down: down,\n        wide: across * 2,\n        high: down * 2,\n        step: step,\n        width: width,\n        height: down * 2 * step,\n      };\n    }\n    names.push(row.name);\n  }\n  assert(false, `the table has no sheet named ${name}: it has ${names}`);\n}\n\n// Units side by side each bring the line between them.\n// This puts every unit's creases in one list and keeps one\n// of each. Two units that bring the same line have to agree\n// on its kind.\nexport fn join(units) {\n  let seen = {};\n  let kept = [];\n  for (unitCreases in units) {\n    for (fold in unitCreases) {\n      let name = nameOf(fold);\n      if (isNull(seen[name])) {\n        seen[name] = fold.kind;\n        kept.push(fold);\n      } else {\n        assert(seen[name] == fold.kind, `two units disagree about the crease ${name}: one makes it a ${seen[name]} fold and the other a ${fold.kind} fold`);\n      }\n    }\n  }\n  return kept;\n}\n\nfn onPaper(point, sheet) {\n  return point.x >= 0 && point.x \u003c= sheet.wide && point.y >= 0 && point.y \u003c= sheet.high;\n}\n\nfn insidePaper(point, sheet) {\n  return point.x > 0 && point.x \u003c sheet.wide && point.y > 0 && point.y \u003c sheet.high;\n}\n\n// The creases that are on a sheet. One that runs along the\n// sheet's border is the paper's edge and no longer a fold;\n// one that hangs off the sheet is left out.\nexport fn onSheet(creases, sheet) {\n  let kept = [];\n  for (fold in creases) {\n    let start = fold.start;\n    let end = fold.end;\n    if (onPaper(start, sheet) && onPaper(end, sheet)) {\n      let upright = start.x == end.x && (start.x == 0 || start.x == sheet.wide);\n      let level = start.y == end.y && (start.y == 0 || start.y == sheet.high);\n      kept.push(upright || level ? crease(start, end, 'edge') : fold);\n    }\n  }\n  return kept;\n}\n\n// What is known about one point where creases meet: where\n// it is, how many folds of each kind leave it, and the\n// direction each crease leaves in.\nfn meeting(points, point) {\n  let name = named(point);\n  if (isNull(points[name])) {\n    points[name] = {\n      at: point,\n      mountains: 0,\n      valleys: 0,\n      directions: [],\n    };\n  }\n  return points[name];\n}\n\n// One end of a crease, added to what is known of its point:\n// one more fold of its kind, and the direction it leaves in.\nfn arrive(points, point, other, kind) {\n  let here = meeting(points, point);\n  if (kind == 'mountain') {\n    here.mountains = here.mountains + 1;\n  }\n  if (kind == 'valley') {\n    here.valleys = here.valleys + 1;\n  }\n  here.directions.push(deg(atan2(other.y - point.y, other.x - point.x)));\n}\n\n// The angles between each crease and the next round a\n// point, added up taking every other one.\nfn alternateAngles(directions) {\n  let inOrder = directions.sort();\n  let sum = 0;\n  for ([direction, index] in inOrder) {\n    if (index % 2 == 0) {\n      let next = index + 1 \u003c inOrder.length ? inOrder[index + 1] : inOrder[0] + 360;\n      sum = sum + next - direction;\n    }\n  }\n  return sum;\n}\n\n// A point with only two pieces, of one kind and leaving in\n// opposite directions, is one crease running through it,\n// and nothing meets there.\nfn runsThrough(here) {\n  let alike = here.mountains == 2 || here.valleys == 2;\n  if (here.directions.length != 2 || !alike) {\n    return false;\n  }\n  return round(abs(here.directions[0] - here.directions[1])) == 180;\n}\n\n// Every point inside the sheet where creases meet, held to\n// the two rules a point of a flat-folding sheet obeys.\n// Maekawa's: its mountain folds and valley folds differ in\n// number by two. Kawasaki's: every other angle round it\n// adds up to a half turn. A point on the paper's edge has\n// no such rules and is left out. What is found is written\n// on the point: `alternate`, `byCount`, `byAngle`, `passes`.\nexport fn check(creases, sheet) {\n  let points = {};\n  for (fold in creases) {\n    arrive(points, fold.start, fold.end, fold.kind);\n    arrive(points, fold.end, fold.start, fold.kind);\n  }\n  let checked = [];\n  for (here in Object.values(points)) {\n    if (insidePaper(here.at, sheet) && !runsThrough(here)) {\n      here.alternate = round(alternateAngles(here.directions));\n      here.byCount = abs(here.mountains - here.valleys) == 2;\n      here.byAngle = here.directions.length % 2 == 0 && here.alternate == 180;\n      here.passes = here.byCount && here.byAngle;\n      checked.push(here);\n    }\n  }\n  return checked;\n}\n\n// Stops the program at the first point that breaks a rule,\n// with a message that says which point, which rule, and\n// what was found there.\nexport fn mustPass(checked) {\n  for (here in checked) {\n    let point = `the point ${here.at.x}, ${here.at.y} can't fold flat`;\n    assert(here.byCount, `${point}: ${here.mountains} mountain and ${here.valleys} valley folds meet there, and the two numbers have to be 2 apart`);\n    assert(here.byAngle, `${point}: every other angle round it adds up to ${here.alternate} degrees, and it has to be 180`);\n  }\n}\n\n// Where a point of the grid is in the drawing, with the\n// sheet's top left corner at `at` and a step so long.\nexport fn place(point, at, step) {\n  return Point(at.x + point.x * step, at.y + point.y * step);\n}\n\n// Draws the sheet of paper, as a rectangle. Its outline\n// runs along every crease of the kind 'edge'.\nexport fn outline(at, sheet) {\n  rect(at.x, at.y, sheet.width, sheet.height);\n}\n\n// Draws every crease of one kind.\nexport fn lines(creases, kind, at, step) {\n  for (fold in creases) {\n    if (fold.kind == kind) {\n      let start = place(fold.start, at, step);\n      let end = place(fold.end, at, step);\n      M start.x start.y\n      L end.x end.y\n    }\n  }\n}\n","kind":"library"},{"path":"parts/waterbomb.pathogen","text":"// The unit of the waterbomb tessellation, and the way its\n// units are laid on a sheet. A unit is a square two steps\n// wide and two tall.\nmodule;\n\nimport { crease } from \"./creases.pathogen\";\n\n// One unit, round its centre. Four valley folds run from\n// the centre to the corners; a mountain fold runs up and\n// down through it; and the four sides are mountain folds.\n// Each side is written as two pieces a step long, so that a\n// piece is the same line in this unit and in its neighbour.\nexport fn unit(centre) {\n  let creases = [];\n  // A step of -1 goes left or up, and a step of 1 goes right\n  // or down.\n  for (stepX in [-1, 1]) {\n    for (stepY in [-1, 1]) {\n      let corner = Point(centre.x + stepX, centre.y + stepY);\n      creases.push(crease(centre, corner, 'valley'));\n    }\n  }\n  for (stepY in [-1, 1]) {\n    let middle = Point(centre.x, centre.y + stepY);\n    creases.push(crease(centre, middle, 'mountain'));\n    for (stepX in [-1, 1]) {\n      creases.push(crease(middle, Point(centre.x + stepX, middle.y), 'mountain'));\n    }\n  }\n  for (stepX in [-1, 1]) {\n    let middle = Point(centre.x + stepX, centre.y);\n    for (stepY in [-1, 1]) {\n      creases.push(crease(middle, Point(middle.x, centre.y + stepY), 'mountain'));\n    }\n  }\n  return creases;\n}\n\n// Units laid like bricks: so many to a row and so many\n// rows, with every other row moved half a unit along. Such\n// a row starts and ends with a unit that hangs half off the\n// sheet.\nexport fn bricks(across, down) {\n  let units = [];\n  for (row in 0..down - 1) {\n    let moved = row % 2;\n    for (column in 0..across - 1 + moved) {\n      units.push(unit(Point(column * 2 + 1 - moved, row * 2 + 1)));\n    }\n  }\n  return units;\n}\n","kind":"library"},{"path":"pathogen.json","text":"{\n  \"entryPoints\": [\"main.pathogen\", \"check.pathogen\"]\n}\n","kind":"project"}],"fonts":[],"drawings":[{"program":"check.pathogen","url":"/blog/samples/post70/04-waterbomb/check.svg"},{"program":"main.pathogen","url":"/blog/samples/post70/04-waterbomb/main.svg"}]}</script>
+</mini-workspace></p>
+<p>With a kit, a unit and a table, the program is short. It imports the
+three, finds its row, builds the pattern and checks it:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">import</span> * <span class="kw">as</span> <span class="id">kit</span> <span class="kw">from</span> <span class="str">"./parts/creases.pathogen"</span>;
+<span class="kw">import</span> * <span class="kw">as</span> <span class="id">waterbomb</span> <span class="kw">from</span> <span class="str">"./parts/waterbomb.pathogen"</span>;
+<span class="kw">import</span> <span class="id">table</span> <span class="kw">from</span> <span class="str">"./data/sheets.yaml"</span>;
+
+<span class="kw">let</span> <span class="id">sheet</span> = <span class="id">kit</span>.<span class="mt">sheetNamed</span>(<span class="id">table</span>.<span class="id">sheets</span>, <span class="str">'sampler'</span>);
+
+<span class="cm">// The units, laid like bricks, as one list of creases on</span>
+<span class="cm">// the sheet.</span>
+<span class="kw">let</span> <span class="id">units</span> = <span class="id">waterbomb</span>.<span class="mt">bricks</span>(<span class="id">sheet</span>.<span class="id">across</span>, <span class="id">sheet</span>.<span class="id">down</span>);
+<span class="kw">let</span> <span class="id">pattern</span> = <span class="id">kit</span>.<span class="mt">onSheet</span>(<span class="id">kit</span>.<span class="mt">join</span>(<span class="id">units</span>), <span class="id">sheet</span>);
+
+<span class="cm">// No drawing unless every point inside the sheet passes.</span>
+<span class="id">kit</span>.<span class="mt">mustPass</span>(<span class="id">kit</span>.<span class="mt">check</span>(<span class="id">pattern</span>, <span class="id">sheet</span>));
+</code></pre><p><code>import * as kit</code> brings in everything the kit exports under one name,
+so <code>kit.check</code> is the kit&#39;s <code>check</code>, and <code>waterbomb.bricks</code> is the
+unit module&#39;s <code>bricks</code>. <code>table</code> is the whole YAML file, and
+<code>table.sheets</code> its list of rows.</p>
+<p>Then it draws: the paper first, then a layer for each kind of fold,
+each given its look by the kit.</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// The paper first, so the folds are drawn on it. Its black</span>
+<span class="cm">// outline is the paper's edge.</span>
+<span class="kw">let</span> <span class="id">paper</span> = <span class="tp">PathLayer</span>(<span class="str">'paper'</span>) &lt;&lt; <span class="id">kit</span>.<span class="id">paperStyle</span>;
+<span class="kw">let</span> <span class="id">valley</span> = <span class="tp">PathLayer</span>(<span class="str">'valley'</span>) &lt;&lt; <span class="id">kit</span>.<span class="id">valleyStyle</span>;
+<span class="kw">let</span> <span class="id">mountain</span> = <span class="tp">PathLayer</span>(<span class="str">'mountain'</span>) &lt;&lt; <span class="id">kit</span>.<span class="id">mountainStyle</span>;
+
+<span class="id">paper</span>.<span class="kw">apply</span> {
+  <span class="id">kit</span>.<span class="mt">outline</span>(<span class="id">at</span>, <span class="id">sheet</span>);
+}
+
+<span class="id">valley</span>.<span class="kw">apply</span> {
+  <span class="id">kit</span>.<span class="mt">lines</span>(<span class="id">pattern</span>, <span class="str">'valley'</span>, <span class="id">at</span>, <span class="id">sheet</span>.<span class="id">step</span>);
+}
+</code></pre><p><code>&lt;&lt;</code> gives a layer a <a href="/docs#syntax-style-blocks">style</a>, and the kit
+exports three. <code>at</code> is the sheet&#39;s top left corner, 20 in from the
+page&#39;s. <code>kit.outline</code> draws the sheet as one rectangle, which runs
+along every crease of the kind <code>&#39;edge&#39;</code>. To draw the other sheet,
+change <code>&#39;sampler&#39;</code> to <code>&#39;band&#39;</code>. To fold a sheet of your own, add a row.</p>
+<h3>When a rule is broken</h3>
+<p>The embeds on this page show a sample and can&#39;t be edited. Press
+<strong>Open in Playground</strong> on the one above and you have the whole project
+as a workspace of your own, and the rest of this post is things to try
+in it.</p>
+<p>Open <code>parts/waterbomb.pathogen</code> and, in <code>unit</code>, change the mountain
+fold through the centre to a valley fold: the first <code>&#39;mountain&#39;</code>
+becomes <code>&#39;valley&#39;</code>. The preview keeps the last drawing, faded, under
+the words &quot;Stale preview&quot;, and the error panel says:</p>
+<pre><code class="hljs language-text">parts/creases.pathogen
+Line 231: assertion failed: the point 1, 1 can&#x27;t fold flat: 0 mountain and 6 valley folds meet there, and the two numbers have to be 2 apart
+called from main.pathogen line 15
+</code></pre><p>The point 1, 1 is the first unit&#39;s centre, where six valley folds now
+meet. Six and none are six apart, so Maekawa&#39;s rule is broken. The
+angles haven&#39;t changed, and Kawasaki&#39;s still holds there.</p>
+<h2>A check you can look at</h2>
+<p>A message names the first point that fails. It doesn&#39;t show you the
+rest, and where a pattern fails says a lot about why.</p>
+<p><code>check.pathogen</code> builds the same sheet and calls <code>kit.check</code> without
+<code>kit.mustPass</code>, so nothing stops it. Then it draws every point that was
+checked: a green dot where both rules pass, an orange ring where one
+doesn&#39;t.</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">checked</span> = <span class="id">kit</span>.<span class="mt">check</span>(<span class="id">pattern</span>, <span class="id">sheet</span>);
+<span class="kw">let</span> <span class="id">failed</span> = <span class="id">checked</span>.<span class="mt">filter</span>() {|<span class="id">here</span>|
+  <span class="kw">return</span> !<span class="id">here</span>.<span class="id">passes</span>;
+};
+</code></pre><p><a href="/docs#syntax-filter-item-filter-item-index-arrayref"><code>filter</code></a> keeps the items of a list for which its
+block returns true. The block&#39;s value is named between the bars, <code>here</code>,
+and <code>!here.passes</code> is true for a point that doesn&#39;t pass.</p>
+<p>With the kit as it is, the sheet is 35 green dots. Put the unit right
+again and make a different mistake: in <code>bricks</code>, change
+<code>let moved = row % 2;</code> to <code>let moved = 0;</code>, so that the units are
+stacked in columns.</p>
+<figure class="doc-figure"><img class="doc-image doc-image-light" src="/blog/images/a-crease-pattern-that-checks-itself-check.png" alt="The same workspace with parts/waterbomb.pathogen open in a second tab of the editor, its line 46, &quot;let moved = 0;&quot;, highlighted in the bricks function, and check chosen on the chip beside the preview&#39;s zoom controls. The preview shows the sheet in grey with its units stacked in columns. A small green dot sits on each of the sixteen units&#39; centres. An orange ring sits on every point along the three lines between rows, seven to a line. Under the sheet: &quot;37 points inside the sheet. 21 of them break a rule. At 2, 2: 4 mountain and 4 valley folds; every other angle adds up to 180°.&quot; Three small red dots mark an error in the other program: one on the chip, one on main.pathogen in the file tree and one on creases.pathogen" width="1920" height="1211" loading="lazy" decoding="async"><img class="doc-image doc-image-dark" src="/blog/images/a-crease-pattern-that-checks-itself-check.dark.png" alt="The same workspace with parts/waterbomb.pathogen open in a second tab of the editor, its line 46, &quot;let moved = 0;&quot;, highlighted in the bricks function, and check chosen on the chip beside the preview&#39;s zoom controls. The preview shows the sheet in grey with its units stacked in columns. A small green dot sits on each of the sixteen units&#39; centres. An orange ring sits on every point along the three lines between rows, seven to a line. Under the sheet: &quot;37 points inside the sheet. 21 of them break a rule. At 2, 2: 4 mountain and 4 valley folds; every other angle adds up to 180°.&quot; Three small red dots mark an error in the other program: one on the chip, one on main.pathogen in the file tree and one on creases.pathogen" width="1920" height="1211" loading="lazy" decoding="async"><figcaption>Units stacked in columns. Every unit&#39;s centre passes. Every point where rows meet fails.</figcaption></figure>
+<p>Every unit is right: each centre has its dot. Every point between two
+rows has a ring. At 2, 2 four units&#39; corners meet, with four mountain
+folds and four valley folds, which are none apart. The picture says the
+units are fine and the way they are laid is not, which the first
+message alone would not have.</p>
+<p>The three red dots in the picture are the workspace reporting on the
+other program. <code>main.pathogen</code> refuses this sheet, as it should, and
+the dot on the chip says a program you aren&#39;t looking at has an error.
+The dots in the tree say where: on <code>main.pathogen</code>, and on the kit file
+whose <code>assert</code> stopped it.</p>
+<p>This is the second program of the workspace, and it costs nothing to
+keep. It imports the same kit and the same table as <code>main.pathogen</code>,
+and the chip beside the preview&#39;s zoom controls chooses which of the
+two is drawn.</p>
+<h2>Watch it fold</h2>
+<p>Passing both rules at every point means neither rule stands in the way
+of a flat fold. To see this sheet fold, without paper,
+<a href="https://origamisimulator.org/">Origami Simulator</a> will fold it. It
+runs in a browser, it is open source, and Amanda Ghassaei wrote it.
+<a href="https://github.com/amandaghassaei/OrigamiSimulator">Its page</a> says it
+simulates how any crease pattern will fold, by trying to fold every
+crease at once.</p>
+<p>It reads a crease pattern from an SVG file, and tells the kinds apart
+by the colour of its line: pure red is a mountain fold, pure blue is a
+valley fold, and black is the paper&#39;s edge. Those are the three colours
+in the kit&#39;s styles, and the reason they are so plain:</p>
+<pre><code class="hljs language-pathogen"><span class="cm">// parts/creases.pathogen</span>
+<span class="kw">module</span>;
+
+<span class="kw">export</span> <span class="kw">const</span> <span class="id">mountainStyle</span> = #{
+  <span class="pr">fill</span>: <span class="id">none</span>;
+  <span class="pr">stroke</span>: <span class="str">#ff0000</span>;
+  <span class="pr">stroke-width</span>: <span class="num">1.5</span>;
+  <span class="pr">stroke-dasharray</span>: <span class="num">10</span> <span class="num">3</span> <span class="num">2</span> <span class="num">3</span> <span class="num">2</span> <span class="num">3</span>;
+  <span class="pr">stroke-linecap</span>: <span class="id">round</span>;
+};
+</code></pre><p>The dashes and their round ends are for a person, and so is the pale
+fill in the paper&#39;s own style. The simulator tells the kinds apart by
+colour and ignores the dashes.</p>
+<p>So the hand-off is three steps:</p>
+<ol>
+<li>In your workspace, put <code>bricks</code> back as it was if you changed it,
+and choose <strong>main</strong> on the chip beside the preview&#39;s zoom controls:
+Export takes the program the preview shows. Open the <code>⋮</code> menu and
+choose <strong>Export</strong>, with <strong>SVG</strong> as the format. Open <strong>Advanced
+Export Settings</strong>, turn on
+<a href="/docs#exporting-drawing-only"><strong>Drawing only</strong></a>, so that the file
+holds the three layers and nothing else, and press <strong>Download</strong>. In
+a workspace named Waterbomb the file is <code>waterbomb--main.svg</code>.</li>
+<li>In Origami Simulator, choose <strong>File</strong>, then <strong>Import…</strong>, and pick the
+file. Press <strong>Import SVG</strong> in the dialog that follows.</li>
+<li>Drag the <strong>Fold Percent</strong> slider.</li>
+</ol>
+<figure class="doc-figure"><video class="doc-image doc-video" controls muted loop playsinline preload="none" poster="/blog/images/a-crease-pattern-that-checks-itself-fold.png" width="960" height="640" aria-label="A recording of Origami Simulator. Its SVG Import Settings dialog is open and Import SVG is pressed. The sheet appears in pink, part folded. The Pattern tab shows the sheet as the simulator read it: a black square, red lines in a grid and blue diagonals. Then the Simulation tab again, where the Fold Percent slider is dragged to Flat, and the sheet lies flat, and then slowly toward Folded: the sheet buckles into rows of small peaks, curls, and at 96 percent lies gathered almost flat, a narrow pleated strip"><source src="/blog/images/a-crease-pattern-that-checks-itself-fold.mp4" type="video/mp4"><a href="/blog/images/a-crease-pattern-that-checks-itself-fold.mp4">A recording of Origami Simulator. Its SVG Import Settings dialog is open and Import SVG is pressed. The sheet appears in pink, part folded. The Pattern tab shows the sheet as the simulator read it: a black square, red lines in a grid and blue diagonals. Then the Simulation tab again, where the Fold Percent slider is dragged to Flat, and the sheet lies flat, and then slowly toward Folded: the sheet buckles into rows of small peaks, curls, and at 96 percent lies gathered almost flat, a narrow pleated strip</a></video><figcaption>The sampler in Origami Simulator, by Amanda Ghassaei: imported, shown as the pattern it read, and folded with the simulator&#39;s own slider. It read all 64 valley folds. It counts fewer mountain folds than the program drew, 66 for 80, because it joins pieces that run straight on.</figcaption></figure>
+<p>On the way the sheet buckles into rows of peaks and curls. The paper
+cited above calls this pattern a <strong>corrugation</strong>. Near the end of the
+slider it lies gathered, a narrow strip of pleats.</p>
+<p>The simulator&#39;s page mentions no check of the two rules. It folds what
+it is given and shows what happens. So the two answer different
+questions: the kit says whether any point breaks a rule, and the
+simulator shows this one sheet folding, here as far as 96 percent.</p>
+<h2>Change it</h2>
+<ul>
+<li><p><strong>Another sheet.</strong> Add a row to <code>data/sheets.yaml</code> and name it in
+<code>main.pathogen</code>. <code>across: 8</code> and <code>down: 4</code> on paper 240 wide is the
+<code>band</code> row.</p>
+</li>
+<li><p><strong>The other side.</strong> In <code>unit</code>, swap <code>&#39;mountain&#39;</code> and <code>&#39;valley&#39;</code>
+everywhere. Every point still passes, and you have the same sheet
+seen from behind, which is how
+<a href="https://archive.bridgesmathart.org/2021/bridges2021-225.html">the paper cited above</a>
+draws it.</p>
+</li>
+<li><p><strong>A different look.</strong> The three styles are at the top of the kit. If
+the file is going to the simulator, keep the three colours.</p>
+</li>
+<li><p><strong>Break the other rule.</strong> Both mistakes above break Maekawa&#39;s rule
+and leave the angles alone. In <code>unit</code>, change the line that makes
+<code>corner</code> so that one of the four valley folds ends at the middle of
+a side:</p>
+<pre><code class="hljs language-pathogen"><span class="kw">let</span> <span class="id">corner</span> = <span class="fn">Point</span>(<span class="id">centre</span>.<span class="id">x</span> + <span class="id">stepX</span>, <span class="id">stepX</span> == <span class="num">1</span> &amp;&amp; <span class="id">stepY</span> == -<span class="num">1</span> ? <span class="id">centre</span>.<span class="id">y</span> : <span class="id">centre</span>.<span class="id">y</span> + <span class="id">stepY</span>);
+</code></pre><p>The program stops at 1, 1, where two mountain folds and four valley
+folds still meet, and <em>every other angle round it adds up to 135
+degrees, and it has to be 180</em>.</p>
+</li>
+<li><p><strong>A second unit.</strong> Write it in a file of its own, as a function that
+returns a list of creases, two steps square, with each side in pieces
+a step long. The kit will join it, check it and draw it. Expect rings
+at first, or a message that two units disagree about a crease.</p>
+</li>
+</ul>
+<h2>Still missing</h2>
+<ul>
+<li><strong>Nothing here proves a sheet folds flat.</strong> The two rules are about
+one point at a time, and even one point can pass both and not fold
+flat: Maekawa&#39;s rule
+<a href="https://en.wikipedia.org/wiki/Maekawa%27s_theorem">doesn&#39;t settle that by itself</a>,
+and Kawasaki&#39;s says nothing of which crease is a mountain. A pattern
+can also pass both at every point and still
+have no way to fold flat as a whole, and
+<a href="https://en.wikipedia.org/wiki/Kawasaki%27s_theorem">deciding that for a whole pattern</a>
+is one of the problems computer scientists class as hard. The kit
+checks two things at each point, and the simulator shows one sheet
+folding. A sheet of paper is still the last check.</li>
+<li><strong>The pattern can&#39;t be written out as a FOLD file.</strong> A program draws,
+and a drawing is all it can write.
+<a href="https://edemaine.github.io/fold/doc/spec.html">FOLD</a> is a file
+format for origami models, and its keys are what this kit already
+has: the coordinates of each point, the two points of each crease,
+and a letter for each crease&#39;s kind.
+<a href="/blog/files-other-tools-write">Part 4 of the first series</a> read one.
+The SVG file gets the pattern into the simulator, and the simulator&#39;s
+File menu can save it as FOLD from there.</li>
+<li><strong>One unit.</strong> The kit is written for a unit two steps square, and has
+been tried with one. Units whose creases aren&#39;t at whole steps, or that
+don&#39;t lie on a square grid at all, would need <code>join</code> to compare
+points some other way, and <code>check</code> rounds its sum of angles to a
+whole degree, which is exact here and wouldn&#39;t be there.</li>
+<li><strong>Millimetres, again.</strong> The numbers are millimetres only by
+agreement, and
+a file exported with Drawing only gives its size in plain numbers. A
+plotter&#39;s or a cutter&#39;s software has to be told what they are.</li>
+</ul>
+<p><a href="/blog/a-route-on-the-wall">The last post in this series</a> leaves the
+workshop: a route, drawn to hang on a wall.</p>
+
+      </div>
+    </article>
+  </main>
+  <auth-modal></auth-modal>
+  <!-- Eagerly register the <color-input> custom element so the chip and inspector
+       color pickers can mount. Same load pattern as playground/index.html.
+       Without this, <pathogen-color-input> waits on whenDefined('color-input')
+       indefinitely and renders an empty shadow root — the bug was that the
+       inspector chips and mini-workspace glass-bar chips both looked blank and
+       didn't respond to clicks on blog pages. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "hdr-color-input": "/vendor/hdr-color-input.js"
+      }
+    }
+  </script>
+  <script type="module" src="/vendor/hdr-color-input.js"></script>
+  <script src="/components/shared/theme-toggle.js" type="module"></script>
+  <script src="/components/shared/account-menu.js" type="module"></script>
+  <script src="/components/shared/auth-modal.js" type="module"></script>
+  <script src="/components/blog/reactive-svg.js" type="module"></script>
+  <!-- shared pan/zoom controller (window.PathogenPanZoom) — load before mini-preview -->
+  <script src="/dist/pan-zoom.global.js"></script>
+  <script src="/components/blog/mini-workspace.js" type="module"></script>
+  <script src="/components/blog/mini-preview.js" type="module"></script>
+</body>
+</html>

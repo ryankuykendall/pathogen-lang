@@ -1,0 +1,53 @@
+# The orders, a row for each print, and the papers they
+# are printed on.
+
+# Papers, by the name an order gives. Sizes are in
+# millimetres, and a paper is upright: taller than wide.
+papers:
+  - name: A4
+    width: 210
+    height: 297
+  - name: A3
+    width: 297
+    height: 420
+  - name: 18 x 24 in
+    width: 457.2
+    height: 609.6
+
+# An order's words are printed as they are written here.
+# `miles` is the distance the customer walked, and the
+# print says so. `paper` is a name from the list above.
+# `background` is the sheet's colour, `ink` the line's and
+# the lettering's, and `accent` the rings' and the
+# profile's. A colour is in quotes, because YAML reads a
+# bare # as the start of a comment.
+orders:
+  - name: first light
+    title: The Enchantments
+    subtitle: Central Cascades, Washington
+    date: 14 August 2026
+    miles: 18
+    paper: A3
+    background: "#f4f1ea"
+    ink: "#1f3a34"
+    accent: "#c2410c"
+
+  - name: after dark
+    title: The Enchantments
+    subtitle: Stuart Lake to Snow Lakes
+    date: 14 August 2026
+    miles: 18
+    paper: 18 x 24 in
+    background: "#14213d"
+    ink: "#f1f5f9"
+    accent: "#fbbf24"
+
+  - name: for the desk
+    title: Aasgard Pass and down again
+    subtitle: The Enchantments, one long day
+    date: 2 September 2026
+    miles: 18
+    paper: A4
+    background: "#ffffff"
+    ink: "#111827"
+    accent: "#2563eb"

@@ -1,0 +1,3 @@
+{
+  "entryPoints": ["main.pathogen", "proof.pathogen"]
+}

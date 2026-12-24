@@ -1,0 +1,101 @@
+// A check you can look at: the walk's file, place by place.
+// A dot is a place. An orange line is a step longer than
+// `far`: a stretch the file may have left out.
+//
+// Map data from OpenStreetMap, openstreetmap.org/copyright,
+// available under the Open Database License (ODbL).
+import * as kit from "./parts/poster.pathogen";
+import table from "./data/orders.yaml";
+import track from "./data/enchantments.geojson";
+
+let order = kit.orderNamed(table.orders, 'first light');
+let places = kit.placesOf(track.features[0]);
+
+// Nothing here stops the program on a walk's length: this
+// drawing is for finding out why main.pathogen would. The
+// two shares are written as percentages.
+let worked = kit.miles(places);
+let percentApart = kit.apart(places, order) * 100;
+let percentAllowed = kit.allowed * 100;
+
+// The steps longer than `far` metres, by where each starts.
+let far = 500;
+let lengths = kit.steps(places);
+let longest = 0;
+let jumps = [];
+for ([length, index] in lengths) {
+  longest = max(longest, length);
+  if (length > far) {
+    jumps.push(index);
+  }
+}
+
+define ViewBox(0, 0, 360, 330);
+
+let frame = {
+  x: 24,
+  y: 24,
+  width: 312,
+  height: 210,
+};
+let points = kit.fit(places, frame);
+
+let page = PathLayer('page') #{
+  fill: #f1f3f5;
+  stroke: none;
+};
+let trail = PathLayer('trail') #{
+  fill: none;
+  stroke: #adb5bd;
+  stroke-width: 1;
+  stroke-linejoin: round;
+};
+let dots = PathLayer('dots') #{
+  fill: #343a40;
+  stroke: none;
+};
+let gaps = PathLayer('gaps') #{
+  fill: none;
+  stroke: #e8590c;
+  stroke-width: 2;
+  stroke-linecap: round;
+};
+let drawing = GroupLayer('drawing') #{};
+drawing.append(trail, dots, gaps);
+let words = TextLayer('words') #{
+  font-family: system-ui, sans-serif;
+  font-size: 9;
+  fill: #343a40;
+};
+
+page.apply {
+  rect(0, 0, 360, 330);
+}
+
+trail.apply {
+  kit.routeLine(points);
+}
+
+dots.apply {
+  for (point in points) {
+    circle(point.x, point.y, 0.9);
+  }
+}
+
+gaps.apply {
+  for (index in jumps) {
+    let before = points[index];
+    let after = points[index + 1];
+    M before.x before.y
+    L after.x after.y
+    circle(before.x, before.y, 4);
+    circle(after.x, after.y, 4);
+  }
+}
+
+words.apply {
+  text(frame.x, 262)`${places.length} places add up to ${toFixed(worked, 1)} miles.`;
+  text(frame.x, 276)`The order prints ${order.miles} miles: ${toFixed(percentApart, 1)}% apart, and ${percentAllowed}% is allowed.`;
+  text(frame.x, 290)`The longest step is ${toFixed(longest, 0)} m.`;
+  text(frame.x, 304)`Steps longer than ${far} m: ${jumps.length}.`;
+}

@@ -1,0 +1,16 @@
+# Sheets to fold, a row each.
+#
+# across: how many units side by side.
+# down:   how many rows of units.
+# width:  how wide the paper is, in millimetres. Its height
+#         follows: a unit is as tall as it is wide.
+sheets:
+  - name: sampler
+    across: 4
+    down: 4
+    width: 160
+
+  - name: band
+    across: 8
+    down: 4
+    width: 240

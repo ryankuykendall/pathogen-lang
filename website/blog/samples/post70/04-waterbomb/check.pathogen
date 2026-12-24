@@ -1,0 +1,91 @@
+// A check you can look at: the same sheet, with a mark on every point where creases meet.
+// A green dot passes both rules of flat folding; an orange
+// ring breaks one.
+import * as kit from "./parts/creases.pathogen";
+import * as waterbomb from "./parts/waterbomb.pathogen";
+import table from "./data/sheets.yaml";
+
+let sheet = kit.sheetNamed(table.sheets, 'sampler');
+
+let units = waterbomb.bricks(sheet.across, sheet.down);
+let pattern = kit.onSheet(kit.join(units), sheet);
+
+// Every point is checked and none stops the program: this
+// drawing is for finding out which ones fail.
+let checked = kit.check(pattern, sheet);
+let failed = checked.filter() {|here|
+  return !here.passes;
+};
+
+let border = 20;
+let at = Point(border, border);
+let foot = at.y + sheet.height;
+
+define ViewBox(0, 0, sheet.width + border * 2, foot + 72);
+
+let page = PathLayer('page') #{
+  fill: #f1f3f5;
+  stroke: none;
+};
+let paper = PathLayer('paper') << kit.paperStyle;
+let creases = PathLayer('creases') #{
+  fill: none;
+  stroke: #adb5bd;
+  stroke-width: 1;
+  stroke-linecap: round;
+};
+let passes = PathLayer('passes') #{
+  fill: #2f9e44;
+  stroke: none;
+};
+let fails = PathLayer('fails') #{
+  fill: none;
+  stroke: #e8590c;
+  stroke-width: 2;
+};
+let marks = GroupLayer('marks') #{};
+marks.append(passes, fails);
+let words = TextLayer('words') #{
+  font-family: system-ui, sans-serif;
+  font-size: 9;
+  fill: #343a40;
+};
+
+page.apply {
+  rect(0, 0, sheet.width + border * 2, foot + 72);
+}
+
+paper.apply {
+  kit.outline(at, sheet);
+}
+
+creases.apply {
+  kit.lines(pattern, 'valley', at, sheet.step);
+  kit.lines(pattern, 'mountain', at, sheet.step);
+}
+
+passes.apply {
+  for (here in checked) {
+    if (here.passes) {
+      let spot = kit.place(here.at, at, sheet.step);
+      circle(spot.x, spot.y, 2.5);
+    }
+  }
+}
+
+fails.apply {
+  for (here in failed) {
+    let spot = kit.place(here.at, at, sheet.step);
+    circle(spot.x, spot.y, 6);
+  }
+}
+
+words.apply {
+  text(at.x, foot + 18)`${checked.length} points inside the sheet.`;
+  text(at.x, foot + 30)`${failed.length} of them break a rule.`;
+  if (failed.length > 0) {
+    let first = failed[0];
+    text(at.x, foot + 46)`At ${first.at.x}, ${first.at.y}: ${first.mountains} mountain and ${first.valleys} valley folds;`;
+    text(at.x, foot + 58)`every other angle adds up to ${first.alternate}°.`;
+  }
+}

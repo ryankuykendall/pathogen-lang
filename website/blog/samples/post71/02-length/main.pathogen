@@ -1,0 +1,124 @@
+// How long the walk is, worked out from its places, and
+// where it starts and ends.
+//
+// Map data from OpenStreetMap, openstreetmap.org/copyright,
+// available under the Open Database License (ODbL).
+import track from "./data/enchantments.geojson";
+
+define ViewBox(0, 0, 360, 355);
+
+let paper = PathLayer('paper') #{
+  fill: #f4f1ea;
+  stroke: none;
+};
+let route = PathLayer('route') #{
+  fill: none;
+  stroke: #1f3a34;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+};
+let marks = PathLayer('marks') #{
+  fill: #f4f1ea;
+  stroke: #c2410c;
+  stroke-width: 2;
+};
+let drawing = GroupLayer('drawing') #{};
+drawing.append(route, marks);
+let words = TextLayer('words') #{
+  font-family: system-ui, sans-serif;
+  font-size: 10;
+  fill: #1f3a34;
+};
+
+let places = track.features[0].geometry.coordinates;
+
+// Metres in one degree of latitude: the Earth's mean
+// radius, 6,371 km, times two pi, over 360.
+let metresPerDegree = 111195;
+
+// How far it is from one place to another, in metres: so
+// far north, so far east, and the long side of the right
+// triangle those two make. A degree of longitude is
+// narrower than a degree of latitude, by the cosine of the
+// latitude.
+fn metresBetween(here, there) {
+  let north = (there[1] - here[1]) * metresPerDegree;
+  let east = (there[0] - here[0]) * metresPerDegree * cos(rad(here[1]));
+  return sqrt(north * north + east * east);
+}
+
+// The walk's length: every step from a place to the next,
+// added up.
+let metres = 0;
+for ([lonLat, index] in places) {
+  if (index > 0) {
+    metres = metres + metresBetween(places[index - 1], lonLat);
+  }
+}
+let miles = metres / 1609.344;
+
+// A place as a person reads it: 47.5278° N, 120.8208° W.
+fn coordinates(lonLat) {
+  let northSouth = lonLat[1] < 0 ? 'S' : 'N';
+  let eastWest = lonLat[0] < 0 ? 'W' : 'E';
+  return `${toFixed(abs(lonLat[1]), 4)}° ${northSouth}, ${toFixed(abs(lonLat[0]), 4)}° ${eastWest}`;
+}
+
+// The page, as in the sample before: the smallest box that
+// holds every place, fitted to a frame.
+let west = places[0][0];
+let east = places[0][0];
+let south = places[0][1];
+let north = places[0][1];
+for (lonLat in places) {
+  west = min(west, lonLat[0]);
+  east = max(east, lonLat[0]);
+  south = min(south, lonLat[1]);
+  north = max(north, lonLat[1]);
+}
+let frame = {
+  x: 30,
+  y: 30,
+  width: 300,
+  height: 190,
+};
+let narrow = cos(rad((south + north) / 2));
+let across = (east - west) * narrow;
+let down = north - south;
+let perDegree = min(frame.width / across, frame.height / down);
+let leftEdge = frame.x + (frame.width - across * perDegree) / 2;
+let topEdge = frame.y + (frame.height - down * perDegree) / 2;
+
+fn place(lonLat) {
+  let x = leftEdge + (lonLat[0] - west) * narrow * perDegree;
+  let y = topEdge + (north - lonLat[1]) * perDegree;
+  return Point(x, y);
+}
+
+paper.apply {
+  rect(0, 0, 360, 355);
+}
+
+route.apply {
+  let start = place(places[0]);
+  M start.x start.y
+  for (lonLat in places) {
+    let spot = place(lonLat);
+    L spot.x spot.y
+  }
+}
+
+// A ring at each end of the walk.
+marks.apply {
+  let start = place(places.first);
+  let finish = place(places.last);
+  circle(start.x, start.y, 4);
+  circle(finish.x, finish.y, 4);
+}
+
+words.apply {
+  text(30, 252)`${places.length} places, ${toFixed(miles, 1)} miles`;
+  text(30, 268)`from ${coordinates(places.first)}`;
+  text(30, 284)`to ${coordinates(places.last)}`;
+}

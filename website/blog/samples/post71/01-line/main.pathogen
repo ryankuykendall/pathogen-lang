@@ -1,0 +1,79 @@
+// A walk as one line: the Enchantments through-hike.
+//
+// Map data from OpenStreetMap, openstreetmap.org/copyright,
+// available under the Open Database License (ODbL).
+import track from "./data/enchantments.geojson";
+
+define ViewBox(0, 0, 360, 270);
+
+let paper = PathLayer('paper') #{
+  fill: #f4f1ea;
+  stroke: none;
+};
+let route = PathLayer('route') #{
+  fill: none;
+  stroke: #1f3a34;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+};
+
+// The walk: a list of places, each a longitude and a
+// latitude, in the order they were walked.
+let places = track.features[0].geometry.coordinates;
+
+// The smallest box of longitude and latitude that holds
+// every place.
+let west = places[0][0];
+let east = places[0][0];
+let south = places[0][1];
+let north = places[0][1];
+for (lonLat in places) {
+  west = min(west, lonLat[0]);
+  east = max(east, lonLat[0]);
+  south = min(south, lonLat[1]);
+  north = max(north, lonLat[1]);
+}
+
+// The part of the page the walk may fill.
+let frame = {
+  x: 30,
+  y: 30,
+  width: 300,
+  height: 210,
+};
+
+// A degree of longitude is narrower than a degree of
+// latitude, by the cosine of the latitude. So the box is
+// measured in degrees of latitude both ways, and the scale
+// is how many units of the drawing one of them takes for
+// the whole walk to fit inside the frame.
+let narrow = cos(rad((south + north) / 2));
+let across = (east - west) * narrow;
+let down = north - south;
+let perDegree = min(frame.width / across, frame.height / down);
+
+// The walk sits in the middle of the frame.
+let leftEdge = frame.x + (frame.width - across * perDegree) / 2;
+let topEdge = frame.y + (frame.height - down * perDegree) / 2;
+
+// Where a place sits on the page. North is up, and y grows
+// downward.
+fn place(lonLat) {
+  let x = leftEdge + (lonLat[0] - west) * narrow * perDegree;
+  let y = topEdge + (north - lonLat[1]) * perDegree;
+  return Point(x, y);
+}
+
+paper.apply {
+  rect(0, 0, 360, 270);
+}
+
+route.apply {
+  let start = place(places[0]);
+  M start.x start.y
+  for (lonLat in places) {
+    let spot = place(lonLat);
+    L spot.x spot.y
+  }
+}

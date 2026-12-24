@@ -1,0 +1,160 @@
+// The two rules of flat folding, at the two kinds of point a waterbomb sheet has.
+// The page is taller than the drawing: an embed's zoom
+// controls sit over its foot on a small screen.
+define ViewBox(0, 0, 440, 334);
+
+let page = PathLayer('page') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+
+let odd = PathLayer('odd') #{
+  fill: #ffe8a1;
+  stroke: none;
+};
+let even = PathLayer('even') #{
+  fill: #c5f6fa;
+  stroke: none;
+};
+// The shading is one group, under the creases.
+let shading = GroupLayer('shading') #{};
+shading.append(odd, even);
+let valley = PathLayer('valley') #{
+  fill: none;
+  stroke: #0000ff;
+  stroke-width: 2;
+  stroke-dasharray: 9 5;
+  stroke-linecap: round;
+};
+let mountain = PathLayer('mountain') #{
+  fill: none;
+  stroke: #ff0000;
+  stroke-width: 2;
+  stroke-dasharray: 12 4 2 4 2 4;
+  stroke-linecap: round;
+};
+let words = TextLayer('words') #{
+  font-family: system-ui, sans-serif;
+  font-size: 12;
+  fill: #343a40;
+  text-anchor: middle;
+};
+
+// A point, and the creases that leave it, in order round it:
+// each a direction in degrees and a kind. 0 points right
+// and 90 points down the page.
+// format-ignore
+let centre = {
+  name: 'the centre of a unit',
+  at: Point(115, 105),
+  creases: [
+    { toward: 45, kind: 'valley' },
+    { toward: 90, kind: 'mountain' },
+    { toward: 135, kind: 'valley' },
+    { toward: 225, kind: 'valley' },
+    { toward: 270, kind: 'mountain' },
+    { toward: 315, kind: 'valley' },
+  ],
+};
+
+// format-ignore
+let corner = {
+  name: 'a corner, where units meet',
+  at: Point(325, 105),
+  creases: [
+    { toward: 0, kind: 'mountain' },
+    { toward: 90, kind: 'mountain' },
+    { toward: 180, kind: 'mountain' },
+    { toward: 225, kind: 'valley' },
+    { toward: 270, kind: 'mountain' },
+    { toward: 315, kind: 'valley' },
+  ],
+};
+
+// A place so far from a point in a direction.
+fn out(at, toward, far) {
+  return Point(at.x + cos(rad(toward)) * far, at.y + sin(rad(toward)) * far);
+}
+
+// The angle from each crease to the next, all the way round.
+fn anglesOf(here) {
+  let angles = [];
+  for ([crease, index] in here.creases) {
+    let last = index + 1 == here.creases.length;
+    let next = last ? here.creases[0].toward + 360 : here.creases[index + 1].toward;
+    angles.push(next - crease.toward);
+  }
+  return angles;
+}
+
+// The creases of one kind, each drawn out from the point.
+fn creasesOf(here, kind) {
+  for (crease in here.creases) {
+    if (crease.kind == kind) {
+      let end = out(here.at, crease.toward, 80);
+      M here.at.x here.at.y
+      L end.x end.y
+    }
+  }
+}
+
+// Every other angle, as a wedge: `first` is 0 for the odd
+// ones and 1 for the even ones.
+fn wedges(here, first) {
+  let angles = anglesOf(here);
+  for ([crease, index] in here.creases) {
+    if (index % 2 == first) {
+      let start = out(here.at, crease.toward, 52);
+      let end = out(here.at, crease.toward + angles[index], 52);
+      M here.at.x here.at.y
+      L start.x start.y
+      A 52 52 0 0 1 end.x end.y
+      z
+    }
+  }
+}
+
+fn count(here, kind) {
+  return here.creases.filter() {|crease|
+    return crease.kind == kind;
+  }.length;
+}
+
+// What the rules make of a point, in words.
+fn verdict(here) {
+  let angles = anglesOf(here);
+  let mountains = count(here, 'mountain');
+  let valleys = count(here, 'valley');
+  return &{
+    text(here.at.x, here.at.y + 112)`${here.name}`;
+    text(here.at.x, here.at.y + 132)`${mountains} mountain, ${valleys} valley: ${abs(mountains - valleys)} apart`;
+    text(here.at.x, here.at.y + 150)`${angles[0]} + ${angles[2]} + ${angles[4]} = ${angles[0] + angles[2] + angles[4]}`;
+  };
+}
+
+let both = [
+  centre,
+  corner,
+];
+
+page.apply {
+  rect(0, 0, 440, 334);
+}
+
+for (here in both) {
+  odd.apply {
+    wedges(here, 0);
+  }
+  even.apply {
+    wedges(here, 1);
+  }
+  valley.apply {
+    creasesOf(here, 'valley');
+  }
+  mountain.apply {
+    creasesOf(here, 'mountain');
+  }
+  words.apply {
+    verdict(here).drawTo(0, 0);
+  }
+}

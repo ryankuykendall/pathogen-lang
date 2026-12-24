@@ -1,0 +1,82 @@
+// A print of a walk: one order's row of the table.
+// One unit is a millimetre.
+//
+// Map data from OpenStreetMap, openstreetmap.org/copyright,
+// available under the Open Database License (ODbL).
+// Heights: U.S. Geological Survey.
+import * as kit from "./parts/poster.pathogen";
+import table from "./data/orders.yaml";
+import track from "./data/enchantments.geojson";
+
+// The font is Bebas Neue, Copyright (c) 2010 by Dharma
+// Type, under the SIL Open Font License, Version 1.1.
+@font "./fonts/BebasNeue-Regular.ttf";
+
+// The kit asks for the face at a size of 100.
+let face = #{
+  font-family: BebasNeue-Regular;
+  font-size: 100;
+};
+
+// The order, and the paper it names.
+let order = kit.orderNamed(table.orders, 'first light');
+let page = kit.paperNamed(table.papers, order.paper);
+
+// The walk: the file's first feature, and its places.
+let walk = track.features[0];
+let places = kit.placesOf(walk);
+
+// No print unless the places add up to the order's miles.
+kit.mustAgree(places, order);
+
+define ViewBox(0, 0, page.width, page.height);
+
+// A layer for each part of the print, in the order's
+// colours: the sheet, the drawing of the walk, its profile,
+// and the words.
+let look = kit.look(order, page);
+let sheet = PathLayer('sheet') << look.sheet;
+let route = PathLayer('route') << look.route;
+let marks = PathLayer('marks') << look.marks;
+let drawing = GroupLayer('drawing') #{};
+drawing.append(route, marks);
+let heights = PathLayer('heights') << look.heights;
+let leaders = PathLayer('leaders') << look.leaders;
+let climb = GroupLayer('climb') #{};
+climb.append(heights, leaders);
+let ink = PathLayer('ink') << look.ink;
+let small = TextLayer('small') << look.small;
+let words = GroupLayer('words') #{};
+words.append(ink, small);
+
+let points = kit.fit(places, kit.layout(page).frame);
+let profile = kit.profileOf(track, places, page);
+
+sheet.apply {
+  rect(0, 0, page.width, page.height);
+}
+
+route.apply {
+  kit.routeLine(points);
+}
+
+marks.apply {
+  kit.endRings(points, page);
+}
+
+heights.apply {
+  kit.profileShape(profile);
+}
+
+leaders.apply {
+  kit.leaders(profile);
+}
+
+ink.apply {
+  kit.titleBlock(order, places, face, page);
+  kit.profileWords(profile, face);
+}
+
+small.apply {
+  kit.credit(walk, page).drawTo(0, 0);
+}

@@ -39,9 +39,8 @@ module, two tables and one line.*
 > 4. [One Guest List, Every Place Card](/blog/one-guest-list-every-place-card) — a sheet of cards, each cut and lettered for one guest
 > 5. [A Box That Fits Its Plywood](/blog/a-box-that-fits-its-plywood) — five panels whose joints follow the sheet they are cut from
 > 6. [A Carton from Three Numbers](/blog/a-carton-from-three-numbers) — a shipping carton's blank, from the size of its inside and the board it is cut from
->
-> Two more follow, one craft each: an origami crease pattern and a route
-> to hang on a wall.
+> 7. [A Crease Pattern That Checks Itself](/blog/a-crease-pattern-that-checks-itself) — a sheet of one folded unit, repeated, with every point held to the rules of flat folding
+> 8. [A Route on the Wall](/blog/a-route-on-the-wall) — a print of a walk, from its file and a row of an order table
 
 > **Prerequisites:** This post assumes you can write an `import`
 > ([Move a Function into a Module](/blog/move-a-function-into-a-module)),

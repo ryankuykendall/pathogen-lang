@@ -1,0 +1,38 @@
+// A waterbomb sheet: the crease pattern for one row of the table.
+// Lengths are in millimetres.
+import * as kit from "./parts/creases.pathogen";
+import * as waterbomb from "./parts/waterbomb.pathogen";
+import table from "./data/sheets.yaml";
+
+let sheet = kit.sheetNamed(table.sheets, 'sampler');
+
+// The units, laid like bricks, as one list of creases on
+// the sheet.
+let units = waterbomb.bricks(sheet.across, sheet.down);
+let pattern = kit.onSheet(kit.join(units), sheet);
+
+// No drawing unless every point inside the sheet passes.
+kit.mustPass(kit.check(pattern, sheet));
+
+let border = 20;
+let at = Point(border, border);
+
+define ViewBox(0, 0, sheet.width + border * 2, sheet.height + border * 2);
+
+// The paper first, so the folds are drawn on it. Its black
+// outline is the paper's edge.
+let paper = PathLayer('paper') << kit.paperStyle;
+let valley = PathLayer('valley') << kit.valleyStyle;
+let mountain = PathLayer('mountain') << kit.mountainStyle;
+
+paper.apply {
+  kit.outline(at, sheet);
+}
+
+valley.apply {
+  kit.lines(pattern, 'valley', at, sheet.step);
+}
+
+mountain.apply {
+  kit.lines(pattern, 'mountain', at, sheet.step);
+}

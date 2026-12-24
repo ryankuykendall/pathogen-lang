@@ -281,11 +281,9 @@ export fn sampler(file, size, page) {
     let inRow = min(page.across, ways - row * page.across);
     let left = (page.width - inRow * step + 44) / 2;
     let at = Point(left + column * step, page.top + row * rowStep);
-    drafts.push({
-      ...draft,
-      at: at,
-      nameAt: Point(at.x + wide / 2, at.y - 14),
-    });
+    draft.at = at;
+    draft.nameAt = Point(at.x + wide / 2, at.y - 14);
+    drafts.push(draft);
   }
   return drafts;
 }

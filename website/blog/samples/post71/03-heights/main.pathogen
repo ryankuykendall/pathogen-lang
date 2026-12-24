@@ -1,0 +1,133 @@
+// How high the walk goes: its profile, drawn from the
+// height at each place.
+//
+// Map data from OpenStreetMap, openstreetmap.org/copyright,
+// available under the Open Database License (ODbL).
+// Heights: U.S. Geological Survey.
+import track from "./data/enchantments.geojson";
+
+define ViewBox(0, 0, 360, 280);
+
+let paper = PathLayer('paper') #{
+  fill: #f4f1ea;
+  stroke: none;
+};
+let heights = PathLayer('heights') #{
+  fill: #c2410c;
+  stroke: none;
+};
+let marks = PathLayer('marks') #{
+  fill: #f4f1ea;
+  stroke: #1f3a34;
+  stroke-width: 2;
+};
+let drawing = GroupLayer('drawing') #{};
+drawing.append(heights, marks);
+let words = TextLayer('words') #{
+  font-family: system-ui, sans-serif;
+  font-size: 10;
+  fill: #1f3a34;
+};
+
+// A place is now three numbers: longitude, latitude, and
+// its height above the sea, in metres.
+let places = track.features[0].geometry.coordinates;
+
+let metresPerDegree = 111195;
+
+fn metresBetween(here, there) {
+  let north = (there[1] - here[1]) * metresPerDegree;
+  let east = (there[0] - here[0]) * metresPerDegree * cos(rad(here[1]));
+  return sqrt(north * north + east * east);
+}
+
+// How far along the walk each place is, in miles: the
+// steps added up, and the sum so far kept for each place.
+let along = [0];
+let total = 0;
+for ([lonLat, index] in places) {
+  if (index > 0) {
+    total = total + metresBetween(places[index - 1], lonLat) / 1609.344;
+    along.push(total);
+  }
+}
+
+// The lowest and the highest place, each by its number.
+let lowest = 0;
+let highest = 0;
+for ([lonLat, index] in places) {
+  if (lonLat[2] < places[lowest][2]) {
+    lowest = index;
+  }
+  if (lonLat[2] > places[highest][2]) {
+    highest = index;
+  }
+}
+let low = places[lowest][2];
+let high = places[highest][2];
+
+// The strip the profile is drawn in. Its foot is a little
+// under the lowest place, so the lowest place sits a fifth
+// of the way up.
+let strip = {
+  x: 30,
+  y: 40,
+  width: 300,
+  height: 110,
+};
+let foot = strip.y + strip.height;
+let base = low - (high - low) / 4;
+
+// Where a place sits in the strip: how far along, from left
+// to right, and how high, from the foot up.
+fn spot(index) {
+  let x = strip.x + along[index] / total * strip.width;
+  let y = foot - (places[index][2] - base) / (high - base) * strip.height;
+  return Point(x, y);
+}
+
+// A height in feet, as a print writes it: 7,831.
+fn feet(metres) {
+  let whole = round(metres / 0.3048);
+  if (whole < 1000) {
+    return `${whole}`;
+  }
+  let rest = whole % 1000;
+  let digits = `${rest}`;
+  if (rest < 100) {
+    digits = `0${rest}`;
+  }
+  if (rest < 10) {
+    digits = `00${rest}`;
+  }
+  return `${floor(whole / 1000)},${digits}`;
+}
+
+paper.apply {
+  rect(0, 0, 360, 280);
+}
+
+// The profile as one filled shape: along the places, then
+// down to the foot and back.
+heights.apply {
+  M strip.x foot
+  for ([lonLat, index] in places) {
+    let here = spot(index);
+    L here.x here.y
+  }
+  L calc(strip.x + strip.width) foot
+  Z
+}
+
+// A ring on the highest place.
+marks.apply {
+  let top = spot(highest);
+  circle(top.x, top.y, 4);
+}
+
+words.apply {
+  text(30, 180)`Start: ${feet(places.first[2])} ft`;
+  text(30, 196)`Highest: ${feet(high)} ft, ${toFixed(along[highest], 1)} miles along`;
+  text(30, 212)`Lowest: ${feet(low)} ft, ${toFixed(along[lowest], 1)} miles along`;
+  text(30, 228)`Finish: ${feet(places.last[2])} ft, ${toFixed(total, 1)} miles along`;
+}

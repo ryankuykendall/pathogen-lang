@@ -1,0 +1,258 @@
+// A kit for crease patterns: the map of an origami model,
+// every fold drawn on the flat sheet. A pattern is a list
+// of creases. The kit puts units of creases together on a
+// sheet, checks each point where creases meet against the
+// two rules of flat folding, and draws the lines.
+module;
+
+// The kit's look: a style for each kind of fold, and one
+// for the paper. Pure red, pure blue and black are what
+// Origami Simulator reads as a mountain fold, a valley fold
+// and the paper's edge.
+export const mountainStyle = #{
+  fill: none;
+  stroke: #ff0000;
+  stroke-width: 1.5;
+  stroke-dasharray: 10 3 2 3 2 3;
+  stroke-linecap: round;
+};
+export const valleyStyle = #{
+  fill: none;
+  stroke: #0000ff;
+  stroke-width: 1.5;
+  stroke-dasharray: 7 4;
+  stroke-linecap: round;
+};
+export const paperStyle = #{
+  fill: #fffdf7;
+  stroke: #000000;
+  stroke-width: 2;
+};
+
+// One crease: a straight line between two points, and its
+// kind, 'mountain', 'valley' or 'edge'. Points are counted
+// in steps of the sheet's grid, not in drawing units, so
+// two creases that meet have exactly the same end.
+export fn crease(start, end, kind) {
+  return {
+    start: start,
+    end: end,
+    kind: kind,
+  };
+}
+
+// A point's name, for looking it up.
+fn named(point) {
+  return `${point.x},${point.y}`;
+}
+
+// A crease's name, the same whichever end is written first.
+fn nameOf(fold) {
+  let first = fold.start;
+  let second = fold.end;
+  if (second.x < first.x || second.x == first.x && second.y < first.y) {
+    first = fold.end;
+    second = fold.start;
+  }
+  return `${named(first)} ${named(second)}`;
+}
+
+// One number of a row, which has to be there and to be a
+// number above 0: `'4'` in quotes, `4mm` or `-4` stops the
+// program. With `whole`, it has to be a whole number too.
+fn measure(row, column, whole) {
+  let own = row[column];
+  assert(!isNull(own), `${row.name}: the row has no ${column}`);
+  let kind = whole ? 'a whole number' : 'a number';
+  let example = whole ? 4 : 160;
+  let fits = whole ? isInteger(own) : isNumber(own);
+  assert(fits && own > 0, `${row.name}: ${column} is ${own}. Write ${kind} above 0, digits alone and no quotes, as in ${column}: ${example}`);
+  return own;
+}
+
+// One row of the table of sheets, by its name, with its
+// size worked out. A unit is two steps wide and two tall.
+export fn sheetNamed(sheets, name) {
+  let names = [];
+  for (row in sheets) {
+    if (row.name == name) {
+      let across = measure(row, 'across', true);
+      let down = measure(row, 'down', true);
+      let width = measure(row, 'width', false);
+      let step = width / (across * 2);
+      return {
+        name: row.name,
+        across: across,
+        down: down,
+        wide: across * 2,
+        high: down * 2,
+        step: step,
+        width: width,
+        height: down * 2 * step,
+      };
+    }
+    names.push(row.name);
+  }
+  assert(false, `the table has no sheet named ${name}: it has ${names}`);
+}
+
+// Units side by side each bring the line between them.
+// This puts every unit's creases in one list and keeps one
+// of each. Two units that bring the same line have to agree
+// on its kind.
+export fn join(units) {
+  let seen = {};
+  let kept = [];
+  for (unitCreases in units) {
+    for (fold in unitCreases) {
+      let name = nameOf(fold);
+      if (isNull(seen[name])) {
+        seen[name] = fold.kind;
+        kept.push(fold);
+      } else {
+        assert(seen[name] == fold.kind, `two units disagree about the crease ${name}: one makes it a ${seen[name]} fold and the other a ${fold.kind} fold`);
+      }
+    }
+  }
+  return kept;
+}
+
+fn onPaper(point, sheet) {
+  return point.x >= 0 && point.x <= sheet.wide && point.y >= 0 && point.y <= sheet.high;
+}
+
+fn insidePaper(point, sheet) {
+  return point.x > 0 && point.x < sheet.wide && point.y > 0 && point.y < sheet.high;
+}
+
+// The creases that are on a sheet. One that runs along the
+// sheet's border is the paper's edge and no longer a fold;
+// one that hangs off the sheet is left out.
+export fn onSheet(creases, sheet) {
+  let kept = [];
+  for (fold in creases) {
+    let start = fold.start;
+    let end = fold.end;
+    if (onPaper(start, sheet) && onPaper(end, sheet)) {
+      let upright = start.x == end.x && (start.x == 0 || start.x == sheet.wide);
+      let level = start.y == end.y && (start.y == 0 || start.y == sheet.high);
+      kept.push(upright || level ? crease(start, end, 'edge') : fold);
+    }
+  }
+  return kept;
+}
+
+// What is known about one point where creases meet: where
+// it is, how many folds of each kind leave it, and the
+// direction each crease leaves in.
+fn meeting(points, point) {
+  let name = named(point);
+  if (isNull(points[name])) {
+    points[name] = {
+      at: point,
+      mountains: 0,
+      valleys: 0,
+      directions: [],
+    };
+  }
+  return points[name];
+}
+
+// One end of a crease, added to what is known of its point:
+// one more fold of its kind, and the direction it leaves in.
+fn arrive(points, point, other, kind) {
+  let here = meeting(points, point);
+  if (kind == 'mountain') {
+    here.mountains = here.mountains + 1;
+  }
+  if (kind == 'valley') {
+    here.valleys = here.valleys + 1;
+  }
+  here.directions.push(deg(atan2(other.y - point.y, other.x - point.x)));
+}
+
+// The angles between each crease and the next round a
+// point, added up taking every other one.
+fn alternateAngles(directions) {
+  let inOrder = directions.sort();
+  let sum = 0;
+  for ([direction, index] in inOrder) {
+    if (index % 2 == 0) {
+      let next = index + 1 < inOrder.length ? inOrder[index + 1] : inOrder[0] + 360;
+      sum = sum + next - direction;
+    }
+  }
+  return sum;
+}
+
+// A point with only two pieces, of one kind and leaving in
+// opposite directions, is one crease running through it,
+// and nothing meets there.
+fn runsThrough(here) {
+  let alike = here.mountains == 2 || here.valleys == 2;
+  if (here.directions.length != 2 || !alike) {
+    return false;
+  }
+  return round(abs(here.directions[0] - here.directions[1])) == 180;
+}
+
+// Every point inside the sheet where creases meet, held to
+// the two rules a point of a flat-folding sheet obeys.
+// Maekawa's: its mountain folds and valley folds differ in
+// number by two. Kawasaki's: every other angle round it
+// adds up to a half turn. A point on the paper's edge has
+// no such rules and is left out. What is found is written
+// on the point: `alternate`, `byCount`, `byAngle`, `passes`.
+export fn check(creases, sheet) {
+  let points = {};
+  for (fold in creases) {
+    arrive(points, fold.start, fold.end, fold.kind);
+    arrive(points, fold.end, fold.start, fold.kind);
+  }
+  let checked = [];
+  for (here in Object.values(points)) {
+    if (insidePaper(here.at, sheet) && !runsThrough(here)) {
+      here.alternate = round(alternateAngles(here.directions));
+      here.byCount = abs(here.mountains - here.valleys) == 2;
+      here.byAngle = here.directions.length % 2 == 0 && here.alternate == 180;
+      here.passes = here.byCount && here.byAngle;
+      checked.push(here);
+    }
+  }
+  return checked;
+}
+
+// Stops the program at the first point that breaks a rule,
+// with a message that says which point, which rule, and
+// what was found there.
+export fn mustPass(checked) {
+  for (here in checked) {
+    let point = `the point ${here.at.x}, ${here.at.y} can't fold flat`;
+    assert(here.byCount, `${point}: ${here.mountains} mountain and ${here.valleys} valley folds meet there, and the two numbers have to be 2 apart`);
+    assert(here.byAngle, `${point}: every other angle round it adds up to ${here.alternate} degrees, and it has to be 180`);
+  }
+}
+
+// Where a point of the grid is in the drawing, with the
+// sheet's top left corner at `at` and a step so long.
+export fn place(point, at, step) {
+  return Point(at.x + point.x * step, at.y + point.y * step);
+}
+
+// Draws the sheet of paper, as a rectangle. Its outline
+// runs along every crease of the kind 'edge'.
+export fn outline(at, sheet) {
+  rect(at.x, at.y, sheet.width, sheet.height);
+}
+
+// Draws every crease of one kind.
+export fn lines(creases, kind, at, step) {
+  for (fold in creases) {
+    if (fold.kind == kind) {
+      let start = place(fold.start, at, step);
+      let end = place(fold.end, at, step);
+      M start.x start.y
+      L end.x end.y
+    }
+  }
+}

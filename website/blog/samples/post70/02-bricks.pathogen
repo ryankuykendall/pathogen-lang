@@ -1,0 +1,197 @@
+// Units laid like bricks, joined, and kept to a sheet of paper.
+// The page is taller than the drawing: an embed's zoom
+// controls sit over its foot on a small screen.
+define ViewBox(0, 0, 360, 306);
+
+let page = PathLayer('page') #{
+  fill: #fffdf7;
+  stroke: none;
+};
+
+let off = PathLayer('off') #{
+  fill: none;
+  stroke: #ced4da;
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+};
+let valley = PathLayer('valley') #{
+  fill: none;
+  stroke: #0000ff;
+  stroke-width: 1.5;
+  stroke-dasharray: 7 4;
+  stroke-linecap: round;
+};
+let mountain = PathLayer('mountain') #{
+  fill: none;
+  stroke: #ff0000;
+  stroke-width: 1.5;
+  stroke-dasharray: 10 3 2 3 2 3;
+  stroke-linecap: round;
+};
+// The folds are one group, under the paper's edge.
+let folds = GroupLayer('folds') #{};
+folds.append(valley, mountain);
+let edge = PathLayer('edge') #{
+  fill: none;
+  stroke: #000000;
+  stroke-width: 2;
+  stroke-linecap: square;
+};
+let words = TextLayer('words') #{
+  font-family: system-ui, sans-serif;
+  font-size: 12;
+  fill: #343a40;
+};
+
+fn crease(start, end, kind) {
+  return {
+    start: start,
+    end: end,
+    kind: kind,
+  };
+}
+
+// The unit of the sample before, round its centre.
+fn unit(centre) {
+  let creases = [];
+  // A step of -1 goes left or up, and a step of 1 goes right
+  // or down.
+  for (stepX in [-1, 1]) {
+    for (stepY in [-1, 1]) {
+      let corner = Point(centre.x + stepX, centre.y + stepY);
+      creases.push(crease(centre, corner, 'valley'));
+    }
+  }
+  for (stepY in [-1, 1]) {
+    let middle = Point(centre.x, centre.y + stepY);
+    creases.push(crease(centre, middle, 'mountain'));
+    for (stepX in [-1, 1]) {
+      creases.push(crease(middle, Point(centre.x + stepX, middle.y), 'mountain'));
+    }
+  }
+  for (stepX in [-1, 1]) {
+    let middle = Point(centre.x + stepX, centre.y);
+    for (stepY in [-1, 1]) {
+      creases.push(crease(middle, Point(middle.x, centre.y + stepY), 'mountain'));
+    }
+  }
+  return creases;
+}
+
+// So many units to a row and so many rows, with every other
+// row moved half a unit along. Such a row starts and ends
+// with a unit that hangs half off the sheet.
+fn bricks(across, down) {
+  let units = [];
+  for (row in 0..down - 1) {
+    let moved = row % 2;
+    for (column in 0..across - 1 + moved) {
+      units.push(unit(Point(column * 2 + 1 - moved, row * 2 + 1)));
+    }
+  }
+  return units;
+}
+
+// A crease's name, the same whichever end is written first.
+fn nameOf(fold) {
+  let first = fold.start;
+  let second = fold.end;
+  if (second.x < first.x || second.x == first.x && second.y < first.y) {
+    first = fold.end;
+    second = fold.start;
+  }
+  return `${first.x},${first.y} ${second.x},${second.y}`;
+}
+
+// Every unit's creases in one list, one of each: two units
+// side by side both bring the line between them.
+fn join(units) {
+  let seen = {};
+  let kept = [];
+  for (unitCreases in units) {
+    for (fold in unitCreases) {
+      let name = nameOf(fold);
+      if (isNull(seen[name])) {
+        seen[name] = fold.kind;
+        kept.push(fold);
+      }
+    }
+  }
+  return kept;
+}
+
+fn onPaper(point, sheet) {
+  return point.x >= 0 && point.x <= sheet.wide && point.y >= 0 && point.y <= sheet.high;
+}
+
+// What a sheet does to a crease. Along the sheet's border
+// it is the paper's edge, hanging off the sheet it is
+// 'off', and anywhere else it stays as it was.
+fn onSheet(creases, sheet) {
+  let kept = [];
+  for (fold in creases) {
+    let start = fold.start;
+    let end = fold.end;
+    if (onPaper(start, sheet) && onPaper(end, sheet)) {
+      let upright = start.x == end.x && (start.x == 0 || start.x == sheet.wide);
+      let level = start.y == end.y && (start.y == 0 || start.y == sheet.high);
+      kept.push(upright || level ? crease(start, end, 'edge') : fold);
+    } else {
+      kept.push(crease(start, end, 'off'));
+    }
+  }
+  return kept;
+}
+
+// Three units to a row, two rows: six steps by four.
+let sheet = {
+  wide: 6,
+  high: 4,
+};
+let units = bricks(3, 2);
+let pattern = onSheet(join(units), sheet);
+
+let step = 40;
+let at = Point(60, 30);
+
+// The creases of one kind.
+fn ofKind(creases, kind) {
+  return creases.filter() {|fold|
+    return fold.kind == kind;
+  };
+}
+
+fn lines(creases, kind) {
+  for (fold in ofKind(creases, kind)) {
+    M calc(at.x + fold.start.x * step) calc(at.y + fold.start.y * step)
+    L calc(at.x + fold.end.x * step) calc(at.y + fold.end.y * step)
+  }
+}
+
+page.apply {
+  rect(0, 0, 360, 306);
+}
+
+off.apply {
+  lines(pattern, 'off');
+}
+
+valley.apply {
+  lines(pattern, 'valley');
+}
+
+mountain.apply {
+  lines(pattern, 'mountain');
+}
+
+edge.apply {
+  lines(pattern, 'edge');
+}
+
+// How many creases the units bring, and how many are left.
+let brought = units.length * 14;
+
+words.apply {
+  text(60, 220)`${units.length} units bring ${brought} creases. Joined, ${pattern.length} are left.`;
+  text(60, 240)`${ofKind(pattern, 'off').length} hang off the sheet, and ${ofKind(pattern, 'edge').length} are its edge.`;
+}
