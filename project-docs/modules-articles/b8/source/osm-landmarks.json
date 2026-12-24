@@ -1,0 +1,974 @@
+{
+ "query": "[out:json][timeout:60];\n(\n  node[\"natural\"~\"^(peak|saddle)$\"][\"name\"](47.470,-120.845,47.552,-120.700);\n  node[\"mountain_pass\"=\"yes\"][\"name\"](47.470,-120.845,47.552,-120.700);\n  nwr[\"natural\"=\"water\"][\"name\"](47.470,-120.845,47.552,-120.700);\n);\nout tags center;",
+ "timestamp_osm_base": "2026-12-23T03:06:51Z",
+ "elements": [
+  {
+   "type": "node",
+   "id": 348973894,
+   "lat": 47.5163589,
+   "lon": -120.7066595,
+   "tags": {
+    "ele": "1762",
+    "gnis:feature_id": "1527877",
+    "name": "Wedge Mountain",
+    "natural": "peak",
+    "source": "USGS",
+    "wikidata": "Q49087970",
+    "wikipedia": "en:Wedge Mountain (Washington)"
+   }
+  },
+  {
+   "type": "node",
+   "id": 348974531,
+   "lat": 47.4701031,
+   "lon": -120.7857474,
+   "tags": {
+    "ele": "2549",
+    "gnis:feature_id": "1531558",
+    "name": "McClellan Peak",
+    "natural": "peak",
+    "source": "USGS",
+    "wikidata": "Q49048625",
+    "wikipedia": "en:McClellan Peak"
+   }
+  },
+  {
+   "type": "node",
+   "id": 348974639,
+   "lat": 47.4904004,
+   "lon": -120.7695106,
+   "tags": {
+    "ele": "2527",
+    "gnis:feature_id": "1527072",
+    "name": "The Temple",
+    "natural": "peak",
+    "source": "USGS",
+    "wikidata": "Q49083009",
+    "wikipedia": "en:The Temple (Washington)"
+   }
+  },
+  {
+   "type": "node",
+   "id": 348974684,
+   "lat": 47.5175437,
+   "lon": -120.7608526,
+   "tags": {
+    "ele": "2219.5",
+    "gnis:feature_id": "1519195",
+    "name": "Edward Peak",
+    "natural": "peak",
+    "source": "USGS",
+    "wikidata": "Q49027274",
+    "wikipedia": "en:Edward Peak"
+   }
+  },
+  {
+   "type": "node",
+   "id": 348974816,
+   "lat": 47.4873937,
+   "lon": -120.7845544,
+   "tags": {
+    "ele": "2439",
+    "gnis:feature_id": "1528402",
+    "name": "Prusik Peak",
+    "natural": "peak",
+    "source": "USGS",
+    "wikidata": "Q49064328",
+    "wikipedia": "en:Prusik Peak"
+   }
+  },
+  {
+   "type": "node",
+   "id": 356544485,
+   "lat": 47.5027064,
+   "lon": -120.8023755,
+   "tags": {
+    "ele": "2637",
+    "gnis:feature_id": "1517332",
+    "name": "Cannon Mountain",
+    "natural": "peak",
+    "wikidata": "Q49017921",
+    "wikipedia": "en:Cannon Mountain (Washington)"
+   }
+  },
+  {
+   "type": "node",
+   "id": 356547014,
+   "lat": 47.4790347,
+   "lon": -120.8329328,
+   "tags": {
+    "ele": "2695",
+    "gnis:feature_id": "1528383",
+    "name": "Dragontail Peak",
+    "natural": "peak",
+    "source": "USGS",
+    "wikidata": "Q5305455",
+    "wikipedia": "en:Dragontail Peak"
+   }
+  },
+  {
+   "type": "node",
+   "id": 3160872080,
+   "lat": 47.4807846,
+   "lon": -120.822454,
+   "tags": {
+    "alt_name": "Colchuck Pass",
+    "ele": "2390",
+    "gnis:feature_id": "1533528",
+    "mountain_pass": "yes",
+    "name": "Aasgard Pass",
+    "natural": "saddle",
+    "wikidata": "Q4662696",
+    "wikipedia": "en:Aasgard Pass"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5213062005,
+   "lat": 47.4872526,
+   "lon": -120.7900772,
+   "tags": {
+    "ele": "2279",
+    "gnis:feature_id": "1528403",
+    "mountain_pass": "yes",
+    "name": "Prusik Pass",
+    "natural": "saddle"
+   }
+  },
+  {
+   "type": "node",
+   "id": 7831296230,
+   "lat": 47.4899312,
+   "lon": -120.7766998,
+   "tags": {
+    "ele": "2510",
+    "name": "High Priest",
+    "natural": "peak"
+   }
+  },
+  {
+   "type": "node",
+   "id": 7831562539,
+   "lat": 47.4728972,
+   "lon": -120.8003086,
+   "tags": {
+    "ele": "2061",
+    "gnis:feature_id": "1531579",
+    "name": "Enchantment Pass",
+    "natural": "saddle"
+   }
+  },
+  {
+   "type": "node",
+   "id": 7845289957,
+   "lat": 47.4766561,
+   "lon": -120.825356,
+   "tags": {
+    "ele": "2597",
+    "name": "Witches Tower",
+    "natural": "peak",
+    "wikidata": "Q98079155",
+    "wikipedia": "en:Witches Tower (Washington)"
+   }
+  },
+  {
+   "type": "node",
+   "id": 7845295259,
+   "lat": 47.476047,
+   "lon": -120.840448,
+   "tags": {
+    "alt_name": "Colchuck Col",
+    "name": "Banshee Pass",
+    "natural": "saddle"
+   }
+  },
+  {
+   "type": "node",
+   "id": 7845326147,
+   "lat": 47.489198,
+   "lon": -120.8026915,
+   "tags": {
+    "ele": "2597",
+    "name": "Enchantment Peak",
+    "natural": "peak",
+    "wikidata": "Q49176282",
+    "wikipedia": "en:Enchantment Peak"
+   }
+  },
+  {
+   "type": "node",
+   "id": 7851685689,
+   "lat": 47.4759799,
+   "lon": -120.836392,
+   "tags": {
+    "ele": "2658",
+    "name": "Pandora's Box",
+    "natural": "peak"
+   }
+  },
+  {
+   "type": "node",
+   "id": 7851907441,
+   "lat": 47.4910157,
+   "lon": -120.8259898,
+   "tags": {
+    "ele": "2085",
+    "name": "Jabberwocky Tower",
+    "natural": "peak",
+    "wikidata": "Q56276329",
+    "wikipedia": "en:Jabberwocky Tower"
+   }
+  },
+  {
+   "type": "node",
+   "id": 7852182836,
+   "lat": 47.5158853,
+   "lon": -120.7735923,
+   "tags": {
+    "ele": "2149",
+    "name": "The Dragonteeth",
+    "natural": "peak"
+   }
+  },
+  {
+   "type": "node",
+   "id": 7863315012,
+   "lat": 47.4894131,
+   "lon": -120.7717142,
+   "tags": {
+    "name": "Pogo Col",
+    "natural": "saddle"
+   }
+  },
+  {
+   "type": "node",
+   "id": 7958549268,
+   "lat": 47.4716603,
+   "lon": -120.8189866,
+   "tags": {
+    "ele": "2537",
+    "name": "West Annapurna",
+    "natural": "peak"
+   }
+  },
+  {
+   "type": "node",
+   "id": 7958549271,
+   "lat": 47.4914514,
+   "lon": -120.8185789,
+   "tags": {
+    "ele": "2500",
+    "name": "Colchuck Balanced Rock",
+    "natural": "peak",
+    "wikidata": "Q65065691",
+    "wikipedia": "en:Colchuck Balanced Rock"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9119104873,
+   "lat": 47.4923268,
+   "lon": -120.765506,
+   "tags": {
+    "name": "Lighthouse Tower",
+    "natural": "peak"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9555580395,
+   "lat": 47.4881873,
+   "lon": -120.719103,
+   "tags": {
+    "ele": "2098.5",
+    "ele:ft": "6885",
+    "name": "South Wedge",
+    "natural": "peak"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9994243433,
+   "lat": 47.5082766,
+   "lon": -120.7636499,
+   "tags": {
+    "name": "Toketie Pass",
+    "natural": "saddle"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9994243434,
+   "lat": 47.5021349,
+   "lon": -120.7640312,
+   "tags": {
+    "name": "Musky Pass",
+    "natural": "saddle"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9994243435,
+   "lat": 47.4936081,
+   "lon": -120.7766104,
+   "tags": {
+    "name": "Nada Pass",
+    "natural": "saddle"
+   }
+  },
+  {
+   "type": "way",
+   "id": 300727791,
+   "center": {
+    "lat": 47.4758261,
+    "lon": -120.8148639
+   },
+   "tags": {
+    "name": "Hildr Tarn",
+    "natural": "water",
+    "water": "lake"
+   }
+  },
+  {
+   "type": "way",
+   "id": 310632507,
+   "center": {
+    "lat": 47.4982771,
+    "lon": -120.7579664
+   },
+   "tags": {
+    "ele": "1982",
+    "name": "Musky Lakelet",
+    "natural": "water",
+    "note": "Unofficial name, the name originated from the Bill & Peggy Stark map",
+    "source:geometry": "Bing imagery",
+    "water": "lake"
+   }
+  },
+  {
+   "type": "way",
+   "id": 310632508,
+   "center": {
+    "lat": 47.5146755,
+    "lon": -120.7671174
+   },
+   "tags": {
+    "ele": "1914",
+    "name": "Freyja Pond",
+    "natural": "water",
+    "note": "Unofficial name, the name originated from the Bill & Peggy Stark map",
+    "source:geometry": "Bing imagery",
+    "water": "pond"
+   }
+  },
+  {
+   "type": "way",
+   "id": 310632513,
+   "center": {
+    "lat": 47.480384,
+    "lon": -120.8241686
+   },
+   "tags": {
+    "ele": "2347",
+    "name": "Mist Pond",
+    "natural": "water",
+    "note": "Unofficial name, the name originated from the Bill & Peggy Stark map",
+    "source:geometry": "Bing imagery",
+    "water": "lake"
+   }
+  },
+  {
+   "type": "way",
+   "id": 310632521,
+   "center": {
+    "lat": 47.4935107,
+    "lon": -120.8379913
+   },
+   "tags": {
+    "name": "Little Colchuck Lake",
+    "natural": "water",
+    "water": "lake"
+   }
+  },
+  {
+   "type": "way",
+   "id": 310632537,
+   "center": {
+    "lat": 47.4755998,
+    "lon": -120.8001668
+   },
+   "tags": {
+    "ele": "2165",
+    "name": "Grail Tarn",
+    "natural": "water",
+    "note": "Unofficial name, the name originated from the Bill & Peggy Stark map",
+    "source:geometry": "Bing imagery",
+    "water": "lake"
+   }
+  },
+  {
+   "type": "way",
+   "id": 310632541,
+   "center": {
+    "lat": 47.4758627,
+    "lon": -120.7928425
+   },
+   "tags": {
+    "ele": "2151",
+    "name": "Dwarf Pond",
+    "natural": "water",
+    "note": "Unofficial name, the name originated from the Bill & Peggy Stark map",
+    "source:geometry": "Bing imagery",
+    "water": "pond"
+   }
+  },
+  {
+   "type": "way",
+   "id": 838909688,
+   "center": {
+    "lat": 47.4760936,
+    "lon": -120.7912507
+   },
+   "tags": {
+    "alt_name": "Troll Sink Tarn",
+    "ele": "2130",
+    "intermittent": "yes",
+    "name": "Troll Sink",
+    "natural": "water",
+    "note": "Unofficial name, the name originated from the Bill & Peggy Stark map",
+    "source:geometry": "Bing imagery",
+    "water": "pond"
+   }
+  },
+  {
+   "type": "way",
+   "id": 838919524,
+   "center": {
+    "lat": 47.4916005,
+    "lon": -120.7983099
+   },
+   "tags": {
+    "ele": "2325",
+    "intermittent": "yes",
+    "name": "Kobold Sink",
+    "natural": "water",
+    "note": "Unofficial name, the name originated from the Bill & Peggy Stark map",
+    "source:geometry": "Bing imagery",
+    "water": "lake"
+   }
+  },
+  {
+   "type": "way",
+   "id": 839221087,
+   "center": {
+    "lat": 47.4784198,
+    "lon": -120.7865578
+   },
+   "tags": {
+    "ele": "2101",
+    "name": "Pixie Pond",
+    "natural": "water",
+    "note": "Unofficial name, the name originated from the Bill & Peggy Stark map",
+    "source:geometry": "Bing imagery",
+    "water": "lake"
+   }
+  },
+  {
+   "type": "way",
+   "id": 842899929,
+   "center": {
+    "lat": 47.4795845,
+    "lon": -120.7786691
+   },
+   "tags": {
+    "ele": "1964",
+    "intermittent": "yes",
+    "name": "Dryad Pond",
+    "natural": "water",
+    "note": "Unofficial name, the name originated from the Bill & Peggy Stark map",
+    "source:geometry": "Bing imagery",
+    "water": "lake"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1091157866,
+   "center": {
+    "lat": 47.5078372,
+    "lon": -120.7638156
+   },
+   "tags": {
+    "ele": "2057",
+    "name": "Thor Pond",
+    "natural": "water",
+    "note": "Unofficial name, the name originated from the Bill & Peggy Stark map",
+    "water": "pond"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 4152028,
+   "center": {
+    "lat": 47.5047973,
+    "lon": -120.7719514
+   },
+   "tags": {
+    "ele": "2042",
+    "gnis:feature_id": "1519065",
+    "name": "Earle Lake",
+    "natural": "water",
+    "source:geometry": "Bing imagery",
+    "type": "multipolygon",
+    "water": "lake",
+    "wikidata": "Q124365774"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 4152029,
+   "center": {
+    "lat": 47.4785505,
+    "lon": -120.7866213
+   },
+   "tags": {
+    "alt_name": "Contemplation Lake",
+    "ele": "2095.5",
+    "gnis:feature_id": "1531541",
+    "intermittent": "no",
+    "name": "Leprechaun Lake",
+    "natural": "water",
+    "salt": "no",
+    "source:geometry": "Bing imagery",
+    "tidal": "no",
+    "type": "multipolygon",
+    "water": "lake",
+    "wikidata": "Q124361538"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 4152030,
+   "center": {
+    "lat": 47.4802063,
+    "lon": -120.7971629
+   },
+   "tags": {
+    "alt_name": "Rune Lake",
+    "ele": "2164",
+    "gnis:feature_id": "1524335",
+    "intermittent": "no",
+    "name": "Perfection Lake",
+    "natural": "water",
+    "salt": "no",
+    "source:geometry": "Bing imagery",
+    "tidal": "no",
+    "type": "multipolygon",
+    "water": "lake",
+    "wikidata": "Q124361573"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 11521448,
+   "center": {
+    "lat": 47.4777467,
+    "lon": -120.8089775
+   },
+   "tags": {
+    "alt_name": "Enchantment Lakes",
+    "ele": "2296",
+    "gnis:feature_id": "1519345",
+    "name": "Brisingamen Lakelets",
+    "natural": "water",
+    "type": "multipolygon",
+    "water": "lake",
+    "wikidata": "Q49302250"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 11521492,
+   "center": {
+    "lat": 47.4929078,
+    "lon": -120.7946659
+   },
+   "tags": {
+    "ele": "2294",
+    "name": "Lorelei Lakelets",
+    "natural": "water",
+    "note": "Unofficial name, the name originated from the Bill & Peggy Stark map",
+    "source:geometry": "Bing imagery",
+    "type": "multipolygon",
+    "water": "lake"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 11550270,
+   "center": {
+    "lat": 47.4830646,
+    "lon": -120.7499332
+   },
+   "tags": {
+    "ele": "1656",
+    "gnis:feature_id": "1526036",
+    "name": "Snow Lakes",
+    "natural": "water",
+    "source:geometry": "Bing imagery",
+    "type": "multipolygon",
+    "water": "lake",
+    "wikidata": "Q106239029",
+    "wikipedia": "en:Snow Lakes"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 11756016,
+   "center": {
+    "lat": 47.4944888,
+    "lon": -120.7380148
+   },
+   "tags": {
+    "ele": "1504",
+    "gnis:feature_id": "1523556",
+    "intermittent": "no",
+    "name": "Nada Lake",
+    "natural": "water",
+    "salt": "no",
+    "source:geometry": "Bing imagery",
+    "tidal": "no",
+    "type": "multipolygon",
+    "water": "lake",
+    "wikidata": "Q106238904",
+    "wikipedia": "en:Nada Lake"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 17083509,
+   "center": {
+    "lat": 47.5098573,
+    "lon": -120.7448227
+   },
+   "tags": {
+    "ele": "1882",
+    "gnis:feature_id": "1527276",
+    "name": "Toketie Lake",
+    "natural": "water",
+    "source:geometry": "Bing imagery",
+    "type": "multipolygon",
+    "water": "lake",
+    "wikidata": "Q124359453"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 17083799,
+   "center": {
+    "lat": 47.4847691,
+    "lon": -120.7789739
+   },
+   "tags": {
+    "alt_name": "Naiad Lake",
+    "ele": "2009",
+    "gnis:feature_id": "1526979",
+    "intermittent": "no",
+    "name": "Temple Lake",
+    "natural": "water",
+    "salt": "no",
+    "source:geometry": "Bing imagery",
+    "tidal": "no",
+    "type": "multipolygon",
+    "water": "lake",
+    "wikidata": "Q124360156"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 17086353,
+   "center": {
+    "lat": 47.4846778,
+    "lon": -120.7896516
+   },
+   "tags": {
+    "ele": "2243",
+    "gnis:feature_id": "1528620",
+    "name": "Gnome Tarn",
+    "natural": "water",
+    "source": "usgs",
+    "source:geometry": "Bing imagery",
+    "type": "multipolygon",
+    "water": "pond",
+    "wikidata": "Q124361611"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 17086354,
+   "center": {
+    "lat": 47.4788165,
+    "lon": -120.7946083
+   },
+   "tags": {
+    "alt_name": "Sprite Lakelet",
+    "ele": "2162",
+    "gnis:feature_id": "1526426",
+    "intermittent": "no",
+    "name": "Sprite Lake",
+    "natural": "water",
+    "salt": "no",
+    "source": "usgs",
+    "source:geometry": "Bing imagery",
+    "tidal": "no",
+    "type": "multipolygon",
+    "water": "lake",
+    "wikidata": "Q124361544"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 17086355,
+   "center": {
+    "lat": 47.4824871,
+    "lon": -120.7837805
+   },
+   "tags": {
+    "alt_name": "Solitude Lake",
+    "ele": "2068.1",
+    "gnis:feature_id": "1531578",
+    "intermittent": "no",
+    "name": "Lake Viviane",
+    "natural": "water",
+    "salt": "no",
+    "source:geometry": "Bing imagery",
+    "tidal": "no",
+    "type": "multipolygon",
+    "water": "lake",
+    "wikidata": "Q124361486"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 17089252,
+   "center": {
+    "lat": 47.4778764,
+    "lon": -120.8131047
+   },
+   "tags": {
+    "ele": "2305",
+    "name": "Lake Sigrun",
+    "natural": "water",
+    "note": "Unofficial name, the name originated from the Bill & Peggy Stark map",
+    "source:geometry": "Bing imagery",
+    "type": "multipolygon",
+    "water": "lake",
+    "wikidata": "Q124365002"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 17089254,
+   "center": {
+    "lat": 47.4809803,
+    "lon": -120.8180527
+   },
+   "tags": {
+    "alt_name": "Lake Freya",
+    "ele": "2372",
+    "gnis:feature_id": "1527351",
+    "name": "Tranquil Lake",
+    "natural": "water",
+    "source:geometry": "Bing imagery",
+    "type": "multipolygon",
+    "water": "lake",
+    "wikidata": "Q124364346"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 17089255,
+   "center": {
+    "lat": 47.4769725,
+    "lon": -120.8194481
+   },
+   "tags": {
+    "alt_name": "Lake Brynhild",
+    "ele": "2349",
+    "gnis:feature_id": "1521274",
+    "name": "Isolation Lake",
+    "natural": "water",
+    "source": "usgs",
+    "type": "multipolygon",
+    "water": "lake",
+    "wikidata": "Q124364240"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 17089257,
+   "center": {
+    "lat": 47.4822504,
+    "lon": -120.8010636
+   },
+   "tags": {
+    "alt_name": "Talisman Lake",
+    "ele": "2196",
+    "gnis:feature_id": "1521208",
+    "name": "Inspiration Lake",
+    "natural": "water",
+    "source:geometry": "Bing imagery",
+    "type": "multipolygon",
+    "water": "lake",
+    "wikidata": "Q49303170"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 17089259,
+   "center": {
+    "lat": 47.4743414,
+    "lon": -120.80207
+   },
+   "tags": {
+    "ele": "2042",
+    "name": "Crystal Lake",
+    "natural": "water",
+    "note": "Unofficial name, the name originated from the Bill & Peggy Stark map",
+    "source:geometry": "Bing imagery",
+    "type": "multipolygon",
+    "water": "lake",
+    "wikidata": "Q124364089"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 17089537,
+   "center": {
+    "lat": 47.476514,
+    "lon": -120.8139384
+   },
+   "tags": {
+    "ele": "2305",
+    "name": "Lake Olrun",
+    "natural": "water",
+    "note": "Unofficial name, the name originated from the Bill & Peggy Stark map",
+    "source:geometry": "Bing imagery",
+    "type": "multipolygon",
+    "water": "lake",
+    "wikidata": "Q124365132"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 17089538,
+   "center": {
+    "lat": 47.4789887,
+    "lon": -120.8171057
+   },
+   "tags": {
+    "ele": "2352",
+    "name": "Lake Reginleif",
+    "natural": "water",
+    "note": "Unofficial name, the name originated from the Bill & Peggy Stark map",
+    "source:geometry": "Bing imagery",
+    "type": "multipolygon",
+    "water": "lake",
+    "wikidata": "Q124365107"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 17089576,
+   "center": {
+    "lat": 47.4744489,
+    "lon": -120.813288
+   },
+   "tags": {
+    "ele": "2324",
+    "name": "Lake Ladgunn",
+    "natural": "water",
+    "note": "Unofficial name, the name originated from the Bill & Peggy Stark map",
+    "source:geometry": "Bing imagery",
+    "type": "multipolygon",
+    "water": "lake",
+    "wikidata": "Q124365179"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 17090174,
+   "center": {
+    "lat": 47.4973315,
+    "lon": -120.7803966
+   },
+   "tags": {
+    "ele": "2044",
+    "gnis:feature_id": "1525685",
+    "name": "Shield Lake",
+    "natural": "water",
+    "source": "usgs",
+    "source:geometry": "Bing imagery",
+    "type": "multipolygon",
+    "water": "lake",
+    "wikidata": "Q107439339",
+    "wikipedia": "en:Shield Lake"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 17090176,
+   "center": {
+    "lat": 47.5081605,
+    "lon": -120.7658151
+   },
+   "tags": {
+    "ele": "2035",
+    "gnis:feature_id": "1523016",
+    "name": "Mesa Lake",
+    "natural": "water",
+    "source:geometry": "Bing imagery",
+    "type": "multipolygon",
+    "water": "lake",
+    "wikidata": "Q124365752"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 17090401,
+   "center": {
+    "lat": 47.5081333,
+    "lon": -120.7943892
+   },
+   "tags": {
+    "ele": "2254",
+    "gnis:feature_id": "1518009",
+    "name": "Coney Lake",
+    "natural": "water",
+    "source:geometry": "Bing imagery",
+    "type": "multipolygon",
+    "water": "lake",
+    "wikidata": "Q49300841",
+    "wikipedia": "en:Coney Lake (Chelan County, Washington)"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 17094764,
+   "center": {
+    "lat": 47.4931518,
+    "lon": -120.8337937
+   },
+   "tags": {
+    "ele": "1697.7",
+    "gnis:feature_id": "1517919",
+    "name": "Colchuck Lake",
+    "natural": "water",
+    "source:geometry": "Bing imagery",
+    "type": "multipolygon",
+    "water": "lake",
+    "wikidata": "Q105872732",
+    "wikipedia": "en:Colchuck Lake"
+   }
+  }
+ ]
+}

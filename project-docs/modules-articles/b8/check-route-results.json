@@ -1,0 +1,2025 @@
+{
+  "passed": 243,
+  "failed": 0,
+  "checks": [
+    {
+      "part": "1. The join: the ways chained by the nodes they share",
+      "name": "every saved way has a place for each of its nodes, no node twice in one way, and a node two ways share is in one place",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "1. The join: the ways chained by the nodes they share",
+      "name": "the listed ways can be walked in order, each from a node it shares with the way before to one it shares with the way after, without standing on a node twice",
+      "ok": true,
+      "detail": "1 such walks"
+    },
+    {
+      "part": "1. The join: the ways chained by the nodes they share",
+      "name": "of those 1, exactly one holds every place of the sample's file, in order",
+      "ok": true,
+      "detail": "1 do"
+    },
+    {
+      "part": "1. The join: the ways chained by the nodes they share",
+      "name": "the joined line has 2414 places, as facts.json says",
+      "ok": true,
+      "detail": "2414 here"
+    },
+    {
+      "part": "1. The join: the ways chained by the nodes they share",
+      "name": "it is 17.938 miles long by the haversine formula (mean radius 6,371,008.8 m)",
+      "ok": true,
+      "detail": "17.937947 here"
+    },
+    {
+      "part": "1. The join: the ways chained by the nodes they share",
+      "name": "the angle between two vectors gives the same length to a millimetre",
+      "ok": true,
+      "detail": "28868.3276 m and 28868.3276 m"
+    },
+    {
+      "part": "1. The join: the ways chained by the nodes they share",
+      "name": "the saved list holds 30 ways, as facts.json says",
+      "ok": true,
+      "detail": "30"
+    },
+    {
+      "part": "1. The join: the ways chained by the nodes they share",
+      "name": "the names of the ways, in the order first met, are the four facts.json lists",
+      "ok": true,
+      "detail": "Stuart Lake Trail, Colchuck Lake Trail, Aasgard Pass Trail, Snow Lakes Trail"
+    },
+    {
+      "part": "2. The cut: 2414 places to 638",
+      "name": "the sample's file has 638 places, each a longitude and a latitude with at most 5 decimals and a height in whole metres",
+      "ok": true,
+      "detail": "638"
+    },
+    {
+      "part": "2. The cut: 2414 places to 638",
+      "name": "its first feature is the walk, a LineString, and the 5 after it are Points, each with a name",
+      "ok": true,
+      "detail": "Colchuck Lake, Aasgard Pass, Lake Viviane, Snow Lakes, Nada Lake"
+    },
+    {
+      "part": "2. The cut: 2414 places to 638",
+      "name": "every one of its places is a place of the joined line (to 5 decimals), in order",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "2. The cut: 2414 places to 638",
+      "name": "its first and last places are the joined line's first and last",
+      "ok": true,
+      "detail": "-120.8207727,47.5277884 and -120.7096986,47.5441604 joined; -120.82077,47.52779,1036 and -120.7097,47.54416,418 in the file"
+    },
+    {
+      "part": "2. The cut: 2414 places to 638",
+      "name": "before the kept places are rounded, every dropped place lies within 5 m of the stretch that replaced it",
+      "ok": true,
+      "detail": "the furthest is 4.999 m (place 1216 of the joined line)"
+    },
+    {
+      "part": "2. The cut: 2414 places to 638",
+      "name": "every place of the joined line lies within 5 m of the stretch that replaced it, with 0.67 m allowed for the rounding",
+      "ok": true,
+      "detail": "the furthest is 5.349 m (place 1264 of the joined line); from the nearest stretch of all, 5.349 m"
+    },
+    {
+      "part": "2. The cut: 2414 places to 638",
+      "name": "the file is 17.570 miles and 28.276 km by the haversine formula",
+      "ok": true,
+      "detail": "17.569599 miles, 28.275529 km"
+    },
+    {
+      "part": "2. The cut: 2414 places to 638",
+      "name": "its longest step is 206.4 m",
+      "ok": true,
+      "detail": "206.381 m"
+    },
+    {
+      "part": "2. The cut: 2414 places to 638",
+      "name": "no place is written twice running",
+      "ok": true,
+      "detail": "0 steps of no length"
+    },
+    {
+      "part": "2. The cut: 2414 places to 638",
+      "name": "its first place, its last place and its box of longitude and latitude are the ones in facts.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "2. The cut: 2414 places to 638",
+      "name": "the file's own \"changes\" says what was done: \"30 ways joined into one line and cut from 2414 points to 638. Taken 2026-12-23.\"",
+      "ok": true,
+      "detail": "30 ways joined into one line and cut from 2414 points to 638. Taken 2026-12-23."
+    },
+    {
+      "part": "2. The cut: 2414 places to 638",
+      "name": "the file carries its credit, its terms and its licence",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "3. The copies",
+      "name": "the five enchantments.geojson files are byte for byte the same",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "3. The copies",
+      "name": "the two kits are byte for byte the same",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "3. The copies",
+      "name": "the two font files are byte for byte the same, and each has its licence beside it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "3. The copies",
+      "name": "all 7 JSON files of the samples are written as formatJsonValue writes them",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "3. The copies",
+      "name": "each data file is as many bytes as facts.json says",
+      "ok": true,
+      "detail": "27194 and 17537"
+    },
+    {
+      "part": "4. The lengths: haversine, the kit ported, and the kit itself",
+      "name": "the kit holds 111195 metres to a degree, 1609.344 to a mile, and allows 0.05",
+      "ok": true,
+      "detail": "111195, 1609.344, 0.05"
+    },
+    {
+      "part": "4. The lengths: haversine, the kit ported, and the kit itself",
+      "name": "metresBetween is the formula ported here: north and east by metresPerDegree, east narrowed by the cosine of the first place's latitude",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "4. The lengths: haversine, the kit ported, and the kit itself",
+      "name": "02-length holds the same three lines, the same 111195 and the same 1609.344",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "4. The lengths: haversine, the kit ported, and the kit itself",
+      "name": "enchantments.geojson: the kit's flat formula and the haversine formula agree to a thousandth of a mile",
+      "ok": true,
+      "detail": "haversine 17.5695994 miles, the kit's formula 17.5695910: 0.014 m apart over the whole line, 1 part in 2,082,349, the same to 6 figures"
+    },
+    {
+      "part": "4. The lengths: haversine, the kit ported, and the kit itself",
+      "name": "enchantments.geojson: kit.miles(), compiled by the command line, gives what the port gives",
+      "ok": true,
+      "detail": "17.569590990718254 from Pathogen, 17.569590990718254 here"
+    },
+    {
+      "part": "4. The lengths: haversine, the kit ported, and the kit itself",
+      "name": "enchantments.geojson: kit.steps() gives 637 steps, each the port's to a thousandth of a millimetre",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "4. The lengths: haversine, the kit ported, and the kit itself",
+      "name": "forest-service.geojson: the kit's flat formula and the haversine formula agree to a thousandth of a mile",
+      "ok": true,
+      "detail": "haversine 15.3200301 miles, the kit's formula 15.3198095: 0.355 m apart over the whole line, 1 part in 69,427, the same to 4 figures"
+    },
+    {
+      "part": "4. The lengths: haversine, the kit ported, and the kit itself",
+      "name": "forest-service.geojson: kit.miles(), compiled by the command line, gives what the port gives",
+      "ok": true,
+      "detail": "15.319809460739819 from Pathogen, 15.319809460739819 here"
+    },
+    {
+      "part": "4. The lengths: haversine, the kit ported, and the kit itself",
+      "name": "forest-service.geojson: kit.steps() gives 496 steps, each the port's to a thousandth of a millimetre",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "4. The lengths: haversine, the kit ported, and the kit itself",
+      "name": "kit.apart() for an order of 18 miles is the share worked out here, for both files",
+      "ok": true,
+      "detail": "0.02391161162676367 and 0.1488994744033434 from Pathogen; 0.02391161162676367 and 0.1488994744033434 here"
+    },
+    {
+      "part": "4. The lengths: haversine, the kit ported, and the kit itself",
+      "name": "kit.allowed is 0.05, and 0.05 * 100 prints as 5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "5. The Forest Service's file, rebuilt from the three trails as sent",
+      "name": "the Colchuck Lake Trail starts on a vertex of the Stuart Lake Trail (within a metre)",
+      "ok": true,
+      "detail": "0.000 m from vertex 149 of 310"
+    },
+    {
+      "part": "5. The Forest Service's file, rebuilt from the three trails as sent",
+      "name": "the Stuart Lake Trail is published from the trailhead and the Snow Lakes Trail from its trailhead end, so the second is turned round",
+      "ok": true,
+      "detail": "the Stuart Lake Trail starts 16 m from OpenStreetMap's start"
+    },
+    {
+      "part": "5. The Forest Service's file, rebuilt from the three trails as sent",
+      "name": "Stuart Lake Trail #1599, trailhead to the fork: 150 places and 2.208 miles as sent",
+      "ok": true,
+      "detail": "150 places, 2.208084 miles"
+    },
+    {
+      "part": "5. The Forest Service's file, rebuilt from the three trails as sent",
+      "name": "Colchuck Lake Trail #1599.1: 213 places and 1.566 miles as sent",
+      "ok": true,
+      "detail": "213 places, 1.565628 miles"
+    },
+    {
+      "part": "5. The Forest Service's file, rebuilt from the three trails as sent",
+      "name": "Snow Lakes Trail #1553, from its mile 1, turned round: 993 places and 9.683 miles as sent",
+      "ok": true,
+      "detail": "993 places, 9.682743 miles"
+    },
+    {
+      "part": "5. The Forest Service's file, rebuilt from the three trails as sent",
+      "name": "the three come to 13.456 miles",
+      "ok": true,
+      "detail": "13.456455"
+    },
+    {
+      "part": "5. The Forest Service's file, rebuilt from the three trails as sent",
+      "name": "the Colchuck Lake Trail and the Snow Lakes Trail are within 1% of the Forest Service's own segment_length for each",
+      "ok": true,
+      "detail": "1.566 against 1.568, and 9.683 against 9.694 (its gis_miles: 1.578 and 9.812)"
+    },
+    {
+      "part": "5. The Forest Service's file, rebuilt from the three trails as sent",
+      "name": "the Snow Lakes Trail is published from its mile 1 (bmp 1), as the file's \"to\" says",
+      "ok": true,
+      "detail": "bmp 1, emp 10.6944"
+    },
+    {
+      "part": "5. The Forest Service's file, rebuilt from the three trails as sent",
+      "name": "the sample's file has 497 places",
+      "ok": true,
+      "detail": "497"
+    },
+    {
+      "part": "5. The Forest Service's file, rebuilt from the three trails as sent",
+      "name": "every one of its places is a place of the three pieces put end to end (to 5 decimals), in order",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "5. The Forest Service's file, rebuilt from the three trails as sent",
+      "name": "each piece's first and last place is in the file",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "5. The Forest Service's file, rebuilt from the three trails as sent",
+      "name": "every place the Forest Service sent, of the pieces used, lies within 5 m of the file's line (and 0.67 m for the rounding)",
+      "ok": true,
+      "detail": "the furthest is 5.098 m"
+    },
+    {
+      "part": "5. The Forest Service's file, rebuilt from the three trails as sent",
+      "name": "its longest step is 3324.3 m and the next longest 189.9 m",
+      "ok": true,
+      "detail": "3324.342 and 189.853"
+    },
+    {
+      "part": "5. The Forest Service's file, rebuilt from the three trails as sent",
+      "name": "the long step is the jump from the end of the Colchuck Lake Trail to the top of the Snow Lakes Trail: 3324.3 m, 2.066 miles",
+      "ok": true,
+      "detail": "step 138: -120.83444,47.49706 to -120.79513,47.48334; 3324.282 m as sent, 3324.342 m in the file"
+    },
+    {
+      "part": "5. The Forest Service's file, rebuilt from the three trails as sent",
+      "name": "with the jump, the file's places add up to 15.320 miles",
+      "ok": true,
+      "detail": "15.320030"
+    },
+    {
+      "part": "5. The Forest Service's file, rebuilt from the three trails as sent",
+      "name": "its first and last places are facts.json's",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "5. The Forest Service's file, rebuilt from the three trails as sent",
+      "name": "OpenStreetMap's line has 3.7 miles between the places nearest the two ends of the jump, and 0.98 from the place nearest the Forest Service's last to the trailhead, as facts.json says",
+      "ok": true,
+      "detail": "3.7000 and 0.9796 here"
+    },
+    {
+      "part": "6. The heights",
+      "name": "osm-route-line.json, the places the heights were asked for, is the joined line of part 1 with each place rounded to 5 decimals: 2414 places, in order",
+      "ok": true,
+      "detail": "2414 places"
+    },
+    {
+      "part": "6. The heights",
+      "name": "the Survey's saved answers hold a height for every one of them, each from a grid of 1 m",
+      "ok": true,
+      "detail": "2414 answers for 2414 places"
+    },
+    {
+      "part": "6. The heights",
+      "name": "every kept place's third number is the Survey's answer for that place, rounded to a whole metre",
+      "ok": true,
+      "detail": "the furthest from its answer is 0.500 m"
+    },
+    {
+      "part": "6. The heights",
+      "name": "the lowest place is 400 m (1312 ft), the highest 2387 m (7831 ft), the start 1036 m (3399 ft) and the finish 418 m (1371 ft), a foot being 0.3048 m",
+      "ok": true,
+      "detail": "lowest 400 m at place 633, highest 2387 m at place 217, start 1036 m, finish 418 m"
+    },
+    {
+      "part": "6. The heights",
+      "name": "from the start to the highest place is 4432 ft, and that is also the two heights in feet, one taken from the other",
+      "ok": true,
+      "detail": "1351 m is 4432.41 ft"
+    },
+    {
+      "part": "6. The heights",
+      "name": "every rise from one kept place to the next adds up to 5200 ft and every fall to 7228 ft, as facts.json says",
+      "ok": true,
+      "detail": "1585 m up and 2203 m down"
+    },
+    {
+      "part": "6. The heights",
+      "name": "with the climb counted the walk is 17.856 miles, 1.63% longer than on the map, as facts.json says",
+      "ok": true,
+      "detail": "17.8557 miles, 1.628% here"
+    },
+    {
+      "part": "6. The heights",
+      "name": "kit.feet(), compiled by the command line, writes 15 heights as the port does and as they should read: 0; 1,312; 1,371; 3,399; 7,831; 10,000; 100; 999; 999; 1,000; 1,005; 10,001; 10,100; 12,345; 29,032",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "6. The heights",
+      "name": "kit.hasHeights() is true of the walk and false of the Forest Service's file, which has none",
+      "ok": true,
+      "detail": "true false"
+    },
+    {
+      "part": "6. The heights",
+      "name": "kit.turns() finds the turns this script finds another way, at 10, 20, 30, 60, 100, 150 m",
+      "ok": true,
+      "detail": "10 m: 0 104 106 132 137 150 161 217 279 284 420 428 633 637 | 20 m: 0 132 137 150 161 217 420 428 637 | 30 m: 0 217 637 | 60 m: 0 217 637 | 100 m: 0 217 637 | 150 m: 0 217 637"
+    },
+    {
+      "part": "6. The heights",
+      "name": "and on 24 lists of heights made up here, with many small rises and falls and places of one height: 135 turns in all, the same in both",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "6. The heights",
+      "name": "at 60 m the walk's turns are places 0, 217, 637: the start, the highest place and the finish",
+      "ok": true,
+      "detail": "0, 217, 637"
+    },
+    {
+      "part": "6. The heights",
+      "name": "the 5 named places are OpenStreetMap's, each at the middle it gives (to 5 decimals), and each name is one place there",
+      "ok": true,
+      "detail": "Colchuck Lake: 1 in the saved answer; Aasgard Pass: 1 in the saved answer; Lake Viviane: 1 in the saved answer; Snow Lakes: 1 in the saved answer; Nada Lake: 1 in the saved answer"
+    },
+    {
+      "part": "6. The heights",
+      "name": "the kept place nearest each, and how far off the walk it is, are what facts.json says",
+      "ok": true,
+      "detail": "Colchuck Lake: place 140, 214 m; Aasgard Pass: place 214, 6 m; Lake Viviane: place 317, 185 m; Snow Lakes: place 419, 127 m; Nada Lake: place 450, 250 m"
+    },
+    {
+      "part": "6. The heights",
+      "name": "and the walk's height at each, in metres and in feet, is what facts.json says",
+      "ok": true,
+      "detail": "Colchuck Lake: 1700 m, 5577 ft; Aasgard Pass: 2376 m, 7795 ft; Lake Viviane: 2101 m, 6893 ft; Snow Lakes: 1658 m, 5440 ft; Nada Lake: 1507 m, 4944 ft"
+    },
+    {
+      "part": "6. The heights",
+      "name": "the kit's labelled() asks highsAndLows() for turns of 60 m, gives a turn a name within 400 m and leaves out a place more than 1,000 m off the walk",
+      "ok": true,
+      "detail": "60 m, 400 m and 1000 m"
+    },
+    {
+      "part": "6. The heights",
+      "name": "the print carries seven labels, in walking order: Start (place 0, 3,399 ft); Colchuck Lake (place 140, 5,577 ft); Aasgard Pass (place 217, 7,831 ft); Lake Viviane (place 317, 6,893 ft); Snow Lakes (place 419, 5,440 ft); Nada Lake (place 450, 4,944 ft); Finish (place 637, 1,371 ft)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "6. The heights",
+      "name": "kit.labelled(), compiled by the command line, gives the same seven places and names, and kit.namedPlaces() the same five",
+      "ok": true,
+      "detail": "[{\"index\":0,\"name\":\"Start\"},{\"index\":140,\"name\":\"Colchuck Lake\"},{\"index\":217,\"name\":\"Aasgard Pass\"},{\"index\":317,\"name\":\"Lake Viviane\"},{\"index\":419,\"name\":\"Snow Lakes\"},{\"index\":450,\"name\":\"Nada Lake\"},{\"index\":637,\"name\":\"Finish\"}]"
+    },
+    {
+      "part": "6. The heights",
+      "name": "kit.profileOf() words them as worked out here: 3,399 ft  Start / 5,577 ft  Colchuck Lake / 7,831 ft  Aasgard Pass / 6,893 ft  Lake Viviane / 5,440 ft  Snow Lakes / 4,944 ft  Nada Lake / 1,371 ft  Finish",
+      "ok": true,
+      "detail": "[{\"index\":0,\"words\":\"3,399 ft  Start\"},{\"index\":140,\"words\":\"5,577 ft  Colchuck Lake\"},{\"index\":217,\"words\":\"7,831 ft  Aasgard Pass\"},{\"index\":317,\"words\":\"6,893 ft  Lake Viviane\"},{\"index\":419,\"words\":\"5,440 ft  Snow Lakes\"},{\"index\":450,\"words\":\"4,944 ft  Nada Lake\"},{\"index\":637,\"words\":\"1,371 ft  Finish\"}]"
+    },
+    {
+      "part": "6. The heights",
+      "name": "\"Aasgard Pass\" is the walk's highest place, which took the name: the place nearest the pass is within 400 m of it",
+      "ok": true,
+      "detail": "the highest place is 114 m from the place nearest the pass, and 108 m from the pass itself"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "the kit's layout() can be read, and on A3 a unit is a hundredth of the width and the walk's frame, the labels, the profile's strip and the lettering come one under the other",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "7. The drawings",
+      "name": "01-line: the drawing beside the program holds what the program draws now",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "7. The drawings",
+      "name": "01-line: its viewBox is 0 0 360 270, as the program defines it",
+      "ok": true,
+      "detail": "0 0 360 270"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "01-line: the walk is one M and 638 L, and nothing else",
+      "ok": true,
+      "detail": "638 L; "
+    },
+    {
+      "part": "7. The drawings",
+      "name": "01-line: every point is where the port of fit() puts it; the first at 84.321, 81.149 and the last at 318.732, 30.000",
+      "ok": true,
+      "detail": "the furthest is 0 from its place"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "01-line: the line keeps its shape: from its westmost place to its eastmost, over its southmost to its northmost, is the same ratio on the page as on the ground to 0.25%",
+      "ok": true,
+      "detail": "1.05549 on the page, 1.05533 on the ground: 0.015% apart"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "01-line: the walk stays inside its frame and touches two facing sides of it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "7. The drawings",
+      "name": "02-length: the drawing beside the program holds what the program draws now",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "7. The drawings",
+      "name": "02-length: its viewBox is 0 0 360 355, as the program defines it",
+      "ok": true,
+      "detail": "0 0 360 355"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "02-length: the walk is one M and 638 L, and nothing else",
+      "ok": true,
+      "detail": "638 L; "
+    },
+    {
+      "part": "7. The drawings",
+      "name": "02-length: every point is where the port of fit() puts it; the first at 93.434, 76.277 and the last at 305.520, 30.000",
+      "ok": true,
+      "detail": "the furthest is 0 from its place"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "02-length: the line keeps its shape: from its westmost place to its eastmost, over its southmost to its northmost, is the same ratio on the page as on the ground to 0.25%",
+      "ok": true,
+      "detail": "1.05549 on the page, 1.05533 on the ground: 0.015% apart"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "02-length: the walk stays inside its frame and touches two facing sides of it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "7. The drawings",
+      "name": "04-poster: the drawing beside the program holds what the program draws now",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "7. The drawings",
+      "name": "04-poster: its viewBox is 0 0 210 297, its paper",
+      "ok": true,
+      "detail": "0 0 210 297"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "04-poster: the walk is one M and 638 L, and nothing else",
+      "ok": true,
+      "detail": "638 L; "
+    },
+    {
+      "part": "7. The drawings",
+      "name": "04-poster: every point is where the port of fit() puts it; the first at 58.992, 43.495 and the last at 171.710, 18.900",
+      "ok": true,
+      "detail": "the furthest is 0 from its place"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "04-poster: the line keeps its shape: from its westmost place to its eastmost, over its southmost to its northmost, is the same ratio on the page as on the ground to 0.25%",
+      "ok": true,
+      "detail": "1.05549 on the page, 1.05533 on the ground: 0.015% apart"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "04-poster: the walk stays inside its frame and touches two facing sides of it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "7. The drawings",
+      "name": "05-prints main: the drawing beside the program holds what the program draws now",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "7. The drawings",
+      "name": "05-prints main: its viewBox is 0 0 297 420, its paper",
+      "ok": true,
+      "detail": "0 0 297 420"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "05-prints main: the walk is one M and 638 L, and nothing else",
+      "ok": true,
+      "detail": "638 L; "
+    },
+    {
+      "part": "7. The drawings",
+      "name": "05-prints main: every point is where the port of fit() puts it; the first at 83.439, 61.511 and the last at 242.838, 26.730",
+      "ok": true,
+      "detail": "the furthest is 0 from its place"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "05-prints main: the line keeps its shape: from its westmost place to its eastmost, over its southmost to its northmost, is the same ratio on the page as on the ground to 0.25%",
+      "ok": true,
+      "detail": "1.05549 on the page, 1.05533 on the ground: 0.015% apart"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "05-prints main: the walk stays inside its frame and touches two facing sides of it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "7. The drawings",
+      "name": "05-prints proof: the drawing beside the program holds what the program draws now",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "7. The drawings",
+      "name": "05-prints proof: its viewBox is 0 0 360 330, as the program defines it",
+      "ok": true,
+      "detail": "0 0 360 330"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "05-prints proof: the walk is one M and 638 L, and nothing else",
+      "ok": true,
+      "detail": "638 L; "
+    },
+    {
+      "part": "7. The drawings",
+      "name": "05-prints proof: every point is where the port of fit() puts it; the first at 84.321, 75.149 and the last at 318.732, 24.000",
+      "ok": true,
+      "detail": "the furthest is 0 from its place"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "05-prints proof: the line keeps its shape: from its westmost place to its eastmost, over its southmost to its northmost, is the same ratio on the page as on the ground to 0.25%",
+      "ok": true,
+      "detail": "1.05549 on the page, 1.05533 on the ground: 0.015% apart"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "05-prints proof: the walk stays inside its frame and touches two facing sides of it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "7. The drawings",
+      "name": "02-length: its words are: 638 places, 17.6 miles / from 47.5278° N, 120.8208° W / to 47.5442° N, 120.7097° W",
+      "ok": true,
+      "detail": "638 places, 17.6 miles / from 47.5278° N, 120.8208° W / to 47.5442° N, 120.7097° W"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "02-length: a ring of radius 4 is on its first place and one on its last",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "7. The drawings",
+      "name": "proof: its words are: 638 places add up to 17.6 miles. The order prints 18 miles: 2.4% apart, and 5% is allowed. The longest step is 206 m. Steps longer than 500 m: 0.",
+      "ok": true,
+      "detail": "638 places add up to 17.6 miles. / The order prints 18 miles: 2.4% apart, and 5% is allowed. / The longest step is 206 m. / Steps longer than 500 m: 0."
+    },
+    {
+      "part": "7. The drawings",
+      "name": "proof: a dot of radius 0.9 is on each of the 638 places and no line is orange",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "7. The drawings",
+      "name": "proof: `far` is 500, as the post says",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "7. The drawings",
+      "name": "proof on the Forest Service's file: its words are: 497 places add up to 15.3 miles. The order prints 18 miles: 14.9% apart, and 5% is allowed. The longest step is 3324 m. Steps longer than 500 m: 1.",
+      "ok": true,
+      "detail": "497 places add up to 15.3 miles. / The order prints 18 miles: 14.9% apart, and 5% is allowed. / The longest step is 3324 m. / Steps longer than 500 m: 1."
+    },
+    {
+      "part": "7. The drawings",
+      "name": "there, one orange line is drawn, from the last place of the Colchuck Lake Trail to the first of the Snow Lakes Trail, with a ring at each end",
+      "ok": true,
+      "detail": "M 46.138175998925334 167.57280000001992 L 135.35669586128242 213.67200000001753"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "there, the kit's formula gives the jump as the haversine formula does, to a metre",
+      "ok": true,
+      "detail": "3324.00 m and 3324.34 m"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "04-poster: a ring of 1.1 units is on the first place, and a ring with a dot of 0.2 units in it on the last",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "7. The drawings",
+      "name": "04-poster: the credit is \"Map data from OpenStreetMap · openstreetmap.org/copyright · Heights: U.S. Geological Survey\", in the middle, 8 units from the foot",
+      "ok": true,
+      "detail": "[{\"x\":105,\"y\":268.785,\"text\":\"Map data from OpenStreetMap · openstreetmap.org/copyright · Heights: U.S. Geological Survey\"}]"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "04-poster: the profile is one closed shape: from the strip's foot, through 638 points, back to the foot",
+      "ok": true,
+      "detail": "640 points"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "04-poster: every point of the profile is where the port of profileOf() puts it; the first at 18.900, 182.344, the highest (place 217) at 72.893, 167.805, the last at 191.100, 188.995",
+      "ok": true,
+      "detail": "the furthest is 2.5579538487363607e-13 from its place"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "04-poster: the highest place sits at the strip's top, the lowest a fifth of the way up, and the profile runs the strip's whole width",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "7. The drawings",
+      "name": "04-poster: 7 leaders, one from each labelled place of the profile (0, 140, 217, 317, 419, 450, 637) straight up to 164.84",
+      "ok": true,
+      "detail": "7 leaders"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "05-prints main: a ring of 1.1 units is on the first place, and a ring with a dot of 0.2 units in it on the last",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "7. The drawings",
+      "name": "05-prints main: the credit is \"Map data from OpenStreetMap · openstreetmap.org/copyright · Heights: U.S. Geological Survey\", in the middle, 8 units from the foot",
+      "ok": true,
+      "detail": "[{\"x\":148.5,\"y\":380.1,\"text\":\"Map data from OpenStreetMap · openstreetmap.org/copyright · Heights: U.S. Geological Survey\"}]"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "05-prints main: the profile is one closed shape: from the strip's foot, through 638 points, back to the foot",
+      "ok": true,
+      "detail": "640 points"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "05-prints main: every point of the profile is where the port of profileOf() puts it; the first at 26.730, 257.861, the highest (place 217) at 103.091, 237.300, the last at 270.270, 267.266",
+      "ok": true,
+      "detail": "the furthest is 3.694822225952521e-13 from its place"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "05-prints main: the highest place sits at the strip's top, the lowest a fifth of the way up, and the profile runs the strip's whole width",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "7. The drawings",
+      "name": "05-prints main: 7 leaders, one from each labelled place of the profile (0, 140, 217, 317, 419, 450, 637) straight up to 233.10",
+      "ok": true,
+      "detail": "7 leaders"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "03-heights: the drawing beside the program holds what the program draws now",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "7. The drawings",
+      "name": "03-heights: its viewBox is 0 0 360 280, as the program defines it",
+      "ok": true,
+      "detail": "0 0 360 280"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "03-heights: its profile is the same shape in its own strip, 638 points, each where the port puts it; the highest at 124.064, 40.000",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "7. The drawings",
+      "name": "03-heights: one ring of radius 4, on its highest place",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "7. The drawings",
+      "name": "03-heights: its four lines are: Start: 3,399 ft / Highest: 7,831 ft, 5.5 miles along / Lowest: 1,312 ft, 17.5 miles along / Finish: 1,371 ft, 17.6 miles along",
+      "ok": true,
+      "detail": "Start: 3,399 ft / Highest: 7,831 ft, 5.5 miles along / Lowest: 1,312 ft, 17.5 miles along / Finish: 1,371 ft, 17.6 miles along"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "03-heights: its own feet and metresBetween are the kit's, line for line",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "7. The drawings",
+      "name": "the kit's milesAlong gives a number for every place, and its last is kit.miles()",
+      "ok": true,
+      "detail": "638 numbers, the last 17.569590990718254"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "of the three orders, only the third, \"for the desk\", has a title the kit makes smaller to fit",
+      "ok": true,
+      "detail": "made smaller: for the desk; the title is asked for at 13 units"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "a capital letter is 0.7 of the font size its line is set at",
+      "ok": true,
+      "detail": "the T of the title is 27.027 tall at a size of 38.610: 0.700 of it"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "the kit says how large a label is set and how far over the foot of the labels it starts, each in units",
+      "ok": true,
+      "detail": "1.9 and 0.8"
+    },
+    {
+      "part": "7. The drawings",
+      "name": "on each of the table's papers the title stays below the profile, the labels below the walk's frame and the credit below the lettering",
+      "ok": true,
+      "detail": "A4: fine | A3: fine | 18 x 24 in: fine"
+    },
+    {
+      "part": "8. The messages",
+      "name": "the Forest Service's file in main.pathogen: main.pathogen stops with \"the order prints 18 miles, and the file's 497 places add up to 15.3: more than 5% apart. Is the file the whole walk?\"",
+      "ok": true,
+      "detail": "Error: parts/poster.pathogen line 283, col 3: assertion failed: the order prints 18 miles, and the file's 497 places add up to 15.3: more than 5% apart. Is the file the whole walk?\n  called from main.pathogen line 30"
+    },
+    {
+      "part": "8. The messages",
+      "name": "the Forest Service's file in main.pathogen: raised on line 283 of parts/poster.pathogen, the line of that assert, and called from line 30 of main.pathogen, the line of kit.mustAgree",
+      "ok": true,
+      "detail": "Error: parts/poster.pathogen line 283, col 3: assertion failed: the order prints 18 miles, and the file's 497 places add up to 15.3: more than 5% apart. Is the file the whole walk?\n  called from main.pathogen line 30"
+    },
+    {
+      "part": "8. The messages",
+      "name": "miles: \"18\": main.pathogen stops with a message that begins \"the order first light needs miles as a number with no quotes and no unit, such as 18.\"",
+      "ok": true,
+      "detail": "Error: parts/poster.pathogen line 50, col 3: assertion failed: the order first light needs miles as a number with no quotes and no unit, such as 18. It has the words \"18\"\n  called from main.pathogen line 22"
+    },
+    {
+      "part": "8. The messages",
+      "name": "miles: \"18\": raised on line 50 of parts/poster.pathogen, the line of that assert, and called from line 22 of main.pathogen, the line of kit.orderNamed",
+      "ok": true,
+      "detail": "Error: parts/poster.pathogen line 50, col 3: assertion failed: the order first light needs miles as a number with no quotes and no unit, such as 18. It has the words \"18\"\n  called from main.pathogen line 22"
+    },
+    {
+      "part": "8. The messages",
+      "name": "background: #f4f1ea: main.pathogen stops with a message that begins \"the order first light needs a colour for background:\"",
+      "ok": true,
+      "detail": "Error: parts/poster.pathogen line 52, col 5: assertion failed: the order first light needs a colour for background: a # and six characters, in quotes, as \"#f4f1ea\". YAML reads a bare # as the start of a comment. It has nothing\n  called from main.pathogen line 22"
+    },
+    {
+      "part": "8. The messages",
+      "name": "background: #f4f1ea: raised on line 52 of parts/poster.pathogen, the line of that assert, and called from line 22 of main.pathogen, the line of kit.orderNamed",
+      "ok": true,
+      "detail": "Error: parts/poster.pathogen line 52, col 5: assertion failed: the order first light needs a colour for background: a # and six characters, in quotes, as \"#f4f1ea\". YAML reads a bare # as the start of a comment. It has nothing\n  called from main.pathogen line 22"
+    },
+    {
+      "part": "8. The messages",
+      "name": "background: A3, a paper's name where a colour goes: main.pathogen stops with a message that begins \"the order first light needs a colour for background:\"",
+      "ok": true,
+      "detail": "Error: parts/poster.pathogen line 52, col 5: assertion failed: the order first light needs a colour for background: a # and six characters, in quotes, as \"#f4f1ea\". YAML reads a bare # as the start of a comment. It has the words \"A3\"\n  called from main.pathogen line 22"
+    },
+    {
+      "part": "8. The messages",
+      "name": "background: A3, a paper's name where a colour goes: raised on line 52 of parts/poster.pathogen, the line of that assert, and called from line 22 of main.pathogen, the line of kit.orderNamed",
+      "ok": true,
+      "detail": "Error: parts/poster.pathogen line 52, col 5: assertion failed: the order first light needs a colour for background: a # and six characters, in quotes, as \"#f4f1ea\". YAML reads a bare # as the start of a comment. It has the words \"A3\"\n  called from main.pathogen line 22"
+    },
+    {
+      "part": "8. The messages",
+      "name": "date: 2026, a year alone: main.pathogen stops with a message that begins \"the order first light needs a date, written as words: put a number alone, such as a year, in quotes.\"",
+      "ok": true,
+      "detail": "Error: parts/poster.pathogen line 48, col 5: assertion failed: the order first light needs a date, written as words: put a number alone, such as a year, in quotes. It has 2026\n  called from main.pathogen line 22"
+    },
+    {
+      "part": "8. The messages",
+      "name": "date: 2026, a year alone: raised on line 48 of parts/poster.pathogen, the line of that assert, and called from line 22 of main.pathogen, the line of kit.orderNamed",
+      "ok": true,
+      "detail": "Error: parts/poster.pathogen line 48, col 5: assertion failed: the order first light needs a date, written as words: put a number alone, such as a year, in quotes. It has 2026\n  called from main.pathogen line 22"
+    },
+    {
+      "part": "8. The messages",
+      "name": "an order the table doesn't have, 'first lite': main.pathogen stops with \"no order is named first lite: the table has [first light, after dark, for the desk]\"",
+      "ok": true,
+      "detail": "Error: parts/poster.pathogen line 23, col 3: assertion failed: no order is named first lite: the table has [first light, after dark, for the desk]\n  called from main.pathogen line 22"
+    },
+    {
+      "part": "8. The messages",
+      "name": "an order the table doesn't have, 'first lite': raised on line 23 of parts/poster.pathogen, the line of that assert, and called from line 22 of main.pathogen, the line of kit.orderNamed",
+      "ok": true,
+      "detail": "Error: parts/poster.pathogen line 23, col 3: assertion failed: no order is named first lite: the table has [first light, after dark, for the desk]\n  called from main.pathogen line 22"
+    },
+    {
+      "part": "8. The messages",
+      "name": "a paper wider than it is tall: A3 as 420 by 297: main.pathogen stops with a message that begins \"the paper A3 is 420 wide and 297 tall.\"",
+      "ok": true,
+      "detail": "Error: parts/poster.pathogen line 62, col 3: assertion failed: the paper A3 is 420 wide and 297 tall. The kit lays out an upright page, taller than it is wide\n  called from main.pathogen line 23"
+    },
+    {
+      "part": "8. The messages",
+      "name": "a paper wider than it is tall: A3 as 420 by 297: raised on line 62 of parts/poster.pathogen, the line of that assert, and called from line 23 of main.pathogen, the line of kit.paperNamed",
+      "ok": true,
+      "detail": "Error: parts/poster.pathogen line 62, col 3: assertion failed: the paper A3 is 420 wide and 297 tall. The kit lays out an upright page, taller than it is wide\n  called from main.pathogen line 23"
+    },
+    {
+      "part": "8. The messages",
+      "name": "two orders named first light: main.pathogen stops with \"2 rows are named first light, and a name is for one order\"",
+      "ok": true,
+      "detail": "Error: parts/poster.pathogen line 24, col 3: assertion failed: 2 rows are named first light, and a name is for one order\n  called from main.pathogen line 22"
+    },
+    {
+      "part": "8. The messages",
+      "name": "two orders named first light: raised on line 24 of parts/poster.pathogen, the line of that assert, and called from line 22 of main.pathogen, the line of kit.orderNamed",
+      "ok": true,
+      "detail": "Error: parts/poster.pathogen line 24, col 3: assertion failed: 2 rows are named first light, and a name is for one order\n  called from main.pathogen line 22"
+    },
+    {
+      "part": "8. The messages",
+      "name": "an order with no date: main.pathogen stops with a message that begins \"the order first light needs a date\"",
+      "ok": true,
+      "detail": "Error: parts/poster.pathogen line 48, col 5: assertion failed: the order first light needs a date, written as words: put a number alone, such as a year, in quotes. It has nothing\n  called from main.pathogen line 22"
+    },
+    {
+      "part": "8. The messages",
+      "name": "an order with no date: raised on line 48 of parts/poster.pathogen, the line of that assert, and called from line 22 of main.pathogen, the line of kit.orderNamed",
+      "ok": true,
+      "detail": "Error: parts/poster.pathogen line 48, col 5: assertion failed: the order first light needs a date, written as words: put a number alone, such as a year, in quotes. It has nothing\n  called from main.pathogen line 22"
+    },
+    {
+      "part": "8. The messages",
+      "name": "the post's ```text fence is that message as the error panel lays it out: the file, `Line N: assertion failed: ...`, `called from main.pathogen line N`",
+      "ok": true,
+      "detail": "parts/poster.pathogen\nLine 283: assertion failed: the order prints 18 miles, and the file's 497 places add up to 15.3: more than 5% apart. Is the file the whole walk?\ncalled from main.pathogen line 30"
+    },
+    {
+      "part": "8. The messages",
+      "name": "\"The table\" quotes messages in italics (3 of them) and describes the one that lists the names",
+      "ok": true,
+      "detail": "the order first light needs a date, written as words: put a number alone, such as a year, in quotes. It has nothing | the order first light needs miles as a number with no quotes and no unit, such as 18. It has the words \"18\" | the order first light needs a colour for background: a # and six characters, in quotes, as \"#f4f1ea\". YAML reads a bare # as the start of a comment. It has nothing"
+    },
+    {
+      "part": "8. The messages",
+      "name": "the post's *the order first light needs a date, written as words: put a number alone, such as a year, in quotes. It has nothing* is a whole message main.pathogen stops with, word for word",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "8. The messages",
+      "name": "the post's *the order first light needs miles as a number with no quotes and no unit, such as 18. It has the words \"18\"* is a whole message main.pathogen stops with, word for word",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "8. The messages",
+      "name": "the post's *the order first light needs a colour for background: a # and six characters, in quotes, as \"#f4f1ea\". YAML reads a bare # as the start of a comment. It has nothing* is a whole message main.pathogen stops with, word for word",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "8. The messages",
+      "name": "the post types the colour mistake as the table would have it: `background: #f4f1ea`",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "8. The messages",
+      "name": "the message for a name the table lacks lists the names it has: first light, after dark, for the desk",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "8. The messages",
+      "name": "a walk whose file names no credit is drawn as before, with no line of small print",
+      "ok": true,
+      "detail": "0 lines of small print"
+    },
+    {
+      "part": "9. What the post shows of the files",
+      "name": "every line of the post's 19 Pathogen listings is a line of a sample (but the one import the post tells the reader to type)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "9. What the post shows of the files",
+      "name": "the post's GeoJSON listing is the file with its places cut to the first three and its named places to one: the same properties word for word, the same three places with their heights, and one of the file's own Points",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "9. What the post shows of the files",
+      "name": "the post's YAML listing is orders.yaml down to the end of its first order, line for line",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "9. What the post shows of the files",
+      "name": "each sample the post embeds is there with its drawing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"With its 638 places cut to three\"",
+      "ok": true,
+      "detail": "638 places in the file"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"this walk is 30 separate pieces of path\"",
+      "ok": true,
+      "detail": "30 entries in the saved list, 30 different ways (0 are listed twice)"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"separate pieces of path, named Stuart Lake Trail, Colchuck Lake Trail, Aasgard Pass Trail and Snow Lakes Trail.\"",
+      "ok": true,
+      "detail": "30 ways have one of the four names; 0 have no name"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"dropped every place that lay within about 5 metres of the line drawn without it\"",
+      "ok": true,
+      "detail": "the furthest dropped place is 5.00 m from the stretch that replaced it before the kept places are rounded, and 5.35 m after (part 2)"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"That left 638 of 2,414.\"",
+      "ok": true,
+      "detail": "638 of 2414"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"\"changes\": \"30 ways joined into one line and cut from 2414 points to 638. Taken 2026-12-23.\"\"",
+      "ok": true,
+      "detail": "the file's own: \"30 ways joined into one line and cut from 2414 points to 638. Taken 2026-12-23.\"; 30 different ways, 2414 places, 638 kept, taken 2026-12-23T02:15:47Z. The listing has to be the file, word for word, and its count of ways the number of different ways. The date is the day in UTC."
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"At 47.5 degrees north, `narrow` is 0.68.\"",
+      "ok": true,
+      "detail": "cos 47.5° = 0.6756; this walk's narrow = 0.6755 (the middle of its box is 47.511° north)"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"In this frame the walk's height is what fills it, so the program centres it from left to right\"",
+      "ok": true,
+      "detail": "01-line: the height fills its frame (the walk is 1.378 times as wide as tall, the frame 1.429 times)"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"In a narrower frame its width would, and the same lines would centre it up and down\"",
+      "ok": true,
+      "detail": "a frame less than 1.378 times as wide as tall would be filled by the walk's width (the port of fit(), in a frame of 100 by 100: width). No drawing of the post has such a frame: in all five the height fills (01-line height, 02-length height, 04-poster height, 05-prints main height, proof height)."
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"mean radius, 6,371 km\"",
+      "ok": true,
+      "detail": "the kit works from it. This script and build-data.ts use 6,371,008.8 m for the haversine length: 1.4 parts in a million more."
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"times two pi, over 360, which is 111,195 metres\"",
+      "ok": true,
+      "detail": "2π × 6,371,000 / 360 = 111194.9"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"let miles = metres / 1609.344;\"",
+      "ok": true,
+      "detail": "a mile is 1,609.344 m exactly"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"The answer is 17.6 miles\"",
+      "ok": true,
+      "detail": "17.5696 by the kit's formula"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"gives as 18.0 miles one way\"",
+      "ok": true,
+      "detail": "sources.md quotes the page: \"18.0 miles, one-way\". Not checked against the page here: nothing is fetched."
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"| OpenStreetMap's line, all 2,414 places | 17.94 |\"",
+      "ok": true,
+      "detail": "2414 places, 17.9379 miles (haversine). On the WGS84 ellipsoid: 17.96. The second decimal depends on taking the Earth as a sphere."
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"| The file in this post, 638 places | 17.57 |\"",
+      "ok": true,
+      "detail": "638 places, 17.5696 (haversine), 17.5696 (the kit). On the WGS84 ellipsoid: 17.59."
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"the file is 2 percent shorter than the line it was cut from\"",
+      "ok": true,
+      "detail": "2.05%"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"`toFixed(miles, 1)` is `'17.6'`\"",
+      "ok": true,
+      "detail": "'17.6'"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"`[-120.82077, 47.52779]` reads *47.5278° N, 120.8208° W*\"",
+      "ok": true,
+      "detail": "the file's first place is [-120.82077,47.52779,1036], and reads 47.5278° N, 120.8208° W"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"Four decimals of a degree is about eleven metres\"",
+      "ok": true,
+      "detail": "11.12 m of latitude; 7.51 m of longitude here"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"With its 638 places cut to three, and its five named places cut to one\"",
+      "ok": true,
+      "detail": "638 places and 5 named Points in the file"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"This walk starts at 3,399 feet, tops out at 7,831 and ends at 1,371\"",
+      "ok": true,
+      "detail": "1036 m, 2387 m and 418 m: 3,399, 7,831 and 1,371 ft. Its lowest place is not its end: 1,312 ft at place 633, 4 places before the finish, where the walk comes up 18 m."
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"A foot is 0.3048 of a metre\"",
+      "ok": true,
+      "detail": "exact, and what the kit's feet() divides by"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"so that the lowest place sits a fifth of the way up the strip\"",
+      "ok": true,
+      "detail": "base is a quarter of the range under the lowest place, so the lowest is 1/4 over 5/4 of the way up: 0.2 (held to each drawing in part 7)"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"gives the hike's highest point as 7,800 feet\"",
+      "ok": true,
+      "detail": "sources.md quotes the page: highest point 7,800 feet. Not checked against the page here: nothing is fetched."
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"The file's highest place is at 7,831.\"",
+      "ok": true,
+      "detail": "2387 m, 7,831 ft, at place 217. Over all 2414 places the Survey's highest answer is 2386.5 m, 7,830 ft."
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"Once the walk is 60 metres below that place\"",
+      "ok": true,
+      "detail": "labelled() asks highsAndLows() for 60 m"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"Here the top is at 2,387 metres, and when the walk is down to 2,327 the kit knows\"",
+      "ok": true,
+      "detail": "the highest place is 2387 m; 60 m under it is 2327"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"For this walk the list is three places: the start, one high point and the finish\"",
+      "ok": true,
+      "detail": "at 60 m: places 0, 217, 637"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"The high point is about a hundred metres from the pass, and the walk's place nearest the pass itself is 11 metres lower\"",
+      "ok": true,
+      "detail": "the highest place is 108 m from the pass; place 214, nearest the pass, is 2376 m, 11 m lower"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"A lake's label gives the height of the path where it passes nearest, which is above the water\"",
+      "ok": true,
+      "detail": "Colchuck Lake: the walk 1700 m, the water 1697.7 m in OpenStreetMap (7 ft over); Lake Viviane: the walk 2101 m, the water 2068.1 m in OpenStreetMap (108 ft over); Snow Lakes: the walk 1658 m, the water 1656 m in OpenStreetMap (7 ft over); Nada Lake: the walk 1507 m, the water 1504 m in OpenStreetMap (10 ft over). By 7 to 10 ft at three of them, and by more than a hundred at Lake Viviane."
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"so a figure in feet can be a foot or two out\"",
+      "ok": true,
+      "detail": "half a metre is 1.64 ft"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"here, labels less than a third of a mile apart along the walk would overlap\"",
+      "ok": true,
+      "detail": "a label is 1.33 units wide and the strip 82: two labels touch when nearer than 0.28 miles along this walk. That is 1.6% of a walk's length whatever the length: a third of a mile is this walk's number, and a walk of 100 miles would need 1.6."
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"seven small labels standing upright over it, each on a thin dashed line: \"3,399 FT START\", \"5,577 FT COLCHUCK LAKE\", \"7,831 FT AASGARD PASS\", \"6,893 FT LAKE VIVIANE\", \"5,440 FT SNOW LAKES\", \"4,944 FT NADA LAKE\" and \"1,371 FT FINISH\". Under the profile\"",
+      "ok": true,
+      "detail": "\"3,399 FT START\", \"5,577 FT COLCHUCK LAKE\", \"7,831 FT AASGARD PASS\", \"6,893 FT LAKE VIVIANE\", \"5,440 FT SNOW LAKES\", \"4,944 FT NADA LAKE\", \"1,371 FT FINISH\". In the first screenshot's description."
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"rises to one peak a third of the way along\"",
+      "ok": true,
+      "detail": "the highest place is 31% of the way along"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"A high or low point within 400 metres of that place takes the name\"",
+      "ok": true,
+      "detail": "the kit: `apart < 400 && nearest.name == ''`, measured from the turn to the walk's place nearest the named place"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"and so is one more than a kilometre from the walk\"",
+      "ok": true,
+      "detail": "the kit: `offTheWalk <= 1000`"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"a dip or a bump of less than 60 metres beside either end isn't\"",
+      "ok": true,
+      "detail": "the kit pushes nothing before its first move of 60 m, and this script's rule with the same asked of both ends agrees with it on the walk and on the made-up lists (part 6)"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"The kit keeps two labels 400 metres apart on the ground\"",
+      "ok": true,
+      "detail": "a named place gets a label of its own only when the label nearest it is 400 m off or more, walk to walk. True of a named place against every label before it. Two high or low points are not held apart from each other."
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"a walk that climbs is longer on the ground than on the map: this one by 1.6 percent\"",
+      "ok": true,
+      "detail": "17.856 miles with each step's rise counted, 1.63% more than 17.570"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"two rows with one name are refused\"",
+      "ok": true,
+      "detail": "Error: parts/poster.pathogen line 24, col 3: assertion failed: 2 rows are named first light, and a name is for one order\n  called from main.pathogen line 22"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"five are in this file, and a file with none gets three labels and no names but Start and Finish\"",
+      "ok": true,
+      "detail": "5 named Points; with none, 3 labels: Start, one with no name, Finish"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"with seven labels: its two ends, its high point, and four lakes it passes\"",
+      "ok": true,
+      "detail": "7 labels: Start, Colchuck Lake, Aasgard Pass, Lake Viviane, Snow Lakes, Nada Lake, Finish; 4 of them waters"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"The same layout is right on A4 and on a poster more than four times its area\"",
+      "ok": true,
+      "detail": "18 by 24 in is 4.47 times A4's area"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"`unit` is a hundredth of the page's width\"",
+      "ok": true,
+      "detail": "let unit = page.width / 100;"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"The listing shows two of the seven styles\"",
+      "ok": true,
+      "detail": "7 styles in look()"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"`titleBlock` calls `lettering` four times\"",
+      "ok": true,
+      "detail": "4 calls"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"In this font the capital letters come out shorter than that number\"",
+      "ok": true,
+      "detail": "a capital is 0.70 of the font size (measured on the title's T)"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"with a title long enough that the kit makes it smaller to fit\"",
+      "ok": true,
+      "detail": "first light: drawn at 13.00 units of the 13 asked for; after dark: drawn at 13.00 units of the 13 asked for; for the desk: drawn at 8.59 units of the 13 asked for"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"This is the file with one of its three orders\"",
+      "ok": true,
+      "detail": "3 orders in orders.yaml"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"[A3 is 297 by 420 mm]\"",
+      "ok": true,
+      "detail": "{\"name\":\"A3\",\"width\":297,\"height\":420}"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"by 24 inches is 457.2 by 609.6\"",
+      "ok": true,
+      "detail": "18 × 25.4 = 457.2, 24 × 25.4 = 609.6"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"The kit's `orderNamed` finds a row by its name and checks every value the kit works from\"",
+      "ok": true,
+      "detail": "no title: stops with: Error: parts/poster.pathogen line 48, col 5: assertion failed: the order first light needs a title, written as words: put a number alone, such as a year, in quotes. It has nothing / called from main.pathogen line 22 | no subtitle: stops with: Error: parts/poster.pathogen line 48, col 5: assertion failed: the order first light needs a subtitle, written as words: put a number alone, such as a year, in quotes. It has nothing / called from main.pathogen line 22 | no date: stops with: Error: parts/poster.pathogen line 48, col 5: assertion failed: the order first light needs a date, written as words: put a number alone, such as a year, in quotes. It has nothing / called from main.pathogen line 22 | no paper: stops with: Error: parts/poster.pathogen line 23, col 3: assertion failed: no paper is named null: the table has [A4, A3, 18 x 24 in] / called from main.pathogen line 23. Each of title, subtitle, date, paper was left out of the first order in turn; miles and the colours are in part 7. An order with no paper is stopped a line later, by paperNamed and not by orderNamed, with \"no paper is named null\"."
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"a paper wider than it is tall\"",
+      "ok": true,
+      "detail": "Error: parts/poster.pathogen line 62, col 3: assertion failed: the paper A3 is 420 wide and 297 tall. The kit lays out an upright page, taller than it is wide\n  called from main.pathogen line 23. A square is refused too. The layout itself holds up to 1.04 times as wide as tall, so every paper the kit accepts is inside it."
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"name it in an order's `paper`\"",
+      "ok": true,
+      "detail": "the order's value that names its paper is `paper`"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"`for the desk` is a third: A4, black on white\"",
+      "ok": true,
+      "detail": "- name: for the desk title: Aasgard Pass and down again subtitle: The Enchantments, one long day date: 2 September 2026 miles: 18 paper: A4 background: \"#ffffff\" ink: \"#111827\" accent: \"#2563eb\" . The ink is #111827, a blue-black."
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"the same walk in white on dark blue, on 18 by 24 inches\"",
+      "ok": true,
+      "detail": "- name: after dark title: The Enchantments subtitle: Stuart Lake to Snow Lakes date: 14 August 2026 miles: 18 paper: 18 x 24 in background: \"#14213d\" ink: \"#f1f5f9\" accent: \"#fbbf24\" "
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"a file with none gets no line\"",
+      "ok": true,
+      "detail": "the walk compiled from a copy of its file with no credit and no terms: no line of small print"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"so the drawing is 297 wide and 420 tall\"",
+      "ok": true,
+      "detail": "viewBox 0 0 297 420"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"The file's places add up to 17.57, which is 2.4 percent less, and the kit allows 5.\"",
+      "ok": true,
+      "detail": "17.570 is 2.39% less than 18; allowed 5%"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"Line 283: assertion failed: the order prints 18 miles, and the file's 497 places add up to 15.3: more than 5% apart.\"",
+      "ok": true,
+      "detail": "line 283; 497 places; 15.320 miles, 14.9% from 18"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"called from main.pathogen line 30\"",
+      "ok": true,
+      "detail": "kit.mustAgree is on line 30"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"an orange line for every step longer than 500 metres\"",
+      "ok": true,
+      "detail": "let far = 500;"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"the longest step is 206 metres and no line is orange\"",
+      "ok": true,
+      "detail": "206.4 m by the kit, 206.4 m by haversine"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"\"497 places add up to 15.3 miles. The order prints 18 miles: 14.9% apart, and 5% is allowed. The longest step is 3324 m. Steps longer than 500 m: 1.\"\"",
+      "ok": true,
+      "detail": "497 places add up to 15.3 miles. The order prints 18 miles: 14.9% apart, and 5% is allowed. The longest step is 3324 m. Steps longer than 500 m: 1.. In the second screenshot's description: the words proof.pathogen draws for the Forest Service's file."
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"one step of 3,324 metres\"",
+      "ok": true,
+      "detail": "3324.3 m (haversine), 3324.0 m (the kit)"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"OpenStreetMap has it as 3.7 miles of path\"",
+      "ok": true,
+      "detail": "3.700 miles of the joined line between the places nearest the two ends of the jump (facts.json: 3.7)"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"The Forest Service's line also stops about a mile short of the Snow Lakes trailhead\"",
+      "ok": true,
+      "detail": "0.980 miles of OpenStreetMap's line from the place nearest the Forest Service's last to the trailhead (facts.json: 0.98); the Forest Service publishes the trail from its mile 1"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"The file's 15.3 miles counts that straight step, which is about 2.1 miles long\"",
+      "ok": true,
+      "detail": "15.320 miles in all; the step is 2.066 miles"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"The three trails by themselves, before any place was cut, come to 13.5.\"",
+      "ok": true,
+      "detail": "13.456 as the Forest Service sent them (13.254 in the file, cut to 497 places)"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"Unticked, the PDF's page is 297 by 420 mm exactly. Ticked, it is 315.7 by 438.7 mm: the print, and about 9 mm on every side\"",
+      "ok": true,
+      "detail": "the saved enchantments--main.pdf has a page of 315.70 by 438.70 mm (its MediaBox); 315.7 − 297 and 438.7 − 420 are each twice 9.35. Only the one saved PDF is measured here, by its MediaBox: whichever of the two it is, the other is taken on trust."
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"29.7 in the field marked **w**. The height follows, 42,\"",
+      "ok": true,
+      "detail": "29.7 and 42 cm"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"Artwork 297 × 420 units prints at 29.7 × 42 cm\"",
+      "ok": true,
+      "detail": "A3 in millimetres and in centimetres"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"For the order on 18 by 24 inches, set Units to inches and type 18\"",
+      "ok": true,
+      "detail": "457.2 mm is 18.0 inches"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"The kit divides metres by 1,609.344 for miles and by 0.3048 for feet\"",
+      "ok": true,
+      "detail": "return total / metresPerMile; and round(metres / 0.3048)"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"A length of 1 in a drawing is a millimetre,** by agreement, as in the last three posts\"",
+      "ok": true,
+      "detail": "parts 5, 6 and 7 each say millimetre"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"That is the eighth craft\"",
+      "ok": true,
+      "detail": "8 posts in the series list; seriesPart 8"
+    },
+    {
+      "part": "9. Every number the post states",
+      "name": "the post: \"a table, two files of the same walk, a font and two programs\"",
+      "ok": true,
+      "detail": "{ \"entryPoints\": [\"main.pathogen\", \"proof.pathogen\"] } "
+    }
+  ],
+  "every number the post states": [
+    {
+      "says": "With its 638 places cut to three",
+      "worked": "638 places in the file",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "this walk is 30 separate pieces of path",
+      "worked": "30 entries in the saved list, 30 different ways (0 are listed twice)",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "separate pieces of path, named Stuart Lake Trail, Colchuck Lake Trail, Aasgard Pass Trail and Snow Lakes Trail.",
+      "worked": "30 ways have one of the four names; 0 have no name",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "dropped every place that lay within about 5 metres of the line drawn without it",
+      "worked": "the furthest dropped place is 5.00 m from the stretch that replaced it before the kept places are rounded, and 5.35 m after (part 2)",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "That left 638 of 2,414.",
+      "worked": "638 of 2414",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "\"changes\": \"30 ways joined into one line and cut from 2414 points to 638. Taken 2026-12-23.\"",
+      "worked": "the file's own: \"30 ways joined into one line and cut from 2414 points to 638. Taken 2026-12-23.\"; 30 different ways, 2414 places, 638 kept, taken 2026-12-23T02:15:47Z",
+      "holds": true,
+      "remark": "The listing has to be the file, word for word, and its count of ways the number of different ways. The date is the day in UTC."
+    },
+    {
+      "says": "At 47.5 degrees north, `narrow` is 0.68.",
+      "worked": "cos 47.5° = 0.6756; this walk's narrow = 0.6755 (the middle of its box is 47.511° north)",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "In this frame the walk's height is what fills it, so the program centres it from left to right",
+      "worked": "01-line: the height fills its frame (the walk is 1.378 times as wide as tall, the frame 1.429 times)",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "In a narrower frame its width would, and the same lines would centre it up and down",
+      "worked": "a frame less than 1.378 times as wide as tall would be filled by the walk's width (the port of fit(), in a frame of 100 by 100: width)",
+      "holds": true,
+      "remark": "No drawing of the post has such a frame: in all five the height fills (01-line height, 02-length height, 04-poster height, 05-prints main height, proof height)."
+    },
+    {
+      "says": "mean radius, 6,371 km",
+      "worked": "the kit works from it",
+      "holds": true,
+      "remark": "This script and build-data.ts use 6,371,008.8 m for the haversine length: 1.4 parts in a million more."
+    },
+    {
+      "says": "times two pi, over 360, which is 111,195 metres",
+      "worked": "2π × 6,371,000 / 360 = 111194.9",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "let miles = metres / 1609.344;",
+      "worked": "a mile is 1,609.344 m exactly",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "The answer is 17.6 miles",
+      "worked": "17.5696 by the kit's formula",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "gives as 18.0 miles one way",
+      "worked": "sources.md quotes the page: \"18.0 miles, one-way\"",
+      "holds": true,
+      "remark": "Not checked against the page here: nothing is fetched."
+    },
+    {
+      "says": "| OpenStreetMap's line, all 2,414 places | 17.94 |",
+      "worked": "2414 places, 17.9379 miles (haversine)",
+      "holds": true,
+      "remark": "On the WGS84 ellipsoid: 17.96. The second decimal depends on taking the Earth as a sphere."
+    },
+    {
+      "says": "| The file in this post, 638 places | 17.57 |",
+      "worked": "638 places, 17.5696 (haversine), 17.5696 (the kit)",
+      "holds": true,
+      "remark": "On the WGS84 ellipsoid: 17.59."
+    },
+    {
+      "says": "the file is 2 percent shorter than the line it was cut from",
+      "worked": "2.05%",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "`toFixed(miles, 1)` is `'17.6'`",
+      "worked": "'17.6'",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "`[-120.82077, 47.52779]` reads *47.5278° N, 120.8208° W*",
+      "worked": "the file's first place is [-120.82077,47.52779,1036], and reads 47.5278° N, 120.8208° W",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "Four decimals of a degree is about eleven metres",
+      "worked": "11.12 m of latitude; 7.51 m of longitude here",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "With its 638 places cut to three, and its five named places cut to one",
+      "worked": "638 places and 5 named Points in the file",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "This walk starts at 3,399 feet, tops out at 7,831 and ends at 1,371",
+      "worked": "1036 m, 2387 m and 418 m: 3,399, 7,831 and 1,371 ft",
+      "holds": true,
+      "remark": "Its lowest place is not its end: 1,312 ft at place 633, 4 places before the finish, where the walk comes up 18 m."
+    },
+    {
+      "says": "A foot is 0.3048 of a metre",
+      "worked": "exact, and what the kit's feet() divides by",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "so that the lowest place sits a fifth of the way up the strip",
+      "worked": "base is a quarter of the range under the lowest place, so the lowest is 1/4 over 5/4 of the way up: 0.2 (held to each drawing in part 7)",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "gives the hike's highest point as 7,800 feet",
+      "worked": "sources.md quotes the page: highest point 7,800 feet",
+      "holds": true,
+      "remark": "Not checked against the page here: nothing is fetched."
+    },
+    {
+      "says": "The file's highest place is at 7,831.",
+      "worked": "2387 m, 7,831 ft, at place 217",
+      "holds": true,
+      "remark": "Over all 2414 places the Survey's highest answer is 2386.5 m, 7,830 ft."
+    },
+    {
+      "says": "Once the walk is 60 metres below that place",
+      "worked": "labelled() asks highsAndLows() for 60 m",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "Here the top is at 2,387 metres, and when the walk is down to 2,327 the kit knows",
+      "worked": "the highest place is 2387 m; 60 m under it is 2327",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "For this walk the list is three places: the start, one high point and the finish",
+      "worked": "at 60 m: places 0, 217, 637",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "The high point is about a hundred metres from the pass, and the walk's place nearest the pass itself is 11 metres lower",
+      "worked": "the highest place is 108 m from the pass; place 214, nearest the pass, is 2376 m, 11 m lower",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "A lake's label gives the height of the path where it passes nearest, which is above the water",
+      "worked": "Colchuck Lake: the walk 1700 m, the water 1697.7 m in OpenStreetMap (7 ft over); Lake Viviane: the walk 2101 m, the water 2068.1 m in OpenStreetMap (108 ft over); Snow Lakes: the walk 1658 m, the water 1656 m in OpenStreetMap (7 ft over); Nada Lake: the walk 1507 m, the water 1504 m in OpenStreetMap (10 ft over)",
+      "holds": true,
+      "remark": "By 7 to 10 ft at three of them, and by more than a hundred at Lake Viviane."
+    },
+    {
+      "says": "so a figure in feet can be a foot or two out",
+      "worked": "half a metre is 1.64 ft",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "here, labels less than a third of a mile apart along the walk would overlap",
+      "worked": "a label is 1.33 units wide and the strip 82: two labels touch when nearer than 0.28 miles along this walk",
+      "holds": true,
+      "remark": "That is 1.6% of a walk's length whatever the length: a third of a mile is this walk's number, and a walk of 100 miles would need 1.6."
+    },
+    {
+      "says": "seven small labels standing upright over it, each on a thin dashed line: \"3,399 FT START\", \"5,577 FT COLCHUCK LAKE\", \"7,831 FT AASGARD PASS\", \"6,893 FT LAKE VIVIANE\", \"5,440 FT SNOW LAKES\", \"4,944 FT NADA LAKE\" and \"1,371 FT FINISH\". Under the profile",
+      "worked": "\"3,399 FT START\", \"5,577 FT COLCHUCK LAKE\", \"7,831 FT AASGARD PASS\", \"6,893 FT LAKE VIVIANE\", \"5,440 FT SNOW LAKES\", \"4,944 FT NADA LAKE\", \"1,371 FT FINISH\"",
+      "holds": true,
+      "remark": "In the first screenshot's description."
+    },
+    {
+      "says": "rises to one peak a third of the way along",
+      "worked": "the highest place is 31% of the way along",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "A high or low point within 400 metres of that place takes the name",
+      "worked": "the kit: `apart < 400 && nearest.name == ''`, measured from the turn to the walk's place nearest the named place",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "and so is one more than a kilometre from the walk",
+      "worked": "the kit: `offTheWalk <= 1000`",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "a dip or a bump of less than 60 metres beside either end isn't",
+      "worked": "the kit pushes nothing before its first move of 60 m, and this script's rule with the same asked of both ends agrees with it on the walk and on the made-up lists (part 6)",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "The kit keeps two labels 400 metres apart on the ground",
+      "worked": "a named place gets a label of its own only when the label nearest it is 400 m off or more, walk to walk",
+      "holds": true,
+      "remark": "True of a named place against every label before it. Two high or low points are not held apart from each other."
+    },
+    {
+      "says": "a walk that climbs is longer on the ground than on the map: this one by 1.6 percent",
+      "worked": "17.856 miles with each step's rise counted, 1.63% more than 17.570",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "two rows with one name are refused",
+      "worked": "Error: parts/poster.pathogen line 24, col 3: assertion failed: 2 rows are named first light, and a name is for one order\n  called from main.pathogen line 22",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "five are in this file, and a file with none gets three labels and no names but Start and Finish",
+      "worked": "5 named Points; with none, 3 labels: Start, one with no name, Finish",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "with seven labels: its two ends, its high point, and four lakes it passes",
+      "worked": "7 labels: Start, Colchuck Lake, Aasgard Pass, Lake Viviane, Snow Lakes, Nada Lake, Finish; 4 of them waters",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "The same layout is right on A4 and on a poster more than four times its area",
+      "worked": "18 by 24 in is 4.47 times A4's area",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "`unit` is a hundredth of the page's width",
+      "worked": "let unit = page.width / 100;",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "The listing shows two of the seven styles",
+      "worked": "7 styles in look()",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "`titleBlock` calls `lettering` four times",
+      "worked": "4 calls",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "In this font the capital letters come out shorter than that number",
+      "worked": "a capital is 0.70 of the font size (measured on the title's T)",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "with a title long enough that the kit makes it smaller to fit",
+      "worked": "first light: drawn at 13.00 units of the 13 asked for; after dark: drawn at 13.00 units of the 13 asked for; for the desk: drawn at 8.59 units of the 13 asked for",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "This is the file with one of its three orders",
+      "worked": "3 orders in orders.yaml",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "[A3 is 297 by 420 mm]",
+      "worked": "{\"name\":\"A3\",\"width\":297,\"height\":420}",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "by 24 inches is 457.2 by 609.6",
+      "worked": "18 × 25.4 = 457.2, 24 × 25.4 = 609.6",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "The kit's `orderNamed` finds a row by its name and checks every value the kit works from",
+      "worked": "no title: stops with: Error: parts/poster.pathogen line 48, col 5: assertion failed: the order first light needs a title, written as words: put a number alone, such as a year, in quotes. It has nothing / called from main.pathogen line 22 | no subtitle: stops with: Error: parts/poster.pathogen line 48, col 5: assertion failed: the order first light needs a subtitle, written as words: put a number alone, such as a year, in quotes. It has nothing / called from main.pathogen line 22 | no date: stops with: Error: parts/poster.pathogen line 48, col 5: assertion failed: the order first light needs a date, written as words: put a number alone, such as a year, in quotes. It has nothing / called from main.pathogen line 22 | no paper: stops with: Error: parts/poster.pathogen line 23, col 3: assertion failed: no paper is named null: the table has [A4, A3, 18 x 24 in] / called from main.pathogen line 23",
+      "holds": true,
+      "remark": "Each of title, subtitle, date, paper was left out of the first order in turn; miles and the colours are in part 7. An order with no paper is stopped a line later, by paperNamed and not by orderNamed, with \"no paper is named null\"."
+    },
+    {
+      "says": "a paper wider than it is tall",
+      "worked": "Error: parts/poster.pathogen line 62, col 3: assertion failed: the paper A3 is 420 wide and 297 tall. The kit lays out an upright page, taller than it is wide\n  called from main.pathogen line 23",
+      "holds": true,
+      "remark": "A square is refused too. The layout itself holds up to 1.04 times as wide as tall, so every paper the kit accepts is inside it."
+    },
+    {
+      "says": "name it in an order's `paper`",
+      "worked": "the order's value that names its paper is `paper`",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "`for the desk` is a third: A4, black on white",
+      "worked": "- name: for the desk title: Aasgard Pass and down again subtitle: The Enchantments, one long day date: 2 September 2026 miles: 18 paper: A4 background: \"#ffffff\" ink: \"#111827\" accent: \"#2563eb\" ",
+      "holds": true,
+      "remark": "The ink is #111827, a blue-black."
+    },
+    {
+      "says": "the same walk in white on dark blue, on 18 by 24 inches",
+      "worked": "- name: after dark title: The Enchantments subtitle: Stuart Lake to Snow Lakes date: 14 August 2026 miles: 18 paper: 18 x 24 in background: \"#14213d\" ink: \"#f1f5f9\" accent: \"#fbbf24\" ",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "a file with none gets no line",
+      "worked": "the walk compiled from a copy of its file with no credit and no terms: no line of small print",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "so the drawing is 297 wide and 420 tall",
+      "worked": "viewBox 0 0 297 420",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "The file's places add up to 17.57, which is 2.4 percent less, and the kit allows 5.",
+      "worked": "17.570 is 2.39% less than 18; allowed 5%",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "Line 283: assertion failed: the order prints 18 miles, and the file's 497 places add up to 15.3: more than 5% apart.",
+      "worked": "line 283; 497 places; 15.320 miles, 14.9% from 18",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "called from main.pathogen line 30",
+      "worked": "kit.mustAgree is on line 30",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "an orange line for every step longer than 500 metres",
+      "worked": "let far = 500;",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "the longest step is 206 metres and no line is orange",
+      "worked": "206.4 m by the kit, 206.4 m by haversine",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "\"497 places add up to 15.3 miles. The order prints 18 miles: 14.9% apart, and 5% is allowed. The longest step is 3324 m. Steps longer than 500 m: 1.\"",
+      "worked": "497 places add up to 15.3 miles. The order prints 18 miles: 14.9% apart, and 5% is allowed. The longest step is 3324 m. Steps longer than 500 m: 1.",
+      "holds": true,
+      "remark": "In the second screenshot's description: the words proof.pathogen draws for the Forest Service's file."
+    },
+    {
+      "says": "one step of 3,324 metres",
+      "worked": "3324.3 m (haversine), 3324.0 m (the kit)",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "OpenStreetMap has it as 3.7 miles of path",
+      "worked": "3.700 miles of the joined line between the places nearest the two ends of the jump (facts.json: 3.7)",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "The Forest Service's line also stops about a mile short of the Snow Lakes trailhead",
+      "worked": "0.980 miles of OpenStreetMap's line from the place nearest the Forest Service's last to the trailhead (facts.json: 0.98); the Forest Service publishes the trail from its mile 1",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "The file's 15.3 miles counts that straight step, which is about 2.1 miles long",
+      "worked": "15.320 miles in all; the step is 2.066 miles",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "The three trails by themselves, before any place was cut, come to 13.5.",
+      "worked": "13.456 as the Forest Service sent them (13.254 in the file, cut to 497 places)",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "Unticked, the PDF's page is 297 by 420 mm exactly. Ticked, it is 315.7 by 438.7 mm: the print, and about 9 mm on every side",
+      "worked": "the saved enchantments--main.pdf has a page of 315.70 by 438.70 mm (its MediaBox); 315.7 − 297 and 438.7 − 420 are each twice 9.35",
+      "holds": true,
+      "remark": "Only the one saved PDF is measured here, by its MediaBox: whichever of the two it is, the other is taken on trust."
+    },
+    {
+      "says": "29.7 in the field marked **w**. The height follows, 42,",
+      "worked": "29.7 and 42 cm",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "Artwork 297 × 420 units prints at 29.7 × 42 cm",
+      "worked": "A3 in millimetres and in centimetres",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "For the order on 18 by 24 inches, set Units to inches and type 18",
+      "worked": "457.2 mm is 18.0 inches",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "The kit divides metres by 1,609.344 for miles and by 0.3048 for feet",
+      "worked": "return total / metresPerMile; and round(metres / 0.3048)",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "A length of 1 in a drawing is a millimetre,** by agreement, as in the last three posts",
+      "worked": "parts 5, 6 and 7 each say millimetre",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "That is the eighth craft",
+      "worked": "8 posts in the series list; seriesPart 8",
+      "holds": true,
+      "remark": ""
+    },
+    {
+      "says": "a table, two files of the same walk, a font and two programs",
+      "worked": "{ \"entryPoints\": [\"main.pathogen\", \"proof.pathogen\"] } ",
+      "holds": true,
+      "remark": ""
+    }
+  ],
+  "worked": {
+    "how these were worked out": "By check-route.ts, which imports nothing from build-data.ts: the ways chained by shared nodes, lengths by the haversine formula (mean radius 6,371,008.8 m), by the angle between vectors, by the kit's flat formula ported to TypeScript and by the kit itself compiled by the command line.",
+    "osm": {
+      "entries in the saved list": 30,
+      "different ways": 30,
+      "ways listed twice": [],
+      "ways with no name": [],
+      "the stretches on ways with no name": [],
+      "metres the ways with no name save": 0,
+      "places as sent": 2414,
+      "miles as sent, haversine": 17.937947139935797,
+      "miles as sent, on the WGS84 ellipsoid": 17.959605858078366,
+      "places in the file": 638,
+      "miles of the file": {
+        "haversine": 17.569599428113136,
+        "kitPorted": 17.569590990718254,
+        "kitItself": 17.569590990718254,
+        "ellipsoid": 17.590746664829634
+      },
+      "share lost to the cut": 0.020534552195362172,
+      "share apart from 18 miles": 0.02391161162676367,
+      "longest step, metres, by the kit": 206.38247074535767,
+      "narrow": 0.6754543752885082
+    },
+    "forestService": {
+      "miles as sent, by piece": [
+        2.208083747061374,
+        1.5656279655928143,
+        9.682743292234656
+      ],
+      "the Forest Service's own segment_length, Stuart Lake (whole), Colchuck Lake, Snow Lakes": [
+        4.4693,
+        1.5676999999999999,
+        9.6944
+      ],
+      "places in the file": 497,
+      "miles of the file, with the jump": {
+        "haversine": 15.32003012524489,
+        "kitPorted": 15.319809460739819,
+        "kitItself": 15.319809460739819,
+        "ellipsoid": 15.339755715050885
+      },
+      "miles of the file, the jump left out": 13.2543796661531,
+      "the jump, metres": 3324.342172436616,
+      "the next longest step, metres": 189.85296261949378,
+      "share apart from 18 miles": 0.1488994744033434,
+      "miles of OpenStreetMap's line across the gap": 3.6999693289521973,
+      "miles of OpenStreetMap's line from where the Forest Service's stops to the trailhead": 0.9795784748021944
+    },
+    "which side of its frame the walk fills, by drawing": {
+      "01-line": "height",
+      "02-length": "height",
+      "04-poster": "height",
+      "05-prints main": "height",
+      "05-prints proof": "height"
+    },
+    "titles": {
+      "first light": {
+        "width at a size of 100": 615.6000000000001,
+        "the scale asked for": 0.3861,
+        "the scale that fits the room": 0.40526315789473677,
+        "made smaller": false,
+        "drawn at, in units": 12.999999999999998
+      },
+      "after dark": {
+        "width at a size of 100": 615.6000000000001,
+        "the scale asked for": 0.59436,
+        "the scale that fits the room": 0.6238596491228069,
+        "made smaller": false,
+        "drawn at, in units": 13
+      },
+      "for the desk": {
+        "width at a size of 100": 978.2000000000004,
+        "the scale asked for": 0.273,
+        "the scale that fits the room": 0.18033122060928228,
+        "made smaller": true,
+        "drawn at, in units": 8.587200981394394
+      }
+    },
+    "what main.pathogen stops with": {
+      "the Forest Service's file in main.pathogen": "Error: parts/poster.pathogen line 283, col 3: assertion failed: the order prints 18 miles, and the file's 497 places add up to 15.3: more than 5% apart. Is the file the whole walk?\n  called from main.pathogen line 30",
+      "miles: \"18\"": "Error: parts/poster.pathogen line 50, col 3: assertion failed: the order first light needs miles as a number with no quotes and no unit, such as 18. It has the words \"18\"\n  called from main.pathogen line 22",
+      "background: #f4f1ea": "Error: parts/poster.pathogen line 52, col 5: assertion failed: the order first light needs a colour for background: a # and six characters, in quotes, as \"#f4f1ea\". YAML reads a bare # as the start of a comment. It has nothing\n  called from main.pathogen line 22",
+      "background: A3, a paper's name where a colour goes": "Error: parts/poster.pathogen line 52, col 5: assertion failed: the order first light needs a colour for background: a # and six characters, in quotes, as \"#f4f1ea\". YAML reads a bare # as the start of a comment. It has the words \"A3\"\n  called from main.pathogen line 22",
+      "date: 2026, a year alone": "Error: parts/poster.pathogen line 48, col 5: assertion failed: the order first light needs a date, written as words: put a number alone, such as a year, in quotes. It has 2026\n  called from main.pathogen line 22",
+      "an order the table doesn't have, 'first lite'": "Error: parts/poster.pathogen line 23, col 3: assertion failed: no order is named first lite: the table has [first light, after dark, for the desk]\n  called from main.pathogen line 22",
+      "a paper wider than it is tall: A3 as 420 by 297": "Error: parts/poster.pathogen line 62, col 3: assertion failed: the paper A3 is 420 wide and 297 tall. The kit lays out an upright page, taller than it is wide\n  called from main.pathogen line 23",
+      "two orders named first light": "Error: parts/poster.pathogen line 24, col 3: assertion failed: 2 rows are named first light, and a name is for one order\n  called from main.pathogen line 22",
+      "an order with no date": "Error: parts/poster.pathogen line 48, col 5: assertion failed: the order first light needs a date, written as words: put a number alone, such as a year, in quotes. It has nothing\n  called from main.pathogen line 22"
+    }
+  }
+}

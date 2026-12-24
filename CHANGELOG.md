@@ -5,6 +5,99 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-12-24 (the Export dialog names the bleed's colour and the file it wrote; the colour picker's sliders follow its colour, and Escape keeps a typed one)
+
+Six of the nine faults met while printing part 8's poster, fixed before the post is published. No change to the compiler. No new built-in names. The record is `project-docs/export-and-picker-fixes/README.md`.
+
+### Fixed
+
+#### Playground
+
+- **A PDF's bleed: the Export dialog now says what colour it will be.** The page of a PDF is filled with the workspace's Background, out to the bleed's edge, before the drawing goes on top. A drawing that paints its own paper ends at the trim line, so its bleed was the Background (a pale grey in a new workspace), and nothing in the dialog said so: a poster on cream paper came out with a grey strip round it. A note under **Bleed + crop marks** now names the colour, with its swatch, and says where to change it: "The bleed, the strip a print shop trims off, is filled with the workspace's Background, #f5f5f5. If your drawing has its own background color, set Background to match before you export: it's in the inspector's Canvas section." It covers the space round the artwork too, when there are margins or the artwork doesn't fill a preset page, and says the paper is left bare when the Background is transparent. The fill itself is unchanged. (`playground/utils/pdf-page-fill.ts`, 8 tests in `tests/pdf-page-fill.test.ts`)
+- **The size summary gives the file's page.** With bleed and crop marks on, the line read "page 29.7 × 42 cm with margins." for a file whose page is 31.57 × 43.87 cm. It now adds "With the bleed and crop marks, the file's page is 31.57 × 43.87 cm."
+- **Page size shows its first choice whole.** The list was too narrow beside its label and read "Match artwork — exact pri". It has a line of its own.
+- **The dialog says when a file is written.** After a download the dialog stayed open with nothing changed. A line above its buttons now names the file: "Saved as cartons--main.pdf.", or "Downloaded cartons--main.pdf." in a browser with no save dialog. It goes when another format is chosen and when the dialog is opened again, as the last export's notices now do.
+- **Dark theme: the stepper arrows of the dialog's number fields** (Margins, the sizes) were the browser's light ones, a white box in a dark field. They are drawn for the theme (`--native-controls` in `styles/theme.css`, used with `color-scheme` by the fields that ask for it).
+- **The colour picker's sliders show its colour.** Every picker made by `<pathogen-color-input>` (the inspector's Canvas section and CSS variables, the Export dialog's grid colour, Preferences, a post's embed) opened with its sliders at L 75, C 75, H 180 whatever the colour, and the first touch of a slider or of the 2D area replaced the colour with a bright teal, `oklch(76% 75% 180)`. The sliders now show the colour, in its own notation (R, G and B for a hex colour), when the picker opens and when the colour is set from outside, and one step of a slider is one step from it. The fault is in `hdr-color-input` 0.4.4, the latest release: its sliders are built once and not from a value that arrives later. It is corrected from outside the element (`playground/utils/color-input-fixes.ts`) until a release has the fix that is on the package's main branch.
+- **Escape in the picker's text field keeps a typed colour.** A colour typed there is applied as it is typed, and in the inspector it is saved. Escape then put the old colour back and left the picker open, which is the package's design ("abandons the edit"). Escape now keeps the colour and shuts the picker, as it does anywhere else in it; text that isn't a colour is dropped. In the editor's colour chips too. (18 tests in `tests/color-input-fixes.test.ts`, 7 in `tests/pathogen-color-input.test.ts`)
+- **Escape in a colour picker inside the Export dialog or a text-layer popup shuts the picker, not the dialog.** Those listen for Escape ahead of the picker and shut themselves; they now ask the picker first (`takeEscapeForPicker`), and the next Escape is theirs.
+- **An export's messages stay with the dialog that started it.** An SVG export that failed and then worked left the first try's error above "Saved as …"; and an export still running when the dialog was shut and opened for another workspace wrote its result there.
+
+### Changed
+
+#### Documentation
+
+- **`docs/exporting.md`**, "Margins, bleed, and crop marks": the bleed's colour is the workspace's Background, why a drawing that paints its own paper gets a strip of another colour, what to do about it, and the dialog's note; the summary line's second sentence; and, under "The file's name", the line that names a written file.
+- **"A Route on the Wall"** (part 8, not yet published): its export steps follow the dialog as it is now. Setting the Background ends with Escape (it was "Enter, then Escape", with a warning); the grey line is quoted with its second sentence; step 8 points at the note; step 9 at the line for a written file. The Export picture is taken again, both themes.
+
+#### Development
+
+- **`project-docs/export-and-picker-fixes/`:** the note, and two checks on the dev site: `verify-picker.ts` (the picker in eight colour notations, the Canvas Background and an editor chip: 70 checks) and `verify-export-dialog.ts` (the dialog's PDF settings in both themes: 43 checks), with their pictures; and `reviews.md`, the wording review (8 findings) and the code review (7), all taken.
+- **Backlog** (`project-docs/modules/backlog.md`, "Found printing part 8's poster"): six entries struck as fixed. Left: a program can't set the Background and the dialog's preview doesn't draw the bleed; the PDF has no TrimBox; a new workspace has "Show grid" ticked; an embed's zoom controls cover a tall drawing's foot.
+
+## [Unreleased] - 2026-12-22 (blog series "A Kit and a Table", part 8, the last)
+
+The eighth domain post, and the end of the series: a print of a real walk, with its profile. No change to the compiler, the playground or the docs. No new built-in names. Nine faults of the Export dialog, the colour picker and a post's embed were met and put on the backlog; the entry above fixes six.
+
+### Added
+
+#### Documentation
+
+- **"A Route on the Wall"** (`/blog/a-route-on-the-wall`, part 8 of "A Kit and a Table"): samples in `website/blog/samples/post71/`. A print of the Enchantments through-hike (Washington State): the walk as a GeoJSON `LineString`, fitted to a frame; its length worked out from its places; its profile from the height at each place; a kit, `parts/poster.pathogen`, that fits the walk to a page, letters a title block as outlines in a font file (Bebas Neue, OFL), draws the profile with upright labels at the walk's high and low points and at the named places in its file, and prints the credit its data asks for; a YAML table of orders and papers, `data/orders.yaml`; a check that stops the print when the file's places and the order's distance are more than 5% apart; a second program, `proof.pathogen`, that draws every place and marks a step over 500 m; and a walk-through of the PDF export at the paper's size, which starts with setting the workspace's Background so that the bleed is the print's colour. The route is OpenStreetMap's (ODbL; the notice is in the data file, in each program and on the print), cut from 2,414 places to 638; the heights are the US Geological Survey's (public domain); a second file, three trails from the Forest Service's public-domain layer put end to end, is in the sample as the file the check catches. Nothing was printed on paper, and the post says so; what it says of the hike, the licences and other tools is from pages read and listed in `project-docs/modules-articles/b8/sources.md`. Parts 1 to 7 link it in their series lists.
+
+### Fixed
+
+#### Documentation
+
+- **Part 7, "Still missing":** a sentence that had lost its middle ("The kit checks two things at each point checked point by point") reads as it was meant to.
+
+#### Development
+
+- **Part 8's notes and checks** (`project-docs/modules-articles/`): notes 39 to 41; `b8/build-data.ts` (where both data files came from and what was done to them, and `facts.json`), `fetch-trails.ts`, `fetch-heights.ts`, `fetch-landmarks.ts` with their saved answers in `b8/source/`, `quoted-messages.ts` (23 cases), `check-route.ts` (the lengths, the cut, the heights and every drawing worked out a second way), `shoot-route.ts` (four screenshots and the PDF, with its measurements), `verify-post.ts` (the page as a reader meets it), `sources.md`, and the reviews in `reviews/b8-a-route-on-the-wall-review.md`.
+- **Backlog** (`project-docs/modules/backlog.md`, "Bugs"): nine things met while exporting the poster, among them that a PDF's bleed takes the workspace's Background and the dialog doesn't say so, and that the colour picker's sliders don't follow a colour typed into its field.
+
+## [Unreleased] - 2026-12-22 (blog series "A Kit and a Table", part 7; `obj.key = value`; an enum's members are fixed; a recording in a post)
+
+The seventh domain post: an origami crease pattern that checks itself, and folds on screen in Origami Simulator. Its read asked for `obj.key = value`, which two posts had worked round. One change stops programs that ran before (a write to an enum), and no stored program does that. No new built-in names.
+
+### Added
+
+#### Core
+
+- **`obj.key = value` sets a key of an object.** A new value for a key the object has, a new key otherwise, as `obj['key'] = value` does; until now the dot form stopped with `Cannot assign to property 'key'`. What is written before the last dot can be anything that gives an object: `shape.center.x = 120;`, `rows[0].count = 3;`, a loop's item, a function's parameter. Two things a dot won't set on an object: `length`, which a dot always reads as the number of keys (`Cannot assign to tally.length — length is the number of keys an object has. For a key named length, write tally['length']`), and an enum's member (below). A built-in value's property (`corner.x = 5` on a Point) is the error it was. An imported value is fixed for both forms, as before. ([docs](docs/objects.md), "Writing Properties")
+
+#### Documentation
+
+- **"A Crease Pattern That Checks Itself"** (`/blog/a-crease-pattern-that-checks-itself`, part 7 of "A Kit and a Table"): samples in `website/blog/samples/post70/`. A waterbomb tessellation from one unit of creases: a crease as two points and a kind; units laid like bricks and joined; the two rules a point of a flat-folding sheet obeys (Maekawa's and Kawasaki's), worked out at every point where creases meet; a kit, `parts/creases.pathogen`, that stops the program at the first point that breaks one, with a message that names the point and the rule; a YAML table of sheets, `data/sheets.yaml`; a second program, `check.pathogen`, that marks every point as passing or failing; and the exported file opened in Origami Simulator (Amanda Ghassaei's, credited and linked), which folds it. Nothing was folded in paper, and the post says so; what it says of the craft and of other tools is from pages read and listed in `project-docs/modules-articles/b7/sources.md`. Parts 1 to 6 name it in their series lists.
+
+#### Development
+
+- **A post can show a recording.** `![what it shows](images/name.mp4 "caption")`, written as an image is, with a still `name.png` of the same size beside it. The page shows the still with a player's controls: nothing plays and nothing of the recording is fetched until the reader presses play; no sound; it can be paused. An MP4 over 6 MB, one with no still, or a file that isn't an MP4 stops the build with a message that names the post. One version for both themes. The rules are in `scripts/lib/doc-images.ts` with the image rules, so the docs can use it too (`website/blog/CLAUDE.md`, "Recordings"; 4 tests in `tests/build-docs-images.test.ts`). The first is the post's, made by `project-docs/modules-articles/b7/fold-in-simulator.ts`.
+
+### Changed
+
+#### Core
+
+- **BREAKING: an enum's members are fixed.** `Season.Spring = 'early';`, `Season['Autumn'] = 'late';` and `Object.delete(Season, 'Spring')` are errors, for an `enum` you declare and for a built-in one: `Cannot change Season — it is an enum, and an enum's members are fixed. For values that change, copy it into an object: { ...Season }`. Until now the bracket write and `Object.delete` changed a declared enum without a word, and a write to a built-in enum was lost on a copy. A dot write would have opened a second way to do it. Of the 237 stored workspaces exported on 2026-12-16 and the 759 programs in the repository, none writes to an enum. ([docs](docs/syntax.md), "User-Defined Enums")
+
+#### Documentation
+
+- **`docs/objects.md`:** "Writing Properties" is rewritten: the dot write first, brackets for any string key, what the left side can be, a copy being one level deep, and the four things that can't be written. **`docs/syntax.md`**, "User-Defined Enums": an enum's members are fixed. **`docs/modules.md`** and **`docs/data-import.md`**, "What you import is fixed": the examples use the dot form.
+- **"A Weaving Draft Is Three Lists"** (part 2, published): its kit's `sampler` gives a draft its place with two writes, `draft.at = at;` and `draft.nameAt = …;`, where it built a new object with the old one spread into it. In both of the post's samples; the drawings are the same bytes.
+
+### Fixed
+
+#### Core
+
+- **A path function's result, written to a key or to an item of a list, drew nothing and kept the wrong thing.** `turn['end'] = arcFromPolarOffset(0deg, 10, 90deg);` and `ends[0] = tangentArc(…);` stored the function's wrapper (it logged as `[object Object]`) and left the arc out of the path. Both writes, and the new dot write, now do what `let` and `=` do: the arc is drawn and the result is kept.
+
+#### Development
+
+- **`project-docs/object-property-assignment/`:** what was built, with its before and after, and `verify-playground.ts`, which reads the dot write, and each refusal with its line, off the dev site (13 checks). `tests/object-property-assignment.test.ts` (39). `tests/modules-freeze.test.ts`: the dot write on an imported object and on an imported enum, and an enum fixed in its own file while it loads.
+- **`project-docs/modules-articles/b7/`:** `check-creases.ts` builds each sheet a second way, from 1 by 1 to 8 by 8 units, and asks the compiled layers to hold exactly those pieces and every meeting point to pass both rules in whole numbers (2,503 checks), and writes the numbers the post states to `facts.json`; `quoted-messages.ts` (21 cases); `fold-in-simulator.ts`, which opens the exported file in Origami Simulator, reads what it imported and takes the recording; `shoot-creases.ts`; `verify-post.ts` (158 checks); `sources.md`. Notes 36 to 38, and two review records.
+- **`project-docs/modules-articles/verify/prod-check.ts`** can ask the live site for part of a file and expects the answer a player needs (206), for the recording.
+- **Backlog:** built and struck, "Assigning to a named property". Added: a write to a built-in value's property says only "Cannot assign to property 'x'"; a write through a variable named with a path command's letter is misread; a loop variable that hides a function says "is not a function"; on a phone, an embed's zoom controls cover the foot of its drawing; `check-links` doesn't check a recording; a `validate:samples` label covered by a later shape; a test that times out when the whole suite runs.
+
 ## [Unreleased] - 2026-12-21 (blog series "A Kit and a Table", part 6; `calc()` is arithmetic and nothing else; an error names the line it happened on; an export named for its program)
 
 The sixth domain post: the flat blank of a shipping carton. Reading part 5 as published turned up `calc(a << b)` in its kit, copied from the docs' own examples, and `calc()` is now held to arithmetic: two changes that stop programs which compiled before. No new built-in names.

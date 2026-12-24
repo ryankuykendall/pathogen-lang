@@ -1,0 +1,48 @@
+{
+  "simulator": "https://origamisimulator.org/",
+  "file": "tmp/b7/fold-main.svg",
+  "fileBytes": 3119,
+  "mergeTolerance": "3",
+  "imported": {
+    "warning": "",
+    "dialogs": [],
+    "vertices": 63,
+    "faces": 96,
+    "mountains": 66,
+    "valleys": 64,
+    "borders": 28,
+    "facets": 0,
+    "others": 0
+  },
+  "stops": [
+    {
+      "asked": 0,
+      "shown": "0",
+      "strain": "0.0002597 %"
+    },
+    {
+      "asked": 30,
+      "shown": "30",
+      "strain": "0.8066880 %"
+    },
+    {
+      "asked": 60,
+      "shown": "60",
+      "strain": "1.2482358 %"
+    },
+    {
+      "asked": 96,
+      "shown": "96",
+      "strain": "0.0180200 %"
+    }
+  ],
+  "said": [
+    "warning: 14 redundant vertices found"
+  ],
+  "recording": {
+    "mp4": "website/blog/images/a-crease-pattern-that-checks-itself-fold.mp4",
+    "still": "website/blog/images/a-crease-pattern-that-checks-itself-fold.png",
+    "bytes": 1329619,
+    "seconds": 27.7
+  }
+}

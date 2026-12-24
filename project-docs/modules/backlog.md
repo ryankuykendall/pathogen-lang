@@ -195,6 +195,23 @@ After the first release (phase 2 ships with 2e). Each entry comes from your answ
 
 ## Language
 
+### ~~Assigning to a named property: `here.count = here.count + 1`~~ (built 2026-12-22)
+- **Built:** `obj.key = value` sets a key of a plain object, as `obj['key'] = value` does (docs/objects.md "Writing Properties"; `tests/object-property-assignment.test.ts`; `project-docs/object-property-assignment/`). With it, an enum's members became fixed. The two posts it had cost a rewrite use it: the weaving draft's kit (`draft.at = at;`) and the crease pattern's (`here.mountains = here.mountains + 1;`).
+- **From:** note 25's open questions, and note 37, question 3. Your answer, 2026-12-22: "let's go ahead and add it now, and then update affected blog posts to use the updated syntax".
+
+### A write to a built-in value's property says only "Cannot assign to property 'x'"
+- **What:** `corner.x = 5;` on a `Point` (or a `Color`, the `viewbox`, a string, a number, `null`) stops with `Cannot assign to property 'x'`, with a line and no column. Now that a plain object takes the write, a reader will try it on a Point next. The message could name what the value is and what to write instead: `Cannot assign to corner.x — a Point's values are fixed. Make a new one: Point(5, corner.y)`.
+- **Needs:** a decision on the wording per kind of value (the `viewbox` docs and a test quote today's message), and the column.
+- **From:** building `obj.key = value`, 2026-12-22 (`project-docs/object-property-assignment/01-what-was-built.md`).
+
+### A write through a variable named with a path command's letter is misread
+- **What:** when the variable at the start is one letter that is also a path command, a write two steps deep is read as a command: `let c = { m: { z: 0 } }; c.m.z = 1;` says `Undefined variable: m`, and `let a = [{ b: { c: 1 } }]; a[0].b.c = 2;` says `Property 'b' does not exist on array`. `rows[0].b.c = 2;` and `shape.m.z = 1;` work. The docs already say those letters are commands, and samples don't use them as names; the messages don't say that is the cause.
+- **From:** the code review of `obj.key = value`, 2026-12-22. Not traced in the grammar.
+
+### A loop variable that hides a function says "is not a function"
+- **What:** `for (crease in creases) { … crease(start, end, kind) … }` fails with "crease is not a function", since inside the loop `crease` is the loop's variable. Nothing is wrong with the rule; the message could say that a variable of that name is in the way and where it was declared.
+- **From:** friction 117 (the crease pattern post), where it cost a compile and a rename (`fold`).
+
 ### A colour without quotes in a YAML file
 - **What:** in YAML `#` starts a comment, so `stroke: #1f2a44` reads as `stroke: null` and the colour is thrown away, with nothing wrong as far as YAML goes. Pathogen would notice the one pattern (a key with no value, and the comment after it exactly a hex colour) and say so: a log line at the import in every tool, as a CSV import's log lines are, and the line marked in the playground's YAML editor. Proposed wording (note 133): `data/palette.yaml line 1: #1f2a44 starts a comment here, so stroke is null. For the colour, write "#1f2a44".`
 - **Today (once YAML import is built):** the file is read as YAML says and nothing is said. The docs' YAML section tells you to quote a colour.
@@ -360,11 +377,23 @@ After the first release (phase 2 ships with 2e). Each entry comes from your answ
 - `M at.x at.y` on one line and `upper.draw();` on the next is read as one statement: the call becomes a third argument of the `M`. It compiles, and Format Document then joins them, `M at.x at.y upper.draw()`, which is how it was seen (2026-12-18, writing the box post's first sample). The drawing happened to come out right. A statement that starts with a name and a dot is not a number, so the path command could end there; or the formatter could refuse to join what the author wrote on two lines. The sample uses `drawTo(x, y)` and has no `M`.
 - **Format Document takes away the `;` that prevents it** (seen 2026-12-21, `project-docs/calc-strictness/probe-format-2.ts`). `h 5;` then `both().draw();` draws; formatted, the command loses its `;`, the call is read as its argument, and the program stops with "Function both did not return a valid path value". Fixed that day for one case only, a next statement that starts with `(`, where the formatter now keeps the `;`. A next statement that starts with a call (`both().draw();`) is still broken by formatting. A method on a name (`shape.draw();`) is not.
 
+### On a phone, an embed's zoom controls cover the foot of its drawing
+- **What:** at 390 wide the `− Fit + 100%` bar (60% opaque) sits over the bottom of a `<mini-workspace>`'s preview. A drawing with words at its foot has them covered: the page check of the crease pattern post found both legend lines of its first sample under the bar.
+- **Today:** worked round in that post's three one-file samples by making the page taller than the drawing (a comment in each says why). Part 6's drawings escape it only because their words sit higher.
+- **A fix:** Fit could leave the bar's height free below the drawing on a narrow screen, or the bar could sit under the preview there. It touches every post's embeds, so it wants a mockup.
+- **From:** note 37 (`b7/verify-post.ts`).
+
+### `check-links` doesn't check a recording
+- **What:** it checks that every image on a page loads as an image; an `.mp4` in a `<video>` (website/blog/CLAUDE.md "Recordings") isn't looked at. The one post with a recording has a page check that plays it.
+- **Also:** the dev site answers a Range request for the `.mp4` with 200 and the whole file, so a recording plays there but can't be scrubbed, and Safari on a phone wants ranges. Cloudflare Pages should answer 206 in production; `verify/prod-check.ts` should ask after the push that publishes the first recording.
+
 ### Left from the review before the 2026-12-21 push
 - **Format Document and a comment after a path command's `;`.** `M 0 0; // note` followed by a line that starts with `(`: the `;` the formatter puts back lands after the comment's text, the formatter then sees a comment it would lose, and leaves the whole file unformatted. Nothing is corrupted. The `;` should go at the end of the command's own text.
 - **An export's file name has no limit on its length,** and a workspace whose name has no Latin letters comes out as dashes (`safeFileName`). The scratch workspace's file is `untitled--main.svg`.
 - **Some errors still read line 1, or a line that isn't theirs.** One whose message starts like a file's (`Font.info: …`) is taken for placed and left alone; one raised after the last statement (subscriptions, building the result) takes the last statement's line; one swallowed inside a style value leaves the line of the function it came from behind it. All were on line 1 before, so none is worse.
 - **A `calc()` that isn't arithmetic inside a CSS function's arguments** (`drop-shadow(calc(a > b) …)`) is still kept as raw text and refused by the style checker in its own words, where the same `calc()` as a whole value now gets the rule's message (`css-function-resolve.ts`).
+
+- **`validate:samples` passes a label that a later shape covers.** The label rule asks only that a text lie wholly inside one shape's fill and touch none of its stroke; it doesn't ask whether a shape drawn afterwards sits on top of the text. None of the 212 texts the rule passes today is covered (each was looked at in the audit), so this is a gap in the gate, not a wrong drawing.
 
 ### A test that times out when the whole suite runs
 - `tests/playground-svg-file-view.test.ts`, "the view writes 200 lines as it opens and the rest a moment later…": about 2 seconds alone, and over its 5-second limit in three of roughly ten full-suite runs on 2026-12-21 (the dev stack was up each time). It waits on real timers. It passed in the other runs and every time alone, and nothing changed that day touches the SVG file view. Either a longer limit for that one test or fake timers would end it; left as found.
@@ -426,6 +455,28 @@ Existing issues outside the modules work, found while mapping phase 2 (`38-phase
 - **A dead read:** the client reads `workspace.thumbnailContentHash`, which the server never writes (`workspace-view.ts:530`).
 - **No server-side limit on workspace code size.** **Fixed in 80f193f8:** a save's files are checked against the workspace limits (now 1 MB a file and 20 files), each size taken from what's stored, never from the client (`filesFromBody`, `website/api/workspace-store.ts`).
 - The other three (admin writes, thumbnails left on delete, the dead read) weren't re-checked after phase 2 (2026-11-21); look again before fixing.
+
+### Found printing part 8's poster (2026-12-22; `project-docs/modules-articles/reviews/b8-a-route-on-the-wall-review.md`)
+
+Each was seen on the dev site by the agent that took the post's screenshots, through the real controls. Six were fixed on 2026-12-24, before the post was published (your answer on the read of part 8: "Yes, let's fix these issues"); the record is `project-docs/export-and-picker-fixes/README.md`.
+
+Still open:
+
+- **A program can't set the Background, and the Export dialog's preview doesn't draw the bleed.** The dialog now names the colour the bleed will be (below), but a drawing that paints its own paper still has its Background set by hand, once for each order of part 8's table. A `define` for the Background, a Background of its own in the dialog (its grid already has one, kept for one export), or a bleed taken from the drawing's own edge would end the typing-twice. At a 3 mm bleed on an A3 page the strip is about four pixels wide in the preview, so drawing it there would show that there is a bleed more than what colour it is.
+- **In a post's embed, the zoom controls sit over the foot of a tall drawing at a desk too,** not only on a phone (the entry above): on part 8's two prints the credit line was under them as the page came. The post's layout was moved up to clear them at a desk; on a phone it is still under them, and the captions carry the credit.
+- **The PDF has a MediaBox only,** no TrimBox or BleedBox, so the trim is known from the drawn crop marks alone.
+- **A new workspace has "Show grid" ticked** in the inspector's Canvas section.
+- **The dev server (wrangler) died three times on 2026-12-22,** each time while a script was at the inspector's colour picker, after a burst of requests for the icon file and a save of the workspace. Not looked into. One guess is ruled out: the picker doesn't save at every keystroke (a preference is saved five seconds after the last change, `services/autosave.ts`). It did not die on 2026-12-24, when the screenshot script and the page check each went through the same steps twice.
+- **An editor colour chip's own value is rewritten as it joins the page** (`#336699` reads back as `#369`, `#cc3311` as `#cc3312`), by the package, with no event: the code isn't changed until the first edit, which writes a colour from the sliders either way. Seen while fixing the sliders; it was so before.
+
+Fixed on 2026-12-24:
+
+- **The colour picker's sliders didn't follow its colour.** First seen as "don't follow a colour typed into its field"; they followed nothing: every picker made by the wrapper opened at L 75, C 75, H 180, and the first touch of a slider replaced the colour with `oklch(76% 75% 180)`. `hdr-color-input` 0.4.4 builds its sliders once and not from a value that arrives later; corrected from outside (`playground/utils/color-input-fixes.ts`) until a release has the fix on its main branch.
+- **Escape in the colour picker's field took back a colour that had already been applied and saved,** and left the picker open: the package's design. Escape now keeps the colour and shuts the picker. (The earlier note that the page and the store were "out of step" after Escape was the five-second wait before a preference is saved, not a second fault.)
+- **A PDF's bleed is the workspace's Background, and the Export dialog didn't say so.** A note under "Bleed + crop marks" names the colour, with its swatch, and where to change it; the summary line gives the file's page; `docs/exporting.md` says why a drawing that paints its own paper gets a strip.
+- **The Export dialog's Page size list was too narrow for its own first choice.** It has a line of its own.
+- **Nothing confirmed a download.** A line above the buttons names the file.
+- **Dark theme, the Margins field's stepper arrows were a white box.** Drawn for the theme.
 
 ## Performance
 

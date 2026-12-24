@@ -1,0 +1,1151 @@
+[
+  {
+    "label": "the table the post shows is data/orders.yaml from its first line through its first order, to the letter, and the file holds three orders (\"the file with one of its three orders\")",
+    "ok": true
+  },
+  {
+    "label": "the walk’s file as the post shows it is data/enchantments.geojson with its 638 places cut to its first three and its 5 named places cut to one: every other key and value the same, in the same order",
+    "ok": true
+  },
+  {
+    "label": "each piece of the kit the post prints whole under \"// parts/poster.pathogen\" and \"module;\" is in parts/poster.pathogen to the letter (3 listings: routeLine, lettering, and allowed with apart and mustAgree)",
+    "ok": true
+  },
+  {
+    "label": "the listing of `look` is the kit’s `look` with its first two styles and the other five left out, every line of it the kit’s; the kit’s `look` returns seven styles (\"The listing shows two of the seven styles\")",
+    "ok": true
+  },
+  {
+    "label": "every other listing of code in the post, but the one changed line, is a run of whole lines of a file under samples/post71, to the letter (14 listings)",
+    "ok": true
+  },
+  {
+    "label": "each of those listings is in the sample the post places it in: the box and the scale in the first, metresBetween, the sum and coordinates in the second, along, the lowest and highest and spot in the third, three pieces of the fourth’s program, two of main.pathogen and one of proof.pathogen",
+    "ok": true
+  },
+  {
+    "label": "the kit holds metresBetween, coordinates and feet \"as they are above\" (each with export before it, to the letter), and its `fit` is \"the box and the scale above as one function\": both listings are in it, line for line",
+    "ok": true
+  },
+  {
+    "label": "the kit is what \"The kit\" says: it exports every function the post names and every `kit.` name the post writes; titleBlock calls lettering four times; unit is a hundredth of the page’s width; upright turns each letter with .rotate(-90deg); credit returns a block of text and reads the file’s own properties; placesOf takes a MultiLineString too",
+    "ok": true
+  },
+  {
+    "label": "the finished sample is the files the post names (data/enchantments.geojson, data/forest-service.geojson, data/orders.yaml, parts/poster.pathogen, main.pathogen, proof.pathogen, fonts/BebasNeue-Regular.ttf, pathogen.json), its project file lists two programs, main.pathogen first, then proof.pathogen; proof.pathogen imports the same kit and table, calls kit.miles and kit.apart and never kit.mustAgree",
+    "ok": true
+  },
+  {
+    "label": "b8/quoted-messages.ts runs, and every one of its cases (24 of them) stops or compiles as its label says",
+    "ok": true
+  },
+  {
+    "label": "every case of quoted-messages.ts that should compile does, with no warning",
+    "ok": true
+  },
+  {
+    "label": "the one message the post prints as a listing is, in its file, its words and its \"called from\" line, what the compiler says for main.pathogen with the Forest Service’s file imported (quoted-messages.ts, case 3)",
+    "ok": true
+  },
+  {
+    "label": "and its line: the post’s \"Line 283\" is the line the compiler gives, which is the line of the kit’s `assert` in `mustAgree` (line 283 of parts/poster.pathogen, at the column the command line gives); \"called from main.pathogen line 30\" is main’s call of kit.mustAgree",
+    "ok": true
+  },
+  {
+    "label": "the one-line listing is a changed line, not an excerpt: the line it replaces, the import of the walk, is in main.pathogen and in proof.pathogen exactly once each; quoted-messages.ts makes this very change in each (cases 3 and 4), and the post says where",
+    "ok": true
+  },
+  {
+    "label": "the three messages \"The table\" quotes in italics are the compiler’s, each whole and word for word: an order with no date, miles: \"18\", and a colour typed without its quotes (quoted-messages.ts)",
+    "ok": true
+  },
+  {
+    "label": "and what else that section says stops the program does stop it: a name the table doesn’t have gets a message that lists the names it does have (for an order and for a paper), two rows with one name are refused, and so is a paper wider than it is tall",
+    "ok": true
+  },
+  {
+    "label": "each drawing on disk has the viewBox its program defines (the fourth A4, 210 by 297; the print the first order’s paper, A3, 297 by 420) and the layers its program declares, by name and in order",
+    "ok": true
+  },
+  {
+    "label": "the walk’s line in each drawing that has one is one line through the file’s 638 places (a move, then a line to each place), the proof holds a dot for each, and each profile is one closed shape through 638 points and back along its foot",
+    "ok": true
+  },
+  {
+    "label": "the first drawing is as its caption says: \"The walk starts at the upper left and ends at the upper right\" (its first place is in the upper left quarter of the page, its last in the upper right), in a dark green line on pale paper",
+    "ok": true
+  },
+  {
+    "label": "the second drawing’s words are the length worked out here from the file with the kit’s formula and its two ends as coordinates (638 places, 17.6 miles / from 47.5278° N, 120.8208° W / to 47.5442° N, 120.7097° W), and it has a ring at each end, as its caption says",
+    "ok": true
+  },
+  {
+    "label": "the third drawing’s words are the heights worked out here from the file’s third numbers (Start: 3,399 ft / Highest: 7,831 ft, 5.5 miles along / Lowest: 1,312 ft, 17.5 miles along / Finish: 1,371 ft, 17.6 miles along), and \"The ring is its highest place\": its one ring is centred on the profile’s topmost point",
+    "ok": true
+  },
+  {
+    "label": "proof’s drawing on disk reads what is worked out here for OpenStreetMap’s file (no step over 500 m, no orange line), and with the Forest Service’s file (quoted-messages.ts, case 4) it reads the four lines the second screenshot’s alt text quotes, which are the ones the screenshots’ run read from the preview (shoot-route-results.json) and the ones worked out here: one orange line with a ring at each end, and a dot for each of the file’s places",
+    "ok": true
+  },
+  {
+    "label": "the print carries seven labels, and the first screenshot’s alt text reads them as they are: 3,399 FT START; 5,577 FT COLCHUCK LAKE; 7,831 FT AASGARD PASS; 6,893 FT LAKE VIVIANE; 5,440 FT SNOW LAKES; 4,944 FT NADA LAKE; 1,371 FT FINISH (worked out here with a port of the kit’s highsAndLows and labelled, and the same from facts.json’s turns and named places), in walking order",
+    "ok": true
+  },
+  {
+    "label": "the print’s drawing has seven dashed lines up to its labels, one over each labelled place of the profile, and the screenshots’ run measured seven labels in the preview, each over its dashed line and each with as many letters as its words have (shoot-route-results.json); the fourth sample’s drawing has seven too (\"with seven labels: its two ends, its high point, and four lakes it passes\")",
+    "ok": true
+  },
+  {
+    "label": "the credit line on the print is the file’s own words, \"Map data from OpenStreetMap · openstreetmap.org/copyright · Heights: U.S. Geological Survey\": the one line of text in the fourth and the fifth drawing, what the screenshots’ run read from the preview, and what the first screenshot’s alt text quotes; a file that names none gets no line (quoted-messages.ts)",
+    "ok": true
+  },
+  {
+    "label": "the first screenshot’s alt text gives the print’s lettering as the first order has it, in capitals: \"THE ENCHANTMENTS\", \"CENTRAL CASCADES, WASHINGTON\", \"18 MILES · 14 AUGUST 2026\"; the order’s colours are a pale sheet, a dark green ink and an orange accent, and the print has a ring at the walk’s start and a ring with a dot in it at its end (three circles)",
+    "ok": true
+  },
+  {
+    "label": "the kit in the fourth sample is the fifth’s, byte for byte; the five copies of enchantments.geojson are one file; the font file is the same in both, with its licence (OFL.txt) beside it and named in each program that loads it",
+    "ok": true
+  },
+  {
+    "label": "OpenStreetMap’s notice and the Survey’s are where the post’s header says: in the walk’s file (its credit, the address, the licence by name and address, and the heights’ credit), in the first comment of each program that draws from it (the Survey’s in the three that draw heights), in each embed’s caption, and in the captions of the two screenshots that show the print; the Forest Service’s file carries its own credit, which the proof screenshot’s caption gives",
+    "ok": true
+  },
+  {
+    "label": "\"a file with none gets three labels and no names but Start and Finish\", and \"Take one out and its label goes\": with the named places taken out of the walk’s file main.pathogen compiles and draws three dashed lines, and with one taken out, six (made here, in copies of the sample)",
+    "ok": true
+  },
+  {
+    "label": "\"If its places have no heights, the print has no profile, and the band under the map stays empty\": with each place’s third number taken out main.pathogen compiles with no error, and its heights and leaders layers are empty while the walk’s line is as before (made here)",
+    "ok": true
+  },
+  {
+    "label": "\"`placesOf` puts the pieces end to end\": with the walk’s line written as a MultiLineString of two pieces, main.pathogen compiles and draws the same line, the same profile and the same labels’ lines, to the letter (made here)",
+    "ok": true
+  },
+  {
+    "label": "\"Without a check, the print would come out black\": with the kit’s check of the colours taken out and `background: #f4f1ea` typed without quotes, main.pathogen compiles and its sheet has no colour of its own to fill with (no fill, or one that is no colour), which an SVG draws black (made here)",
+    "ok": true
+  },
+  {
+    "label": "\"a title in another script comes out as empty boxes, with a warning … and no error\": with the first order’s title written in Cyrillic, main.pathogen compiles, the command line warns that the font has no glyph for those letters and that they are drawn as placeholder boxes, and the lettering is still drawn (made here)",
+    "ok": true
+  },
+  {
+    "label": "facts.json: OpenStreetMap has the walk as 30 ways, named Stuart Lake Trail, Colchuck Lake Trail, Aasgard Pass Trail, Snow Lakes Trail; joined they are 2414 places, cut to 638 with 5 metres allowed; the file has 638 places and says so itself; the post says so (/in OpenStreetMap this walk is 30 separate pieces of path, named Stuart Lake Trail, Colchuck Lake Trail, Aasgard Pass Trail and Snow Lakes Trail\\. A script joined them end to end, and dropped every place that lay within about 5 metres of the line drawn without it\\. That left 638 of 2,414\\./)",
+    "ok": true
+  },
+  {
+    "label": "facts.json: 5 named places are in the walk’s file, and the file has 5 Points after its line; the post says so (/its five named places cut to one/)",
+    "ok": true
+  },
+  {
+    "label": "worked out here from the file’s box (facts.json’s: 47.47695 to 47.54416 north): the middle latitude is 47.5 degrees and its cosine 0.68; the post says so (/At 47\\.5 degrees north, `narrow` is 0\\.68\\./)",
+    "ok": true
+  },
+  {
+    "label": "worked out here: in the first sample’s frame, 300 by 210, the walk’s height fills it (the scale that fits its height, 3125 units to a degree, is the smaller of the two; its width would take 3239); the post says so (/In this frame the walk's height is what fills it, so the program centres it from left to right\\./)",
+    "ok": true
+  },
+  {
+    "label": "sources.md (NASA): the Earth’s mean radius is 6,371 km; worked out here, 2π × 6,371,000 ÷ 360 = 111194.9, and the kit and the second sample keep 111195; the post says so (/\\[mean radius, 6,371 km\\]\\([^)]*\\), times two pi, over 360, which is 111,195 metres\\. The program keeps that number as `metresPerDegree`\\./)",
+    "ok": true
+  },
+  {
+    "label": "facts.json: the file’s places add up to 17.57 miles; worked out here with the kit’s formula, 17.570; the second drawing says 17.6; the post says so (/The answer is 17\\.6 miles, and three numbers are worth setting side by side:/)",
+    "ok": true
+  },
+  {
+    "label": "the table of three lengths: sources.md has the Washington Trails Association’s \"18.0 miles, one-way\"; facts.json has OpenStreetMap’s line as 17.938 miles (2414 places) and the file as 17.57 (638 places); the post says so (/\\| The hike, as the Washington Trails Association gives it \\| 18\\.0 \\| \\| OpenStreetMap's line, all 2,414 places \\| 17\\.94 \\| \\| The file in this post, 638 places \\| 17\\.57 \\|/)",
+    "ok": true
+  },
+  {
+    "label": "worked out here: the file is 2.05 percent shorter than the line it was cut from; the post says so (/Cutting places cuts corners, and the file is 2 percent shorter than the line it was cut from\\./)",
+    "ok": true
+  },
+  {
+    "label": "worked out here: the length to one decimal; the post says so (/`toFixed\\(miles, 1\\)` is `'17\\.6'`/)",
+    "ok": true
+  },
+  {
+    "label": "the file’s first place, [-120.82077,47.52779] (facts.json’s start), written as the sample’s `coordinates` writes it: 47.5278° N, 120.8208° W; the second drawing says so; the post says so (/`\\[-120\\.82077, 47\\.52779\\]` reads \\*47\\.5278° N, 120\\.8208° W\\*/)",
+    "ok": true
+  },
+  {
+    "label": "worked out here: four decimals of a degree of latitude is 11.1 metres; the post says so (/Four decimals of a degree is about eleven metres/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json: the walk starts at 3,399 feet, its highest place is at 7,831 and it ends at 1,371; the same worked out here from the file’s third numbers, and in the third drawing’s words; the post says so (/This walk starts at 3,399 feet, tops out at 7,831 and ends at 1,371, and the file knows it/)",
+    "ok": true
+  },
+  {
+    "label": "the third sample’s `feet` divides by 0.3048, rounds, and puts a comma after the thousands; the post says so (/A foot is 0\\.3048 of a metre, and the sample's `feet` divides by that, rounds, and puts a comma after the thousands, since `toFixed` doesn't\\./)",
+    "ok": true
+  },
+  {
+    "label": "sources.md (the Washington Trails Association): the hike’s highest point is 7,800 feet; the file’s highest place is 7,831 (facts.json: 7831); the post says so (/\\[gives the hike's highest point as 7,800 feet\\]\\(https:\\/\\/www\\.wta\\.org\\/go-hiking\\/hikes\\/enchantment-lakes\\)\\. The file's highest place is at 7,831\\./)",
+    "ok": true
+  },
+  {
+    "label": "the kit asks highsAndLows for turns of 60 metres; facts.json: the highest place is at 2387 metres, and 2387 less 60 is 2327; at 60 metres the walk’s turns are 3 places (0, 217, 637), which the port here finds too (0, 217, 637); the post says so (/Once the walk is 60 metres below that place, the place was a high point, and the walk is on its way down\\. Then it keeps the lowest place and waits for a rise of 60 metres, in the same way\\. Here the top is at 2,387 metres, and when the walk is down to 2,327 the kit knows\\. The two ends are always in the list, and a dip or a bump of less than 60 metres beside either end isn't\\. For this walk the list is three places: the start, one high point and the finish\\./)",
+    "ok": true
+  },
+  {
+    "label": "the kit gives a high or low point the name of a named place whose nearest place of the walk is within 400 metres of it, leaves out a named place whose label would stand that near another, and one more than 1000 metres off the walk; facts.json: the high point is 108 metres from Aasgard Pass, and the named place farthest off the walk is 250 metres off it; the post says so (/A high or low point within 400 metres of that place takes the name, which is how the high point comes to be called Aasgard Pass\\. A named place whose label would stand that near another label is left out, and so is one more than a kilometre from the walk\\./)",
+    "ok": true
+  },
+  {
+    "label": "5 named places are in the file, and a walk with none has the 3 turns for labels; the post says so (/five are in this file, and a file with none gets three labels and no names but Start and Finish\\./)",
+    "ok": true
+  },
+  {
+    "label": "facts.json: the high point is 108 metres from the pass, and the walk’s place nearest the pass (place 214) is at 2376 metres, 11 lower; the same worked out here from the file; the post says so (/The high point is about a hundred metres from the pass, and the walk's place nearest the pass itself is 11 metres lower\\./)",
+    "ok": true
+  },
+  {
+    "label": "facts.json: each lake’s label is the walk’s height where it passes nearest, which is above the water as OpenStreetMap has it (Colchuck Lake: the walk 1700 m, the lake 1697.7 m; Lake Viviane: the walk 2101 m, the lake 2068.1 m; Snow Lakes: the walk 1658 m, the lake 1656 m; Nada Lake: the walk 1507 m, the lake 1504 m); the post says so (/A lake's label gives the height of the path where it passes nearest, which is above the water\\./)",
+    "ok": true
+  },
+  {
+    "label": "facts.json: the highest place is 5.51 miles along a walk of 17.57, 0.31 of the way: \"one peak a third of the way along\"; the post says so (/a pale orange shape that rises to one peak a third of the way along and falls away to the right/)",
+    "ok": true
+  },
+  {
+    "label": "the table’s papers: A4 is 210 by 297, and 18 x 24 in is 457.2 by 609.6, which is 4.47 times A4’s area; the post says so (/The same layout is right on A4 and on a poster more than four times its area\\./)",
+    "ok": true
+  },
+  {
+    "label": "sources.md (ISO 216): A3 is 297 × 420 mm; worked out here, 18 by 24 inches is 457.2 by 609.6 mm; the table’s rows say both; the post says so (/\\[A3 is 297 by 420 mm\\]\\(https:\\/\\/en\\.wikipedia\\.org\\/wiki\\/ISO_216\\), and 18 by 24 inches is 457\\.2 by 609\\.6\\./)",
+    "ok": true
+  },
+  {
+    "label": "the first order prints 18 miles; worked out here, the file’s 17.57 is 2.39 percent less; the kit allows 5 percent, and quoted-messages.ts finds the edge there (18.4 compiles, 18.5 stops); the post says so (/The order says 18 miles\\. The file's places add up to 17\\.57, which is 2\\.4 percent less, and the kit allows 5\\./)",
+    "ok": true
+  },
+  {
+    "label": "the print’s drawing is the paper: its viewBox and its size are 297 by 420, in plain numbers; the post says so (/so the drawing is 297 wide and 420 tall/)",
+    "ok": true
+  },
+  {
+    "label": "the second order, \"after dark\": 18 x 24 in, a blue sheet and white ink; quoted-messages.ts compiles it, to a drawing 0 0 457.2 609.6; the post says so (/To draw another order, change `'first light'` to `'after dark'`: the same walk in white on dark blue, on 18 by 24 inches\\./)",
+    "ok": true
+  },
+  {
+    "label": "the third order, \"for the desk\": A4, black on white; quoted-messages.ts compiles it, to a drawing 0 0 210 297; check-route-results.json says its title is the one the kit makes smaller to fit; the post says so (/`for the desk` is a third: A4, black on white, with a title long enough that the kit makes it smaller to fit\\./)",
+    "ok": true
+  },
+  {
+    "label": "check-route-results.json: a capital letter of the font is 0.7 of the font size its line is set at; the program loads the face at a size of 100; the post says so (/`face` is the font at a size of 100, so a scale of `set\\.size \\/ 100` sets the line at a font size of `set\\.size`\\. In this font the capital letters come out shorter than that number\\./)",
+    "ok": true
+  },
+  {
+    "label": "facts.json: the Forest Service’s file has 497 places, which add up to 15.32 miles with the jump; worked out here, 497 places and 15.320 miles; the message says 497 and 15.3; the post says so (/the file's 497 places add up to 15\\.3: more than 5% apart/)",
+    "ok": true
+  },
+  {
+    "label": "proof.pathogen marks a step longer than 500 metres, in orange (#e8590c), and draws a dot for every place; the post says so (/a dot for every place, and an orange line for every step longer than 500 metres\\./)",
+    "ok": true
+  },
+  {
+    "label": "facts.json: the longest step of OpenStreetMap’s file is 206.4 metres; worked out here, 206.4; the post says so (/With OpenStreetMap's file, the longest step is 206 metres and no line is orange\\./)",
+    "ok": true
+  },
+  {
+    "label": "facts.json: the Forest Service’s file has one step of 3324.3 metres, the next longest 189.9; worked out here, 3324.0, and 1 step over 500; the post says so (/Between the end of the Colchuck Lake Trail and the top of the Snow Lakes Trail the file has nothing: one step of 3,324 metres, straight across the lake and the ridge\\./)",
+    "ok": true
+  },
+  {
+    "label": "facts.json: OpenStreetMap has 3.7 miles of path across the jump, and the Forest Service’s line stops 0.98 miles short of the Snow Lakes trailhead; the post says so (/OpenStreetMap has it as 3\\.7 miles of path\\. The Forest Service's line also stops about a mile short of the Snow Lakes trailhead\\./)",
+    "ok": true
+  },
+  {
+    "label": "facts.json: the jump is 2.066 miles, and the three trails as sent come to 13.456 (2.208 + 1.566 + 9.683); the post says so (/The file's 15\\.3 miles counts that straight step, which is about 2\\.1 miles long\\. The three trails by themselves, before any place was cut, come to 13\\.5\\./)",
+    "ok": true
+  },
+  {
+    "label": "facts.json: the Forest Service’s three pieces are Stuart Lake Trail #1599, trailhead to the fork; Colchuck Lake Trail #1599.1; Snow Lakes Trail #1553, from its mile 1, turned round, and its file says so; the post says so (/It has the Stuart Lake Trail, the Colchuck Lake Trail and the Snow Lakes Trail, each a line of its own\\./)",
+    "ok": true
+  },
+  {
+    "label": "shoot-route-results.json: the PDF without bleed and crop marks has a page of 297 by 420 mm, and with them 315.7 by 438.7 mm, which is 9.35 mm more on every side; the PDF kept beside this script (112087 bytes) measures 315.7 by 438.7 here; the post says so (/Both files were measured\\. Unticked, the PDF's page is 297 by 420 mm exactly\\. Ticked, it is 315\\.7 by 438\\.7 mm, the page the grey line's second sentence gives: the print, and about 9 mm on every side for the bleed and the marks\\./)",
+    "ok": true
+  },
+  {
+    "label": "the Export dialog’s numbers are the paper’s: A3 is 29.7 by 42 cm, and the grey line the post quotes says so (it is read from the dialog itself further down); the post says so (/29\\.7 in the field marked \\*\\*w\\*\\*\\. The height follows, 42, because the two are locked to the drawing's shape/)",
+    "ok": true
+  },
+  {
+    "label": "shoot-route-results.json: with the Background as a workspace comes (#f5f5f5) the PDF’s bleed is filled \"0.96 g\", a grey, and the paper \"0.96 0.95 0.92 rg\"; with the Background set to the order’s #f4f1ea both are \"0.96 0.95 0.92 rg\"; the post says so (/the export fills it with the workspace's \\*\\*Background\\*\\* colour, not with the paper the program draws\\. A new workspace's Background is a pale grey, and a program can't set it\\./)",
+    "ok": true
+  },
+  {
+    "label": "shoot-route-results.json: the browser named the file enchantments--main.pdf, in a workspace named Enchantments; the post says so (/The file is named for the workspace and the program: in a workspace named Enchantments, it is `enchantments--main\\.pdf`\\./)",
+    "ok": true
+  },
+  {
+    "label": "worked out here: the 18 by 24 inch paper is 457.2 mm wide, which is 18.00 inches; the post says so (/For the order on 18 by 24 inches, set Units to inches and type 18\\./)",
+    "ok": true
+  },
+  {
+    "label": "the kit keeps 1609.344 metres to a mile and divides by 0.3048 for feet; the post says so (/The kit divides metres by 1,609\\.344 for miles and by 0\\.3048 for feet\\./)",
+    "ok": true
+  },
+  {
+    "label": "worked out here from shoot-route-results.json: a label is 4.68 mm wide on A3, where a mile of the walk takes 13.86 mm of the profile’s strip, so two labels nearer than 0.34 miles along the walk overlap; the kit keeps two labels 400 metres apart on the ground; the post says so (/The kit keeps two labels 400 metres apart on the ground, which on a long walk can still be too near on the page: here, labels less than a third of a mile apart along the walk would overlap\\./)",
+    "ok": true
+  },
+  {
+    "label": "facts.json: with its climb counted the walk is 17.856 miles, 1.63 percent longer than on the map; worked out here from the file (each step with its change of height), 17.856 miles and 1.63 percent; the post says so (/it covers three things that are not mistakes: the corners that were cut when the file was made smaller, a customer who rounds, and the slope\\. The kit measures along the map, and a walk that climbs is longer on the ground than on the map: this one by 1\\.6 percent\\./)",
+    "ok": true
+  },
+  {
+    "label": "worked out here: a height kept to the metre is out by up to half a metre, which is 1.64 feet; the post says so (/kept to the metre, so a figure in feet can be a foot or two out before any other error/)",
+    "ok": true
+  },
+  {
+    "label": "the three posts before this one (a-box-that-fits-its-plywood, a-carton-from-three-numbers, a-crease-pattern-that-checks-itself) each say a unit is a millimetre, by agreement; the post says so (/\\*\\*A length of 1 in a drawing is a millimetre,\\*\\* by agreement, as in the last three posts\\./)",
+    "ok": true
+  },
+  {
+    "label": "files-other-tools-write is part 4 of \"A Program Is a Set of Files\", another series, and draws a coastline from a GeoJSON file, a Polygon, with a scale chosen by hand; the post says so (/\\[Part 4 of the first series\\]\\(\\/blog\\/files-other-tools-write\\) drew a coastline from a GeoJSON file, where the coast was a `Polygon`/)",
+    "ok": true
+  },
+  {
+    "label": "one-guest-list-every-place-card is part 4 of this series, and letters with PathBlock.fromGlyph; a-carton-from-three-numbers is part 6, and has a `names` that returns a block of text; the post says so (/\\[Part 4 of this series\\]\\(\\/blog\\/one-guest-list-every-place-card\\) wrote a function that draws such a line with its middle at a point, and makes it smaller if it is wider than the room it has\\./)",
+    "ok": true
+  },
+  {
+    "label": "the series has 8 parts, and this is part 8, the last; the post says so (/That is the eighth craft, and the end of this series: a chord box, a weaving draft, a sampler, a place card, a plywood box, a carton, a crease pattern and a walk\\./)",
+    "ok": true
+  },
+  {
+    "label": "proof.pathogen’s import of the walk is its line 9, and stays so when it is changed; the post says so (/its line 9 highlighted: import track from \"\\.\\/data\\/forest-service\\.geojson\";\\./)",
+    "ok": true
+  },
+  {
+    "label": "the file tree in the first screenshot’s alt text lists the sample’s files as a tree orders them: data, data/enchantments.geojson, data/forest-service.geojson, data/orders.yaml, fonts, fonts/BebasNeue-Regular.ttf, parts, parts/poster.pathogen, main.pathogen, proof.pathogen, pathogen.json; the post says so (/The file tree lists a data folder with enchantments\\.geojson, forest-service\\.geojson and orders\\.yaml, a fonts folder with BebasNeue-Regular\\.ttf, a parts folder with poster\\.pathogen, then main\\.pathogen, proof\\.pathogen and last pathogen\\.json with a lock beside it\\./)",
+    "ok": true
+  },
+  {
+    "label": "each thing the post says another page says is in b8/sources.md as that page’s (20 of them)",
+    "ok": true
+  },
+  {
+    "label": "the post shows four screenshots (files, proof, background, export), each with alt text and a caption, and each has a dark version beside it of the same pixel size, the size the screenshots’ run wrote down (shoot-route-results.json)",
+    "ok": true
+  },
+  {
+    "label": "each screenshot’s light version is a light picture (over 80% of its pixels light) and its dark version a dark one (over half of its pixels dark, and more dark than light)",
+    "ok": true
+  },
+  {
+    "label": "SITE STALE if this fails: the site serves each of the eight screenshot files as it is in website/blog/images now, byte for byte (a failure here alone means the site was built before the pictures were last taken)",
+    "ok": true
+  },
+  {
+    "label": "[light] the page is headed \"A Route on the Wall\", with the \"Part 8 of A Kit and a Table\" subtitle, and its description is the post’s",
+    "ok": true
+  },
+  {
+    "label": "[light] the series list has the series’ eight titles in order, this post’s in bold, marked \"(this post)\" and not a link, the other seven as links that answer 200",
+    "ok": true
+  },
+  {
+    "label": "SITE STALE if this fails: the page’s 22 listings are the post’s as the file has them now, in order and to the letter (so the page was built from this post)",
+    "ok": true
+  },
+  {
+    "label": "[light] five embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[light] the embeds are 01-line/main, 02-length/main, 03-heights/main, 04-poster/main, 05-prints/main, in that order: each holds its sample’s main.pathogen as it is in the samples folder, and opens on it",
+    "ok": true
+  },
+  {
+    "label": "[light] each embed shows the drawing compile:samples wrote for it: the same layers, each on the same element in the same colour, and the same paths and text",
+    "ok": true
+  },
+  {
+    "label": "[light] each embed holds every file of its sample, each text file as it is in the samples folder, and the panel of each that comes with its code showing counts them: two in the first three (the program and the walk’s file), 4 in the fourth; the fifth holds every file of the project (data/enchantments.geojson, data/forest-service.geojson, data/orders.yaml, fonts/BebasNeue-Regular.ttf, main.pathogen, parts/poster.pathogen, pathogen.json, proof.pathogen)",
+    "ok": true
+  },
+  {
+    "label": "[light] each embed comes with its code showing or shut as the post’s tag says (all five showing); the fifth, whose caption sends a reader to \"the panel's menu\", comes with its code showing",
+    "ok": true
+  },
+  {
+    "label": "[light] an embed’s code can’t be edited, as the post says: a click in the first one’s code, three letters and a Backspace, and it still holds the sample’s program to the letter",
+    "ok": true
+  },
+  {
+    "label": "[light] in each of the five embeds every text and every stroked line has pale paper behind it: the commonest colour in each text’s box is pale, and no line is drawn onto the embed’s own background (which is light here: rgb(255, 255, 255))",
+    "ok": true
+  },
+  {
+    "label": "[light] no text of an embed’s drawing lies under the preview’s zoom controls (the credit line at the foot of the two prints among them)",
+    "ok": true
+  },
+  {
+    "label": "[light] the fifth embed’s panel names its program and counts its files, \"main.pathogen\" and \"8 files\", and its list has a row for each",
+    "ok": true
+  },
+  {
+    "label": "[light] opening proof.pathogen in the fifth embed’s file list moves the preview to proof’s drawing, as the caption says: it is the drawing compile:samples wrote for proof.pathogen, and reads \"638 places add up to 17.6 miles. The order prints 18 miles: 2.4% apart, and 5% is allowed. The longest step is 206 m. Steps longer than 500 m: 0.\"",
+    "ok": true
+  },
+  {
+    "label": "[light] proof’s drawing in the embed has pale paper behind its four lines of text and behind every line too",
+    "ok": true
+  },
+  {
+    "label": "[light] opening the kit there, and then the table, shows each and leaves proof’s drawing in the preview",
+    "ok": true
+  },
+  {
+    "label": "[light] opening main.pathogen again draws the print, as it was",
+    "ok": true
+  },
+  {
+    "label": "[light] the four screenshots show in their light version, loaded at their files’ size, each with the alt text the post gives it; each figure holds a light and a dark image of one size",
+    "ok": true
+  },
+  {
+    "label": "[light] the four figures carry the post’s four captions",
+    "ok": true
+  },
+  {
+    "label": "[light] the five embeds carry the post’s five captions, each with its credit",
+    "ok": true
+  },
+  {
+    "label": "[light] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "every link in the post’s body to a page of the site answers 200, and each link into the docs names a heading the docs page has (36 links, 24 of them into the docs)",
+    "ok": true
+  },
+  {
+    "label": "the links on the page are the links the post’s file has",
+    "ok": true
+  },
+  {
+    "label": "each of the post’s links to another site goes to an address b8/sources.md lists (12 addresses; none is fetched here)",
+    "ok": true
+  },
+  {
+    "label": "the prerequisites link the five posts they name, each by its title, and the two docs pages by their headings",
+    "ok": true
+  },
+  {
+    "label": "[light] the page loads with no console error and no request that fails (a favicon let off)",
+    "ok": true
+  },
+  {
+    "label": "[phone] the four screenshots load, and each is drawn no wider than the phone",
+    "ok": true
+  },
+  {
+    "label": "[phone] no text of an embed’s drawing lies under the preview’s zoom controls, but for the credit line of the two prints (a known fault of the embed on a phone: see the NOTE)",
+    "ok": true
+  },
+  {
+    "label": "[phone] the page is headed, the five embeds draw and the page doesn’t scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[phone] the page loads with no console error and no request that fails (a favicon let off)",
+    "ok": true
+  },
+  {
+    "label": "parts 1 to 7 each list part 8 by its title, \"A Route on the Wall\", as a link to this post, in a list of all eight with their own in bold, and none still says \"One more follows\", on its page or in its file",
+    "ok": true
+  },
+  {
+    "label": "the blog’s index shows the post in the series’ section, \"A Kit and a Table\", \"Series · 8 parts\": a card with its title, its date 2026-12-27, \"Part 8\" and its description, last of the eight in order; and each part’s date is later than the part before it",
+    "ok": true
+  },
+  {
+    "label": "Open in Playground on the fifth embed: the card lists the sample’s two programs, its kit, its three data files and its font in their three folders, the kit as a module, the data files as data, main.pathogen as the main and proof.pathogen as a program beside it",
+    "ok": true
+  },
+  {
+    "label": "its workspace, named Enchantments in the page’s own name field, opens with no error panel, no warning and no red dot, on main.pathogen, and its preview is the print: the drawing compile:samples wrote for main.pathogen, path for path (the lettering’s outlines too) and with its credit line",
+    "ok": true
+  },
+  {
+    "label": "the workspace’s files are the sample’s: its six text files, each to the letter, its font file (the same bytes, by its sha256 as the workspace stores it), its two programs main.pathogen, then proof.pathogen, and nothing else",
+    "ok": true
+  },
+  {
+    "label": "the file tree lists what the post’s first screenshot is said to show, in that order: data, data/enchantments.geojson, data/forest-service.geojson, data/orders.yaml, fonts, fonts/BebasNeue-Regular.ttf, parts, parts/poster.pathogen, main.pathogen, proof.pathogen, pathogen.json, every folder unfolded, with a lock beside pathogen.json alone",
+    "ok": true
+  },
+  {
+    "label": "with two programs the workspace shows a chip beside the preview’s zoom controls, as the post says, reading \"main\"; its list is headed \"Programs 2\" and has a row for main and one for proof, the check mark on main",
+    "ok": true
+  },
+  {
+    "label": "the walk’s file changed in main.pathogen as the post says (its import typed to read forest-service.geojson): the error panel shows, and says what the command line says for the same change: the kit’s file, \"Line n:\" with the compiler’s line and message, and \"called from main.pathogen line 30\"",
+    "ok": true
+  },
+  {
+    "label": "and the panel’s three lines are the post’s listing (\"the error panel says:\"), line for line and to the letter",
+    "ok": true
+  },
+  {
+    "label": "and the preview is as the post says: it keeps the last drawing (the print, path for path), faded, under the words \"Stale preview\"",
+    "ok": true
+  },
+  {
+    "label": "\"Put main.pathogen back as it was\": the print draws as before, with no error panel, no stale mark and no red dot",
+    "ok": true
+  },
+  {
+    "label": "proof.pathogen opened and proof chosen on the chip, as the post says, with OpenStreetMap’s file as the sample has it: the preview is the drawing compile:samples wrote for proof.pathogen, a dot for every place, \"The longest step is 206 m.\" and no orange line, and the chip reads \"proof\"",
+    "ok": true
+  },
+  {
+    "label": "the same change typed into proof.pathogen: proof still draws, and its four lines of words in the preview are the ones the second screenshot’s alt text quotes (\"497 places add up to 15.3 miles. The order prints 18 miles: 14.9% apart, and 5% is allowed. The longest step is 3324 m. Steps longer than 500 m: 1.\")",
+    "ok": true
+  },
+  {
+    "label": "the picture is the one the alt text describes: a dot for each of the Forest Service’s 497 places, and one straight orange line across the gap with a ring at each end, on the left of the drawing; proof.pathogen is open in a second tab, its line 9 the changed import and the editor’s highlighted line; nothing is marked as failing, since main.pathogen reads its own file",
+    "ok": true
+  },
+  {
+    "label": "\"A new workspace's Background is a pale grey\" (#f5f5f5), and the steps reach it: the inspector’s button, with a picture on it, is at the preview’s top right corner; its Canvas section has a Background row with a round swatch; a click on the swatch opens a colour picker whose text field holds the colour; with \"#f4f1ea\" typed in its place the row reads #f4f1ea and the workspace’s Background is the order’s",
+    "ok": true
+  },
+  {
+    "label": "step 3, to the letter: the colour typed, then the key the step says to press (Escape): the row reads #f4f1ea after the first, the picker is shut after the last, and the Background is the order’s in its row and in the workspace",
+    "ok": true
+  },
+  {
+    "label": "and the step no longer warns about Escape: one press of it, with the caret still in the field, kept the colour",
+    "ok": true
+  },
+  {
+    "label": "\"With main chosen on the chip\": the chip reads \"main\" and the preview is the print again",
+    "ok": true
+  },
+  {
+    "label": "the inspector, opened again beside the print, is as the third screenshot’s alt text reads it: under the heading \"Inspector\" the Canvas section has three rows: Background, a swatch and \"#f4f1ea\"; Grid, a ticked box, a grey swatch and a list reading \"20px\"; Precision, a list reading \"Off\"; and under them the heading \"Layers\" with the number 10, which is how many layers the print has",
+    "ok": true
+  },
+  {
+    "label": "the Export dialog is reached as the post says: the three dots (\"More actions\") are at the right end of the workspace’s top bar, Export is the first row of their menu, the dialog is titled \"Export main\" and offers three formats, SVG, PNG and PDF; with PDF chosen the button reads Download PDF and Page size is at \"Match artwork — exact print size\"",
+    "ok": true
+  },
+  {
+    "label": "steps 4 to 7: with Units set to centimeters, 29.7 typed into the field marked w and Margins set to 0, the height follows as 42 and the grey line under Margins reads what the post quotes, \"Artwork 297 × 420 units prints at 29.7 × 42 cm — page 29.7 × 42 cm with margins. With the bleed and crop marks, the file’s page is 31.57 × 43.87 cm.\"",
+    "ok": true
+  },
+  {
+    "label": "step 8: \"The note under the box names the colour the bleed will be: it should be the order's, `#f4f1ea`\": with the Background set as the post's first three steps set it, the note reads that colour",
+    "ok": true
+  },
+  {
+    "label": "the rest of the dialog is as the fourth screenshot’s alt text reads it: Include legend off; a ticked box, \"Bleed + crop marks (0.125″ / 3 mm)\"; Vector or Raster with Vector chosen; Detail reading \"Full — every segment\"; below the picture’s edge since the note of 2026-12-24, a box not ticked, \"Cover sheet — preview + print specs\"; Cancel and Download PDF; and its preview shows the credit line and, in very small type, the \"Created in pathogen.studio\" line",
+    "ok": true
+  },
+  {
+    "label": "Download PDF, as the dialog is set: the file is named for the workspace and the program, enchantments--main.pdf, and its page, measured here, is 315.7 by 438.7 mm with \"Bleed + crop marks\" ticked, as the post says and as the screenshots’ run measured",
+    "ok": true
+  },
+  {
+    "label": "step 9: \"A line above the buttons says so when the file is written\": after the download the dialog is still open and a line in it names the file",
+    "ok": true
+  },
+  {
+    "label": "and with the box unticked the page is 297 by 420 mm exactly: \"Unticked, the page is the print and nothing more\"; the grey line then stops after its first sentence, and ticked its second gives the larger page, which is the one measured",
+    "ok": true
+  },
+  {
+    "label": "with the Background set to the order’s colour, the file’s bleed is the paper’s colour: the sheet out to the bleed’s edge and the program’s own paper are both filled 0.96 0.95 0.92 rg, as in the screenshots’ run",
+    "ok": true
+  },
+  {
+    "label": "\"it turns all text into outlines, the credit line too\": the dialog’s preview holds two lines of text (the credit and the tool’s own line), and the PDF’s page draws no text at all, only paths: its drawing commands hold no text object and nothing kept elsewhere in the file (read with npm run inspect:pdf)",
+    "ok": true
+  },
+  {
+    "label": "the same dialog writes the drawing as an SVG, named enchantments--main.svg: its title is outlines as drawn (the lettering’s path, to the letter) and its credit line is a line of text that asks for a serif font by name; it carries the \"Created in pathogen.studio\" line, and gives no paper size, only plain numbers; with Drawing only it goes without that line",
+    "ok": true
+  },
+  {
+    "label": "the workspace this check made is deleted again",
+    "ok": true
+  },
+  {
+    "label": "[dark] the page is headed \"A Route on the Wall\", with the \"Part 8 of A Kit and a Table\" subtitle, and its description is the post’s",
+    "ok": true
+  },
+  {
+    "label": "[dark] the series list has the series’ eight titles in order, this post’s in bold, marked \"(this post)\" and not a link, the other seven as links that answer 200",
+    "ok": true
+  },
+  {
+    "label": "[dark] five embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[dark] the embeds are 01-line/main, 02-length/main, 03-heights/main, 04-poster/main, 05-prints/main, in that order: each holds its sample’s main.pathogen as it is in the samples folder, and opens on it",
+    "ok": true
+  },
+  {
+    "label": "[dark] each embed shows the drawing compile:samples wrote for it: the same layers, each on the same element in the same colour, and the same paths and text",
+    "ok": true
+  },
+  {
+    "label": "[dark] each embed holds every file of its sample, each text file as it is in the samples folder, and the panel of each that comes with its code showing counts them: two in the first three (the program and the walk’s file), 4 in the fourth; the fifth holds every file of the project (data/enchantments.geojson, data/forest-service.geojson, data/orders.yaml, fonts/BebasNeue-Regular.ttf, main.pathogen, parts/poster.pathogen, pathogen.json, proof.pathogen)",
+    "ok": true
+  },
+  {
+    "label": "[dark] each embed comes with its code showing or shut as the post’s tag says (all five showing); the fifth, whose caption sends a reader to \"the panel's menu\", comes with its code showing",
+    "ok": true
+  },
+  {
+    "label": "[dark] in each of the five embeds every text and every stroked line has pale paper behind it: the commonest colour in each text’s box is pale, and no line is drawn onto the embed’s own background (which is dark here: rgb(26, 20, 36))",
+    "ok": true
+  },
+  {
+    "label": "[dark] no text of an embed’s drawing lies under the preview’s zoom controls (the credit line at the foot of the two prints among them)",
+    "ok": true
+  },
+  {
+    "label": "[dark] the fifth embed’s panel names its program and counts its files, \"main.pathogen\" and \"8 files\", and its list has a row for each",
+    "ok": true
+  },
+  {
+    "label": "[dark] opening proof.pathogen in the fifth embed’s file list moves the preview to proof’s drawing, as the caption says: it is the drawing compile:samples wrote for proof.pathogen, and reads \"638 places add up to 17.6 miles. The order prints 18 miles: 2.4% apart, and 5% is allowed. The longest step is 206 m. Steps longer than 500 m: 0.\"",
+    "ok": true
+  },
+  {
+    "label": "[dark] proof’s drawing in the embed has pale paper behind its four lines of text and behind every line too",
+    "ok": true
+  },
+  {
+    "label": "[dark] opening the kit there, and then the table, shows each and leaves proof’s drawing in the preview",
+    "ok": true
+  },
+  {
+    "label": "[dark] opening main.pathogen again draws the print, as it was",
+    "ok": true
+  },
+  {
+    "label": "[dark] the four screenshots show in their dark version, loaded at their files’ size, each with the alt text the post gives it; each figure holds a light and a dark image of one size",
+    "ok": true
+  },
+  {
+    "label": "[dark] the four figures carry the post’s four captions",
+    "ok": true
+  },
+  {
+    "label": "[dark] the five embeds carry the post’s five captions, each with its credit",
+    "ok": true
+  },
+  {
+    "label": "[dark] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[dark] the page loads with no console error and no request that fails (a favicon let off)",
+    "ok": true
+  },
+  {
+    "label": "no page errors",
+    "ok": true
+  },
+  {
+    "label": "NOTE: where each listing of code is found",
+    "ok": true,
+    "detail": [
+      "let west = places[0][0]; (10 lines): 01-line/main.pathogen, 02-length/main.pathogen",
+      "let narrow = cos(rad((south + north) / 2)); (4 lines): 01-line/main.pathogen, 02-length/main.pathogen",
+      "fn metresBetween(here, there) { (5 lines): 02-length/main.pathogen, 03-heights/main.pathogen",
+      "let metres = 0; (7 lines): 02-length/main.pathogen",
+      "fn coordinates(lonLat) { (5 lines): 02-length/main.pathogen",
+      "let along = [0]; (8 lines): 03-heights/main.pathogen",
+      "let lowest = 0; (12 lines): 03-heights/main.pathogen",
+      "fn spot(index) { (5 lines): 03-heights/main.pathogen",
+      "export fn routeLine(points) { (7 lines): 04-poster/parts/poster.pathogen, 05-prints/parts/poster.pathogen",
+      "export fn look(order, page) { (16 lines): NOWHERE as a run of lines",
+      "export fn lettering(words, face, at, set) { (15 lines): 04-poster/parts/poster.pathogen, 05-prints/parts/poster.pathogen",
+      "let look = kit.look(order, page); (6 lines): 04-poster/main.pathogen, 05-prints/main.pathogen",
+      "let points = kit.fit(places, kit.layout(page).frame); (2 lines): 04-poster/main.pathogen, 05-prints/main.pathogen",
+      "leaders.apply { (12 lines): 04-poster/main.pathogen, 05-prints/main.pathogen",
+      "import * as kit from \"./parts/poster.pathogen\"; (3 lines): 05-prints/main.pathogen, 05-prints/proof.pathogen",
+      "// The order, and the paper it names. (12 lines): 05-prints/main.pathogen",
+      "// How far apart two lengths may be before a print is (16 lines): 04-poster/parts/poster.pathogen, 05-prints/parts/poster.pathogen",
+      "import track from \"./data/forest-service.geojson\"; (1 lines): NOWHERE as a run of lines",
+      "let far = 500; (10 lines): 05-prints/proof.pathogen"
+    ]
+  },
+  {
+    "label": "NOTE: check-route-results.json as it is now (another script’s, which may be mid-change): how many of its checks pass, and each that fails",
+    "ok": true,
+    "detail": {
+      "read": true,
+      "checks": 243,
+      "passing": 243,
+      "failing": []
+    }
+  },
+  {
+    "label": "NOTE: each drawing’s viewBox, as its program defines it",
+    "ok": true,
+    "detail": [
+      "01-line: 0 0 360 270",
+      "02-length: 0 0 360 355",
+      "03-heights: 0 0 360 280",
+      "04-poster: 0 0 210 297",
+      "05-prints main: 0 0 297 420",
+      "05-prints proof: 0 0 360 330"
+    ]
+  },
+  {
+    "label": "NOTE: numbers in the post’s prose that are in neither facts.json, shoot-route-results.json, a sample, quoted-messages.ts’ output nor the rows above",
+    "ok": true,
+    "detail": [
+      "31.57: \"…the bleed and crop marks, the file’s page is 31.57 × 43.87 cm.* The first senten…\"",
+      "43.87: \"…d and crop marks, the file’s page is 31.57 × 43.87 cm.* The first sentence is th…\"",
+      "31.57: \"…the bleed and crop marks, the file’s page is 31.57 × 43.87 cm.\" Then a ticked bo…\"",
+      "43.87: \"…d and crop marks, the file’s page is 31.57 × 43.87 cm.\" Then a ticked box, \"Blee…\""
+    ]
+  },
+  {
+    "label": "NOTE: [light] the gap between each drawing’s lowest text and the top of its zoom controls, in px (below 0, the controls’ box reaches over its height)",
+    "ok": true,
+    "detail": [
+      {
+        "embed": "02-length/main",
+        "lowestText": "to 47.5442° N, 120.7097° W",
+        "itsFoot": 614.9,
+        "topOfTheControls": 738.1,
+        "gap": 123.2
+      },
+      {
+        "embed": "03-heights/main",
+        "lowestText": "Finish: 1,371 ft, 17.6 miles along",
+        "itsFoot": 595.3,
+        "topOfTheControls": 738.2,
+        "gap": 142.9
+      },
+      {
+        "embed": "04-poster/main",
+        "lowestText": "Map data from OpenStreetMap · openstreetmap.org/copyright · Heights: U.S. Geological Survey",
+        "itsFoot": 720.9,
+        "topOfTheControls": 738.8,
+        "gap": 17.9
+      },
+      {
+        "embed": "05-prints/main",
+        "lowestText": "Map data from OpenStreetMap · openstreetmap.org/copyright · Heights: U.S. Geological Survey",
+        "itsFoot": 720.9,
+        "topOfTheControls": 738.8,
+        "gap": 17.9
+      }
+    ]
+  },
+  {
+    "label": "NOTE: the counts",
+    "ok": true,
+    "detail": {
+      "listingsOfCode": 19,
+      "ofTheKitUnderItsHeading": 4,
+      "theChangedLine": 1,
+      "otherFences": {
+        "yaml": 1,
+        "json": 1,
+        "text": 1
+      },
+      "linksToTheSite": 36,
+      "ofThemPostsOfTheBlog": 12,
+      "ofThemDocsAnchors": 24,
+      "docsAnchors": [
+        "/docs#modules-modules",
+        "/docs#data-import-data-imports",
+        "/docs#syntax-functions",
+        "/docs#stdlib-angle-conversion",
+        "/docs#layers-textlayer",
+        "/docs#stdlib-formatting",
+        "/docs#syntax-points",
+        "/docs#syntax-style-blocks",
+        "/docs#exporting-svg-export",
+        "/docs#path-blocks-pathblockfromglyphtext-styles",
+        "/docs#workspace-files-font-files",
+        "/docs#objects-writing-properties",
+        "/docs#objects-objects",
+        "/docs#layers-grouplayer",
+        "/docs#data-import-yaml",
+        "/docs#debug-assert",
+        "/docs#stdlib-type-tests",
+        "/docs#viewbox-viewbox",
+        "/docs#workspace-files-the-preview-and-the-program-list",
+        "/docs#exporting-pdf-export-print-ready",
+        "/docs#exporting-page-sizing",
+        "/docs#exporting-margins-bleed-and-crop-marks",
+        "/docs#exporting-branding",
+        "/docs#exporting-drawing-only"
+      ],
+      "linksToOtherSites": [
+        "https://github.com/flopp/GpxTrackPoster",
+        "https://www.wta.org/go-hiking/hikes/enchantment-lakes",
+        "https://www.openstreetmap.org/copyright",
+        "https://osmfoundation.org/wiki/Licence/Attribution_Guidelines",
+        "https://osmfoundation.org/wiki/Licence/Licence_and_Legal_FAQ",
+        "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
+        "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+        "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+        "https://en.wikipedia.org/wiki/ISO_216",
+        "https://catalog.data.gov/dataset/national-forest-system-trails-feature-layer",
+        "https://www.topografix.com/gpx.asp",
+        "https://github.com/placemark/togeojson"
+      ]
+    }
+  },
+  {
+    "label": "NOTE: KNOWN FAULT, not counted as a failure by the team lead’s decision (2026-12-22): on a phone the credit line of a print lies under its embed’s zoom controls, which are part see-through (their opacity is given); the embed’s caption carries the credit in words",
+    "ok": true,
+    "detail": [
+      {
+        "embed": "04-poster/main",
+        "words": "Map data from OpenStreetMap · openstreetmap.org/copyright · Heights: U.S. Geological Survey",
+        "text": [
+          133,
+          530,
+          257,
+          534
+        ],
+        "controls": [
+          112,
+          514,
+          278,
+          548
+        ],
+        "opacity": "0.6"
+      },
+      {
+        "embed": "05-prints/main",
+        "words": "Map data from OpenStreetMap · openstreetmap.org/copyright · Heights: U.S. Geological Survey",
+        "text": [
+          133,
+          530,
+          257,
+          534
+        ],
+        "controls": [
+          112,
+          513,
+          278,
+          547
+        ],
+        "opacity": "0.6"
+      }
+    ]
+  },
+  {
+    "label": "NOTE: [phone] the gap between each drawing’s lowest text and the top of its zoom controls, in px (below 0, the controls’ box reaches over its height)",
+    "ok": true,
+    "detail": [
+      {
+        "embed": "02-length/main",
+        "lowestText": "to 47.5442° N, 120.7097° W",
+        "itsFoot": 506.3,
+        "topOfTheControls": 513.7,
+        "gap": 7.4
+      },
+      {
+        "embed": "03-heights/main",
+        "lowestText": "Finish: 1,371 ft, 17.6 miles along",
+        "itsFoot": 509.8,
+        "topOfTheControls": 513.2,
+        "gap": 3.5
+      },
+      {
+        "embed": "04-poster/main",
+        "lowestText": "Map data from OpenStreetMap · openstreetmap.org/copyright · Heights: U.S. Geological Survey",
+        "itsFoot": 534.4,
+        "topOfTheControls": 513.9,
+        "gap": -20.5
+      },
+      {
+        "embed": "05-prints/main",
+        "lowestText": "Map data from OpenStreetMap · openstreetmap.org/copyright · Heights: U.S. Geological Survey",
+        "itsFoot": 533.8,
+        "topOfTheControls": 513.3,
+        "gap": -20.5
+      }
+    ]
+  },
+  {
+    "label": "NOTE: [phone] proof.pathogen opened in the fifth embed’s panel: whether its drawing came, and which of its lines of text lie under the zoom controls",
+    "ok": true,
+    "detail": {
+      "opened": "proof.pathogen",
+      "drawn": true,
+      "error": null,
+      "openedTheCode": false,
+      "under": [
+        {
+          "embed": "05-prints/main",
+          "words": "The order prints 18 miles: 2.4% apart, and 5% is allowed.",
+          "text": [
+            65,
+            507,
+            274,
+            516
+          ],
+          "controls": [
+            112,
+            513,
+            278,
+            547
+          ],
+          "opacity": "0.6"
+        },
+        {
+          "embed": "05-prints/main",
+          "words": "The longest step is 206 m.",
+          "text": [
+            65,
+            519,
+            163,
+            528
+          ],
+          "controls": [
+            112,
+            513,
+            278,
+            547
+          ],
+          "opacity": "0.6"
+        },
+        {
+          "embed": "05-prints/main",
+          "words": "Steps longer than 500 m: 0.",
+          "text": [
+            65,
+            530,
+            167,
+            539
+          ],
+          "controls": [
+            112,
+            513,
+            278,
+            547
+          ],
+          "opacity": "0.6"
+        }
+      ]
+    }
+  },
+  {
+    "label": "NOTE: what the New Workspace page lists for the fifth embed",
+    "ok": true,
+    "detail": {
+      "name": "A print of a walk: one order's row of the table.",
+      "what": "7 files in 3 folders",
+      "rows": [
+        "data",
+        "  enchantments.geojson data",
+        "  forest-service.geojson data",
+        "  orders.yaml data",
+        "fonts",
+        "  BebasNeue-Regular.ttf font",
+        "parts",
+        "  poster.pathogen module",
+        "main.pathogen main",
+        "proof.pathogen"
+      ]
+    }
+  },
+  {
+    "label": "NOTE: proof.pathogen opened from the file tree, before the chip is touched: which program the preview shows (the post tells its reader to choose proof on the chip next, \"so that the preview shows its drawing\")",
+    "ok": true,
+    "detail": {
+      "thePreviewShows": "main.pathogen",
+      "theChipReads": "main",
+      "tabs": "main, proof (open)"
+    }
+  },
+  {
+    "label": "NOTE: the Export dialog and the files it wrote (kept in tmp/b8/verify/)",
+    "ok": true,
+    "detail": {
+      "asItOpens": {
+        "open": true,
+        "title": "Export main",
+        "formats": [
+          "SVG",
+          "PNG",
+          "PDF"
+        ],
+        "format": "SVG",
+        "legend": "Include legend: off",
+        "pageSize": "Match artwork — exact print size",
+        "units": "inches",
+        "width": "24",
+        "height": "33.94",
+        "margins": "0.5",
+        "summary": "",
+        "fillNote": "",
+        "bleed": true,
+        "bleedLabel": "Bleed + crop marks (0.125″ / 3 mm)",
+        "artwork": "Vector",
+        "artworkChoices": [
+          "Vector",
+          "Raster"
+        ],
+        "detail": "Full — every segment",
+        "cover": false,
+        "coverLabel": "Cover sheet — preview + print specs",
+        "buttons": [
+          "Cancel",
+          "Download SVG"
+        ],
+        "download": "Download SVG",
+        "downloadAsWritten": "Download SVG ↓",
+        "labels": [
+          "Format",
+          "Include legend",
+          "Drawing only",
+          "Show Grid",
+          "Grid Color",
+          "Precision"
+        ],
+        "previewTexts": 2
+      },
+      "asSet": {
+        "open": true,
+        "title": "Export main",
+        "formats": [
+          "SVG",
+          "PNG",
+          "PDF"
+        ],
+        "format": "PDF",
+        "legend": "Include legend: off",
+        "pageSize": "Match artwork — exact print size",
+        "units": "centimeters",
+        "width": "29.7",
+        "height": "42",
+        "margins": "0",
+        "summary": "Artwork 297 × 420 units prints at 29.7 × 42 cm — page 29.7 × 42 cm with margins. With the bleed and crop marks, the file’s page is 31.57 × 43.87 cm.",
+        "fillNote": "The bleed, the strip a print shop trims off, is filled with the workspace’s Background, #f4f1ea. If your drawing has its own background color, set Background to match before you export: it’s in the inspector’s Canvas section.",
+        "bleed": true,
+        "bleedLabel": "Bleed + crop marks (0.125″ / 3 mm)",
+        "artwork": "Vector",
+        "artworkChoices": [
+          "Vector",
+          "Raster"
+        ],
+        "detail": "Full — every segment",
+        "cover": false,
+        "coverLabel": "Cover sheet — preview + print specs",
+        "buttons": [
+          "Cancel",
+          "Download PDF"
+        ],
+        "download": "Download PDF",
+        "downloadAsWritten": "Download PDF ↓",
+        "labels": [
+          "Format",
+          "Include legend",
+          "Page size",
+          "Units",
+          "Artwork size",
+          "Margins",
+          "Bleed + crop marks (0.125″ / 3 mm)",
+          "Artwork",
+          "Detail",
+          "Cover sheet — preview + print specs",
+          "Show Grid",
+          "Grid Color",
+          "Precision"
+        ],
+        "previewTexts": [
+          "Map data from OpenStreetMap · openstreetmap.org/copyright · Heights: U.S. Geological Survey",
+          "Created inpathogen.studio"
+        ]
+      },
+      "withBleed": {
+        "name": "enchantments--main.pdf",
+        "bytes": 112087,
+        "page": {
+          "points": [
+            894.89764,
+            1243.55906
+          ],
+          "millimetres": [
+            315.7,
+            438.7
+          ]
+        },
+        "theScreenshotsRunsBytes": 112087,
+        "dialogOpenAfter": true,
+        "status": ""
+      },
+      "noBleed": {
+        "name": "enchantments--main.pdf",
+        "bytes": 111956,
+        "page": {
+          "points": [
+            841.88976,
+            1190.55118
+          ],
+          "millimetres": [
+            297,
+            420
+          ]
+        }
+      },
+      "svg": {
+        "name": "enchantments--main.svg",
+        "bytes": 215504
+      },
+      "drawingOnly": {
+        "name": "enchantments--main.svg",
+        "bytes": 200634
+      }
+    }
+  },
+  {
+    "label": "NOTE: [dark] the gap between each drawing’s lowest text and the top of its zoom controls, in px (below 0, the controls’ box reaches over its height)",
+    "ok": true,
+    "detail": [
+      {
+        "embed": "02-length/main",
+        "lowestText": "to 47.5442° N, 120.7097° W",
+        "itsFoot": 614.9,
+        "topOfTheControls": 738.1,
+        "gap": 123.2
+      },
+      {
+        "embed": "03-heights/main",
+        "lowestText": "Finish: 1,371 ft, 17.6 miles along",
+        "itsFoot": 595.3,
+        "topOfTheControls": 738.2,
+        "gap": 142.9
+      },
+      {
+        "embed": "04-poster/main",
+        "lowestText": "Map data from OpenStreetMap · openstreetmap.org/copyright · Heights: U.S. Geological Survey",
+        "itsFoot": 720.9,
+        "topOfTheControls": 738.8,
+        "gap": 17.9
+      },
+      {
+        "embed": "05-prints/main",
+        "lowestText": "Map data from OpenStreetMap · openstreetmap.org/copyright · Heights: U.S. Geological Survey",
+        "itsFoot": 720.9,
+        "topOfTheControls": 738.8,
+        "gap": 17.9
+      }
+    ]
+  }
+]

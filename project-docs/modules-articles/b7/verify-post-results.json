@@ -1,0 +1,1140 @@
+[
+  {
+    "label": "the table the post shows is data/sheets.yaml, whole and to the letter",
+    "ok": true
+  },
+  {
+    "label": "the finished sample is the files the post names (data/sheets.yaml, parts/creases.pathogen, parts/waterbomb.pathogen, check.pathogen, main.pathogen, pathogen.json), and its project file lists two programs, main.pathogen first, then check.pathogen",
+    "ok": true
+  },
+  {
+    "label": "each piece of the kit the post prints under \"// parts/creases.pathogen\" and \"module;\" is in parts/creases.pathogen to the letter (3 listings: check, mustPass and the mountain style)",
+    "ok": true
+  },
+  {
+    "label": "every other listing of code in the post, but the one changed line, is a run of whole lines of a file under samples/post70, to the letter (12 listings)",
+    "ok": true
+  },
+  {
+    "label": "each of those listings is in the sample the post places it in: crease, unit and lines in the first, bricks and join in the second, the table of creases in the third, arrive and alternateAngles in the kit, the import in the unit’s module, two pieces of main.pathogen and one of check.pathogen",
+    "ok": true
+  },
+  {
+    "label": "the unit’s module, parts/waterbomb.pathogen, holds unit and bricks \"as they are above\": each listing with export before it is in the module to the letter",
+    "ok": true
+  },
+  {
+    "label": "b7/quoted-messages.ts runs, and every one of its cases stops or compiles as its label says",
+    "ok": true
+  },
+  {
+    "label": "the one message the post prints as a listing is what the compiler says for the sample with the unit’s spine made a valley fold: the same file, line, message and \"called from\" line as the command line’s message (quoted-messages.ts), which is the message facts.json holds",
+    "ok": true
+  },
+  {
+    "label": "that message’s places are the sample’s: the assert it names is on that line of the kit (at the column the command line gives), and main.pathogen calls mustPass on the line it gives",
+    "ok": true
+  },
+  {
+    "label": "the one-line listing under \"Break the other rule\" is a changed line, not an excerpt: the line it replaces, the one that makes `corner`, is in the unit’s module exactly once; quoted-messages.ts makes this very change, and facts.json names it",
+    "ok": true
+  },
+  {
+    "label": "with that line changed the program stops at 1, 1 on the angles, with the words the post quotes in italics; two mountain and four valley folds still meet there (quoted-messages.ts and facts.json)",
+    "ok": true
+  },
+  {
+    "label": "the two mistakes of the post’s walk are the changes quoted-messages.ts makes: the first `'mountain'` of the unit’s module is the fold through the centre, and `let moved = row % 2;` is in bricks exactly once; main.pathogen stops on each",
+    "ok": true
+  },
+  {
+    "label": "with each of the three mistakes check.pathogen still compiles, with no warning, as the post says of it (\"nothing stops it\")",
+    "ok": true
+  },
+  {
+    "label": "the table’s messages the post quotes in italics are the compiler’s: across: 4.5, a row with no down, and a name the table doesn’t have, whose message lists the names it does have (quoted-messages.ts and facts.json)",
+    "ok": true
+  },
+  {
+    "label": "the other sheet compiles when `'sampler'` becomes `'band'`, and two units that disagree about a crease get the message the post promises",
+    "ok": true
+  },
+  {
+    "label": "every case of quoted-messages.ts that should compile does, with no warning",
+    "ok": true
+  },
+  {
+    "label": "\"The other side\": with `'mountain'` and `'valley'` swapped everywhere in `unit`, main.pathogen compiles with no error and check.pathogen finds no point that breaks a rule (\"Every point still passes\"); worked out here, since quoted-messages.ts has no such case",
+    "ok": true
+  },
+  {
+    "label": "the kit’s three colours are the three Origami Simulator reads (sources.md, from its source): mountain #ff0000, valley #0000ff, the paper’s edge #000000; valleys are dashes and mountains a dash and two dots, both with round ends, and the paper’s fill is pale, as the post says",
+    "ok": true
+  },
+  {
+    "label": "the kit is what \"The kit\" says: it exports crease, join, onSheet and lines, check and mustPass, three styles (all above its first function) and a few small functions; its join stops on a disagreement and its lines is told where the sheet goes and how long a step is; check rounds its sum of angles to a whole degree",
+    "ok": true
+  },
+  {
+    "label": "the project is two modules, a YAML file and two programs; check.pathogen imports the same kit and table and builds the same sheet as main.pathogen, and calls kit.check without kit.mustPass",
+    "ok": true
+  },
+  {
+    "label": "the first sample draws what its caption and the post say: four valley folds from the centre, at 1, 1, to the four corners; a mountain fold up and down through the centre, in two halves, each followed by the two pieces of the side it ends on; then the left and right sides, each in two pieces; every piece of a side one step long, and a unit two steps wide and two tall",
+    "ok": true
+  },
+  {
+    "label": "facts.json, the first sample: a unit is 14 creases, 4 valley and 10 mountain; its drawing says so and holds as many strokes; the post says so (/The program counts each piece as a crease, so that is fourteen, and the drawing says so: four valley and ten mountain\\./)",
+    "ok": true
+  },
+  {
+    "label": "the first sample’s step is 80, and its grid’s 0, 0 is at 80, 40 of the drawing; the post says so (/`step` is how long a step of the grid is in the drawing, 80 here, and `at` is where the grid's 0, 0 goes/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json, the second sample: 7 units on a sheet 3 units wide and 2 rows tall (the sample calls bricks(3, 2) on a sheet 6 steps by 4); the post says so (/Seven units on a sheet three units wide and two rows tall\\./)",
+    "ok": true
+  },
+  {
+    "label": "facts.json, the second sample: 7 units bring 98 creases, 82 are left, 12 hang off and 20 are the edge; the drawing’s two lines of text say so and its layers hold as many strokes; the post says so (/seven units bring 98 creases, 82 are left when they are joined, 12 of those hang off the sheet and 20 are its edge/)",
+    "ok": true
+  },
+  {
+    "label": "the second sample’s dropped creases are dotted and grey (#ced4da, dashes 2 4) and its edge black (#000000); the post says so (/those creases are dotted grey, and are dropped\\. A side that lies along the paper's border becomes its edge, in black\\./)",
+    "ok": true
+  },
+  {
+    "label": "bricks: a row’s number divided by two leaves 0, 1, 0, and a moved row starts one step to the left and holds one more unit (the sample’s own arithmetic); the post says so (/0 for the first row, 1 for the second, 0 again for the third\\. A moved row starts one step to the left and holds one more unit/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json, the third sample: at a unit’s centre 2 mountain and 4 valley folds meet, at a corner 4 and 2; the sample’s two tables and its drawing’s words say the same; the post says so (/At a unit's centre, two mountain folds and four valley folds meet\\. At a corner, where units meet, four mountain folds and two valley folds\\. Either way the two kinds are two apart/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json: round a unit’s centre the angles go 45, 45, 90, 45, 45, 90, and every other one is 45 + 90 + 45 = 180; the post says so (/At a unit's centre the angles go 45, 45, 90, 45, 45, 90, and every other one is 45 \\+ 90 \\+ 45\\./)",
+    "ok": true
+  },
+  {
+    "label": "facts.json: round a corner the angles go 90, 90, 45, 45, 45, 45, and every other one is 90 + 45 + 45 = 180; the post says so (/The angles go 90, 90, 45, 45, 45, 45, and every other one is 90 \\+ 45 \\+ 45\\./)",
+    "ok": true
+  },
+  {
+    "label": "facts.json: at both points every other angle adds up to 180 and so do the ones between; the sample shades the one set yellow (#ffe8a1) and the other blue (#c5f6fa); the post says so (/the yellow angles add up to 180 degrees, as the blue ones do/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json: the sampler’s points are of three sorts by their creases’ directions: the centre (14), the corner drawn (10) and the same corner turned half round (11); the post says so (/A waterbomb sheet has only these two kinds of point\\./)",
+    "ok": true
+  },
+  {
+    "label": "the corner drawn has valley folds toward 225 and 315 (up the page: two units above it) and a mountain fold toward 90 (down: one unit below, whose fold through the centre comes up to it); 10 of the sampler’s 21 corners are this one and 11 are it upside down; the post says so (/At a corner three units meet\\. The one drawn here has two above it, side by side, and one below, whose mountain fold comes straight up to it; about half the corners of a sheet are this one upside down\\./)",
+    "ok": true
+  },
+  {
+    "label": "facts.json: the sampler is 8 steps of 20, on paper 160 by 160; the table’s rows are facts.json’s; the post says so (/For `sampler` that is 8 steps of 20, on paper 160 square\\./)",
+    "ok": true
+  },
+  {
+    "label": "the fourth embed’s caption: the sampler is 4 units across and 4 rows, on paper 160 square; main.pathogen names sampler, and check.pathogen is the second program; the post says so (/The sampler: four units across and four rows, on paper 160 square\\. The files are in the panel's menu, and check\\.pathogen is the second program/)",
+    "ok": true
+  },
+  {
+    "label": "main.pathogen’s border is 20: the sheet’s corner is 20 in from the page’s, and the page is 200 by 200 (facts.json); the post says so (/`at` is the sheet's top left corner, 20 in from the page's\\./)",
+    "ok": true
+  },
+  {
+    "label": "the drawing main.pathogen compiles to is three layers, paper, valley and mountain, each a path in its kit colour, with 64 valley and 80 mountain strokes (facts.json’s pieces); the post says so (/Then it draws: the paper first, then a layer for each kind of fold, each given its look by the kit\\./)",
+    "ok": true
+  },
+  {
+    "label": "\"a sheet four units by four\": the sampler is 4 across by 4 down (the kit lays 18 units to cover it, two rows with one hanging half off at each end), and its folds are 144 pieces; the post says so (/A sheet four units by four is well over a hundred creases/)",
+    "ok": true
+  },
+  {
+    "label": "facts.json: with the kit as it is 35 points are checked on the sampler and none fails; check.pathogen’s drawing holds 35 dots, in green, and no ring, and its words are facts.json’s; the post says so (/With the kit as it is, the sheet is 35 green dots\\./)",
+    "ok": true
+  },
+  {
+    "label": "facts.json, the spine a valley fold: the first point that fails is 1, 1, with 0 mountain and 6 valley folds, every other angle still 180; bricks lays its first unit at 1, 1; the post says so (/The point 1, 1 is the first unit's centre, where six valley folds now meet\\. Six and none are six apart, so Maekawa's rule is broken\\. The angles haven't changed, and Kawasaki's still holds there\\./)",
+    "ok": true
+  },
+  {
+    "label": "facts.json, the units stacked in columns: at 2, 2, 4 mountain and 4 valley folds; the post says so (/At 2, 2 four units' corners meet, with four mountain folds and four valley folds, which are none apart\\./)",
+    "ok": true
+  },
+  {
+    "label": "facts.json, stacked: check.pathogen’s four lines of text (37 points inside the sheet. 21 of them break a rule. At 2, 2: 4 mountain and 4 valley folds; every other angle adds up to 180°.), which the second screenshot’s alt text quotes; 37 points, 21 failing; the post says so (/\"37 points inside the sheet\\. 21 of them break a rule\\. At 2, 2: 4 mountain and 4 valley folds; every other angle adds up to 180°\\.\"/)",
+    "ok": true
+  },
+  {
+    "label": "stacked: 16 points pass, one for each of the 16 units; the 21 that fail are 3 lines between rows of 7 points; the post says so (/A small green dot sits on each of the sixteen units' centres\\. An orange ring sits on every point along the three lines between rows, seven to a line\\./)",
+    "ok": true
+  },
+  {
+    "label": "the line `let moved = row % 2;` is line 46 of parts/waterbomb.pathogen, and stays so when it is changed; the post says so (/its line 46, \"let moved = 0;\", highlighted in the bricks function/)",
+    "ok": true
+  },
+  {
+    "label": "the file tree in the first screenshot’s alt text lists the sample’s files as a tree orders them: data, data/sheets.yaml, parts, parts/creases.pathogen, parts/waterbomb.pathogen, check.pathogen, main.pathogen, pathogen.json; the post says so (/The file tree lists a data folder with sheets\\.yaml, a parts folder with creases\\.pathogen and waterbomb\\.pathogen, then check\\.pathogen, main\\.pathogen and last pathogen\\.json with a lock beside it\\./)",
+    "ok": true
+  },
+  {
+    "label": "facts.json: both mistakes of the walk break Maekawa’s rule alone (spine: 35 of 35 on the count only; stacked: 21 of 21); the post says so (/Both mistakes above break Maekawa's rule and leave the angles alone\\./)",
+    "ok": true
+  },
+  {
+    "label": "the table’s other row, band: 8 across, 4 down, 240 wide; the post says so (/`across: 8` and `down: 4` on paper 240 wide is the `band` row/)",
+    "ok": true
+  },
+  {
+    "label": "fold-in-simulator-results.json: the simulator read 64 valley folds, as many as the program drew (facts.json: 64), and 66 mountain folds for the program’s 80; it reported 14 redundant vertices, which is the difference; the post says so (/It read all 64 valley folds\\. It counts fewer mountain folds than the program drew, 66 for 80, because it joins pieces that run straight on\\./)",
+    "ok": true
+  },
+  {
+    "label": "fold-in-simulator-results.json: the slider’s last stop was 96 percent, and the page showed 96; the post says so (/here as far as 96 percent/)",
+    "ok": true
+  },
+  {
+    "label": "check-creases-results.json: for each of the 64 sheets from 1 by 1 to 8 by 8 units, the compiled layers hold exactly the pieces worked out the second way and every meeting point passes both rules in whole numbers; all 2503 of its checks pass; facts.json’s grid has the same 64 sheets; the post says so (/for every sheet from one unit by one to eight by eight, the pattern the kit builds is the pattern worked out a second way, and every point passes both rules by whole-number arithmetic/)",
+    "ok": true
+  },
+  {
+    "label": "the two posts before this one (a-box-that-fits-its-plywood, a-carton-from-three-numbers) each say one unit is a millimetre, by agreement; the post says so (/A length of 1 in a drawing is a millimetre,\\*\\* by agreement, as in the last two posts/)",
+    "ok": true
+  },
+  {
+    "label": "files-other-tools-write is part 4 of \"A Program Is a Set of Files\", another series, and reads a .fold file; the post says so (/\\[Part 4 of the first series\\]\\(\\/blog\\/files-other-tools-write\\) read one/)",
+    "ok": true
+  },
+  {
+    "label": "the hand-off is three numbered steps; the post says so (/So the hand-off is three steps:/)",
+    "ok": true
+  },
+  {
+    "label": "each thing the post says another page says is in b7/sources.md as that page’s (28 of them)",
+    "ok": true
+  },
+  {
+    "label": "the post shows two screenshots (files, check), each with alt text and a caption, and each has a dark version beside it of the same pixel size",
+    "ok": true
+  },
+  {
+    "label": "each screenshot’s light version is a light picture and its dark version a dark one (mean brightness, of 255)",
+    "ok": true
+  },
+  {
+    "label": "the post shows one recording, a-crease-pattern-that-checks-itself-fold.mp4, with alt text and a caption that names the tool and its author; the file is an MP4 of at most 6 MB with a still beside it, a-crease-pattern-that-checks-itself-fold.png (960x640), and is the recording fold-in-simulator-results.json describes (1329619 bytes, 27.7 s)",
+    "ok": true
+  },
+  {
+    "label": "the site serves each of the four screenshot files, the recording and its still as they are in website/blog/images, byte for byte, the recording as video/mp4 (a failure here alone means the site was built before they were last taken)",
+    "ok": true
+  },
+  {
+    "label": "[light] the page is headed \"A Crease Pattern That Checks Itself\", with the \"Part 7 of A Kit and a Table\" subtitle",
+    "ok": true
+  },
+  {
+    "label": "[light] the series list has the series’ seven titles in order, this post’s in bold, marked \"(this post)\" and not a link, the other six as links that answer 200",
+    "ok": true
+  },
+  {
+    "label": "[light] four embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[light] the embeds are 01-unit, 02-bricks, 03-rules, 04-waterbomb/main, in that order: each holds its sample’s program as it is in the samples folder, and its code panel shows it",
+    "ok": true
+  },
+  {
+    "label": "[light] each embed shows the drawing compile:samples wrote for it: the same layers, each on the same element in the same colour, and the same paths and text",
+    "ok": true
+  },
+  {
+    "label": "[light] the fourth embed draws the paper in #000000, the valley folds in #0000ff and the mountain folds in #ff0000, three layers and no more",
+    "ok": true
+  },
+  {
+    "label": "[light] the first three embeds are one file each, with no file label, and the fourth lists the sample’s six files (check.pathogen, data/sheets.yaml, main.pathogen, parts/creases.pathogen, parts/waterbomb.pathogen, pathogen.json), each as it is in the samples folder",
+    "ok": true
+  },
+  {
+    "label": "[light] every embed opens with its code showing, as the post’s tags say",
+    "ok": true
+  },
+  {
+    "label": "[light] an embed’s code can’t be edited, as the post says: a click in the first one’s code, three letters and a Backspace, and it still holds the sample’s program to the letter",
+    "ok": true
+  },
+  {
+    "label": "[light] in each of the four embeds every text and every stroked line has pale paper behind it: the commonest colour in each text’s box is pale, and no line is drawn onto the embed’s own background (which is light here: rgb(255, 255, 255))",
+    "ok": true
+  },
+  {
+    "label": "[light] no text of an embed’s drawing lies under the preview’s zoom controls",
+    "ok": true
+  },
+  {
+    "label": "[light] the fourth embed’s panel names its program and counts its files: \"main.pathogen\" and \"6 files\"",
+    "ok": true
+  },
+  {
+    "label": "[light] opening check.pathogen in the fourth embed’s file list moves the preview to check’s drawing: it is the drawing compile:samples wrote for check.pathogen, 35 dots, and reads \"0 of them break a rule.\"",
+    "ok": true
+  },
+  {
+    "label": "[light] check’s drawing in the embed has pale paper behind its two lines of text and behind every line too",
+    "ok": true
+  },
+  {
+    "label": "[light] opening the kit there shows its code and leaves check’s drawing in the preview",
+    "ok": true
+  },
+  {
+    "label": "[light] opening main.pathogen again draws the sheet, as it was",
+    "ok": true
+  },
+  {
+    "label": "[light] the two screenshots show in their light version, loaded at their files’ size, each with the alt text the post gives it; each figure holds a light and a dark image of one size",
+    "ok": true
+  },
+  {
+    "label": "[light] the three figures carry the post’s three captions",
+    "ok": true
+  },
+  {
+    "label": "[light] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "every link in the post’s body to a page of the site answers 200, and each link into the docs names a heading the docs page has (27 links, 17 of them into the docs)",
+    "ok": true
+  },
+  {
+    "label": "the links on the page are the links the post’s file has",
+    "ok": true
+  },
+  {
+    "label": "each of the post’s links to another site goes to an address b7/sources.md lists, or to the simulator’s own site (10 addresses; none is fetched here)",
+    "ok": true
+  },
+  {
+    "label": "the prerequisites link the four posts they name, each by its title, and the two docs pages by their headings",
+    "ok": true
+  },
+  {
+    "label": "[light] the page loads with no console error and no request that fails (a favicon let off)",
+    "ok": true
+  },
+  {
+    "label": "[phone] the two screenshots load, and each is drawn no wider than the phone",
+    "ok": true
+  },
+  {
+    "label": "[phone] no text of an embed’s drawing lies under the preview’s zoom controls",
+    "ok": true
+  },
+  {
+    "label": "[phone] the page is headed, the four embeds draw and the page doesn’t scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[phone] the page loads with no console error and no request that fails (a favicon let off)",
+    "ok": true
+  },
+  {
+    "label": "parts 1 to 6 each list part 7 by its title, \"A Crease Pattern That Checks Itself\", as a link to this post, in a list of all seven with their own in bold",
+    "ok": true
+  },
+  {
+    "label": "the blog’s index shows the post in the series’ section, \"A Kit and a Table\", \"Series · 7 parts\": a card with its title, its date 2026-12-26, \"Part 7\" and its description, last of the seven in order",
+    "ok": true
+  },
+  {
+    "label": "Open in Playground on the fourth embed: the card lists the sample’s two programs, two modules and table in their two folders, the modules as modules, the table as data, main.pathogen as the main and check.pathogen as a program beside it",
+    "ok": true
+  },
+  {
+    "label": "its workspace, named Waterbomb in the page’s own name field, opens with no error panel, no warning and no red dot, on main.pathogen, and its preview draws the three layers, each line in its colour",
+    "ok": true
+  },
+  {
+    "label": "the workspace’s preview is the drawing compile:samples wrote for main.pathogen, path for path",
+    "ok": true
+  },
+  {
+    "label": "the workspace’s files are the sample’s two programs, two modules and table, each to the letter, with its two programs main.pathogen, then check.pathogen, and nothing else",
+    "ok": true
+  },
+  {
+    "label": "the file tree lists what the post’s first screenshot is said to show, in that order: data, data/sheets.yaml, parts, parts/creases.pathogen, parts/waterbomb.pathogen, check.pathogen, main.pathogen, pathogen.json, with a lock beside pathogen.json alone",
+    "ok": true
+  },
+  {
+    "label": "with two programs the workspace shows a chip beside the preview’s zoom controls, as the post says, reading \"main\"; its list is headed \"Programs 2\" and has a row for main and one for check, the check mark on main",
+    "ok": true
+  },
+  {
+    "label": "the hand-off’s first step is there to follow: Export is in the workspace’s menu, its dialog opens with SVG as the format, \"Drawing only\" is a checkbox under \"Advanced Export Settings\", and the button reads Download",
+    "ok": true
+  },
+  {
+    "label": "the file is named for the workspace and the program, as the post says: in a workspace named Waterbomb it is `waterbomb--main.svg`",
+    "ok": true
+  },
+  {
+    "label": "the file holds the three layers and nothing else: three paths, paper, valley and mountain, in that order, the only things in it that draw; no background, no line of text, no group, no definitions",
+    "ok": true
+  },
+  {
+    "label": "in that file every stroke is exactly #000000, #ff0000 or #0000ff (the paper’s edge, the mountain folds, the valley folds), no path has a curve in it (moves, lines and a close only), and none carries an opacity, which the simulator would read as a fold’s angle",
+    "ok": true
+  },
+  {
+    "label": "the file’s paths are the path data compile:samples wrote for main.pathogen, to the letter, and it gives its size in plain numbers, 200 by 200, as \"Still missing\" says",
+    "ok": true
+  },
+  {
+    "label": "the first mistake, typed into the unit’s module with main shown (the first `'mountain'` made `'valley'`): the error panel shows, and its own words are the post’s listing (\"the error panel says:\"), line for line and to the letter: the file, \"Line 231:\" and the message, and the \"called from\" line",
+    "ok": true
+  },
+  {
+    "label": "and the preview is as the post says: it keeps the last drawing (the sheet, path for path), faded, under the words \"Stale preview\"",
+    "ok": true
+  },
+  {
+    "label": "put right again (\"Put the unit right again\"), main draws as before: no error panel, no stale mark, no red dot, and the preview is the sheet",
+    "ok": true
+  },
+  {
+    "label": "check chosen on the chip: the preview is the drawing compile:samples wrote for check.pathogen, 35 dots and no ring, \"0 of them break a rule.\", and the chip reads \"check\"",
+    "ok": true
+  },
+  {
+    "label": "the second mistake, typed with check shown (`let moved = row % 2;` made `let moved = 0;`): check draws 37 points, 21 of them failing, with the four lines of text the second screenshot’s alt text quotes (and facts.json holds)",
+    "ok": true
+  },
+  {
+    "label": "the picture is the one the alt text and the post describe: a green dot on each of the sixteen units’ centres, and an orange ring on every point of the three lines between rows, seven to a line (\"At 2, 2\" among them)",
+    "ok": true
+  },
+  {
+    "label": "the changed line is line 46 of the file in the editor, and it is the editor’s highlighted line; the unit’s module is open in a second tab, beside main",
+    "ok": true
+  },
+  {
+    "label": "three red dots show for the other program’s error, as the post says: one on the chip, one on main.pathogen in the tree and one on the kit file, parts/creases.pathogen, and nowhere else; no error panel shows while check is the program shown",
+    "ok": true
+  },
+  {
+    "label": "the dots’ words say what the post says they mean: the chip’s, that another program has an error; main.pathogen’s, that its error is in the kit file, at the line of the assert; the kit file’s, that main.pathogen fails there",
+    "ok": true
+  },
+  {
+    "label": "with bricks put back as it was, check draws its 35 dots again and the three red dots are gone",
+    "ok": true
+  },
+  {
+    "label": "\"Export takes the program the preview shows\": with check chosen, the file is named for check and holds check’s layers, not the sheet’s",
+    "ok": true
+  },
+  {
+    "label": "main chosen on the chip again, the preview is the sheet, as the hand-off’s first step leaves it",
+    "ok": true
+  },
+  {
+    "label": "the workspace this check made is deleted again",
+    "ok": true
+  },
+  {
+    "label": "[dark] the page is headed \"A Crease Pattern That Checks Itself\", with the \"Part 7 of A Kit and a Table\" subtitle",
+    "ok": true
+  },
+  {
+    "label": "[dark] the series list has the series’ seven titles in order, this post’s in bold, marked \"(this post)\" and not a link, the other six as links that answer 200",
+    "ok": true
+  },
+  {
+    "label": "[dark] four embeds, each with a drawing",
+    "ok": true
+  },
+  {
+    "label": "[dark] the embeds are 01-unit, 02-bricks, 03-rules, 04-waterbomb/main, in that order: each holds its sample’s program as it is in the samples folder, and its code panel shows it",
+    "ok": true
+  },
+  {
+    "label": "[dark] each embed shows the drawing compile:samples wrote for it: the same layers, each on the same element in the same colour, and the same paths and text",
+    "ok": true
+  },
+  {
+    "label": "[dark] the fourth embed draws the paper in #000000, the valley folds in #0000ff and the mountain folds in #ff0000, three layers and no more",
+    "ok": true
+  },
+  {
+    "label": "[dark] the first three embeds are one file each, with no file label, and the fourth lists the sample’s six files (check.pathogen, data/sheets.yaml, main.pathogen, parts/creases.pathogen, parts/waterbomb.pathogen, pathogen.json), each as it is in the samples folder",
+    "ok": true
+  },
+  {
+    "label": "[dark] every embed opens with its code showing, as the post’s tags say",
+    "ok": true
+  },
+  {
+    "label": "[dark] in each of the four embeds every text and every stroked line has pale paper behind it: the commonest colour in each text’s box is pale, and no line is drawn onto the embed’s own background (which is dark here: rgb(26, 20, 36))",
+    "ok": true
+  },
+  {
+    "label": "[dark] no text of an embed’s drawing lies under the preview’s zoom controls",
+    "ok": true
+  },
+  {
+    "label": "[dark] the fourth embed’s panel names its program and counts its files: \"main.pathogen\" and \"6 files\"",
+    "ok": true
+  },
+  {
+    "label": "[dark] opening check.pathogen in the fourth embed’s file list moves the preview to check’s drawing: it is the drawing compile:samples wrote for check.pathogen, 35 dots, and reads \"0 of them break a rule.\"",
+    "ok": true
+  },
+  {
+    "label": "[dark] check’s drawing in the embed has pale paper behind its two lines of text and behind every line too",
+    "ok": true
+  },
+  {
+    "label": "[dark] opening the kit there shows its code and leaves check’s drawing in the preview",
+    "ok": true
+  },
+  {
+    "label": "[dark] opening main.pathogen again draws the sheet, as it was",
+    "ok": true
+  },
+  {
+    "label": "[dark] the two screenshots show in their dark version, loaded at their files’ size, each with the alt text the post gives it; each figure holds a light and a dark image of one size",
+    "ok": true
+  },
+  {
+    "label": "[dark] the three figures carry the post’s three captions",
+    "ok": true
+  },
+  {
+    "label": "[dark] the page doesn't scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[dark] the page loads with no console error and no request that fails (a favicon let off)",
+    "ok": true
+  },
+  {
+    "label": "[the recording, the static page, light, a desk’s width] the figure holds a video with controls, muted, loop, playsinline and preload=\"none\", no autoplay, the still as its poster, the still’s width and height, the post’s alt text as its aria-label, one MP4 source, a link for a browser that can’t play it, and the post’s caption",
+    "ok": true
+  },
+  {
+    "label": "[the recording, the static page, light, a desk’s width] before it is played the browser has fetched the still, as an image, and nothing of the recording; the still is the size the video is given (960x640); the player is paused at its start, no wider than the column it is in, in the still’s proportions, and the page doesn’t scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[the recording, the static page, light, a desk’s width] played, it plays: its time moves on with no error, the browser fetched the MP4 only then, it is 27.7 s long (fold-in-simulator-results.json, to half a second), its own size is the still’s, and it has pictures and no sound",
+    "ok": true
+  },
+  {
+    "label": "[the recording, the static page, light, a phone’s width] the figure holds a video with controls, muted, loop, playsinline and preload=\"none\", no autoplay, the still as its poster, the still’s width and height, the post’s alt text as its aria-label, one MP4 source, a link for a browser that can’t play it, and the post’s caption",
+    "ok": true
+  },
+  {
+    "label": "[the recording, the static page, light, a phone’s width] before it is played the browser has fetched the still, as an image, and nothing of the recording; the still is the size the video is given (960x640); the player is paused at its start, no wider than the column it is in, in the still’s proportions, and the page doesn’t scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[the recording, the static page, light, a phone’s width] played, it plays: its time moves on with no error, the browser fetched the MP4 only then, it is 27.7 s long (fold-in-simulator-results.json, to half a second), its own size is the still’s, and it has pictures and no sound",
+    "ok": true
+  },
+  {
+    "label": "[the recording, the static page, dark, a desk’s width] the figure holds a video with controls, muted, loop, playsinline and preload=\"none\", no autoplay, the still as its poster, the still’s width and height, the post’s alt text as its aria-label, one MP4 source, a link for a browser that can’t play it, and the post’s caption",
+    "ok": true
+  },
+  {
+    "label": "[the recording, the static page, dark, a desk’s width] before it is played the browser has fetched the still, as an image, and nothing of the recording; the still is the size the video is given (960x640); the player is paused at its start, no wider than the column it is in, in the still’s proportions, and the page doesn’t scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[the recording, the static page, dark, a desk’s width] played, it plays: its time moves on with no error, the browser fetched the MP4 only then, it is 27.7 s long (fold-in-simulator-results.json, to half a second), its own size is the still’s, and it has pictures and no sound",
+    "ok": true
+  },
+  {
+    "label": "[the recording, the static page, dark, a phone’s width] the figure holds a video with controls, muted, loop, playsinline and preload=\"none\", no autoplay, the still as its poster, the still’s width and height, the post’s alt text as its aria-label, one MP4 source, a link for a browser that can’t play it, and the post’s caption",
+    "ok": true
+  },
+  {
+    "label": "[the recording, the static page, dark, a phone’s width] before it is played the browser has fetched the still, as an image, and nothing of the recording; the still is the size the video is given (960x640); the player is paused at its start, no wider than the column it is in, in the still’s proportions, and the page doesn’t scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[the recording, the static page, dark, a phone’s width] played, it plays: its time moves on with no error, the browser fetched the MP4 only then, it is 27.7 s long (fold-in-simulator-results.json, to half a second), its own size is the still’s, and it has pictures and no sound",
+    "ok": true
+  },
+  {
+    "label": "[the recording, the app’s view, light, a desk’s width] the figure holds a video with controls, muted, loop, playsinline and preload=\"none\", no autoplay, the still as its poster, the still’s width and height, the post’s alt text as its aria-label, one MP4 source, a link for a browser that can’t play it, and the post’s caption",
+    "ok": true
+  },
+  {
+    "label": "[the recording, the app’s view, light, a desk’s width] before it is played the browser has fetched the still, as an image, and nothing of the recording; the still is the size the video is given (960x640); the player is paused at its start, no wider than the column it is in, in the still’s proportions, and the page doesn’t scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[the recording, the app’s view, light, a desk’s width] played, it plays: its time moves on with no error, the browser fetched the MP4 only then, it is 27.7 s long (fold-in-simulator-results.json, to half a second), its own size is the still’s, and it has pictures and no sound",
+    "ok": true
+  },
+  {
+    "label": "[the recording, the app’s view, light, a phone’s width] the figure holds a video with controls, muted, loop, playsinline and preload=\"none\", no autoplay, the still as its poster, the still’s width and height, the post’s alt text as its aria-label, one MP4 source, a link for a browser that can’t play it, and the post’s caption",
+    "ok": true
+  },
+  {
+    "label": "[the recording, the app’s view, light, a phone’s width] before it is played the browser has fetched the still, as an image, and nothing of the recording; the still is the size the video is given (960x640); the player is paused at its start, no wider than the column it is in, in the still’s proportions, and the page doesn’t scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[the recording, the app’s view, light, a phone’s width] played, it plays: its time moves on with no error, the browser fetched the MP4 only then, it is 27.7 s long (fold-in-simulator-results.json, to half a second), its own size is the still’s, and it has pictures and no sound",
+    "ok": true
+  },
+  {
+    "label": "[the recording, the app’s view, dark, a desk’s width] the figure holds a video with controls, muted, loop, playsinline and preload=\"none\", no autoplay, the still as its poster, the still’s width and height, the post’s alt text as its aria-label, one MP4 source, a link for a browser that can’t play it, and the post’s caption",
+    "ok": true
+  },
+  {
+    "label": "[the recording, the app’s view, dark, a desk’s width] before it is played the browser has fetched the still, as an image, and nothing of the recording; the still is the size the video is given (960x640); the player is paused at its start, no wider than the column it is in, in the still’s proportions, and the page doesn’t scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[the recording, the app’s view, dark, a desk’s width] played, it plays: its time moves on with no error, the browser fetched the MP4 only then, it is 27.7 s long (fold-in-simulator-results.json, to half a second), its own size is the still’s, and it has pictures and no sound",
+    "ok": true
+  },
+  {
+    "label": "[the recording, the app’s view, dark, a phone’s width] the figure holds a video with controls, muted, loop, playsinline and preload=\"none\", no autoplay, the still as its poster, the still’s width and height, the post’s alt text as its aria-label, one MP4 source, a link for a browser that can’t play it, and the post’s caption",
+    "ok": true
+  },
+  {
+    "label": "[the recording, the app’s view, dark, a phone’s width] before it is played the browser has fetched the still, as an image, and nothing of the recording; the still is the size the video is given (960x640); the player is paused at its start, no wider than the column it is in, in the still’s proportions, and the page doesn’t scroll sideways",
+    "ok": true
+  },
+  {
+    "label": "[the recording, the app’s view, dark, a phone’s width] played, it plays: its time moves on with no error, the browser fetched the MP4 only then, it is 27.7 s long (fold-in-simulator-results.json, to half a second), its own size is the still’s, and it has pictures and no sound",
+    "ok": true
+  },
+  {
+    "label": "Origami Simulator reads the file the playground exported (waterbomb--main.svg) with no warning and no dialog left open: 64 valley, 66 mountain and 28 border edges and 96 faces, none read as anything else, the same as it made of the command line’s file (fold-in-simulator-results.json); the valley folds are all the program drew and the faces all the creases cut the sheet into (facts.json)",
+    "ok": true
+  },
+  {
+    "label": "fold-in-simulator-results.json is put back as it was before that run, byte for byte, its recording’s entry with it",
+    "ok": true
+  },
+  {
+    "label": "no page errors",
+    "ok": true
+  },
+  {
+    "label": "NOTE: where each listing of code is found",
+    "ok": true,
+    "detail": [
+      "fn crease(start, end, kind) { (7 lines): 01-unit.pathogen, 02-bricks.pathogen",
+      "fn unit(centre) { (25 lines): 01-unit.pathogen, 02-bricks.pathogen",
+      "fn lines(creases, kind) { (6 lines): 01-unit.pathogen, 02-bricks.pathogen",
+      "fn bricks(across, down) { (10 lines): 02-bricks.pathogen",
+      "fn join(units) { (14 lines): 02-bricks.pathogen",
+      "// format-ignore (13 lines): 03-rules.pathogen",
+      "export fn check(creases, sheet) { (18 lines): 04-waterbomb/parts/creases.pathogen",
+      "fn arrive(points, point, other, kind) { (10 lines): 04-waterbomb/parts/creases.pathogen",
+      "fn alternateAngles(directions) { (11 lines): 04-waterbomb/parts/creases.pathogen",
+      "export fn mustPass(checked) { (7 lines): 04-waterbomb/parts/creases.pathogen",
+      "import { crease } from \"./creases.pathogen\"; (1 lines): 04-waterbomb/parts/waterbomb.pathogen",
+      "import * as kit from \"./parts/creases.pathogen\"; (13 lines): 04-waterbomb/main.pathogen",
+      "// The paper first, so the folds are drawn on it. Its black (13 lines): 04-waterbomb/main.pathogen",
+      "let checked = kit.check(pattern, sheet); (4 lines): 04-waterbomb/check.pathogen",
+      "export const mountainStyle = #{ (7 lines): 04-waterbomb/parts/creases.pathogen",
+      "let corner = Point(centre.x + stepX, stepX == 1 && stepY == -1 ? centre.y : centre.y + stepY); (1 lines): NOWHERE as a run of lines"
+    ]
+  },
+  {
+    "label": "NOTE: numbers in the post’s prose that are in neither facts.json, the simulator’s results, a sample, quoted-messages.ts’ output nor the rows above",
+    "ok": true,
+    "detail": []
+  },
+  {
+    "label": "NOTE: [light] the colour behind each embed’s texts and lines, and any line with the embed’s background on one side of it (in 24 points along it)",
+    "ok": true,
+    "detail": [
+      {
+        "embed": "01-unit",
+        "background": "rgb(255, 255, 255)",
+        "behindTheTexts": [
+          "rgb(255, 253, 247)"
+        ],
+        "lines": [
+          "valley: paper beside 23 of 24 points",
+          "mountain: paper beside 24 of 24 points"
+        ]
+      },
+      {
+        "embed": "02-bricks",
+        "background": "rgb(255, 255, 255)",
+        "behindTheTexts": [
+          "rgb(255, 253, 247)"
+        ],
+        "lines": [
+          "off: paper beside 24 of 24 points",
+          "valley: paper beside 24 of 24 points",
+          "mountain: paper beside 24 of 24 points",
+          "edge: paper beside 24 of 24 points"
+        ]
+      },
+      {
+        "embed": "03-rules",
+        "background": "rgb(255, 255, 255)",
+        "behindTheTexts": [
+          "rgb(255, 253, 247)"
+        ],
+        "lines": [
+          "valley: paper beside 24 of 24 points",
+          "mountain: paper beside 24 of 24 points"
+        ]
+      },
+      {
+        "embed": "04-waterbomb/main",
+        "background": "rgb(255, 255, 255)",
+        "behindTheTexts": [],
+        "lines": [
+          "paper: paper beside 24 of 24 points",
+          "valley: paper beside 17 of 24 points",
+          "mountain: paper beside 17 of 24 points"
+        ]
+      }
+    ]
+  },
+  {
+    "label": "NOTE: the counts",
+    "ok": true,
+    "detail": {
+      "listingsOfCode": 16,
+      "ofTheKitUnderItsHeading": 3,
+      "theChangedLine": 1,
+      "otherFences": {
+        "yaml": 1,
+        "text": 1
+      },
+      "linksToTheSite": 27,
+      "ofThemPostsOfTheBlog": 10,
+      "ofThemDocsAnchors": 17,
+      "docsAnchors": [
+        "/docs#modules-modules",
+        "/docs#data-import-data-imports",
+        "/docs#syntax-functions",
+        "/docs#objects-objects",
+        "/docs#syntax-points",
+        "/docs#syntax-expressions-with-calc",
+        "/docs#layers-layers",
+        "/docs#syntax-null",
+        "/docs#syntax-keeping-code-as-you-wrote-it-format-ignore",
+        "/docs#objects-writing-properties",
+        "/docs#objects-objectvaluesobj",
+        "/docs#syntax-sort-sort-a-b",
+        "/docs#debug-assert",
+        "/docs#data-import-yaml",
+        "/docs#syntax-style-blocks",
+        "/docs#syntax-filter-item-filter-item-index-arrayref",
+        "/docs#exporting-drawing-only"
+      ],
+      "linksToOtherSites": [
+        "https://archive.bridgesmathart.org/2021/bridges2021-225.html",
+        "https://en.wikipedia.org/wiki/Yoshizawa%E2%80%93Randlett_system",
+        "https://github.com/oripa/oripa",
+        "http://www.papermosaics.co.uk/software.html",
+        "https://github.com/rabbit-ear/rabbit-ear",
+        "https://origamisimulator.org/",
+        "https://en.wikipedia.org/wiki/Maekawa%27s_theorem",
+        "https://en.wikipedia.org/wiki/Kawasaki%27s_theorem",
+        "https://github.com/amandaghassaei/OrigamiSimulator",
+        "https://edemaine.github.io/fold/doc/spec.html"
+      ]
+    }
+  },
+  {
+    "label": "NOTE: [phone] the lines of the embeds’ drawings that reach under their zoom controls (which are part see-through: their opacity is given)",
+    "ok": true,
+    "detail": [
+      {
+        "embed": "04-waterbomb/main",
+        "words": "(the lines of paper, for 18 px of their height)",
+        "text": [
+          85,
+          311,
+          305,
+          531
+        ],
+        "controls": [
+          112,
+          513,
+          278,
+          547
+        ],
+        "opacity": "0.6"
+      },
+      {
+        "embed": "04-waterbomb/main",
+        "words": "(the lines of valley, for 18 px of their height)",
+        "text": [
+          85,
+          311,
+          305,
+          531
+        ],
+        "controls": [
+          112,
+          513,
+          278,
+          547
+        ],
+        "opacity": "0.6"
+      },
+      {
+        "embed": "04-waterbomb/main",
+        "words": "(the lines of mountain, for 18 px of their height)",
+        "text": [
+          85,
+          311,
+          305,
+          531
+        ],
+        "controls": [
+          112,
+          513,
+          278,
+          547
+        ],
+        "opacity": "0.6"
+      }
+    ]
+  },
+  {
+    "label": "NOTE: [phone] the gap between each drawing’s lowest text and the top of its zoom controls, in px (below 0, the controls cover it)",
+    "ok": true,
+    "detail": [
+      {
+        "embed": "01-unit",
+        "lowestText": "mountain fold: 10 creases",
+        "itsFoot": 501.3,
+        "topOfTheControls": 513.9,
+        "gap": 12.6
+      },
+      {
+        "embed": "02-bricks",
+        "lowestText": "12 hang off the sheet, and 20 are its edge.",
+        "itsFoot": 501.7,
+        "topOfTheControls": 513.5,
+        "gap": 11.7
+      },
+      {
+        "embed": "03-rules",
+        "lowestText": "45 + 90 + 45 = 180",
+        "itsFoot": 495.9,
+        "topOfTheControls": 513.4,
+        "gap": 17.4
+      }
+    ]
+  },
+  {
+    "label": "NOTE: [phone] check.pathogen opened in the fourth embed’s panel: whether its drawing came, each line of its text with its gap above the top of the zoom controls (below 0, the controls reach over it), and what lies under them",
+    "ok": true,
+    "detail": {
+      "opened": "check.pathogen",
+      "drawn": true,
+      "error": null,
+      "texts": [
+        {
+          "words": "35 points inside the sheet.",
+          "gap": 11.3
+        },
+        {
+          "words": "0 of them break a rule.",
+          "gap": -1.8
+        }
+      ],
+      "under": []
+    }
+  },
+  {
+    "label": "NOTE: what the New Workspace page lists for the fourth embed",
+    "ok": true,
+    "detail": {
+      "name": "A waterbomb sheet: the crease pattern for one row of the table.",
+      "what": "5 files in 2 folders",
+      "rows": [
+        "data",
+        "  sheets.yaml data",
+        "parts",
+        "  creases.pathogen module",
+        "  waterbomb.pathogen module",
+        "check.pathogen",
+        "main.pathogen main"
+      ]
+    }
+  },
+  {
+    "label": "NOTE: the workspace’s menu button, as the page has it (the post writes it \"⋮\")",
+    "ok": true,
+    "detail": {
+      "by": "the breadcrumb’s \"More actions\" menu, then Export",
+      "button": "(a picture) / title \"More actions\"",
+      "item": "Export"
+    }
+  },
+  {
+    "label": "NOTE: the Export dialog and the file it wrote",
+    "ok": true,
+    "detail": {
+      "openedBy": {
+        "by": "the breadcrumb’s \"More actions\" menu, then Export",
+        "button": "(a picture) / title \"More actions\"",
+        "item": "Export"
+      },
+      "asItOpens": {
+        "title": "Export main",
+        "format": "SVGvector file",
+        "formats": [
+          "SVGvector file",
+          "PNGimage",
+          "PDFprint-ready"
+        ],
+        "advancedOpen": false,
+        "advancedSummary": "Advanced Export Settings",
+        "drawingOnly": false,
+        "drawingOnlyLabel": "Drawing only",
+        "drawingOnlyInAdvanced": true,
+        "download": "Download SVG ↓"
+      },
+      "withDrawingOnly": {
+        "title": "Export main",
+        "format": "SVGvector file",
+        "formats": [
+          "SVGvector file",
+          "PNGimage",
+          "PDFprint-ready"
+        ],
+        "advancedOpen": true,
+        "advancedSummary": "Advanced Export Settings",
+        "drawingOnly": true,
+        "drawingOnlyLabel": "Drawing only",
+        "drawingOnlyInAdvanced": true,
+        "download": "Download SVG ↓"
+      },
+      "file": {
+        "name": "waterbomb--main.svg",
+        "characters": 3209,
+        "svg": {
+          "xmlns": "http://www.w3.org/2000/svg",
+          "width": "200",
+          "height": "200",
+          "viewBox": "0 0 200 200"
+        },
+        "children": [
+          "path paper",
+          "path valley",
+          "path mountain"
+        ],
+        "layers": [
+          "path paper",
+          "path valley",
+          "path mountain"
+        ],
+        "attributes": {
+          "paper": {
+            "data-layer-name": "paper",
+            "id": "paper",
+            "fill": "#fffdf7",
+            "stroke": "#000000",
+            "stroke-width": "2"
+          },
+          "valley": {
+            "data-layer-name": "valley",
+            "id": "valley",
+            "fill": "none",
+            "stroke": "#0000ff",
+            "stroke-width": "1.5",
+            "stroke-dasharray": "7 4",
+            "stroke-linecap": "round"
+          },
+          "mountain": {
+            "data-layer-name": "mountain",
+            "id": "mountain",
+            "fill": "none",
+            "stroke": "#ff0000",
+            "stroke-width": "1.5",
+            "stroke-dasharray": "10 3 2 3 2 3",
+            "stroke-linecap": "round"
+          }
+        },
+        "others": [],
+        "drawing": [
+          "path paper",
+          "path valley",
+          "path mountain"
+        ],
+        "status": "",
+        "keptAt": "tmp/b7/verify/waterbomb--main.svg"
+      }
+    }
+  },
+  {
+    "label": "NOTE: the first mistake, main shown: the red dots (none is on the chip, since the program shown is the one that fails) and the tabs",
+    "ok": true,
+    "detail": {
+      "chipDot": null,
+      "treeDots": [
+        {
+          "path": "parts/creases.pathogen",
+          "words": "main.pathogen fails here, line 231",
+          "colour": "rgb(239, 68, 68)"
+        },
+        {
+          "path": "main.pathogen",
+          "words": "Error in parts/creases.pathogen line 231",
+          "colour": "rgb(239, 68, 68)"
+        }
+      ],
+      "tabs": "main, waterbomb (open)"
+    }
+  },
+  {
+    "label": "NOTE: the three red dots’ words, as hovering each shows them (each is its element’s title)",
+    "ok": true,
+    "detail": {
+      "onTheChip": "Another program has an error",
+      "on parts/creases.pathogen in the tree": "main.pathogen fails here, line 231",
+      "on main.pathogen in the tree": "Error in parts/creases.pathogen line 231"
+    }
+  },
+  {
+    "label": "NOTE: [dark] the colour behind each embed’s texts and lines, and any line with the embed’s background on one side of it (in 24 points along it)",
+    "ok": true,
+    "detail": [
+      {
+        "embed": "01-unit",
+        "background": "rgb(26, 20, 36)",
+        "behindTheTexts": [
+          "rgb(255, 253, 247)"
+        ],
+        "lines": [
+          "valley: paper beside 23 of 24 points",
+          "mountain: paper beside 24 of 24 points"
+        ]
+      },
+      {
+        "embed": "02-bricks",
+        "background": "rgb(26, 20, 36)",
+        "behindTheTexts": [
+          "rgb(255, 253, 247)"
+        ],
+        "lines": [
+          "off: paper beside 24 of 24 points",
+          "valley: paper beside 24 of 24 points",
+          "mountain: paper beside 24 of 24 points",
+          "edge: paper beside 24 of 24 points"
+        ]
+      },
+      {
+        "embed": "03-rules",
+        "background": "rgb(26, 20, 36)",
+        "behindTheTexts": [
+          "rgb(255, 253, 247)"
+        ],
+        "lines": [
+          "valley: paper beside 24 of 24 points",
+          "mountain: paper beside 24 of 24 points"
+        ]
+      },
+      {
+        "embed": "04-waterbomb/main",
+        "background": "rgb(26, 20, 36)",
+        "behindTheTexts": [],
+        "lines": [
+          "paper: paper beside 16 of 24 points, THE PAGE on one side at 24",
+          "valley: paper beside 16 of 24 points, THE PAGE on one side at 1",
+          "mountain: paper beside 17 of 24 points"
+        ]
+      }
+    ]
+  },
+  {
+    "label": "NOTE: NOT CHECKED HERE, the site answers with the whole file: [the recording, the static page, light, a desk’s width] the player’s time bar works: moved to 10 s, the recording is at 10 s; and the site answers a request for the file’s first hundred bytes with those bytes (206), which a player needs to move about in a file, and Safari needs to play one at all",
+    "ok": true,
+    "detail": {
+      "sought": {
+        "asked": 10,
+        "at": 0,
+        "canMoveWithin": [
+          0,
+          0
+        ]
+      },
+      "theSiteAnsweredARequestForBytes0To99With": {
+        "status": 200,
+        "bytes": 1329619,
+        "acceptRanges": null,
+        "contentRange": null
+      },
+      "bytesInTheFile": 1329619
+    }
+  },
+  {
+    "label": "NOTE: what Origami Simulator made of the exported file",
+    "ok": true,
+    "detail": {
+      "file": "tmp/b7/verify/waterbomb--main.svg",
+      "said": [
+        "the file: /Users/ryan/claude-code-projects/svg-path-extended/tmp/b7/verify/waterbomb--main.svg (3209 bytes)",
+        "imported: 66 mountain, 64 valley and 28 border edges; 96 faces",
+        "  warning: (none); dialogs open: (none)",
+        "  fold 0%: the page shows 0%, strain 0.0003263 %",
+        "  fold 30%: the page shows 30%, strain 0.8067539 %",
+        "  fold 60%: the page shows 60%, strain 1.2482333 %",
+        "  fold 96%: the page shows 96%, strain 0.0180182 %",
+        "the page said:",
+        "  warning: 14 redundant vertices found"
+      ],
+      "imported": {
+        "warning": "",
+        "dialogs": [],
+        "vertices": 63,
+        "faces": 96,
+        "mountains": 66,
+        "valleys": 64,
+        "borders": 28,
+        "facets": 0,
+        "others": 0
+      },
+      "stops": [
+        {
+          "asked": 0,
+          "shown": "0",
+          "strain": "0.0003263 %"
+        },
+        {
+          "asked": 30,
+          "shown": "30",
+          "strain": "0.8067539 %"
+        },
+        {
+          "asked": 60,
+          "shown": "60",
+          "strain": "1.2482333 %"
+        },
+        {
+          "asked": 96,
+          "shown": "96",
+          "strain": "0.0180182 %"
+        }
+      ],
+      "itsConsole": [
+        "warning: 14 redundant vertices found"
+      ]
+    }
+  }
+]

@@ -1,0 +1,357 @@
+{
+  "ran": "2026-12-24",
+  "passed": 70,
+  "of": 70,
+  "results": [
+    {
+      "name": "hex: opening keeps the value's text and sends no change",
+      "ok": true,
+      "detail": "#336699"
+    },
+    {
+      "name": "hex: the sliders show #336699",
+      "ok": true,
+      "detail": "R=20 G=40 B=60 A=100"
+    },
+    {
+      "name": "hex: one step of the first slider moves the colour one step",
+      "ok": true,
+      "detail": "#336699 → #366699, 3 of 255 apart"
+    },
+    {
+      "name": "hex: a value set from outside is kept as given when the picker opens",
+      "ok": true,
+      "detail": "#cc3311"
+    },
+    {
+      "name": "hex: the sliders show #cc3311",
+      "ok": true,
+      "detail": "R=80 G=20 B=7 A=100"
+    },
+    {
+      "name": "hex: after that, one step of a slider moves the colour one step",
+      "ok": true,
+      "detail": "#cc3311 → #cf3312, 3 apart"
+    },
+    {
+      "name": "hex: set while open, the sliders follow",
+      "ok": true,
+      "detail": "#336699 | R=20 G=40 B=60 A=100"
+    },
+    {
+      "name": "hex8: opening keeps the value's text and sends no change",
+      "ok": true,
+      "detail": "#33669980"
+    },
+    {
+      "name": "hex8: the sliders show #33669980",
+      "ok": true,
+      "detail": "R=20 G=40 B=60 A=50"
+    },
+    {
+      "name": "hex8: one step of the first slider moves the colour one step",
+      "ok": true,
+      "detail": "#33669980 → #36669980, 2 of 255 apart"
+    },
+    {
+      "name": "hex8: a value set from outside is kept as given when the picker opens",
+      "ok": true,
+      "detail": "#cc331140"
+    },
+    {
+      "name": "hex8: after that, one step of a slider moves the colour one step",
+      "ok": true,
+      "detail": "#cc331140 → #cf331240, 4 apart"
+    },
+    {
+      "name": "hex8: set while open, the sliders follow",
+      "ok": true,
+      "detail": "#33669980 | R=20 G=40 B=60 A=50"
+    },
+    {
+      "name": "rgb: opening keeps the value's text and sends no change",
+      "ok": true,
+      "detail": "rgb(51 102 153)"
+    },
+    {
+      "name": "rgb: the sliders show rgb(51 102 153)",
+      "ok": true,
+      "detail": "R=20 G=40 B=60 A=100"
+    },
+    {
+      "name": "rgb: one step of the first slider moves the colour one step",
+      "ok": true,
+      "detail": "rgb(51 102 153) → rgb(21% 40% 60%), 3 of 255 apart"
+    },
+    {
+      "name": "rgb: a value set from outside is kept as given when the picker opens",
+      "ok": true,
+      "detail": "rgb(204, 51, 17)"
+    },
+    {
+      "name": "rgb: after that, one step of a slider moves the colour one step",
+      "ok": true,
+      "detail": "rgb(204, 51, 17) → rgb(81% 20% 7%), 3 apart"
+    },
+    {
+      "name": "rgb: set while open, the sliders follow",
+      "ok": true,
+      "detail": "rgb(51 102 153) | R=20 G=40 B=60 A=100"
+    },
+    {
+      "name": "hsl: opening keeps the value's text and sends no change",
+      "ok": true,
+      "detail": "hsl(210 50% 40%)"
+    },
+    {
+      "name": "hsl: the sliders show hsl(210 50% 40%)",
+      "ok": true,
+      "detail": "H=210 S=50 L=40 A=100"
+    },
+    {
+      "name": "hsl: one step of the first slider moves the colour one step",
+      "ok": true,
+      "detail": "hsl(210 50% 40%) → hsl(211 50% 40%), 2 of 255 apart"
+    },
+    {
+      "name": "hsl: a value set from outside is kept as given when the picker opens",
+      "ok": true,
+      "detail": "hsl(11 85% 43%)"
+    },
+    {
+      "name": "hsl: the sliders show hsl(11 85% 43%)",
+      "ok": true,
+      "detail": "H=11 S=85 L=43 A=100"
+    },
+    {
+      "name": "hsl: after that, one step of a slider moves the colour one step",
+      "ok": true,
+      "detail": "hsl(11 85% 43%) → hsl(12 85% 43%), 3 apart"
+    },
+    {
+      "name": "hsl: set while open, the sliders follow",
+      "ok": true,
+      "detail": "hsl(210 50% 40%) | H=210 S=50 L=40 A=100"
+    },
+    {
+      "name": "oklch: opening keeps the value's text and sends no change",
+      "ok": true,
+      "detail": "oklch(50% 0.1 250)"
+    },
+    {
+      "name": "oklch: the sliders show oklch(50% 0.1 250)",
+      "ok": true,
+      "detail": "L=50 C=25 H=250 A=100"
+    },
+    {
+      "name": "oklch: one step of the first slider moves the colour one step",
+      "ok": true,
+      "detail": "oklch(50% 0.1 250) → oklch(51% 25% 250), 3 of 255 apart"
+    },
+    {
+      "name": "oklch: a value set from outside is kept as given when the picker opens",
+      "ok": true,
+      "detail": "oklch(0.55 0.2 30)"
+    },
+    {
+      "name": "oklch: the sliders show oklch(0.55 0.2 30)",
+      "ok": true,
+      "detail": "L=55 C=50 H=30 A=100"
+    },
+    {
+      "name": "oklch: after that, one step of a slider moves the colour one step",
+      "ok": true,
+      "detail": "oklch(0.55 0.2 30) → oklch(56% 50% 30), 4 apart"
+    },
+    {
+      "name": "oklch: set while open, the sliders follow",
+      "ok": true,
+      "detail": "oklch(50% 0.1 250) | L=50 C=25 H=250 A=100"
+    },
+    {
+      "name": "oklab: opening keeps the value's text and sends no change",
+      "ok": true,
+      "detail": "oklab(0.7 0.16 0.1)"
+    },
+    {
+      "name": "oklab: the sliders show oklab(0.7 0.16 0.1)",
+      "ok": true,
+      "detail": "L=70 A=0.16 B=0.1 A=100"
+    },
+    {
+      "name": "oklab: one step of the first slider moves the colour one step",
+      "ok": true,
+      "detail": "oklab(0.7 0.16 0.1) → oklab(71% .16 .1), 4 of 255 apart"
+    },
+    {
+      "name": "oklab: a value set from outside is kept as given when the picker opens",
+      "ok": true,
+      "detail": "oklab(0.5 -0.1 0.1)"
+    },
+    {
+      "name": "oklab: after that, one step of a slider moves the colour one step",
+      "ok": true,
+      "detail": "oklab(0.5 -0.1 0.1) → oklab(51% -.1 .1), 6 apart"
+    },
+    {
+      "name": "oklab: set while open, the sliders follow",
+      "ok": true,
+      "detail": "oklab(0.7 0.16 0.1) | L=70 A=0.16 B=0.1 A=100"
+    },
+    {
+      "name": "p3: opening keeps the value's text and sends no change",
+      "ok": true,
+      "detail": "color(display-p3 0.2 0.4 0.6)"
+    },
+    {
+      "name": "p3: the sliders show color(display-p3 0.2 0.4 0.6)",
+      "ok": true,
+      "detail": "R=20 G=40 B=60 A=100"
+    },
+    {
+      "name": "p3: one step of the first slider moves the colour one step",
+      "ok": true,
+      "detail": "color(display-p3 0.2 0.4 0.6) → color(display-p3 21% 40% 60%), 6 of 255 apart"
+    },
+    {
+      "name": "p3: a value set from outside is kept as given when the picker opens",
+      "ok": true,
+      "detail": "color(display-p3 0.8 0.2 0.1)"
+    },
+    {
+      "name": "p3: after that, one step of a slider moves the colour one step",
+      "ok": true,
+      "detail": "color(display-p3 0.8 0.2 0.1) → color(display-p3 81% 20% 10%), 3 apart"
+    },
+    {
+      "name": "p3: set while open, the sliders follow",
+      "ok": true,
+      "detail": "color(display-p3 0.2 0.4 0.6) | R=20 G=40 B=60 A=100"
+    },
+    {
+      "name": "named: opening keeps the value's text and sends no change",
+      "ok": true,
+      "detail": "tomato"
+    },
+    {
+      "name": "named: one step of the first slider moves the colour one step",
+      "ok": true,
+      "detail": "tomato → oklch(71% 49% 32), 5 of 255 apart"
+    },
+    {
+      "name": "named: a value set from outside is kept as given when the picker opens",
+      "ok": true,
+      "detail": "teal"
+    },
+    {
+      "name": "named: after that, one step of a slider moves the colour one step",
+      "ok": true,
+      "detail": "teal → oklch(55% 23% 195), 10 apart"
+    },
+    {
+      "name": "typing a colour applies it",
+      "ok": true,
+      "detail": "#f4f, #f4f1, #f4f1ea"
+    },
+    {
+      "name": "the sliders follow the typed colour",
+      "ok": true,
+      "detail": "R=96 G=95 B=92 A=100"
+    },
+    {
+      "name": "Escape in the field keeps the typed colour",
+      "ok": true,
+      "detail": "#f4f1ea; events after Escape: none"
+    },
+    {
+      "name": "…and shuts the picker with that one press",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "…and leaves the keyboard on the picker’s button",
+      "ok": true,
+      "detail": "button.trigger[submit]"
+    },
+    {
+      "name": "Escape with text that isn’t a colour keeps the last colour that was applied",
+      "ok": true,
+      "detail": "#1234; field \"#1234\"; events: none"
+    },
+    {
+      "name": "…and the field reads that colour again",
+      "ok": true,
+      "detail": "#1234"
+    },
+    {
+      "name": "Enter, then Escape still keeps the colour and shuts the picker",
+      "ok": true,
+      "detail": "#f4f1ea"
+    },
+    {
+      "name": "a click outside keeps the typed colour and shuts the picker",
+      "ok": true,
+      "detail": "#e8e0d0"
+    },
+    {
+      "name": "Background: the picker opens with its sliders on the Background (#f5f5f5)",
+      "ok": true,
+      "detail": "R=96 G=96 B=96 A=100, expected R=96 G=96 B=96 A=100"
+    },
+    {
+      "name": "Background: a typed colour is the Background",
+      "ok": true,
+      "detail": "store #f4f1ea, row #f4f1ea"
+    },
+    {
+      "name": "Background: Escape keeps it and shuts the picker",
+      "ok": true,
+      "detail": "store #f4f1ea, row #f4f1ea, shut"
+    },
+    {
+      "name": "Background: it is still the typed colour a second later",
+      "ok": true,
+      "detail": "#f4f1ea"
+    },
+    {
+      "name": "Background: three steps of a slider are three small changes",
+      "ok": true,
+      "detail": "#f2f2eb → #f0f2eb → #edf2eb"
+    },
+    {
+      "name": "Background: the slider keeps the keyboard through them (it isn’t rebuilt under the hand)",
+      "ok": true,
+      "detail": "input.ch-r[range]"
+    },
+    {
+      "name": "editor: a colour chip is there",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "editor: the chip’s picker opens with its sliders on #336699",
+      "ok": true,
+      "detail": "R=20 G=40 B=60 A=100"
+    },
+    {
+      "name": "editor: opening it leaves the code as it was",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "editor: a typed colour is written into the code",
+      "ok": true,
+      "detail": "let ink = #aa5500;"
+    },
+    {
+      "name": "editor: Escape keeps it in the code and shuts the picker",
+      "ok": true,
+      "detail": "let ink = #aa5500;; shut"
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

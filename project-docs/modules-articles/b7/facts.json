@@ -1,0 +1,383 @@
+{
+  "how these were worked out": "By check-creases.ts: the pattern drawn straight from its description (uprights and levels mountain, diagonals valley), never from units, and compared piece by piece with the compiled drawings; the two rules in whole numbers. Sizes are millimetres; points are counted in steps of the grid. No value keeps more than six decimal places.",
+  "the table": [
+    {
+      "name": "sampler",
+      "across": 4,
+      "down": 4,
+      "width": 160
+    },
+    {
+      "name": "band",
+      "across": 8,
+      "down": 4,
+      "width": 240
+    }
+  ],
+  "sheets": {
+    "sampler": {
+      "across": 4,
+      "down": 4,
+      "steps wide": 8,
+      "steps high": 8,
+      "width": 160,
+      "height": 160,
+      "step": 20,
+      "page": "200 by 200",
+      "pieces": {
+        "valley": 64,
+        "mountain": 80,
+        "edge": 32,
+        "in all": 176
+      },
+      "points checked": 35,
+      "of them, centres of units (2 mountain and 4 valley folds)": 14,
+      "of them, corners where units meet (4 mountain and 2 valley folds)": 21,
+      "faces the creases cut the sheet into": 96,
+      "points one mountain fold runs straight through (no meeting point, and not checked)": 14,
+      "mountain folds when the two pieces at such a point count as one, as a reader of lines counts them": 66,
+      "valley folds counted the same way": 64
+    },
+    "band": {
+      "across": 8,
+      "down": 4,
+      "steps wide": 16,
+      "steps high": 8,
+      "width": 240,
+      "height": 120,
+      "step": 15,
+      "page": "280 by 160",
+      "pieces": {
+        "valley": 128,
+        "mountain": 168,
+        "edge": 48,
+        "in all": 344
+      },
+      "points checked": 75,
+      "of them, centres of units (2 mountain and 4 valley folds)": 30,
+      "of them, corners where units meet (4 mountain and 2 valley folds)": 45,
+      "faces the creases cut the sheet into": 192,
+      "points one mountain fold runs straight through (no meeting point, and not checked)": 30,
+      "mountain folds when the two pieces at such a point count as one, as a reader of lines counts them": 138,
+      "valley folds counted the same way": 128
+    }
+  },
+  "check.pathogen's words, by row": {
+    "sampler": [
+      "35 points inside the sheet.",
+      "0 of them break a rule."
+    ],
+    "band": [
+      "75 points inside the sheet.",
+      "0 of them break a rule."
+    ]
+  },
+  "the grid": {
+    "1 by 1": "4 valley, 2 mountain, 8 edge; 1 points",
+    "1 by 2": "8 valley, 6 mountain, 12 edge; 2 points",
+    "1 by 3": "12 valley, 10 mountain, 16 edge; 4 points",
+    "1 by 4": "16 valley, 14 mountain, 20 edge; 5 points",
+    "1 by 5": "20 valley, 18 mountain, 24 edge; 7 points",
+    "1 by 6": "24 valley, 22 mountain, 28 edge; 8 points",
+    "1 by 7": "28 valley, 26 mountain, 32 edge; 10 points",
+    "1 by 8": "32 valley, 30 mountain, 36 edge; 11 points",
+    "2 by 1": "8 valley, 6 mountain, 12 edge; 2 points",
+    "2 by 2": "16 valley, 16 mountain, 16 edge; 6 points",
+    "2 by 3": "24 valley, 26 mountain, 20 edge; 11 points",
+    "2 by 4": "32 valley, 36 mountain, 24 edge; 15 points",
+    "2 by 5": "40 valley, 46 mountain, 28 edge; 20 points",
+    "2 by 6": "48 valley, 56 mountain, 32 edge; 24 points",
+    "2 by 7": "56 valley, 66 mountain, 36 edge; 29 points",
+    "2 by 8": "64 valley, 76 mountain, 40 edge; 33 points",
+    "3 by 1": "12 valley, 10 mountain, 16 edge; 3 points",
+    "3 by 2": "24 valley, 26 mountain, 20 edge; 10 points",
+    "3 by 3": "36 valley, 42 mountain, 24 edge; 18 points",
+    "3 by 4": "48 valley, 58 mountain, 28 edge; 25 points",
+    "3 by 5": "60 valley, 74 mountain, 32 edge; 33 points",
+    "3 by 6": "72 valley, 90 mountain, 36 edge; 40 points",
+    "3 by 7": "84 valley, 106 mountain, 40 edge; 48 points",
+    "3 by 8": "96 valley, 122 mountain, 44 edge; 55 points",
+    "4 by 1": "16 valley, 14 mountain, 20 edge; 4 points",
+    "4 by 2": "32 valley, 36 mountain, 24 edge; 14 points",
+    "4 by 3": "48 valley, 58 mountain, 28 edge; 25 points",
+    "4 by 4": "64 valley, 80 mountain, 32 edge; 35 points",
+    "4 by 5": "80 valley, 102 mountain, 36 edge; 46 points",
+    "4 by 6": "96 valley, 124 mountain, 40 edge; 56 points",
+    "4 by 7": "112 valley, 146 mountain, 44 edge; 67 points",
+    "4 by 8": "128 valley, 168 mountain, 48 edge; 77 points",
+    "5 by 1": "20 valley, 18 mountain, 24 edge; 5 points",
+    "5 by 2": "40 valley, 46 mountain, 28 edge; 18 points",
+    "5 by 3": "60 valley, 74 mountain, 32 edge; 32 points",
+    "5 by 4": "80 valley, 102 mountain, 36 edge; 45 points",
+    "5 by 5": "100 valley, 130 mountain, 40 edge; 59 points",
+    "5 by 6": "120 valley, 158 mountain, 44 edge; 72 points",
+    "5 by 7": "140 valley, 186 mountain, 48 edge; 86 points",
+    "5 by 8": "160 valley, 214 mountain, 52 edge; 99 points",
+    "6 by 1": "24 valley, 22 mountain, 28 edge; 6 points",
+    "6 by 2": "48 valley, 56 mountain, 32 edge; 22 points",
+    "6 by 3": "72 valley, 90 mountain, 36 edge; 39 points",
+    "6 by 4": "96 valley, 124 mountain, 40 edge; 55 points",
+    "6 by 5": "120 valley, 158 mountain, 44 edge; 72 points",
+    "6 by 6": "144 valley, 192 mountain, 48 edge; 88 points",
+    "6 by 7": "168 valley, 226 mountain, 52 edge; 105 points",
+    "6 by 8": "192 valley, 260 mountain, 56 edge; 121 points",
+    "7 by 1": "28 valley, 26 mountain, 32 edge; 7 points",
+    "7 by 2": "56 valley, 66 mountain, 36 edge; 26 points",
+    "7 by 3": "84 valley, 106 mountain, 40 edge; 46 points",
+    "7 by 4": "112 valley, 146 mountain, 44 edge; 65 points",
+    "7 by 5": "140 valley, 186 mountain, 48 edge; 85 points",
+    "7 by 6": "168 valley, 226 mountain, 52 edge; 104 points",
+    "7 by 7": "196 valley, 266 mountain, 56 edge; 124 points",
+    "7 by 8": "224 valley, 306 mountain, 60 edge; 143 points",
+    "8 by 1": "32 valley, 30 mountain, 36 edge; 8 points",
+    "8 by 2": "64 valley, 76 mountain, 40 edge; 30 points",
+    "8 by 3": "96 valley, 122 mountain, 44 edge; 53 points",
+    "8 by 4": "128 valley, 168 mountain, 48 edge; 75 points",
+    "8 by 5": "160 valley, 214 mountain, 52 edge; 98 points",
+    "8 by 6": "192 valley, 260 mountain, 56 edge; 120 points",
+    "8 by 7": "224 valley, 306 mountain, 60 edge; 143 points",
+    "8 by 8": "256 valley, 352 mountain, 64 edge; 165 points"
+  },
+  "one-file drawings": {
+    "01-unit": {
+      "valley creases in a unit": 4,
+      "mountain creases in a unit": 10,
+      "creases in a unit": 14
+    },
+    "02-bricks": {
+      "units": 7,
+      "creases the units bring": 98,
+      "creases left when joined": 82,
+      "of them, hanging off the sheet": 12,
+      "of them, the edge": 20,
+      "of them, valley folds on the sheet": 24,
+      "of them, mountain folds on the sheet": 26,
+      "pieces two units both bring": 16
+    },
+    "03-rules": {
+      "the kinds of point on the sampler sheet, by the creases that leave one (degrees, 0 right and 90 down the page), and how many of each": {
+        "45 valley, 90 mountain, 135 valley, 225 valley, 270 mountain, 315 valley": 14,
+        "0 mountain, 45 valley, 90 mountain, 135 valley, 180 mountain, 270 mountain": 11,
+        "0 mountain, 90 mountain, 180 mountain, 225 valley, 270 mountain, 315 valley": 10
+      },
+      "points like its centre on the sampler sheet": 14,
+      "its centre": {
+        "mountains": 2,
+        "valleys": 4,
+        "the angles round it": "45, 45, 90, 45, 45, 90",
+        "every other one": "45 + 90 + 45 = 180",
+        "the ones between": "45 + 45 + 90 = 180"
+      },
+      "points like its corner on the sampler sheet": 10,
+      "its corner": {
+        "mountains": 4,
+        "valleys": 2,
+        "the angles round it": "90, 90, 45, 45, 45, 45",
+        "every other one": "90 + 45 + 45 = 180",
+        "the ones between": "90 + 45 + 45 = 180"
+      }
+    }
+  },
+  "the broken sheets (sampler row)": {
+    "the spine a valley fold": {
+      "change": "in parts/waterbomb.pathogen, the unit's spine is pushed as 'valley' in place of 'mountain'",
+      "points checked": 35,
+      "points that fail": 35,
+      "of them, on the count only": 35,
+      "of them, on the angles only": 0,
+      "of them, on both": 0,
+      "the first point that fails, in the kit's order": "1, 1",
+      "mountain folds there": 0,
+      "valley folds there": 6,
+      "every other angle adds up to": 180,
+      "which rule it breaks": "Maekawa's (mountains and valleys are not 2 apart)",
+      "the failing points by what meets there": {
+        "0 mountain and 6 valley, every other angle 180 or 180": 14,
+        "3 mountain and 3 valley, every other angle 180 or 180": 21
+      },
+      "main.pathogen stops with": "Error: parts/creases.pathogen line 231, col 5: assertion failed: the point 1, 1 can't fold flat: 0 mountain and 6 valley folds meet there, and the two numbers have to be 2 apart\n  called from main.pathogen line 15",
+      "check.pathogen says": [
+        "35 points inside the sheet.",
+        "35 of them break a rule.",
+        "At 1, 1: 0 mountain and 6 valley folds;",
+        "every other angle adds up to 180°."
+      ]
+    },
+    "the units stacked in columns": {
+      "change": "in parts/waterbomb.pathogen, bricks() has `let moved = 0;` in place of `let moved = row % 2;`",
+      "points checked": 37,
+      "points that fail": 21,
+      "of them, on the count only": 21,
+      "of them, on the angles only": 0,
+      "of them, on both": 0,
+      "the first point that fails, in the kit's order": "2, 2",
+      "mountain folds there": 4,
+      "valley folds there": 4,
+      "every other angle adds up to": 180,
+      "which rule it breaks": "Maekawa's (mountains and valleys are not 2 apart)",
+      "the failing points by what meets there": {
+        "4 mountain and 0 valley, every other angle 180 or 180": 12,
+        "4 mountain and 4 valley, every other angle 180 or 180": 9
+      },
+      "main.pathogen stops with": "Error: parts/creases.pathogen line 231, col 5: assertion failed: the point 2, 2 can't fold flat: 4 mountain and 4 valley folds meet there, and the two numbers have to be 2 apart\n  called from main.pathogen line 15",
+      "check.pathogen says": [
+        "37 points inside the sheet.",
+        "21 of them break a rule.",
+        "At 2, 2: 4 mountain and 4 valley folds;",
+        "every other angle adds up to 180°."
+      ]
+    },
+    "one valley fold aimed at the middle of a side": {
+      "change": "in parts/waterbomb.pathogen, unit() has `let corner = Point(centre.x + stepX, stepX == 1 && stepY == -1 ? centre.y : centre.y + stepY);` in place of `let corner = Point(centre.x + stepX, centre.y + stepY);`",
+      "points checked": 49,
+      "points that fail": 39,
+      "of them, on the count only": 0,
+      "of them, on the angles only": 14,
+      "of them, on both": 25,
+      "the first point that fails, in the kit's order": "1, 1",
+      "mountain folds there": 2,
+      "valley folds there": 4,
+      "every other angle adds up to": 135,
+      "which rule it breaks": "Kawasaki's (every other angle is not 180)",
+      "the failing points by what meets there": {
+        "2 mountain and 4 valley, every other angle 135 or 225": 14,
+        "2 mountain and 1 valley, every other angle not defined (an odd number of creases)": 14,
+        "4 mountain and 1 valley, every other angle not defined (an odd number of creases)": 11
+      },
+      "main.pathogen stops with": "Error: parts/creases.pathogen line 232, col 5: assertion failed: the point 1, 1 can't fold flat: every other angle round it adds up to 135 degrees, and it has to be 180\n  called from main.pathogen line 15",
+      "check.pathogen says": [
+        "49 points inside the sheet.",
+        "39 of them break a rule.",
+        "At 1, 1: 2 mountain and 4 valley folds;",
+        "every other angle adds up to 135°."
+      ]
+    }
+  },
+  "what main.pathogen stops with when the table is mistyped (sampler row)": {
+    "across: 4.5": "Error: parts/creases.pathogen line 69, col 3: assertion failed: sampler: across is 4.5. Write a whole number above 0, digits alone and no quotes, as in across: 4\n  called from main.pathogen line 7",
+    "across: \"4\", in quotes": "Error: parts/creases.pathogen line 69, col 3: assertion failed: sampler: across is 4. Write a whole number above 0, digits alone and no quotes, as in across: 4\n  called from main.pathogen line 7",
+    "a row with no down": "Error: parts/creases.pathogen line 65, col 3: assertion failed: sampler: the row has no down\n  called from main.pathogen line 7",
+    "down: 0": "Error: parts/creases.pathogen line 69, col 3: assertion failed: sampler: down is 0. Write a whole number above 0, digits alone and no quotes, as in down: 4\n  called from main.pathogen line 7",
+    "width: 160mm": "Error: parts/creases.pathogen line 69, col 3: assertion failed: sampler: width is 160mm. Write a number above 0, digits alone and no quotes, as in width: 160\n  called from main.pathogen line 7",
+    "width: -160": "Error: parts/creases.pathogen line 69, col 3: assertion failed: sampler: width is -160. Write a number above 0, digits alone and no quotes, as in width: 160\n  called from main.pathogen line 7",
+    "a name the table doesn't have: postcard": "Error: parts/creases.pathogen line 96, col 3: assertion failed: the table has no sheet named postcard: it has [sampler, band]\n  called from main.pathogen line 7"
+  },
+  "how long main.pathogen takes, by the size of its sheet (seconds for one run of the command line on this machine, start-up included; 20 mm to a unit)": [
+    {
+      "sheet": "4 by 4 units",
+      "width, mm": 80,
+      "seconds": 0.62,
+      "outcome": "compiles",
+      "valley": 64,
+      "mountain": 80,
+      "edge": 32,
+      "creases in all": 176,
+      "points checked": 35,
+      "the drawing is the description's, piece for piece": true
+    },
+    {
+      "sheet": "8 by 8 units",
+      "width, mm": 160,
+      "seconds": 0.69,
+      "outcome": "compiles",
+      "valley": 256,
+      "mountain": 352,
+      "edge": 64,
+      "creases in all": 672,
+      "points checked": 165,
+      "the drawing is the description's, piece for piece": true
+    },
+    {
+      "sheet": "16 by 16 units",
+      "width, mm": 320,
+      "seconds": 0.74,
+      "outcome": "compiles",
+      "valley": 1024,
+      "mountain": 1472,
+      "edge": 128,
+      "creases in all": 2624,
+      "points checked": 713,
+      "the drawing is the description's, piece for piece": true
+    },
+    {
+      "sheet": "24 by 24 units",
+      "width, mm": 480,
+      "seconds": 0.88,
+      "outcome": "compiles",
+      "valley": 2304,
+      "mountain": 3360,
+      "edge": 192,
+      "creases in all": 5856,
+      "points checked": 1645,
+      "the drawing is the description's, piece for piece": true
+    },
+    {
+      "sheet": "32 by 32 units",
+      "width, mm": 640,
+      "seconds": 1.14,
+      "outcome": "compiles",
+      "valley": 4096,
+      "mountain": 6016,
+      "edge": 256,
+      "creases in all": 10368,
+      "points checked": 2961,
+      "the drawing is the description's, piece for piece": true
+    },
+    {
+      "sheet": "48 by 48 units",
+      "width, mm": 960,
+      "seconds": 1.78,
+      "outcome": "compiles",
+      "valley": 9216,
+      "mountain": 13632,
+      "edge": 384,
+      "creases in all": 23232,
+      "points checked": 6745,
+      "the drawing is the description's, piece for piece": true
+    },
+    {
+      "sheet": "64 by 64 units",
+      "width, mm": 1280,
+      "seconds": 2.73,
+      "outcome": "compiles",
+      "valley": 16384,
+      "mountain": 24320,
+      "edge": 512,
+      "creases in all": 41216,
+      "points checked": 12065,
+      "the drawing is the description's, piece for piece": true
+    },
+    {
+      "sheet": "96 by 96 units",
+      "width, mm": 1920,
+      "seconds": 4.92,
+      "outcome": "compiles",
+      "valley": 36864,
+      "mountain": 54912,
+      "edge": 768,
+      "creases in all": 92544,
+      "points checked": 27313,
+      "the drawing is the description's, piece for piece": true
+    },
+    {
+      "sheet": "128 by 128 units",
+      "width, mm": 2560,
+      "seconds": 8.32,
+      "outcome": "compiles",
+      "valley": 65536,
+      "mountain": 97792,
+      "edge": 1024,
+      "creases in all": 164352,
+      "points checked": 48705,
+      "the drawing is the description's, piece for piece": true
+    },
+    {
+      "sheet": "32001 by 1 units",
+      "width, mm": 640020,
+      "seconds": 0.46,
+      "outcome": "stops",
+      "message": "Error: parts/waterbomb.pathogen line 47: for loop would run 32001 iterations (max 32000)\n  called from main.pathogen line 11"
+    }
+  ],
+  "the limit a sheet can reach": "A for loop over a range runs at most 32,000 times. bricks() has one over the rows and one over the units of a row, so a sheet stops at 32,001 rows or 32,001 units across; no size timed above is near it. Time and the size of the drawing are what a large sheet costs."
+}

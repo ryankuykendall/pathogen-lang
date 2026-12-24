@@ -1,0 +1,258 @@
+{
+  "taken": "2026-12-23T02:15:47Z",
+  "toleranceMetres": 5,
+  "osm": {
+    "ways": 30,
+    "waysWithNoName": 0,
+    "wayNames": [
+      "Stuart Lake Trail",
+      "Colchuck Lake Trail",
+      "Aasgard Pass Trail",
+      "Snow Lakes Trail"
+    ],
+    "pointsAsSent": 2414,
+    "milesAsSent": 17.938,
+    "points": 638,
+    "miles": 17.57,
+    "kilometres": 28.276,
+    "start": [
+      -120.82077,
+      47.52779
+    ],
+    "finish": [
+      -120.7097,
+      47.54416
+    ],
+    "west": -120.84399,
+    "east": -120.70688,
+    "south": 47.47695,
+    "north": 47.54416,
+    "longestStepMetres": 206.4,
+    "bytes": 27194
+  },
+  "heights": {
+    "milesWithTheClimbCounted": 17.856,
+    "percentLongerThanOnTheMap": 1.63,
+    "lowestMetres": 400,
+    "highestMetres": 2387,
+    "lowestFeet": 1312,
+    "highestFeet": 7831,
+    "startMetres": 1036,
+    "startFeet": 3399,
+    "finishMetres": 418,
+    "finishFeet": 1371,
+    "startToHighestFeet": 4432,
+    "everyRiseAddedUpFeet": 5200,
+    "everyFallAddedUpFeet": 7228,
+    "landmarks": [
+      {
+        "name": "Colchuck Lake",
+        "kind": "water",
+        "at": [
+          -120.83379,
+          47.49315
+        ],
+        "osmHeight": "1697.7",
+        "metresFromTheWalk": 214,
+        "nearestPlace": 140,
+        "walkMetresThere": 1700,
+        "walkFeetThere": 5577
+      },
+      {
+        "name": "Aasgard Pass",
+        "kind": "pass",
+        "at": [
+          -120.82245,
+          47.48078
+        ],
+        "osmHeight": "2390",
+        "metresFromTheWalk": 6,
+        "nearestPlace": 214,
+        "walkMetresThere": 2376,
+        "walkFeetThere": 7795
+      },
+      {
+        "name": "Lake Viviane",
+        "kind": "water",
+        "at": [
+          -120.78378,
+          47.48249
+        ],
+        "osmHeight": "2068.1",
+        "metresFromTheWalk": 185,
+        "nearestPlace": 317,
+        "walkMetresThere": 2101,
+        "walkFeetThere": 6893
+      },
+      {
+        "name": "Snow Lakes",
+        "kind": "water",
+        "at": [
+          -120.74993,
+          47.48306
+        ],
+        "osmHeight": "1656",
+        "metresFromTheWalk": 127,
+        "nearestPlace": 419,
+        "walkMetresThere": 1658,
+        "walkFeetThere": 5440
+      },
+      {
+        "name": "Nada Lake",
+        "kind": "water",
+        "at": [
+          -120.73801,
+          47.49449
+        ],
+        "osmHeight": "1504",
+        "metresFromTheWalk": 250,
+        "nearestPlace": 450,
+        "walkMetresThere": 1507,
+        "walkFeetThere": 4944
+      }
+    ],
+    "turnsBy": {
+      "30": [
+        {
+          "place": 0,
+          "miles": 0,
+          "metres": 1036,
+          "feet": 3399,
+          "nearestNamed": "Colchuck Lake",
+          "metresToIt": 3974
+        },
+        {
+          "place": 217,
+          "miles": 5.51,
+          "metres": 2387,
+          "feet": 7831,
+          "nearestNamed": "Aasgard Pass",
+          "metresToIt": 108
+        },
+        {
+          "place": 637,
+          "miles": 17.57,
+          "metres": 418,
+          "feet": 1371,
+          "nearestNamed": "Nada Lake",
+          "metresToIt": 5918
+        }
+      ],
+      "60": [
+        {
+          "place": 0,
+          "miles": 0,
+          "metres": 1036,
+          "feet": 3399,
+          "nearestNamed": "Colchuck Lake",
+          "metresToIt": 3974
+        },
+        {
+          "place": 217,
+          "miles": 5.51,
+          "metres": 2387,
+          "feet": 7831,
+          "nearestNamed": "Aasgard Pass",
+          "metresToIt": 108
+        },
+        {
+          "place": 637,
+          "miles": 17.57,
+          "metres": 418,
+          "feet": 1371,
+          "nearestNamed": "Nada Lake",
+          "metresToIt": 5918
+        }
+      ],
+      "100": [
+        {
+          "place": 0,
+          "miles": 0,
+          "metres": 1036,
+          "feet": 3399,
+          "nearestNamed": "Colchuck Lake",
+          "metresToIt": 3974
+        },
+        {
+          "place": 217,
+          "miles": 5.51,
+          "metres": 2387,
+          "feet": 7831,
+          "nearestNamed": "Aasgard Pass",
+          "metresToIt": 108
+        },
+        {
+          "place": 637,
+          "miles": 17.57,
+          "metres": 418,
+          "feet": 1371,
+          "nearestNamed": "Nada Lake",
+          "metresToIt": 5918
+        }
+      ],
+      "150": [
+        {
+          "place": 0,
+          "miles": 0,
+          "metres": 1036,
+          "feet": 3399,
+          "nearestNamed": "Colchuck Lake",
+          "metresToIt": 3974
+        },
+        {
+          "place": 217,
+          "miles": 5.51,
+          "metres": 2387,
+          "feet": 7831,
+          "nearestNamed": "Aasgard Pass",
+          "metresToIt": 108
+        },
+        {
+          "place": 637,
+          "miles": 17.57,
+          "metres": 418,
+          "feet": 1371,
+          "nearestNamed": "Nada Lake",
+          "metresToIt": 5918
+        }
+      ]
+    }
+  },
+  "forestService": {
+    "pieces": [
+      {
+        "name": "Stuart Lake Trail #1599, trailhead to the fork",
+        "points": 150,
+        "miles": 2.208
+      },
+      {
+        "name": "Colchuck Lake Trail #1599.1",
+        "points": 213,
+        "miles": 1.566
+      },
+      {
+        "name": "Snow Lakes Trail #1553, from its mile 1, turned round",
+        "points": 993,
+        "miles": 9.683
+      }
+    ],
+    "milesOfTrail": 13.456,
+    "points": 497,
+    "milesWithTheJump": 15.32,
+    "jumpMetres": 3324.3,
+    "jumpMiles": 2.066,
+    "milesOpenStreetMapHasAcrossTheJump": 3.7,
+    "milesShortOfTheSnowLakesTrailhead": 0.98,
+    "longestStepMetres": 3324.3,
+    "nextLongestStepMetres": 189.9,
+    "start": [
+      -120.82066,
+      47.52791
+    ],
+    "finish": [
+      -120.70841,
+      47.53974
+    ],
+    "bytes": 17537
+  }
+}

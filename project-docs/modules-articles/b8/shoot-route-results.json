@@ -1,0 +1,123 @@
+{
+  "taken": "2026-12-24T23:36:53.717Z",
+  "by": "project-docs/modules-articles/b8/shoot-route.ts",
+  "sample": "website/blog/samples/post71/05-prints",
+  "workspace": "Enchantments",
+  "pageUnits": "page.points is the MediaBox in points; page.millimetres is that times 25.4 / 72, to two decimals",
+  "fillUnits": "a fill is as the PDF writes it: \"0.96 g\" a grey, \"0.96 0.95 0.92 rg\" red green blue, each 0 to 1 to two decimals",
+  "pdf": {
+    "file": "project-docs/modules-articles/b8/enchantments--main.pdf",
+    "namedByTheBrowser": "enchantments--main.pdf",
+    "background": "#f4f1ea",
+    "bleedAndCropMarks": true,
+    "bytes": 112087,
+    "page": {
+      "points": [894.89764, 1243.55906],
+      "millimetres": [315.7, 438.7]
+    },
+    "bleedFill": "0.96 0.95 0.92 rg",
+    "paperFill": "0.96 0.95 0.92 rg"
+  },
+  "pdfWithoutBleed": {
+    "file": "tmp/b8/downloads/dark/no-bleed/enchantments--main.pdf",
+    "background": "#f4f1ea",
+    "bleedAndCropMarks": false,
+    "bytes": 111956,
+    "page": {
+      "points": [841.88976, 1190.55118],
+      "millimetres": [297, 420]
+    },
+    "firstRectangleFill": "0.96 0.95 0.92 rg",
+    "paperFill": "0.96 0.95 0.92 rg"
+  },
+  "pdfWithBackgroundAsItComes": {
+    "file": "tmp/b8/downloads/background-as-it-comes/enchantments--main.pdf",
+    "background": "#f5f5f5",
+    "bleedAndCropMarks": true,
+    "bytes": 112088,
+    "page": {
+      "points": [894.89764, 1243.55906],
+      "millimetres": [315.7, 438.7]
+    },
+    "bleedFill": "0.96 g",
+    "paperFill": "0.96 0.95 0.92 rg"
+  },
+  "topBar": {
+    "light": {
+      "main": "216 KB",
+      "proof": "77 KB"
+    },
+    "dark": {
+      "main": "216 KB",
+      "proof": "77 KB"
+    }
+  },
+  "posterText": [
+    "Map data from OpenStreetMap · openstreetmap.org/copyright · Heights: U.S. Geological Survey"
+  ],
+  "proofWords": [
+    "497 places add up to 15.3 miles.",
+    "The order prints 18 miles: 14.9% apart, and 5% is allowed.",
+    "The longest step is 3324 m.",
+    "Steps longer than 500 m: 1."
+  ],
+  "profileLabels": {
+    "labels": [
+      {
+        "x": 26.73,
+        "outlines": 12,
+        "box": [24.7, 203.25, 29.38, 230.54]
+      },
+      {
+        "x": 81.1,
+        "outlines": 19,
+        "box": [79.16, 188.84, 83.64, 230.52]
+      },
+      {
+        "x": 103.09,
+        "outlines": 18,
+        "box": [101.06, 188.85, 105.74, 230.53]
+      },
+      {
+        "x": 140.72,
+        "outlines": 18,
+        "box": [138.69, 191.36, 143.37, 230.52]
+      },
+      {
+        "x": 176.92,
+        "outlines": 16,
+        "box": [174.89, 192.55, 179.57, 230.51]
+      },
+      {
+        "x": 192.84,
+        "outlines": 15,
+        "box": [190.81, 195.34, 195.49, 230.64]
+      },
+      {
+        "x": 270.27,
+        "outlines": 13,
+        "box": [268.24, 203.17, 272.92, 230.27]
+      }
+    ],
+    "least": {
+      "labelToLabel": 11.23,
+      "labelToRoute": 18.55,
+      "labelToRings": 123.25,
+      "labelToProfile": 6.66,
+      "labelToTitle": 56.95,
+      "profileToTitle": 12.49,
+      "routeToLabelsTop": 18.5
+    },
+    "band": [836, 443, 1210, 511]
+  },
+  "pictures": {
+    "website/blog/images/a-route-on-the-wall-files.png": [1920, 1211],
+    "website/blog/images/a-route-on-the-wall-files.dark.png": [1920, 1211],
+    "website/blog/images/a-route-on-the-wall-background.png": [771, 362],
+    "website/blog/images/a-route-on-the-wall-background.dark.png": [771, 362],
+    "website/blog/images/a-route-on-the-wall-export.png": [1920, 1290],
+    "website/blog/images/a-route-on-the-wall-export.dark.png": [1920, 1290],
+    "website/blog/images/a-route-on-the-wall-proof.png": [1920, 1211],
+    "website/blog/images/a-route-on-the-wall-proof.dark.png": [1920, 1211]
+  }
+}
