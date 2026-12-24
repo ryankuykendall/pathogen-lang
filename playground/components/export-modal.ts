@@ -12,6 +12,8 @@ import {
   CROP_MARK_WIDTH_PT,
 } from '../utils/pdf-page-layout.js';
 import type { PdfLayout, PdfLayoutInput, Unit } from '../utils/pdf-page-layout.js';
+import { filePageSentence, pageFillNote } from '../utils/pdf-page-fill.js';
+import { takeEscapeForPicker } from '../utils/color-input-fixes.js';
 import {
   coverManifestEntries,
   coverNotes,
@@ -338,6 +340,9 @@ class ExportModal extends HTMLElement {
   // Export overrides (non-null values override workspace state in preview)
   private _exportOverrides: ExportOverrides = { gridEnabled: null, gridColor: null };
 
+  /** Counts the dialog's openings, so an export knows whether the dialog that started it is still the one showing. */
+  private _opening = 0;
+
   // Debounce handle for preview rebuilds
   private _rebuildRafId: number | null = null;
 
@@ -539,6 +544,11 @@ class ExportModal extends HTMLElement {
     this._buildPreviewSvg(svgElement, this._getEffectiveState());
     this._populateForm();
     this._updatePdfUi();
+    // The last export's messages belong to the last time the dialog was open,
+    // and so does anything an export still running has yet to say.
+    this._opening += 1;
+    this._setExportStatus('');
+    this._setExportDone('');
     // Drawing only kept from the last export of this workspace: open the
     // section that holds it, so the reason the branding line and the legend
     // are gone is on the screen.
@@ -1166,6 +1176,14 @@ class ExportModal extends HTMLElement {
     const downloadBtn = this.shadowRoot!.querySelector('.download-btn') as HTMLButtonElement;
     const originalText = downloadBtn.innerHTML;
     downloadBtn.disabled = true;
+    // The last export's messages go: an error from a first try mustn't sit
+    // over the second try's "Saved as …".
+    this._setExportStatus('');
+    this._setExportDone('');
+    // An export can outlast the dialog: shut, and opened again for another
+    // drawing, the dialog isn't told what became of this one.
+    const opening = this._opening;
+    const stillThisOpening = (): boolean => opening === this._opening;
 
     try {
       const format = this._exportSettings.format;
@@ -1189,10 +1207,13 @@ class ExportModal extends HTMLElement {
             ? await this._downloadPng()
             : await this._downloadSvg();
       await this._writeBlob(blob, suggestedName, target);
+      // The dialog stays open after a download, and nothing else on the page
+      // changes: say the file is written, by the name it was written under.
+      if (stillThisOpening()) this._setExportDone(target ? `Saved as ${target.name}.` : `Downloaded ${suggestedName}.`);
     } catch (err: unknown) {
       if ((err as Error).name !== 'AbortError') {
         console.error('Export failed:', err);
-        this._setExportStatus((err as Error).message || 'Export failed', true);
+        if (stillThisOpening()) this._setExportStatus((err as Error).message || 'Export failed', true);
       }
     } finally {
       downloadBtn.disabled = false;
@@ -2321,6 +2342,15 @@ class ExportModal extends HTMLElement {
     }
   }
 
+  /** The line that says a file was written; '' takes it away. */
+  _setExportDone(message: string): void {
+    const done = this.shadowRoot!.querySelector('.export-done');
+    if (!done) return;
+    done.textContent = message;
+    // It is the last thing in a form that scrolls: bring it into sight.
+    if (message) done.scrollIntoView?.({ block: 'nearest' });
+  }
+
   /** Sync every export control (visibility, values, unit suffixes) from _exportSettings. */
   _updatePdfUi(): void {
     const root = this.shadowRoot!;
@@ -2437,12 +2467,37 @@ class ExportModal extends HTMLElement {
       } else {
         text = `Page ${trimW} × ${trimH} ${s.unit} — artwork scales to ${contentW} × ${contentH} ${s.unit}, centered.`;
       }
+      // The file's page is larger than the trimmed one: say so, since a PDF
+      // viewer reports the file's.
+      text += filePageSentence(layout, ptPerUnit, s.unit);
       summary.classList.remove('error');
+      this._showPageFillNote(layout);
     } catch (err: unknown) {
       text = (err as Error).message;
       summary.classList.add('error');
+      this._showPageFillNote(null);
     }
     summary.textContent = text;
+  }
+
+  /**
+   * Under "Bleed + crop marks": the color that fills the page outside the
+   * artwork. It is the workspace's Background, which a drawing that paints
+   * its own paper doesn't change (utils/pdf-page-fill.ts).
+   */
+  _showPageFillNote(layout: PdfLayout | null): void {
+    const note = this.shadowRoot!.querySelector('#pdf-page-fill-note') as HTMLElement | null;
+    if (!note) return;
+    const background = this._workspaceState ? this._getEffectiveState().background : undefined;
+    const said = layout ? pageFillNote(layout, background, resolveCssColorToHex(background) !== null) : null;
+    note.hidden = said === null;
+    if (!said) return;
+    (note.querySelector('.fill-before') as HTMLElement).textContent = said.before;
+    const color = note.querySelector('.fill-color') as HTMLElement;
+    color.hidden = said.color === null;
+    (color.querySelector('.fill-swatch') as HTMLElement).style.background = said.color ?? '';
+    (color.querySelector('.fill-value') as HTMLElement).textContent = said.color ?? '';
+    (note.querySelector('.fill-after') as HTMLElement).textContent = said.after;
   }
 
   // --- Event handling ---
@@ -2556,6 +2611,7 @@ class ExportModal extends HTMLElement {
         const wasDrawingOnly = this._drawingOnly();
         s.format = (btn as HTMLElement).dataset.format as 'svg' | 'png' | 'pdf';
         this._setExportStatus('');
+        this._setExportDone('');
         // Drawing only is the SVG's: leaving or reaching SVG changes what the file holds.
         if (this._drawingOnly() !== wasDrawingOnly) this._applyDrawingOnly();
         this._updatePdfUi();
@@ -2765,6 +2821,8 @@ class ExportModal extends HTMLElement {
 
     this._handleKeydown = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') {
+        // In the grid's colour picker, Escape shuts the picker and the dialog stays.
+        if (takeEscapeForPicker(e)) return;
         e.stopPropagation();
         this.close();
         return;
@@ -2879,7 +2937,7 @@ class ExportModal extends HTMLElement {
           </div>
           </div>
           <div class="pdf-settings" hidden>
-            <div class="pdf-row">
+            <div class="pdf-row stacked-row">
               <label for="pdf-page-size">Page size</label>
               <select id="pdf-page-size" class="page-size-select">
                 <option value="match">Match artwork &mdash; exact print size</option>
@@ -2935,6 +2993,7 @@ class ExportModal extends HTMLElement {
               <input type="checkbox" id="pdf-print-prep" checked>
               <label for="pdf-print-prep">Bleed + crop marks (0.125&Prime; / 3&nbsp;mm)</label>
             </div>
+            <p class="row-note page-fill-note" id="pdf-page-fill-note" hidden><span class="fill-before"></span><span class="fill-color"><span class="fill-swatch" aria-hidden="true"></span><span class="fill-value"></span></span><span class="fill-after"></span></p>
             <div class="pdf-row">
               <label id="artwork-mode-label">Artwork</label>
               <div class="orient-toggle artwork-toggle" role="group" aria-labelledby="artwork-mode-label">
@@ -2990,6 +3049,7 @@ class ExportModal extends HTMLElement {
             </div>
           </details>
           <p class="export-status"></p>
+          <p class="export-done" role="status"></p>
           </div>
           <div class="form-actions">
             <button class="btn cancel-btn">Cancel</button>

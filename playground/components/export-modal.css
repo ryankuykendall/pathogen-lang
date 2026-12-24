@@ -591,6 +591,20 @@
   min-width: 0;
 }
 
+/* Page size: its first choice, "Match artwork — exact print size", is wider
+ * than the room beside a label, and was cut off there. The select takes a
+ * line of its own. */
+.pdf-row.stacked-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.3rem;
+}
+
+.pdf-settings .stacked-row .page-size-select {
+  flex: none;
+  width: 100%;
+}
+
 .dims {
   display: flex;
   align-items: center;
@@ -608,6 +622,9 @@
   width: 62px;
   padding-right: 1.55rem;
   text-align: right;
+  /* Its stepper arrows are the browser's own: without this they were drawn
+   * light in the dark theme, a white box in the field. */
+  color-scheme: var(--native-controls, light);
 }
 
 /* .px-suffix is a fixed "px" label the PDF unit-sync must not rewrite. */
@@ -817,6 +834,28 @@
   display: none;
 }
 
+/* The color that fills the bleed and the page around the artwork
+ * (utils/pdf-page-fill.ts): its swatch and its value, inside the sentence. */
+.page-fill-note .fill-color {
+  white-space: nowrap;
+  font-family: var(--font-mono, monospace);
+  color: var(--text-secondary, #64748b);
+}
+
+.page-fill-note .fill-color[hidden] {
+  display: none;
+}
+
+.page-fill-note .fill-swatch {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.3rem;
+  vertical-align: -0.08rem;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 2px;
+}
+
 .detail-select {
   max-width: 200px;
 }
@@ -835,6 +874,22 @@
 
 .export-status.error {
   color: var(--error-text, #dc2626);
+}
+
+/* "Saved as …": the file is written, and the dialog is still open. */
+.export-done {
+  margin: 0;
+  padding: 0.4rem 0.55rem;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--text-primary, #1a1a2e);
+  background: var(--success-bg, #ecfdf5);
+  border: 1px solid var(--success-border, #a7f3d0);
+  border-radius: var(--radius-md, 8px);
+}
+
+.export-done:empty {
+  display: none;
 }
 
 /* Legend cursor feedback */

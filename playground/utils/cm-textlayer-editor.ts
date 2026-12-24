@@ -5,6 +5,7 @@
 import type { Tree } from '@lezer/common';
 
 import { createColorChip } from './cm-color-picker.js';
+import { takeEscapeForPicker } from './color-input-fixes.js';
 import { parseColor } from './color.js';
 import { FILE_ICONS } from './file-icons.js';
 import { fontLineInsertion, fontLinesByPath, fontSourcePath } from './font-picker-choices.js';
@@ -1205,6 +1206,8 @@ export function textLayerEditorExtension(
 
     _onKeyDown(e: KeyboardEvent): void {
       if (e.key === 'Escape') {
+        // In one of the popup's colour pickers, Escape shuts the picker and the popup stays.
+        if (takeEscapeForPicker(e)) return;
         e.preventDefault();
         e.stopPropagation();
         this.close();
@@ -1610,6 +1613,8 @@ export function textLayerEditorExtension(
 
     _onKeyDown(e: KeyboardEvent): void {
       if (e.key === 'Escape') {
+        // In one of the popup's colour pickers, Escape shuts the picker and the popup stays.
+        if (takeEscapeForPicker(e)) return;
         e.preventDefault();
         e.stopPropagation();
         this.close();

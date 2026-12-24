@@ -12,6 +12,7 @@ export type { ParsedColor, ColorFormat } from './color.js';
 
 import type { Tree } from '@lezer/common';
 
+import { correctColorInput } from './color-input-fixes.js';
 import { parseColor, formatColor, detectFormat, formatToColorspace, colorspaceToFormat } from './color.js';
 import { getStyleRefRanges } from './scope-cache.js';
 import type { ColorFormat, ColorInputSpace } from './color.js';
@@ -163,6 +164,12 @@ export function createColorChip({ color, onChange, className, title }: ColorChip
   if (pageTheme === 'light' || pageTheme === 'dark' || pageTheme === 'auto') {
     chip.setAttribute('theme', pageTheme);
   }
+
+  // The picker opens with its sliders on the chip's colour, whatever
+  // updateColor pushed in while it was shut, and Escape in its field keeps a
+  // typed colour (utils/color-input-fixes.ts). Before the `change` listener
+  // below, so the corrections' own re-reads never reach it.
+  correctColorInput(chip);
 
   // sourceFormat is the output format for this chip, locked to whatever the
   // user authored in code and only changed when they explicitly pick a new

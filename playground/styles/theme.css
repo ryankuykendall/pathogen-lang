@@ -127,6 +127,12 @@
    * (playground/utils/doc-image-css.ts). */
   --doc-image-light: block;
   --doc-image-dark: none;
+
+  /* The scheme a native control draws its own parts in (a number field's
+   * stepper arrows), for a control that asks for it with
+   * `color-scheme: var(--native-controls)`. The page as a whole doesn't set
+   * color-scheme. */
+  --native-controls: light;
 }
 
 /* ===== Dark Theme — atmospheric deep purple ===== */
@@ -223,6 +229,8 @@
 
   --doc-image-light: none;
   --doc-image-dark: block;
+
+  --native-controls: dark;
 }
 
 /* Auto dark mode based on system preference (when no explicit theme set) */
@@ -303,6 +311,8 @@
 
     --doc-image-light: none;
     --doc-image-dark: block;
+
+    --native-controls: dark;
   }
 }
 

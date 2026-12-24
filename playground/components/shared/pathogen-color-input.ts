@@ -5,6 +5,8 @@
 // CustomEvent (bubbles + composed); pass-through `show(anchor?)`, `close()`,
 // `focus()` methods. Themes <color-input>'s CSS parts with project tokens.
 
+import { correctColorInput, syncColorInputControls } from '../../utils/color-input-fixes.js';
+
 import type { ColorInputSpace } from '../../utils/color.js';
 
 /** The upstream <color-input> element surface we rely on. */
@@ -150,6 +152,8 @@ export class PathogenColorInput extends HTMLElement {
     `;
 
     this._inner = this.shadowRoot!.querySelector('color-input') as ColorInputElement;
+    // Before the `change` listener below, so the corrections' own re-reads never reach it.
+    correctColorInput(this._inner);
 
     // Replay attributes onto the inner element so our observedAttributes are
     // forwarded even when they were set before connection.
@@ -166,6 +170,9 @@ export class PathogenColorInput extends HTMLElement {
       this._inner.value = this._pendingValue;
       this._pendingValue = null;
     }
+    // The inner element built its sliders as it joined the page, before it
+    // had this value: have it build them again (utils/color-input-fixes.ts).
+    syncColorInputControls(this._inner);
 
     // In compact mode we want only the trigger chip — no text input column,
     // no error row. ::part() styles hide the input + error parts, but the
@@ -217,8 +224,11 @@ export class PathogenColorInput extends HTMLElement {
 
   attributeChangedCallback(name: string, _oldValue: string | null, newValue: string | null): void {
     if (!this._inner) return;
+    // The `value` setter mirrors the value here: by then the inner element has it.
+    if (name === 'value' && newValue != null && this._inner.value === newValue) return;
     if (newValue == null) this._inner.removeAttribute(name);
     else this._inner.setAttribute(name, newValue);
+    if (name === 'value' || name === 'colorspace') syncColorInputControls(this._inner);
   }
 
   get value(): string {
@@ -228,7 +238,13 @@ export class PathogenColorInput extends HTMLElement {
 
   set value(v: string) {
     if (this._inner) {
-      this._inner.value = v;
+      // The value it already has is no change: setting it again would send a
+      // `change`, and an owner that echoes each colour back (the Canvas
+      // section does) would have the sliders rebuilt under a drag.
+      if (this._inner.value !== v) {
+        this._inner.value = v;
+        syncColorInputControls(this._inner);
+      }
     } else {
       this._pendingValue = v;
     }
