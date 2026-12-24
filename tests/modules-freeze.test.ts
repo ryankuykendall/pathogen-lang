@@ -323,7 +323,9 @@ const METHOD_CASES: Record<string, ChangeCase> = {
 const WRITE_CASES: Record<string, ChangeCase> = {
   'array element': { make: 'const held = [1, 2];', change: 'held[0] = 9;', kind: 'array' },
   'object key': { make: 'const held = { width: 2 };', change: 'held["width"] = 4;', kind: 'object' },
+  'object key, by a dot': { make: 'const held = { width: 2 };', change: 'held.width = 4;', kind: 'object' },
   'enum member': { make: 'enum held { Few = 8, Many = 20 }', change: 'held["Few"] = 9;', kind: 'object' },
+  'enum member, by a dot': { make: 'enum held { Few = 8, Many = 20 }', change: 'held.Few = 9;', kind: 'object' },
   'Object.delete': { make: 'const held = { width: 2 };', change: 'Object.delete(held, "width");', kind: 'object' },
   'gradient property': {
     make: 'const held = LinearGradient("sky", 0, 0, 1, 0);',
@@ -385,12 +387,24 @@ describe.each([
       );
     });
 
-    it('works in the owning file while it loads', async () => {
+    // An enum's members are fixed from the start, in its own file too
+    // (docs/syntax.md "User-Defined Enums"; tests/object-property-assignment.test.ts).
+    it.skipIf(c.make.startsWith('enum'))('works in the owning file while it loads', async () => {
       await expect(
         compileFiles('import { touch } from "./kit.pathogen";', {
           '/kit.pathogen': `module;\n${c.make}\n${c.change}\nexport fn touch() {\n  return 0;\n}\n`,
         }),
       ).resolves.toBeDefined();
+    });
+
+    it.skipIf(!c.make.startsWith('enum'))('an enum is fixed in the owning file while it loads, too', async () => {
+      const message = await errorOf('import { touch } from "./kit.pathogen";', {
+        '/kit.pathogen': `module;\n${c.make}\n${c.change}\nexport fn touch() {\n  return 0;\n}\n`,
+      });
+      expect(message).toBe(
+        "kit.pathogen line 3, col 1: Cannot change held — it is an enum, and an enum's members are fixed. For values that change, copy it into an object: { ...held }\n" +
+          '  imported from main.pathogen line 1',
+      );
     });
 
     // An enum can't be declared inside a fn; it is a top-level declaration.

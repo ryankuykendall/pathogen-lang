@@ -135,23 +135,58 @@ let size = point.length;  // 2
 
 ## Writing Properties
 
-Use bracket notation to set or update properties:
+**Dot notation** sets a key written as a name. It gives the key a new value when the object has it, and adds the key when it doesn't:
+
+```
+let tally = { mountains: 0 };
+tally.mountains = tally.mountains + 1;  // 1
+tally.valleys = 4;                      // a new key
+log(tally);  // {mountains: 1, valleys: 4}
+```
+
+**Bracket notation** does the same for any string key, including one worked out as the program runs:
 
 ```
 let obj = {};
 obj['x'] = 10;
-obj['y'] = 20;
+obj['first-name'] = 'Alice';
 obj['x'] = 99;  // overwrite
+
+let key = 'y';
+obj[key] = 20;
 ```
 
-This also works for updating array elements:
+What is written before the last dot or bracket can be anything that gives an object: an object inside another, an item of an array, a loop's item, or a function's parameter.
+
+```
+let shape = { center: { x: 100, y: 100 }, radius: 50 };
+shape.center.x = 120;
+
+let rows = [{ name: 'warp', count: 0 }, { name: 'weft', count: 0 }];
+rows[0].count = 3;
+for (row in rows) {
+  row.count = row.count + 1;
+}
+log(rows[0].count, rows[1].count);  // 4 1
+```
+
+The write changes the object itself, so every variable that holds the object sees it (see [Reference Semantics](#objects-reference-semantics)). To leave the original alone, write to a copy: `let mine = { ...shape };`. That copies one level: `mine.center` is still the same object as `shape.center`. To change it too, copy it as well: `{ ...shape, center: { ...shape.center } }`.
+
+Four things can't be written this way:
+
+- **`length`, with a dot.** `obj.length` is always the number of keys, so `tally.length = 5;` is an error: `Cannot assign to tally.length — length is the number of keys an object has. For a key named length, write tally['length']`. Brackets set and read a key of that name.
+- **A built-in value's property.** A `Point`, a `Color`, the `viewbox` and the other built-in values aren't objects. After `let corner = Point(50, 80);`, `corner.x = 5;` is an error: `Cannot assign to property 'x'`. Make a new value instead: `corner = Point(5, corner.y);`. A few built-ins have properties that are set this way, such as a layer's `styles`; each one's page lists them.
+- **An enum's member.** See [User-Defined Enums](#syntax-user-defined-enums).
+- **An imported value.** See [What you import is fixed](#modules-what-you-import-is-fixed).
+
+Brackets also update an element of an array:
 
 ```
 let arr = [1, 2, 3];
 arr[0] = 99;  // arr is now [99, 2, 3]
 ```
 
-Assigning to an element of an array that is currently being iterated — from inside a `.map`/`.filter`/`.reduce`/`.sort` block or a `for (item in arr)` body — is an error. See the syntax reference's Reference Semantics section for the iteration lock.
+Assigning to an element of an array that is currently being iterated — from inside a `.map`/`.filter`/`.reduce`/`.sort` block or a `for (item in arr)` body — is an error. See the syntax reference's Reference Semantics section for the iteration lock. Setting a key on an item, as `row.count = row.count + 1;` does in the loop above, is fine: that changes the item, not the array. Replacing the item, `rows[0] = …`, is the error.
 
 ## Checking Key Existence
 
@@ -240,7 +275,7 @@ Objects use reference semantics (like arrays). Assigning an object to another va
 ```
 let a = { x: 1 };
 let b = a;
-b['x'] = 99;
+b.x = 99;
 log(a.x);  // 99 — both a and b point to the same object
 ```
 
@@ -279,7 +314,7 @@ Merge is shallow — nested objects are shared by reference, not deep-copied:
 let inner = { val: 1 };
 let a = { nested: inner };
 let b = a << {};
-b.nested['val'] = 99;
+b.nested.val = 99;
 log(a.nested.val);  // 99 — same inner object
 ```
 

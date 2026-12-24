@@ -915,6 +915,17 @@ let d = Dir.Up;
 if (d == 'up') { M 10 20 }
 ```
 
+An enum's members are fixed, for the built-in enums and for yours. Giving one a new value, adding one or deleting one is an error:
+
+```pathogen invalid
+enum Season { Spring = 'vernal', Summer = 'estival' }
+Season.Spring = 'early';
+```
+
+```text
+Cannot change Season — it is an enum, and an enum's members are fixed. For values that change, copy it into an object: { ...Season }
+```
+
 ## Points
 
 Points represent 2D coordinates and provide geometric operations for SVG path construction.

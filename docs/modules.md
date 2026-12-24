@@ -230,8 +230,8 @@ Once a file has finished running, its exports can't change. This means a file be
 |---|---|---|
 | `gear = 5;` | error: an imported name can't be given a new value | declare your own: `let myGear = …` |
 | `sizes.push(9);` on an imported array | error | copy it first: `let mySizes = [...sizes]; mySizes.push(9);` |
-| `style['width'] = 4;` on an imported object | error | `let myStyle = { ...style, width: 4 };` |
-| `mySizes[0]['width'] = 4;` on an object inside a copied array | error: copying is one level deep | make new objects: `let mySizes = sizes.map {\|size\| return { ...size }; };` |
+| `style.width = 4;` or `style['width'] = 4;` on an imported object | error | `let myStyle = { ...style, width: 4 };` |
+| `mySizes[0].width = 4;` on an object inside a copied array | error: copying is one level deep | make new objects: `let mySizes = sizes.map {\|size\| return { ...size }; };` |
 | `palette.pick()` on an imported Cycler | error: picking moves its position | export a fn that makes one: `export fn palette() { return Cycler([…]); }` |
 | `.stop(…)`, `.set(…)`, `.append(…)`, or setting a property, on an imported gradient, grid, mask or other value | error | make your own, or export a fn that makes one |
 

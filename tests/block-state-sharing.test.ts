@@ -174,11 +174,16 @@ describe('statements inside &{ } behave as they do at the top level', () => {
     expect(logLines(result)).toEqual(['5', '7']);
   });
 
-  it('a member assignment gets the same error inside &{ } as at the top level', () => {
-    // Plain objects take bracket writes (docs/objects.md); `o.a = …` is an error everywhere.
-    expect(() => compile('let o = { a: 1 };\no.a = 7;')).toThrow(/^Line 2: Cannot assign to property 'a'$/);
-    expect(() => compile('let o = { a: 1 };\nlet t = &{\n  o.a = 7;\n  text(0, 0)`a`\n};')).toThrow(
-      /^Line 3: Cannot assign to property 'a'$/,
+  it('a member assignment is applied inside &{ } as at the top level', () => {
+    // Plain objects take dot writes as they take bracket writes (docs/objects.md).
+    expect(logLines(compile('let o = { a: 1 };\no.a = 7;\nlog(o.a);'))).toEqual(['7']);
+    expect(logLines(compile('let o = { a: 1 };\nlet t = &{\n  o.a = 7;\n  text(0, 0)`a`\n};\nlog(o.a);'))).toEqual(['7']);
+  });
+
+  it('a member assignment that is refused gets the same error inside &{ } as at the top level', () => {
+    expect(() => compile('let p = Point(1, 2);\np.x = 7;')).toThrow(/^Line 2: Cannot assign to property 'x'$/);
+    expect(() => compile('let p = Point(1, 2);\nlet t = &{\n  p.x = 7;\n  text(0, 0)`a`\n};')).toThrow(
+      /^Line 3: Cannot assign to property 'x'$/,
     );
   });
 

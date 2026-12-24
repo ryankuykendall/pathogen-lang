@@ -1633,6 +1633,30 @@ function writtenPlace(expr: Expression | undefined): string | undefined {
 }
 
 /**
+ * The error for changing `value` when it is an enum, built-in or declared:
+ * a write to a member, a new member, or Object.delete (docs/syntax.md
+ * "User-Defined Enums"). Undefined for every other value. An imported enum
+ * gets fixedValueChange's message first, which names its file.
+ */
+function enumChange(value: Value): string | undefined {
+  if (!isObjectValue(value) || value.enumName === undefined) return undefined;
+  const name = value.enumName;
+  return `Cannot change ${name} — it is an enum, and an enum's members are fixed. For values that change, copy it into an object: { ...${name} }`;
+}
+
+/**
+ * The error for `obj.length = …` on a plain object: `obj.length` always reads
+ * the number of keys, so a key written there could never be read back with a
+ * dot (docs/objects.md "Writing Properties").
+ */
+function objectLengthWriteError(target: Expression): string {
+  const place = writtenPlace(target);
+  const instead = place === undefined ? "write it in brackets: ['length']" : `write ${place}['length']`;
+  const written = place === undefined ? 'length' : `${place}.length`;
+  return `Cannot assign to ${written} — length is the number of keys an object has. For a key named length, ${instead}`;
+}
+
+/**
  * The error for changing `value`, when an imported file fixed it or it is a
  * namespace; undefined otherwise. `target` is the expression that names it.
  */
@@ -1744,7 +1768,7 @@ function builtinValue(scope: Scope, name: string, line?: number, column?: number
   if (name in BUILTIN_ENUMS) {
     const props = new Map<string, Value>();
     for (const [k, v] of Object.entries(BUILTIN_ENUMS[name])) props.set(k, v);
-    return { type: 'ObjectValue', properties: props } as ObjectValue;
+    return { type: 'ObjectValue', properties: props, enumName: name } as ObjectValue;
   }
   // Check stdlib
   if (name in stdlib) {
@@ -7141,6 +7165,8 @@ function evaluateMethodCall(expr: MethodCallExpression, scope: Scope, workerExpr
         if (typeof key !== 'string') throw mError('Object.delete() key must be a string');
         const fixedChange = fixedValueChange(args[0], expr.args[0]);
         if (fixedChange) throw mError(fixedChange);
+        const enumFixed = enumChange(args[0]);
+        if (enumFixed) throw mError(enumFixed);
         const val = args[0].properties.get(key) ?? null;
         args[0].properties.delete(key);
         return val;
@@ -10932,6 +10958,19 @@ function loopFlowBoundaryError(flow: NonNullable<LoopFlow>): Error {
  */
 let lastStatementLine: number | undefined;
 
+/**
+ * The value an object or array write keeps. A path function that also gives a
+ * result (`arcFromPolarOffset`, `tangentArc`, …) draws its path and the result
+ * is what is kept, as `let` and `=` do with it.
+ */
+function keptValue(value: Value, stmt: Statement & { value: Expression }, accum: PathStore): Value {
+  if (typeof value === 'object' && value !== null && 'type' in value && value.type === 'PathWithResult') {
+    if (value.path) recordPath(accum, value.path, value.commands ?? [], { loc: stmt.loc, fn: calleeName(stmt.value) });
+    return value.result;
+  }
+  return value;
+}
+
 function evaluateStatementToAccum(stmt: Statement, scope: Scope, accum: PathStore): LoopFlow {
   if (stmt.loc) lastStatementLine = stmt.loc.line;
   switch (stmt.type) {
@@ -10977,8 +11016,10 @@ function evaluateStatementToAccum(stmt: Statement, scope: Scope, accum: PathStor
         const fixedChange = fixedValueChange(obj, stmt.object);
         if (fixedChange) throw new Error(formatError(fixedChange, getLine(stmt), getCol(stmt)));
       }
+      const enumFixed = enumChange(obj);
+      if (enumFixed) throw new Error(formatError(enumFixed, getLine(stmt), getCol(stmt)));
       const index = evaluateExpression(stmt.index, scope);
-      const value = evaluateExpression(stmt.value, scope);
+      const value = keptValue(evaluateExpression(stmt.value, scope), stmt, accum);
 
       if (isObjectValue(obj)) {
         if (typeof index !== 'string') throw new Error(formatError('Object key must be a string', getLine(stmt)));
@@ -11102,7 +11143,7 @@ function evaluateStatementToAccum(stmt: Statement, scope: Scope, accum: PathStor
           : member.name.toLowerCase(); // auto-value: lowercase string
         props.set(member.name, value);
       }
-      setVariable(scope, stmt.name, { type: 'ObjectValue', properties: props } as ObjectValue);
+      setVariable(scope, stmt.name, { type: 'ObjectValue', properties: props, enumName: stmt.name } as ObjectValue);
       return;
     }
 
@@ -11472,6 +11513,18 @@ function evaluateStatementToAccum(stmt: Statement, scope: Scope, accum: PathStor
       if (assignReceiver) {
         const message = describeMissingAngleUnitForProp(assignReceiver, stmt.property, stmt.value);
         if (message) throw new Error(formatError(message, getLine(stmt), getCol(stmt)));
+      }
+      // A plain object: `obj.key = value` is the bracket write of the same key
+      // (docs/objects.md "Writing Properties"). An enum is fixed, and `length`
+      // is the number of keys, which a dot always reads.
+      if (isObjectValue(obj)) {
+        const enumFixed = enumChange(obj);
+        if (enumFixed) throw new Error(formatError(enumFixed, getLine(stmt), getCol(stmt)));
+        if (stmt.property === 'length') {
+          throw new Error(formatError(objectLengthWriteError(stmt.object), getLine(stmt), getCol(stmt)));
+        }
+        obj.properties.set(stmt.property, keptValue(evaluateExpression(stmt.value, scope), stmt, accum));
+        return;
       }
       const value = evaluateExpression(stmt.value, scope);
       if (isLayerReference(obj) && stmt.property === 'styles') {

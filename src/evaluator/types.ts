@@ -538,6 +538,12 @@ export interface VariableOffsetBuilderValue {
 export interface ObjectValue {
   type: 'ObjectValue';
   properties: Map<string, Value>;
+  /**
+   * Set on the object an `enum` declares, and on a built-in enum: its name.
+   * Such an object's members are fixed (docs/syntax.md "User-Defined Enums").
+   * A copy (`{ ...Season }`, `Season << {}`) is a plain object without it.
+   */
+  enumName?: string;
 }
 
 /**

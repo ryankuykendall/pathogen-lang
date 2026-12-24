@@ -413,13 +413,13 @@ Imported data is fixed, as a module's exports are ([Modules](#modules-what-you-i
 |---|---|---|
 | `gears = [];` | error: an imported name can't be given a new value | declare your own: `let myGears = …` |
 | `gears.push(row);` | error | copy it first: `let myGears = [...gears]; myGears.push(row);` |
-| `gears[0]["teeth"] = 16;` | error | make a new object: `let bigger = { ...gears[0], teeth: 16 };` |
+| `gears[0].teeth = 16;` | error | make a new object: `let bigger = { ...gears[0], teeth: 16 };` |
 
-**Fixed goes all the way in.** The objects and arrays inside the data stay fixed wherever they go. `[...gears]`, `.filter`, `.slice` and `.sort` give a new array, which you can add to, but its items are still the file's objects, so `myGears[0]["teeth"] = 16` is an error too. To change the items, make new ones:
+**Fixed goes all the way in.** The objects and arrays inside the data stay fixed wherever they go. `[...gears]`, `.filter`, `.slice` and `.sort` give a new array, which you can add to, but its items are still the file's objects, so after `let myGears = [...gears];`, `myGears[0].teeth = 16;` is an error too. To change the items, copy each one as you make the array:
 
 ```pathogen
 let myGears = gears.map {|gear| return { ...gear }; };
-myGears[0]["teeth"] = 16;
+myGears[0].teeth = 16;
 ```
 
 `{ ...gear }` copies one level: an array inside each gear is still the file's, so copy it too if you change it. Values you work out from the data, such as `gears.map {|gear| return gear.radius * 2; }`, are new and yours. A CSV file's rows are fixed in the same way.
