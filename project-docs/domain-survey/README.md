@@ -34,6 +34,7 @@ For every domain we document:
 | 3 | **One-page profile for every domain** (no shortlist gate — user decision 2026-08-30), population figures verified via web search | `03-profiles/` | ✅ 2026-08-30 (all 45 + verification pass) |
 | 4 | Synthesis: feature matrix, wedge features, general-language requirements, ranked recommendations, candidate Cutting-Room-style demos | `04-synthesis/` | ✅ 2026-08-30 |
 | 5 | (optional) Multi-page deep dives for top-ranked domains | TBD | pending |
+| — | Status against the survey: what of R1–R12 exists, the kits, the release question | `05-status/STATUS-2026-12-24.md` | ✅ 2026-12-24 |
 
 Artifacts are versioned (`SUMMARY-v1.md`, `-v2`, …), never overwritten — per
 project convention.
@@ -67,6 +68,17 @@ every later profile follows.
    where the cut/label model is the differentiator.
 
 ## Status log
+
+- **2026-12-24 (status against the survey)** — `05-status/STATUS-2026-12-24.md`:
+  each of R1–R12 checked against `docs/` and the CHANGELOG. Built 3 (modules,
+  data import phase 1, `offset` on curves), partly 5 (units at PDF export only,
+  several programs but no multi-view export, Drawing-only SVG but no DXF,
+  `toFixed` but no dates, `assert()` but no test runner), not built 4 (CLI
+  batch, nesting, sliders, HTTP). Six of the ten shared kits exist as a blog
+  sample's module. Written as a project document in place of a published
+  status article (user decision 2026-12-24), because the npm package and the
+  VS Code extension have no release process yet; its §8 lists what such a
+  process has to settle.
 
 - **2026-10-07 (project-idea ladders)** — All 50 profiles now carry a
   **Project ideas (as of 2026-10-07)** section: beginner / intermediate /
